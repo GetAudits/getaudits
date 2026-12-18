@@ -1,0 +1,1 @@
+"""GetAudits platform service."""
