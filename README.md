@@ -1,5 +1,7 @@
 # GetAudits
 
+New to the team? Start with the [GetAudits handbook](https://github.com/GetAudits/getaudits-handbook): setup, architecture and how we work.
+
 A fresh build of GetAudits, a multi-tenant audit, inspection and corrective-action platform: React micro-frontends, Python microservices, hosted on AWS. Started 18-12-2026.
 
 The recorded GetAudits portal (`screens/output-live`, 32 screens and 43 recorded API responses) and the demo recordings (`screens/demo`) are the reference for screens and behaviour. `portal-app/` is a click-through rebuild of those recordings with no backend; nothing here imports from it.
@@ -78,7 +80,7 @@ spec.md (approved)
       gate: all acceptance criteria pass; spec, plan and code agree
 ```
 
-Stories and tasks are tracked on the GetAudits project board; see [docs/sdd-rpi-workflow.md](docs/sdd-rpi-workflow.md) for columns, labels and issue types. Each phase ends at a review by the product owner. The next phase starts from the written artifacts, not the previous chat. Agents and working rules: see [CLAUDE.md](CLAUDE.md).
+Stories and tasks are tracked on the GetAudits project board; see the [handbook](https://github.com/GetAudits/getaudits-handbook/blob/main/ways-of-working/board.md) for columns, labels and issue types. Each phase ends at a review by the product owner. The next phase starts from the written artifacts, not the previous chat. Agents and working rules: see [CLAUDE.md](CLAUDE.md).
 
 ## Feature index
 

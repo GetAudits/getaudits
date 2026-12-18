@@ -27,7 +27,7 @@ body:
   - type: checkboxes
     id: flow
     attributes:
-      label: Definition of Done (task), see docs/sdd-rpi-workflow.md
+      label: Definition of Done (task), see the handbook page ways-of-working/definition-of-done.md
       options:
         - label: Test written first; the "Done when" check passes
         - label: ruff check and ruff format --check clean (Python) or lint clean (TypeScript)
