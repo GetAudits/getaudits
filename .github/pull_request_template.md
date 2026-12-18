@@ -10,7 +10,7 @@ Closes #
 Spec or research or plan PR:
 - [ ] Every `[NEEDS CLARIFICATION]` is resolved or listed as deferred
 - [ ] Product owner approval recorded in the file (Status row or decisions table)
-- [ ] SUMMARY.md lists any new spec files
+- [ ] Handbook (GetAudits/getaudits-handbook) updated if this adds a feature or changes how we work
 
 Implement PR:
 - [ ] Only tasks from the approved tasks.md; deviations logged in the Implementation log

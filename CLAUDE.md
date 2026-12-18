@@ -24,7 +24,14 @@ Sources of truth, in order: `specs/constitution.md`, `specs/architecture-decisio
 
 ## Quality flow (run before marking any task done)
 
-A task, story or epic is done only when it meets its Definition of Done in [docs/sdd-rpi-workflow.md](docs/sdd-rpi-workflow.md#definition-of-done). The commands below are the task-level checks.
+A task is done only when all of these are true (story and epic levels: [Definition of Done](https://github.com/GetAudits/getaudits-handbook/blob/main/ways-of-working/definition-of-done.md) in the handbook, the source for all three levels; keep this list in step with it):
+
+- the test was written first and the task's "Done when" check passes;
+- the quality flow below is clean;
+- the task tests and the full suite of every package it touched pass;
+- no guardrail violation (no em dash, no secrets or recorded account data, no `set_config`, no `BYPASSRLS`);
+- tasks.md status is `done`, with any deviation in the Implementation log and plan.md (and spec.md if behaviour changed) updated in the same change;
+- the pull request is reviewed, CI is green and it is merged to `main`.
 
 Python, from the repository root:
 ```
