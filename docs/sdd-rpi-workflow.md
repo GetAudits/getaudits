@@ -39,7 +39,8 @@ The three review columns are the RPI gates. Nothing moves past a review column w
 | Work item | Feature, Story, Task, Spike (GitHub reserves the name "Type") |
 | Feature | `001`, `002`, ... |
 | Module | configuration, forms, audits, reports, schedules, actions, notifications, host, platform-wide |
-| Phase | Spec, Research, Plan, Implement (mirrors the label) |
+
+The phase is the Status column; the `phase:*` labels mirror it for filtering outside the board.
 
 ## Labels
 
