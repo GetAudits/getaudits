@@ -277,6 +277,15 @@ importers:
 
   web/tools/checks: {}
 
+  web/tools/manifest:
+    devDependencies:
+      '@getaudits/host-contract':
+        specifier: workspace:*
+        version: link:../../packages/host-contract
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)
+
 packages:
 
   '@babel/code-frame@7.29.20':

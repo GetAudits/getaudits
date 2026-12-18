@@ -1,0 +1,166 @@
+import { validateRemotesManifest, type RemoteEntry, type RemotesManifest } from "@getaudits/host-contract/manifest";
+import { assetKey, HISTORY_KEY, MANIFEST_KEY, type ObjectStore } from "./store";
+
+/** A refusal the user can act on (bad input, missing version, invalid manifest). */
+export class ReleaseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ReleaseError";
+  }
+}
+
+const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+/** Served with `no-cache` so a release or rollback reaches users on their next load (research Q7). */
+const MANIFEST_PUT = { contentType: "application/json", cacheControl: "no-cache" } as const;
+
+export type HistoryEntry = { name: string; from: string; to: string; at: string };
+
+export type Change = {
+  name: string;
+  from: string;
+  to: string;
+  entry: string;
+  /** False when the remote already ran this version, so nothing was written. */
+  written: boolean;
+  /** Set when the manifest was written but the history file was not. */
+  historyWarning?: string;
+};
+
+export type VerifyResult = { ok: boolean; problems: string[] };
+
+function serialise(manifest: RemotesManifest): string {
+  return `${JSON.stringify(manifest, null, 2)}\n`;
+}
+
+async function readManifest(store: ObjectStore): Promise<{ manifest: RemotesManifest; etag: string }> {
+  const stored = await store.get(MANIFEST_KEY);
+  if (!stored) throw new ReleaseError(`No ${MANIFEST_KEY} in ${store.description}.`);
+  let data: unknown;
+  try {
+    data = JSON.parse(stored.text);
+  } catch {
+    throw new ReleaseError(`${MANIFEST_KEY} is not valid JSON; fix it before releasing.`);
+  }
+  const result = validateRemotesManifest(data);
+  if (!result.ok) {
+    throw new ReleaseError(`${MANIFEST_KEY} is invalid; fix it before releasing:\n- ${result.errors.join("\n- ")}`);
+  }
+  return { manifest: result.manifest, etag: stored.etag };
+}
+
+/** The entry URL with its version folder swapped; refuses URLs not laid out as versioned paths. */
+function entryFor(remote: RemoteEntry, version: string): string {
+  const from = `/remotes/${remote.name}/${remote.version}/mf-manifest.json`;
+  const url = new URL(remote.entry);
+  if (!url.pathname.endsWith(from)) {
+    throw new ReleaseError(
+      `${remote.name}: entry ${remote.entry} does not end with ${from}, so the tool cannot change its version safely.`,
+    );
+  }
+  url.pathname = `${url.pathname.slice(0, -from.length)}/remotes/${remote.name}/${version}/mf-manifest.json`;
+  return url.toString();
+}
+
+/**
+ * Checks the manifest: valid against the schema, every entry URL a versioned path that matches
+ * its version, and every version's assets present in the store.
+ */
+export async function verify(store: ObjectStore): Promise<VerifyResult> {
+  let manifest: RemotesManifest;
+  try {
+    ({ manifest } = await readManifest(store));
+  } catch (err) {
+    if (err instanceof ReleaseError) return { ok: false, problems: [err.message] };
+    throw err;
+  }
+  const problems: string[] = [];
+  for (const remote of manifest.remotes) {
+    const expected = `/remotes/${remote.name}/${remote.version}/mf-manifest.json`;
+    if (!new URL(remote.entry).pathname.endsWith(expected)) {
+      problems.push(`${remote.name}: entry ${remote.entry} does not end with ${expected}.`);
+    }
+    if (!(await store.exists(assetKey(remote.name, remote.version)))) {
+      problems.push(`${remote.name} ${remote.version}: assets not found at ${assetKey(remote.name, remote.version)}.`);
+    }
+  }
+  return { ok: problems.length === 0, problems };
+}
+
+async function appendHistory(store: ObjectStore, entry: HistoryEntry): Promise<string | undefined> {
+  try {
+    const stored = await store.get(HISTORY_KEY);
+    const list = stored ? (JSON.parse(stored.text) as HistoryEntry[]) : [];
+    if (!Array.isArray(list)) throw new Error(`${HISTORY_KEY} is not a list`);
+    list.push(entry);
+    await store.put(HISTORY_KEY, `${JSON.stringify(list, null, 2)}\n`, {
+      ifMatch: stored ? stored.etag : null,
+      contentType: "application/json",
+    });
+    return undefined;
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    return `The manifest was updated, but ${HISTORY_KEY} was not (${reason}). "rollback" without a version will not know this change.`;
+  }
+}
+
+/**
+ * Points one remote's manifest entry at `version` (FR-001-17, FR-001-18). Only that entry's
+ * `version` and `entry` change; the write is conditional on the manifest's ETag.
+ */
+export async function setVersion(
+  store: ObjectStore,
+  name: string,
+  version: string,
+  now: () => Date = () => new Date(),
+): Promise<Change> {
+  if (!SEMVER.test(version)) throw new ReleaseError(`"${version}" is not a version like 1.2.0.`);
+  const { manifest, etag } = await readManifest(store);
+  const remote = manifest.remotes.find((r) => r.name === name);
+  if (!remote) {
+    const known = manifest.remotes.map((r) => r.name).join(", ") || "none";
+    throw new ReleaseError(`No remote named "${name}" in ${MANIFEST_KEY} (remotes: ${known}).`);
+  }
+  if (remote.version === version) {
+    return { name, from: version, to: version, entry: remote.entry, written: false };
+  }
+  if (!(await store.exists(assetKey(name, version)))) {
+    throw new ReleaseError(
+      `${name} ${version} has no assets at ${assetKey(name, version)} in ${store.description}; upload it first. Nothing was changed.`,
+    );
+  }
+  const entry = entryFor(remote, version);
+  const from = remote.version;
+  const updated: RemotesManifest = {
+    ...manifest,
+    remotes: manifest.remotes.map((r) => (r.name === name ? { ...r, version, entry } : r)),
+  };
+  const check = validateRemotesManifest(updated);
+  if (!check.ok) throw new ReleaseError(`The change would make ${MANIFEST_KEY} invalid: ${check.errors.join("; ")}`);
+  await store.put(MANIFEST_KEY, serialise(updated), { ...MANIFEST_PUT, ifMatch: etag });
+  const historyWarning = await appendHistory(store, { name, from, to: version, at: now().toISOString() });
+  return { name, from, to: version, entry, written: true, ...(historyWarning ? { historyWarning } : {}) };
+}
+
+/**
+ * Rolls a remote back. With a version this is `setVersion`; without one it goes back to the
+ * version the history file records before the current one.
+ */
+export async function rollback(
+  store: ObjectStore,
+  name: string,
+  version?: string,
+  now: () => Date = () => new Date(),
+): Promise<Change> {
+  if (version) return setVersion(store, name, version, now);
+  const { manifest } = await readManifest(store);
+  const current = manifest.remotes.find((r) => r.name === name)?.version;
+  if (!current) throw new ReleaseError(`No remote named "${name}" in ${MANIFEST_KEY}.`);
+  const stored = await store.get(HISTORY_KEY);
+  const history = stored ? (JSON.parse(stored.text) as HistoryEntry[]) : [];
+  const last = [...history].reverse().find((h) => h.name === name && h.to === current);
+  if (!last) {
+    throw new ReleaseError(`No earlier version of ${name} is recorded before ${current}; name the version to roll back to.`);
+  }
+  return setVersion(store, name, last.from, now);
+}
