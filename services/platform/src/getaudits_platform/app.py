@@ -1,9 +1,16 @@
 """Platform service app factory. All routes sit under /api/platform (plan A14)."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 from getaudits_shared.auth import TokenVerifier
+from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
+from psycopg_pool import AsyncConnectionPool
+
+from getaudits_platform.routes import companies, hierarchy, locations, me
 
 API_PREFIX = "/api/platform"
 
@@ -12,16 +19,33 @@ def create_app(
     settings: BaseServiceSettings | None = None,
     *,
     token_verifier: TokenVerifier | None = None,
+    pool: AsyncConnectionPool | None = None,
 ) -> FastAPI:
+    """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
+    if pool is None and settings is not None:
+        pool = make_pool(settings)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        if pool is not None:
+            await pool.open()
+        try:
+            yield
+        finally:
+            if pool is not None:
+                await pool.close()
+
     app = FastAPI(
         title="GetAudits platform service",
         version="0.1.0",
         docs_url=None,
         redoc_url=None,
         openapi_url=f"{API_PREFIX}/openapi.json",
+        lifespan=lifespan,
     )
     install_error_handlers(app)
     app.state.settings = settings
+    app.state.pool = pool
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -34,5 +58,9 @@ def create_app(
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    router.include_router(me.router)
+    router.include_router(companies.router)
+    router.include_router(locations.router)
+    router.include_router(hierarchy.router)
     app.include_router(router)
     return app

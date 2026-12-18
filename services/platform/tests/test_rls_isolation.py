@@ -1,0 +1,250 @@
+"""Cross-tenant isolation through the runtime role, one case per tenant table (AC-001-07).
+
+Each table holds one row for tenant A and one for tenant B. With the tenant set to A, the
+runtime role `platform_app` must not see, insert, change, move or delete B's row. A refusal is
+either "no row matched" or a privilege error (row-level security or a missing grant). A positive
+control proves A's own row is visible, so the checks are not empty.
+
+`TABLE_CASES` is also read by `test_tables_covered.py`: a new table needs an entry here.
+"""
+
+from dataclasses import dataclass
+from typing import Any
+
+import psycopg
+import pytest
+from getaudits_shared.ids import new_id
+from psycopg import sql
+
+
+@dataclass(frozen=True)
+class Case:
+    key: tuple[str, ...]  # columns that identify the tenant's fixture row
+    tenant_column: str = "tenant_id"
+
+
+TABLE_CASES: dict[str, Case] = {
+    "tenants": Case(key=("id",), tenant_column="id"),
+    "hierarchy_types": Case(key=("id",)),
+    "hierarchy_nodes": Case(key=("id",)),
+    "companies": Case(key=("id",)),
+    "locations": Case(key=("id",)),
+    "users": Case(key=("id",)),
+    "roles": Case(key=("id",)),
+    "policies": Case(key=("id",)),
+    "user_roles": Case(key=("user_id", "role_id")),
+    "role_policies": Case(key=("role_id", "policy_id")),
+    "code_counters": Case(key=("tenant_id", "kind")),
+    "activity_log": Case(key=("id",)),
+}
+
+
+def _set_tenant(conn: psycopg.Connection, tenant_id: str) -> None:
+    conn.execute(sql.SQL("SET LOCAL app.tenant_id = {}").format(sql.Literal(tenant_id)))
+
+
+def _insert(conn: psycopg.Connection, table: str, row: dict[str, Any]) -> None:
+    query = sql.SQL("INSERT INTO platform.{} ({}) VALUES ({})").format(
+        sql.Identifier(table),
+        sql.SQL(", ").join(map(sql.Identifier, row)),
+        sql.SQL(", ").join(sql.Placeholder() * len(row)),
+    )
+    conn.execute(query, tuple(row.values()))
+
+
+def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]:
+    """One new row per table for a tenant, using that tenant's existing ids in `refs`."""
+    return {
+        "tenants": {"id": tenant_id, "name": "x", "code": f"X{tenant_id[:8]}"},
+        "hierarchy_types": {"id": new_id(), "tenant_id": tenant_id, "type": "T", "name": "T"},
+        "hierarchy_nodes": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "hierarchy_type_id": refs.get("hierarchy_type", ""),
+            "name": "N",
+            "code": f"N{new_id()[:8]}",
+            "path": "/n",
+        },
+        "companies": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "name": "Company",
+            "code": f"C{new_id()[:8]}",
+        },
+        "locations": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "company_id": refs.get("company", ""),
+            "name": "Location",
+            "code": f"L{new_id()[:8]}",
+            "time_zone": "UTC",
+        },
+        "users": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "auth_subject": f"sub-{new_id()}",
+            "name": "User",
+            "licence_type": "FULL",
+        },
+        "roles": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "name": f"Role {new_id()[:8]}",
+            "licence_type": "LITE",
+        },
+        "policies": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "name": f"Policy {new_id()[:8]}",
+            "licence_type": "LITE",
+        },
+        "user_roles": {
+            "tenant_id": tenant_id,
+            "user_id": refs.get("user", ""),
+            "role_id": refs.get("role", ""),
+        },
+        "role_policies": {
+            "tenant_id": tenant_id,
+            "role_id": refs.get("role", ""),
+            "policy_id": refs.get("policy", ""),
+        },
+        "code_counters": {"tenant_id": tenant_id, "kind": f"k{new_id()[:8]}"},
+        "activity_log": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "action": "create",
+            "entity_type": "company",
+            "entity_id": refs.get("company", ""),
+        },
+    }
+
+
+def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
+    """Create one row per tenant table for a tenant (as the superuser) and return their keys."""
+    refs: dict[str, str] = {}
+    keys: dict[str, dict[str, Any]] = {"tenants": {"id": tenant_id}}
+    with db.admin() as conn, conn.transaction():
+        _set_tenant(conn, tenant_id)
+        refs["hierarchy_type"] = conn.execute(
+            "SELECT id FROM platform.hierarchy_types WHERE tenant_id = %s", (tenant_id,)
+        ).fetchone()[0]
+        rows: dict[str, dict[str, Any]] = {}
+        # Rows are built in three waves because later rows refer to ids of earlier ones.
+        waves = [
+            ["hierarchy_types", "hierarchy_nodes", "companies"],
+            ["locations", "users", "roles", "policies"],
+            ["user_roles", "role_policies", "code_counters", "activity_log"],
+        ]
+        for wave in waves:
+            built = _rows_for(tenant_id, refs)
+            for table in wave:
+                rows[table] = built[table]
+                _insert(conn, table, rows[table])
+            if "companies" in rows:
+                refs["company"] = rows["companies"]["id"]
+            if "users" in rows:
+                refs.update(user=rows["users"]["id"], role=rows["roles"]["id"])
+                refs["policy"] = rows["policies"]["id"]
+        for table, case in TABLE_CASES.items():
+            if table != "tenants":
+                keys[table] = {col: rows[table][col] for col in case.key}
+    keys["_refs"] = refs
+    return keys
+
+
+@pytest.fixture(scope="module")
+def two_tenants(migrated_db):
+    a, b = migrated_db.make_tenant(), migrated_db.make_tenant()
+    return {
+        "a": a,
+        "b": b,
+        "rows_a": _make_fixture_rows(migrated_db, a),
+        "rows_b": _make_fixture_rows(migrated_db, b),
+    }
+
+
+def _where(key: dict[str, Any]) -> tuple[sql.Composable, tuple[Any, ...]]:
+    clause = sql.SQL(" AND ").join(
+        sql.SQL("{} = {}").format(sql.Identifier(col), sql.Placeholder()) for col in key
+    )
+    return clause, tuple(key.values())
+
+
+def _count(conn: psycopg.Connection, table: str, key: dict[str, Any]) -> int:
+    clause, params = _where(key)
+    query = sql.SQL("SELECT count(*) FROM platform.{} WHERE {}").format(
+        sql.Identifier(table), clause
+    )
+    return conn.execute(query, params).fetchone()[0]
+
+
+def _run_as_app(db, tenant_id: str, query: sql.Composable, params: tuple[Any, ...]) -> int | str:
+    """Run one statement as platform_app with the tenant set. Returns rowcount or 'refused'."""
+    with db.app() as conn:
+        try:
+            with conn.transaction():
+                _set_tenant(conn, tenant_id)
+                cur = conn.execute(query, params)
+                return cur.rowcount
+        except psycopg.errors.InsufficientPrivilege:
+            return "refused"
+
+
+TABLES = sorted(TABLE_CASES)
+
+
+@pytest.mark.parametrize("table", TABLES)
+def test_select_sees_own_row_and_not_the_other_tenants(migrated_db, two_tenants, table):
+    with migrated_db.app() as conn, conn.transaction():
+        _set_tenant(conn, two_tenants["a"])
+        own = _count(conn, table, two_tenants["rows_a"][table])
+        other = _count(conn, table, two_tenants["rows_b"][table])
+        column = TABLE_CASES[table].tenant_column
+        other_any = _count(conn, table, {column: two_tenants["b"]})
+    assert own == 1
+    assert other == 0
+    assert other_any == 0
+
+
+@pytest.mark.parametrize("table", TABLES)
+def test_insert_for_the_other_tenant_is_refused(migrated_db, two_tenants, table):
+    b = two_tenants["b"]
+    row = _rows_for(b, two_tenants["rows_b"]["_refs"])[table]
+    if table == "tenants":
+        row = {**row, "id": new_id()}
+    query = sql.SQL("INSERT INTO platform.{} ({}) VALUES ({})").format(
+        sql.Identifier(table),
+        sql.SQL(", ").join(map(sql.Identifier, row)),
+        sql.SQL(", ").join(sql.Placeholder() * len(row)),
+    )
+    assert _run_as_app(migrated_db, two_tenants["a"], query, tuple(row.values())) == "refused"
+
+
+@pytest.mark.parametrize("table", TABLES)
+def test_update_of_the_other_tenants_row_changes_nothing(migrated_db, two_tenants, table):
+    column = TABLE_CASES[table].tenant_column
+    clause, params = _where(two_tenants["rows_b"][table])
+    query = sql.SQL("UPDATE platform.{} SET {} = {} WHERE {}").format(
+        sql.Identifier(table), sql.Identifier(column), sql.Identifier(column), clause
+    )
+    assert _run_as_app(migrated_db, two_tenants["a"], query, params) in (0, "refused")
+
+
+@pytest.mark.parametrize("table", TABLES)
+def test_moving_own_row_to_the_other_tenant_is_refused(migrated_db, two_tenants, table):
+    column = TABLE_CASES[table].tenant_column
+    clause, params = _where(two_tenants["rows_a"][table])
+    query = sql.SQL("UPDATE platform.{} SET {} = {} WHERE {}").format(
+        sql.Identifier(table), sql.Identifier(column), sql.Placeholder(), clause
+    )
+    result = _run_as_app(migrated_db, two_tenants["a"], query, (two_tenants["b"], *params))
+    assert result == "refused"
+
+
+@pytest.mark.parametrize("table", TABLES)
+def test_delete_of_the_other_tenants_row_removes_nothing(migrated_db, two_tenants, table):
+    clause, params = _where(two_tenants["rows_b"][table])
+    query = sql.SQL("DELETE FROM platform.{} WHERE {}").format(sql.Identifier(table), clause)
+    assert _run_as_app(migrated_db, two_tenants["a"], query, params) in (0, "refused")
+    with migrated_db.admin() as conn:
+        assert _count(conn, table, two_tenants["rows_b"][table]) == 1

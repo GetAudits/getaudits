@@ -1,0 +1,124 @@
+"""`GET /api/platform/me` (FR-001-11, AC-001-02)."""
+
+from getaudits_platform.entitlements import COMPANY_ACTIONS, LOCATION_ACTIONS
+
+URL = "/api/platform/me"
+CAPSULE_KEYS = {
+    "policyId",
+    "policyName",
+    "entityIds",
+    "departmentIds",
+    "locationIds",
+    "checklistIds",
+    "flags",
+}
+SCOPE_KEYS = {"hierarchyPaths", "tags", "exactEntityIds", "departments"}
+
+
+def me(api, tenant, kind):
+    r = api.client.get(URL, headers=api.as_user(tenant, kind))
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
+    a = seeded["a"]
+    body = me(api, a, "admin")
+    assert set(body) == {"user", "tenant", "companies", "entitlement"}
+    user = body["user"]
+    assert user["id"] == a["users"]["admin"]["id"]
+    assert user["licenseType"] == "FULL"
+    assert user["roleNames"] == ["Admin"]
+    assert user["roleIds"] == [a["roles"]["Admin"]]
+    assert user["hierarchyNodeId"] == a["root_node"]
+    assert set(user) == {
+        "id",
+        "name",
+        "email",
+        "phone",
+        "licenseType",
+        "roleIds",
+        "roleNames",
+        "tags",
+        "hierarchyNodeId",
+    }
+    assert body["tenant"] == {"id": a["tenant_id"], "name": "Demo tenant A", "code": a["code"]}
+    assert sorted(c["id"] for c in body["companies"]) == sorted(a["companies"])
+    assert set(body["companies"][0]) == {"id", "name", "code"}
+
+    ent = body["entitlement"]
+    assert set(ent) == {"policyCapsules", "policies", "flags", "actionPlanLimit", "userFlags"}
+    [capsule] = ent["policyCapsules"]
+    assert set(capsule) == CAPSULE_KEYS
+    assert capsule["policyName"] == "Admin"
+    assert capsule["entityIds"] == capsule["locationIds"] == capsule["departmentIds"] == []
+    assert set(ent["policies"]) == {"feat:companies", "feat:locations"}
+    company_scopes = ent["policies"]["feat:companies"]["actionScopes"]
+    assert set(company_scopes) == set(COMPANY_ACTIONS)
+    assert set(ent["policies"]["feat:locations"]["actionScopes"]) == set(LOCATION_ACTIONS)
+    scope = company_scopes["company:portal:view"]
+    assert set(scope) == SCOPE_KEYS
+    assert scope["hierarchyPaths"] == ["*"]
+
+
+def test_auditor_has_no_configuration_actions(api, seeded):
+    body = me(api, seeded["a"], "auditor")
+    assert body["user"]["licenseType"] == "LITE"
+    assert body["user"]["roleNames"] == ["Auditor"]
+    assert body["entitlement"]["policies"] == {}
+    [capsule] = body["entitlement"]["policyCapsules"]
+    assert capsule["policyName"] == "Auditor"
+    # Empty scopes mean no restriction (A6), so the company list is complete.
+    assert len(body["companies"]) == 2
+
+
+def test_two_role_user_gets_the_union(api, seeded):
+    a = seeded["a"]
+    body = me(api, a, "multi")
+    assert body["user"]["roleNames"] == ["Auditor", "Company One editor"]
+    names = sorted(c["policyName"] for c in body["entitlement"]["policyCapsules"])
+    assert names == ["Auditor", "Company One editor"]
+    policies = body["entitlement"]["policies"]
+    assert set(policies["feat:companies"]["actionScopes"]) == {
+        "company:portal:view",
+        "company:portal:edit",
+    }
+    assert set(policies["feat:locations"]["actionScopes"]) == {"location:portal:view"}
+    # The Auditor capsule has no scope limit, so the union still covers both companies.
+    assert len(body["companies"]) == 2
+
+
+def test_scoped_user_sees_only_the_entitled_company(api, seeded):
+    a = seeded["a"]
+    body = me(api, a, "scoped")
+    assert [c["id"] for c in body["companies"]] == [a["companies"][0]]
+    [capsule] = body["entitlement"]["policyCapsules"]
+    assert capsule["entityIds"] == [a["companies"][0]]
+
+
+def test_other_tenant_users_see_only_their_tenant(api, seeded):
+    a, b = seeded["a"], seeded["b"]
+    body = me(api, b, "admin")
+    assert body["tenant"]["id"] == b["tenant_id"]
+    assert not {c["id"] for c in body["companies"]} & set(a["companies"])
+
+
+def test_token_for_a_user_of_another_tenant_is_refused(api, seeded):
+    a, b = seeded["a"], seeded["b"]
+    headers = api.headers(a["users"]["admin"]["sub"], b["tenant_id"])
+    r = api.client.get(URL, headers=headers)
+    assert r.status_code == 403
+    assert r.json()["error"]["code"] == "unknown_user"
+
+
+def test_missing_tenant_claim_is_401(api, seeded):
+    token = api.issuer.mint(seeded["a"]["users"]["admin"]["sub"], None)
+    r = api.client.get(URL, headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 401
+    assert r.json()["error"]["code"] == "missing_tenant"
+
+
+def test_no_token_is_401(api):
+    r = api.client.get(URL)
+    assert r.status_code == 401
+    assert r.json()["error"]["code"] == "missing_token"

@@ -1,0 +1,60 @@
+"""`GET /api/platform/me` (FR-001-11, AC-001-02)."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request
+from getaudits_shared.auth import Claims, current_claims
+from getaudits_shared.entitlement import visible_company_ids
+
+from getaudits_platform.context import request_context
+from getaudits_platform.entitlements import active_companies, load_roles
+from getaudits_platform.schemas.me import (
+    CompanyRef,
+    EntitlementOut,
+    MeResponse,
+    MeTenant,
+    MeUser,
+)
+
+router = APIRouter()
+
+
+@router.get("/me", response_model=MeResponse, summary="Signed-in user, tenant and entitlement")
+async def get_me(
+    request: Request, claims: Annotated[Claims, Depends(current_claims)]
+) -> MeResponse:
+    async with request_context(request, claims) as ctx:
+        roles = await load_roles(ctx.cur, ctx.user["id"])
+        await ctx.cur.execute("SELECT id, name, code FROM platform.tenants")
+        tenant = await ctx.cur.fetchone()
+        companies = await active_companies(ctx.cur)
+    visible = set(
+        visible_company_ids(ctx.access.entitlement, {c["id"]: c["location_ids"] for c in companies})
+    )
+    user = ctx.user
+    return MeResponse(
+        user=MeUser(
+            id=user["id"],
+            name=user["name"],
+            email=user["email"],
+            phone=user["phone"],
+            license_type=user["licence_type"],
+            role_ids=[r["id"] for r in roles],
+            role_names=[r["name"] for r in roles],
+            tags=list(user["tags"] or []),
+            hierarchy_node_id=user["hierarchy_node_id"],
+        ),
+        tenant=MeTenant(**tenant),
+        companies=[
+            CompanyRef(id=c["id"], name=c["name"], code=c["code"])
+            for c in companies
+            if c["id"] in visible
+        ],
+        entitlement=EntitlementOut(
+            policy_capsules=ctx.access.capsules_payload(),
+            policies=ctx.access.policies_payload(),
+            flags={},
+            action_plan_limit=None,
+            user_flags={},
+        ),
+    )
