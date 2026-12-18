@@ -2,6 +2,8 @@
 
 How a GetAudits story goes from an idea to merged code. The files in `specs/` are the source of truth; the board shows where each piece of work is.
 
+Board: [GetAudits delivery](https://github.com/orgs/GetAudits/projects/1). Use the Board layout grouped by Status; add a second view grouped by Parent issue to see each feature with its stories and tasks.
+
 ## Three kinds of issue
 
 | Issue | Template | One per | Holds |
@@ -34,7 +36,7 @@ The three review columns are the RPI gates. Nothing moves past a review column w
 
 | Field | Values |
 |---|---|
-| Type | Feature, Story, Task, Spike |
+| Work item | Feature, Story, Task, Spike (GitHub reserves the name "Type") |
 | Feature | `001`, `002`, ... |
 | Module | configuration, forms, audits, reports, schedules, actions, notifications, host, platform-wide |
 | Phase | Spec, Research, Plan, Implement (mirrors the label) |
