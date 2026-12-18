@@ -1,7 +1,8 @@
-name: Story
+name: User Story
 description: One user story (US-NNN-xx) from a feature's spec.md.
 title: "US-NNN-xx As a ..., I want ..."
-labels: ["type:story", "phase:spec"]
+type: User Story
+labels: ["phase:spec"]
 body:
   - type: input
     id: feature

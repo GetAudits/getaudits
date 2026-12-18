@@ -28,13 +28,14 @@ Trunk-based: never commit on `main`; work on a short-lived branch named `<type>/
 
 ## Quality flow (run before marking any task done)
 
-A task is done only when all of these are true (story and epic levels: [Definition of Done](https://github.com/GetAudits/getaudits-handbook/blob/main/ways-of-working/definition-of-done.md) in the handbook, the source for all three levels; keep this list in step with it):
+A task is done only when all of these are true (sub-task, story, feature and epic levels: [Definition of Done](https://github.com/GetAudits/getaudits-handbook/blob/main/ways-of-working/definition-of-done.md) in the handbook, the source for every level; keep this list in step with it):
 
 - the test was written first and the task's "Done when" check passes;
 - the quality flow below is clean;
 - the task tests and the full suite of every package it touched pass;
 - no guardrail violation (no em dash, no other product's name, no secrets or recorded account data, no `set_config`, no `BYPASSRLS`);
 - tasks.md status is `done`, with any deviation in the Implementation log and plan.md (and spec.md if behaviour changed) updated in the same change;
+- its sub-tasks are closed, or a Deferred AWS-only sub-task is moved under the feature;
 - the pull request is reviewed, CI is green and it is merged to `main`.
 
 Python, from the repository root:

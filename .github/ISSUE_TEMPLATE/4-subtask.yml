@@ -1,0 +1,37 @@
+name: Sub-task
+description: One step of a task that cannot be done in the task's pull request, such as an AWS-only check by the product owner.
+title: "NNN Tn.m Sub-task title"
+type: Sub-task
+labels: ["phase:implement"]
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Task
+      placeholder: "#NN 001 T27 CDK base stack"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - AWS-only check (product owner)
+        - Manual check recorded in plan.md
+        - Split-out step done by someone else
+    validations:
+      required: true
+  - type: textarea
+    id: step
+    attributes:
+      label: Step
+      description: What to do, copied from the task's "Done when" in tasks.md.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: What proves it is done (command output, screenshot, link). Add it as a comment when closing.
+    validations:
+      required: true
