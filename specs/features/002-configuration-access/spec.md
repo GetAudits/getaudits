@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Approved by product owner 19-12-2026, with all recommendations in Decisions; research in progress |
 | Phase | 1 |
-| Depends on | 001 (host, UI kit, configuration remote, platform service, entitlement resolver). Checklist-linked parts also depend on 003 (see Open questions, Q1). |
+| Depends on | 001 (host, UI kit, configuration remote, platform service, entitlement resolver). Checklist-linked parts also depend on 003 (Decisions, Q1). |
 | Business spec | [product.md](../../product.md) Configuration module. Recorded screens (live portal): `screens/output-live/mapping/configuration-departments.json`, `not-in-menu-department-add.json`, `configuration-tags.json`, `configuration-custom-fields.json`, `configuration-associations.json`, `not-in-menu-associations-add.json`, `not-in-menu-hierarchy.json`, `configuration-users.json`, `configuration-roles.json`, `not-in-menu-roles-new.json`, `configuration-permissions.json`, `not-in-menu-configuration-policies-new.json`. Demo portal with developer notes: `screens/output-demo/pages/configuration-departments.json`, `configuration-tags.json`, `configuration-custom-fields.json`, `configuration-association.json`, `configuration-users.json`, `configuration-roles.json`, `configuration-permissions.json`. Older admin portal (admin recording, `screens/` folder of that recording): `users-add-new-user.json`, `users-edit-user.json`, `route-tags-add-tag-category.json`, `sub-customfields-addcustomfield.json`, `sub-roles-addroles.json`. |
 | Rules used | none |
 | Remote / service | web/remotes/configuration; services/platform |
@@ -44,7 +44,7 @@ An organisation cannot run audits until it has said who works for it, what each 
 | FR-002-01 | Every list in this feature shall offer search, the filters named per screen below, server-side paging (10, 15, 25, 50 or 100 rows), a "Show archived" toggle and sortable columns, and shall sort alphabetically by name by default (demo developer notes). |
 | FR-002-02 | Every create, update, archive, restore, assign and grant in this feature shall write the activity log with user, time, tenant and before and after values (constitution Article 5). |
 | FR-002-03 | Every write shall be checked on the server against the caller's policies, licence tier and data scope (Article 3); the remote hides controls the caller cannot use, but that is never the only check. |
-| FR-002-04 | Records are archived and restored, never deleted (Article 4). See Q2 for the demo's "permanently delete". |
+| FR-002-04 | Records are archived and restored, never deleted (Article 4). The demo's "permanently delete" is not built (Q2). |
 
 ### Users
 
@@ -57,8 +57,8 @@ An organisation cannot run audits until it has said who works for it, what each 
 | FR-002-09 | The system shall let an administrator edit a user's name, mobile number, licence, role, reports to, tags, responsible locations and expiry, and see the user's activity log. |
 | FR-002-10 | Archiving a user shall stop them signing in and keep every record they touched; restoring shall give their access back. An archived user does not use a licence seat. |
 | FR-002-11 | When a user's licence expiry passes, the system shall stop them signing in and show them as expired, without an administrator acting. |
-| FR-002-12 | The Owner's role and licence shall not be editable or archivable by anyone through the portal. Exactly one active Owner exists per tenant. Ownership transfer is a support task (Q9). |
-| FR-002-13 | The Users page shall show, per licence tier, seats used and seats available, and refuse an invite, restore or licence change that would exceed the tier's seats (Q6). |
+| FR-002-12 | The Owner's role and licence shall not be editable or archivable by anyone through the portal. Exactly one active Owner exists per tenant. Ownership transfer is done by a support command in the platform service, logged in the activity log, with no screen (Q9). |
+| FR-002-13 | The Users page shall show, per licence tier, seats used and seats available, and refuse an invite, restore or licence change that would exceed the tier's seats. Seats per tier are set by a support command; a tier with no limit set is not limited (Q6). |
 | FR-002-14 | The Users page shall show how many active users have no access defined (a role with no permission sets). |
 | FR-002-15 | The system shall record each user's last sign-in time and show it as "Last active". |
 
@@ -69,7 +69,7 @@ An organisation cannot run audits until it has said who works for it, what each 
 | FR-002-16 | The Roles list shall show role, licence, permission sets, users, created by, updated and status, with system roles grouped on top and expanded by default, and filters for role, licence, permission sets, users, created by and status. |
 | FR-002-17 | The system shall let an administrator create and edit a role with a name, optional description and one or more permission sets, chosen from system and custom sets. |
 | FR-002-18 | System roles (Owner, Admin, Auditor, Guest) and system permission sets shall not be editable or archivable. |
-| FR-002-19 | A role's licence tier follows from its permission sets (Q4). If a change to a role's sets would change its tier, the system shall list the users who would lose the role and ask for confirmation before saving. |
+| FR-002-19 | A role's licence tier is the highest tier among its permission sets, and each user holds exactly one role, whose tier equals their licence (Q4). If a change to a role's sets would change its tier, the system shall list the users who would lose the role and ask for confirmation before saving. |
 | FR-002-20 | Archiving a role in use shall be refused until its users are moved to another role. |
 
 ### Permission sets
@@ -80,7 +80,7 @@ An organisation cannot run audits until it has said who works for it, what each 
 | FR-002-22 | Creating or editing a permission set shall go through four steps: Details (name, optional description, licence tier), Feature access, Data access, and Review and save, with a live summary on the Feature access and Data access steps. |
 | FR-002-23 | Feature access shall list one row per module and menu item, with a level per row (for example off, read only, edit, full) and the extra capabilities recorded for that row (for example lock audit date, skip scheduled audits, reassign, reopen). Rows for modules not yet built show as coming soon and cannot be granted. The exact rows, levels and capabilities are a research item (R1). |
 | FR-002-24 | The licence tier shall cap every row: the system shall refuse a level above what the tier allows (Full: everything; Lite: run audits and tasks, view and edit reports, tasks and checklists, no delete, export, configuration, user management or form builder; Guest: run audits and complete tasks, everything else view only or off). |
-| FR-002-25 | Data access shall select companies (all or specific), locations (all, specific, by tag or by hierarchy node) and checklists (all, by department, by tag or specific). Selections by all, company, tag, department or hierarchy node are dynamic: records that later match are included without editing the set. |
+| FR-002-25 | Data access shall select companies (all or specific), locations (all, specific, by tag or by hierarchy node) and checklists (all, by department, by tag or specific; until the 003 checklist API exists, "all checklists" only, Q1). Selections by all, company, tag, department or hierarchy node are dynamic: records that later match are included without editing the set. |
 | FR-002-26 | Each permission set is a self-contained capsule: its feature levels apply only to its own data selection. When several sets cover the same record, the most permissive level applies; selections from different sets are never combined into new combinations. |
 | FR-002-27 | An administrator shall be able to grant only access they hold themselves: on every create, edit, role assignment and user licence or role change, the server shall refuse any feature level, capability, licence tier or data selection above the caller's own effective access for that data. The Owner is unrestricted. A dynamic selection is allowed only when everything it currently includes is inside the caller's data. |
 | FR-002-28 | A permission set above the caller's ceiling shall open read-only above that ceiling, with a banner; the caller may lower those parts but not raise them. |
@@ -89,14 +89,14 @@ An organisation cannot run audits until it has said who works for it, what each 
 
 | ID | Requirement |
 |---|---|
-| FR-002-29 | The system shall show, read-only, the effective access of up to 5 users or 5 permission sets side by side, per company, masking anything outside the viewer's own access as "Outside your access". Nothing is saved. Export is covered by Q8. |
+| FR-002-29 | The system shall show, read-only, the effective access of up to 5 users or 5 permission sets side by side, per company, masking anything outside the viewer's own access as "Outside your access". Nothing is saved. The comparison can be exported as a CSV file (Q8). |
 
 ### Departments
 
 | ID | Requirement |
 |---|---|
 | FR-002-30 | The Departments list shall show department, checklists, tags and status, with filters for department, checklists and tags. |
-| FR-002-31 | The system shall let an administrator create and edit a department with a name (unique in the tenant), an icon (from a built-in set or an uploaded image), tags and checklists (Q1). |
+| FR-002-31 | The system shall let an administrator create and edit a department with a name (unique in the tenant), an icon (from a built-in set or an uploaded image), tags and, once the 003 checklist API exists, checklists (Q1). |
 | FR-002-32 | An archived department stays visible in history and analytics but cannot be given new checklists or tags, or chosen in new selections. |
 
 ### Tags
@@ -129,12 +129,12 @@ An organisation cannot run audits until it has said who works for it, what each 
 
 | ID | Requirement |
 |---|---|
-| FR-002-44 | The Location Hierarchy page shall let an administrator create hierarchy types (levels such as region and area) and nodes in a tree, and move or archive nodes; one hierarchy can be marked as the analytics spine. Locations are placed on a node (001). The People Hierarchy tab is covered by Q7. |
+| FR-002-44 | The Location Hierarchy page shall let an administrator create hierarchy types (levels such as region and area) and nodes in a tree, and move or archive nodes; one hierarchy can be marked as the analytics spine. Locations are placed on a node (001). The People Hierarchy tab shows the users' reports-to chain as a read-only tree (Q7). |
 
 ## Business rules
 
 - **Licence tiers.** FULL, LITE, GUEST. The tier caps what any permission set built for it can grant (FR-002-24). A user's licence must match their role's tier.
-- **Effective access.** A user's access is the set of capsules from their role's permission sets. A request is allowed when one capsule grants the action at a sufficient level for the target's company, location, department and checklist. This extends the 001 resolver (scopes combine as a union, empty means no restriction, plan A6) with per-capsule feature levels. The live Roles help text says "for data, they only see what every permission set allows", which conflicts with this; see Q3.
+- **Effective access.** A user's access is the set of capsules from their role's permission sets. A request is allowed when one capsule grants the action at a sufficient level for the target's company, location, department and checklist. This extends the 001 resolver (scopes combine as a union, empty means no restriction, plan A6) with per-capsule feature levels. The live Roles help text says "for data, they only see what every permission set allows"; the product owner chose the permission screens' behaviour instead (Q3).
 - **Grant ceiling.** Computed with the same resolver from the caller's own capsules, per company (FR-002-27). Owner is unrestricted.
 - **Dynamic selections.** Selections by all, company, tag, department or hierarchy node are evaluated when access is checked, not copied when saved.
 - **Archive, not delete.** Archived departments, tags, custom fields, associations, roles and permission sets stay in history and analytics and cannot be used in new selections. Archiving an archived record returns it unchanged and writes no log row (as in 001).
@@ -149,21 +149,21 @@ Fields traced to the recordings. Ids are 32-character lowercase hex; times UTC.
 | Entity | Fields | Source |
 |---|---|---|
 | user (extends 001) | first name, last name, email, mobile number and country code, licence type, role, reports-to user, tags, responsible locations, licence expires at, status (Invited, Active, Expired, Archived), last active at, sign-in method | live `users/enriched` response (`name`, `email`, `phone`, `status`, `roleIds`, `roleNames`, `tags`, `hierarchyNodeId`, `licenseType`); demo Invite and Edit forms |
-| role (extends 001) | name, description, licence type (derived, Q4), is system, permission set ids, created by, status | live `roles/enriched` response; demo Roles list |
-| permission set (001 `policies`) | name, description, licence tier, is system, is default (Q5), feature levels and capabilities per row, data selections (companies, locations, checklists; static ids or dynamic by all, tag, department, hierarchy node), status | live New Permission screen and `policys/page`; 001 plan A19 payload shape |
-| department | name, icon, tag ids, status; checklist membership (Q1) | live Add Department form, `departments/enriched`; demo Departments list |
-| tag category | name, status | demo Add tag category; older admin portal adds description and "show in location, user" (Q10) |
+| role (extends 001) | name, description, licence type (highest of its sets, Q4), is system, permission set ids, created by, status | live `roles/enriched` response; demo Roles list |
+| permission set (001 `policies`) | name, description, licence tier, is system, feature levels and capabilities per row, data selections (companies, locations, checklists; static ids or dynamic by all, tag, department, hierarchy node), status | live New Permission screen and `policys/page`; 001 plan A19 payload shape |
+| department | name, icon, tag ids, status; checklist membership after 003 (Q1) | live Add Department form, `departments/enriched`; demo Departments list |
+| tag category | name, status | demo Add tag category (the older admin portal's description and "show in location, user" are not built, Q10) |
 | tag | category, name, status; usage counts by locations, checklists, users | demo Tags page |
 | custom field | field name, display name, type, list options, default value, mandatory, show in app, status | demo Add custom field; older admin portal type list (text, number, email, list) |
-| association | name, scope, company (or all), location selection, checklist selection (static or dynamic), custom field ids, is system (hidden, Q11), status | live New Association form; demo Associations list and developer notes |
+| association | name, scope, company (or all), location selection, checklist selection (static or dynamic), custom field ids, status (no hidden system associations, Q11) | live New Association form; demo Associations list and developer notes |
 | hierarchy type, node (001) | type, name, is analytics spine, status; node parent, name, code, path | live `hierarchytypes` response |
-| tenant licence seats | seats per tier | demo Users page seat counts (Q6) |
+| tenant licence seats | seats per tier, set by support command | demo Users page seat counts (Q6) |
 
 Recorded values (names, emails, ids, sample roles) are not copied; only field names and behaviour.
 
 ## Outputs
 
-- Preview access comparison (on screen; export per Q8).
+- Preview access comparison, on screen and as a CSV download (Q8).
 - Activity log entries for every change in this feature, readable per user and per record.
 - OpenAPI additions to `services/platform/openapi.json` for every new endpoint (Article 11).
 
@@ -202,25 +202,32 @@ Recorded values (names, emails, ids, sample roles) are not copied; only field na
 - Drag to reorder columns and rows like a spreadsheet (demo developer note); the column chooser and sorting are in scope.
 - Mobile number sign-in with a one-time code or PIN, and WhatsApp or SMS invitations (they need the notification channels feature). Email and password sign-in only.
 - Custom invitation email templates (the "Invitation email" button), and bulk invite and custom field import from a file (Q12).
-- Business units (an API was recorded but no screen).
+- Permanently deleting records (Q2), a "default" flag on permission sets (Q5), a people hierarchy editor (Q7), tag category description and visibility switches (Q10), hidden system associations (Q11), and "flexible or locked" associations (Q13).
+- Business units as a separate entity: the recorded `business-units` API is what the live Companies screen calls, so business units are companies, built in 001 (research R14).
 - Buying licence seats ("Add licences"); billing is feature 009.
 - Report tags from the older admin portal (reports feature, 006).
 - Media gallery permissions (feature 009).
 - Migrating existing tenants, users and data from the running system (a later feature).
 - Enforcement of feature levels inside modules not yet built: each module enforces its own rows when it ships; this feature stores them and enforces configuration rows.
 
+## Decisions (product owner, 19-12-2026)
+
+All recommendations below were approved as written.
+
+- **Q1 Checklists.** Departments, associations, the checklist part of permission data access and tag usage counts for checklists need checklists, which the forms feature (003, form service) owns, and a service never reads another service's schema (Article 11). Everything else in 002 is built first; checklist references are stored as ids only; the checklist pickers, department membership and associations are a final task group after 003's checklist API exists. Until then, permission sets select "all checklists" only.
+- **Q2 Archive, not delete.** The demo's "permanently delete" for departments and tags is not built. Archive and restore only; a permanent delete would need a constitution amendment first (Article 4).
+- **Q3 Several permission sets.** Follow the permission screens: each set applies to its own data, and the most permissive level wins where sets overlap (FR-002-26). The live Roles help text ("they only see what every permission set allows") is not followed. This matches the 001 decision that scopes combine as a union.
+- **Q4 Roles and tiers.** A role's tier is the highest tier among its permission sets. Each user holds exactly one role, whose tier equals their licence. The 001 `user_roles` table stays; the screens and API allow one role per user.
+- **Q5 No "default" permission set.** The recorded "decide whether it's a default" is not built until its behaviour is described.
+- **Q6 Seats.** Seats per tier are stored per tenant and set by a support command until billing (009) exists. A tier with no limit set is not limited.
+- **Q7 People hierarchy.** The reports-to chain on users, shown read-only as a tree. A separate editor waits until analytics (007) shows a need.
+- **Q8 Export.** Preview access exports CSV, which opens in Excel and needs no new package.
+- **Q9 Ownership transfer.** A support command in the platform service, logged in the activity log; no screen.
+- **Q10 Tag categories.** Name only, as in the current portals.
+- **Q11 No hidden associations.** Permission set capsules keep sets apart (FR-002-26); no hidden system associations are created, unless research finds a behaviour that needs them.
+- **Q12 Bulk work.** Bulk invite and custom field import from a file are out of scope; a later feature adds them once a file format is agreed.
+- **Q13 Flexible or locked associations.** Left out until the behaviour is described.
+
 ## Open questions
 
-- **Q1** [NEEDS CLARIFICATION: Departments, associations, the checklist part of permission data access, and tag usage counts for checklists all need checklists, which the forms feature (003, form service) owns, and a service must not read another service's schema (Article 11). Recommendation: build everything else in 002, store checklist references as ids only, and deliver the checklist pickers, department membership and associations as a final task group after 003's checklist API exists. Until then, permission sets can select "all checklists" only.]
-- **Q2** [NEEDS CLARIFICATION: The demo developer notes describe "permanently delete" for departments and tags, but constitution Article 4 says records are archived, not deleted. Recommendation: archive and restore only; any permanent delete needs a constitution amendment first.]
-- **Q3** [NEEDS CLARIFICATION: The live Roles help says that with several permission sets "for data, they only see what every permission set allows" (an intersection), while the live and demo permission screens say each set applies to its own data and the most permissive level wins where sets overlap. Recommendation: follow the permission screens (per-set capsules, most permissive wins), as FR-002-26 says, which matches the 001 decision that scopes combine as a union.]
-- **Q4** [NEEDS CLARIFICATION: How a role's licence tier is set. The demo says each user holds one role on the same licence, and that adding or removing permission sets can change a role's tier. Recommendation: a role's tier is the highest tier among its sets, and each user holds exactly one role whose tier equals their licence. 001 allows several roles per user; the data model keeps that table but the screens and API allow one.]
-- **Q5** [NEEDS CLARIFICATION: The live Details step says "decide whether it's a default" for a permission set, but the control was not recorded. Recommendation: drop "default" from 002 unless you can describe what it should do.]
-- **Q6** [NEEDS CLARIFICATION: Who sets the number of seats per licence tier before billing (009) exists. Recommendation: seats are stored per tenant and set by a support command; with no limit set, invites are not limited.]
-- **Q7** [NEEDS CLARIFICATION: The People Hierarchy tab was recorded empty, with the text "Define your organizational structure and user roles". Recommendation: in 002 the people hierarchy is the reports-to chain on users, shown read-only as a tree; a separate people hierarchy editor waits until analytics (007) shows a need.]
-- **Q8** [NEEDS CLARIFICATION: Preview access has "Export to Excel". Recommendation: export as CSV, which opens in Excel and needs no new package; a true .xlsx export needs a package named in the plan.]
-- **Q9** [NEEDS CLARIFICATION: Ownership transfer is "back-end only, done by support". Recommendation: a support command in the platform service (like the seed command), logged in the activity log; no screen.]
-- **Q10** [NEEDS CLARIFICATION: The older admin portal gave a tag category a description and "show in location, user" switches; the live and demo portals show a name only. Recommendation: name only, as in the current portals.]
-- **Q11** [NEEDS CLARIFICATION: The demo notes say each permission set owns a hidden system association linking its companies, locations and checklists. Recommendation: treat this as the demo's way of keeping sets apart; 002 achieves the same with permission set capsules (FR-002-26) and creates no hidden associations, unless research finds a behaviour that needs them.]
-- **Q12** [NEEDS CLARIFICATION: Bulk invite and custom field import from a file appear in the demo. Recommendation: out of scope for 002, as listed above; add them to a later feature with a file format agreed first.]
-- **Q13** [NEEDS CLARIFICATION: The live associations help says an association can be "flexible or locked", but no control for this was recorded. Recommendation: leave out of 002 until the behaviour is described.]
+None open in the spec. Research questions are in [research.md](research.md).
