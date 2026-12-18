@@ -5,6 +5,7 @@ description = "GetAudits platform service: tenants, companies, locations, users,
 requires-python = ">=3.12"
 dependencies = [
   "alembic",
+  "boto3>=1.45.3",
   "fastapi",
   "getaudits-shared",
   "psycopg[binary]",
