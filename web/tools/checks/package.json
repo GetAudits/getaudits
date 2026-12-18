@@ -2,6 +2,7 @@
   "name": "@getaudits/checks",
   "version": "0.0.0",
   "private": true,
+  "description": "Build checks run by each web package's build and by CI: check-size (web/budgets.json) and check-federation (shared packages come from the host).",
   "type": "module",
   "scripts": {
     "lint": "eslint .",

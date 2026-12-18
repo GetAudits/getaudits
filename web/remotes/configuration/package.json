@@ -10,7 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "generate:api": "openapi-ts",
-    "build": "tsc -p tsconfig.json && vite build",
+    "build": "tsc -p tsconfig.json && vite build && node ../../tools/checks/bin/check-size.mjs remote dist && node ../../tools/checks/bin/check-federation.mjs remote dist",
     "preview": "vite preview"
   },
   "peerDependencies": {

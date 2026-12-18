@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "build": "tsc -p tsconfig.json && vite build && node scripts/check-no-fake-auth.mjs dist && node ../tools/checks/bin/check-size.mjs host dist",
+    "build": "tsc -p tsconfig.json && vite build && node scripts/check-no-fake-auth.mjs dist && node ../tools/checks/bin/check-size.mjs host dist && node ../tools/checks/bin/check-federation.mjs host dist",
     "preview": "vite preview"
   },
   "dependencies": {

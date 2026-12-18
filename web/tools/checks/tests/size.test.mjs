@@ -1,0 +1,102 @@
+/* global URL */
+// AC-001-06: check-size measures each bundle against web/budgets.json and fails on an overrun.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { afterEach, describe, expect, it } from "vitest";
+import { main, measureHost, measureRemote } from "../bin/check-size.mjs";
+import { cleanHost, cleanRemote, cleanup, makeDist, noise } from "./fixtures.mjs";
+
+afterEach(cleanup);
+
+const gz = (dist, name) => gzipSync(readFileSync(join(dist, name))).length;
+const WEB = fileURLToPath(new URL("../../../", import.meta.url));
+
+function capture() {
+  const lines = [];
+  return { lines, log: (line) => lines.push(line), text: () => lines.join("\n") };
+}
+
+describe("measure", () => {
+  it("host initial load: index.html references and their static imports, not lazy chunks", () => {
+    const dist = makeDist(cleanHost());
+    const result = measureHost(dist);
+    expect(result.files.map((f) => f.name).sort()).toEqual([
+      "assets/entry-a.js",
+      "assets/index-a.css",
+      "assets/react-a.js",
+      "assets/shell-a.js",
+    ]);
+    const expected = ["assets/entry-a.js", "assets/index-a.css", "assets/react-a.js", "assets/shell-a.js"]
+      .map((n) => gz(dist, n))
+      .reduce((a, b) => a + b, 0);
+    expect(result.bytes).toBe(expected);
+  });
+
+  it("remote: remoteEntry and its imports plus the exposed module's sync and async chunks", () => {
+    const dist = makeDist(cleanRemote());
+    expect(measureRemote(dist).files.map((f) => f.name).sort()).toEqual([
+      "assets/App-a.js",
+      "assets/hostInit-a.js",
+      "assets/lazy-a.js",
+      "assets/utils-a.js",
+      "remoteEntry.js",
+    ]);
+  });
+});
+
+describe("check-size main", () => {
+  const budgets = { host: 5, remote: 5, firstLoad: 9 };
+
+  it("passes within budget and prints size against budget for each bundle", () => {
+    const out = capture();
+    const host = makeDist(cleanHost());
+    const remote = makeDist(cleanRemote());
+    expect(main(["host", host], { budgets, log: out.log })).toBe(0);
+    expect(main(["remote", remote], { budgets, log: out.log })).toBe(0);
+    expect(main(["first-load", host, remote], { budgets, log: out.log })).toBe(0);
+    expect(out.lines.filter((l) => l.startsWith("check-size"))).toEqual([
+      expect.stringMatching(/^check-size host: \d+\.\d KB gzip of 5 KB budget, ok \(4 files\)$/),
+      expect.stringMatching(/^check-size remote: \d+\.\d KB gzip of 5 KB budget, ok \(5 files\)$/),
+      expect.stringMatching(/^check-size first-load: \d+\.\d KB gzip of 9 KB budget, ok \(9 files\)$/),
+    ]);
+  });
+
+  it("fails over budget, naming the bundle and listing its largest files", () => {
+    const out = capture();
+    const dist = makeDist(cleanHost({ "assets/shell-a.js": noise(9000) }));
+    expect(main(["host", dist], { budgets, log: out.log })).toBe(1);
+    expect(out.text()).toMatch(/check-size host: \d+\.\d KB gzip of 5 KB budget, OVER by \d+\.\d KB/);
+    expect(out.text()).toMatch(/\d+\.\d KB {2}assets\/shell-a\.js/);
+  });
+
+  it("first load fails when host and remote together exceed it, even if each fits", () => {
+    const out = capture();
+    const host = makeDist(cleanHost());
+    const remote = makeDist(cleanRemote());
+    expect(main(["first-load", host, remote], { budgets: { ...budgets, firstLoad: 1 }, log: out.log })).toBe(1);
+    expect(out.text()).toMatch(/first-load: .* OVER/);
+  });
+
+  it("fails closed when the build is not there or not shaped as expected", () => {
+    const out = capture();
+    expect(main(["host", makeDist({ "assets/a.js": "x" })], { budgets, log: out.log })).toBe(2);
+    expect(main(["remote", makeDist({ "remoteEntry.js": "x" })], { budgets, log: out.log })).toBe(2);
+    expect(main(["sideways", "dist"], { budgets, log: out.log })).toBe(2);
+    expect(out.text()).toMatch(/index\.html/);
+    expect(out.text()).toMatch(/mf-manifest\.json/);
+  });
+
+  const hostDist = join(WEB, "host/dist");
+  const remoteDist = join(WEB, "remotes/configuration/dist");
+  const built = existsSync(join(hostDist, "index.html")) && existsSync(join(remoteDist, "mf-manifest.json"));
+
+  it.skipIf(!built)("real host and configuration builds fit 180, 50 and 220 KB", () => {
+    const out = capture();
+    const real = JSON.parse(readFileSync(join(WEB, "budgets.json"), "utf8"));
+    expect(main(["host", hostDist], { budgets: real, log: out.log })).toBe(0);
+    expect(main(["remote", remoteDist], { budgets: real, log: out.log })).toBe(0);
+    expect(main(["first-load", hostDist, remoteDist], { budgets: real, log: out.log })).toBe(0);
+  });
+});
