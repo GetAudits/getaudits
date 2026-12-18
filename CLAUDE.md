@@ -22,6 +22,10 @@ Sources of truth, in order: `specs/constitution.md`, `specs/architecture-decisio
 
 `web/host`, `web/remotes/<module>`, `web/packages/<name>` (TypeScript, pnpm workspaces); `services/shared`, `services/<module>` (Python, uv workspace); `infra/` (AWS CDK, Python). One module = one remote + one service.
 
+## Branches
+
+Trunk-based: never commit on `main`; work on a short-lived branch named `<type>/<name>` (types: spec, research, plan, feature, fix, chore, docs, spike; for example `feature/001-foundation-t7-t14`), one pull request per phase output or task group, squash merge. Releases are per-module tags `<module>/vX.Y.Z`, created by the product owner. Shared git hooks in `.githooks/` enforce this once `git config core.hooksPath .githooks` is set. Full rules: [Branching and releases](https://github.com/GetAudits/getaudits-handbook/blob/main/ways-of-working/branching.md) in the handbook.
+
 ## Quality flow (run before marking any task done)
 
 A task is done only when all of these are true (story and epic levels: [Definition of Done](https://github.com/GetAudits/getaudits-handbook/blob/main/ways-of-working/definition-of-done.md) in the handbook, the source for all three levels; keep this list in step with it):
@@ -66,6 +70,10 @@ Ruff rules are set in `pyproject.toml` (T1): `target-version = "py312"`, line le
 ## Guardrails (enforced, not advisory)
 
 Hooks in `.claude/settings.json` run `.claude/hooks/getaudits_guard.py` on every tool call. Before a call they block: `git push`, `git commit --no-verify`, `cdk deploy|destroy|bootstrap`, other cloud deploys, and `aws` commands other than describe, list, get, ls; any write in this repository containing an em dash, another product's name (pattern `g[o]audit`, any case, in content or path; product owner, 18-12-2026), a `.env` file (except `.env.example`) or what looks like an AWS key or private key; code under `web/`, `services/`, `infra/` while no feature has an approved plan; `set_config(` or `BYPASSRLS` in non-test code. After each Python edit they run ruff fix, format and check, and report anything left. If a guardrail blocks you, fix the cause; do not work around it (for example by writing files through the shell). CI runs the same checks for anything a hook cannot see.
+
+## Commit messages
+
+Never add `Co-authored-by:` trailers, "Generated with Claude Code" lines or any other tool attribution to commits or pull requests (product owner rule). `.claude/settings.json` turns Claude Code's attribution off, the guard hook blocks commit and pull request commands that contain it, `.githooks/commit-msg` rejects such commits, and CI checks every pull request and every push to `main`. When squash merging on GitHub, delete any `Co-authored-by:` lines GitHub suggests in the merge box.
 
 ## Safety
 

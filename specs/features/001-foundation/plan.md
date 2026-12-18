@@ -47,6 +47,8 @@ Packages added during implementation of T1 to T6 (not named above; recorded 18-1
 
 Web test packages for the UI kit (T12 to T14), Decided (product owner, 18-12-2026): `jsdom` 31.3.0 (DOM for Vitest), `@types/react` 19.3.4, `@types/react-dom` 19.3.0, `@types/jest-axe` 3.5.9, `@testing-library/user-event` 14.6.15, with the packages this plan already names (`react` and `react-dom` 19.3.1, `@testing-library/react` 16.3.3 with `@testing-library/dom` 10.4.2, `jest-axe` 11.0.0). Decided (product owner replied "continue" to the approval question, 18-12-2026): the same packages and versions as dev dependencies of the other web packages that render React in tests (`host-contract` from T15, then host, dev-host and remotes); no new package or version, recorded in the T15 log entry.
 
+Packages added during implementation of T1 to T6 (not named above; recorded 18-12-2026, see the tasks.md Implementation log): `pyjwt` (Cognito token check), `tzdata` (time zone data for `zoneinfo` on Windows), `httpx2` (HTTP client used by FastAPI's test client; published from the `pydantic/httpx2` repository, checked 18-12-2026), `hatchling` (build backend for the workspace packages). Exact versions are in `uv.lock`.
+
 ## Constitution check
 
 | Article | Complies | Notes |
