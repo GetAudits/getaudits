@@ -1,0 +1,148 @@
+"""Grant ceiling (feature 002 T4; FR-002-27, FR-002-28; AC-002-11, 12, 14; research R7)."""
+
+from getaudits_platform.ceiling import (
+    ALL,
+    Caller,
+    Requested,
+    Scope,
+    Violation,
+    check_grant,
+    check_role,
+)
+from getaudits_shared.entitlement import Capsule, Entitlement, allows_action
+
+DEPT = "feat:departments"
+VIEW, CREATE, EDIT = (f"department:portal:{v}" for v in ("view", "create", "edit"))
+C1, C2 = "c1" * 16, "c2" * 16
+L1, L2, L3 = "l1" * 16, "l2" * 16, "l3" * 16
+COMPANY_OF = {L1: C1, L2: C1, L3: C2}
+TIERS = frozenset({"FULL"})
+
+
+def capsule(actions, *, companies=(), locations=()) -> Capsule:
+    return Capsule(
+        entity_ids=frozenset(companies),
+        location_ids=frozenset(locations),
+        licence_types=TIERS,
+        grants={DEPT: frozenset(actions)},
+    )
+
+
+def caller(*capsules: Capsule, licence: str = "FULL", owner: bool = False) -> Caller:
+    return Caller(
+        entitlement=Entitlement(licence_type=licence, capsules=tuple(capsules)),
+        licence_type=licence,
+        is_owner=owner,
+    )
+
+
+def requested(actions, scope: Scope, tier: str = "FULL") -> Requested:
+    return Requested(tier=tier, grants={DEPT: frozenset(actions)}, scope=scope)
+
+
+def check(c: Caller, r: Requested, existing: Requested | None = None) -> list[Violation]:
+    return check_grant(c, r, company_of=COMPANY_OF, existing=existing)
+
+
+def test_owner_grants_anything():
+    assert check(caller(owner=True), requested({VIEW, CREATE, EDIT}, Scope())) == []
+
+
+def test_tier_above_the_callers_licence_is_refused():
+    c = caller(capsule({VIEW}), licence="LITE")
+    out = check(c, requested({VIEW}, Scope(company_ids=frozenset({C1})), tier="FULL"))
+    assert Violation("licence", "FULL", None, None, "above_your_licence") in out
+
+
+def test_one_company_admin_can_grant_that_company_only():
+    c = caller(capsule({VIEW, CREATE, EDIT}, companies={C1}))
+    assert check(c, requested({VIEW}, Scope(company_ids=frozenset({C1})))) == []
+    assert check(c, requested({VIEW}, Scope(company_ids=frozenset({C2})))) == [
+        Violation(DEPT, VIEW, C2, ALL, "above_your_access")
+    ]
+
+
+def test_all_companies_needs_an_unrestricted_capsule():
+    listed = caller(capsule({VIEW}, companies={C1, C2}))
+    assert check(listed, requested({VIEW}, Scope())) == [
+        Violation(DEPT, VIEW, ALL, ALL, "above_your_access")
+    ]
+    assert check(caller(capsule({VIEW})), requested({VIEW}, Scope())) == []
+
+
+def test_a_level_above_the_callers_own_is_refused():
+    c = caller(capsule({VIEW}))
+    out = check(c, requested({VIEW, CREATE}, Scope()))
+    assert out == [Violation(DEPT, CREATE, ALL, ALL, "above_your_access")]
+
+
+def test_parts_already_in_the_set_may_stay_or_be_lowered_but_not_raised():
+    c = caller(capsule({VIEW}))
+    existing = requested({VIEW, CREATE, EDIT}, Scope())
+    assert check(c, requested({VIEW, CREATE, EDIT}, Scope()), existing) == []  # unchanged
+    assert check(c, requested({VIEW}, Scope()), existing) == []  # lowered
+    wider = requested({VIEW, CREATE}, Scope(company_ids=frozenset({C1})))
+    narrow_existing = requested({VIEW}, Scope(company_ids=frozenset({C1})))
+    assert check(caller(capsule(set(), companies={C1})), wider, narrow_existing) == [
+        Violation(DEPT, CREATE, C1, ALL, "above_your_access")
+    ]
+
+
+def test_capsules_for_different_companies_cover_one_request_together():
+    c = caller(capsule({VIEW}, companies={C1}), capsule({VIEW}, companies={C2}))
+    assert check(c, requested({VIEW}, Scope(company_ids=frozenset({C1, C2})))) == []
+
+
+def test_location_restricted_caller_cannot_grant_the_whole_company():
+    c = caller(capsule({VIEW}, locations={L1}))
+    assert check(c, requested({VIEW}, Scope(location_ids=frozenset({L1})))) == []
+    assert check(c, requested({VIEW}, Scope(company_ids=frozenset({C1})))) == [
+        Violation(DEPT, VIEW, C1, ALL, "above_your_access")
+    ]
+
+
+def test_dynamic_selection_allowed_only_while_every_member_is_inside():
+    c = caller(capsule({VIEW}, companies={C1}))
+    inside = Scope(dynamic_location_ids=frozenset({L1, L2}))
+    assert check(c, requested({VIEW}, inside)) == []
+    spills = Scope(dynamic_location_ids=frozenset({L1, L3}))
+    assert check(c, requested({VIEW}, spills)) == [
+        Violation(DEPT, VIEW, C2, L3, "above_your_access")
+    ]
+
+
+def test_assigning_a_role_needs_every_set_inside_the_callers_access():
+    c = caller(capsule({VIEW}, companies={C1}))
+    fine = requested({VIEW}, Scope(company_ids=frozenset({C1})))
+    beyond = requested({VIEW}, Scope(company_ids=frozenset({C2})))
+    assert check_role(c, [fine], company_of=COMPANY_OF) == []
+    assert check_role(c, [fine, beyond], company_of=COMPANY_OF) == [
+        Violation(DEPT, VIEW, C2, ALL, "above_your_access")
+    ]
+
+
+def test_each_set_applies_only_to_its_own_departments():
+    """AC-002-14: set A edits department 1, set B views department 2."""
+    d1, d2 = "d1" * 16, "d2" * 16
+    set_a = Capsule(
+        department_ids=frozenset({d1}), licence_types=TIERS, grants={DEPT: frozenset({VIEW, EDIT})}
+    )
+    set_b = Capsule(
+        department_ids=frozenset({d2}), licence_types=TIERS, grants={DEPT: frozenset({VIEW})}
+    )
+    ent = Entitlement(licence_type="FULL", capsules=(set_a, set_b))
+    assert allows_action(ent, DEPT, EDIT, department_id=d1)
+    assert not allows_action(ent, DEPT, EDIT, department_id=d2)
+    assert allows_action(ent, DEPT, VIEW, department_id=d2)
+
+
+def test_capsule_of_another_licence_tier_does_not_count():
+    lite_only = Capsule(licence_types=frozenset({"LITE"}), grants={DEPT: frozenset({VIEW})})
+    c = Caller(
+        entitlement=Entitlement.from_capsules([lite_only], licence_type="FULL"),
+        licence_type="FULL",
+        is_owner=False,
+    )
+    assert check(c, requested({VIEW}, Scope())) == [
+        Violation(DEPT, VIEW, ALL, ALL, "above_your_access")
+    ]
