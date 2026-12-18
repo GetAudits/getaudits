@@ -1,0 +1,20 @@
+#!/bin/sh
+# GetAudits branching rules (handbook: ways-of-working/branching.md).
+# Enable once per clone: git config core.hooksPath .githooks
+
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null)
+
+if [ "$branch" = "main" ]; then
+  echo "Blocked: do not commit on main. Create a branch, for example:" >&2
+  echo "  git switch -c feature/NNN-name-tX-tY" >&2
+  exit 1
+fi
+
+if [ -n "$branch" ] && ! printf '%s' "$branch" | grep -Eq '^(spec|research|plan|feature|fix|chore|docs|spike)/[a-z0-9][a-z0-9.-]*$'; then
+  echo "Blocked: branch name '$branch' does not follow the naming rule." >&2
+  echo "  Use <type>/<name> with type spec, research, plan, feature, fix, chore, docs or spike," >&2
+  echo "  and lowercase letters, digits, dots and hyphens in the name." >&2
+  exit 1
+fi
+
+exit 0

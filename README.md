@@ -34,25 +34,7 @@ getaudits/ (this repository)
   infra/                  AWS infrastructure as code (CDK)
 ```
 
-Feature 001 (Foundation) is being built task by task; see `specs/features/001-foundation/tasks.md` for what exists.
-
-## Local development
-
-Prerequisites: Node 22 and pnpm 10, uv (Python 3.12 or later), Docker.
-
-```
-pnpm install                   # web workspace
-uv sync                        # Python workspace
-docker compose up -d           # Postgres 16 on localhost:5433 (set GETAUDITS_PG_PORT to change)
-
-uv run ruff check --fix . && uv run ruff format .
-uv run ruff check . && uv run ruff format --check .
-uv run pytest
-pnpm -r lint
-pnpm -r test
-```
-
-Database tests read `GETAUDITS_TEST_DATABASE_URL` (default `postgresql://postgres:postgres@localhost:5433/getaudits`, the local throwaway compose credentials). Size budgets for the web bundles are in `web/budgets.json`.
+Only `specs/` exists until feature 001 passes its plan gate (constitution Article 1).
 
 ## Reference inputs
 

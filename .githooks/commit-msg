@@ -1,0 +1,7 @@
+#!/bin/sh
+# GetAudits rule: no Co-authored-by trailers or tool attribution in commits.
+if grep -Eiq '^[[:space:]]*co-authored-by[[:space:]]*:|generated with \[?claude' "$1"; then
+  echo "Blocked: remove Co-authored-by trailers and tool attribution lines from the commit message." >&2
+  exit 1
+fi
+exit 0
