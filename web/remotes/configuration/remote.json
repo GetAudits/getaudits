@@ -1,0 +1,6 @@
+{
+  "name": "configuration",
+  "label": "Configuration",
+  "path": "configuration",
+  "requires": { "anyFeature": ["feat:companies", "feat:locations"], "licences": ["FULL"] }
+}

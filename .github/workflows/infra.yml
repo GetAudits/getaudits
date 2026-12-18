@@ -1,0 +1,50 @@
+name: Infra
+
+# CDK app: assertion tests and `cdk synth` for both stages. No deploy job: deploys are run by the
+# product owner (CLAUDE.md, Safety; runbook in T29).
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/infra.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/infra.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  synth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: uv sync --frozen
+      - run: uv run pytest infra
+      # The region comes from the repository variable, never a literal (plan A5). The CDK CLI
+      # version is pinned when T27 adds the app.
+      - name: cdk synth (dev and pilot)
+        working-directory: infra
+        env:
+          REGION: ${{ vars.AWS_REGION }}
+        run: |
+          npx --yes cdk synth -c stage=dev -c region="$REGION" > /dev/null
+          npx --yes cdk synth -c stage=pilot -c region="$REGION" > /dev/null

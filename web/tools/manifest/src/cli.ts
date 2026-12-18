@@ -16,7 +16,7 @@ Exit codes: 0 done, 1 refused or invalid, 2 conflict (remotes.json changed meanw
 export type CliDeps = {
   fs: FsLike;
   hash: Hasher;
-  /** An S3 client; absent until the deploy pipeline wires one in (T26). */
+  /** An S3 client; bin/manifest.mjs builds one from the AWS SDK for an s3:// store. */
   s3?: S3Like;
   out: (line: string) => void;
   err: (line: string) => void;
@@ -27,7 +27,7 @@ function openStore(spec: string, deps: CliDeps): ObjectStore {
   const s3 = spec.match(/^s3:\/\/([^/]+)\/?(.*)$/);
   if (s3) {
     if (!deps.s3) {
-      throw new ReleaseError("The S3 store needs an S3 client, which the deploy pipeline provides (T26). Use a folder locally.");
+      throw new ReleaseError("The S3 store needs an S3 client, which bin/manifest.mjs loads from the AWS SDK. Use a folder locally.");
     }
     return new S3Store(deps.s3, s3[1]!, s3[2]);
   }

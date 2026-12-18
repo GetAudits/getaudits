@@ -6,6 +6,8 @@ export type { Change, HistoryEntry, VerifyResult } from "./operations";
 export { FsStore } from "./fsStore";
 export type { FsLike, Hasher } from "./fsStore";
 export { S3Store } from "./s3Store";
+export { fromAwsSdk } from "./awsS3";
+export type { AwsSdk } from "./awsS3";
 export type { S3Like } from "./s3Store";
 export { assetKey, ConflictError, HISTORY_KEY, MANIFEST_KEY } from "./store";
 export type { ObjectStore, PutOptions, StoredObject } from "./store";
