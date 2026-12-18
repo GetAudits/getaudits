@@ -5,6 +5,8 @@ coverage/
 playwright-report/
 test-results/
 *.tsbuildinfo
+# End to end stack: builds, seed output and the local remote store (T24)
+web/e2e/.stack/
 
 # Python
 .venv/

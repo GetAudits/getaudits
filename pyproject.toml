@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest", "ruff", "getaudits-shared", "getaudits-platform", "httpx2"]
+dev = ["pytest", "ruff", "getaudits-shared", "getaudits-platform", "getaudits-infra", "httpx2"]
 
 [tool.uv]
 package = false
@@ -14,9 +14,10 @@ package = false
 [tool.uv.sources]
 getaudits-shared = { workspace = true }
 getaudits-platform = { workspace = true }
+getaudits-infra = { workspace = true }
 
 [tool.uv.workspace]
-members = ["services/*"]
+members = ["services/*", "infra"]
 exclude = ["services/_template"]
 
 [tool.ruff]
@@ -35,4 +36,5 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "N", "ASYNC"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "services", "tools", "infra"]
-addopts = "-ra --import-mode=importlib"
+# services/_template runs only as a renamed copy (tools/check_templates.py, T25).
+addopts = "-ra --import-mode=importlib --ignore=services/_template"

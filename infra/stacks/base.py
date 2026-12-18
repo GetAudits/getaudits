@@ -1,0 +1,237 @@
+"""`base` stack: the stateful, shared resources of one stage (plan, AWS resources; FR-001-16).
+
+VPC with one NAT gateway, Aurora PostgreSQL Serverless v2, Cognito with the pre token trigger,
+the private web bucket and CloudFront. Termination protection is on. Sizes are plan choices;
+costs are not verified. Deploys are run by the product owner; tests use synth only.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from aws_cdk import CfnOutput, Duration, RemovalPolicy, Stack
+from aws_cdk import aws_cloudfront as cloudfront
+from aws_cdk import aws_cloudfront_origins as origins
+from aws_cdk import aws_cognito as cognito
+from aws_cdk import aws_ec2 as ec2
+from aws_cdk import aws_ecr as ecr
+from aws_cdk import aws_lambda as lambda_
+from aws_cdk import aws_rds as rds
+from aws_cdk import aws_s3 as s3
+from aws_cdk import aws_secretsmanager as secretsmanager
+from constructs import Construct
+
+LAMBDAS = Path(__file__).resolve().parents[1] / "lambdas"
+
+# App routes (no file extension) get the page shell; files and remotes pass through unchanged,
+# so a missing remote file stays a 404 instead of turning into the page.
+SPA_REWRITE = """
+function handler(event) {
+  var request = event.request;
+  var last = request.uri.split('/').pop();
+  if (last.indexOf('.') === -1) { request.uri = '/index.html'; }
+  return request;
+}
+"""
+
+
+class BaseStack(Stack):
+    def __init__(
+        self,
+        scope: Construct,
+        construct_id: str,
+        *,
+        stage: str,
+        platform_api_domain: str | None = None,
+        **kwargs,
+    ) -> None:
+        super().__init__(scope, construct_id, termination_protection=True, **kwargs)
+        self.stage = stage
+
+        self.vpc = ec2.Vpc(
+            self,
+            "Vpc",
+            max_azs=2,
+            nat_gateways=1,
+            subnet_configuration=[
+                ec2.SubnetConfiguration(name="public", subnet_type=ec2.SubnetType.PUBLIC),
+                ec2.SubnetConfiguration(
+                    name="private", subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS
+                ),
+            ],
+        )
+
+        # Letters and digits only, so the password is safe inside a connection URL (migrations).
+        self.master_secret = secretsmanager.Secret(
+            self,
+            "DatabaseMasterSecret",
+            generate_secret_string=secretsmanager.SecretStringGenerator(
+                secret_string_template='{"username":"postgres"}',  # noqa: S106 (user name only; password generated)
+                generate_string_key="password",
+                exclude_punctuation=True,
+                password_length=32,
+            ),
+        )
+        self.database = rds.DatabaseCluster(
+            self,
+            "Database",
+            engine=rds.DatabaseClusterEngine.aurora_postgres(
+                version=rds.AuroraPostgresEngineVersion.VER_16_9
+            ),
+            credentials=rds.Credentials.from_secret(self.master_secret),
+            default_database_name="getaudits",
+            writer=rds.ClusterInstance.serverless_v2("writer"),
+            serverless_v2_min_capacity=0.5,
+            serverless_v2_max_capacity=2,
+            vpc=self.vpc,
+            vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS),
+            storage_encrypted=True,
+            removal_policy=RemovalPolicy.SNAPSHOT,
+        )
+
+        # The platform stack's RDS Proxy uses this group. It lives here, next to the database,
+        # because the proxy construct adds a database ingress rule for its own group; with the
+        # group in the platform stack that rule would make the two stacks depend on each other.
+        self.platform_proxy_group = ec2.SecurityGroup(
+            self,
+            "PlatformProxyGroup",
+            vpc=self.vpc,
+            description="platform RDS Proxy",
+            allow_all_outbound=True,
+        )
+        self.database.connections.allow_default_port_from(
+            self.platform_proxy_group, "platform proxy to database"
+        )
+
+        # The platform service's images. Here rather than in the platform stack, so the first
+        # image can be pushed before the platform stack's functions are created (runbook).
+        self.platform_repository = ecr.Repository(
+            self,
+            "PlatformImages",
+            repository_name=f"getaudits-{stage}-platform",
+            image_scan_on_push=True,
+            lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+
+        self.web_bucket = s3.Bucket(
+            self,
+            "WebBucket",
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            encryption=s3.BucketEncryption.S3_MANAGED,
+            enforce_ssl=True,
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+        self.distribution = self._distribution(platform_api_domain)
+
+        self.user_pool, self.user_pool_client = self._cognito()
+
+        CfnOutput(self, "WebBucketName", value=self.web_bucket.bucket_name)
+        CfnOutput(self, "DistributionId", value=self.distribution.distribution_id)
+        CfnOutput(self, "SiteUrl", value=f"https://{self.distribution.distribution_domain_name}")
+        CfnOutput(self, "UserPoolId", value=self.user_pool.user_pool_id)
+        CfnOutput(self, "UserPoolClientId", value=self.user_pool_client.user_pool_client_id)
+        CfnOutput(self, "ImageRepository", value=self.platform_repository.repository_name)
+
+    def _distribution(self, platform_api_domain: str | None) -> cloudfront.Distribution:
+        bucket_origin = origins.S3BucketOrigin.with_origin_access_control(self.web_bucket)
+        spa = cloudfront.Function(
+            self,
+            "SpaRewrite",
+            code=cloudfront.FunctionCode.from_inline(SPA_REWRITE),
+            runtime=cloudfront.FunctionRuntime.JS_2_0,
+        )
+        # remotes.json changes on every release and rollback: never served from cache unchecked.
+        manifest_policy = cloudfront.CachePolicy(
+            self,
+            "ManifestCachePolicy",
+            min_ttl=Duration.seconds(0),
+            default_ttl=Duration.seconds(0),
+            max_ttl=Duration.seconds(60),
+            enable_accept_encoding_gzip=True,
+            enable_accept_encoding_brotli=True,
+        )
+        behaviours: dict[str, cloudfront.BehaviorOptions] = {
+            "/remotes.json": cloudfront.BehaviorOptions(
+                origin=bucket_origin,
+                cache_policy=manifest_policy,
+                viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            ),
+            # Versioned folders never change, so they cache for as long as CloudFront allows.
+            "/remotes/*": cloudfront.BehaviorOptions(
+                origin=bucket_origin,
+                cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
+                viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            ),
+        }
+        # The platform API lives in the platform stack, deployed after this one. Its domain is
+        # passed back as context for a second base deploy (runbook, T29).
+        if platform_api_domain:
+            behaviours["/api/platform/*"] = cloudfront.BehaviorOptions(
+                origin=origins.HttpOrigin(platform_api_domain),
+                cache_policy=cloudfront.CachePolicy.CACHING_DISABLED,
+                origin_request_policy=cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+                allowed_methods=cloudfront.AllowedMethods.ALLOW_ALL,
+                viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+            )
+        return cloudfront.Distribution(
+            self,
+            "Distribution",
+            default_root_object="index.html",
+            default_behavior=cloudfront.BehaviorOptions(
+                origin=bucket_origin,
+                cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
+                viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+                function_associations=[
+                    cloudfront.FunctionAssociation(
+                        function=spa, event_type=cloudfront.FunctionEventType.VIEWER_REQUEST
+                    )
+                ],
+            ),
+            additional_behaviors=behaviours,
+        )
+
+    def _cognito(self) -> tuple[cognito.UserPool, cognito.UserPoolClient]:
+        user_pool = cognito.UserPool(
+            self,
+            "UserPool",
+            self_sign_up_enabled=False,
+            sign_in_aliases=cognito.SignInAliases(email=True),
+            # Access token customisation in the pre token trigger needs the Essentials plan
+            # (plan R7: tier availability not verified; real check is AWS-only).
+            feature_plan=cognito.FeaturePlan.ESSENTIALS,
+            custom_attributes={"tenant_id": cognito.StringAttribute(mutable=False)},
+            account_recovery=cognito.AccountRecovery.EMAIL_ONLY,
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+        pre_token = lambda_.Function(
+            self,
+            "PreTokenFunction",
+            runtime=lambda_.Runtime.PYTHON_3_12,
+            handler="handler.handler",
+            code=lambda_.Code.from_asset(str(LAMBDAS / "pre_token")),
+            timeout=Duration.seconds(5),
+        )
+        user_pool.add_trigger(
+            cognito.UserPoolOperation.PRE_TOKEN_GENERATION_CONFIG,
+            pre_token,
+            cognito.LambdaVersion.V2_0,
+        )
+        site = f"https://{self.distribution.distribution_domain_name}/"
+        client = user_pool.add_client(
+            "WebClient",
+            generate_secret=False,
+            auth_flows=cognito.AuthFlow(user_srp=False),
+            o_auth=cognito.OAuthSettings(
+                flows=cognito.OAuthFlows(authorization_code_grant=True, implicit_code_grant=False),
+                scopes=[cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL],
+                callback_urls=[site],
+                logout_urls=[site],
+            ),
+            prevent_user_existence_errors=True,
+        )
+        user_pool.add_domain(
+            "HostedUi",
+            cognito_domain=cognito.CognitoDomainOptions(domain_prefix=f"getaudits-{self.stage}"),
+        )
+        return user_pool, client

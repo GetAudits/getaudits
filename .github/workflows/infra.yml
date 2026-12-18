@@ -1,0 +1,55 @@
+name: Infra
+
+# CDK app: assertion tests and `cdk synth` for both stages. No deploy job: deploys are run by the
+# product owner (CLAUDE.md, Safety; runbook in T29).
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/infra.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/infra.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  synth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: uv sync --frozen
+      - run: uv run pytest infra
+      # The region comes from the repository variable (plan A5). Until it is set, synth uses the
+      # made-up region the tests use: synth only checks the templates and never reaches AWS.
+      # CDK CLI pinned (plan A27).
+      - name: cdk synth (dev and pilot)
+        working-directory: infra
+        env:
+          REGION: ${{ vars.AWS_REGION || 'test-region-1' }}
+          CDK_DISABLE_VERSION_CHECK: "1"
+        run: |
+          # Synth only checks the templates, so any image tag will do here.
+          for stage in dev pilot; do
+            npx --yes aws-cdk@2.1151.0 synth -c stage="$stage" -c region="$REGION" \
+              -c platform_image_tag=ci --no-notices > /dev/null
+          done

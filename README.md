@@ -54,6 +54,78 @@ pnpm -r test
 
 Database tests read `GETAUDITS_TEST_DATABASE_URL` (default `postgresql://postgres:postgres@localhost:5433/getaudits`, the local throwaway compose credentials). Size budgets for the web bundles are in `web/budgets.json`.
 
+Builds and their checks:
+
+```
+pnpm -r build                  # tsc, vite, size budget and duplicate-React checks per package
+pnpm check:first-load          # host plus configuration within the first page load budget
+pnpm check:guardrails          # every file against the guard hook's rules
+```
+
+End to end, with Postgres running (`docker compose up -d`):
+
+```
+pnpm e2e                       # builds the stack, starts it, runs the four Playwright specs
+```
+
+`pnpm e2e` builds the host with the fake sign-in and two versions of the configuration remote into `web/e2e/.stack`, recreates a seeded database, then starts the fake issuer (port 8701), the platform service (8702) and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand: `uv run python tools/local-stack.py issuer`, `... platform`, and `node web/e2e/stack/gateway.mjs`, then sign in with a subject such as `e2e-a-admin`.
+
+## Start a new module
+
+Every module starts from the two templates: `services/_template` (Python service) and `web/remotes/_template` (React remote). Pick a lowercase name with letters and digits only (for example `audits`), then:
+
+```
+cp -r services/_template services/<module>
+cp -r web/remotes/_template web/remotes/<module>
+```
+
+In both copies replace `template` with the module name and `Template` with its capitalised form, in folder names, file names and file contents (the package becomes `getaudits_<module>`, the routes `/api/<module>`, the remote `@getaudits/remote-<module>`). Add the remote to `web/tools/checks/federation-allowlist.json` with the same reason the template has (plan R2). Then run, from the repository root:
+
+```
+uv sync --all-packages
+uv run ruff check --fix services/<module>
+uv run ruff format services/<module>
+uv run ruff check services/<module>
+uv run ruff format --check services/<module>
+uv run pytest services/<module>
+pnpm install --prefer-offline --no-frozen-lockfile
+pnpm --filter @getaudits/remote-<module> lint
+pnpm --filter @getaudits/remote-<module> test
+pnpm --filter @getaudits/remote-<module> build
+pnpm --filter @getaudits/remote-<module> dev    # the remote in the stub host
+```
+
+`uv run python tools/check_templates.py` does exactly this on a copy of the repository in a temporary folder (CI runs it in `templates.yml`). A new module also needs its own workflows (copy `web-remote-configuration.yml` and `service-platform.yml`), an entry in `remotes.json` on its first deploy, and, once it has tables, its own schema, migrations, forced row-level security and a cross-tenant test, as the platform service has.
+
+## Infrastructure: cdk synth
+
+The CDK app in `infra/` has two stages, `dev` and `pilot`, and takes the region only from context. Synth checks the templates without touching AWS:
+
+```
+cd infra
+npx --yes aws-cdk@2.1151.0 synth -c stage=dev -c region=<region> -c platform_image_tag=<tag>
+uv run pytest infra             # template assertions, from the repository root
+```
+
+`platform_image_tag` is the platform image tag that is live; for synth alone any value will do. Stacks are `getaudits-<stage>-base` (VPC, Aurora, Cognito, web bucket, CloudFront) and `getaudits-<stage>-platform` (API and migration functions, HTTP API, RDS Proxy, alarm). Optional context `platform_api_domain` adds the CloudFront route to the platform API. Deploying is for the product owner: see [docs/runbook.md](docs/runbook.md).
+
+## Release and rollback of a remote
+
+A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job in the remote's workflow uploads the folder, then points `remotes.json` at it. Rollback rewrites only that remote's entry, and the host files stay as they are:
+
+```
+pnpm --filter @getaudits/manifest build
+node web/tools/manifest/bin/manifest.mjs verify --store s3://<web bucket>
+node web/tools/manifest/bin/manifest.mjs set-version configuration <version> --store s3://<web bucket>
+node web/tools/manifest/bin/manifest.mjs rollback configuration --store s3://<web bucket>
+```
+
+`rollback configuration` without a version goes back to the version before the current one (from `remotes-history.json`). The tool refuses a version that was never uploaded, and refuses to write if `remotes.json` changed meanwhile (exit 2: run it again). Then refresh `/remotes.json` in CloudFront (`aws cloudfront create-invalidation --paths /remotes.json`). Locally the same commands work with `--store <folder>`.
+
+## Deploying
+
+Nothing in this repository deploys by itself: deploy jobs run only on `main`, behind the GitHub environment `dev`, and need approval. The first deploy, the AWS setup and every check that needs a real account are in the product owner's checklist: [docs/runbook.md](docs/runbook.md).
+
 ## Reference inputs
 
 - Recorded live portal: `screens/output-live/mapping/` (screens), `screens/output-live/api/` (API responses), `api-endpoints.json`

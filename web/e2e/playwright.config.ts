@@ -1,0 +1,47 @@
+import { defineConfig } from "@playwright/test";
+import { GATEWAY, ISSUER_PORT, PLATFORM_PORT, REPO } from "./stack/config.mjs";
+
+// Headless Edge by default (installed on Windows, no browser download); CI sets
+// PW_CHANNEL=chromium after `playwright install chromium` (T26).
+const channel = process.env.PW_CHANNEL ?? "msedge";
+
+export default defineConfig({
+  testDir: "tests",
+  // One worker: the rollback spec rewrites the shared remotes.json.
+  workers: 1,
+  fullyParallel: false,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  timeout: 30_000,
+  expect: { timeout: 10_000 },
+  reporter: [["list"]],
+  use: {
+    baseURL: GATEWAY,
+    headless: true,
+    channel: channel === "chromium" ? undefined : channel,
+    trace: "retain-on-failure",
+  },
+  // Started after `node stack/prepare.mjs` (the e2e script) has built everything.
+  webServer: [
+    {
+      command: "uv run python tools/local-stack.py issuer",
+      cwd: REPO,
+      url: `http://127.0.0.1:${ISSUER_PORT}/.well-known/jwks.json`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run python tools/local-stack.py platform",
+      cwd: REPO,
+      url: `http://127.0.0.1:${PLATFORM_PORT}/api/platform/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: "node stack/gateway.mjs",
+      url: `${GATEWAY}/health`,
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+  ],
+});

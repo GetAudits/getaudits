@@ -1,0 +1,22 @@
+/* global URL */
+// Ports and paths of the end to end stack, shared by prepare.mjs, gateway.mjs, the Playwright
+// config and the specs. Ports match tools/local-stack.py.
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const REPO = fileURLToPath(new URL("../../../", import.meta.url));
+export const STACK_DIR = join(REPO, "web/e2e/.stack");
+export const HOST_DIR = join(STACK_DIR, "host");
+/** The local remote store, laid out like the web bucket: remotes.json and remotes/<name>/<version>/. */
+export const CDN_DIR = join(STACK_DIR, "cdn");
+
+export const GATEWAY_PORT = 4300;
+export const ISSUER_PORT = 8701;
+export const PLATFORM_PORT = 8702;
+export const GATEWAY = `http://127.0.0.1:${GATEWAY_PORT}`;
+
+/** Two builds of the configuration remote, for the rollback spec. */
+export const VERSIONS = ["1.0.0", "2.0.0"];
+
+export const remoteBase = (name, version) => `${GATEWAY}/remotes/${name}/${version}/`;
+export const remoteEntry = (name, version) => `${remoteBase(name, version)}mf-manifest.json`;

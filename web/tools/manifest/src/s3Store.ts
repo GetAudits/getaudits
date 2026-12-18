@@ -2,7 +2,7 @@ import { ConflictError, type ObjectStore, type PutOptions, type StoredObject } f
 
 /**
  * The S3 calls the store needs, shaped after GetObject, PutObject and HeadObject. A real client
- * is wired in by the deploy pipeline (T26); this package does not depend on the AWS SDK.
+ * comes from `fromAwsSdk` (awsS3.ts), which bin/manifest.mjs builds from the AWS SDK.
  * PutObject supports `If-Match` and `If-None-Match: *` and answers 412 when they fail.
  */
 export interface S3Like {

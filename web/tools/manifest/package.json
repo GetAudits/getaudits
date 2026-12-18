@@ -15,5 +15,8 @@
   "devDependencies": {
     "@getaudits/host-contract": "workspace:*",
     "vite": "8.4.4"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1193.0"
   }
 }

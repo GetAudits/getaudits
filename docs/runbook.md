@@ -1,0 +1,60 @@
+# Runbook: first deploy and AWS-only checks
+
+For the product owner. Feature 001 was built and tested without AWS: templates were checked with `cdk synth` and assertion tests, the deploy jobs were checked as text, and the manifest tool's S3 path was tested with a stand-in client. **The steps below have not been run against AWS.** Expect to correct names, limits and permissions on the first real run, and record what changed in `specs/features/001-foundation/tasks.md`.
+
+Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the like) are for you to run; the repository's guard hook blocks them for Claude.
+
+## 1. Decide
+
+- [ ] **Region.** One AWS region for both stages. It is passed as context (`-c region=<region>`) and set as the repository variable `AWS_REGION`; no code holds a region name (plan A5).
+- [ ] **Domain.** The site starts on the CloudFront domain (`https://<id>.cloudfront.net`). A custom domain needs a certificate in `us-east-1` for CloudFront and a change to the base stack; not built yet.
+- [ ] **AWS account and role.** An account per stage, or one account for both. A deploy role that GitHub Actions can assume through OIDC (an IAM OIDC identity provider for `token.actions.githubusercontent.com`, trust limited to this repository and the `dev` environment). Its ARN goes in `AWS_DEPLOY_ROLE_ARN`. It needs: S3 write on the web bucket, CloudFront invalidation on the distribution, ECR push on the platform repository, and Lambda update and invoke on the two platform functions. Nothing else.
+- [ ] **Hosted UI domain.** The Cognito hosted UI domain uses the prefix `getaudits-<stage>`. If it is taken in your region, change `domain_prefix` in `infra/stacks/base.py`.
+- [ ] **Pending decisions in the plan.** A25: add `pyyaml` so the workflow tests parse YAML (now they read it as text). A28: database passwords reach the functions as CloudFormation secret references in their environment (no AWS SDK needed, but readable by anyone allowed to read the function configuration, and a rotated password needs a stack deploy), or a run-time read with `boto3`.
+
+## 2. GitHub settings
+
+- [ ] **The GitHub environment `dev`**, with **required reviewers** (you). Every deploy job waits there for approval.
+- [ ] **Repository variables** (Settings, Secrets and variables, Actions, Variables). No secrets are needed; AWS access comes from the OIDC role.
+
+| Variable | Value | Where it comes from |
+|---|---|---|
+| `AWS_REGION` | the region chosen above | your decision |
+| `AWS_DEPLOY_ROLE_ARN` | the deploy role's ARN | IAM |
+| `WEB_BUCKET` | web bucket name | base stack output `WebBucketName` |
+| `CLOUDFRONT_DISTRIBUTION_ID` | distribution id | base stack output `DistributionId` |
+| `SITE_URL` | `https://<distribution domain>` without a trailing slash | base stack output `SiteUrl` |
+| `PLATFORM_ECR_REPOSITORY` | `getaudits-dev-platform` | base stack output `ImageRepository` |
+| `PLATFORM_API_FUNCTION` | `getaudits-dev-platform-api` | platform stack output `ApiFunctionName` |
+| `PLATFORM_MIGRATE_FUNCTION` | `getaudits-dev-platform-migrate` | platform stack output `MigrateFunctionName` |
+
+## 3. First deploy, in order
+
+The platform functions need an image in the repository before they can be created (the repository is in the base stack for that reason), and the base stack needs the platform API's domain for its `/api/platform/*` route. So the order is:
+
+1. [ ] `cdk bootstrap` the account and region (once per account and region).
+2. [ ] Deploy **`getaudits-<stage>-base`**: `cd infra && npx --yes aws-cdk@2.1151.0 deploy getaudits-dev-base -c stage=dev -c region=<region> -c platform_image_tag=first`. Termination protection is on. Note the outputs, including `ImageRepository`.
+3. [ ] Push the **first image** to that repository: `aws ecr get-login-password | docker login --username AWS --password-stdin <registry>`, then `docker build -f services/platform/Dockerfile -t <registry>/getaudits-dev-platform:first .` and `docker push <registry>/getaudits-dev-platform:first`.
+4. [ ] Deploy **`getaudits-<stage>-platform`** with `-c platform_image_tag=first`. Note the output `ApiDomain`.
+5. [ ] Invoke the migration function once: `aws lambda invoke --function-name getaudits-dev-platform-migrate --payload '{}' --cli-binary-format raw-in-base64-out out.json`; `out.json` must say `"status":"ok"`.
+6. [ ] Deploy **base again** with `-c platform_api_domain=<ApiDomain>`, which adds the CloudFront route to the API.
+7. [ ] Set the repository variables (section 2), then merge to `main` (or re-run the workflows) and approve the deploy jobs: host first, then the configuration remote. The first remote deploy writes `remotes.json` from `web/remotes/configuration/remote.json`.
+8. [ ] Create a tenant and the first users: seed the tenant in the database (see `getaudits_platform.seed` for the shape; do not use the demo seed in a shared stage), create each Cognito user with the custom attribute `tenant_id` set to the tenant's id, and add the matching user row with `auth_subject` equal to the Cognito `sub`.
+
+Later platform stack deploys must pass the tag that is live (`-c platform_image_tag=<tag>`), or CloudFormation moves the functions back to the tag in the template; the pipeline moves them to each new image (plan A26).
+
+## 4. Checks that need a real account
+
+- [ ] **Cognito and `tenant_id`.** Sign in through the hosted UI and confirm the access token carries `tenant_id` (pre token trigger, event version 2). Access token customisation needs the Essentials plan, which the base stack selects; tier availability was not verified (plan risk R7). If the claim is missing, the fallback in the plan is the ID token.
+- [ ] **CloudFront caching.** `/remotes.json` is fetched fresh after a release (cache policy with minimum and default TTL 0); `/remotes/<name>/<version>/` files cache long; an app route such as `/configuration/locations` returns the page shell, and a missing remote file returns 404.
+- [ ] **RDS Proxy pinning.** Use the app for a few minutes, then check the CloudWatch metric `DatabaseConnectionsCurrentlySessionPinned` for the platform proxy: it should stay at 0. The alarm `PinnedConnections` fires above 0 (plan R3).
+- [ ] **Migration on deploy.** Approve a platform deploy and confirm the job stops, and the API keeps its image, when the migration answers anything but ok.
+- [ ] **Rollback.** `manifest.mjs rollback configuration --store s3://<web bucket>`, invalidate `/remotes.json`, reload: the earlier version loads and the host files are unchanged.
+- [ ] **Size on a real phone.** The budgets (host 180 KB, remote 50 KB, first page load 220 KB, compressed) are checked in CI; load the site on a mid-range phone over a field-grade connection and note the time to the first screen (plan, Field first).
+- [ ] **Costs.** Sizes in the stacks (Aurora 0.5 to 2 ACU, one NAT gateway, Lambda memory) are plan choices; costs were not verified.
+
+## 5. Rolling back
+
+- A remote: section "Release and rollback of a remote" in the README.
+- The platform service: point both functions at the previous image tag (`aws lambda update-function-code --image-uri <registry>/getaudits-dev-platform:<previous tag>`). Migrations are not rolled back by this; a migration that must be undone needs a new migration.
+- The host: re-run the host workflow on the previous commit and approve its deploy.
