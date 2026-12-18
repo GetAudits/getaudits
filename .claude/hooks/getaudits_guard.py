@@ -10,6 +10,7 @@ problem back to Claude (post). Exit 0 lets it through.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import shutil
@@ -25,8 +26,14 @@ EM_DASH = "\u2014"
 BLOCKED_SHELL = [
     (r"\bgit\s+push\b", "git push is not allowed: the user pushes (CLAUDE.md, Safety)."),
     (r"\bgit\s+commit\b[^\n]*--no-verify", "Committing with --no-verify skips checks."),
-    (r"\bcdk\s+(deploy|destroy|bootstrap)\b", "CDK deploy, destroy and bootstrap are for the product owner; use cdk synth."),
-    (r"\b(sam|terraform|pulumi)\s+(deploy|apply|destroy|up)\b", "Cloud deploys are for the product owner."),
+    (
+        r"\bcdk\s+(deploy|destroy|bootstrap)\b",
+        "CDK deploy, destroy and bootstrap are for the product owner; use cdk synth.",
+    ),
+    (
+        r"\b(sam|terraform|pulumi)\s+(deploy|apply|destroy|up)\b",
+        "Cloud deploys are for the product owner.",
+    ),
     (
         r"\baws\s+\S+\s+(?!(describe|list|get|ls|help)\b)[a-z]",
         "Only read-only aws commands (describe, list, get, ls) are allowed.",
@@ -86,10 +93,16 @@ def check_write(path_str: str, text: str) -> None:
     in_tests = "/tests/" in f"/{rel}" or Path(rel).name.startswith("test_")
     if is_code and rel.startswith(CODE_DIRS):
         if not plan_approved():
-            block("no feature has an approved plan yet; code waits for the plan gate (constitution Article 1).")
+            block(
+                "no feature has an approved plan yet; "
+                "code waits for the plan gate (constitution Article 1)."
+            )
         if not in_tests:
             if re.search(r"\bset_config\s*\(", text):
-                block(f"{rel}: use BEGIN + SET LOCAL app.tenant_id, never set_config (it pins RDS Proxy).")
+                block(
+                    f"{rel}: use BEGIN + SET LOCAL app.tenant_id, "
+                    "never set_config (it pins RDS Proxy)."
+                )
             if re.search(r"(?<!NO)BYPASSRLS", text, re.IGNORECASE):
                 block(f"{rel}: no role may have BYPASSRLS (ADR-002 rule 4). NOBYPASSRLS is fine.")
 
@@ -98,16 +111,24 @@ def ruff_file(path_str: str) -> None:
     rel = rel_to_ga(path_str)
     if rel is None or not rel.endswith(".py"):
         return
-    uv = shutil.which("uv")
-    if uv is None or not (GA / "pyproject.toml").exists():
+    if not (GA / "pyproject.toml").exists():
         return  # tooling not set up yet (task T1); nothing to run
+    found = shutil.which("uv")
+    if found:
+        uv = [found]
+    elif importlib.util.find_spec("uv") is not None:
+        uv = [sys.executable, "-m", "uv"]  # installed with pip --user, not on PATH yet
+    else:
+        return
     target = str(GA / rel)
     run = {"cwd": GA, "capture_output": True, "text": True, "timeout": 60}
-    subprocess.run([uv, "run", "ruff", "check", "--fix", "--quiet", target], **run, check=False)
-    subprocess.run([uv, "run", "ruff", "format", "--quiet", target], **run, check=False)
-    res = subprocess.run([uv, "run", "ruff", "check", target], **run, check=False)
+    subprocess.run([*uv, "run", "ruff", "check", "--fix", "--quiet", target], **run, check=False)
+    subprocess.run([*uv, "run", "ruff", "format", "--quiet", target], **run, check=False)
+    res = subprocess.run([*uv, "run", "ruff", "check", target], **run, check=False)
     if res.returncode != 0:
-        sys.stderr.write(f"ruff found problems it could not fix in {rel}:\n{res.stdout}{res.stderr}")
+        sys.stderr.write(
+            f"ruff found problems it could not fix in {rel}:\n{res.stdout}{res.stderr}"
+        )
         sys.exit(2)
 
 
