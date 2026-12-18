@@ -145,9 +145,11 @@ def test_only_approved_deploy_jobs_on_main_get_aws_tokens(name: str) -> None:
     for job, block in found.items():
         if job == "deploy":
             assert "environment:" in block, "deploy needs a GitHub environment (approval)"
-            # The whole condition, so nothing like `always() ||` can widen it.
+            # The whole condition, so nothing like `always() ||` can widen it. A deploy also
+            # waits until the product owner has set up AWS (the deploy role variable).
             assert re.search(
-                r"^    if: github\.event_name == 'push' && github\.ref == 'refs/heads/main'$",
+                r"^    if: github\.event_name == 'push' && github\.ref == 'refs/heads/main'"
+                r" && vars\.AWS_DEPLOY_ROLE_ARN != ''$",
                 block,
                 flags=re.MULTILINE,
             )

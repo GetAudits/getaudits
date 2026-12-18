@@ -14,7 +14,7 @@ Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the 
 
 ## 2. GitHub settings
 
-- [ ] **The GitHub environment `dev`**, with **required reviewers** (you). Every deploy job waits there for approval.
+- [ ] **The GitHub environment `dev`**, with **required reviewers** (you). Every deploy job waits there for approval. GitHub created `dev` automatically on the first run, **without** reviewers, so add them before anything else. Deploy jobs are skipped until `AWS_DEPLOY_ROLE_ARN` is set, so set that variable last.
 - [ ] **Repository variables** (Settings, Secrets and variables, Actions, Variables). No secrets are needed; AWS access comes from the OIDC role.
 
 | Variable | Value | Where it comes from |
