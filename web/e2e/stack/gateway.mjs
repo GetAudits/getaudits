@@ -1,0 +1,99 @@
+/* global process, console, fetch, Buffer, URL */
+// One origin for the browser, standing in for CloudFront (plan, AWS: behaviours):
+//   /api/*                  -> platform service (127.0.0.1:8702)
+//   /issuer/*               -> fake issuer (127.0.0.1:8701), so the browser needs no CORS
+//   /remotes.json           -> local remote store, Cache-Control: no-cache (research Q7)
+//   /remotes/<name>/<v>/*   -> local remote store, versioned and long cached
+//   anything else           -> host build, with index.html for app routes
+import { createReadStream, existsSync, statSync } from "node:fs";
+import { createServer } from "node:http";
+import { extname, join, normalize, sep } from "node:path";
+import { Readable } from "node:stream";
+import { CDN_DIR, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT } from "./config.mjs";
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+};
+
+/** A file under root for a URL path, or null; refuses paths that climb out of root. */
+function fileUnder(root, urlPath) {
+  const path = normalize(join(root, decodeURIComponent(urlPath)));
+  if (path !== root && !path.startsWith(root + sep)) return null;
+  return existsSync(path) && statSync(path).isFile() ? path : null;
+}
+
+function sendFile(res, path, cacheControl) {
+  res.writeHead(200, {
+    "Content-Type": TYPES[extname(path)] ?? "application/octet-stream",
+    "Cache-Control": cacheControl,
+  });
+  createReadStream(path).pipe(res);
+}
+
+async function proxy(req, res, target) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const headers = { ...req.headers };
+  delete headers.host;
+  delete headers.connection;
+  try {
+    const upstream = await fetch(target, {
+      method: req.method,
+      headers,
+      body: chunks.length > 0 ? Buffer.concat(chunks) : undefined,
+      redirect: "manual",
+    });
+    const out = {};
+    upstream.headers.forEach((value, key) => {
+      if (!["content-encoding", "content-length", "transfer-encoding", "connection"].includes(key)) out[key] = value;
+    });
+    res.writeHead(upstream.status, out);
+    if (upstream.body) Readable.fromWeb(upstream.body).pipe(res);
+    else res.end();
+  } catch (err) {
+    res.writeHead(502, { "Content-Type": "text/plain" });
+    res.end(`gateway: ${target} is not reachable (${err.message})`);
+  }
+}
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url ?? "/", "http://gateway.local");
+  const path = url.pathname;
+  if (path.startsWith("/api/")) return proxy(req, res, `http://127.0.0.1:${PLATFORM_PORT}${path}${url.search}`);
+  if (path.startsWith("/issuer/")) {
+    return proxy(req, res, `http://127.0.0.1:${ISSUER_PORT}${path.slice("/issuer".length)}${url.search}`);
+  }
+  if (path === "/remotes.json" || path.startsWith("/remotes/")) {
+    const file = fileUnder(CDN_DIR, path);
+    if (!file) {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      return res.end("not found");
+    }
+    return sendFile(res, file, path === "/remotes.json" ? "no-cache" : "public, max-age=31536000, immutable");
+  }
+  if (path === "/health") {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    return res.end("ok");
+  }
+  const file = fileUnder(HOST_DIR, path === "/" ? "/index.html" : path);
+  if (file) return sendFile(res, file, file.endsWith("index.html") ? "no-cache" : "public, max-age=31536000");
+  if (path.startsWith("/assets/") || extname(path)) {
+    res.writeHead(404, { "Content-Type": "text/plain" });
+    return res.end("not found");
+  }
+  return sendFile(res, join(HOST_DIR, "index.html"), "no-cache");
+});
+
+if (!existsSync(join(HOST_DIR, "index.html"))) {
+  console.error("gateway: no host build; run `pnpm --filter @getaudits/e2e prepare-stack` first.");
+  process.exit(2);
+}
+server.listen(GATEWAY_PORT, "127.0.0.1", () => console.log(`gateway on http://127.0.0.1:${GATEWAY_PORT}`));

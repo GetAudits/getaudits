@@ -1,0 +1,15 @@
+{
+  "name": "@getaudits/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End to end suite (T24): builds the host and the configuration remote, starts the local stack and runs Playwright.",
+  "scripts": {
+    "prepare-stack": "node stack/prepare.mjs",
+    "e2e": "node stack/prepare.mjs && playwright test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

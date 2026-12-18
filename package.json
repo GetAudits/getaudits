@@ -8,6 +8,7 @@
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "build": "pnpm -r build",
+    "e2e": "pnpm --filter @getaudits/e2e e2e",
     "check:first-load": "node web/tools/checks/bin/check-size.mjs first-load web/host/dist web/remotes/configuration/dist",
     "check:guardrails": "uv run python tools/guardrails_scan.py",
     "format": "prettier --write ."

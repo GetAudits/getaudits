@@ -263,7 +263,7 @@ Rollback of a remote: `manifest set-version configuration <previous>` (or the `r
 - `docker compose up -d` starts Postgres 16. Tests read `GETAUDITS_TEST_DATABASE_URL`; a local Postgres install works the same way.
 - `uv run pytest` in `services/shared` and `services/platform`; the fixtures create a fresh database, run Alembic, and make two tenants.
 - The fake issuer runs in-process in tests and as `python -m getaudits_shared.testing.fake_issuer` for the end to end stack.
-- `pnpm e2e` builds host and remote, starts Postgres (compose), the fake issuer, the platform service (uvicorn) and `vite preview` for host and remote, then runs Playwright.
+- `pnpm e2e` builds the host (fake sign-in) and two versions of the configuration remote, recreates a seeded database in the compose Postgres, then starts the fake issuer, the platform service (uvicorn) and one local gateway, and runs Playwright. The gateway replaces `vite preview` (T24): it gives the browser one origin laid out like CloudFront (`/api/*`, `/issuer/*`, `/remotes.json`, `/remotes/<name>/<version>/`, host files), so the rollback spec can use the real manifest tool against a store shaped like the web bucket. Postgres must already be running (`docker compose up -d`).
 - Checks that need AWS and are not run by the implementer: any `cdk deploy`, real Cognito sign-in, CloudFront cache behaviour, RDS Proxy pinning metric, real-phone size check. `cdk synth` and the CDK assertion tests run locally.
 
 ## Test plan
