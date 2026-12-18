@@ -39,12 +39,13 @@ jobs:
           node-version: 22
       - run: uv sync --frozen
       - run: uv run pytest infra
-      # The region comes from the repository variable, never a literal (plan A5). The CDK CLI
-      # version is pinned when T27 adds the app.
+      # The region comes from the repository variable, never a literal (plan A5). CDK CLI pinned
+      # (plan A27).
       - name: cdk synth (dev and pilot)
         working-directory: infra
         env:
           REGION: ${{ vars.AWS_REGION }}
+          CDK_DISABLE_VERSION_CHECK: "1"
         run: |
-          npx --yes cdk synth -c stage=dev -c region="$REGION" > /dev/null
-          npx --yes cdk synth -c stage=pilot -c region="$REGION" > /dev/null
+          npx --yes aws-cdk@2.1151.0 synth -c stage=dev -c region="$REGION" --no-notices > /dev/null
+          npx --yes aws-cdk@2.1151.0 synth -c stage=pilot -c region="$REGION" --no-notices > /dev/null
