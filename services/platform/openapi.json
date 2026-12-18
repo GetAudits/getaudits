@@ -41,6 +41,77 @@
         "title": "ActionScope",
         "type": "object"
       },
+      "CatalogueOut": {
+        "properties": {
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogueRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "levels",
+          "rows"
+        ],
+        "title": "CatalogueOut",
+        "type": "object"
+      },
+      "CatalogueRowOut": {
+        "properties": {
+          "actionsByLevel": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Actionsbylevel",
+            "type": "object"
+          },
+          "ceiling": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Ceiling",
+            "type": "object"
+          },
+          "comingSoon": {
+            "title": "Comingsoon",
+            "type": "boolean"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "label",
+          "group",
+          "ceiling",
+          "comingSoon",
+          "actionsByLevel"
+        ],
+        "title": "CatalogueRowOut",
+        "type": "object"
+      },
       "CompanyIn": {
         "properties": {
           "code": {
@@ -1796,6 +1867,24 @@
           }
         },
         "summary": "Signed-in user, tenant and entitlement"
+      }
+    },
+    "/api/platform/permission-catalogue": {
+      "get": {
+        "operationId": "get_catalogue_api_platform_permission_catalogue_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Feature access rows, levels and licence ceilings"
       }
     }
   }

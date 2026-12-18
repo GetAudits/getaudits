@@ -27,6 +27,54 @@ export type ActionScope = {
 };
 
 /**
+ * CatalogueOut
+ */
+export type CatalogueOut = {
+    /**
+     * Levels
+     */
+    levels: Array<string>;
+    /**
+     * Rows
+     */
+    rows: Array<CatalogueRowOut>;
+};
+
+/**
+ * CatalogueRowOut
+ */
+export type CatalogueRowOut = {
+    /**
+     * Actionsbylevel
+     */
+    actionsByLevel: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Ceiling
+     */
+    ceiling: {
+        [key: string]: string;
+    };
+    /**
+     * Comingsoon
+     */
+    comingSoon: boolean;
+    /**
+     * Feature
+     */
+    feature: string;
+    /**
+     * Group
+     */
+    group: string;
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
  * CompanyIn
  */
 export type CompanyIn = {
@@ -996,3 +1044,19 @@ export type GetMeApiPlatformMeGetResponses = {
 };
 
 export type GetMeApiPlatformMeGetResponse = GetMeApiPlatformMeGetResponses[keyof GetMeApiPlatformMeGetResponses];
+
+export type GetCatalogueApiPlatformPermissionCatalogueGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/permission-catalogue';
+};
+
+export type GetCatalogueApiPlatformPermissionCatalogueGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueOut;
+};
+
+export type GetCatalogueApiPlatformPermissionCatalogueGetResponse = GetCatalogueApiPlatformPermissionCatalogueGetResponses[keyof GetCatalogueApiPlatformPermissionCatalogueGetResponses];

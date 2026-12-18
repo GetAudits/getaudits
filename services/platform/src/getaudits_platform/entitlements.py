@@ -22,14 +22,12 @@ from typing import Any
 from getaudits_shared.entitlement import Capsule, Entitlement
 from psycopg import AsyncCursor
 
+from getaudits_platform.features import full_grants
+
 COMPANY_ACTIONS = tuple(f"company:portal:{v}" for v in ("view", "create", "edit", "archive"))
 LOCATION_ACTIONS = tuple(f"location:portal:{v}" for v in ("view", "create", "edit", "archive"))
-PILOT_GRANTS: dict[str, tuple[str, ...]] = {
-    "feat:companies": COMPANY_ACTIONS,
-    "feat:locations": LOCATION_ACTIONS,
-}
 SYSTEM_GRANTS: dict[str, dict[str, tuple[str, ...]]] = {
-    "FULL": PILOT_GRANTS,
+    "FULL": full_grants(),  # every configuration row at full (feature 002, plan A5)
     "LITE": {},
     "GUEST": {},
 }

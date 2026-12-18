@@ -10,7 +10,7 @@ from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
 from psycopg_pool import AsyncConnectionPool
 
-from getaudits_platform.routes import companies, hierarchy, locations, me
+from getaudits_platform.routes import catalogue, companies, hierarchy, locations, me
 
 API_PREFIX = "/api/platform"
 
@@ -62,5 +62,6 @@ def create_app(
     router.include_router(companies.router)
     router.include_router(locations.router)
     router.include_router(hierarchy.router)
+    router.include_router(catalogue.router)
     app.include_router(router)
     return app
