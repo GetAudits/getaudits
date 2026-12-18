@@ -39,12 +39,13 @@ jobs:
           node-version: 22
       - run: uv sync --frozen
       - run: uv run pytest infra
-      # The region comes from the repository variable, never a literal (plan A5). CDK CLI pinned
-      # (plan A27).
+      # The region comes from the repository variable (plan A5). Until it is set, synth uses the
+      # made-up region the tests use: synth only checks the templates and never reaches AWS.
+      # CDK CLI pinned (plan A27).
       - name: cdk synth (dev and pilot)
         working-directory: infra
         env:
-          REGION: ${{ vars.AWS_REGION }}
+          REGION: ${{ vars.AWS_REGION || 'test-region-1' }}
           CDK_DISABLE_VERSION_CHECK: "1"
         run: |
           # Synth only checks the templates, so any image tag will do here.
