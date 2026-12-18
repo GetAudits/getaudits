@@ -1,0 +1,205 @@
+import { useCan } from "@getaudits/host-contract";
+import {
+  Button,
+  Checkbox,
+  ConfirmDialog,
+  DataTable,
+  EmptyState,
+  ErrorPanel,
+  FilterBar,
+  PageHeader,
+  SearchBox,
+  useToast,
+  type Column,
+} from "@getaudits/ui-kit";
+import { useCallback, useState } from "react";
+import { usePlatformClient } from "../api/client";
+import { problemOf } from "../api/errors";
+import { ACTIONS } from "../features";
+import { usePagedList } from "../shared/usePagedList";
+import { LocationFormDialog } from "./LocationFormDialog";
+import {
+  archiveLocation,
+  createLocation,
+  DEFAULT_LOCATION_QUERY,
+  listLocations,
+  LOCATION_STATUS,
+  updateLocation,
+  type LocationIn,
+  type LocationOut,
+  type LocationQuery,
+} from "./locationsApi";
+
+type Editing = { mode: "create" } | { mode: "edit"; location: LocationOut } | null;
+
+const COLUMNS: Column<LocationOut>[] = [
+  { key: "name", header: "Name" },
+  { key: "code", header: "Code" },
+  { key: "city", header: "City", render: (l) => l.city ?? "" },
+  { key: "timeZone", header: "Time zone" },
+  {
+    key: "tags",
+    header: "Tags",
+    render: (l) =>
+      l.tags.length > 0 ? (
+        <span className="ga-tags__list">
+          {l.tags.map((t) => (
+            <span key={t} className="ga-tag">
+              {t}
+            </span>
+          ))}
+        </span>
+      ) : (
+        ""
+      ),
+  },
+  {
+    key: "status",
+    header: "Status",
+    render: (l) => <span className="ga-tag">{l.status === LOCATION_STATUS.archived ? "Archived" : "Active"}</span>,
+  },
+];
+
+/**
+ * Locations of the selected company with server paging and filters, plus create, edit and
+ * archive (FR-001-10). The server returns only locations in the user's scope (AC-001-08).
+ */
+export function LocationsPage() {
+  const client = usePlatformClient();
+  const toast = useToast();
+  const canCreate = useCan(ACTIONS.location.create);
+  const canEdit = useCan(ACTIONS.location.edit);
+  const canArchive = useCan(ACTIONS.location.archive);
+
+  const load = useCallback((q: LocationQuery, signal: AbortSignal) => listLocations(client, q, signal), [client]);
+  const { query, data, loading, error, reload, filter, setPage, reset } = usePagedList(DEFAULT_LOCATION_QUERY, load);
+  // Bumped by "Clear filters" so the uncontrolled search boxes start empty again.
+  const [filterKey, setFilterKey] = useState(0);
+  const [editing, setEditing] = useState<Editing>(null);
+  const [archiving, setArchiving] = useState<LocationOut | null>(null);
+  const [archiveBusy, setArchiveBusy] = useState(false);
+
+  async function save(body: LocationIn): Promise<void> {
+    if (editing?.mode === "edit") {
+      await updateLocation(client, editing.location.id, body);
+      toast.show({ message: "Location updated", tone: "success" });
+    } else {
+      await createLocation(client, body);
+      toast.show({ message: "Location created", tone: "success" });
+    }
+    setEditing(null);
+    reload();
+  }
+
+  async function confirmArchive(): Promise<void> {
+    if (!archiving) return;
+    setArchiveBusy(true);
+    try {
+      await archiveLocation(client, archiving.id);
+      toast.show({ message: "Location archived", tone: "success" });
+      reload();
+    } catch (err) {
+      toast.show({ message: problemOf(err).message, tone: "error" });
+    } finally {
+      setArchiveBusy(false);
+      setArchiving(null);
+    }
+  }
+
+  const activeFilters = [query.search, query.code, query.tag, query.archived].filter(Boolean).length;
+  const showActions = canEdit || canArchive;
+
+  return (
+    <>
+      <PageHeader
+        title="Locations"
+        actions={
+          canCreate ? (
+            <Button variant="primary" onClick={() => setEditing({ mode: "create" })}>
+              New location
+            </Button>
+          ) : undefined
+        }
+      />
+      {error ? (
+        <ErrorPanel title="Could not load locations" message={error.message} code={error.code} onRetry={reload} />
+      ) : (
+        <DataTable
+          caption="Locations"
+          columns={COLUMNS}
+          rows={data?.items ?? []}
+          getRowId={(l) => l.id}
+          page={query.page}
+          size={query.size}
+          total={data?.total ?? 0}
+          loading={loading}
+          onChange={({ page, size }) => setPage(page, size)}
+          emptyState={<EmptyState title="No locations found" description="Change the filters or add a location." />}
+          filters={
+            <FilterBar
+              activeCount={activeFilters}
+              onClear={() => {
+                setFilterKey((k) => k + 1);
+                reset();
+              }}
+            >
+              <SearchBox
+                key={`search-${filterKey}`}
+                label="Search locations"
+                placeholder="Search by name or code"
+                onSearch={(search) => filter({ search })}
+              />
+              <SearchBox key={`code-${filterKey}`} label="Code" showLabel onSearch={(code) => filter({ code })} />
+              <SearchBox key={`tag-${filterKey}`} label="Tag" showLabel onSearch={(tag) => filter({ tag })} />
+              <Checkbox
+                label="Show archived"
+                checked={query.archived}
+                onChange={(e) => filter({ archived: e.target.checked })}
+              />
+            </FilterBar>
+          }
+          rowActions={
+            showActions
+              ? (l) => (
+                  <>
+                    {canEdit ? (
+                      <Button size="sm" aria-label={`Edit ${l.name}`} onClick={() => setEditing({ mode: "edit", location: l })}>
+                        Edit
+                      </Button>
+                    ) : null}
+                    {canArchive && l.status !== LOCATION_STATUS.archived ? (
+                      <Button size="sm" variant="danger" aria-label={`Archive ${l.name}`} onClick={() => setArchiving(l)}>
+                        Archive
+                      </Button>
+                    ) : null}
+                  </>
+                )
+              : undefined
+          }
+        />
+      )}
+      {editing ? (
+        <LocationFormDialog
+          client={client}
+          location={editing.mode === "edit" ? editing.location : undefined}
+          onClose={() => setEditing(null)}
+          onSubmit={save}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={archiving !== null}
+        title="Archive location?"
+        message={
+          archiving
+            ? `${archiving.name} will be hidden from lists and new schedules. Its history is kept and it can be found with "Show archived".`
+            : ""
+        }
+        confirmLabel="Archive"
+        tone="danger"
+        busy={archiveBusy}
+        onCancel={() => setArchiving(null)}
+        onConfirm={() => void confirmArchive()}
+      />
+    </>
+  );
+}
