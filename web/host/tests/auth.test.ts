@@ -1,0 +1,103 @@
+import { describe, expect, it, vi } from "vitest";
+import { createCognitoAuth } from "../src/auth/cognito";
+import { FakeAuthProvider } from "../src/auth/fake";
+import { safeReturnTo } from "../src/auth/types";
+import { toSession } from "../src/session/me";
+import { json, makeMe } from "./fixtures";
+
+describe("FakeAuthProvider", () => {
+  function setup() {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchImpl = vi.fn(async () => json({ access_token: "fake-token", expires_in: 3600 }));
+    return { fetchImpl, auth: new FakeAuthProvider("http://localhost:8099/", fetchImpl, sessionStorage) };
+  }
+
+  it("signs in against the fake issuer and keeps the token in memory", async () => {
+    const { auth, fetchImpl } = setup();
+    expect(await auth.restore()).toBe(false);
+    await auth.signIn({ subject: "admin" });
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://localhost:8099/token");
+    expect(JSON.parse(String(init.body))).toEqual({ sub: "admin" });
+    expect(await auth.getAccessToken()).toBe("fake-token");
+    expect(sessionStorage.getItem("ga.fake.subject")).toBe("admin");
+    expect(JSON.stringify(sessionStorage)).not.toContain("fake-token");
+  });
+
+  it("restores after a reload and signs out", async () => {
+    const first = setup();
+    await first.auth.signIn({ subject: "auditor" });
+    const second = setup();
+    expect(await second.auth.restore()).toBe(true);
+    expect(await second.auth.getAccessToken()).toBe("fake-token");
+    await second.auth.signOut();
+    expect(await second.auth.getAccessToken()).toBeNull();
+    expect(await second.auth.restore()).toBe(false);
+  });
+
+  it("needs a subject and reports a refusal", async () => {
+    const { auth, fetchImpl } = setup();
+    await expect(auth.signIn({ subject: " " })).rejects.toThrow(/subject/);
+    fetchImpl.mockResolvedValueOnce(json({}, 400));
+    await expect(auth.signIn({ subject: "nobody" })).rejects.toThrow(/400/);
+  });
+});
+
+describe("Cognito sign-in", () => {
+  it("uses authorization code with PKCE, memory token storage and the callback route", async () => {
+    const settings: Record<string, unknown>[] = [];
+    const memoryStores: unknown[] = [];
+    class InMemoryWebStorage {
+      constructor() {
+        memoryStores.push(this);
+      }
+    }
+    class WebStorageStateStore {
+      constructor(public args: { store: unknown }) {}
+    }
+    const signinRedirect = vi.fn();
+    class UserManager {
+      constructor(s: Record<string, unknown>) {
+        settings.push(s);
+      }
+      getUser = vi.fn(async () => ({ expired: false, access_token: "cognito-token" }));
+      signinRedirect = signinRedirect;
+      signinRedirectCallback = vi.fn(async () => ({ state: { returnTo: "//evil.example" } }));
+      removeUser = vi.fn();
+    }
+    const load = async () => ({ UserManager, WebStorageStateStore, InMemoryWebStorage }) as never;
+    const auth = await createCognitoAuth(
+      { authority: "https://issuer.example.test/pool", clientId: "client-1", logoutUrl: "" },
+      "https://app.example.test",
+      load,
+    );
+    const s = settings[0]!;
+    expect(s.response_type).toBe("code");
+    expect(s.redirect_uri).toBe("https://app.example.test/auth/callback");
+    expect((s.userStore as WebStorageStateStore).args.store).toBe(memoryStores[0]);
+    expect(await auth.getAccessToken()).toBe("cognito-token");
+    await auth.signIn({ returnTo: "/configuration" });
+    expect(signinRedirect).toHaveBeenCalledWith({ state: { returnTo: "/configuration" } });
+    expect(await auth.completeSignIn("https://app.example.test/auth/callback?code=x")).toBe("/");
+  });
+});
+
+describe("helpers", () => {
+  it("safeReturnTo keeps only same-site paths", () => {
+    expect(safeReturnTo("/configuration/companies")).toBe("/configuration/companies");
+    expect(safeReturnTo("//evil.example")).toBe("/");
+    expect(safeReturnTo("https://evil.example")).toBe("/");
+    expect(safeReturnTo(undefined)).toBe("/");
+  });
+
+  it("toSession maps licenseType to licenceType and refuses unknown licences", () => {
+    const me = makeMe();
+    expect(toSession(me)).toEqual({
+      userId: me.user.id,
+      name: "Test Admin",
+      tenantId: me.tenant.id,
+      licenceType: "FULL",
+    });
+    expect(() => toSession(makeMe({ user: { ...me.user, licenseType: "ADMIN" } }))).toThrow(/ADMIN/);
+  });
+});

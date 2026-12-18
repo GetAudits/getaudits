@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { remotesManifestSchema, validateRemotesManifest } from "../src";
+
+const good = {
+  schema: 1,
+  remotes: [
+    {
+      name: "configuration",
+      version: "1.0.0",
+      entry: "https://app.example.test/remotes/configuration/1.0.0/mf-manifest.json",
+      label: "Configuration",
+      path: "configuration",
+      requires: { anyFeature: ["feat:companies", "feat:locations"], licences: ["FULL"] },
+    },
+  ],
+};
+
+function withRemote(patch: Record<string, unknown>, drop?: string) {
+  const remote: Record<string, unknown> = { ...good.remotes[0], ...patch };
+  if (drop) delete remote[drop];
+  return { schema: 1, remotes: [remote] };
+}
+
+function errorsOf(data: unknown): string[] {
+  const result = validateRemotesManifest(data);
+  return result.ok ? [] : result.errors;
+}
+
+describe("validateRemotesManifest", () => {
+  it("accepts the planned manifest and a local dev entry", () => {
+    expect(validateRemotesManifest(good)).toEqual({ ok: true, manifest: good });
+    expect(errorsOf(withRemote({ entry: "http://localhost:4174/mf-manifest.json" }))).toEqual([]);
+    expect(errorsOf(withRemote({}, "requires"))).toEqual([]);
+    expect(errorsOf({ schema: 1, remotes: [] })).toEqual([]);
+  });
+
+  it("rejects a missing entry", () => {
+    expect(errorsOf(withRemote({}, "entry"))).toEqual(["remotes[0].entry is required"]);
+  });
+
+  it("rejects an unknown or missing schema", () => {
+    expect(errorsOf({ ...good, schema: 2 })).toEqual(["schema 2 is unknown"]);
+    expect(errorsOf({ remotes: [] })).toEqual(["schema is required"]);
+  });
+
+  it("rejects every field the JSON Schema requires when it is missing", () => {
+    for (const field of remotesManifestSchema.properties.remotes.items.required) {
+      expect(errorsOf(withRemote({}, field)), field).toContain(`remotes[0].${field} is required`);
+    }
+  });
+
+  it("rejects bad values", () => {
+    expect(errorsOf(withRemote({ entry: "http://evil.example/x.json" }))).toEqual([
+      "remotes[0].entry must be an https URL (http only on localhost)",
+    ]);
+    expect(errorsOf(withRemote({ version: "latest" }))).toEqual(["remotes[0].version has a bad format"]);
+    expect(errorsOf(withRemote({ name: "Config UI" }))).toEqual(["remotes[0].name has a bad format"]);
+    expect(errorsOf(withRemote({ requires: { licences: ["ADMIN"] } }))).toEqual([
+      "remotes[0].requires.licences must list FULL, LITE or GUEST",
+    ]);
+    expect(errorsOf(withRemote({ extra: true }))).toEqual(["remotes[0].extra is not allowed"]);
+    expect(errorsOf({ ...good, extra: 1 })).toEqual(["extra is not allowed"]);
+    expect(errorsOf(null)).toEqual(["manifest must be an object"]);
+    expect(errorsOf({ schema: 1, remotes: {} })).toEqual(["remotes must be a list"]);
+  });
+
+  it("rejects duplicate names and paths", () => {
+    const twice = { schema: 1, remotes: [good.remotes[0], good.remotes[0]] };
+    expect(errorsOf(twice)).toEqual([
+      'remote name "configuration" is listed twice',
+      'remote path "configuration" is listed twice',
+    ]);
+  });
+
+  it("schema and validator agree on the allowed fields", () => {
+    const item = remotesManifestSchema.properties.remotes.items;
+    expect(Object.keys(item.properties).sort()).toEqual(
+      ["entry", "label", "name", "path", "requires", "version"],
+    );
+    expect(item.additionalProperties).toBe(false);
+    expect(remotesManifestSchema.additionalProperties).toBe(false);
+  });
+});
