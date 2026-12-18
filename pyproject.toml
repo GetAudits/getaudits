@@ -35,4 +35,5 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "N", "ASYNC"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "services", "tools", "infra"]
-addopts = "-ra --import-mode=importlib"
+# services/_template runs only as a renamed copy (tools/check_templates.py, T25).
+addopts = "-ra --import-mode=importlib --ignore=services/_template"
