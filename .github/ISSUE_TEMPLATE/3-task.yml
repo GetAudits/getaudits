@@ -1,7 +1,8 @@
 name: Task
 description: One task (Tn) from a feature's approved tasks.md.
 title: "NNN Tn Task title"
-labels: ["type:task", "phase:implement"]
+type: Task
+labels: ["phase:implement"]
 body:
   - type: input
     id: feature
@@ -34,4 +35,5 @@ body:
         - label: Task tests and the full suite of every touched package pass
         - label: No guardrail violation (em dash, secrets, recorded data, set_config, BYPASSRLS)
         - label: tasks.md status done; deviations logged, plan and spec updated in the same PR
+        - label: Sub-tasks closed, or a Deferred AWS-only sub-task moved under the feature
         - label: PR reviewed, CI green, merged; this issue closed by the PR

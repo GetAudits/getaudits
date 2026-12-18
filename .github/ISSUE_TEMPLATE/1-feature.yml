@@ -1,8 +1,17 @@
-name: Feature (epic)
-description: One feature folder in specs/features/NNN-name. Holds its stories and tasks as sub-issues.
+name: Feature
+description: One feature folder in specs/features/NNN-name. Sub-issue of its epic; holds its stories and tasks as sub-issues.
 title: "NNN Feature name"
-labels: ["type:feature", "phase:spec"]
+type: Feature
+labels: ["phase:spec"]
 body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      description: The epic issue this feature sits under, from the Epics table in specs/product.md
+      placeholder: "#NN E02 Core audit workflow"
+    validations:
+      required: true
   - type: input
     id: folder
     attributes:
@@ -37,12 +46,12 @@ body:
     id: depends
     attributes:
       label: Depends on
-      description: Other epics this feature needs first
+      description: Other features this one needs first
       placeholder: "#1"
   - type: checkboxes
     id: dod
     attributes:
-      label: Definition of Done (epic), see the handbook page ways-of-working/definition-of-done.md
+      label: Definition of Done (feature), see the handbook page ways-of-working/definition-of-done.md
       options:
         - label: All stories and tasks closed
         - label: Every acceptance criterion in spec.md passes in CI on main

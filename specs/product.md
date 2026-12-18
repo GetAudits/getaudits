@@ -53,6 +53,21 @@ Scope, decided by the product owner 18-12-2026: every recorded screen is in scop
 
 Feature boundaries proposed by Claude from the recordings; the spec phase may split or merge them. The admin, form builder, full portal, analytics and get started recordings are the matching `output-*` folders under `screens/` in the reference repository.
 
+### Epics
+
+An epic is a product area made of features. It is the top level on the [board](https://github.com/orgs/GetAudits/projects/1): Epic, Feature, User Story, Task, Sub-task (handbook page `ways-of-working/board.md`). Epics group by product area, not by release, so a change to the release phases below does not move features between epics. Set up 18-12-2026 at the product owner's request.
+
+| Epic | Outcome | Features | Status |
+|---|---|---|---|
+| E01 Platform foundation | Sign in, switch company, load modules, release and roll back each module on AWS | 001 | Implement |
+| E02 Core audit workflow | Set up the organization, build a checklist, schedule it, run and submit an audit | 002, 003, 004, 005 | Backlog |
+| E03 Follow-up and reporting | Report from a submitted audit, take actions to closure with evidence, send reports | 006 | Backlog |
+| E04 Insights | Analytics and dashboards over audits and actions | 007 | Backlog |
+| E05 Onboarding | Get started flow and template library with starter content | 008 | Backlog |
+| E06 Demo-only modules | Workflow and approvals, governance, billing, media gallery, management view dashboard | 009 | Backlog |
+
+A new feature is added to one epic's row when its spec is started. A feature split at spec time stays in its epic.
+
 ## Access model (from recordings)
 
 A user's entitlement scopes data by companies, locations, departments and checklists, plus feature flags (for example lock audit date, can skip schedule, can lock schedule). Roles bundle policies. Licence tiers are FULL, LITE and GUEST.

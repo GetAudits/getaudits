@@ -1,0 +1,35 @@
+name: Epic
+description: One product area from the Epics table in specs/product.md. Holds its features as sub-issues.
+title: "Enn Epic name"
+type: Epic
+labels: []
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What a user can do when this epic is done. One paragraph, the same as the Epics table in specs/product.md.
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: Features
+      description: The feature numbers from the Epics table. Each becomes a Feature sub-issue when its spec is started.
+      placeholder: "002, 003, 004, 005"
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      description: Other epics this one needs first
+      placeholder: "E01"
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done (epic), see the handbook page ways-of-working/definition-of-done.md
+      options:
+        - label: All feature sub-issues closed as Done (or closed as not planned with the reason in a comment)
+        - label: The outcome above shown working end to end to the product owner
+        - label: Epics table in specs/product.md updated to Done with the date
