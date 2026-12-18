@@ -21,6 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GA = ROOT  # this repository is the GetAudits build
 EM_DASH = "\u2014"
+# Another product's name must not appear anywhere in the repository (product owner, 18-12-2026).
+# Written with a character class so this file does not contain the word itself.
+BANNED_NAME = re.compile(r"g[o]audit", re.IGNORECASE)
 
 # Shell commands that publish, deploy or destroy. Read-only aws calls stay allowed.
 BLOCKED_SHELL = [
@@ -84,6 +87,8 @@ def check_write(path_str: str, text: str) -> None:
         return
     if EM_DASH in text:
         block(f"{rel}: em dash (U+2014) is not allowed; use a comma, period or parentheses.")
+    if BANNED_NAME.search(text) or BANNED_NAME.search(rel):
+        block(f"{rel}: another product's name is not allowed in this repository; use GetAudits.")
     if Path(rel).name.startswith(".env") and not rel.endswith(".env.example"):
         block(f"{rel}: env files may hold secrets; only .env.example is allowed.")
     if re.search(r"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----", text):

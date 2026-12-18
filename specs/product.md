@@ -38,7 +38,20 @@ Each module is one frontend remote and one backend microservice (see architectur
 | Notifications | notifications | notification | Distribution rules for reports; demo only: system and custom notifications, channels, broadcast, delivery log |
 | Home | host | (reads others' APIs) | Landing page and summaries |
 
-Demo only, not in this release unless decided: workflow and approvals, governance, billing, media gallery, management view dashboard. [NEEDS CLARIFICATION: which demo-only modules are in scope for release 1.]
+Scope, decided by the product owner 18-12-2026: every recorded screen is in scope, across the core modules above, analytics (analytics recording), get started and the template library (get started recording, template content imported as starter data), and the demo-only modules (workflow and approvals, governance, billing, media gallery, management view dashboard). Each becomes its own feature with an approved spec, research, plan and task list before code. Order: finish feature 001 first, then the features below. [NEEDS CLARIFICATION: which of these must ship in release 1 and which can follow; the phases below are a proposal.]
+
+| Feature | Content | Main recordings |
+|---|---|---|
+| 002 | Configuration, the rest: departments, users, roles, permissions, custom fields, associations | admin recording, `output-live` |
+| 003 | Forms and form builder | form builder recording |
+| 004 | Schedules | admin recording, `output-live` |
+| 005 | Audits | full portal recording, `output-live` |
+| 006 | Reports, actions and notifications | admin recording, full portal recording, `output-demo` |
+| 007 | Analytics and dashboards | analytics recording |
+| 008 | Get started and template library | get started recording |
+| 009 | Demo-only modules (may split further at spec time) | `output-demo` |
+
+Feature boundaries proposed by Claude from the recordings; the spec phase may split or merge them. The admin, form builder, full portal, analytics and get started recordings are the matching `output-*` folders under `screens/` in the reference repository.
 
 ## Access model (from recordings)
 
@@ -51,7 +64,7 @@ A user's entitlement scopes data by companies, locations, departments and checkl
 | 1 | Foundation (feature 001): host, UI kit, configuration remote and platform service, AWS pipeline |
 | 2 | Forms, audits and schedules: build a checklist, schedule it, run it on a phone, submit |
 | 3 | Reports and actions: report from a submitted audit, actions to closure with evidence |
-| 4 | Notifications, Copilot, demo-only modules as decided |
+| 4 | Notifications, Copilot, analytics, get started and template library, demo-only modules |
 
 Proposed by Claude from the module dependencies; for product owner review.
 

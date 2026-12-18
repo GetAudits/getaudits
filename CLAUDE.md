@@ -29,7 +29,7 @@ A task is done only when all of these are true (story and epic levels: [Definiti
 - the test was written first and the task's "Done when" check passes;
 - the quality flow below is clean;
 - the task tests and the full suite of every package it touched pass;
-- no guardrail violation (no em dash, no secrets or recorded account data, no `set_config`, no `BYPASSRLS`);
+- no guardrail violation (no em dash, no other product's name, no secrets or recorded account data, no `set_config`, no `BYPASSRLS`);
 - tasks.md status is `done`, with any deviation in the Implementation log and plan.md (and spec.md if behaviour changed) updated in the same change;
 - the pull request is reviewed, CI is green and it is merged to `main`.
 
@@ -65,7 +65,7 @@ Ruff rules are set in `pyproject.toml` (T1): `target-version = "py312"`, line le
 
 ## Guardrails (enforced, not advisory)
 
-Hooks in `.claude/settings.json` run `.claude/hooks/getaudits_guard.py` on every tool call. Before a call they block: `git push`, `git commit --no-verify`, `cdk deploy|destroy|bootstrap`, other cloud deploys, and `aws` commands other than describe, list, get, ls; any write in this repository containing an em dash, a `.env` file (except `.env.example`) or what looks like an AWS key or private key; code under `web/`, `services/`, `infra/` while no feature has an approved plan; `set_config(` or `BYPASSRLS` in non-test code. After each Python edit they run ruff fix, format and check, and report anything left. If a guardrail blocks you, fix the cause; do not work around it (for example by writing files through the shell). CI runs the same checks for anything a hook cannot see.
+Hooks in `.claude/settings.json` run `.claude/hooks/getaudits_guard.py` on every tool call. Before a call they block: `git push`, `git commit --no-verify`, `cdk deploy|destroy|bootstrap`, other cloud deploys, and `aws` commands other than describe, list, get, ls; any write in this repository containing an em dash, another product's name (pattern `g[o]audit`, any case, in content or path; product owner, 18-12-2026), a `.env` file (except `.env.example`) or what looks like an AWS key or private key; code under `web/`, `services/`, `infra/` while no feature has an approved plan; `set_config(` or `BYPASSRLS` in non-test code. After each Python edit they run ruff fix, format and check, and report anything left. If a guardrail blocks you, fix the cause; do not work around it (for example by writing files through the shell). CI runs the same checks for anything a hook cannot see.
 
 ## Safety
 
