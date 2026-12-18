@@ -13,6 +13,7 @@ from collections.abc import Mapping
 
 import aws_cdk as cdk
 from stacks.base import BaseStack
+from stacks.platform import PlatformStack
 
 STAGES = ("dev", "pilot")
 
@@ -26,12 +27,26 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         raise ValueError(f"context stage must be one of {', '.join(STAGES)}, got {stage!r}")
     if not region:
         raise ValueError("context region is required (cdk synth -c region=<region>)")
+    image_tag = app.node.try_get_context("platform_image_tag")
+    if not image_tag:
+        raise ValueError(
+            "context platform_image_tag is required: the platform image tag that is live "
+            "(cdk synth -c platform_image_tag=<tag>)"
+        )
     env = cdk.Environment(region=region)
-    BaseStack(
+    base = BaseStack(
         app,
         f"getaudits-{stage}-base",
         stage=stage,
         platform_api_domain=app.node.try_get_context("platform_api_domain"),
+        env=env,
+    )
+    PlatformStack(
+        app,
+        f"getaudits-{stage}-platform",
+        base=base,
+        stage=stage,
+        image_tag=image_tag,
         env=env,
     )
     cdk.Tags.of(app).add("project", "getaudits")

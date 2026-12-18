@@ -104,7 +104,9 @@ jobs:
           aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
             --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
           cat migrate-result.json
-          if grep -q '"FunctionError"' migrate-meta.json; then
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
             echo "::error::Migration failed; the API keeps the previous image."
             exit 1
           fi

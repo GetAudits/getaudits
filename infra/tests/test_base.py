@@ -17,7 +17,7 @@ REGION = "test-region-1"
 
 
 def base_template(stage: str = "dev", **context: str) -> assertions.Template:
-    app = build_app({"stage": stage, "region": REGION, **context})
+    app = build_app({"stage": stage, "region": REGION, "platform_image_tag": "test-tag", **context})
     return assertions.Template.from_stack(app.node.find_child(f"getaudits-{stage}-base"))
 
 
@@ -28,22 +28,24 @@ def template() -> assertions.Template:
 
 def test_both_stages_synthesise() -> None:
     for stage in ("dev", "pilot"):
-        assembly = build_app({"stage": stage, "region": REGION}).synth()
+        assembly = build_app(
+            {"stage": stage, "region": REGION, "platform_image_tag": "test-tag"}
+        ).synth()
         assert assembly.get_stack_by_name(f"getaudits-{stage}-base").template
 
 
 def test_region_comes_only_from_context() -> None:
     with pytest.raises(ValueError, match="region"):
-        build_app({"stage": "dev"})
+        build_app({"stage": "dev", "platform_image_tag": "test-tag"})
 
 
 def test_unknown_stage_is_refused() -> None:
     with pytest.raises(ValueError, match="stage"):
-        build_app({"stage": "prod", "region": REGION})
+        build_app({"stage": "prod", "region": REGION, "platform_image_tag": "test-tag"})
 
 
 def test_base_stack_has_termination_protection() -> None:
-    app = build_app({"stage": "dev", "region": REGION})
+    app = build_app({"stage": "dev", "region": REGION, "platform_image_tag": "test-tag"})
     stack = app.node.find_child("getaudits-dev-base")
     assert stack.termination_protection is True
     assert stack.region == REGION

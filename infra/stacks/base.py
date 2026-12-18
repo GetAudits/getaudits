@@ -17,6 +17,7 @@ from aws_cdk import aws_ec2 as ec2
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_rds as rds
 from aws_cdk import aws_s3 as s3
+from aws_cdk import aws_secretsmanager as secretsmanager
 from constructs import Construct
 
 LAMBDAS = Path(__file__).resolve().parents[1] / "lambdas"
@@ -59,13 +60,24 @@ class BaseStack(Stack):
             ],
         )
 
+        # Letters and digits only, so the password is safe inside a connection URL (migrations).
+        self.master_secret = secretsmanager.Secret(
+            self,
+            "DatabaseMasterSecret",
+            generate_secret_string=secretsmanager.SecretStringGenerator(
+                secret_string_template='{"username":"postgres"}',  # noqa: S106 (user name only; password generated)
+                generate_string_key="password",
+                exclude_punctuation=True,
+                password_length=32,
+            ),
+        )
         self.database = rds.DatabaseCluster(
             self,
             "Database",
             engine=rds.DatabaseClusterEngine.aurora_postgres(
                 version=rds.AuroraPostgresEngineVersion.VER_16_9
             ),
-            credentials=rds.Credentials.from_generated_secret("postgres"),
+            credentials=rds.Credentials.from_secret(self.master_secret),
             default_database_name="getaudits",
             writer=rds.ClusterInstance.serverless_v2("writer"),
             serverless_v2_min_capacity=0.5,
@@ -74,6 +86,20 @@ class BaseStack(Stack):
             vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS),
             storage_encrypted=True,
             removal_policy=RemovalPolicy.SNAPSHOT,
+        )
+
+        # The platform stack's RDS Proxy uses this group. It lives here, next to the database,
+        # because the proxy construct adds a database ingress rule for its own group; with the
+        # group in the platform stack that rule would make the two stacks depend on each other.
+        self.platform_proxy_group = ec2.SecurityGroup(
+            self,
+            "PlatformProxyGroup",
+            vpc=self.vpc,
+            description="platform RDS Proxy",
+            allow_all_outbound=True,
+        )
+        self.database.connections.allow_default_port_from(
+            self.platform_proxy_group, "platform proxy to database"
         )
 
         self.web_bucket = s3.Bucket(

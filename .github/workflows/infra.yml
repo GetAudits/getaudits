@@ -47,5 +47,8 @@ jobs:
           REGION: ${{ vars.AWS_REGION }}
           CDK_DISABLE_VERSION_CHECK: "1"
         run: |
-          npx --yes aws-cdk@2.1151.0 synth -c stage=dev -c region="$REGION" --no-notices > /dev/null
-          npx --yes aws-cdk@2.1151.0 synth -c stage=pilot -c region="$REGION" --no-notices > /dev/null
+          # Synth only checks the templates, so any image tag will do here.
+          for stage in dev pilot; do
+            npx --yes aws-cdk@2.1151.0 synth -c stage="$stage" -c region="$REGION" \
+              -c platform_image_tag=ci --no-notices > /dev/null
+          done
