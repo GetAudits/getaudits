@@ -27,6 +27,11 @@ BLOCKED_SHELL = [
     (r"\bgit\s+push\b", "git push is not allowed: the user pushes (CLAUDE.md, Safety)."),
     (r"\bgit\s+commit\b[^\n]*--no-verify", "Committing with --no-verify skips checks."),
     (
+        r"\b(git\s+commit|gh\s+pr|gh\s+api)\b[\s\S]*(co-authored-by\s*:|generated with \[?claude)",
+        "No Co-authored-by trailers or tool attribution in commits or pull requests "
+        "(product owner rule).",
+    ),
+    (
         r"\bcdk\s+(deploy|destroy|bootstrap)\b",
         "CDK deploy, destroy and bootstrap are for the product owner; use cdk synth.",
     ),

@@ -36,8 +36,6 @@ One row per open question. "Pending" means the product owner has not yet confirm
 | A16 | The Google Maps address helper, location Review and QR step, report recipients, company clone, restore from archive, and the users, roles and permissions screens are out of 001. Address, coordinates and time zone are typed by hand. | Follows spec Out of scope |
 | A17 | Dev mode federation was not verified in the trial. The stub host (FR-001-09) therefore mounts a remote's exposed component directly, without federation. Federation is exercised only on built (`vite preview`) output. | Plan choice |
 
-Packages added during implementation of T1 to T6 (not named above; recorded 18-12-2026, see the tasks.md Implementation log): `pyjwt` (Cognito token check), `tzdata` (time zone data for `zoneinfo` on Windows), `httpx2` (HTTP client used by FastAPI's test client; published from the `pydantic/httpx2` repository, checked 18-12-2026), `hatchling` (build backend for the workspace packages). Exact versions are in `uv.lock`.
-
 ## Constitution check
 
 | Article | Complies | Notes |

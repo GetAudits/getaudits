@@ -7,7 +7,6 @@ Started 18-12-2026. Each record states what was decided, by whom, and what it ru
 | ADR-001 | Frontend in React, as micro-frontends | Accepted 18-12-2026; tooling Proposed |
 | ADR-002 | Backend as Python microservices, one per module | Accepted 18-12-2026; framework Proposed |
 | ADR-003 | Hosting on AWS | Accepted 18-12-2026; services Proposed |
-| ADR-004 | One repository now, split per module later | Accepted 18-12-2026 |
 
 ## ADR-001. Frontend in React, as micro-frontends
 
@@ -54,20 +53,3 @@ Started 18-12-2026. Each record states what was decided, by whom, and what it ru
 **Proposed, to confirm in feature 001 research:** the host and each remote as static files on S3 behind CloudFront, with the remote manifest served from there; Python services on Lambda behind API Gateway for the pilot, with ECS Fargate as the fallback if cold starts or package size are a problem; Aurora PostgreSQL (Serverless v2 for the pilot, provisioned before scale); SQS for the outbox queue; Cognito for sign-in; infrastructure as code in AWS CDK (Python). Region not chosen: it depends on where customers are (product.md clarification).
 
 **Consequences.** A cost estimate is not given here; it belongs in feature 001 research, with figures sourced from AWS pricing pages.
-
-## ADR-004. One repository now, split per module later
-
-**Status:** Accepted by the product owner, 18-12-2026, after considering one repository per module.
-
-**Context.** The frontend and backend are micro-frontends and microservices (ADR-001, ADR-002). Separate repositories per module were considered. They would make the shared code (UI kit, host contract, shared Python package) into published, versioned packages, need a package registry for Python (GitHub Packages does not serve Python packages), turn cross-module changes into several coordinated pull requests, and need a central home for specs, agents and guardrails. Their benefits (access control per module, smaller repositories) matter once separate teams own modules.
-
-**Decision.** Keep one repository, GetAudits/getaudits, and keep every module ready to move out.
-
-**Rules.**
-1. Each module folder (`web/remotes/<module>`, `services/<module>`) has its own `package.json` or `pyproject.toml`, its own tests, its own pipeline (path filtered), and its own version.
-2. A module never imports from another module. It may import only from `web/packages/*` or `services/shared`, which are versioned like published packages.
-3. Each module builds and tests on its own from its folder, without building the others.
-4. Splitting a module out is triggered by a team owning it, not by size. When it happens: move the folder with its history, publish the shared packages it uses, and add an ADR.
-
-**Consequences.** One pull request can change a feature end to end. Independent deployment and rollback are unchanged (per-module pipelines and the remote manifest). A later split needs a package registry decision for the shared Python package.
-

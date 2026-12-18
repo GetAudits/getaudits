@@ -1,6 +1,0 @@
-packages:
-  - "web/host"
-  - "web/remotes/*"
-  - "web/packages/*"
-  - "web/tools/*"
-  - "web/e2e"
