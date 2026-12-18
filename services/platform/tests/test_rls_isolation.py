@@ -36,6 +36,7 @@ TABLE_CASES: dict[str, Case] = {
     "role_policies": Case(key=("role_id", "policy_id")),
     "code_counters": Case(key=("tenant_id", "kind")),
     "activity_log": Case(key=("id",)),
+    "licence_seats": Case(key=("tenant_id", "licence_type")),
 }
 
 
@@ -109,6 +110,7 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "policy_id": refs.get("policy", ""),
         },
         "code_counters": {"tenant_id": tenant_id, "kind": f"k{new_id()[:8]}"},
+        "licence_seats": {"tenant_id": tenant_id, "licence_type": "GUEST", "seats": 1},
         "activity_log": {
             "id": new_id(),
             "tenant_id": tenant_id,
@@ -133,7 +135,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
         waves = [
             ["hierarchy_types", "hierarchy_nodes", "companies"],
             ["locations", "users", "roles", "policies"],
-            ["user_roles", "role_policies", "code_counters", "activity_log"],
+            ["user_roles", "role_policies", "code_counters", "activity_log", "licence_seats"],
         ]
         for wave in waves:
             built = _rows_for(tenant_id, refs)
