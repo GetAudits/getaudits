@@ -4,7 +4,7 @@ RPI phase 1. Find facts; make no design decisions beyond choosing between docume
 
 | | |
 |---|---|
-| Status | Draft for product owner review (19-12-2026) |
+| Status | Approved by product owner 19-12-2026, with the recommended options |
 | Spec | Approved 19-12-2026 |
 
 ## Inputs read

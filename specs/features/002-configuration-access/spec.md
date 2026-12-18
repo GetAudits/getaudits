@@ -96,7 +96,7 @@ An organisation cannot run audits until it has said who works for it, what each 
 | ID | Requirement |
 |---|---|
 | FR-002-30 | The Departments list shall show department, checklists, tags and status, with filters for department, checklists and tags. |
-| FR-002-31 | The system shall let an administrator create and edit a department with a name (unique in the tenant), an icon (from a built-in set or an uploaded image), tags and, once the 003 checklist API exists, checklists (Q1). |
+| FR-002-31 | The system shall let an administrator create and edit a department with a name (unique in the tenant), an icon (from a built-in set; image upload follows with the shared upload path in feature 005, plan A2), tags and, once the 003 checklist API exists, checklists (Q1). |
 | FR-002-32 | An archived department stays visible in history and analytics but cannot be given new checklists or tags, or chosen in new selections. |
 
 ### Tags
