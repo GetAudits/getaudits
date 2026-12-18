@@ -4,10 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
+import { RemotesProvider } from "../src/remotes/RemotesProvider";
 import { CompanyProvider } from "../src/session/CompanyProvider";
 import { SessionProvider, useSession } from "../src/session/SessionProvider";
 import { HostShell } from "../src/shell/HostShell";
-import { COMPANY_A, COMPANY_B, json, makeAuth, makeMe } from "./fixtures";
+import { COMPANY_A, COMPANY_B, json, makeAuth, makeFetch, makeLoader, makeMe } from "./fixtures";
 
 /** Stands in for a remote: local state, an event listener and an API call. */
 function FakeRemote({ onEvent }: { onEvent: (id: string) => void }) {
@@ -35,21 +36,21 @@ function Ready({ children }: { children: React.ReactNode }) {
 
 async function renderShell() {
   const me = makeMe();
-  const fetchImpl = vi.fn(async (url: string | URL | Request) =>
-    String(url).endsWith("/api/platform/me") ? json(me) : json({ items: [] }),
-  );
+  const fetchImpl = makeFetch({ me });
   const onEvent = vi.fn();
   render(
     <MemoryRouter>
-      <SessionProvider auth={makeAuth()} apiBase="" fetchImpl={fetchImpl as typeof fetch}>
-        <Ready>
-          <Routes>
-            <Route element={<HostShell />}>
-              <Route index element={<FakeRemote onEvent={onEvent} />} />
-            </Route>
-          </Routes>
-        </Ready>
-      </SessionProvider>
+      <RemotesProvider loader={makeLoader()} fetchImpl={fetchImpl as unknown as typeof fetch}>
+        <SessionProvider auth={makeAuth()} apiBase="" fetchImpl={fetchImpl as unknown as typeof fetch}>
+          <Ready>
+            <Routes>
+              <Route element={<HostShell />}>
+                <Route index element={<FakeRemote onEvent={onEvent} />} />
+              </Route>
+            </Routes>
+          </Ready>
+        </SessionProvider>
+      </RemotesProvider>
     </MemoryRouter>,
   );
   await screen.findByText("Remote for North Ltd");

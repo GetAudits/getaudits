@@ -41,6 +41,48 @@ export function json(body: unknown, status = 200): Response {
   });
 }
 
+export const CONFIG_REMOTE = {
+  name: "configuration",
+  version: "1.0.0",
+  entry: "https://app.example.test/remotes/configuration/1.0.0/mf-manifest.json",
+  label: "Configuration",
+  path: "configuration",
+  requires: { anyFeature: ["feat:companies", "feat:locations"], licences: ["FULL" as const] },
+};
+
+export const REPORTS_REMOTE = {
+  name: "reports",
+  version: "2.0.0",
+  entry: "https://app.example.test/remotes/reports/2.0.0/mf-manifest.json",
+  label: "Reports",
+  path: "reports",
+  requires: { anyFeature: ["feat:reports"] },
+};
+
+export const MANIFEST = { schema: 1 as const, remotes: [CONFIG_REMOTE, REPORTS_REMOTE] };
+
+/** Fetch stub that answers `/remotes.json` and `/api/platform/me`. */
+export function makeFetch({ me = makeMe(), manifest = MANIFEST as unknown }: { me?: MeResponse; manifest?: unknown } = {}) {
+  return vi.fn(async (url: string | URL | Request) => {
+    const path = String(url);
+    if (path.endsWith("/remotes.json")) return json(manifest);
+    if (path.endsWith("/api/platform/me")) return json(me);
+    return json({ items: [], total: 0, totalPages: 0, page: 1, size: 20 });
+  });
+}
+
+/** Remote loader stub: each remote renders a heading with its name. */
+export function makeLoader() {
+  return {
+    register: vi.fn(),
+    load: vi.fn(async (name: string) => ({
+      default: function StubRemote() {
+        return <h1>{`${name} remote`}</h1>;
+      },
+    })),
+  };
+}
+
 /** In-memory sign-in for host tests. */
 export function makeAuth(signedIn = true) {
   let state = signedIn;

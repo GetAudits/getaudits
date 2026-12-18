@@ -11,7 +11,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react
 import { safeReturnTo } from "../auth/types";
 import { CompanyProvider } from "../session/CompanyProvider";
 import { useSession } from "../session/SessionProvider";
-import { HostShell } from "./HostShell";
+import { HostShell, useMenu } from "./HostShell";
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <main className="ga-centered">{children}</main>;
@@ -147,11 +147,14 @@ export function RequireSession() {
   );
 }
 
+/** Landing: opens the first module the user may use; otherwise says there is none. */
 export function HomePage() {
+  const { items } = useMenu();
+  if (items[0]) return <Navigate to={items[0].href} replace />;
   return (
     <>
       <PageHeader title="Home" />
-      <p>Choose a module from the menu.</p>
+      <p>No modules are available to you yet. Ask an administrator if you need access.</p>
     </>
   );
 }

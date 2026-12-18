@@ -4,73 +4,150 @@ import { axe } from "jest-axe";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { HostApp } from "../src/App";
-import { json, makeAuth, makeMe } from "./fixtures";
+import { json, makeAuth, makeFetch, makeLoader, makeMe } from "./fixtures";
 
-function renderHost(auth = makeAuth(), fetchImpl = vi.fn(async () => json(makeMe())), path = "/") {
-  render(
+function renderHost({
+  auth = makeAuth(),
+  fetchImpl = makeFetch(),
+  loader = makeLoader(),
+  path = "/",
+}: {
+  auth?: ReturnType<typeof makeAuth>;
+  fetchImpl?: ReturnType<typeof vi.fn>;
+  loader?: ReturnType<typeof makeLoader>;
+  path?: string;
+} = {}) {
+  const utils = render(
     <MemoryRouter initialEntries={[path]}>
-      <HostApp auth={auth} apiBase="" fetchImpl={fetchImpl as unknown as typeof fetch} />
+      <HostApp auth={auth} apiBase="" fetchImpl={fetchImpl as unknown as typeof fetch} loader={loader} />
     </MemoryRouter>,
   );
-  return { auth, fetchImpl };
+  return { ...utils, auth, fetchImpl, loader };
+}
+
+function callTo(fetchImpl: ReturnType<typeof vi.fn>, suffix: string): [string, RequestInit] {
+  return fetchImpl.mock.calls.find(([url]) => String(url).endsWith(suffix)) as unknown as [string, RequestInit];
 }
 
 describe("host app", () => {
-  it("loads /me with the token and shows the shell", async () => {
-    const { fetchImpl } = renderHost();
-    expect(await screen.findByRole("heading", { name: "Home" })).toBeTruthy();
-    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("/api/platform/me");
+  it("loads /me with the token, then opens the first allowed module", async () => {
+    const { fetchImpl, loader } = renderHost();
+    expect(await screen.findByRole("heading", { name: "configuration remote" })).toBeTruthy();
+    const [, init] = callTo(fetchImpl, "/api/platform/me");
     expect(new Headers(init.headers).get("Authorization")).toBe("Bearer test-token");
     expect(new Headers(init.headers).get("X-Company-Id")).toBeNull();
-    expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
+    expect(callTo(fetchImpl, "/remotes.json")[1]).toEqual({ cache: "no-store" });
+    expect(loader.register).toHaveBeenCalledTimes(1);
+    expect(loader.load).toHaveBeenCalledWith("configuration");
   });
 
   it("sends a signed-out user to sign in, then back to where they were", async () => {
     const user = userEvent.setup();
-    renderHost(makeAuth(false), undefined, "/not-allowed");
+    renderHost({ auth: makeAuth(false), path: "/not-allowed" });
     const subject = await screen.findByLabelText(/Test user subject/);
     await user.type(subject, "admin");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Not allowed" })).toBeTruthy();
   });
 
-  it("signing out emits signed-out and returns to the sign-in page", async () => {
+  it("signing out returns to the sign-in page", async () => {
     const user = userEvent.setup();
     const { auth } = renderHost();
-    await screen.findByRole("heading", { name: "Home" });
+    await screen.findByRole("heading", { name: "configuration remote" });
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole("heading", { name: "Sign in to GetAudits" })).toBeTruthy();
   });
 
   it("explains an unknown user instead of a blank page", async () => {
-    const fetchImpl = vi.fn(async () =>
-      json({ error: { code: "unknown_user", message: "No user", details: null, requestId: "r" } }, 403),
+    const fetchImpl = vi.fn(async (url: string | URL | Request) =>
+      String(url).endsWith("/remotes.json")
+        ? json({ schema: 1, remotes: [] })
+        : json({ error: { code: "unknown_user", message: "No user", details: null, requestId: "r" } }, 403),
     );
-    renderHost(makeAuth(), fetchImpl);
+    renderHost({ fetchImpl });
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("no GetAudits user");
     expect(alert.textContent).toContain("Code: unknown_user");
   });
 
   it("a user with no companies sees an empty state", async () => {
-    renderHost(makeAuth(), vi.fn(async () => json(makeMe({ companies: [] }))));
+    renderHost({ fetchImpl: makeFetch({ me: makeMe({ companies: [] }) }) });
     expect(await screen.findByText("No companies")).toBeTruthy();
   });
 
   it("an unknown route shows not found inside the shell", async () => {
-    renderHost(undefined, undefined, "/nowhere");
+    renderHost({ path: "/nowhere" });
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeTruthy();
   });
 
   it("the shell has no axe violations", async () => {
-    const { container } = render(
+    const { container } = renderHost();
+    await screen.findByRole("heading", { name: "configuration remote" });
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("default fetch (as main.tsx renders the host)", () => {
+  it("loads /me once and settles, with no fetchImpl prop", async () => {
+    const stub = makeFetch();
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(stub as unknown as typeof fetch);
+    render(
       <MemoryRouter>
-        <HostApp auth={makeAuth()} apiBase="" fetchImpl={vi.fn(async () => json(makeMe())) as unknown as typeof fetch} />
+        <HostApp auth={makeAuth()} apiBase="" loader={makeLoader()} />
       </MemoryRouter>,
     );
-    await screen.findByRole("heading", { name: "Home" });
-    expect(await axe(container)).toHaveNoViolations();
+    expect(await screen.findByRole("heading", { name: "configuration remote" })).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 100));
+    const meCalls = spy.mock.calls.filter(([url]) => String(url).endsWith("/api/platform/me"));
+    expect(meCalls).toHaveLength(1);
+    spy.mockRestore();
+  });
+});
+
+describe("menu and route guard (AC-001-02)", () => {
+  it("lists only modules the user may open and marks the active one", async () => {
+    renderHost({ path: "/configuration/companies" });
+    await screen.findByRole("heading", { name: "configuration remote" });
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    const links = [...nav.querySelectorAll("a")].map((a) => a.textContent);
+    expect(links).toEqual(["Configuration"]);
+    expect(screen.getByRole("link", { name: "Configuration" }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("a module the user may not open goes to not allowed, without loading it", async () => {
+    const { loader } = renderHost({ path: "/reports" });
+    expect(await screen.findByRole("heading", { name: "Not allowed" })).toBeTruthy();
+    expect(loader.load).not.toHaveBeenCalledWith("reports");
+  });
+
+  it("a LITE user does not get a FULL-only module", async () => {
+    const me = makeMe();
+    renderHost({ fetchImpl: makeFetch({ me: makeMe({ user: { ...me.user, licenseType: "LITE" } }) }) });
+    expect(await screen.findByText(/No modules are available to you yet/)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Configuration" })).toBeNull();
+  });
+});
+
+describe("remote failures (FR-001-05)", () => {
+  it("a module that fails to load shows an error panel and the menu keeps working", async () => {
+    const user = userEvent.setup();
+    const loader = makeLoader();
+    loader.load.mockRejectedValueOnce(new Error("RUNTIME-003 module unavailable"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    renderHost({ loader, path: "/configuration" });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Configuration is not available right now");
+    expect(screen.getByLabelText("Company")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Configuration" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "configuration remote" })).toBeTruthy();
+    expect(loader.load).toHaveBeenCalledTimes(2);
+  });
+
+  it("an invalid module list shows an error instead of modules", async () => {
+    renderHost({ fetchImpl: makeFetch({ manifest: { schema: 9, remotes: [] } }), path: "/configuration" });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Modules could not be loaded");
   });
 });

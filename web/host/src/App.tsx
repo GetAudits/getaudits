@@ -1,6 +1,9 @@
 import { ThemeProvider, ToastProvider } from "@getaudits/ui-kit";
 import { Route, Routes } from "react-router";
 import type { AuthProvider } from "./auth";
+import { federationLoader, type RemoteLoader } from "./remotes/loader";
+import { RemoteArea } from "./remotes/RemoteArea";
+import { RemotesProvider } from "./remotes/RemotesProvider";
 import { SessionProvider } from "./session/SessionProvider";
 import {
   CallbackPage,
@@ -19,22 +22,31 @@ export function HostRoutes() {
       <Route element={<RequireSession />}>
         <Route index element={<HomePage />} />
         <Route path="not-allowed" element={<NotAllowedPage />} />
+        <Route path=":remote/*" element={<RemoteArea />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );
 }
 
-export type HostAppProps = { auth: AuthProvider; apiBase: string; fetchImpl?: typeof fetch };
+export type HostAppProps = {
+  auth: AuthProvider;
+  apiBase: string;
+  fetchImpl?: typeof fetch;
+  loader?: RemoteLoader;
+  manifestUrl?: string;
+};
 
 /** The host without its router, so tests can use a memory router. */
-export function HostApp({ auth, apiBase, fetchImpl }: HostAppProps) {
+export function HostApp({ auth, apiBase, fetchImpl, loader = federationLoader, manifestUrl }: HostAppProps) {
   return (
     <ThemeProvider>
       <ToastProvider>
-        <SessionProvider auth={auth} apiBase={apiBase} fetchImpl={fetchImpl}>
-          <HostRoutes />
-        </SessionProvider>
+        <RemotesProvider loader={loader} fetchImpl={fetchImpl} manifestUrl={manifestUrl}>
+          <SessionProvider auth={auth} apiBase={apiBase} fetchImpl={fetchImpl}>
+            <HostRoutes />
+          </SessionProvider>
+        </RemotesProvider>
       </ToastProvider>
     </ThemeProvider>
   );

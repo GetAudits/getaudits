@@ -34,6 +34,10 @@ export type SessionContextValue = {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
+// One function for the life of the page: a default created per render would change `reload` on
+// every render and loop the effect below.
+const browserFetch: typeof fetch = (...args) => fetch(...args);
+
 export type SessionProviderProps = {
   auth: AuthProvider;
   apiBase: string;
@@ -45,7 +49,7 @@ export type SessionProviderProps = {
 export function SessionProvider({
   auth,
   apiBase,
-  fetchImpl = (...args) => fetch(...args),
+  fetchImpl = browserFetch,
   children,
 }: SessionProviderProps) {
   const [state, setState] = useState<SessionState>({ status: "starting" });
