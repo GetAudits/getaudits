@@ -1,0 +1,146 @@
+import type { ReactNode } from "react";
+import { Spinner } from "../states/states";
+import { cx } from "../util";
+import { Pagination } from "./Pagination";
+
+export type SortDirection = "asc" | "desc";
+export type SortState = { key: string; direction: SortDirection } | null;
+export type TableQuery = { page: number; size: number; sort: SortState };
+
+export type Column<T> = {
+  key: string;
+  header: string;
+  /** Cell content; defaults to `String(row[key])`. */
+  render?: (row: T) => ReactNode;
+  sortable?: boolean;
+  align?: "start" | "end";
+};
+
+export type DataTableProps<T> = {
+  /** Accessible name of the table, for example "Companies". */
+  caption: string;
+  columns: Column<T>[];
+  rows: T[];
+  getRowId: (row: T) => string;
+  page: number;
+  size: number;
+  total: number;
+  sort?: SortState;
+  /** One callback for paging and sorting; the caller runs the server query. */
+  onChange: (query: TableQuery) => void;
+  /** Filter controls shown above the table, usually a FilterBar. */
+  filters?: ReactNode;
+  loading?: boolean;
+  emptyState?: ReactNode;
+  rowActions?: (row: T) => ReactNode;
+  sizeOptions?: number[];
+};
+
+function nextSort(current: SortState | undefined, key: string): SortState {
+  if (current?.key !== key) return { key, direction: "asc" };
+  return { key, direction: current.direction === "asc" ? "desc" : "asc" };
+}
+
+function ariaSort(sort: SortState | undefined, key: string): "ascending" | "descending" | "none" {
+  if (sort?.key !== key) return "none";
+  return sort.direction === "asc" ? "ascending" : "descending";
+}
+
+/**
+ * Controlled, server-paged table. It never sorts or slices `rows` itself: every change goes to
+ * `onChange`, and a sort change goes back to page 1.
+ */
+export function DataTable<T>({
+  caption,
+  columns,
+  rows,
+  getRowId,
+  page,
+  size,
+  total,
+  sort = null,
+  onChange,
+  filters,
+  loading = false,
+  emptyState,
+  rowActions,
+  sizeOptions,
+}: DataTableProps<T>) {
+  const colCount = columns.length + (rowActions ? 1 : 0);
+  return (
+    <div className="ga-data-table">
+      {filters}
+      <div className="ga-data-table__scroll">
+        <table className="ga-table" aria-busy={loading || undefined}>
+          <caption className="ga-visually-hidden">{caption}</caption>
+          <thead>
+            <tr>
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  scope="col"
+                  className={cx(col.align === "end" && "ga-table__cell--end")}
+                  aria-sort={col.sortable ? ariaSort(sort, col.key) : undefined}
+                >
+                  {col.sortable ? (
+                    <button
+                      type="button"
+                      className="ga-table__sort"
+                      onClick={() => onChange({ page: 1, size, sort: nextSort(sort, col.key) })}
+                    >
+                      {col.header}
+                      <span aria-hidden="true" className="ga-table__sort-icon">
+                        {sort?.key === col.key ? (sort.direction === "asc" ? "▲" : "▼") : "↕"}
+                      </span>
+                    </button>
+                  ) : (
+                    col.header
+                  )}
+                </th>
+              ))}
+              {rowActions ? (
+                <th scope="col" className="ga-table__cell--end">
+                  Actions
+                </th>
+              ) : null}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && !loading ? (
+              <tr>
+                <td colSpan={colCount}>{emptyState ?? "No results"}</td>
+              </tr>
+            ) : (
+              rows.map((row) => (
+                <tr key={getRowId(row)}>
+                  {columns.map((col) => (
+                    <td key={col.key} className={cx(col.align === "end" && "ga-table__cell--end")}>
+                      {col.render
+                        ? col.render(row)
+                        : String((row as Record<string, unknown>)[col.key] ?? "")}
+                    </td>
+                  ))}
+                  {rowActions ? <td className="ga-table__cell--end">{rowActions(row)}</td> : null}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+        {loading ? (
+          <div className="ga-data-table__loading">
+            <Spinner label={`Loading ${caption.toLowerCase()}`} />
+          </div>
+        ) : null}
+      </div>
+      <Pagination
+        page={page}
+        size={size}
+        total={total}
+        sizeOptions={sizeOptions}
+        disabled={loading}
+        label={`${caption} pages`}
+        onChange={(p, s) => onChange({ page: p, size: s, sort })}
+      />
+    </div>
+  );
+}

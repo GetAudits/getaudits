@@ -118,3 +118,63 @@ def make_alembic_config():
 @pytest.fixture
 def reset_app_password():
     return set_app_password
+
+
+@pytest.fixture(scope="session")
+def seed_factory(migrated_db):
+    """Make two fresh demo tenants (see getaudits_platform.seed); a module that changes data
+    takes its own pair so other modules keep the seeded counts."""
+    from getaudits_platform.seed import seed_demo
+
+    def make() -> dict:
+        return seed_demo(migrated_db.admin_url, prefix=f"S{uuid.uuid4().hex[:4].upper()}")
+
+    return make
+
+
+@pytest.fixture(scope="session")
+def seeded(seed_factory):
+    """Two demo tenants, read only: tests must not change them."""
+    return seed_factory()
+
+
+class Api:
+    """A TestClient for the platform app, connected as `platform_app`, with token helpers."""
+
+    def __init__(self, client, issuer) -> None:
+        self.client = client
+        self.issuer = issuer
+
+    def headers(self, sub: str, tenant_id: str, company_id: str | None = None) -> dict:
+        h = {"Authorization": f"Bearer {self.issuer.mint(sub, tenant_id)}"}
+        if company_id:
+            h["X-Company-Id"] = company_id
+        return h
+
+    def as_user(self, tenant: dict, kind: str, company_id: str | None = None) -> dict:
+        return self.headers(tenant["users"][kind]["sub"], tenant["tenant_id"], company_id)
+
+
+@pytest.fixture(scope="session")
+def api(migrated_db, fake_issuer):
+    import asyncio
+
+    from fastapi.testclient import TestClient
+    from getaudits_platform.app import create_app
+    from getaudits_shared.auth import TokenVerifier
+    from getaudits_shared.db import make_pool
+
+    verifier = TokenVerifier(
+        fake_issuer.issuer,
+        fake_issuer.client_id,
+        fake_issuer.jwks_url,
+        jwks_fetcher=fake_issuer.jwks,
+    )
+    pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
+    app = create_app(token_verifier=verifier, pool=pool)
+    with TestClient(
+        app,
+        backend_options={"loop_factory": asyncio.SelectorEventLoop},
+        raise_server_exceptions=False,
+    ) as client:
+        yield Api(client, fake_issuer)

@@ -21,6 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GA = ROOT  # this repository is the GetAudits build
 EM_DASH = "\u2014"
+# Another product's name must not appear anywhere in the repository (product owner, 18-12-2026).
+# Written with a character class so this file does not contain the word itself.
+BANNED_NAME = re.compile(r"g[o]audit", re.IGNORECASE)
 
 # Shell commands that publish, deploy or destroy. Read-only aws calls stay allowed.
 BLOCKED_SHELL = [
@@ -83,33 +86,48 @@ def check_shell(cmd: str) -> None:
             block(msg)
 
 
+def content_problems(rel: str, text: str) -> list[str]:
+    """Rules for a file's path and content, shared with tools/guardrails_scan.py (CI)."""
+    problems: list[str] = []
+    if EM_DASH in text:
+        problems.append(
+            f"{rel}: em dash (U+2014) is not allowed; use a comma, period or parentheses."
+        )
+    if BANNED_NAME.search(text) or BANNED_NAME.search(rel):
+        problems.append(
+            f"{rel}: another product's name is not allowed in this repository; use GetAudits."
+        )
+    if Path(rel).name.startswith(".env") and not rel.endswith(".env.example"):
+        problems.append(f"{rel}: env files may hold secrets; only .env.example is allowed.")
+    if re.search(r"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----", text):
+        problems.append(f"{rel}: looks like a credential. Never put real credentials in the repo.")
+
+    is_code = rel.endswith(CODE_EXT)
+    in_tests = "/tests/" in f"/{rel}" or Path(rel).name.startswith("test_")
+    if is_code and rel.startswith(CODE_DIRS) and not in_tests:
+        if re.search(r"\bset_config\s*\(", text):
+            problems.append(
+                f"{rel}: use BEGIN + SET LOCAL app.tenant_id, never set_config (it pins RDS Proxy)."
+            )
+        if re.search(r"(?<!NO)BYPASSRLS", text, re.IGNORECASE):
+            problems.append(
+                f"{rel}: no role may have BYPASSRLS (ADR-002 rule 4). NOBYPASSRLS is fine."
+            )
+    return problems
+
+
 def check_write(path_str: str, text: str) -> None:
     rel = rel_to_ga(path_str)
     if rel is None:
         return
-    if EM_DASH in text:
-        block(f"{rel}: em dash (U+2014) is not allowed; use a comma, period or parentheses.")
-    if Path(rel).name.startswith(".env") and not rel.endswith(".env.example"):
-        block(f"{rel}: env files may hold secrets; only .env.example is allowed.")
-    if re.search(r"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----", text):
-        block(f"{rel}: looks like a credential. Never put real credentials in the repo.")
-
-    is_code = rel.endswith(CODE_EXT)
-    in_tests = "/tests/" in f"/{rel}" or Path(rel).name.startswith("test_")
-    if is_code and rel.startswith(CODE_DIRS):
-        if not plan_approved():
-            block(
-                "no feature has an approved plan yet; "
-                "code waits for the plan gate (constitution Article 1)."
-            )
-        if not in_tests:
-            if re.search(r"\bset_config\s*\(", text):
-                block(
-                    f"{rel}: use BEGIN + SET LOCAL app.tenant_id, "
-                    "never set_config (it pins RDS Proxy)."
-                )
-            if re.search(r"(?<!NO)BYPASSRLS", text, re.IGNORECASE):
-                block(f"{rel}: no role may have BYPASSRLS (ADR-002 rule 4). NOBYPASSRLS is fine.")
+    problems = content_problems(rel, text)
+    if problems:
+        block(problems[0])
+    if rel.endswith(CODE_EXT) and rel.startswith(CODE_DIRS) and not plan_approved():
+        block(
+            "no feature has an approved plan yet; "
+            "code waits for the plan gate (constitution Article 1)."
+        )
 
 
 def ruff_file(path_str: str) -> None:
@@ -140,8 +158,10 @@ def ruff_file(path_str: str) -> None:
 def main() -> None:
     mode = sys.argv[1] if len(sys.argv) > 1 else "pre"
     try:
-        data = json.load(sys.stdin)
-    except json.JSONDecodeError:
+        # Read bytes and decode as UTF-8: on Windows sys.stdin defaults to cp1252, which turns a
+        # raw UTF-8 em dash into other characters so the rule never fires (found in task T23).
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
         return
     tool = data.get("tool_name", "")
     ti = data.get("tool_input") or {}

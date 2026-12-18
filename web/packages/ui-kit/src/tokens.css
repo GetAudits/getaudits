@@ -1,0 +1,72 @@
+/*
+ * GetAudits design tokens, light and dark. Colours are neutral placeholders until the product
+ * owner confirms the brand colours and font; text pairs are tested for 4.5:1 contrast in both
+ * themes (tests/tokens.contrast.test.ts). Use the tokens, never raw colours, in components.
+ */
+:root,
+[data-theme="light"] {
+  --ga-color-bg: #ffffff;
+  --ga-color-surface: #f5f6f8;
+  --ga-color-surface-raised: #ffffff;
+  --ga-color-text: #1a1f29;
+  --ga-color-text-muted: #4a5466;
+  --ga-color-border: #d5d9e0;
+  --ga-color-border-strong: #6b7485;
+  --ga-color-link: #1d4ed8;
+  --ga-color-primary: #1d4ed8;
+  --ga-color-primary-hover: #1e40af;
+  --ga-color-on-primary: #ffffff;
+  --ga-color-danger: #b42318;
+  --ga-color-on-danger: #ffffff;
+  --ga-color-danger-text: #b42318;
+  --ga-color-danger-bg: #fef3f2;
+  --ga-color-success-text: #067647;
+  --ga-color-success-bg: #ecfdf3;
+  --ga-color-focus: #1d4ed8;
+  --ga-color-sidebar-bg: #eef0f4;
+  --ga-color-sidebar-active-bg: #dbe4fb;
+  --ga-color-sidebar-active-text: #1e3a8a;
+  --ga-color-overlay: rgba(15, 20, 27, 0.5);
+}
+
+[data-theme="dark"] {
+  --ga-color-bg: #0f141b;
+  --ga-color-surface: #171d26;
+  --ga-color-surface-raised: #1f2632;
+  --ga-color-text: #e6e9ef;
+  --ga-color-text-muted: #a8b0bd;
+  --ga-color-border: #333c4a;
+  --ga-color-border-strong: #7d8696;
+  --ga-color-link: #8fb0ff;
+  --ga-color-primary: #8fb0ff;
+  --ga-color-primary-hover: #a9c2ff;
+  --ga-color-on-primary: #0f141b;
+  --ga-color-danger: #ff8f85;
+  --ga-color-on-danger: #0f141b;
+  --ga-color-danger-text: #ff8f85;
+  --ga-color-danger-bg: #2a1614;
+  --ga-color-success-text: #5fd39a;
+  --ga-color-success-bg: #10261b;
+  --ga-color-focus: #8fb0ff;
+  --ga-color-sidebar-bg: #131922;
+  --ga-color-sidebar-active-bg: #23304a;
+  --ga-color-sidebar-active-text: #dbe4ff;
+  --ga-color-overlay: rgba(0, 0, 0, 0.6);
+}
+
+:root {
+  --ga-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ga-font-size-sm: 0.875rem;
+  --ga-font-size-md: 1rem;
+  --ga-font-size-lg: 1.25rem;
+  --ga-font-size-xl: 1.5rem;
+  --ga-space-1: 0.25rem;
+  --ga-space-2: 0.5rem;
+  --ga-space-3: 0.75rem;
+  --ga-space-4: 1rem;
+  --ga-space-6: 1.5rem;
+  --ga-radius: 6px;
+  --ga-focus-ring: 0 0 0 3px var(--ga-color-focus);
+  --ga-sidebar-width: 15rem;
+  --ga-header-height: 3.5rem;
+}

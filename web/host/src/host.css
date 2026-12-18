@@ -1,0 +1,33 @@
+/* Host-only layout. Uses ui-kit tokens only. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.ga-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ga-space-4);
+  min-height: 100vh;
+  padding: var(--ga-space-6);
+}
+
+.ga-company-switcher .ga-field {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ga-space-2);
+  margin-bottom: 0;
+}
+
+.ga-company-switcher .ga-input {
+  width: auto;
+  max-width: 16rem;
+}
+
+.ga-user-name {
+  color: var(--ga-color-text-muted);
+}
