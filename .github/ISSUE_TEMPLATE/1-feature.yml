@@ -33,4 +33,22 @@ body:
         - label: Spec approved (spec.md Status row)
         - label: Research approved (decisions recorded in research.md)
         - label: Plan approved (plan.md assumptions Decided)
-        - label: All acceptance criteria pass; spec, plan and code agree
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      description: Other epics this feature needs first
+      placeholder: "#1"
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done (epic), see docs/sdd-rpi-workflow.md
+      options:
+        - label: All stories and tasks closed
+        - label: Every acceptance criterion in spec.md passes in CI on main
+        - label: Full suites, builds, size budgets and duplicate-React check green on main
+        - label: Constitution re-checked (cross-tenant tests, activity log, server-side entitlement)
+        - label: AWS-only items done by the product owner or listed as Deferred with an owner
+        - label: spec, plan and tasks agree with the code; Implementation log reviewed
+        - label: README feature index and SUMMARY.md updated; spec.md Status Done with date
+        - label: Product owner sign-off recorded in spec.md

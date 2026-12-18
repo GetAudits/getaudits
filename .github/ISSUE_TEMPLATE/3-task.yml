@@ -27,9 +27,11 @@ body:
   - type: checkboxes
     id: flow
     attributes:
-      label: Quality flow (CLAUDE.md)
+      label: Definition of Done (task), see docs/sdd-rpi-workflow.md
       options:
-        - label: Test written first
+        - label: Test written first; the "Done when" check passes
         - label: ruff check and ruff format --check clean (Python) or lint clean (TypeScript)
-        - label: Task tests pass
-        - label: tasks.md status set to done; deviations in the Implementation log
+        - label: Task tests and the full suite of every touched package pass
+        - label: No guardrail violation (em dash, secrets, recorded data, set_config, BYPASSRLS)
+        - label: tasks.md status done; deviations logged, plan and spec updated in the same PR
+        - label: PR reviewed, CI green, merged; this issue closed by the PR

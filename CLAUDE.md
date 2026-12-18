@@ -24,6 +24,8 @@ Sources of truth, in order: `specs/constitution.md`, `specs/architecture-decisio
 
 ## Quality flow (run before marking any task done)
 
+A task, story or epic is done only when it meets its Definition of Done in [docs/sdd-rpi-workflow.md](docs/sdd-rpi-workflow.md#definition-of-done). The commands below are the task-level checks.
+
 Python, from the repository root:
 ```
 uv run ruff check --fix .

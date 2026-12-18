@@ -33,3 +33,12 @@ body:
     attributes:
       label: Open questions
       description: Anything marked [NEEDS CLARIFICATION] in spec.md for this story.
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done (story), see docs/sdd-rpi-workflow.md
+      options:
+        - label: All task sub-issues closed
+        - label: Each acceptance criterion passes as a named automated test (or a recorded check where plan.md says AWS-only)
+        - label: Shown working to the product owner
+        - label: Story text, spec.md and code still agree
