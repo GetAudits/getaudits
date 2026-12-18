@@ -1,0 +1,135 @@
+"""Claude Code guardrails for the GetAudits build (CLAUDE.md).
+
+Usage (from .claude/settings.json hooks):
+  python getaudits_guard.py pre    # PreToolUse: Bash, PowerShell, Write, Edit
+  python getaudits_guard.py post   # PostToolUse: Write, Edit (ruff on .py)
+
+Exit 2 with a message on stderr blocks the tool call (pre) or reports the
+problem back to Claude (post). Exit 0 lets it through.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GA = ROOT  # this repository is the GetAudits build
+EM_DASH = "\u2014"
+
+# Shell commands that publish, deploy or destroy. Read-only aws calls stay allowed.
+BLOCKED_SHELL = [
+    (r"\bgit\s+push\b", "git push is not allowed: the user pushes (CLAUDE.md, Safety)."),
+    (r"\bgit\s+commit\b[^\n]*--no-verify", "Committing with --no-verify skips checks."),
+    (r"\bcdk\s+(deploy|destroy|bootstrap)\b", "CDK deploy, destroy and bootstrap are for the product owner; use cdk synth."),
+    (r"\b(sam|terraform|pulumi)\s+(deploy|apply|destroy|up)\b", "Cloud deploys are for the product owner."),
+    (
+        r"\baws\s+\S+\s+(?!(describe|list|get|ls|help)\b)[a-z]",
+        "Only read-only aws commands (describe, list, get, ls) are allowed.",
+    ),
+]
+
+CODE_DIRS = ("web/", "services/", "infra/")
+CODE_EXT = (".py", ".sql", ".ts", ".tsx", ".js", ".mjs", ".jsx")
+
+
+def block(msg: str) -> None:
+    sys.stderr.write(f"GetAudits guardrail: {msg}\n")
+    sys.exit(2)
+
+
+def rel_to_ga(path_str: str) -> str | None:
+    """Path relative to the repository root with forward slashes, or None if outside it."""
+    if not path_str:
+        return None
+    p = Path(path_str)
+    if not p.is_absolute():
+        p = ROOT / p
+    try:
+        rel = p.resolve().relative_to(GA.resolve())
+    except ValueError:
+        return None
+    return rel.as_posix()
+
+
+def plan_approved() -> bool:
+    """True if at least one feature spec records an approved plan."""
+    for spec in (GA / "specs" / "features").glob("*/spec.md"):
+        for line in spec.read_text(encoding="utf-8").splitlines():
+            if line.startswith("| Status |") and "plan approved" in line.lower():
+                return True
+    return False
+
+
+def check_shell(cmd: str) -> None:
+    for pattern, msg in BLOCKED_SHELL:
+        if re.search(pattern, cmd, re.IGNORECASE):
+            block(msg)
+
+
+def check_write(path_str: str, text: str) -> None:
+    rel = rel_to_ga(path_str)
+    if rel is None:
+        return
+    if EM_DASH in text:
+        block(f"{rel}: em dash (U+2014) is not allowed; use a comma, period or parentheses.")
+    if Path(rel).name.startswith(".env") and not rel.endswith(".env.example"):
+        block(f"{rel}: env files may hold secrets; only .env.example is allowed.")
+    if re.search(r"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----", text):
+        block(f"{rel}: looks like a credential. Never put real credentials in the repo.")
+
+    is_code = rel.endswith(CODE_EXT)
+    in_tests = "/tests/" in f"/{rel}" or Path(rel).name.startswith("test_")
+    if is_code and rel.startswith(CODE_DIRS):
+        if not plan_approved():
+            block("no feature has an approved plan yet; code waits for the plan gate (constitution Article 1).")
+        if not in_tests:
+            if re.search(r"\bset_config\s*\(", text):
+                block(f"{rel}: use BEGIN + SET LOCAL app.tenant_id, never set_config (it pins RDS Proxy).")
+            if re.search(r"(?<!NO)BYPASSRLS", text, re.IGNORECASE):
+                block(f"{rel}: no role may have BYPASSRLS (ADR-002 rule 4). NOBYPASSRLS is fine.")
+
+
+def ruff_file(path_str: str) -> None:
+    rel = rel_to_ga(path_str)
+    if rel is None or not rel.endswith(".py"):
+        return
+    uv = shutil.which("uv")
+    if uv is None or not (GA / "pyproject.toml").exists():
+        return  # tooling not set up yet (task T1); nothing to run
+    target = str(GA / rel)
+    run = {"cwd": GA, "capture_output": True, "text": True, "timeout": 60}
+    subprocess.run([uv, "run", "ruff", "check", "--fix", "--quiet", target], **run, check=False)
+    subprocess.run([uv, "run", "ruff", "format", "--quiet", target], **run, check=False)
+    res = subprocess.run([uv, "run", "ruff", "check", target], **run, check=False)
+    if res.returncode != 0:
+        sys.stderr.write(f"ruff found problems it could not fix in {rel}:\n{res.stdout}{res.stderr}")
+        sys.exit(2)
+
+
+def main() -> None:
+    mode = sys.argv[1] if len(sys.argv) > 1 else "pre"
+    try:
+        data = json.load(sys.stdin)
+    except json.JSONDecodeError:
+        return
+    tool = data.get("tool_name", "")
+    ti = data.get("tool_input") or {}
+
+    if mode == "pre":
+        if tool in ("Bash", "PowerShell"):
+            check_shell(ti.get("command", ""))
+        elif tool == "Write":
+            check_write(ti.get("file_path", ""), ti.get("content", ""))
+        elif tool == "Edit":
+            check_write(ti.get("file_path", ""), ti.get("new_string", ""))
+    elif mode == "post" and tool in ("Write", "Edit"):
+        ruff_file(ti.get("file_path", ""))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,35 @@
+name: Story
+description: One user story (US-NNN-xx) from a feature's spec.md.
+title: "US-NNN-xx As a ..., I want ..."
+labels: ["type:story", "phase:spec"]
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Feature
+      placeholder: "#1 001 Foundation"
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: Copy from spec.md. If they differ later, spec.md wins.
+      placeholder: As a ..., I want ..., so that ...
+    validations:
+      required: true
+  - type: input
+    id: frs
+    attributes:
+      label: Requirements
+      placeholder: FR-001-01, FR-001-02
+  - type: textarea
+    id: acs
+    attributes:
+      label: Acceptance criteria
+      placeholder: "AC-001-01 Given ..., when ..., then ..."
+  - type: textarea
+    id: open
+    attributes:
+      label: Open questions
+      description: Anything marked [NEEDS CLARIFICATION] in spec.md for this story.

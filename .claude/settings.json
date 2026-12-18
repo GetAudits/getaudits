@@ -1,0 +1,32 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "python \"$(git rev-parse --show-toplevel)/.claude/hooks/getaudits_guard.py\" pre",
+            "timeout": 15,
+            "statusMessage": "GetAudits guardrails"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "python \"$(git rev-parse --show-toplevel)/.claude/hooks/getaudits_guard.py\" post",
+            "timeout": 90,
+            "statusMessage": "ruff on edited Python"
+          }
+        ]
+      }
+    ]
+  }
+}

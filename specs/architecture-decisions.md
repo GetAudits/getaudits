@@ -1,0 +1,55 @@
+# GetAudits: architecture decisions
+
+Started 18-12-2026. Each record states what was decided, by whom, and what it rules out. A part marked Proposed is a recommendation waiting for the product owner; nothing is built on it until it is Accepted. Tenancy follows the pooled model: all tenants in one database cluster, isolated by row-level security, with a tenant registry.
+
+| ID | Decision | Status |
+|---|---|---|
+| ADR-001 | Frontend in React, as micro-frontends | Accepted 18-12-2026; tooling Proposed |
+| ADR-002 | Backend as Python microservices, one per module | Accepted 18-12-2026; framework Proposed |
+| ADR-003 | Hosting on AWS | Accepted 18-12-2026; services Proposed |
+
+## ADR-001. Frontend in React, as micro-frontends
+
+**Status:** React and micro-frontends accepted by the product owner, 18-12-2026. Tooling Proposed.
+
+**Decision.** A React host (shell) app owns sign-in, the company switcher, the role and entitlement based menu, routing, the home page and the shared UI kit. Each module is a separately built and deployed remote loaded at runtime: configuration, forms, audits, reports, schedules, actions, notifications (see product.md).
+
+**Proposed tooling, to confirm in feature 001 research:** Vite with Module Federation (`@module-federation/vite`), TypeScript, React Router, Vitest and Playwright.
+
+**Rules.**
+1. React, React DOM, the router and the UI kit are shared singletons provided by the host. A remote never bundles its own copy.
+2. Remotes do not import each other. They communicate through the URL and a small typed event contract published by the host (for example "company changed").
+3. Sign-in, tenant and role come from the host only; a remote never reads tokens itself.
+4. Each remote has its own pipeline and version. The host loads remotes from a manifest, so a remote can be rolled back on its own.
+5. A remote that fails to load shows an error panel in its area; the rest of the app keeps working.
+6. Download size per remote is checked in CI, because auditors on LITE licences work on mid-range phones on weak signal (product NFR-02).
+7. Each remote talks only to its own backend service (ADR-002).
+
+**Consequences.** Modules can be released independently. The cost is version alignment of shared libraries, a manifest to manage, and cross-module screens (home page summaries) built from each service's API rather than shared code.
+
+## ADR-002. Backend as Python microservices, one per module
+
+**Status:** Python microservices accepted by the product owner, 18-12-2026. Framework and libraries Proposed.
+
+**Context.** The recorded GetAudits backend is already split by area: `/scg/platform`, `/scg/form`, `/scg/audit`, `/scg/report-composer`, `/scg/schedule`, `/scg/risk`, `/scg/notification`. This build keeps that split.
+
+**Decision.** Independent Python microservices, each separately built, deployed and scaled, one per module and database schema: platform, form, audit, report-composer, schedule, action, notification, plus a worker for the outbox, scheduled jobs and outside calls.
+
+**Proposed building blocks, to confirm in feature 001 research:** FastAPI, Pydantic for input checks, SQLAlchemy Core or psycopg 3 for SQL, Alembic for migrations, pytest, uv for packaging. Pydantic models generate the OpenAPI schema that the frontend types are built from.
+
+**Rules.**
+1. A service reads and writes only its own schema.
+2. Services do not call each other in chains while handling a request that changes data. Changes travel through the outbox and a queue.
+3. One shared Python package holds the cross-cutting code: token check, setting the tenant with `SET LOCAL app.tenant_id` inside an explicit transaction (not `set_config(..., true)`, which pins RDS Proxy connections; see feature 001 research Q5), entitlement scope checks (companies, locations, departments, checklists), date and time zone helpers, error shapes.
+4. Each service has its own database role without `BYPASSRLS`.
+5. A service filters every read by the caller's entitlement scope on the server, never only in the browser.
+
+**Consequences.** Frontend and backend no longer share validation code, so the OpenAPI schema is the contract between them.
+
+## ADR-003. Hosting on AWS
+
+**Status:** AWS accepted by the product owner, 18-12-2026. Service choices Proposed.
+
+**Proposed, to confirm in feature 001 research:** the host and each remote as static files on S3 behind CloudFront, with the remote manifest served from there; Python services on Lambda behind API Gateway for the pilot, with ECS Fargate as the fallback if cold starts or package size are a problem; Aurora PostgreSQL (Serverless v2 for the pilot, provisioned before scale); SQS for the outbox queue; Cognito for sign-in; infrastructure as code in AWS CDK (Python). Region not chosen: it depends on where customers are (product.md clarification).
+
+**Consequences.** A cost estimate is not given here; it belongs in feature 001 research, with figures sourced from AWS pricing pages.

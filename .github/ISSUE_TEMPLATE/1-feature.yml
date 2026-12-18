@@ -1,0 +1,36 @@
+name: Feature (epic)
+description: One feature folder in specs/features/NNN-name. Holds its stories and tasks as sub-issues.
+title: "NNN Feature name"
+labels: ["type:feature", "phase:spec"]
+body:
+  - type: input
+    id: folder
+    attributes:
+      label: Spec folder
+      description: specs/features/NNN-name
+      placeholder: specs/features/002-forms
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options: [configuration, forms, audits, reports, schedules, actions, notifications, host, platform-wide]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: One paragraph. The detail lives in spec.md.
+    validations:
+      required: true
+  - type: checkboxes
+    id: gates
+    attributes:
+      label: RPI gates (tick when the product owner's approval is recorded in the files)
+      options:
+        - label: Spec approved (spec.md Status row)
+        - label: Research approved (decisions recorded in research.md)
+        - label: Plan approved (plan.md assumptions Decided)
+        - label: All acceptance criteria pass; spec, plan and code agree

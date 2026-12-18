@@ -1,0 +1,63 @@
+# GetAudits build: rules for Claude
+
+This repository is the GetAudits rebuild: React micro-frontends, Python microservices, AWS. Granite ERP is a separate product in a separate repository; never bring its scope here.
+
+## Method: SDD + RPI, no exceptions
+
+1. **Spec first.** No code without an approved `spec.md`, `research.md`, `plan.md` and `tasks.md` in `specs/features/NNN-name/` (constitution Article 1).
+2. **Research** finds facts with sources; **Plan** decides how; **Implement** follows tasks.md in order. Each phase ends at a product owner review. Never start the next phase without that approval in writing (in the file's Status row or decisions table).
+3. **When the plan is wrong:** stop, make the smallest fix, record it in the tasks.md Implementation log, and update plan.md (and spec.md if behaviour changes) in the same change.
+4. **Clarifications** are marked `[NEEDS CLARIFICATION: ...]`, never guessed. Assumptions in plan.md carry a status: Decided, Pending, Deferred.
+
+| Phase | Agent | Writes |
+|---|---|---|
+| Spec | `getaudits-spec-writer` | `spec.md`, seeded `research.md`, feature index row |
+| Research | `getaudits-spec-researcher` | `research.md` |
+| Plan | `getaudits-spec-planner` | `plan.md`, `tasks.md` |
+| Implement | `getaudits-spec-implementer` | code and tests in this repository, task status, Implementation log |
+
+Sources of truth, in order: `specs/constitution.md`, `specs/architecture-decisions.md`, `specs/product.md`, the feature's files. Business reference: recorded portal in `../../GetAudits/screens/output-live` and `../../GetAudits/screens/demo` (read only), in the reference repository `srikrishnatejakamma/GetAduits` (local clone at `../../GetAudits`). Citations in specs that start with `screens/`, `portal-app/` or `specs/granite-erp/` point there.
+
+## Layout
+
+`web/host`, `web/remotes/<module>`, `web/packages/<name>` (TypeScript, pnpm workspaces); `services/shared`, `services/<module>` (Python, uv workspace); `infra/` (AWS CDK, Python). One module = one remote + one service.
+
+## Quality flow (run before marking any task done)
+
+Python, from the repository root:
+```
+uv run ruff check --fix .
+uv run ruff format .
+uv run ruff check .            # must be clean
+uv run ruff format --check .   # must be clean
+uv run pytest <task tests>
+```
+TypeScript, from the repository root:
+```
+pnpm -r lint
+pnpm -r test
+pnpm -r build                  # at the end of a batch, plus size and duplicate-React checks
+```
+At the end of a batch run the full suites: `uv run pytest` and `pnpm -r test`. CI runs the same commands; a red check blocks merge.
+
+Ruff rules are set in `pyproject.toml` (T1): `target-version = "py312"`, line length 100, rule sets `E, F, W, I, B, UP, S, SIM, RUF, N, ASYNC`; `S101` (assert) allowed in `tests/`. Do not add `# noqa` without a reason in the same line.
+
+## Code rules (from the constitution and ADRs)
+
+- Tenant set with `BEGIN` + `SET LOCAL app.tenant_id = '<validated id>'`; never `set_config`, never per connection. psycopg with prepared statements off.
+- Every tenant table: forced row-level security and a cross-tenant test.
+- Entitlement checked on the server; scopes combine as a union; empty list means no restriction (plan A6).
+- Ids: 32-character lowercase hex. Times: UTC stored, shown in the location's time zone.
+- Every create, update, submit, reopen and archive writes the activity log.
+- Remotes never import each other or read tokens; React, react-dom, react-router and the UI kit come from the host (`import: false`).
+- A service reads and writes only its own schema. The OpenAPI schema is the contract with its remote; breaking changes need a new version.
+- Reports and AI output never claim compliance or certification; AI output is labelled as a draft.
+- No em dash (U+2014) in any file. Plain English.
+
+## Guardrails (enforced, not advisory)
+
+Hooks in `.claude/settings.json` run `.claude/hooks/getaudits_guard.py` on every tool call. Before a call they block: `git push`, `git commit --no-verify`, `cdk deploy|destroy|bootstrap`, other cloud deploys, and `aws` commands other than describe, list, get, ls; any write in this repository containing an em dash, a `.env` file (except `.env.example`) or what looks like an AWS key or private key; code under `web/`, `services/`, `infra/` while no feature has an approved plan; `set_config(` or `BYPASSRLS` in non-test code. After each Python edit they run ruff fix, format and check, and report anything left. If a guardrail blocks you, fix the cause; do not work around it (for example by writing files through the shell). CI runs the same checks for anything a hook cannot see.
+
+## Safety
+
+Never deploy to AWS, create cloud resources or use real credentials; check infra with `cdk synth` only. Install only packages that plan.md names. Do not commit or push unless the user asks. Recorded data in the reference repository may hold account details: read for field shapes only, never copy values into code, fixtures or docs.
