@@ -14,6 +14,7 @@ from aws_cdk import aws_cloudfront as cloudfront
 from aws_cdk import aws_cloudfront_origins as origins
 from aws_cdk import aws_cognito as cognito
 from aws_cdk import aws_ec2 as ec2
+from aws_cdk import aws_ecr as ecr
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_rds as rds
 from aws_cdk import aws_s3 as s3
@@ -102,6 +103,17 @@ class BaseStack(Stack):
             self.platform_proxy_group, "platform proxy to database"
         )
 
+        # The platform service's images. Here rather than in the platform stack, so the first
+        # image can be pushed before the platform stack's functions are created (runbook).
+        self.platform_repository = ecr.Repository(
+            self,
+            "PlatformImages",
+            repository_name=f"getaudits-{stage}-platform",
+            image_scan_on_push=True,
+            lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+
         self.web_bucket = s3.Bucket(
             self,
             "WebBucket",
@@ -119,6 +131,7 @@ class BaseStack(Stack):
         CfnOutput(self, "SiteUrl", value=f"https://{self.distribution.distribution_domain_name}")
         CfnOutput(self, "UserPoolId", value=self.user_pool.user_pool_id)
         CfnOutput(self, "UserPoolClientId", value=self.user_pool_client.user_pool_client_id)
+        CfnOutput(self, "ImageRepository", value=self.platform_repository.repository_name)
 
     def _distribution(self, platform_api_domain: str | None) -> cloudfront.Distribution:
         bucket_origin = origins.S3BucketOrigin.with_origin_access_control(self.web_bucket)

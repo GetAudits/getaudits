@@ -1,8 +1,8 @@
 """`platform` stack: the platform service of one stage (plan, AWS resources; FR-001-16, 20).
 
-Image repository, the API function (container image with the Lambda Web Adapter) behind an HTTP
-API, the service's own RDS Proxy with the platform_app secret, the migration function (same
-image, migration app as its command), and the pinned-connection alarm.
+The API function (container image with the Lambda Web Adapter, from the base stack's image
+repository) behind an HTTP API, the service's own RDS Proxy with the platform_app secret, the
+migration function (same image, migration app as its command), and the pinned-connection alarm.
 
 Database credentials reach the functions as CloudFormation secret references, resolved into
 the function environment at deploy time (plan A28, pending: reading the secrets at run time
@@ -13,12 +13,11 @@ moves the functions back to the tag in the template.
 
 from __future__ import annotations
 
-from aws_cdk import CfnOutput, Duration, Fn, RemovalPolicy, Stack
+from aws_cdk import CfnOutput, Duration, Fn, Stack
 from aws_cdk import aws_apigatewayv2 as apigw
 from aws_cdk import aws_apigatewayv2_integrations as integrations
 from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_ec2 as ec2
-from aws_cdk import aws_ecr as ecr
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_rds as rds
 from aws_cdk import aws_secretsmanager as secretsmanager
@@ -44,14 +43,8 @@ class PlatformStack(Stack):
         name = f"getaudits-{stage}-platform"
         private = ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS)
 
-        self.repository = ecr.Repository(
-            self,
-            "Images",
-            repository_name=name,
-            image_scan_on_push=True,
-            lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
-            removal_policy=RemovalPolicy.RETAIN,
-        )
+        # In the base stack, so the first image can be pushed before this stack is created.
+        self.repository = base.platform_repository
 
         # Letters and digits only, so the password is safe inside a connection URL.
         self.app_secret = secretsmanager.Secret(
@@ -174,7 +167,6 @@ class PlatformStack(Stack):
 
         api_domain = Fn.select(2, Fn.split("/", self.http_api.api_endpoint))
         CfnOutput(self, "ApiDomain", value=api_domain)
-        CfnOutput(self, "ImageRepository", value=self.repository.repository_name)
         CfnOutput(self, "ApiFunctionName", value=self.api_function.function_name)
         CfnOutput(self, "MigrateFunctionName", value=self.migrate_function.function_name)
 

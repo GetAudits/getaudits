@@ -126,10 +126,17 @@ def test_pinned_connection_alarm_exists(template: assertions.Template) -> None:
     )
 
 
-def test_image_repository_scans_on_push(template: assertions.Template) -> None:
-    template.has_resource_properties(
+def test_image_repository_is_in_base_and_scans_on_push(template: assertions.Template) -> None:
+    # In base, so the first image can be pushed before the platform functions exist.
+    template.resource_count_is("AWS::ECR::Repository", 0)
+    app = build_app(CONTEXT)
+    base = assertions.Template.from_stack(app.node.find_child("getaudits-dev-base"))
+    base.has_resource_properties(
         "AWS::ECR::Repository",
-        {"ImageScanningConfiguration": {"ScanOnPush": True}},
+        {
+            "RepositoryName": "getaudits-dev-platform",
+            "ImageScanningConfiguration": {"ScanOnPush": True},
+        },
     )
 
 
