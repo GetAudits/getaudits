@@ -235,6 +235,104 @@ export type CompanyRef = {
 };
 
 /**
+ * CustomFieldIn
+ */
+export type CustomFieldIn = {
+    /**
+     * Defaultvalue
+     *
+     * A list for multiple choice, otherwise text
+     */
+    defaultValue?: string | Array<string> | null;
+    /**
+     * Displayname
+     *
+     * Blank shows the field name
+     */
+    displayName?: string | null;
+    /**
+     * Fieldname
+     *
+     * Unique in the tenant
+     */
+    fieldName: string;
+    /**
+     * Fieldtype
+     */
+    fieldType: 'text' | 'number' | 'email' | 'single_choice' | 'multi_choice';
+    /**
+     * Mandatory
+     */
+    mandatory?: boolean;
+    /**
+     * Options
+     */
+    options?: Array<string>;
+    /**
+     * Showinapp
+     */
+    showInApp?: boolean;
+};
+
+/**
+ * CustomFieldOut
+ */
+export type CustomFieldOut = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Defaultvalue
+     */
+    defaultValue: string | Array<string> | null;
+    /**
+     * Displayname
+     */
+    displayName: string | null;
+    /**
+     * Fieldname
+     */
+    fieldName: string;
+    /**
+     * Fieldtype
+     */
+    fieldType: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     *
+     * Display name, or the field name when it is blank
+     */
+    label: string;
+    /**
+     * Mandatory
+     */
+    mandatory: boolean;
+    /**
+     * Options
+     */
+    options: Array<string>;
+    /**
+     * Showinapp
+     */
+    showInApp: boolean;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
  * DepartmentIn
  */
 export type DepartmentIn = {
@@ -645,6 +743,32 @@ export type PageCompanyOut = {
      * Items
      */
     items: Array<CompanyOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
+ * Page[CustomFieldOut]
+ */
+export type PageCustomFieldOut = {
+    /**
+     * Items
+     */
+    items: Array<CustomFieldOut>;
     /**
      * Page
      */
@@ -1739,6 +1863,207 @@ export type ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponses = {
 };
 
 export type ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponse = ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponses[keyof ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponses];
+
+export type ListCustomFieldsApiPlatformCustomFieldsGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Fieldtype
+         */
+        fieldType?: 'text' | 'number' | 'email' | 'single_choice' | 'multi_choice' | null;
+        /**
+         * Mandatory
+         */
+        mandatory?: boolean | null;
+        /**
+         * Showinapp
+         */
+        showInApp?: boolean | null;
+        /**
+         * Status
+         *
+         * 1 active, 2 archived
+         */
+        status?: number;
+    };
+    url: '/api/platform/custom-fields';
+};
+
+export type ListCustomFieldsApiPlatformCustomFieldsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListCustomFieldsApiPlatformCustomFieldsGetError = ListCustomFieldsApiPlatformCustomFieldsGetErrors[keyof ListCustomFieldsApiPlatformCustomFieldsGetErrors];
+
+export type ListCustomFieldsApiPlatformCustomFieldsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageCustomFieldOut;
+};
+
+export type ListCustomFieldsApiPlatformCustomFieldsGetResponse = ListCustomFieldsApiPlatformCustomFieldsGetResponses[keyof ListCustomFieldsApiPlatformCustomFieldsGetResponses];
+
+export type CreateCustomFieldApiPlatformCustomFieldsPostData = {
+    body: CustomFieldIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/custom-fields';
+};
+
+export type CreateCustomFieldApiPlatformCustomFieldsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCustomFieldApiPlatformCustomFieldsPostError = CreateCustomFieldApiPlatformCustomFieldsPostErrors[keyof CreateCustomFieldApiPlatformCustomFieldsPostErrors];
+
+export type CreateCustomFieldApiPlatformCustomFieldsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: CustomFieldOut;
+};
+
+export type CreateCustomFieldApiPlatformCustomFieldsPostResponse = CreateCustomFieldApiPlatformCustomFieldsPostResponses[keyof CreateCustomFieldApiPlatformCustomFieldsPostResponses];
+
+export type UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutData = {
+    body: CustomFieldIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Field Id
+         */
+        field_id: string;
+    };
+    query?: never;
+    url: '/api/platform/custom-fields/{field_id}';
+};
+
+export type UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutError = UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutErrors[keyof UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutErrors];
+
+export type UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: CustomFieldOut;
+};
+
+export type UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutResponse = UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutResponses[keyof UpdateCustomFieldApiPlatformCustomFieldsFieldIdPutResponses];
+
+export type ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Field Id
+         */
+        field_id: string;
+    };
+    query?: never;
+    url: '/api/platform/custom-fields/{field_id}/archive';
+};
+
+export type ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostError = ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostErrors[keyof ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostErrors];
+
+export type ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: CustomFieldOut;
+};
+
+export type ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostResponse = ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostResponses[keyof ArchiveCustomFieldApiPlatformCustomFieldsFieldIdArchivePostResponses];
+
+export type RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Field Id
+         */
+        field_id: string;
+    };
+    query?: never;
+    url: '/api/platform/custom-fields/{field_id}/restore';
+};
+
+export type RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostError = RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostErrors[keyof RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostErrors];
+
+export type RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: CustomFieldOut;
+};
+
+export type RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostResponse = RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostResponses[keyof RestoreCustomFieldApiPlatformCustomFieldsFieldIdRestorePostResponses];
 
 export type ListDepartmentsApiPlatformDepartmentsGetData = {
     body?: never;
