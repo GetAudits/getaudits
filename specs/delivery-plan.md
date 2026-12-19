@@ -9,8 +9,9 @@ Written 19-12-2026 at the product owner's request: complete GetAudits by 25-12-2
 | 001 Foundation | Done and merged (host, UI kit, platform service, CI, CDK stacks). AWS deploy not yet run (product owner steps, issues #50 to #57). |
 | 002 Configuration | Done: all three groups (T1 to T20) merged, including associations, department checklists and checklist data access. |
 | 003 Forms | Done: T1 to T18 merged (forms service, template builder, access grants, end to end). |
-| 004 Schedules | Spec, research, plan and tasks (T1 to T16, board #125) in review; implementation next. |
-| 005 to 009 | Not started. |
+| 004 Schedules | Done: T1 to T16 merged (schedules service, daily extension, screens, import, end to end). |
+| 005 Audits | Spec, research, plan and tasks (T1 to T19, board #155) merged by this change; implementation next. 005 also builds the outbox, relay and queue between services (ADR-002 rule 2). |
+| 006 to 009 | Not started. |
 
 Pace so far: about 10 to 12 tasks a day, each with tests first, the full suites and a merged pull request.
 

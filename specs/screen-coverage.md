@@ -30,10 +30,12 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 |---|---|---|---|
 | Checklists list, add, edit | live, admin (Forms/Checklists) | 003 | Built (003 T7, T11) |
 | Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Built (003 T6 to T15: library, builder, field dialogs, favourites, conditions, bulk edit, publish, versions, preview; end to end in `web/e2e/tests/forms.spec.ts`); Create with AI and Convert document deferred to their own feature, template library to 008 |
-| Audits settings | live, demo | 005 | Planned |
-| Start a new audit, run and submit | live | 005 | Planned |
-| Group audit, person seen | admin | 005 | Planned (not in 005's row yet; added here) |
-| Audit trail | admin | 005 | Planned (added here) |
+| Audits settings | live ("Coming soon"), demo (message templates, distribution list, report templates) | 006 | Planned (moved from 005: the demo's settings are report and notification settings) |
+| Start a new audit (start with location or with checklist, setup fields, from an occurrence) | live, demo | 005 T12 | Planned |
+| Run and submit an audit (pages, sections, field types, photos and documents, offline, score) | live, demo (audit pages after Start) | 005 T13 to T16 | Planned |
+| Manage reports list (columns, filters, archived, start audit) | live, demo, admin | 005 T11 | Planned (the list; export, saved views and the report document stay in 006) |
+| Group audit, person seen | admin | 006 | Planned (moved from 005: group audits email a combined report; person seen belongs to action plan settings) |
+| Audit trail (tenant-wide user actions log) | admin | 009 (governance) | Planned (moved from 005; each audit's own activity log is 005) |
 | Audit workflow | admin | 009 (workflows) | Planned |
 
 ## Schedules (004)
@@ -50,7 +52,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
-| Manage reports, configure report settings | live, demo, admin | 006 | Planned |
+| Manage reports (export, saved views, report document), configure report settings | live, demo, admin | 006 | Planned (the list itself is 005 T11) |
 | Summary reports (audits and actions) | demo, admin | 006 | Planned |
 | Report styles | admin | 006 | Planned |
 | Email templates, distribution rules | live, admin | 006 | Planned |
@@ -96,7 +98,8 @@ These screens are recorded but had no feature before this check. Each is placed 
 |---|---|---|
 | Copilot (AI assistant) | live | 007 (labelled as a draft per the constitution); [NEEDS CLARIFICATION: confirm scope] |
 | Verify it's you | demo | 001 follow-up or 002 T18 |
-| Group audit, person seen, audit trail | admin | 005 |
+| Group audit, person seen | admin | 006 |
+| Audit trail (tenant-wide) | admin | 009 |
 | Configuration health, API and webhooks | demo | 009 |
 
 Out of scope: the demo portal's internal test page.
