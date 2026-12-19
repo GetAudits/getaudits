@@ -85,10 +85,10 @@ jobs:
                names its board item.
 
             Put each finding as an inline comment on the line it is about, with a concrete
-            failure and a suggested fix. Then post one short summary comment: what you
-            checked, the findings ranked most severe first, and "No findings" if there are
-            none. Skip style points the linters already enforce. Write in plain English and
-            never use an em dash.
+            failure and a suggested fix. Then use `gh pr comment --edit-last --create-if-none`
+            to create or update one short summary comment: what you checked, the findings ranked
+            most severe first, and "No findings" if there are none. Skip style points the linters
+            already enforce. Write in plain English and never use an em dash.
 
             Return verdict "pass" only when you found no correctness bug, no rule break and
             no missing test; otherwise "changes". A pass lets the pull request merge
