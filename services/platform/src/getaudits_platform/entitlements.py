@@ -22,15 +22,15 @@ from typing import Any
 from getaudits_shared.entitlement import Capsule, Entitlement
 from psycopg import AsyncCursor
 
-from getaudits_platform.features import full_grants
+from getaudits_platform.features import ceiling_grants, full_grants
 from getaudits_platform.policy_payload import with_dynamic
 
 COMPANY_ACTIONS = tuple(f"company:portal:{v}" for v in ("view", "create", "edit", "archive"))
 LOCATION_ACTIONS = tuple(f"location:portal:{v}" for v in ("view", "create", "edit", "archive"))
 SYSTEM_GRANTS: dict[str, dict[str, tuple[str, ...]]] = {
     "FULL": full_grants(),  # every configuration row at full (feature 002, plan A5)
-    "LITE": {},
-    "GUEST": {},
+    "LITE": ceiling_grants("LITE"),  # module rows at the Lite ceiling (003 plan A9)
+    "GUEST": ceiling_grants("GUEST"),
 }
 TIER_RANK = {"GUEST": 0, "LITE": 1, "FULL": 2}
 FULL_SCOPE: dict[str, list[str]] = {

@@ -109,7 +109,8 @@ def test_system_policies_show_their_levels(api, migrated_db, world):
     assert got["isSystem"] is True
     assert got["levels"]["feat:users"] == "full"
     assert got["levels"]["feat:companies"] == "full"
-    assert got["levels"]["feat:checklists"] == "off"  # coming soon: never granted
+    assert got["levels"]["feat:checklists"] == "full"  # shipped in 003 (plan A9)
+    assert got["levels"]["feat:reports"] == "off"  # coming soon: never granted
 
 
 def test_lite_sets_cannot_get_configuration_access(api, world):
@@ -119,9 +120,11 @@ def test_lite_sets_cannot_get_configuration_access(api, world):
     assert res.json()["error"]["code"] == "above_licence"
     res = _policy(api, _admin(api, world), levels={"feat:companies": "delete"})
     assert res.status_code == 422
-    res = _policy(api, _admin(api, world), levels={"feat:checklists": "read"})
+    res = _policy(api, _admin(api, world), licenceType="LITE", levels={"feat:checklists": "edit"})
     assert res.status_code == 422
     assert res.json()["error"]["code"] == "above_licence"
+    res = _policy(api, _admin(api, world), licenceType="LITE", levels={"feat:checklists": "read"})
+    assert res.status_code == 201, res.text
 
 
 def test_system_records_cannot_be_edited_or_archived(api, migrated_db, world):

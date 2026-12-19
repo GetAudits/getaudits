@@ -53,8 +53,9 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
     assert set(capsule) == CAPSULE_KEYS
     assert capsule["policyName"] == "Admin"
     assert capsule["entityIds"] == capsule["locationIds"] == capsule["departmentIds"] == []
-    # Feature 002: the system FULL policy grants every configuration row (plan A5).
-    assert set(ent["policies"]) == {row.feature for row in CONFIGURATION_ROWS}
+    # Feature 002: the system FULL policy grants every configuration row (plan A5); feature 003
+    # adds the checklists row (003 plan A9).
+    assert set(ent["policies"]) == {row.feature for row in CONFIGURATION_ROWS} | {"feat:checklists"}
     company_scopes = ent["policies"]["feat:companies"]["actionScopes"]
     assert set(company_scopes) == set(COMPANY_ACTIONS)
     assert set(ent["policies"]["feat:locations"]["actionScopes"]) == set(LOCATION_ACTIONS)
@@ -67,7 +68,11 @@ def test_auditor_has_no_configuration_actions(api, seeded):
     body = me(api, seeded["a"], "auditor")
     assert body["user"]["licenseType"] == "LITE"
     assert body["user"]["roleNames"] == ["Auditor"]
-    assert body["entitlement"]["policies"] == {}
+    # Lite reads checklists to run audits (003 plan A9) and nothing in configuration.
+    assert set(body["entitlement"]["policies"]) == {"feat:checklists"}
+    assert set(body["entitlement"]["policies"]["feat:checklists"]["actionScopes"]) == {
+        "checklist:portal:view"
+    }
     [capsule] = body["entitlement"]["policyCapsules"]
     assert capsule["policyName"] == "Auditor"
     # Empty scopes mean no restriction (A6), so the company list is complete.
