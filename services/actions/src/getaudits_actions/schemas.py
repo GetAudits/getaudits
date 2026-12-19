@@ -1,0 +1,316 @@
+"""Request and response models of the actions service (006 T6 onward).
+
+Field names follow the recorded configuration shape (research R2), in camelCase on the wire.
+"""
+
+from datetime import datetime
+from typing import Annotated, Any, Literal
+
+from getaudits_shared.ids import normalize_id
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
+from pydantic.alias_generators import to_camel
+
+
+class _Camel(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class _In(_Camel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+
+
+def _id(value: str) -> str:
+    return normalize_id(value)
+
+
+Id = Annotated[str, AfterValidator(_id)]
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Email = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, to_lower=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+$"
+    ),
+]
+
+
+def _unique(values: list[Any], what: str) -> list[Any]:
+    if len(set(values)) != len(values):
+        raise ValueError(f"{what} must not repeat")
+    return values
+
+
+class ActivityOut(_Camel):
+    id: str
+    at: datetime
+    action: str
+    entity_id: str
+    user_id: str | None
+    user_name: str | None = None
+    before: dict[str, Any] | None
+    after: dict[str, Any] | None
+
+
+# Configurations (FR-006-23).
+
+SystemField = Literal[
+    "description", "priority", "due_date", "assignees", "location", "checklist", "question"
+]
+SYSTEM_FIELDS: tuple[str, ...] = SystemField.__args__  # type: ignore[attr-defined]
+Evidence = Literal["photo", "file", "note"]
+Resolution = Literal[
+    "root_cause", "resolution_summary", "corrective_action", "preventive_action", "estimated_cost"
+]
+Audience = Literal["raiser", "assignees", "approvers"]
+# Who may reopen a closed action: people granted `reopen`, or the person who raised it.
+Reopener = Literal["granted", "raiser"]
+
+
+class PriorityChoice(_In):
+    id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")]
+    label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+    color: Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
+    due_in_value: Annotated[int, Field(ge=1, le=1000)]
+    due_in_unit: Literal["hours", "days", "weeks"]
+    is_default: bool = False
+
+
+class RepeatDetection(_In):
+    enabled: bool = False
+    window_mode: Literal["days", "audits"] = "days"
+    window_days: Annotated[int, Field(ge=1, le=365)] = 30
+    window_audits: Annotated[int, Field(ge=1, le=100)] = 3
+    raise_priority_on_repeat: bool = False
+
+
+class AssignmentRules(_In):
+    allow_multiple_assignees: bool = True
+    allow_independent_actions: bool = False
+    create_assignees_while_raising: bool = True
+    allow_creating_without_assignee: bool = False
+
+
+class DuplicateRules(_In):
+    mode_on_existing_action: Literal["skip", "link"] = "skip"
+    allow_verification_by_reinspection: bool = False
+
+
+class Settings(_In):
+    """Everything a configuration decides beyond its name and scope (research R2)."""
+
+    priority_choices: Annotated[list[PriorityChoice], Field(min_length=1, max_length=10)]
+    use_priority: bool = True
+    include_due_date: bool = True
+    system_fields: list[SystemField] = Field(default_factory=lambda: list(SYSTEM_FIELDS))
+    mandatory_fields: Annotated[list[str], Field(max_length=60)] = Field(default_factory=list)
+    custom_fields: Annotated[list[Id], Field(max_length=50)] = Field(default_factory=list)
+    evidence_requirements: list[Evidence] = Field(default_factory=list)
+    resolution_requirements: list[Resolution] = Field(default_factory=list)
+    mention_audiences: list[Audience] = Field(default_factory=lambda: ["assignees"])
+    allow_reopen: bool = True
+    reopen_permissions: list[Reopener] = Field(default_factory=lambda: ["granted"])
+    allow_extension_requests: bool = True
+    # Empty: people granted `approve_extension` decide.
+    extension_approvers: Annotated[list[Id], Field(max_length=50)] = Field(default_factory=list)
+    allow_third_party_extensions: bool = False
+    repeat_detection_rules: RepeatDetection = Field(default_factory=RepeatDetection)
+    assignment_rules: AssignmentRules = Field(default_factory=AssignmentRules)
+    duplicate_rules: DuplicateRules = Field(default_factory=DuplicateRules)
+
+    @field_validator(
+        "system_fields",
+        "custom_fields",
+        "evidence_requirements",
+        "resolution_requirements",
+        "mention_audiences",
+        "reopen_permissions",
+        "extension_approvers",
+        "mandatory_fields",
+    )
+    @classmethod
+    def _no_repeats(cls, values: list[Any]) -> list[Any]:
+        return _unique(values, "Values")
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "Settings":
+        ids = [p.id for p in self.priority_choices]
+        _unique(ids, "Priority ids")
+        _unique([p.label.casefold() for p in self.priority_choices], "Priority labels")
+        if sum(p.is_default for p in self.priority_choices) != 1:
+            raise ValueError("Exactly one priority must be the default")
+        known = set(self.system_fields) | set(self.custom_fields)
+        unknown = [f for f in self.mandatory_fields if f not in known]
+        if unknown:
+            raise ValueError(f"Mandatory fields must be shown fields: {', '.join(unknown)}")
+        if self.allow_reopen and not self.reopen_permissions:
+            raise ValueError("Say who may reopen, or turn reopening off")
+        if self.allow_third_party_extensions and not self.allow_extension_requests:
+            raise ValueError("Third-party extensions need extension requests turned on")
+        return self
+
+    def default_priority(self) -> PriorityChoice:
+        return next(p for p in self.priority_choices if p.is_default)
+
+
+def default_settings() -> Settings:
+    """Spec Q12: the configuration a new tenant starts with."""
+    return Settings(
+        priority_choices=[
+            PriorityChoice(
+                id="high", label="High", color="#c62828", due_in_value=1, due_in_unit="days"
+            ),
+            PriorityChoice(
+                id="medium",
+                label="Medium",
+                color="#ef6c00",
+                due_in_value=3,
+                due_in_unit="days",
+                is_default=True,
+            ),
+            PriorityChoice(
+                id="low", label="Low", color="#2e7d32", due_in_value=7, due_in_unit="days"
+            ),
+        ],
+        resolution_requirements=["root_cause", "resolution_summary"],
+        reopen_permissions=["granted"],
+        allow_extension_requests=True,
+    )
+
+
+Scope = Literal["all", "departments", "checklists"]
+
+
+class ConfigurationIn(_In):
+    name: Name
+    action_type: Name
+    description: Annotated[str, StringConstraints(max_length=1000)] = ""
+    apply_mode: Literal["manual", "on_failure"] = "manual"
+    scope: Scope = "all"
+    scope_checklist_ids: Annotated[list[Id], Field(max_length=500)] = Field(default_factory=list)
+    scope_department_ids: Annotated[list[Id], Field(max_length=200)] = Field(default_factory=list)
+    settings: Settings
+
+    @model_validator(mode="after")
+    def _scope(self) -> "ConfigurationIn":
+        _unique(self.scope_checklist_ids, "Checklists")
+        _unique(self.scope_department_ids, "Departments")
+        if self.scope == "all" and (self.scope_checklist_ids or self.scope_department_ids):
+            raise ValueError(
+                "A configuration for all checklists lists no checklists or departments"
+            )
+        if self.scope == "checklists" and (
+            not self.scope_checklist_ids or self.scope_department_ids
+        ):
+            raise ValueError("Choose at least one checklist, and no departments")
+        if self.scope == "departments" and (
+            not self.scope_department_ids or self.scope_checklist_ids
+        ):
+            raise ValueError("Choose at least one department, and no checklists")
+        return self
+
+
+class ConfigurationChange(ConfigurationIn):
+    """An edit names the version it was made from, so two editors cannot overwrite each other."""
+
+    version: Annotated[int, Field(ge=1)]
+
+
+class ConfigurationOut(_Camel):
+    id: str
+    name: str
+    action_type: str
+    description: str
+    apply_mode: str
+    scope: Scope
+    scope_checklist_ids: list[str]
+    scope_department_ids: list[str]
+    is_default: bool
+    version: int
+    status: Literal["active", "archived"]
+    settings: Settings
+    priority_levels: int
+    custom_field_count: int
+    created_by_name: str | None
+    updated_by_name: str | None
+    last_used_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class ConfigurationVersionOut(_Camel):
+    configuration_id: str
+    version: int
+    name: str
+    settings: Settings
+    created_at: datetime
+
+
+# Assignee rules (FR-006-24).
+
+RuleType = Literal["location", "checklist", "checklist_location", "ad_hoc"]
+
+
+class Assignee(_In):
+    """A person in GetAudits, or a third party by email (FR-006-20)."""
+
+    user_id: Id | None = None
+    email: Email | None = None
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+    @model_validator(mode="after")
+    def _one(self) -> "Assignee":
+        if (self.user_id is None) == (self.email is None):
+            raise ValueError("An assignee is a person or an email address, not both")
+        return self
+
+
+class RuleIn(_In):
+    name: Name
+    rule_type: RuleType
+    location_ids: Annotated[list[Id], Field(max_length=1000)] = Field(default_factory=list)
+    checklist_ids: Annotated[list[Id], Field(max_length=500)] = Field(default_factory=list)
+    assignees: Annotated[list[Assignee], Field(min_length=1, max_length=50)]
+
+    @model_validator(mode="after")
+    def _covers(self) -> "RuleIn":
+        _unique(self.location_ids, "Locations")
+        _unique(self.checklist_ids, "Checklists")
+        _unique(
+            [a.user_id or a.email for a in self.assignees],
+            "Assignees",
+        )
+        needs_locations = self.rule_type in ("location", "checklist_location")
+        needs_checklists = self.rule_type in ("checklist", "checklist_location")
+        if needs_locations and not self.location_ids:
+            raise ValueError("Choose at least one location")
+        if needs_checklists and not self.checklist_ids:
+            raise ValueError("Choose at least one checklist")
+        if self.rule_type == "location" and self.checklist_ids:
+            raise ValueError("A location rule lists no checklists")
+        if self.rule_type == "checklist" and self.location_ids:
+            raise ValueError("A checklist rule lists no locations")
+        if self.rule_type == "ad_hoc" and self.checklist_ids:
+            raise ValueError("An ad hoc rule lists no checklists")
+        return self
+
+
+class RuleOut(_Camel):
+    id: str
+    name: str
+    rule_type: RuleType
+    location_ids: list[str]
+    checklist_ids: list[str]
+    assignees: list[Assignee]
+    is_default: bool
+    status: Literal["active", "archived"]
+    created_by_name: str | None
+    updated_by_name: str | None
+    created_at: datetime
+    updated_at: datetime
