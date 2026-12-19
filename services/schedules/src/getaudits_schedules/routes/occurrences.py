@@ -13,6 +13,7 @@ from getaudits_shared.errors import ApiError
 from getaudits_shared.pagination import Page, PageParams
 from getaudits_shared.timeutil import local_window
 
+from getaudits_schedules import notices
 from getaudits_schedules.access import (
     EDIT,
     LOCK,
@@ -361,7 +362,7 @@ async def skip(ctx: Context, occurrence_id: str, body: SkipIn) -> OccurrenceDeta
     """FR-004-16, AC-004-04: to do, due soon or missed only."""
     row = await load(ctx, occurrence_id, SKIP, lock=True)
     _to_do(row, "not_skippable", "Only an occurrence that has not started can be skipped")
-    return await _changed(
+    out = await _changed(
         ctx,
         row,
         SKIP,
@@ -374,6 +375,14 @@ async def skip(ctx: Context, occurrence_id: str, body: SkipIn) -> OccurrenceDeta
             "skipped_at": ctx.now,
         },
     )
+    # 006 FR-006-34: notifications tell the assignees, in the same transaction as the skip.
+    await notices.send_skipped(
+        ctx.cur,
+        {**row, "skip_reason": body.reason},
+        by_user_id=ctx.user_id,
+        by_user_name=ctx.user_name,
+    )
+    return out
 
 
 async def _set_lock(ctx: SchedulesContext, occurrence_id: str, locked: bool) -> OccurrenceDetail:

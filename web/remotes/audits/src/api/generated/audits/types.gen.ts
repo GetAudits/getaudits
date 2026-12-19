@@ -762,6 +762,90 @@ export type ValidationError = {
     type: string;
 };
 
+/**
+ * ViewChange
+ */
+export type ViewChange = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Query
+     */
+    query?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Shared
+     */
+    shared?: boolean;
+};
+
+/**
+ * ViewIn
+ */
+export type ViewIn = {
+    /**
+     * List
+     */
+    list: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Query
+     */
+    query?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Shared
+     */
+    shared?: boolean;
+};
+
+/**
+ * ViewOut
+ */
+export type ViewOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * List
+     */
+    list: string;
+    /**
+     * Mine
+     */
+    mine: boolean;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Ownername
+     */
+    ownerName: string;
+    /**
+     * Query
+     */
+    query: {
+        [key: string]: unknown;
+    };
+    /**
+     * Shared
+     */
+    shared: boolean;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
 export type CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostData = {
     body?: never;
     path: {
@@ -976,6 +1060,102 @@ export type StartAuditApiAuditsAuditsPostResponses = {
 };
 
 export type StartAuditApiAuditsAuditsPostResponse = StartAuditApiAuditsAuditsPostResponses[keyof StartAuditApiAuditsAuditsPostResponses];
+
+export type ExportAuditsApiAuditsAuditsExportGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Columns
+         */
+        columns: string;
+        /**
+         * Sort
+         */
+        sort?: 'reportNo' | 'companyName' | 'checklistName' | 'versionNumber' | 'locationName' | 'auditDate' | 'updatedAt' | 'auditorName' | 'status' | 'score';
+        /**
+         * Direction
+         */
+        direction?: 'asc' | 'desc';
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Archived
+         */
+        archived?: boolean;
+        /**
+         * Datefrom
+         */
+        dateFrom?: string | null;
+        /**
+         * Dateto
+         */
+        dateTo?: string | null;
+        /**
+         * Updatedfrom
+         */
+        updatedFrom?: string | null;
+        /**
+         * Updatedto
+         */
+        updatedTo?: string | null;
+        /**
+         * Companyid
+         */
+        companyId?: Array<string> | null;
+        /**
+         * Checklistid
+         */
+        checklistId?: Array<string> | null;
+        /**
+         * Versionnumber
+         */
+        versionNumber?: number | null;
+        /**
+         * Departmentid
+         */
+        departmentId?: Array<string> | null;
+        /**
+         * Locationid
+         */
+        locationId?: Array<string> | null;
+        /**
+         * Auditorid
+         */
+        auditorId?: Array<string> | null;
+        /**
+         * Status
+         */
+        status?: 'in_progress' | 'submitted' | null;
+        /**
+         * Scoremin
+         */
+        scoreMin?: number | null;
+        /**
+         * Scoremax
+         */
+        scoreMax?: number | null;
+    };
+    url: '/api/audits/audits/export';
+};
+
+export type ExportAuditsApiAuditsAuditsExportGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportAuditsApiAuditsAuditsExportGetError = ExportAuditsApiAuditsAuditsExportGetErrors[keyof ExportAuditsApiAuditsAuditsExportGetErrors];
+
+export type ExportAuditsApiAuditsAuditsExportGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type FilterOptionsApiAuditsAuditsFiltersGetData = {
     body?: never;
@@ -1328,3 +1508,120 @@ export type MeApiAuditsMeGetResponses = {
 };
 
 export type MeApiAuditsMeGetResponse = MeApiAuditsMeGetResponses[keyof MeApiAuditsMeGetResponses];
+
+export type ListViewsApiAuditsViewsGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * List
+         */
+        list: string;
+    };
+    url: '/api/audits/views';
+};
+
+export type ListViewsApiAuditsViewsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListViewsApiAuditsViewsGetError = ListViewsApiAuditsViewsGetErrors[keyof ListViewsApiAuditsViewsGetErrors];
+
+export type ListViewsApiAuditsViewsGetResponses = {
+    /**
+     * Response List Views Api Audits Views Get
+     *
+     * Successful Response
+     */
+    200: Array<ViewOut>;
+};
+
+export type ListViewsApiAuditsViewsGetResponse = ListViewsApiAuditsViewsGetResponses[keyof ListViewsApiAuditsViewsGetResponses];
+
+export type CreateViewApiAuditsViewsPostData = {
+    body: ViewIn;
+    path?: never;
+    query?: never;
+    url: '/api/audits/views';
+};
+
+export type CreateViewApiAuditsViewsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateViewApiAuditsViewsPostError = CreateViewApiAuditsViewsPostErrors[keyof CreateViewApiAuditsViewsPostErrors];
+
+export type CreateViewApiAuditsViewsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: ViewOut;
+};
+
+export type CreateViewApiAuditsViewsPostResponse = CreateViewApiAuditsViewsPostResponses[keyof CreateViewApiAuditsViewsPostResponses];
+
+export type UpdateViewApiAuditsViewsViewIdPutData = {
+    body: ViewChange;
+    path: {
+        /**
+         * View Id
+         */
+        view_id: string;
+    };
+    query?: never;
+    url: '/api/audits/views/{view_id}';
+};
+
+export type UpdateViewApiAuditsViewsViewIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateViewApiAuditsViewsViewIdPutError = UpdateViewApiAuditsViewsViewIdPutErrors[keyof UpdateViewApiAuditsViewsViewIdPutErrors];
+
+export type UpdateViewApiAuditsViewsViewIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: ViewOut;
+};
+
+export type UpdateViewApiAuditsViewsViewIdPutResponse = UpdateViewApiAuditsViewsViewIdPutResponses[keyof UpdateViewApiAuditsViewsViewIdPutResponses];
+
+export type ArchiveViewApiAuditsViewsViewIdArchivePostData = {
+    body?: never;
+    path: {
+        /**
+         * View Id
+         */
+        view_id: string;
+    };
+    query?: never;
+    url: '/api/audits/views/{view_id}/archive';
+};
+
+export type ArchiveViewApiAuditsViewsViewIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveViewApiAuditsViewsViewIdArchivePostError = ArchiveViewApiAuditsViewsViewIdArchivePostErrors[keyof ArchiveViewApiAuditsViewsViewIdArchivePostErrors];
+
+export type ArchiveViewApiAuditsViewsViewIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ViewOut;
+};
+
+export type ArchiveViewApiAuditsViewsViewIdArchivePostResponse = ArchiveViewApiAuditsViewsViewIdArchivePostResponses[keyof ArchiveViewApiAuditsViewsViewIdArchivePostResponses];

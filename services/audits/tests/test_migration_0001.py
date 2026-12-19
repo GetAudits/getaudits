@@ -18,6 +18,7 @@ TABLES = [
     "activity_log",
     "outbox",
     "inbox",
+    "saved_views",  # 006 T4, migration 0002
 ]
 USER = "1" * 32
 AT = datetime(2027, 1, 6, 12, 0, tzinfo=UTC)
@@ -129,6 +130,11 @@ def test_cross_tenant_rows_are_invisible_and_unwritable(migrated_db):
             "INSERT INTO audits.inbox (tenant_id, event_id, kind, received_at)"
             " VALUES (%s, %s, 'x', now())",
             (a, new_id()),
+        )
+        conn.execute(
+            "INSERT INTO audits.saved_views (id, tenant_id, owner_id, list, name, query, shared)"
+            " VALUES (%s, %s, %s, 'audits', 'Shared', '{}', true)",
+            (new_id(), a, USER),
         )
     with migrated_db.app() as conn, conn.transaction():
         as_tenant(conn, b)

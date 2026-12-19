@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI
+from getaudits_shared import saved_views
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
 from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
@@ -22,6 +23,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_audits.access import VIEW, audits_context
 from getaudits_audits.routes import attachments as attachment_routes
 from getaudits_audits.routes import audits as audits_routes
 from getaudits_audits.routes import lifecycle as lifecycle_routes
@@ -119,6 +121,7 @@ def create_app(
     router.include_router(lifecycle_routes.router)
     router.include_router(audits_routes.router)
     router.include_router(attachment_routes.router)
+    router.include_router(saved_views.make_router("audits", ("audits",), audits_context, VIEW))
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(attachment_routes.local_router)
     app.include_router(router)

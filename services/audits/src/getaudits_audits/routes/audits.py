@@ -68,8 +68,14 @@ async def log(
     )
 
 
-async def event(ctx: AuditsContext, kind: str, row: dict[str, Any]) -> None:
-    """`audit.started`, `audit.submitted` or `audit.reopened` for the schedules service."""
+async def event(
+    ctx: AuditsContext, kind: str, row: dict[str, Any], extra: dict[str, Any] | None = None
+) -> None:
+    """`audit.started`, `audit.submitted`, `audit.reopened` or `audit.archived`.
+
+    Every event carries the audit, its occurrence and who acted (what schedules reads);
+    `extra` adds a kind's own fields (006 FR-006-41: the submitted result, the archive flag).
+    """
     await outbox.enqueue(
         ctx.cur,
         "audits",
@@ -79,6 +85,7 @@ async def event(ctx: AuditsContext, kind: str, row: dict[str, Any]) -> None:
             "occurrence_id": row["occurrence_id"],
             "user_id": ctx.user_id,
             "user_name": ctx.user_name,
+            **(extra or {}),
         },
         producer=PRODUCER,
     )
