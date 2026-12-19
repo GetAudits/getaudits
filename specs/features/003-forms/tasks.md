@@ -1,0 +1,45 @@
+# 003. Tasks
+
+Plan approved by merge (constitution amendment 1). Board: feature #97; tasks T1 to T18 are #98 to #115 in order.
+
+RPI phase 2 output, phase 3 input. Each task leaves the build green. Every backend task includes its cross-tenant test, activity log assertions and OpenAPI update; every remote task includes axe checks and keeps the size check green. "AWS-only" marks checks deferred to the product owner.
+
+## Group 1: access grants
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T1 | Shared access grant: claims, local and KMS signers (stubbed client, DER to raw), verifier with JWKS, FastAPI dependency, scope helpers | FR-003-42 | `services/shared/src/getaudits_shared/access_grant.py`, tests | sign and verify, expiry, wrong audience, subject or tenant mismatch, KMS conversion tests pass | todo |
+| T2 | Platform: `GET /me/access-grant`, `GET /access-keys.json`, `GET /lookups`; `feat:checklists` on with A9 ceilings; signer from settings | FR-003-40 to 42 | `getaudits_platform/routes/grants.py`, `features.py`, `settings.py`, tests, `openapi.json` | grant reduced to the service's rows and dimensions; lookups for any active user; catalogue test updated | todo |
+| T3 | Host: grant cache and `X-Access-Grant` for module services, retry on `grant_expired` | FR-003-42 | `web/host/src/api/*`, tests | unit tests pass; platform calls unchanged | todo |
+
+## Group 2: forms service
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T4 | Service from the template: package, settings, app with token and grant checks, Dockerfile, workspace, CI areas | FR-003-42 | `services/forms/*`, `pyproject.toml`, `tools/ci_changes.py`, tests | health and grant-protected route tests pass; `check_templates` stays green | todo |
+| T5 | Migration 0001: roles, schema, tables, forced row-level security, freeze trigger, activity log | AC-003-12, 13 | `services/forms/migrations/*`, tests | up and down on Postgres; cross-tenant test over every table; freeze trigger test | todo |
+| T6 | Content models, limits, publish validation, scoring, counts | BR-003-02 to 06 | `getaudits_forms/content.py`, `tests/test_content.py` | table-driven tests for every rule pass | todo |
+| T7 | Checklist API: list (filters, sort, page, scope), create, details, archive, restore, duplicate | FR-003-01 to 07, 41, 43; AC-003-01, 07, 11, 13 | `routes/checklists.py`, `repo/*`, tests | tests pass, OpenAPI exported | todo |
+| T8 | Draft, publish, unpublish, discard, versions, to-draft | FR-003-22, 30 to 34; AC-003-02 to 06 | `routes/drafts.py`, tests | tests pass, including stale revision and frozen version | todo |
+| T9 | Bulk, favourites, field types and presets, published and version reads for modules | FR-003-04, 12, 15, 20, 35; AC-003-09, 11 | `routes/*`, tests | tests pass, OpenAPI exported | todo |
+
+## Group 3: forms remote
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T10 | Remote from the template: generated client, menu entries, local `remotes.json`, budgets, federation allowlist | FR-003-40 | `web/remotes/forms/*`, `web/budgets.json`, host config | remote builds, tests pass, size and federation checks green | todo |
+| T11 | Library and Checklists screens: cards and list, filters, sort, bulk select, row menu, add and edit details with tag and department pickers, preview | FR-003-01 to 07; AC-003-01, 07, 08 | `src/library/*`, `src/checklists/*`, tests | tests and axe pass | todo |
+| T12 | UI kit: ReorderList (pointer and keyboard moves, live region), SidePanel, PhoneFrame | AC-003-14 | `web/packages/ui-kit/src/*`, tests | tests and axe pass | todo |
+| T13 | Builder shell: outline, settings, pages, sections, sub-sections, question cards, search, filter, view, autosave status | FR-003-10, 11, 17 to 19, 22; AC-003-06, 08 | `src/builder/*`, tests | reducer and component tests pass | todo |
+| T14 | Field settings dialogs, options editor with presets, colours, scores, failed, photo and comment flags, default comments, hyperlinks, favourites | FR-003-12 to 15, 20; AC-003-09 | `src/builder/fields/*`, tests | tests and axe pass | todo |
+| T15 | Conditions, bulk edit, move rules, publish flow with problems list, version history, discard, phone preview with scoring | FR-003-16, 18, 21, 30 to 34; AC-003-02 to 05, 10 | `src/builder/*`, tests | tests pass | todo |
+
+## Group 4: delivery
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T16 | Infra: ServiceStack refactor, forms stack, KMS key and platform env, image repository, CloudFront route, CI deploy jobs | A4, A11 | `infra/stacks/*`, `infra/app.py`, `.github/workflows/ci.yml`, tests | `cdk synth` for dev and pilot; template assertions pass; AWS-only checks listed in the runbook | todo |
+| T17 | Local stack and end to end: forms service, gateway route, local signer; Playwright specs | AC-003-01, 02, 03, 07 | `tools/local-stack.py`, `web/e2e/*` | `pnpm e2e` passes | todo |
+| T18 | Docs: README forms section, runbook (KMS key, forms deploy, grant checks), screen coverage, action names; end-of-batch suites | all | `README.md`, `docs/*`, `specs/screen-coverage.md`, `tools/tests/test_docs.py` | docs tests, full suites and guardrail scan pass | todo |
+
+## Implementation log

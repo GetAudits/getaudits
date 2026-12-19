@@ -71,3 +71,13 @@ Started 18-12-2026. Each record states what was decided, by whom, and what it ru
 
 **Consequences.** One pull request can change a feature end to end. Independent deployment and rollback are unchanged (per-module pipelines and the remote manifest). A later split needs a package registry decision for the shared Python package.
 
+
+## ADR-005. Access grants for module services
+
+**Status:** Accepted by merge of feature 003's documents (constitution amendment 1), 19-12-2026. Details in [003 plan](features/003-forms/plan.md).
+
+**Context.** Permission sets live in the platform schema. ADR-002 forbids other services from reading it and from calling each other in chains while changing data, yet every module service must check access on the server.
+
+**Decision.** The platform service issues an access grant: a JWT signed with ES256 (a KMS asymmetric key in AWS), valid for 5 minutes, for one named service. It carries the subject, tenant, user id and name, licence type, and the usable capsules reduced to that service's feature rows and scope dimensions. The host fetches a grant per service, caches it and sends it as `X-Access-Grant`; remotes never see it. Each service verifies the Cognito token, then the grant (signature from the platform's public JWKS, audience, expiry, and that subject and tenant match the token), and checks actions and scope from it.
+
+**Consequences.** No call chains and no copied permission tables. Permission changes reach module services within 5 minutes. Grant size grows with scope lists; per-service reduction keeps it small, and copying access through the outbox remains the fallback.
