@@ -59,7 +59,13 @@ AREAS: dict[str, list[str]] = {
         *_PYTHON_ROOT,
     ],
     # one pnpm install; lint, test and build of the affected workspace packages
-    "web": ["web/", *_WEB_ROOT, "services/platform/openapi.json", "services/forms/openapi.json"],
+    "web": [
+        "web/",
+        *_WEB_ROOT,
+        "services/platform/openapi.json",
+        "services/forms/openapi.json",
+        "services/schedules/openapi.json",
+    ],
     # a root setting every web package reads: run every package, not only the affected ones
     "web_all": _WEB_ROOT,
     # deploy targets
@@ -77,6 +83,16 @@ AREAS: dict[str, list[str]] = {
         "web/tools/manifest/",
         "services/forms/openapi.json",
         "services/platform/openapi.json",
+        *_WEB_ROOT,
+    ],
+    # the schedules remote (feature 004); its deploy and e2e area come with 004 T15
+    "schedules_remote": [
+        "web/remotes/schedules/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/schedules/openapi.json",
+        "services/platform/openapi.json",
+        "services/forms/openapi.json",
         *_WEB_ROOT,
     ],
     "infra": ["infra/", *_PYTHON_ROOT],

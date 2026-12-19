@@ -67,6 +67,14 @@ def test_forms_contract_change_checks_the_forms_client() -> None:
     assert {"forms", "web", "forms_remote"} <= on(["services/forms/openapi.json"])
 
 
+def test_schedules_remote_change_runs_web() -> None:
+    assert on(["web/remotes/schedules/src/App.tsx"]) == {"web", "schedules_remote"}
+
+
+def test_schedules_contract_change_checks_the_schedules_client() -> None:
+    assert {"schedules", "web", "schedules_remote"} <= on(["services/schedules/openapi.json"])
+
+
 def test_field_types_fixture_change_runs_the_forms_check() -> None:
     assert "forms" in on(["web/remotes/forms/tests/fieldTypes.json"])
 
@@ -77,6 +85,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "host",
         "configuration",
         "forms_remote",
+        "schedules_remote",
         "templates",
         "e2e",
     }

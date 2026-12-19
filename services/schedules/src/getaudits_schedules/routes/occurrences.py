@@ -38,6 +38,7 @@ from getaudits_schedules.schemas import (
     ActivityOut,
     CalendarItem,
     CalendarOut,
+    FilterOptionsOut,
     OccurrenceDetail,
     OccurrenceEditIn,
     OccurrenceOut,
@@ -212,6 +213,15 @@ async def summary(
         g.counts[r["derived"]] += r["n"]
         g.total += r["n"]
     return SummaryOut(group_by=group_by, groups=list(groups.values()))
+
+
+@router.get("/filters", response_model=FilterOptionsOut, summary="Choices for the filters")
+async def filter_options(ctx: Context) -> FilterOptionsOut:
+    """FR-004-20: names come from the occurrences the caller can see, so a viewer without the
+    platform's company, location or user permissions still gets working filters."""
+    ctx.require(VIEW)
+    options = await repo.filter_options(ctx.cur, ctx.occurrence_visible_sql(VIEW))
+    return FilterOptionsOut.model_validate(options)
 
 
 async def load(

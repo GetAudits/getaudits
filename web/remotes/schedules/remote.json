@@ -1,0 +1,6 @@
+{
+  "name": "schedules",
+  "label": "Schedules",
+  "path": "schedules",
+  "requires": { "anyFeature": ["feat:schedules"] }
+}

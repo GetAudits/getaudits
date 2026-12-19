@@ -236,6 +236,63 @@ async def summary(
     return list(await cur.fetchall())
 
 
+OPTION_LIMIT = 500
+_VISIBLE_FROM = sql.SQL("FROM {} WHERE NOT o.archived AND {}")
+
+
+async def filter_options(cur: AsyncCursor, visible: sql.Composable) -> dict[str, Any]:
+    """Distinct names for the list filters (FR-004-20), from occurrences the caller can see."""
+    base = _VISIBLE_FROM.format(FROM, visible)
+    lim = sql.Literal(OPTION_LIMIT)
+
+    async def pairs(id_sql: str, name_sql: str, extra: str = "") -> list[dict[str, str]]:
+        await cur.execute(
+            sql.SQL(
+                "SELECT DISTINCT {i} AS id, {n} AS name {b}{e} AND {i} IS NOT NULL"
+                " ORDER BY 2, 1 LIMIT {lim}"
+            ).format(i=sql.SQL(id_sql), n=sql.SQL(name_sql), b=base, e=sql.SQL(extra), lim=lim)
+        )
+        return [{"id": r["id"], "name": r["name"] or ""} for r in await cur.fetchall()]
+
+    out: dict[str, Any] = {
+        "companies": await pairs("o.company_id::text", "o.company_name"),
+        "locations": await pairs("o.location_id::text", "o.location_name"),
+        "checklists": await pairs("o.checklist_id::text", "o.checklist_name"),
+        "created_by": await pairs("s.created_by::text", "s.created_by_name"),
+        "started_by": await pairs("o.started_by::text", "o.started_by_name"),
+    }
+    # Names given on the occurrence itself win over the schedule's resolved names.
+    await cur.execute(
+        sql.SQL(
+            "SELECT DISTINCT a.id, coalesce(o.assignee_names ->> a.id, r.name, '') AS name"
+            " FROM {f} CROSS JOIN LATERAL unnest(o.assignee_ids) AS a(id)"
+            " LEFT JOIN LATERAL (SELECT v ->> 'name' AS name"
+            " FROM jsonb_array_elements(s.resolved -> 'assignees') AS x(v)"
+            " WHERE (v ->> 'id') = a.id LIMIT 1) AS r ON TRUE"
+            " WHERE NOT o.archived AND {v} ORDER BY 2, 1 LIMIT {lim}"
+        ).format(f=FROM, v=visible, lim=lim)
+    )
+    out["assignees"] = [{"id": r["id"], "name": r["name"]} for r in await cur.fetchall()]
+    await cur.execute(
+        sql.SQL(
+            "SELECT DISTINCT s.category AS v {b} AND s.category <> '' ORDER BY 1 LIMIT {lim}"
+        ).format(b=base, lim=lim)
+    )
+    out["categories"] = [r["v"] for r in await cur.fetchall()]
+    # Department ids only: the remote names them from the platform lookups.
+    await cur.execute(
+        sql.SQL(
+            "SELECT DISTINCT d.v FROM {f}"
+            " CROSS JOIN LATERAL jsonb_array_elements(s.resolved -> 'checklists') AS c(x)"
+            " CROSS JOIN LATERAL jsonb_array_elements_text(x -> 'departmentIds') AS d(v)"
+            " WHERE (x ->> 'id') = o.checklist_id::text AND NOT o.archived AND {v}"
+            " ORDER BY 1 LIMIT {lim}"
+        ).format(f=FROM, v=visible, lim=lim)
+    )
+    out["department_ids"] = [r["v"] for r in await cur.fetchall()]
+    return out
+
+
 async def get(
     cur: AsyncCursor,
     occurrence_id: str,
