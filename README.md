@@ -68,7 +68,7 @@ End to end, with Postgres running (`docker compose up -d`):
 pnpm e2e                       # builds the stack, starts it, runs the Playwright specs
 ```
 
-`pnpm e2e` builds the host with the fake sign-in, two versions of the configuration remote, the forms remote and the schedules remote into `web/e2e/.stack`, recreates a seeded database with the platform, forms and schedules schemas and a local grant signing key, then starts the fake issuer (port 8701), the platform service (8702), the forms service (8703), the schedules service (8704) and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand, run `pnpm --filter @getaudits/e2e prepare-stack` once, then `uv run python tools/local-stack.py issuer`, `uv run python tools/local-stack.py platform`, `uv run python tools/local-stack.py forms`, `uv run python tools/local-stack.py schedules` and `node web/e2e/stack/gateway.mjs`, and sign in with a subject such as `e2e-a-admin`.
+`pnpm e2e` builds the host with the fake sign-in, two versions of the configuration remote, the forms, schedules and audits remotes into `web/e2e/.stack`, recreates a seeded database with the platform, forms, schedules and audits schemas, a local grant signing key and an empty attachments folder, then starts the fake issuer (port 8701), the platform service (8702), the forms service (8703), the schedules service (8704), the audits service (8705), the audits and schedules event consumers (8714, 8715), the relay and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand, run `pnpm --filter @getaudits/e2e prepare-stack` once, then `uv run python tools/local-stack.py issuer`, `uv run python tools/local-stack.py platform`, `uv run python tools/local-stack.py forms`, `uv run python tools/local-stack.py schedules`, the audits commands in [Audits module](#audits-module) and `node web/e2e/stack/gateway.mjs`, and sign in with a subject such as `e2e-a-admin`.
 
 ## Start a new module
 
@@ -171,6 +171,31 @@ It asks `schedules.tenants_to_extend` which tenants are due (tenant ids only) an
 ```
 uv run python -m getaudits_schedules.export_openapi
 pnpm --filter @getaudits/remote-schedules generate:api
+```
+
+## Audits module
+
+Feature 005 builds Audits: the `audits` remote (`web/remotes/audits`) and the audits service (`services/audits`, schema `audits`). Screens: the audits list (Manage reports) with filters, chips, a column chooser and archived audits; Start a new audit, by location or by checklist, with setup fields, or from a schedule occurrence; running an audit page by page with all ten field types, notes, photos and PDF files, a live score and save as you go; submit, with a list of what is still missing; and the read-only view of a submitted audit with reopen, archive, restore and its activity log.
+
+Answers are saved in small batches against the audit's revision. Offline, changes and files wait on the device (IndexedDB) and are sent in order when the connection returns; a save that meets a newer revision stops and offers to reload. Submit checks required answers and the comments and photos an answer asks for, on the device and again on the server, then scores the audit with the same rules as the forms preview (`web/packages/checklist`, cases in `answerCases.json`).
+
+The service keeps its own copy of each published checklist version, sent by forms as `checklist.changed`, so audits never read the forms schema. Starting, submitting and reopening a linked audit send `audit.started`, `audit.submitted` and `audit.reopened` to schedules, which moves the occurrence to In progress or Completed. Events go from each service's outbox through a relay to SNS, then to one SQS queue per consuming service (`infra/stacks/events.py`).
+
+Attachments live in a private bucket. The browser uploads straight to it with a presigned form valid for 10 minutes and limited to the declared type and 10 MB, downloads use 5-minute links, and a file's type is checked from its first bytes. Settings:
+
+| Setting | Where | Value |
+|---|---|---|
+| `GETAUDITS_AUDIT_FILES_BUCKET` | AWS | the attachments bucket (`AttachmentsBucketName` output of the audits stack) |
+| `GETAUDITS_LOCAL_BLOBS_DIR`, `GETAUDITS_LOCAL_BLOBS_SECRET` | local stack only | a folder and HMAC secret, written by `local-stack.py prepare`; never set in AWS |
+| `GETAUDITS_ACCESS_JWKS_URL` | both | the platform's `/api/platform/access-keys.json` |
+
+On the local stack, `uv run python tools/local-stack.py audits` runs the service on port 8705 with files in `web/e2e/.stack/blobs`; `uv run python tools/local-stack.py consumer audits` (8714) and `uv run python tools/local-stack.py consumer schedules` (8715) take events; `uv run python tools/local-stack.py relay` reads the forms, schedules and audits outboxes once a second and posts to those consumers. Without the relay and consumers, published checklists never reach audits and occurrences never complete.
+
+After changing an audits endpoint, regenerate the contract and the remote's clients (audits and platform):
+
+```
+uv run python -m getaudits_audits.export_openapi
+pnpm --filter @getaudits/remote-audits generate:api
 ```
 
 ## Release and rollback of a remote

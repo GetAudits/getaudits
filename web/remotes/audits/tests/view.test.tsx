@@ -114,7 +114,7 @@ const SUBMITTED = {
   answers: { [q(1)]: { value: [o(2)], note: "Pallets in the way" }, [q(2)]: { value: 3 }, [q(3)]: { value: [o(3)] } },
   score: 1,
   maxScore: 3,
-  percentage: 33.33,
+  percentage: 33.3,
   failedCount: 1,
   rating: "poor",
 };
@@ -200,7 +200,7 @@ describe("submitting", () => {
 describe("submitted audit", () => {
   it("shows score, rating, section scores, notes and failed answers, with no axe violations", async () => {
     const { view } = setup(audit(SUBMITTED));
-    expect(await screen.findByText("1 of 3 (33.33%)")).toBeTruthy();
+    expect(await screen.findByText("1 of 3 (33.3%)")).toBeTruthy();
     expect(screen.getByText("Poor")).toBeTruthy();
     const headings = screen.getAllByRole("heading").map((h) => h.textContent);
     expect(headings).toContain("Fire exits 0 of 2 (0%)");

@@ -171,3 +171,31 @@ def test_action_names_map_every_catalogue_row() -> None:
 )
 def test_runbook_has_the_cognito_invite_steps(item: str) -> None:
     assert item in RUNBOOK
+
+
+# Feature 005, task T19: the audits docs.
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## Audits module",
+        "GETAUDITS_AUDIT_FILES_BUCKET",
+        "GETAUDITS_LOCAL_BLOBS_DIR",
+        "tools/local-stack.py audits",
+        "tools/local-stack.py consumer audits",
+        "tools/local-stack.py consumer schedules",
+        "tools/local-stack.py relay",
+        "python -m getaudits_audits.export_openapi",
+        "remote-audits generate:api",
+    ],
+)
+def test_readme_has_the_audits_section(text: str) -> None:
+    assert text in README
+
+
+def test_screen_coverage_marks_the_audits_screens_built() -> None:
+    coverage = (ROOT / "specs" / "screen-coverage.md").read_text(encoding="utf-8")
+    for screen in ("Start a new audit", "Run and submit an audit", "Manage reports list"):
+        row = next(line for line in coverage.splitlines() if line.startswith(f"| {screen}"))
+        assert "| Built" in row, row

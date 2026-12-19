@@ -141,9 +141,10 @@ export function failedQuestions(content: ChecklistContent, answers: Answers): st
     .map((q) => q.id);
 }
 
-/** Percentage to two places, or null when nothing can be scored. */
+/** Percentage to one decimal, half up (BR-003-04), or null when nothing can be scored. The
+ * audits service computes it the same way, so both agree on every value. */
 export function percentage(total: number, max: number): number | null {
-  return max > 0 ? Math.round((total / max) * 10000) / 100 : null;
+  return max > 0 ? Math.round((total * 1000) / max) / 10 : null;
 }
 
 export type Rating = "good" | "needs_improvement" | "poor" | "not_scored";

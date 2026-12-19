@@ -31,9 +31,9 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Checklists list, add, edit | live, admin (Forms/Checklists) | 003 | Built (003 T7, T11) |
 | Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Built (003 T6 to T15: library, builder, field dialogs, favourites, conditions, bulk edit, publish, versions, preview; end to end in `web/e2e/tests/forms.spec.ts`); Create with AI and Convert document deferred to their own feature, template library to 008 |
 | Audits settings | live ("Coming soon"), demo (message templates, distribution list, report templates) | 006 | Planned (moved from 005: the demo's settings are report and notification settings) |
-| Start a new audit (start with location or with checklist, setup fields, from an occurrence) | live, demo | 005 T12 | Planned |
-| Run and submit an audit (pages, sections, field types, photos and documents, offline, score) | live, demo (audit pages after Start) | 005 T13 to T16 | Planned |
-| Manage reports list (columns, filters, archived, start audit) | live, demo, admin | 005 T11 | Planned (the list; export, saved views and the report document stay in 006) |
+| Start a new audit (start with location or with checklist, setup fields, from an occurrence) | live, demo | 005 T12 | Built |
+| Run and submit an audit (pages, sections, field types, photos and documents, offline, score) | live, demo (audit pages after Start) | 005 T13 to T16 | Built (offline answers and files, photos and PDF files, submit checks, read-only view with reopen, archive and activity) |
+| Manage reports list (columns, filters, archived, start audit) | live, demo, admin | 005 T11 | Built (the list; export, saved views and the report document stay in 006) |
 | Group audit, person seen | admin | 006 | Planned (moved from 005: group audits email a combined report; person seen belongs to action plan settings) |
 | Audit trail (tenant-wide user actions log) | admin | 009 (governance) | Planned (moved from 005; each audit's own activity log is 005) |
 | Audit workflow | admin | 009 (workflows) | Planned |
