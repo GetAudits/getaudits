@@ -373,4 +373,5 @@ def test_activity_lists_changes_newest_first(api, tenant):
     items = res.json()["items"]
     assert [i["action"] for i in items] == ["archive", "create"]
     assert items[0]["userId"] == ME
+    assert items[0]["userName"] == "Ada Lovelace"
     assert res.json()["total"] == 2

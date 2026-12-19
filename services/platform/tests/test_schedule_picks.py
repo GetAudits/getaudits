@@ -86,3 +86,11 @@ def test_other_tenant_company_gives_nothing(api, world):
     res = _picks(api, api.as_user(world["a"], "admin"), world["b"]["companies"][0])
     assert res.status_code == 200, res.text
     assert res.json()["locations"] == []
+
+
+def test_reassigning_alone_is_enough(api, world, schedules_user):
+    tenant = world["a"]
+    mover = schedules_user(tenant, ("schedule:portal:reassign", OTHERS))
+    res = _picks(api, api.headers(mover["sub"], tenant["tenant_id"]), tenant["companies"][0])
+    assert res.status_code == 200, res.text
+    assert tenant["users"]["admin"]["id"] in {p["id"] for p in res.json()["users"]}

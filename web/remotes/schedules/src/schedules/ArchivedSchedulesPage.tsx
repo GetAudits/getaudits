@@ -1,4 +1,18 @@
-import { DataTable, DateTimeText, EmptyState, ErrorPanel, FilterBar, PageHeader, SearchBox, type Column } from "@getaudits/ui-kit";
+import {
+  Button,
+  DataTable,
+  DateTimeText,
+  EmptyState,
+  ErrorPanel,
+  FilterBar,
+  PageHeader,
+  SearchBox,
+  useToast,
+  type Column,
+} from "@getaudits/ui-kit";
+import { Link } from "react-router";
+import { problemOf } from "../api/errors";
+import { restoreSchedule } from "../occurrences/actionsApi";
 import { useCallback, useState, type ReactNode } from "react";
 import { useSchedulesClient } from "../api/client";
 import { frequencyText } from "../occurrences/occurrencesApi";
@@ -19,12 +33,36 @@ const COLUMNS: Column<ScheduleOut>[] = [
 
 export type ArchivedSchedulesPageProps = {
   actions?: ReactNode;
-  /** Row actions (Restore, View), given by the App (T12). */
-  rowActions?: (schedule: ScheduleOut, reload: () => void) => ReactNode;
+  /** The module's root path, for links to each schedule. */
+  root: string;
+  /** Shows Restore on each row (`schedule:portal:archive`). */
+  canRestore: boolean;
 };
 
+function RestoreButton({ schedule, reload }: { schedule: ScheduleOut; reload: () => void }) {
+  const client = useSchedulesClient();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const restore = async () => {
+    setBusy(true);
+    try {
+      await restoreSchedule(client, schedule.id);
+      toast.show({ message: "Schedule restored", tone: "success" });
+      reload();
+    } catch (err) {
+      toast.show({ message: problemOf(err).message, tone: "error" });
+      setBusy(false);
+    }
+  };
+  return (
+    <Button variant="secondary" size="sm" aria-label={`Restore ${schedule.title}`} onClick={() => void restore()} loading={busy}>
+      Restore
+    </Button>
+  );
+}
+
 /** Archived schedules, listed apart from the occurrence list (FR-004-24). */
-export function ArchivedSchedulesPage({ actions, rowActions }: ArchivedSchedulesPageProps) {
+export function ArchivedSchedulesPage({ actions, root, canRestore }: ArchivedSchedulesPageProps) {
   const client = useSchedulesClient();
   const load = useCallback((q: ScheduleQuery, signal: AbortSignal) => listSchedules(client, q, signal), [client]);
   const { query, data, loading, error, reload, filter, setPage, reset } = usePagedList(QUERY, load);
@@ -45,7 +83,14 @@ export function ArchivedSchedulesPage({ actions, rowActions }: ArchivedSchedules
           total={data?.total ?? 0}
           onChange={(t) => setPage(t.page, t.size)}
           loading={loading}
-          rowActions={rowActions ? (s) => rowActions(s, reload) : undefined}
+          rowActions={(s) => (
+            <>
+              <Link to={`${root}${s.id}`} aria-label={`View ${s.title}`}>
+                View
+              </Link>
+              {canRestore ? <RestoreButton schedule={s} reload={reload} /> : null}
+            </>
+          )}
           emptyState={<EmptyState title="No archived schedules" />}
           filters={
             <FilterBar

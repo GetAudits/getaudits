@@ -300,6 +300,7 @@ async def _changed(
         after=_snapshot(after),
         request_id=ctx.request_id,
         schema="schedules",
+        user_name=ctx.user_name,
     )
     return detail(after)
 

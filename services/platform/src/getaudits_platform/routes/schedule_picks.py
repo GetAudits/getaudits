@@ -2,7 +2,8 @@
 
 The schedule wizard needs the company's locations and the people to assign. Its users hold
 schedules access, not necessarily location or user view access, so this read is gated on the
-schedules actions that create or change a schedule and returns only what they may pick.
+schedules actions that create or change a schedule or reassign an occurrence, and returns
+only what they may pick.
 """
 
 from typing import Annotated
@@ -18,7 +19,7 @@ from getaudits_platform.schemas.schedule_picks import PickLocation, PickPerson, 
 router = APIRouter(tags=["schedules"])
 
 SCHEDULES = "feat:schedules"
-AUTHOR_ACTIONS = ("schedule:portal:create", "schedule:portal:edit")
+AUTHOR_ACTIONS = ("schedule:portal:create", "schedule:portal:edit", "schedule:portal:reassign")
 OTHERS = "schedule:portal:others"
 
 

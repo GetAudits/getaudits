@@ -1,7 +1,8 @@
 import { useCan } from "@getaudits/host-contract";
-import { EmptyState, Spinner } from "@getaudits/ui-kit";
-import { lazy, Suspense, type ReactNode } from "react";
+import { Button, EmptyState, Spinner } from "@getaudits/ui-kit";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Link, Route, Routes, useLocation, useParams } from "react-router";
+import type { OccurrenceOut } from "./api/generated/schedules/types.gen";
 import { ACTIONS } from "./features";
 import "./schedules.css";
 
@@ -9,8 +10,14 @@ import "./schedules.css";
 const OccurrencesPage = lazy(() =>
   import("./occurrences/OccurrencesPage").then((m) => ({ default: m.OccurrencesPage })),
 );
+const OccurrencePanel = lazy(() =>
+  import("./occurrences/OccurrencePanel").then((m) => ({ default: m.OccurrencePanel })),
+);
 const ScheduleWizard = lazy(() =>
   import("./wizard/ScheduleWizard").then((m) => ({ default: m.ScheduleWizard })),
+);
+const ScheduleViewPage = lazy(() =>
+  import("./schedules/ScheduleViewPage").then((m) => ({ default: m.ScheduleViewPage })),
 );
 const ArchivedSchedulesPage = lazy(() =>
   import("./schedules/ArchivedSchedulesPage").then((m) => ({ default: m.ArchivedSchedulesPage })),
@@ -31,15 +38,63 @@ function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Spinner label="Loading" />}>{children}</Suspense>;
 }
 
-function EditRoute({ mode, root }: { mode: "edit" | "clone"; root: string }) {
-  const { scheduleId } = useParams();
+/** The occurrence list with a side panel of one occurrence's details and actions (T12). */
+function OccurrencesRoute({ root }: { root: string }) {
+  const canCreate = useCan(ACTIONS.create);
+  const [open, setOpen] = useState<{ id: string; occurrence?: OccurrenceOut; reload: () => void } | null>(null);
+  const [version, setVersion] = useState(0);
+  return (
+    <>
+      <OccurrencesPage
+        actions={
+          <>
+            {canCreate ? <Link to={`${root}new`}>New schedule</Link> : null}
+            <Link to={`${root}archived`}>Archived schedules</Link>
+          </>
+        }
+        rowActions={(occurrence, reload) => (
+          <Button variant="ghost" size="sm" aria-label={`Actions for ${occurrence.title}`} onClick={() => setOpen({ id: occurrence.id, occurrence, reload })}>
+            Actions
+          </Button>
+        )}
+        onOpenItem={(id, reload) => setOpen({ id, reload })}
+        version={version}
+      />
+      {open ? (
+        <Suspense fallback={<Spinner label="Loading" />}>
+          <OccurrencePanel
+            key={open.id}
+            occurrenceId={open.id}
+            occurrence={open.occurrence}
+            root={root}
+            onClose={() => setOpen(null)}
+            onChanged={(next) => {
+              open.reload();
+              setVersion((n) => n + 1);
+              setOpen({ id: next.id, occurrence: next, reload: open.reload });
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
+  );
+}
+
+function ScheduleRoute({ mode, root }: { mode: "view" | "edit" | "clone"; root: string }) {
+  const { scheduleId = "" } = useParams();
+  if (mode === "view") return <ScheduleViewPage key={scheduleId} scheduleId={scheduleId} root={root} />;
   return <ScheduleWizard key={`${mode}-${scheduleId}`} mode={mode} scheduleId={scheduleId} root={root} />;
+}
+
+function SplitRoute({ root }: { root: string }) {
+  const { occurrenceId = "" } = useParams();
+  return <ScheduleWizard key={`split-${occurrenceId}`} mode="split" occurrenceId={occurrenceId} root={root} />;
 }
 
 /** Exposed `./App`: schedule occurrences and their schedules, under `/schedules/*`. */
 export default function App() {
   const canView = useCan(ACTIONS.view);
-  const canCreate = useCan(ACTIONS.create);
+  const canArchive = useCan(ACTIONS.archive);
   const root = useModuleRoot();
   if (!canView) {
     return <EmptyState title="No access to schedules" description="Ask an administrator for access to schedules." />;
@@ -50,14 +105,7 @@ export default function App() {
         index
         element={
           <Lazy>
-            <OccurrencesPage
-              actions={
-                <>
-                  {canCreate ? <Link to={`${root}new`}>New schedule</Link> : null}
-                  <Link to={`${root}archived`}>Archived schedules</Link>
-                </>
-              }
-            />
+            <OccurrencesRoute root={root} />
           </Lazy>
         }
       />
@@ -65,7 +113,7 @@ export default function App() {
         path="archived"
         element={
           <Lazy>
-            <ArchivedSchedulesPage actions={<Link to={root}>Back to schedules</Link>} />
+            <ArchivedSchedulesPage root={root} canRestore={canArchive} actions={<Link to={root}>Back to schedules</Link>} />
           </Lazy>
         }
       />
@@ -78,10 +126,26 @@ export default function App() {
         }
       />
       <Route
+        path="occurrences/:occurrenceId/split"
+        element={
+          <Lazy>
+            <SplitRoute root={root} />
+          </Lazy>
+        }
+      />
+      <Route
+        path=":scheduleId"
+        element={
+          <Lazy>
+            <ScheduleRoute mode="view" root={root} />
+          </Lazy>
+        }
+      />
+      <Route
         path=":scheduleId/edit"
         element={
           <Lazy>
-            <EditRoute mode="edit" root={root} />
+            <ScheduleRoute mode="edit" root={root} />
           </Lazy>
         }
       />
@@ -89,7 +153,7 @@ export default function App() {
         path=":scheduleId/clone"
         element={
           <Lazy>
-            <EditRoute mode="clone" root={root} />
+            <ScheduleRoute mode="clone" root={root} />
           </Lazy>
         }
       />

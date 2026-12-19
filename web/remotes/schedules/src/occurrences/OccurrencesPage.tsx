@@ -7,11 +7,12 @@ import {
   PageHeader,
   SearchBox,
   SelectField,
+  Spinner,
   TextField,
   type Column,
   type TableQuery,
 } from "@getaudits/ui-kit";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSchedulesClient } from "../api/client";
 import { isAbort } from "../api/errors";
 import { useDepartments } from "../shared/useDepartments";
@@ -87,10 +88,24 @@ export type OccurrencesPageProps = {
   actions?: ReactNode;
   /** Row actions for one occurrence, given by the App (T12). */
   rowActions?: (occurrence: OccurrenceOut, reload: () => void) => ReactNode;
+  /** Opens one occurrence by id, from the calendar (T13). */
+  onOpenItem?: (occurrenceId: string, reload: () => void) => void;
+  /** Bumped by the App after a change in the side panel, so the calendar and summary load again. */
+  version?: number;
 };
 
+const VIEWS = [
+  { key: "list", label: "List" },
+  { key: "calendar", label: "Calendar" },
+  { key: "summary", label: "Summary" },
+] as const;
+
+const CalendarView = lazy(() => import("../calendar/CalendarView").then((m) => ({ default: m.CalendarView })));
+const SummaryView = lazy(() => import("../summary/SummaryView").then((m) => ({ default: m.SummaryView })));
+
 /** The schedule occurrence list with status tabs, filters and columns (FR-004-19 to 21, 25). */
-export function OccurrencesPage({ actions, rowActions }: OccurrencesPageProps) {
+export function OccurrencesPage({ actions, rowActions, onOpenItem, version = 0 }: OccurrencesPageProps) {
+  const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("list");
   const client = useSchedulesClient();
   const departments = useDepartments();
   const initial = useMemo(() => initialQuery(), []);
@@ -144,39 +159,7 @@ export function OccurrencesPage({ actions, rowActions }: OccurrencesPageProps) {
     </button>
   );
 
-  return (
-    <>
-      <PageHeader title="Schedules" actions={actions} />
-      <div role="group" aria-label="Status" className="ga-schedules-tabs">
-        {tab("", "All", all)}
-        {STATUSES.map((s) => tab(s.key, s.label, counts?.[s.key]))}
-      </div>
-      <p className="ga-schedules-about" id="about-due-soon">
-        About due soon: an occurrence is due soon from its due soon lead time before it starts until its window
-        (and any late start period) ends. After that it is missed unless someone started it.
-      </p>
-      {error ? (
-        <ErrorPanel title="Could not load schedules" message={error.message} code={error.code} onRetry={reload} />
-      ) : (
-        <DataTable
-          caption="Schedule occurrences"
-          columns={COLUMNS.filter((c) => visible.includes(c.key))}
-          rows={page?.items ?? []}
-          getRowId={(o) => o.id}
-          page={query.page}
-          size={query.size}
-          total={page?.total ?? 0}
-          sort={{ key: query.sort, direction: query.direction }}
-          onChange={onTable}
-          loading={loading}
-          rowActions={rowActions ? (o) => rowActions(o, reload) : undefined}
-          emptyState={
-            <EmptyState
-              title="No occurrences"
-              description="Nothing is scheduled for these dates and filters. Change the dates or clear the filters."
-            />
-          }
-          filters={
+  const filterBar = (
             <FilterBar activeCount={activeFilters(query)} onClear={clear}>
               <SearchBox
                 key={`search-${filterKey}`}
@@ -267,13 +250,70 @@ export function OccurrencesPage({ actions, rowActions }: OccurrencesPageProps) {
                 onChange={(e) => set({ createdBy: e.target.value })}
               />
               <TextField key={`reason-${filterKey}`} label="Skip reason" defaultValue={query.reason} onBlur={(e) => set({ reason: e.target.value.trim() })} />
+              {view === "list" ? (
               <ColumnChooser
                 columns={COLUMNS.map((c) => ({ key: c.key, label: c.header, locked: c.locked }))}
                 visible={visible}
                 onChange={setVisible}
               />
+              ) : null}
             </FilterBar>
+  );
+
+  return (
+    <>
+      <PageHeader title="Schedules" actions={actions} />
+      <div role="group" aria-label="View" className="ga-schedules-tabs">
+        {VIEWS.map((v) => (
+          <button key={v.key} type="button" className="ga-schedules-tabs__tab" aria-pressed={view === v.key} onClick={() => setView(v.key)}>
+            {v.label}
+          </button>
+        ))}
+      </div>
+      {view !== "summary" ? (
+        <div role="group" aria-label="Status" className="ga-schedules-tabs">
+          {tab("", "All", all)}
+          {STATUSES.map((s) => tab(s.key, s.label, counts?.[s.key]))}
+        </div>
+      ) : null}
+      <p className="ga-schedules-about" id="about-due-soon">
+        About due soon: an occurrence is due soon from its due soon lead time before it starts until its window
+        (and any late start period) ends. After that it is missed unless someone started it.
+      </p>
+      {view === "calendar" ? (
+        <Suspense fallback={<Spinner label="Loading" />}>
+          {filterBar}
+          <CalendarView query={query} version={version} onOpen={(item) => onOpenItem?.(item.id, reload)} />
+        </Suspense>
+      ) : null}
+      {view === "summary" ? (
+        <Suspense fallback={<Spinner label="Loading" />}>
+          {filterBar}
+          <SummaryView query={query} version={version} />
+        </Suspense>
+      ) : null}
+      {view !== "list" ? null : error ? (
+        <ErrorPanel title="Could not load schedules" message={error.message} code={error.code} onRetry={reload} />
+      ) : (
+        <DataTable
+          caption="Schedule occurrences"
+          columns={COLUMNS.filter((c) => visible.includes(c.key))}
+          rows={page?.items ?? []}
+          getRowId={(o) => o.id}
+          page={query.page}
+          size={query.size}
+          total={page?.total ?? 0}
+          sort={{ key: query.sort, direction: query.direction }}
+          onChange={onTable}
+          loading={loading}
+          rowActions={rowActions ? (o) => rowActions(o, reload) : undefined}
+          emptyState={
+            <EmptyState
+              title="No occurrences"
+              description="Nothing is scheduled for these dates and filters. Change the dates or clear the filters."
+            />
           }
+          filters={filterBar}
         />
       )}
     </>
