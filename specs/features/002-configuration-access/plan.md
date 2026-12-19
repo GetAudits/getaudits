@@ -76,7 +76,7 @@ Extend the platform service and the configuration remote; no new service. The pl
 | `GET /users/people-tree` | view | Reports-to tree (Q7) |
 | `GET /licence-seats` | view | Used and available per tier |
 | `GET /roles`, `POST /roles`, `GET/PUT /roles/{id}`, `/archive`, `/restore` | `role:portal:*` | System roles refused; tier change returns 409 `tier_change` with affected users unless `confirm=true`; archive refused while in use (409 `role_in_use`) |
-| `GET /policies`, `POST /policies`, `GET/PUT /policies/{id}`, `/archive`, `/restore` | `policy:portal:*` | Tier caps (422 `above_licence`), ceiling (403 `above_your_access` with violations), system sets refused |
+| `GET /policies`, `POST /policies`, `GET/PUT /policies/{id}`, `/archive`, `/restore` | `policy:portal:*` | Tier caps (422 `above_licence`), ceiling (403 `above_your_access` with violations), system sets refused. T10b: list filters `search`, `licence`, `feature`, `scope` (all, limited), `dataScope` (companies, locations, tags, hierarchy, departments), `roles` (used, unused), `users` (with, without); newly chosen specific locations and hierarchy nodes must be active (422 `invalid_location`, `invalid_hierarchy_node`), stored ones are kept |
 | `GET /permission-catalogue` | any signed-in user | Rows, levels, capabilities, tier ceilings |
 | `POST /access-preview` | `user:portal:view` or `policy:portal:view` | Up to 5 users or sets; values outside the caller's access masked |
 | `GET/POST /tag-categories`, `PUT /tag-categories/{id}`, `/archive`, `/restore` | `tag:portal:*` | |

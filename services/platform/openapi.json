@@ -5434,6 +5434,97 @@
             }
           },
           {
+            "description": "Sets granting this feature at any level",
+            "in": "query",
+            "name": "feature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sets granting this feature at any level",
+              "title": "Feature"
+            }
+          },
+          {
+            "description": "All data or a selection",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(all|limited)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "All data or a selection",
+              "title": "Scope"
+            }
+          },
+          {
+            "description": "Sets selecting data this way",
+            "in": "query",
+            "name": "dataScope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(companies|locations|tags|hierarchy|departments)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sets selecting data this way",
+              "title": "Datascope"
+            }
+          },
+          {
+            "in": "query",
+            "name": "roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(used|unused)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Roles"
+            }
+          },
+          {
+            "in": "query",
+            "name": "users",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(with|without)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Users"
+            }
+          },
+          {
             "in": "header",
             "name": "X-Company-Id",
             "required": false,

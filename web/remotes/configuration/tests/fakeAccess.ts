@@ -43,6 +43,32 @@ export const CATALOGUE = {
   ],
 };
 
+const place = (n: number, name: string) => ({
+  id: hex(n),
+  companyId: hex(1),
+  name,
+  code: `L${n}`,
+  tags: [],
+  street: null,
+  city: null,
+  state: null,
+  postcode: null,
+  country: null,
+  latitude: null,
+  longitude: null,
+  timeZone: "UTC",
+  hierarchyNodeId: null,
+  status: 1,
+  createdAt: T0,
+  updatedAt: T0,
+});
+/** Locations and hierarchy nodes the data access pickers offer. */
+export const LOCATIONS = [place(301, "Bakery Street"), place(302, "Harbour Store")];
+export const NODES = [
+  { id: hex(401), hierarchyTypeId: hex(400), hierarchyType: "ORGANISATION", parentId: null, name: "Global Root", code: "GLOBAL", path: "/", tags: [], status: 1 },
+  { id: hex(402), hierarchyTypeId: hex(400), hierarchyType: "REGION", parentId: hex(401), name: "North", code: "N", path: `/${hex(402)}/`, tags: [], status: 1 },
+];
+
 export function makePolicy(n: number, overrides: Partial<PolicyOut> = {}): PolicyOut {
   return {
     id: hex(800 + n),
@@ -114,6 +140,16 @@ export function createFakeAccess(roles: RoleOut[], policies: PolicyOut[]): FakeA
         { id: hex(2), name: "Company Two", code: "C2", description: null, status: 1, createdAt: T0, updatedAt: T0 },
       ]);
     }
+    if (method === "GET" && path === `${base}/locations`) {
+      const search = (query.get("search") ?? "").toLowerCase();
+      return page(LOCATIONS.filter((l) => l.name.toLowerCase().includes(search)));
+    }
+    const location = path.match(/^\/api\/platform\/locations\/([0-9a-f]{32})$/);
+    if (method === "GET" && location) {
+      const found = LOCATIONS.find((l) => l.id === location[1]);
+      return found ? json(200, found) : problem(404, "not_found", "Location not found");
+    }
+    if (method === "GET" && path === `${base}/hierarchy-nodes`) return json(200, NODES);
     if (method === "GET" && path === `${base}/roles`) {
       const status = Number(query.get("status") ?? 1);
       return page(roles.filter((r) => r.status === status));
