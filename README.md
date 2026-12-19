@@ -97,6 +97,31 @@ pnpm --filter @getaudits/remote-<module> dev    # the remote in the stub host
 
 `uv run python tools/check_templates.py` does exactly this on a copy of the repository in a temporary folder (CI runs it in the `templates` job of `ci.yml`). A new module also needs its area in `tools/ci_changes.py` and its jobs in `ci.yml` (copy the `platform` job and the configuration parts of `web` and `deploy-configuration`), an entry in `remotes.json` on its first deploy, and, once it has tables, its own schema, migrations, forced row-level security and a cross-tenant test, as the platform service has.
 
+## Configuration module
+
+Feature 002 builds the Configuration area: the `configuration` remote (`web/remotes/configuration`) and the platform service (`services/platform`). Screens: Companies, Locations, Users, Roles, Permissions (permission sets and preview access), Tags and categories, Departments, Custom fields and Location hierarchy. Each screen appears only for users whose permission sets grant it; the service checks every request again.
+
+Access is a catalogue of rows (`services/platform/src/getaudits_platform/features.py`). Each row has the levels Off, Read only, Edit and Full, and a licence tier (Full, Lite, Guest) caps the level a set can grant. An administrator can only grant access they hold. There is no delete: records are archived and restored.
+
+People are invited, disabled and enabled through the sign-in service. `GETAUDITS_IDENTITY` picks it: `cognito` in AWS (with `GETAUDITS_USER_POOL_ID`), `fake` for the local stack and tests, where `GETAUDITS_FAKE_IDENTITY_LOG` names a file that records each invite. `pnpm e2e` sets both; an invited person can then sign in on the local stack.
+
+Support commands, run against the tenant's database with `GETAUDITS_SUPPORT_DATABASE_URL` set to an owner url (each writes the activity log as user "support"):
+
+```
+uv run python -m getaudits_platform.support seats --tenant <tenant id> --tier FULL --seats 25
+uv run python -m getaudits_platform.support seats --tenant <tenant id> --tier LITE --unlimited
+uv run python -m getaudits_platform.support transfer-owner --tenant <tenant id> --to <email>
+```
+
+A tier with no seat limit is not limited. The API contract is `services/platform/openapi.json`; after changing an endpoint, regenerate it and the remote's client:
+
+```
+uv run python -m getaudits_platform.export_openapi
+pnpm --filter @getaudits/remote-configuration generate:api
+```
+
+The old system's action names and how they map to the new ones are in [docs/migration/action-names.md](docs/migration/action-names.md).
+
 ## Infrastructure: cdk synth
 
 The CDK app in `infra/` has two stages, `dev` and `pilot`, and takes the region only from context. Synth checks the templates without touching AWS:

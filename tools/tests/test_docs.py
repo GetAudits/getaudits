@@ -106,3 +106,54 @@ def test_runbook_checklist_covers_every_aws_only_item(item: str) -> None:
 def test_runbook_marks_itself_as_not_run() -> None:
     # Nothing in the runbook has been run against AWS by the implementer (CLAUDE.md, Safety).
     assert "not been run against AWS" in RUNBOOK
+
+
+# Feature 002, task T18 (FR-002-02, plan A4, A11, A12): configuration docs.
+
+MIGRATION = ROOT / "docs" / "migration" / "action-names.md"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## Configuration module",
+        "GETAUDITS_IDENTITY",
+        "GETAUDITS_FAKE_IDENTITY_LOG",
+        "python -m getaudits_platform.support seats",
+        "python -m getaudits_platform.support transfer-owner",
+        "python -m getaudits_platform.export_openapi",
+        "remote-configuration generate:api",
+        "docs/migration/action-names.md",
+    ],
+)
+def test_readme_has_the_configuration_section(text: str) -> None:
+    assert text in README
+
+
+def test_action_names_map_every_catalogue_row() -> None:
+    from getaudits_platform.features import CATALOGUE, LEVEL_VERBS
+
+    text = MIGRATION.read_text(encoding="utf-8")
+    for row in CATALOGUE:
+        assert f"`{row.feature}`" in text, f"no row for {row.feature}"
+        for verb in LEVEL_VERBS["full"]:
+            assert f"`{row.entity}:portal:{verb}`" in text, f"{row.entity} misses {verb}"
+    for recorded in ("read", "write", "create", "archive", "delete"):
+        assert f"`{recorded}`" in text, f"recorded verb {recorded} not mapped"
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        "GETAUDITS_USER_POOL_ID",
+        "AdminCreateUser",
+        "AdminDisableUser",
+        "AdminEnableUser",
+        "custom:tenant_id",
+        "invite email",
+        "support seats",
+        "transfer-owner",
+    ],
+)
+def test_runbook_has_the_cognito_invite_steps(item: str) -> None:
+    assert item in RUNBOOK
