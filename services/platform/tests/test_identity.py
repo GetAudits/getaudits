@@ -47,7 +47,7 @@ def test_fake_disable_enable_and_resend():
 def cognito():
     client = boto3.client(
         "cognito-idp",
-        region_name="us-east-1",
+        region_name="test-region-1",  # made up: tests never name a real region
         aws_access_key_id="test",
         aws_secret_access_key="test",
     )

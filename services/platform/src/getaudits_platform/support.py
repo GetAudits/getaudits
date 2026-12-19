@@ -53,7 +53,7 @@ def _log(
 
 
 def set_seats(conninfo: str, tenant_code: str, tier: str, seats: int | None) -> None:
-    """Set a tier's seat limit; None removes the limit."""
+    """Change a tier's seat limit; None removes the limit."""
     if tier not in TIERS:
         raise SupportError(f"Tier must be one of {', '.join(TIERS)}")
     if seats is not None and seats < 0:
@@ -157,7 +157,7 @@ def transfer_owner(conninfo: str, tenant_code: str, email: str) -> None:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="python -m getaudits_platform.support")
     commands = parser.add_subparsers(dest="command", required=True)
-    seats = commands.add_parser("seats", help="Set or clear a licence tier's seat limit")
+    seats = commands.add_parser("seats", help="Change or clear a licence tier's seat limit")
     seats.add_argument("--tenant", required=True)
     seats.add_argument("--tier", required=True, choices=TIERS)
     limit = seats.add_mutually_exclusive_group(required=True)
