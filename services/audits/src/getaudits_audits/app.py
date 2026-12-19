@@ -21,6 +21,8 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_audits.routes import audits as audits_routes
+from getaudits_audits.routes import lifecycle as lifecycle_routes
 from getaudits_audits.settings import AuditsSettings
 
 API_PREFIX = "/api/audits"
@@ -96,5 +98,7 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
+    router.include_router(audits_routes.router)
+    router.include_router(lifecycle_routes.router)
     app.include_router(router)
     return app
