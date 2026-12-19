@@ -1,0 +1,92 @@
+"""Task T31: the review bot merges only clean, green, non-gate pull requests."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+TOOL = Path(__file__).resolve().parents[1] / "automerge.py"
+_spec = importlib.util.spec_from_file_location("automerge", TOOL)
+assert _spec is not None and _spec.loader is not None
+am = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(am)
+
+GREEN = [
+    {"name": "checks", "status": "completed", "conclusion": "success"},
+    {"name": "board-links", "status": "completed", "conclusion": "success"},
+    {"name": "deploy", "status": "completed", "conclusion": "skipped"},
+    {"name": "review", "status": "in_progress", "conclusion": None},  # this workflow, ignored
+]
+
+
+def decide(**overrides: object) -> tuple[bool, str]:
+    pr = {"branch": "feature/001-x", "labels": [], "draft": False, "verdict": "pass"}
+    pr.update(overrides)
+    return am.decide(
+        branch=str(pr["branch"]),
+        labels=list(pr["labels"]),  # type: ignore[arg-type]
+        draft=bool(pr["draft"]),
+        verdict=str(pr["verdict"]),
+        checks=list(pr.get("checks", GREEN)),  # type: ignore[arg-type]
+    )
+
+
+@pytest.mark.parametrize("branch", ["feature/001-x", "fix/x", "chore/x", "docs/x", "spike/x"])
+def test_clean_green_pull_request_merges(branch: str) -> None:
+    assert decide(branch=branch) == (True, "ready")
+
+
+@pytest.mark.parametrize("branch", ["spec/002-x", "research/002-x", "plan/002-x"])
+def test_gate_branches_never_merge(branch: str) -> None:
+    ok, reason = decide(branch=branch)
+    assert not ok and "product owner gate" in reason
+
+
+def test_other_branch_names_never_merge() -> None:
+    ok, reason = decide(branch="main")
+    assert not ok and "branch" in reason
+
+
+@pytest.mark.parametrize("verdict", ["changes", "", "unknown"])
+def test_bot_must_pass(verdict: str) -> None:
+    ok, reason = decide(verdict=verdict)
+    assert not ok and "review" in reason
+
+
+def test_draft_and_opt_out_label_never_merge() -> None:
+    assert decide(draft=True)[0] is False
+    ok, reason = decide(labels=["no-automerge"])
+    assert not ok and "no-automerge" in reason
+
+
+def test_failed_check_blocks() -> None:
+    checks = [*GREEN, {"name": "test", "status": "completed", "conclusion": "failure"}]
+    ok, reason = decide(checks=checks)
+    assert not ok and "test" in reason
+
+
+def test_pending_check_blocks() -> None:
+    checks = [*GREEN, {"name": "build", "status": "queued", "conclusion": None}]
+    ok, reason = decide(checks=checks)
+    assert not ok and "build" in reason
+
+
+def test_no_other_checks_blocks() -> None:
+    ok, reason = decide(checks=[GREEN[-1]])
+    assert not ok and "no checks" in reason
+
+
+def test_merge_body_drops_attribution_lines() -> None:
+    messages = [
+        "001 T7: RLS tests (#13)\n\nCo-authored-by: Someone <a@b.c>",
+        "Merge branch 'main' into feature/x",
+        "001 T8: me endpoint (#14)\n\nGenerated with [Claude Code](https://x)",
+    ]
+    body = am.merge_body(messages)
+    assert "001 T7: RLS tests (#13)" in body
+    assert "001 T8: me endpoint (#14)" in body
+    assert "co-authored-by" not in body.lower()
+    assert "generated with" not in body.lower()
+    assert "Merge branch" not in body

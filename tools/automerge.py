@@ -1,0 +1,140 @@
+"""Merge a pull request the review bot passed (task T31).
+
+Run by the review-bot workflow after the review. It merges only when every rule holds:
+
+- the branch type is feature, fix, chore, docs or spike; spec, research and plan pull
+  requests are product owner gates and are never merged here;
+- the pull request is not a draft and has no ``no-automerge`` label;
+- the review bot's verdict is ``pass``;
+- every other check on the reviewed commit finished green (success, skipped or neutral).
+
+It waits for the other checks, then squash merges with ``--match-head-commit`` so a commit
+pushed after the review is never merged unreviewed. The squash message keeps the commit
+headlines (with their board references) and drops attribution lines.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+
+MERGEABLE = ("feature/", "fix/", "chore/", "docs/", "spike/")
+GATES = ("spec/", "research/", "plan/")
+OWN_JOBS = {"review", "merge"}  # this workflow's jobs, never waited on
+GREEN = {"success", "skipped", "neutral"}
+_ATTRIBUTION = re.compile(r"^\s*co-authored-by\s*:|generated with \[?claude", re.IGNORECASE)
+
+
+def decide(
+    branch: str, labels: list[str], draft: bool, verdict: str, checks: list[dict[str, object]]
+) -> tuple[bool, str]:
+    if branch.startswith(GATES):
+        return False, "spec, research and plan pull requests are a product owner gate"
+    if not branch.startswith(MERGEABLE):
+        return False, f"branch '{branch}' is not a type the bot merges"
+    if draft:
+        return False, "draft pull request"
+    if "no-automerge" in labels:
+        return False, "labelled no-automerge"
+    if verdict != "pass":
+        return False, f"review verdict is '{verdict or 'missing'}'"
+    others = [c for c in checks if c.get("name") not in OWN_JOBS]
+    if not others:
+        return False, "no checks ran on this commit"
+    pending = [str(c["name"]) for c in others if c.get("status") != "completed"]
+    if pending:
+        return False, "checks still running: " + ", ".join(sorted(pending))
+    failed = [str(c["name"]) for c in others if c.get("conclusion") not in GREEN]
+    if failed:
+        return False, "checks not green: " + ", ".join(sorted(failed))
+    return True, "ready"
+
+
+def merge_body(messages: list[str]) -> str:
+    lines = []
+    for message in messages:
+        if message.startswith("Merge "):
+            continue
+        headline = message.splitlines()[0].strip() if message.strip() else ""
+        if headline and not _ATTRIBUTION.search(headline):
+            lines.append(f"- {headline}")
+    return "\n".join(lines)
+
+
+def gh(*args: str) -> str:
+    return subprocess.run(  # noqa: S603 (fixed gh command in CI)
+        ["gh", *args],  # noqa: S607 (gh is on the runner PATH)
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+
+
+def check_runs(repo: str, sha: str) -> list[dict[str, object]]:
+    data = json.loads(gh("api", f"repos/{repo}/commits/{sha}/check-runs?per_page=100"))
+    return [
+        {"name": r["name"], "status": r["status"], "conclusion": r["conclusion"]}
+        for r in data["check_runs"]
+    ]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--repo", required=True)
+    parser.add_argument("--pr", required=True, type=int)
+    parser.add_argument("--sha", required=True, help="the commit the bot reviewed")
+    parser.add_argument("--verdict", default="")
+    parser.add_argument("--wait-minutes", type=int, default=30)
+    args = parser.parse_args(argv)
+
+    pr = json.loads(
+        gh(
+            "pr",
+            "view",
+            str(args.pr),
+            "-R",
+            args.repo,
+            "--json",
+            "headRefName,labels,isDraft,title,commits",
+        )
+    )
+    branch, draft = pr["headRefName"], pr["isDraft"]
+    labels = [label["name"] for label in pr["labels"]]
+
+    deadline = time.monotonic() + args.wait_minutes * 60
+    while True:
+        ok, reason = decide(branch, labels, draft, args.verdict, check_runs(args.repo, args.sha))
+        if ok or not reason.startswith("checks still running") or time.monotonic() > deadline:
+            break
+        time.sleep(30)
+
+    if not ok:
+        print(f"::notice::Not merged: {reason}.")
+        return 0
+
+    messages = [f"{c['messageHeadline']}\n\n{c.get('messageBody', '')}" for c in pr["commits"]]
+    gh(
+        "pr",
+        "merge",
+        str(args.pr),
+        "-R",
+        args.repo,
+        "--squash",
+        "--delete-branch",
+        "--match-head-commit",
+        args.sha,
+        "--subject",
+        f"{pr['title']} (#{args.pr})",
+        "--body",
+        merge_body(messages),
+    )
+    print(f"Merged #{args.pr}: review passed and every check is green.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
