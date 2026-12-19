@@ -66,10 +66,21 @@ def _soon(feature: str, entity: str, label: str, group: str, lite: str, guest: s
     )
 
 
+# Rows of modules that have shipped (feature 003 plan A9: building checklists is for Full users;
+# Lite and Guest read them so they can run audits).
+MODULE_ROWS: tuple[Row, ...] = (
+    Row(
+        "feat:checklists",
+        "checklist",
+        "Checklists",
+        "audits",
+        ceiling={"FULL": "full", "LITE": "read", "GUEST": "read"},
+    ),
+)
+
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
 # Guest (plan A3). Each module confirms its own rows when it ships.
 COMING_SOON_ROWS: tuple[Row, ...] = (
-    _soon("feat:checklists", "checklist", "Checklists and audits", "audits", "edit", "read"),
     _soon("feat:audit_types", "audit_type", "Audit types", "audits", "off", "off"),
     _soon(
         "feat:message_templates", "message_template", "Message templates", "audits", "off", "off"
@@ -86,13 +97,29 @@ COMING_SOON_ROWS: tuple[Row, ...] = (
     _soon("feat:settings", "setting", "Settings", "configuration", "off", "off"),
 )
 
-CATALOGUE: tuple[Row, ...] = CONFIGURATION_ROWS + COMING_SOON_ROWS
+CATALOGUE: tuple[Row, ...] = CONFIGURATION_ROWS + MODULE_ROWS + COMING_SOON_ROWS
 BY_FEATURE: dict[str, Row] = {row.feature: row for row in CATALOGUE}
 
 
 def full_grants() -> dict[str, tuple[str, ...]]:
-    """Every configuration row at full: the system FULL policy (Admin and Owner)."""
-    return {row.feature: tuple(sorted(actions_for(row, "full"))) for row in CONFIGURATION_ROWS}
+    """Every shipped row at full: the system FULL policy (Admin and Owner)."""
+    rows = CONFIGURATION_ROWS + MODULE_ROWS
+    return {row.feature: tuple(sorted(actions_for(row, "full"))) for row in rows}
+
+
+def ceiling_grants(tier: str) -> dict[str, tuple[str, ...]]:
+    """Every shipped module row at the tier's ceiling: the system LITE and GUEST policies."""
+    out = {}
+    for row in MODULE_ROWS:
+        actions = actions_for(row, row.ceiling[tier])
+        if actions:
+            out[row.feature] = tuple(sorted(actions))
+    return out
+
+
+# Access grants (ADR-005, 003 plan A2): which rows and scope dimensions each module service gets.
+SERVICE_ROWS: dict[str, tuple[str, ...]] = {"forms": ("feat:checklists",)}
+SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {"forms": ("checklist_ids",)}
 
 
 def tier_violations(tier: str, grants: Mapping[str, Iterable[str]]) -> list[tuple[str, str, str]]:

@@ -1,0 +1,206 @@
+"""003 T1 (FR-003-42, plan ADR-005, A2 to A5): access grants for module services."""
+
+import base64
+import json
+import time
+
+import pytest
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from getaudits_shared.access_grant import (
+    GrantCapsule,
+    GrantClaims,
+    GrantVerifier,
+    KmsSigner,
+    LocalSigner,
+    current_grant,
+    grants_action,
+    issue_grant,
+    jwks_of,
+    scope_ids,
+)
+from getaudits_shared.auth import Claims, TokenVerifier
+from getaudits_shared.errors import ApiError, install_error_handlers
+from getaudits_shared.testing import FakeIssuer
+
+TENANT = "0123456789abcdef0123456789abcdef"
+OTHER_TENANT = "fedcba9876543210fedcba9876543210"
+VIEW = "checklist:portal:view"
+EDIT = "checklist:portal:edit"
+A = "a" * 32
+B = "b" * 32
+
+
+def grant_claims(**over) -> GrantClaims:
+    base = {
+        "sub": "user-1",
+        "tenant_id": TENANT,
+        "user_id": "1" * 32,
+        "user_name": "Ada Lovelace",
+        "licence": "FULL",
+        "owner": False,
+        "service": "forms",
+        "capsules": [GrantCapsule(policy_id="p1", grants={"feat:checklists": [VIEW]})],
+    }
+    base.update(over)
+    return GrantClaims(**base)
+
+
+def token_claims(sub: str = "user-1", tenant: str = TENANT) -> Claims:
+    return Claims(sub=sub, tenant_id=tenant, token_use="access", exp=int(time.time()) + 300)
+
+
+@pytest.fixture(scope="module")
+def signer() -> LocalSigner:
+    return LocalSigner.generate()
+
+
+@pytest.fixture(scope="module")
+def verifier(signer) -> GrantVerifier:
+    return GrantVerifier("forms", jwks_fetcher=lambda: jwks_of(signer))
+
+
+def error_of(fn) -> ApiError:
+    with pytest.raises(ApiError) as info:
+        fn()
+    return info.value
+
+
+def test_round_trip(signer, verifier):
+    token = issue_grant(signer, grant_claims())
+    got = verifier.verify(token, token_claims())
+    assert got.user_name == "Ada Lovelace"
+    assert got.capsules[0].grants == {"feat:checklists": [VIEW]}
+
+
+def test_header_names_the_key(signer):
+    header = json.loads(
+        base64.urlsafe_b64decode(issue_grant(signer, grant_claims()).split(".")[0] + "==")
+    )
+    assert header == {"alg": "ES256", "typ": "JWT", "kid": signer.kid}
+
+
+def test_expired_grant(signer, verifier):
+    token = issue_grant(signer, grant_claims(), now=int(time.time()) - 600)
+    err = error_of(lambda: verifier.verify(token, token_claims()))
+    assert (err.status, err.code) == (401, "grant_expired")
+
+
+def test_other_service_is_refused(signer):
+    token = issue_grant(signer, grant_claims(service="audits"))
+    err = error_of(
+        lambda: GrantVerifier("forms", jwks_fetcher=lambda: jwks_of(signer)).verify(
+            token, token_claims()
+        )
+    )
+    assert (err.status, err.code) == (401, "grant_invalid")
+
+
+def test_foreign_key_is_refused(signer, verifier):
+    token = issue_grant(LocalSigner.generate(), grant_claims())
+    err = error_of(lambda: verifier.verify(token, token_claims()))
+    assert (err.status, err.code) == (401, "grant_invalid")
+
+
+def test_tampered_grant_is_refused(signer, verifier):
+    head, body, sig = issue_grant(signer, grant_claims()).split(".")
+    payload = json.loads(base64.urlsafe_b64decode(body + "=="))
+    payload["own"] = True
+    forged = base64.urlsafe_b64encode(json.dumps(payload).encode()).rstrip(b"=").decode()
+    err = error_of(lambda: verifier.verify(f"{head}.{forged}.{sig}", token_claims()))
+    assert err.code == "grant_invalid"
+
+
+@pytest.mark.parametrize(
+    "claims", [token_claims(sub="someone-else"), token_claims(tenant=OTHER_TENANT)]
+)
+def test_grant_must_match_the_token(signer, verifier, claims):
+    err = error_of(lambda: verifier.verify(issue_grant(signer, grant_claims()), claims))
+    assert (err.status, err.code) == (403, "grant_mismatch")
+
+
+def test_pem_round_trip(tmp_path, signer):
+    path = tmp_path / "grant.pem"
+    LocalSigner.write_new_key(path)
+    loaded = LocalSigner.from_pem_file(path)
+    assert loaded.kid == LocalSigner.from_pem_file(path).kid
+    assert loaded.kid != signer.kid
+
+
+class FakeKms:
+    """Stands in for the boto3 KMS client: signs with a local key, answers DER like KMS."""
+
+    def __init__(self) -> None:
+        self.key = ec.generate_private_key(ec.SECP256R1())
+        self.calls: list[dict] = []
+
+    def sign(self, **params):
+        self.calls.append(params)
+        der = self.key.sign(params["Message"], ec.ECDSA(hashes.SHA256()))
+        return {"Signature": der, "SigningAlgorithm": params["SigningAlgorithm"]}
+
+    def get_public_key(self, **params):
+        der = self.key.public_key().public_bytes(
+            serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
+        )
+        return {"PublicKey": der, "KeySpec": "ECC_NIST_P256"}
+
+
+def test_kms_signer_converts_der_signatures():
+    kms = FakeKms()
+    signer = KmsSigner(kms, "alias/grants")
+    token = issue_grant(signer, grant_claims())
+    assert len(base64.urlsafe_b64decode(token.split(".")[2] + "==")) == 64
+    assert kms.calls[0]["KeyId"] == "alias/grants"
+    assert kms.calls[0]["SigningAlgorithm"] == "ECDSA_SHA_256"
+    assert kms.calls[0]["MessageType"] == "RAW"
+    got = GrantVerifier("forms", jwks_fetcher=lambda: jwks_of(signer)).verify(token, token_claims())
+    assert got.sub == "user-1"
+
+
+def test_grants_action_is_a_union():
+    g = grant_claims(
+        capsules=[
+            GrantCapsule(policy_id="p1", grants={"feat:checklists": [VIEW]}),
+            GrantCapsule(policy_id="p2", grants={"feat:checklists": [VIEW, EDIT]}),
+        ]
+    )
+    assert grants_action(g, "feat:checklists", EDIT)
+    assert not grants_action(g, "feat:checklists", "checklist:portal:archive")
+    assert not grants_action(g, "feat:tags", VIEW)
+
+
+def test_scope_ids():
+    limited = GrantCapsule(
+        policy_id="p1", grants={"feat:checklists": [VIEW, EDIT]}, checklist_ids=[A]
+    )
+    other = GrantCapsule(policy_id="p2", grants={"feat:checklists": [VIEW]}, checklist_ids=[B])
+    everything = GrantCapsule(policy_id="p3", grants={"feat:checklists": [VIEW]})
+    assert scope_ids(grant_claims(capsules=[limited, other]), "feat:checklists", VIEW) == {A, B}
+    assert scope_ids(grant_claims(capsules=[limited, other]), "feat:checklists", EDIT) == {A}
+    assert scope_ids(grant_claims(capsules=[limited, everything]), "feat:checklists", VIEW) is None
+    assert scope_ids(grant_claims(capsules=[]), "feat:checklists", VIEW) == set()
+
+
+def test_dependency_reads_the_header(signer):
+    issuer = FakeIssuer()
+    app = FastAPI()
+    install_error_handlers(app)
+    app.state.token_verifier = TokenVerifier(
+        issuer.issuer, issuer.client_id, issuer.jwks_url, jwks_fetcher=issuer.jwks
+    )
+    app.state.grant_verifier = GrantVerifier("forms", jwks_fetcher=lambda: jwks_of(signer))
+
+    @app.get("/who")
+    def who(grant: GrantClaims = Depends(current_grant)) -> dict:  # noqa: B008
+        return {"name": grant.user_name}
+
+    client = TestClient(app)
+    auth = {"Authorization": f"Bearer {issuer.mint('user-1', TENANT)}"}
+    assert client.get("/who", headers=auth).json()["error"]["code"] == "missing_grant"
+    res = client.get(
+        "/who", headers={**auth, "X-Access-Grant": issue_grant(signer, grant_claims())}
+    )
+    assert res.json() == {"name": "Ada Lovelace"}

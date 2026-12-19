@@ -431,6 +431,20 @@ export type FeaturePolicy = {
 };
 
 /**
+ * GrantOut
+ */
+export type GrantOut = {
+    /**
+     * Expiresat
+     */
+    expiresAt: string;
+    /**
+     * Grant
+     */
+    grant: string;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -681,6 +695,20 @@ export type LocationOut = {
 };
 
 /**
+ * LookupsOut
+ */
+export type LookupsOut = {
+    /**
+     * Departments
+     */
+    departments?: Array<NameLookup>;
+    /**
+     * Tags
+     */
+    tags?: Array<TagLookup>;
+};
+
+/**
  * MeResponse
  */
 export type MeResponse = {
@@ -751,6 +779,20 @@ export type MeUser = {
      * Tags
      */
     tags: Array<string>;
+};
+
+/**
+ * NameLookup
+ */
+export type NameLookup = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -1492,6 +1534,28 @@ export type TagIn = {
 };
 
 /**
+ * TagLookup
+ */
+export type TagLookup = {
+    /**
+     * Categoryid
+     */
+    categoryId: string;
+    /**
+     * Categoryname
+     */
+    categoryName: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * TagOut
  */
 export type TagOut = {
@@ -1803,6 +1867,26 @@ export type ValidationError = {
      */
     type: string;
 };
+
+export type AccessKeysApiPlatformAccessKeysJsonGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/access-keys.json';
+};
+
+export type AccessKeysApiPlatformAccessKeysJsonGetResponses = {
+    /**
+     * Response Access Keys Api Platform Access Keys Json Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type AccessKeysApiPlatformAccessKeysJsonGetResponse = AccessKeysApiPlatformAccessKeysJsonGetResponses[keyof AccessKeysApiPlatformAccessKeysJsonGetResponses];
 
 export type AccessPreviewApiPlatformAccessPreviewPostData = {
     body: PreviewIn;
@@ -3030,6 +3114,36 @@ export type ArchiveLocationApiPlatformLocationsLocationIdArchivePostResponses = 
 
 export type ArchiveLocationApiPlatformLocationsLocationIdArchivePostResponse = ArchiveLocationApiPlatformLocationsLocationIdArchivePostResponses[keyof ArchiveLocationApiPlatformLocationsLocationIdArchivePostResponses];
 
+export type LookupsApiPlatformLookupsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Kinds
+         */
+        kinds?: string;
+    };
+    url: '/api/platform/lookups';
+};
+
+export type LookupsApiPlatformLookupsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LookupsApiPlatformLookupsGetError = LookupsApiPlatformLookupsGetErrors[keyof LookupsApiPlatformLookupsGetErrors];
+
+export type LookupsApiPlatformLookupsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: LookupsOut;
+};
+
+export type LookupsApiPlatformLookupsGetResponse = LookupsApiPlatformLookupsGetResponses[keyof LookupsApiPlatformLookupsGetResponses];
+
 export type GetMeApiPlatformMeGetData = {
     body?: never;
     path?: never;
@@ -3045,6 +3159,36 @@ export type GetMeApiPlatformMeGetResponses = {
 };
 
 export type GetMeApiPlatformMeGetResponse = GetMeApiPlatformMeGetResponses[keyof GetMeApiPlatformMeGetResponses];
+
+export type AccessGrantApiPlatformMeAccessGrantGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Service
+         */
+        service: string;
+    };
+    url: '/api/platform/me/access-grant';
+};
+
+export type AccessGrantApiPlatformMeAccessGrantGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AccessGrantApiPlatformMeAccessGrantGetError = AccessGrantApiPlatformMeAccessGrantGetErrors[keyof AccessGrantApiPlatformMeAccessGrantGetErrors];
+
+export type AccessGrantApiPlatformMeAccessGrantGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: GrantOut;
+};
+
+export type AccessGrantApiPlatformMeAccessGrantGetResponse = AccessGrantApiPlatformMeAccessGrantGetResponses[keyof AccessGrantApiPlatformMeAccessGrantGetResponses];
 
 export type GetCatalogueApiPlatformPermissionCatalogueGetData = {
     body?: never;

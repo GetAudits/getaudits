@@ -8,9 +8,9 @@ RPI phase 2 output, phase 3 input. Each task leaves the build green. Every backe
 
 | # | Task | FR / AC | Files | Done when | Status |
 |---|---|---|---|---|---|
-| T1 | Shared access grant: claims, local and KMS signers (stubbed client, DER to raw), verifier with JWKS, FastAPI dependency, scope helpers | FR-003-42 | `services/shared/src/getaudits_shared/access_grant.py`, tests | sign and verify, expiry, wrong audience, subject or tenant mismatch, KMS conversion tests pass | todo |
-| T2 | Platform: `GET /me/access-grant`, `GET /access-keys.json`, `GET /lookups`; `feat:checklists` on with A9 ceilings; signer from settings | FR-003-40 to 42 | `getaudits_platform/routes/grants.py`, `features.py`, `settings.py`, tests, `openapi.json` | grant reduced to the service's rows and dimensions; lookups for any active user; catalogue test updated | todo |
-| T3 | Host: grant cache and `X-Access-Grant` for module services, retry on `grant_expired` | FR-003-42 | `web/host/src/api/*`, tests | unit tests pass; platform calls unchanged | todo |
+| T1 | Shared access grant: claims, local and KMS signers (stubbed client, DER to raw), verifier with JWKS, FastAPI dependency, scope helpers | FR-003-42 | `services/shared/src/getaudits_shared/access_grant.py`, tests | sign and verify, expiry, wrong audience, subject or tenant mismatch, KMS conversion tests pass | done |
+| T2 | Platform: `GET /me/access-grant`, `GET /access-keys.json`, `GET /lookups`; `feat:checklists` on with A9 ceilings; signer from settings | FR-003-40 to 42 | `getaudits_platform/routes/grants.py`, `features.py`, `settings.py`, tests, `openapi.json` | grant reduced to the service's rows and dimensions; lookups for any active user; catalogue test updated | done |
+| T3 | Host: grant cache and `X-Access-Grant` for module services, retry on `grant_expired` | FR-003-42 | `web/host/src/api/*`, tests | unit tests pass; platform calls unchanged | done |
 
 ## Group 2: forms service
 
@@ -43,3 +43,6 @@ RPI phase 2 output, phase 3 input. Each task leaves the build green. Every backe
 | T18 | Docs: README forms section, runbook (KMS key, forms deploy, grant checks), screen coverage, action names; end-of-batch suites | all | `README.md`, `docs/*`, `specs/screen-coverage.md`, `tools/tests/test_docs.py` | docs tests, full suites and guardrail scan pass | todo |
 
 ## Implementation log
+- 19-12-2026, T1 implemented. Evidence: `services/shared/tests/test_access_grant.py` 13 tests (round trip, header kid, expiry, wrong audience, foreign key, tampered payload, subject and tenant mismatch, PEM file, KMS DER-to-raw conversion with a stub client, action union, checklist scope, FastAPI dependency); written first, failed on import, then passed.
+- 19-12-2026, T2 implemented. Evidence: `services/platform/tests/test_access_grant_api.py` 9 tests (admin grant reduced to `feat:checklists` at full, auditor read, owner flag, unknown service, checklist scope from a limited set, public JWKS without the private part, lookups for an auditor, unknown kinds refused, lookups stay in the tenant). `feat:checklists` moved from coming soon to `MODULE_ROWS`; system LITE and GUEST policies now read checklists (A9), so four 002 tests that asserted "coming soon" or "no grants for Lite" were updated to the decided behaviour. Platform suite 328 passed; OpenAPI and the configuration client regenerated.
+- 19-12-2026, T3 implemented. Evidence: `web/host/tests/grant.test.ts` 9 tests (one grant request then reuse, never sent to the platform and caller-set grants dropped, renewal under a minute left, retry once on `grant_expired`, no retry on other 401s, clear, one shared request for parallel calls, call still sent when the platform refuses a grant); written first, then passed. Host suite 52 passed, lint clean. Host first load 177.5 KB of its 180 KB budget (was 176.3 KB): 2.5 KB of room left (001 risk R1).

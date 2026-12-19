@@ -700,6 +700,25 @@
         "title": "FeaturePolicy",
         "type": "object"
       },
+      "GrantOut": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "grant": {
+            "title": "Grant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grant",
+          "expiresAt"
+        ],
+        "title": "GrantOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1154,6 +1173,26 @@
         "title": "LocationOut",
         "type": "object"
       },
+      "LookupsOut": {
+        "properties": {
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/NameLookup"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagLookup"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "title": "LookupsOut",
+        "type": "object"
+      },
       "MeResponse": {
         "properties": {
           "companies": {
@@ -1286,6 +1325,24 @@
           "hierarchyNodeId"
         ],
         "title": "MeUser",
+        "type": "object"
+      },
+      "NameLookup": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "NameLookup",
         "type": "object"
       },
       "NodeCreate": {
@@ -2411,6 +2468,34 @@
         "title": "TagIn",
         "type": "object"
       },
+      "TagLookup": {
+        "properties": {
+          "categoryId": {
+            "title": "Categoryid",
+            "type": "string"
+          },
+          "categoryName": {
+            "title": "Categoryname",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "categoryId",
+          "categoryName"
+        ],
+        "title": "TagLookup",
+        "type": "object"
+      },
       "TagOut": {
         "properties": {
           "categoryId": {
@@ -3051,6 +3136,26 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/platform/access-keys.json": {
+      "get": {
+        "operationId": "access_keys_api_platform_access_keys_json_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Access Keys Api Platform Access Keys Json Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Public keys that verify access grants (JWKS, no sign-in needed)"
+      }
+    },
     "/api/platform/access-preview": {
       "post": {
         "operationId": "access_preview_api_platform_access_preview_post",
@@ -5325,6 +5430,47 @@
         ]
       }
     },
+    "/api/platform/lookups": {
+      "get": {
+        "operationId": "lookups_api_platform_lookups_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kinds",
+            "required": false,
+            "schema": {
+              "default": "tags,departments",
+              "maxLength": 100,
+              "title": "Kinds",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Names of active tags and departments, for any active user"
+      }
+    },
     "/api/platform/me": {
       "get": {
         "operationId": "get_me_api_platform_me_get",
@@ -5341,6 +5487,46 @@
           }
         },
         "summary": "Signed-in user, tenant and entitlement"
+      }
+    },
+    "/api/platform/me/access-grant": {
+      "get": {
+        "operationId": "access_grant_api_platform_me_access_grant_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "service",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "title": "Service",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A short-lived access grant for one module service (ADR-005)"
       }
     },
     "/api/platform/permission-catalogue": {

@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
+from getaudits_shared.access_grant import Signer
 from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
@@ -16,6 +17,7 @@ from getaudits_platform.routes import (
     companies,
     custom_fields,
     departments,
+    grants,
     hierarchy,
     locations,
     me,
@@ -25,7 +27,7 @@ from getaudits_platform.routes import (
     tags,
     users,
 )
-from getaudits_platform.settings import identity_from
+from getaudits_platform.settings import grant_signer_from, identity_from
 
 API_PREFIX = "/api/platform"
 
@@ -36,6 +38,7 @@ def create_app(
     token_verifier: TokenVerifier | None = None,
     pool: AsyncConnectionPool | None = None,
     identity: IdentityProvider | None = None,
+    grant_signer: Signer | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -63,6 +66,9 @@ def create_app(
     app.state.settings = settings
     app.state.pool = pool
     app.state.identity = identity if identity is not None else identity_from(settings)
+    app.state.grant_signer = (
+        grant_signer if grant_signer is not None else grant_signer_from(settings)
+    )
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -87,5 +93,6 @@ def create_app(
     router.include_router(tags.router)
     router.include_router(departments.router)
     router.include_router(custom_fields.router)
+    router.include_router(grants.router)
     app.include_router(router)
     return app

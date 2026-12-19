@@ -59,8 +59,17 @@ def test_companies_and_locations_keep_the_001_action_names():
 def test_system_full_grants_cover_every_configuration_row_at_full():
     for row in CONFIGURATION_ROWS:
         assert set(SYSTEM_GRANTS["FULL"][row.feature]) == actions_for(row, "full")
-    assert SYSTEM_GRANTS["LITE"] == {}
-    assert SYSTEM_GRANTS["GUEST"] == {}
+
+
+def test_checklists_row_is_live_with_the_003_ceilings():
+    """003 plan A9: Full builds checklists; Lite and Guest read them."""
+    row = next(r for r in CATALOGUE if r.feature == "feat:checklists")
+    assert not row.coming_soon
+    assert row.ceiling == {"FULL": "full", "LITE": "read", "GUEST": "read"}
+    assert set(SYSTEM_GRANTS["FULL"]["feat:checklists"]) == actions_for(row, "full")
+    view = ("checklist:portal:view",)
+    assert SYSTEM_GRANTS["LITE"] == {"feat:checklists": view}
+    assert SYSTEM_GRANTS["GUEST"] == {"feat:checklists": view}
 
 
 def test_rows_of_modules_not_built_are_coming_soon_and_not_grantable():
