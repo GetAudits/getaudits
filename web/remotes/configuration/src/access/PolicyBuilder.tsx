@@ -12,8 +12,12 @@ import {
   TextField,
   type FormError,
 } from "@getaudits/ui-kit";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { ChecklistSelection, isEmptySelection, type ChecklistSelectionValue } from "../shared/ChecklistSelection";
+import { Fragment, useCallback, useEffect, useId, useMemo, useState } from "react";
+import {
+  ChecklistSelection,
+  isEmptySelection,
+  type ChecklistSelectionValue,
+} from "../shared/ChecklistSelection";
 import { useTagOptions } from "../shared/useTagOptions";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
@@ -43,6 +47,15 @@ export type PolicyBuilderProps = {
   onSave: (body: PolicyIn) => Promise<void>;
 };
 
+/** Plain names for extra capabilities (004 FR-004-28); unknown names show as sent. */
+const EXTRA_LABEL: Record<string, string> = {
+  skip: "Skip occurrences",
+  lock: "Lock schedules",
+  reassign: "Reassign occurrences",
+  others: "See and act on others' occurrences",
+};
+const extraLabel = (name: string) => EXTRA_LABEL[name] ?? name;
+
 function initialLevels(policy?: PolicyOut): Record<string, Level> {
   const out: Record<string, Level> = {};
   for (const [feature, level] of Object.entries(policy?.levels ?? {})) {
@@ -67,6 +80,7 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
   const [description, setDescription] = useState(policy?.description ?? "");
   const [licence, setLicence] = useState<Tier>((policy?.licenceType as Tier | undefined) ?? "FULL");
   const [levels, setLevels] = useState<Record<string, Level>>(() => initialLevels(policy));
+  const [extras, setExtras] = useState<Record<string, string[]>>(policy?.extras ?? {});
   const [specific, setSpecific] = useState(Boolean(policy?.companyIds.length));
   const [companyIds, setCompanyIds] = useState<string[]>(policy?.companyIds ?? []);
   const [locationTags, setLocationTags] = useState<string[]>(policy?.locationTags ?? []);
@@ -103,7 +117,9 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
     for (const row of rows ?? []) {
       const ceiling = rank(row.ceiling[licence] ?? "off");
       const tier = LEVELS.filter((l) => !row.comingSoon && rank(l) <= ceiling);
-      const mine = tier.filter((l) => (row.actionsByLevel[l] ?? []).every((a) => can(entitlement, a)));
+      const mine = tier.filter((l) =>
+        (row.actionsByLevel[l] ?? []).every((a) => can(entitlement, a)),
+      );
       out[row.feature] = { tier: tier.length ? tier : ["off"], mine: mine.length ? mine : ["off"] };
     }
     return out;
@@ -119,9 +135,37 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
     const mine = allowed[r.feature]?.mine ?? ["off"];
     return rank(stored) > rank(mine[mine.length - 1] ?? "off");
   });
-  const limitedByMe = (rows ?? []).some((r) => (allowed[r.feature]?.mine.length ?? 1) < (allowed[r.feature]?.tier.length ?? 1));
+  const limitedByMe = (rows ?? []).some(
+    (r) => (allowed[r.feature]?.mine.length ?? 1) < (allowed[r.feature]?.tier.length ?? 1),
+  );
   const granted = (rows ?? []).filter((r) => levelOf(r.feature) !== "off");
   const labelOf = (feature: string) => rows?.find((r) => r.feature === feature)?.label ?? feature;
+  /** Extras that count: the row is on and the licence allows them (the server checks again). */
+  const extrasOf = (r: CatalogueRowOut): string[] =>
+    levelOf(r.feature) === "off"
+      ? []
+      : (r.extras ?? [])
+          .filter((e) => e.tiers.includes(licence) && (extras[r.feature] ?? []).includes(e.name))
+          .map((e) => e.name);
+  const sentExtras = () =>
+    Object.fromEntries(
+      (rows ?? [])
+        .map((r) => [r.feature, extrasOf(r)] as const)
+        .filter(([, names]) => names.length),
+    );
+  const toggleExtra = (feature: string, name: string, on: boolean) =>
+    setExtras((all) => {
+      const current = (all[feature] ?? []).filter((n) => n !== name);
+      return { ...all, [feature]: on ? [...current, name] : current };
+    });
+  const setLevel = (feature: string, level: Level) => {
+    setLevels((l) => ({ ...l, [feature]: level }));
+    if (level === "off") setExtras((all) => ({ ...all, [feature]: [] }));
+  };
+  const levelText = (r: CatalogueRowOut, level: string) => {
+    const names = extrasOf(r).map((n) => extraLabel(n).toLowerCase());
+    return names.length ? `${level}, plus ${names.join(", ")}` : level;
+  };
 
   function next(): void {
     if (step === 0 && !name.trim()) {
@@ -142,6 +186,7 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
         description: description.trim() || null,
         licenceType: licence,
         levels: Object.fromEntries((rows ?? []).map((r) => [r.feature, levelOf(r.feature)])),
+        extras: sentExtras(),
         companyIds: specific ? companyIds : [],
         locationTags,
         locationIds,
@@ -153,7 +198,8 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
     } catch (err) {
       const problem = problemOf(err);
       if (problem.code === "above_your_access" || problem.code === "above_licence") {
-        const violations = (problem.details as { violations?: Violation[] } | null)?.violations ?? [];
+        const violations =
+          (problem.details as { violations?: Violation[] } | null)?.violations ?? [];
         setRefusal({ message: problem.message, violations });
       } else {
         setErrors([{ message: problem.message }]);
@@ -172,7 +218,7 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
         <ul className="ga-summary__list">
           {granted.map((r) => (
             <li key={r.feature}>
-              {r.label}: {LEVEL_LABEL[levelOf(r.feature)]!.toLowerCase()}
+              {r.label}: {levelText(r, LEVEL_LABEL[levelOf(r.feature)]!.toLowerCase())}
             </li>
           ))}
         </ul>
@@ -215,8 +261,8 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
       <FormErrors errors={errors} />
       {aboveMe.length ? (
         <div className="ga-summary" role="note">
-          This set grants more than you hold for {aboveMe.map((r) => r.label).join(", ")}. Those parts are read only
-          above your own access: you can lower them, but not raise them.
+          This set grants more than you hold for {aboveMe.map((r) => r.label).join(", ")}. Those
+          parts are read only above your own access: you can lower them, but not raise them.
         </div>
       ) : null}
       {refusal ? (
@@ -234,8 +280,20 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
 
       {step === 0 ? (
         <>
-          <TextField id={nameId} label="Name" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
-          <TextArea label="Description" maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <TextField
+            id={nameId}
+            label="Name"
+            required
+            maxLength={120}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <TextArea
+            label="Description"
+            maxLength={500}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
           <SelectField
             label="Licence"
             hint="The licence caps the highest level each feature can have."
@@ -251,7 +309,9 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
           <Spinner label="Loading features" />
         ) : (
           <>
-            {limitedByMe ? <p className="ga-hint">Levels above your own access cannot be chosen.</p> : null}
+            {limitedByMe ? (
+              <p className="ga-hint">Levels above your own access cannot be chosen.</p>
+            ) : null}
             <table className="ga-table">
               <caption className="ga-visually-hidden">Feature access</caption>
               <thead>
@@ -262,31 +322,70 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.feature}>
-                    <th scope="row">
-                      {r.label}
-                      {r.comingSoon ? <span className="ga-tag"> Coming soon</span> : null}
-                    </th>
-                    <td>
-                      <select
-                        aria-label={`${r.label} level`}
-                        className="ga-input ga-select"
-                        disabled={r.comingSoon}
-                        value={levelOf(r.feature)}
-                        onChange={(e) => setLevels((l) => ({ ...l, [r.feature]: e.target.value as Level }))}
-                      >
-                        {LEVELS.map((l) => (
-                          <option
-                            key={l}
-                            value={l}
-                            disabled={!allowed[r.feature]?.mine.includes(l) && l !== levelOf(r.feature)}
-                          >
-                            {LEVEL_LABEL[l]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
+                  <Fragment key={r.feature}>
+                    <tr>
+                      <th scope="row">
+                        {r.label}
+                        {r.comingSoon ? <span className="ga-tag"> Coming soon</span> : null}
+                      </th>
+                      <td>
+                        <select
+                          aria-label={`${r.label} level`}
+                          className="ga-input ga-select"
+                          disabled={r.comingSoon}
+                          value={levelOf(r.feature)}
+                          onChange={(e) => setLevel(r.feature, e.target.value as Level)}
+                        >
+                          {LEVELS.map((l) => (
+                            <option
+                              key={l}
+                              value={l}
+                              disabled={
+                                !allowed[r.feature]?.mine.includes(l) && l !== levelOf(r.feature)
+                              }
+                            >
+                              {LEVEL_LABEL[l]}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    </tr>
+                    {r.extras?.length ? (
+                      <tr>
+                        <td colSpan={2}>
+                          <fieldset className="ga-fieldset">
+                            <legend>{r.label} capabilities</legend>
+                            {r.extras.map((e) => {
+                              const tierOk = e.tiers.includes(licence);
+                              const rowOn = levelOf(r.feature) !== "off";
+                              const checked =
+                                rowOn && tierOk && (extras[r.feature] ?? []).includes(e.name);
+                              return (
+                                <Checkbox
+                                  key={e.name}
+                                  label={extraLabel(e.name)}
+                                  hint={
+                                    !tierOk
+                                      ? `Not available on the ${TIER_LABEL[licence]} licence.`
+                                      : !rowOn
+                                        ? `Needs at least read on ${r.label}.`
+                                        : !can(entitlement, e.action)
+                                          ? "Above your own access."
+                                          : undefined
+                                  }
+                                  checked={checked}
+                                  disabled={!tierOk || !rowOn || !can(entitlement, e.action)}
+                                  onChange={(ev) =>
+                                    toggleExtra(r.feature, e.name, ev.target.checked)
+                                  }
+                                />
+                              );
+                            })}
+                          </fieldset>
+                        </td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
                 ))}
               </tbody>
             </table>
@@ -300,11 +399,21 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
           <fieldset className="ga-fieldset">
             <legend>Companies</legend>
             <label className="ga-check">
-              <input type="radio" name={`scope-${ids}`} checked={!specific} onChange={() => setSpecific(false)} /> All
-              companies
+              <input
+                type="radio"
+                name={`scope-${ids}`}
+                checked={!specific}
+                onChange={() => setSpecific(false)}
+              />{" "}
+              All companies
             </label>
             <label className="ga-check">
-              <input type="radio" name={`scope-${ids}`} checked={specific} onChange={() => setSpecific(true)} />{" "}
+              <input
+                type="radio"
+                name={`scope-${ids}`}
+                checked={specific}
+                onChange={() => setSpecific(true)}
+              />{" "}
               Specific companies
             </label>
             {specific ? (
@@ -317,7 +426,9 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
                     label={c.name}
                     checked={companyIds.includes(c.id)}
                     onChange={(e) =>
-                      setCompanyIds((ids) => (e.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id)))
+                      setCompanyIds((ids) =>
+                        e.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id),
+                      )
                     }
                   />
                 ))
@@ -333,7 +444,10 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
           <HierarchyPicker value={nodeIds} onChange={setNodeIds} onNames={onNodeNames} />
           <TagField
             label="Location tags"
-            hint={tagOptions.hint ?? "Locations with any of these tags are included, now and when tagged later."}
+            hint={
+              tagOptions.hint ??
+              "Locations with any of these tags are included, now and when tagged later."
+            }
             options={tagOptions.options}
             value={locationTags}
             onChange={setLocationTags}
@@ -357,7 +471,7 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
           <ul className="ga-summary__list">
             {granted.map((r) => (
               <li key={r.feature}>
-                {r.label}: {LEVEL_LABEL[levelOf(r.feature)]}
+                {r.label}: {levelText(r, LEVEL_LABEL[levelOf(r.feature)]!)}
               </li>
             ))}
             {granted.length === 0 ? <li>No feature access</li> : null}
@@ -372,10 +486,15 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
               : "all"}
           </p>
           {locationIds.length ? (
-            <p>Locations: {locationIds.map((id) => locationNames[id] ?? "Unavailable location").join(", ")}</p>
+            <p>
+              Locations:{" "}
+              {locationIds.map((id) => locationNames[id] ?? "Unavailable location").join(", ")}
+            </p>
           ) : null}
           {nodeIds.length ? (
-            <p>Hierarchy nodes: {nodeIds.map((id) => nodeNames[id] ?? "Unavailable node").join(", ")}</p>
+            <p>
+              Hierarchy nodes: {nodeIds.map((id) => nodeNames[id] ?? "Unavailable node").join(", ")}
+            </p>
           ) : null}
           {locationTags.length ? <p>Location tags: {locationTags.join(", ")}</p> : null}
           <p>
@@ -384,7 +503,9 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
               ? "all"
               : [
                   checklists.checklistIds.length ? `${checklists.checklistIds.length} chosen` : "",
-                  checklists.departmentIds.length ? `${checklists.departmentIds.length} departments` : "",
+                  checklists.departmentIds.length
+                    ? `${checklists.departmentIds.length} departments`
+                    : "",
                   checklists.tagIds.length ? `${checklists.tagIds.length} tags` : "",
                 ]
                   .filter(Boolean)
