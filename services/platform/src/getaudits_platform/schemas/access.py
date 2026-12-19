@@ -46,8 +46,9 @@ class PolicyOut(ApiModel):
     location_tags: list[str]
     hierarchy_node_ids: list[str]
     department_ids: list[str]
-    checklist_ids: list[str]
-    checklist_tag_ids: list[str]
+    # Added in 002 T19 with defaults, so older clients keep working (contract check).
+    checklist_ids: list[str] = Field(default_factory=list)
+    checklist_tag_ids: list[str] = Field(default_factory=list)
     role_count: int
     user_count: int
     created_at: datetime

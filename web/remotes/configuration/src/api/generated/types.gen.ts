@@ -1418,11 +1418,11 @@ export type PolicyOut = {
     /**
      * Checklistids
      */
-    checklistIds: Array<string>;
+    checklistIds?: Array<string>;
     /**
      * Checklisttagids
      */
-    checklistTagIds: Array<string>;
+    checklistTagIds?: Array<string>;
     /**
      * Companyids
      */

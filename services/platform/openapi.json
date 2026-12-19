@@ -2405,8 +2405,6 @@
           "locationTags",
           "hierarchyNodeIds",
           "departmentIds",
-          "checklistIds",
-          "checklistTagIds",
           "roleCount",
           "userCount",
           "createdAt",
