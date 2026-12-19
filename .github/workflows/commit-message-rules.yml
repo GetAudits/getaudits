@@ -39,3 +39,23 @@ jobs:
             exit 1
           fi
           echo "Commit messages are clean."
+
+  board-links:
+    # Every commit references its board item (task T30, handbook ways-of-working/board.md).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Each commit names a board issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: >
+          python3 tools/check_commit_links.py
+          --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          --branch "$HEAD_BRANCH"

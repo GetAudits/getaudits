@@ -3,7 +3,7 @@
 Feature: `specs/features/NNN-name`
 Phase: Spec / Research / Plan / Implement
 Tasks: T…
-Closes #
+Closes #   (the task or story; every commit also names it, for example `001 T7: RLS tests (#13)`)
 
 ## Gate checklist
 

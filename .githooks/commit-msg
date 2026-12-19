@@ -1,7 +1,21 @@
 #!/bin/sh
-# GetAudits rule: no Co-authored-by trailers or tool attribution in commits.
+# GetAudits rules for commit messages. CI checks the same (commit-message-rules.yml).
+
+# No Co-authored-by trailers or tool attribution.
 if grep -Eiq '^[[:space:]]*co-authored-by[[:space:]]*:|generated with \[?claude' "$1"; then
   echo "Blocked: remove Co-authored-by trailers and tool attribution lines from the commit message." >&2
+  exit 1
+fi
+
+# Every commit references its board item (task T30). Merge commits are exempt.
+# CI also checks that the number is a real board issue of the right type.
+msg=$(grep -v '^#' "$1")
+if git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1; then
+  exit 0
+fi
+if ! printf '%s' "$msg" | grep -Eiq '(^|[^[:alnum:]_/#])#[0-9]+|GetAudits/getaudits(#|/issues/)[0-9]+'; then
+  echo "Blocked: reference the board item in the commit message, for example" >&2
+  echo "  001 T7: RLS tests (#13)" >&2
   exit 1
 fi
 exit 0
