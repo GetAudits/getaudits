@@ -169,7 +169,9 @@ def api(migrated_db, fake_issuer, tmp_path_factory):
     pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
     from getaudits_audits.blobs import LocalBlobStore
 
-    blobs = LocalBlobStore(tmp_path_factory.mktemp("blobs"), b"audits-test-secret", prefix="/api/audits")
+    blobs = LocalBlobStore(
+        tmp_path_factory.mktemp("blobs"), b"audits-test-secret", prefix="/api/audits"
+    )
     app = create_app(
         token_verifier=verifier,
         grant_verifier=grants,
