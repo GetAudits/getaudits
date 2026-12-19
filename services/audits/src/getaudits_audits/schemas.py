@@ -1,0 +1,129 @@
+"""Request and response models for the audits API (005 T7; FR-005-01 to 16; plan A8, A9)."""
+
+from datetime import date, datetime
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic.alias_generators import to_camel
+
+Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Note = Annotated[str, StringConstraints(max_length=2000)]
+MAX_SETUP_FIELDS = 50
+MAX_CHANGES = 200
+
+
+class _Camel(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class _Strict(_Camel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+
+
+class Location(_Strict):
+    """A copy of the location as the start screen chose it (plan A8)."""
+
+    id: Id
+    code: Annotated[str, StringConstraints(max_length=100)] = ""
+    name: Name
+    time_zone: Annotated[str, StringConstraints(min_length=1, max_length=64)]
+
+
+class SetupAnswer(_Strict):
+    """One setup field answered on the start screen, with copies of its name and type."""
+
+    field_id: Id
+    field_name: Name
+    field_type: Literal["text", "number", "email", "single_choice", "multi_choice"]
+    value: (
+        Annotated[str, StringConstraints(max_length=2000)]
+        | float
+        | Annotated[list[Annotated[str, StringConstraints(max_length=200)]], Field(max_length=100)]
+        | None
+    ) = None
+
+
+class StartIn(_Strict):
+    company_id: Id
+    company_name: Name
+    location: Location
+    checklist_id: Id
+    audit_date: date | None = None
+    auditor_id: Id | None = None
+    auditor_name: Name | None = None
+    setup: Annotated[list[SetupAnswer], Field(max_length=MAX_SETUP_FIELDS)] = Field(
+        default_factory=list
+    )
+    occurrence_id: Id | None = None
+
+
+class AnswerChange(_Strict):
+    """Set (`value`), clear (`clear`) or annotate (`note`) one answer (plan A9)."""
+
+    question_id: Id
+    value: Any = None
+    clear: bool = False
+    note: Note | None = None
+
+
+class AnswersIn(_Strict):
+    base_revision: Annotated[int, Field(ge=0)]
+    changes: Annotated[list[AnswerChange], Field(min_length=1, max_length=MAX_CHANGES)]
+
+
+class ScoreOut(_Camel):
+    revision: int
+    score: float
+    max_score: float
+    percentage: float | None
+    failed_count: int
+
+
+class Answer(_Camel):
+    value: Any = None
+    note: str | None = None
+    answered_at: datetime | None = None
+    answered_by: str | None = None
+
+
+class StartableChecklist(_Camel):
+    id: str
+    name: str
+    department_ids: list[str]
+    tag_ids: list[str]
+    version_id: str
+    version_number: int
+
+
+class AuditOut(_Camel):
+    id: str
+    report_no: str
+    status: Literal["in_progress", "submitted"]
+    archived: bool
+    archive_reason: str | None = None
+    company_id: str
+    company_name: str
+    location: Location
+    checklist_id: str
+    checklist_name: str
+    department_ids: list[str]
+    version_id: str
+    version_number: int
+    occurrence_id: str | None = None
+    auditor_id: str
+    auditor_name: str
+    audit_date: date
+    revision: int
+    score: float
+    max_score: float
+    percentage: float | None
+    failed_count: int
+    setup: list[SetupAnswer]
+    answers: dict[str, Answer]
+    started_at: datetime
+    submitted_at: datetime | None = None
+    submitted_by_name: str | None = None
+    reopened_count: int
+    updated_at: datetime
+    content: dict[str, Any]

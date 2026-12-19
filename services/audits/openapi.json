@@ -1,6 +1,365 @@
 {
   "components": {
     "schemas": {
+      "Answer": {
+        "properties": {
+          "answeredAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answeredat"
+          },
+          "answeredBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answeredby"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "title": "Answer",
+        "type": "object"
+      },
+      "AnswerChange": {
+        "additionalProperties": false,
+        "description": "Set (`value`), clear (`clear`) or annotate (`note`) one answer (plan A9).",
+        "properties": {
+          "clear": {
+            "default": false,
+            "title": "Clear",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "questionId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Questionid",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "questionId"
+        ],
+        "title": "AnswerChange",
+        "type": "object"
+      },
+      "AnswersIn": {
+        "additionalProperties": false,
+        "properties": {
+          "baseRevision": {
+            "minimum": 0.0,
+            "title": "Baserevision",
+            "type": "integer"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerChange"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Changes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "baseRevision",
+          "changes"
+        ],
+        "title": "AnswersIn",
+        "type": "object"
+      },
+      "AuditOut": {
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "archiveReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archivereason"
+          },
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "auditDate": {
+            "format": "date",
+            "title": "Auditdate",
+            "type": "string"
+          },
+          "auditorId": {
+            "title": "Auditorid",
+            "type": "string"
+          },
+          "auditorName": {
+            "title": "Auditorname",
+            "type": "string"
+          },
+          "checklistId": {
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "checklistName": {
+            "title": "Checklistname",
+            "type": "string"
+          },
+          "companyId": {
+            "title": "Companyid",
+            "type": "string"
+          },
+          "companyName": {
+            "title": "Companyname",
+            "type": "string"
+          },
+          "content": {
+            "additionalProperties": true,
+            "title": "Content",
+            "type": "object"
+          },
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "failedCount": {
+            "title": "Failedcount",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "maxScore": {
+            "title": "Maxscore",
+            "type": "number"
+          },
+          "occurrenceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurrenceid"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "reopenedCount": {
+            "title": "Reopenedcount",
+            "type": "integer"
+          },
+          "reportNo": {
+            "title": "Reportno",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "setup": {
+            "items": {
+              "$ref": "#/components/schemas/SetupAnswer"
+            },
+            "title": "Setup",
+            "type": "array"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "submitted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedat"
+          },
+          "submittedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedbyname"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "versionId": {
+            "title": "Versionid",
+            "type": "string"
+          },
+          "versionNumber": {
+            "title": "Versionnumber",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "reportNo",
+          "status",
+          "archived",
+          "companyId",
+          "companyName",
+          "location",
+          "checklistId",
+          "checklistName",
+          "departmentIds",
+          "versionId",
+          "versionNumber",
+          "auditorId",
+          "auditorName",
+          "auditDate",
+          "revision",
+          "score",
+          "maxScore",
+          "percentage",
+          "failedCount",
+          "setup",
+          "answers",
+          "startedAt",
+          "reopenedCount",
+          "updatedAt",
+          "content"
+        ],
+        "title": "AuditOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Location": {
+        "additionalProperties": false,
+        "description": "A copy of the location as the start screen chose it (plan A8).",
+        "properties": {
+          "code": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "timeZone": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "timeZone"
+        ],
+        "title": "Location",
+        "type": "object"
+      },
       "MeOut": {
         "description": "Who called, as the access grant says.",
         "properties": {
@@ -24,6 +383,277 @@
         ],
         "title": "MeOut",
         "type": "object"
+      },
+      "ScoreOut": {
+        "properties": {
+          "failedCount": {
+            "title": "Failedcount",
+            "type": "integer"
+          },
+          "maxScore": {
+            "title": "Maxscore",
+            "type": "number"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "revision",
+          "score",
+          "maxScore",
+          "percentage",
+          "failedCount"
+        ],
+        "title": "ScoreOut",
+        "type": "object"
+      },
+      "SetupAnswer": {
+        "additionalProperties": false,
+        "description": "One setup field answered on the start screen, with copies of its name and type.",
+        "properties": {
+          "fieldId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Fieldid",
+            "type": "string"
+          },
+          "fieldName": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Fieldname",
+            "type": "string"
+          },
+          "fieldType": {
+            "enum": [
+              "text",
+              "number",
+              "email",
+              "single_choice",
+              "multi_choice"
+            ],
+            "title": "Fieldtype",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "items": {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "fieldId",
+          "fieldName",
+          "fieldType"
+        ],
+        "title": "SetupAnswer",
+        "type": "object"
+      },
+      "StartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "auditDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditdate"
+          },
+          "auditorId": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditorid"
+          },
+          "auditorName": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditorname"
+          },
+          "checklistId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "companyId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Companyid",
+            "type": "string"
+          },
+          "companyName": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Companyname",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "occurrenceId": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurrenceid"
+          },
+          "setup": {
+            "items": {
+              "$ref": "#/components/schemas/SetupAnswer"
+            },
+            "maxItems": 50,
+            "title": "Setup",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companyId",
+          "companyName",
+          "location",
+          "checklistId"
+        ],
+        "title": "StartIn",
+        "type": "object"
+      },
+      "StartableChecklist": {
+        "properties": {
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tagIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tagids",
+            "type": "array"
+          },
+          "versionId": {
+            "title": "Versionid",
+            "type": "string"
+          },
+          "versionNumber": {
+            "title": "Versionnumber",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "departmentIds",
+          "tagIds",
+          "versionId",
+          "versionNumber"
+        ],
+        "title": "StartableChecklist",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
       }
     }
   },
@@ -33,6 +663,166 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/audits/audits": {
+      "post": {
+        "operationId": "start_audit_api_audits_audits_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start an audit from a checklist's current published version (FR-005-05)",
+        "tags": [
+          "audits"
+        ]
+      }
+    },
+    "/api/audits/audits/{audit_id}": {
+      "get": {
+        "operationId": "get_audit_api_audits_audits__audit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One audit with its checklist version's content (FR-005-08)",
+        "tags": [
+          "audits"
+        ]
+      }
+    },
+    "/api/audits/audits/{audit_id}/answers": {
+      "put": {
+        "operationId": "save_answers_api_audits_audits__audit_id__answers_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save answer changes on the current revision (FR-005-13, 15; plan A9)",
+        "tags": [
+          "audits"
+        ]
+      }
+    },
+    "/api/audits/checklists/startable": {
+      "get": {
+        "operationId": "startable_api_audits_checklists_startable_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StartableChecklist"
+                  },
+                  "title": "Response Startable Api Audits Checklists Startable Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Published checklists the caller may start an audit on (FR-005-02)",
+        "tags": [
+          "audits"
+        ]
+      }
+    },
     "/api/audits/health": {
       "get": {
         "operationId": "health_api_audits_health_get",
