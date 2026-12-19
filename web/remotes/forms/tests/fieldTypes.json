@@ -1,0 +1,315 @@
+{
+  "types": [
+    {
+      "code": "datetime",
+      "name": "Date and time",
+      "description": "Date, date and time, or time",
+      "choice": false,
+      "numeric": false,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "type": "datetime",
+        "mode": "datetime"
+      }
+    },
+    {
+      "code": "dropdown",
+      "name": "Dropdown",
+      "description": "Choose one from a list",
+      "choice": true,
+      "numeric": false,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "options": [],
+        "type": "dropdown"
+      }
+    },
+    {
+      "code": "email",
+      "name": "Email",
+      "description": "An email address",
+      "choice": false,
+      "numeric": false,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "type": "email",
+        "placeholder": ""
+      }
+    },
+    {
+      "code": "multiple-choice",
+      "name": "Multiple choice",
+      "description": "Choose several from a list",
+      "choice": true,
+      "numeric": false,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "options": [],
+        "type": "multiple-choice",
+        "minSelections": 0,
+        "maxSelections": null
+      }
+    },
+    {
+      "code": "number",
+      "name": "Number",
+      "description": "A numeric value",
+      "choice": false,
+      "numeric": true,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "type": "number",
+        "format": "decimal",
+        "unit": "",
+        "default": null,
+        "min": null,
+        "max": null
+      }
+    },
+    {
+      "code": "phone",
+      "name": "Phone",
+      "description": "A phone number",
+      "choice": false,
+      "numeric": false,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "type": "phone",
+        "placeholder": "",
+        "countryCode": null
+      }
+    },
+    {
+      "code": "rating",
+      "name": "Rating",
+      "description": "Stars, faces or a scale",
+      "choice": false,
+      "numeric": true,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "type": "rating",
+        "style": "stars",
+        "scale": 5,
+        "labels": []
+      }
+    },
+    {
+      "code": "slider",
+      "name": "Slider",
+      "description": "A value on a range",
+      "choice": false,
+      "numeric": true,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "type": "slider",
+        "min": 0.0,
+        "max": 100.0,
+        "step": 1.0,
+        "unit": "",
+        "default": null
+      }
+    },
+    {
+      "code": "text",
+      "name": "Text",
+      "description": "Short or long text",
+      "choice": false,
+      "numeric": false,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "type": "text",
+        "format": "short",
+        "defaultText": "",
+        "maxLength": 2000
+      }
+    },
+    {
+      "code": "single-choice",
+      "name": "Single choice",
+      "description": "Choose one, as buttons or radio",
+      "choice": true,
+      "numeric": false,
+      "defaults": {
+        "text": "",
+        "help": "",
+        "required": false,
+        "defaultComments": [],
+        "links": [],
+        "options": [],
+        "type": "single-choice",
+        "display": "button"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "name": "Yes / No / N/A",
+      "options": [
+        {
+          "label": "Yes",
+          "score": 1.0,
+          "failed": false,
+          "na": false,
+          "colour": "green"
+        },
+        {
+          "label": "No",
+          "score": 0.0,
+          "failed": true,
+          "na": false,
+          "colour": "red"
+        },
+        {
+          "label": "N/A",
+          "score": null,
+          "failed": false,
+          "na": true,
+          "colour": "grey"
+        }
+      ]
+    },
+    {
+      "name": "Acceptable / Unacceptable / N/A",
+      "options": [
+        {
+          "label": "Acceptable",
+          "score": 1.0,
+          "failed": false,
+          "na": false,
+          "colour": "green"
+        },
+        {
+          "label": "Unacceptable",
+          "score": 0.0,
+          "failed": true,
+          "na": false,
+          "colour": "red"
+        },
+        {
+          "label": "N/A",
+          "score": null,
+          "failed": false,
+          "na": true,
+          "colour": "grey"
+        }
+      ]
+    },
+    {
+      "name": "Compliant / Low / Medium / High",
+      "options": [
+        {
+          "label": "Compliant",
+          "score": 3.0,
+          "failed": false,
+          "na": false,
+          "colour": "green"
+        },
+        {
+          "label": "Low",
+          "score": 2.0,
+          "failed": false,
+          "na": false,
+          "colour": "blue"
+        },
+        {
+          "label": "Medium",
+          "score": 1.0,
+          "failed": false,
+          "na": false,
+          "colour": "amber"
+        },
+        {
+          "label": "High",
+          "score": 0.0,
+          "failed": true,
+          "na": false,
+          "colour": "red"
+        }
+      ]
+    },
+    {
+      "name": "1 to 5",
+      "options": [
+        {
+          "label": "1",
+          "score": 1.0,
+          "failed": false,
+          "na": false,
+          "colour": "blue"
+        },
+        {
+          "label": "2",
+          "score": 2.0,
+          "failed": false,
+          "na": false,
+          "colour": "blue"
+        },
+        {
+          "label": "3",
+          "score": 3.0,
+          "failed": false,
+          "na": false,
+          "colour": "blue"
+        },
+        {
+          "label": "4",
+          "score": 4.0,
+          "failed": false,
+          "na": false,
+          "colour": "blue"
+        },
+        {
+          "label": "5",
+          "score": 5.0,
+          "failed": false,
+          "na": false,
+          "colour": "blue"
+        }
+      ]
+    }
+  ],
+  "colours": [
+    "green",
+    "red",
+    "amber",
+    "blue",
+    "purple",
+    "grey"
+  ]
+}

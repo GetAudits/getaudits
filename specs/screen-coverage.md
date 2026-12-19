@@ -28,8 +28,8 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
-| Checklists list, add, edit | live, admin (Forms/Checklists) | 003 | Specified (003 T7, T11) |
-| Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Specified (003 T6 to T15); Create with AI and Convert document deferred to their own feature, template library to 008 |
+| Checklists list, add, edit | live, admin (Forms/Checklists) | 003 | Built (003 T7, T11; merges with the group 3 pull request) |
+| Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Built (003 T6 to T15: library, builder, field dialogs, favourites, conditions, bulk edit, publish, versions, preview; merges with the group 3 pull request); Create with AI and Convert document deferred to their own feature, template library to 008 |
 | Audits settings | live, demo | 005 | Planned |
 | Start a new audit, run and submit | live | 005 | Planned |
 | Group audit, person seen | admin | 005 | Planned (not in 005's row yet; added here) |

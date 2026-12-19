@@ -37,7 +37,13 @@ AREAS: dict[str, list[str]] = {
         *_PYTHON_ROOT,
     ],
     # the forms service (feature 003): ruff, pytest against Postgres, and its image
-    "forms": ["services/forms/", "services/shared/", *_PYTHON_ROOT],
+    "forms": [
+        "services/forms/",
+        "services/shared/",
+        "web/remotes/forms/tests/fieldTypes.json",  # checked against the service
+        "web/remotes/forms/tests/scoreCases.json",  # shared with the preview
+        *_PYTHON_ROOT,
+    ],
     "forms_image": [
         "services/forms/Dockerfile",
         "services/forms/pyproject.toml",
@@ -45,7 +51,7 @@ AREAS: dict[str, list[str]] = {
         *_PYTHON_ROOT,
     ],
     # one pnpm install; lint, test and build of the affected workspace packages
-    "web": ["web/", *_WEB_ROOT, "services/platform/openapi.json"],
+    "web": ["web/", *_WEB_ROOT, "services/platform/openapi.json", "services/forms/openapi.json"],
     # a root setting every web package reads: run every package, not only the affected ones
     "web_all": _WEB_ROOT,
     # deploy targets
@@ -54,6 +60,14 @@ AREAS: dict[str, list[str]] = {
         "web/remotes/configuration/",
         "web/packages/",
         "web/tools/manifest/",
+        "services/platform/openapi.json",
+        *_WEB_ROOT,
+    ],
+    "forms_remote": [
+        "web/remotes/forms/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/forms/openapi.json",
         "services/platform/openapi.json",
         *_WEB_ROOT,
     ],
@@ -71,6 +85,7 @@ AREAS: dict[str, list[str]] = {
         "web/e2e/",
         "web/host/",
         "web/remotes/configuration/",
+        "web/remotes/forms/",
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/",

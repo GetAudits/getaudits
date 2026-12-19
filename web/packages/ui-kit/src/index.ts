@@ -53,3 +53,10 @@ export { EmptyState, ErrorPanel, Spinner } from "./states/states";
 export type { EmptyStateProps, ErrorPanelProps, SpinnerProps } from "./states/states";
 export { Icon, ICON_NAMES } from "./states/Icon";
 export type { IconProps } from "./states/Icon";
+
+export { ReorderList, moveItem } from "./data/ReorderList";
+export type { ReorderListProps } from "./data/ReorderList";
+export { SidePanel } from "./layout/SidePanel";
+export type { SidePanelProps } from "./layout/SidePanel";
+export { PhoneFrame } from "./layout/PhoneFrame";
+export type { PhoneFrameProps } from "./layout/PhoneFrame";

@@ -25,7 +25,7 @@ Add the first module service, `services/forms` (schema `forms`), and its remote,
 | A7 | Checklist content is one JSON document per version (`jsonb`), validated by Pydantic models in `getaudits_forms.content`. A database trigger refuses any update to a published version's content and to its number. | Decided |
 | A8 | Draft saves send the whole document with the revision number they started from; the server refuses an older revision with 409 `stale_draft`. Documents are at most 2 MB (BR-003-05), so whole-document saves are fine. | Decided |
 | A9 | `feat:checklists` ceilings become Full: full, Lite: read, Guest: read (spec Q3). Actions: `checklist:portal:view` (read), `create` and `edit` (Edit level, including publish), `archive` (Full: archive, restore, unpublish, bulk archive). | Decided |
-| A10 | Remote budgets: first load 50 KB; the builder is a lazy chunk with its own 60 KB budget (the largest screen in the product; it includes the settings dialogs). Any other chunk 30 KB. | Decided |
+| A10 | Remote budgets: first load 50 KB; every lazy chunk 30 KB. The builder was planned with its own 60 KB budget, but it fits in 30 KB (24.2 KB at T15), so no exception was added (changed in T15). | Decided |
 | A11 | Infrastructure: `infra/stacks/service.py` holds a reusable `ServiceStack` (API and migration functions, HTTP API, RDS Proxy, app secret, alarm), used by the platform and forms stacks; the base stack gains the forms image repository and the CloudFront route `/api/forms/*`. The KMS key lives in the platform stack. | Decided |
 | A12 | Favourites are per user and archived, not deleted (constitution Article 4). | Decided |
 | A13 | Other modules read published checklists through `GET /api/forms/published` and `GET /api/forms/versions/{id}` with their own grant scope (FR-003-35). | Decided |
@@ -110,7 +110,7 @@ Unique: active checklist name per tenant (lower(name)); version number per check
 
 ### Forms remote (`web/remotes/forms`)
 
-Copied from the template. Screens (lazy chunks): Template builder library (`/forms`), Checklists (`/forms/checklists`, add and edit), Builder (`/forms/builder/:id`), Version history (dialog). Menu entries "Template builder" and "Checklists" under Audits and inspections, shown with `checklist:portal:view`.
+Copied from the template. Screens (lazy chunks): Template builder library (`/forms`), Checklists (`/forms/checklists`, add and edit), Builder (`/forms/builder/:id`), Version history (dialog). One host menu item "Forms" (the host shows one item per remote), shown with `feat:checklists`; inside it a subnav with "Template builder" and "Checklists", shown with `checklist:portal:view` (changed in T10). Module styles ship with the remote in `forms.css`, kit tokens only (T10). Library filters: search (name and description), status, department, tag, "Created by me", sort (T11). Builder (T13): questions move within a section by drag or Move up and Move down, and between sections through a "Move to section" dialog; reordering pauses while a search or filter is on. The field palette (T14) opens from each section's "Add question" button, with the ten types and the user's favourites.
 
 Builder state: a reducer over the content document (pure functions, unit tested), autosave hook (debounce 2 s, flush on unload, revision), selection and bulk edit, conditions resolver shared with Preview. Settings dialogs per field type; options editor with presets, colours (fixed accessible palette), scores, failed flag, photo and comment flags; default comments; hyperlinks; favourites.
 
