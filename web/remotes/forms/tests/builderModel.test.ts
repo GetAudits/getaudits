@@ -16,6 +16,7 @@ import {
   removeContainer,
   removePage,
   removeQuestions,
+  replaceQuestion,
   setRequired,
   updateContainer,
   updatePage,
@@ -153,6 +154,16 @@ describe("questions", () => {
     expect(c.pages[0]!.sections![0]!.questions![0]!.condition).toBeNull();
     // Removing the section removes Q101 too, so nothing outside it depends on Q100.
     expect(dependentsOf(sample(), [id(10)])).toEqual([]);
+  });
+
+  it("drops removed answers from conditions when a question is edited, clearing empty ones", () => {
+    const c = sample();
+    const source = c.pages[0]!.sections![0]!.questions![0]! as Question & { options: { id: string }[] };
+    const keepYes = replaceQuestion(c, { ...source, options: [source.options[0]!] } as Question);
+    expect(keepYes.pages[0]!.sections![0]!.questions![1]!.condition).toBeNull();
+    const both = replaceQuestion(c, { ...source, text: "Clean now?" } as Question);
+    expect(both.pages[0]!.sections![0]!.questions![1]!.condition).toEqual({ questionId: id(100), anyOf: [id(902)] });
+    expect(both.pages[0]!.sections![0]!.questions![0]!.text).toBe("Clean now?");
   });
 
   it("sets mandatory on several questions", () => {

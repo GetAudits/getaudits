@@ -338,11 +338,21 @@ export function addQuestion(content: Content, containerId: string, question: Que
   });
 }
 
-/** Replace a question in place, keeping its id and position. */
+/**
+ * Replace a question in place, keeping its id and position. Conditions on its answers drop answers
+ * that no longer exist, and a condition left with none is cleared.
+ */
 export function replaceQuestion(content: Content, question: Question): Content {
+  const answers = isChoice(question) ? new Set((question.options ?? []).map((o) => o.id)) : null;
   return editing(content, (c) =>
     eachContainer(c, (box) => {
-      box.questions = (box.questions ?? []).map((q) => (q.id === question.id ? question : q));
+      box.questions = (box.questions ?? []).map((q) => {
+        if (q.id === question.id) return question;
+        const cond = q.condition;
+        if (cond?.questionId !== question.id || !cond.anyOf) return q;
+        const kept = answers ? cond.anyOf.filter((id) => answers.has(id)) : [];
+        return { ...q, condition: kept.length ? { ...cond, anyOf: kept } : null };
+      });
     }),
   );
 }

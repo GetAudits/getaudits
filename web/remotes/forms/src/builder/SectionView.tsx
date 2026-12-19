@@ -12,7 +12,9 @@ export type SectionActions = {
   moveSubsection: (sectionId: string, from: number, to: number) => void;
   moveQuestion: (containerId: string, from: number, to: number) => void;
   toggle: (containerId: string) => void;
+  addQuestion: (containerId: string, title: string) => void;
   question: {
+    edit: (questionId: string) => void;
     duplicate: (questionId: string) => void;
     moveTo: (questionId: string) => void;
     remove: (questionId: string) => void;
@@ -69,6 +71,7 @@ function QuestionCard({ content, q, editable, actions }: { content: Content; q: 
         <RowMenu
           label={`Actions for ${label}`}
           items={[
+            { label: "Edit", onSelect: () => actions.question.edit(q.id) },
             { label: "Duplicate", onSelect: () => actions.question.duplicate(q.id) },
             { label: "Move to section", onSelect: () => actions.question.moveTo(q.id) },
             { label: "Remove", onSelect: () => actions.question.remove(q.id), tone: "danger" },
@@ -177,6 +180,13 @@ export function SectionView({ content, container, level, editable, reorderable, 
               onMove={(from, to) => actions.moveQuestion(container.id, from, to)}
               renderItem={(q) => <QuestionCard content={content} q={q} editable={editable} actions={actions} />}
             />
+          )}
+          {editable && (
+            <div>
+              <Button size="sm" onClick={() => actions.addQuestion(container.id, title)} aria-label={`Add question to ${title}`}>
+                Add question
+              </Button>
+            </div>
           )}
           {subsections.length > 0 && (
             <ReorderList

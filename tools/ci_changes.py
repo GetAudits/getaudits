@@ -37,7 +37,12 @@ AREAS: dict[str, list[str]] = {
         *_PYTHON_ROOT,
     ],
     # the forms service (feature 003): ruff, pytest against Postgres, and its image
-    "forms": ["services/forms/", "services/shared/", *_PYTHON_ROOT],
+    "forms": [
+        "services/forms/",
+        "services/shared/",
+        "web/remotes/forms/tests/fieldTypes.json",  # checked against the service
+        *_PYTHON_ROOT,
+    ],
     "forms_image": [
         "services/forms/Dockerfile",
         "services/forms/pyproject.toml",

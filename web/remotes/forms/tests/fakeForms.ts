@@ -1,5 +1,6 @@
 import type { ApiClient } from "@getaudits/host-contract";
-import type { ChecklistOut, DraftOut } from "../src/api/generated/forms/types.gen";
+import type { ChecklistOut, DraftOut, FavouriteOut } from "../src/api/generated/forms/types.gen";
+import FIELD_TYPES from "./fieldTypes.json";
 
 export type Call = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> };
 
@@ -93,6 +94,8 @@ export function fakeForms(initial: ChecklistOut[]) {
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let next = 100;
   const drafts = new Map<string, DraftOut>();
+  const favourites: FavouriteOut[] = [];
+  const archivedFavourites = new Set<string>();
   const draftFor = (row: ChecklistOut): DraftOut => {
     if (!drafts.has(row.id)) drafts.set(row.id, draftOf(row));
     return drafts.get(row.id)!;
@@ -107,6 +110,25 @@ export function fakeForms(initial: ChecklistOut[]) {
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
     if (method === "GET" && path === "/api/platform/lookups") return json(200, LOOKUPS);
+    if (method === "GET" && path === "/api/forms/field-types") return json(200, FIELD_TYPES);
+    if (path === "/api/forms/favourites" && method === "GET") return json(200, favourites.filter((f) => !archivedFavourites.has(f.id)));
+    if (path === "/api/forms/favourites" && method === "POST") {
+      const settings = { ...(body.settings as Record<string, unknown>) };
+      if ("id" in settings || "condition" in settings) return problem(422, "invalid_settings", "These field settings are not valid");
+      const made: FavouriteOut = { id: hex(next++), name: String(body.name), fieldType: String(body.fieldType), settings, updatedAt: T0 };
+      favourites.push(made);
+      return json(201, made);
+    }
+    const fav = path.match(/^\/api\/forms\/favourites\/([0-9a-f]{32})(\/archive)?$/);
+    if (fav) {
+      const row = favourites.find((f) => f.id === fav[1]);
+      if (!row || archivedFavourites.has(row.id)) return problem(404, "not_found", "Favourite not found");
+      if (method === "PUT" && !fav[2]) return json(200, Object.assign(row, { name: String(body.name) }));
+      if (method === "POST" && fav[2]) {
+        archivedFavourites.add(row.id);
+        return json(200, row);
+      }
+    }
     const base = "/api/forms/checklists";
     if (method === "GET" && path === base) {
       const archived = query.get("archived") === "true";
@@ -192,6 +214,7 @@ export function fakeForms(initial: ChecklistOut[]) {
     calls,
     rows,
     drafts,
+    favourites,
     failNext: (method: string, prefix: string, response: () => Response) => failures.push({ method, prefix, response }),
   };
 }

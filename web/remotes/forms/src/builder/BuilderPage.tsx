@@ -26,6 +26,7 @@ import { TYPE_NAMES } from "../shared/ChecklistContent";
 import { useLookups } from "../shared/useLookups";
 import {
   addPage,
+  addQuestion,
   addSection,
   addSubsection,
   allQuestions,
@@ -42,13 +43,19 @@ import {
   removeContainer,
   removePage,
   removeQuestions,
+  replaceQuestion,
   updateContainer,
   updatePage,
   type Content,
   type MoveResult,
+  type Question,
   type QuestionFilter,
   type Section,
 } from "./model";
+import { useFavourites, useFieldTypes, type FieldTypes } from "./fields/api";
+import { fromFavourite, newQuestion } from "./fields/edit";
+import { FieldDialog } from "./fields/FieldDialog";
+import { Palette } from "./fields/Palette";
 import { Outline } from "./Outline";
 import { SectionView, type SectionActions } from "./SectionView";
 import { AUTOSAVE_DELAY_MS, useDraft, type SaveStatus } from "./useDraft";
@@ -67,6 +74,9 @@ const SAVE_TEXT: Record<SaveStatus, string> = {
   error: "Not saved",
   stale: "Not saved",
 };
+
+/** Used when the field types have not loaded: answers can still be edited, without presets. */
+const FALLBACK_TYPES: FieldTypes = { types: [], presets: [], colours: ["green", "red", "amber", "blue", "purple", "grey"] };
 
 type Removal = { kind: "question" | "section" | "sub-section" | "page"; id: string; name: string };
 
@@ -185,6 +195,10 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   const [moving, setMoving] = useState<string | null>(null);
   const [moveTarget, setMoveTarget] = useState("");
   const [editingDetails, setEditingDetails] = useState(false);
+  const [paletteFor, setPaletteFor] = useState<{ containerId: string; title: string } | null>(null);
+  const [fieldEdit, setFieldEdit] = useState<{ mode: "add" | "edit"; containerId: string; question: Question } | null>(null);
+  const fieldTypes = useFieldTypes(client, editable);
+  const favourites = useFavourites(client, editable);
 
   const page = content ? (content.pages.find((p) => p.id === pageId) ?? content.pages[0]) : undefined;
   const matches = useMemo(() => (content ? filterQuestions(content, filter) : null), [content, filter]);
@@ -222,6 +236,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           const q = box?.questions?.[from];
           return q ? moveQuestion(c, q.id, containerId, to) : { content: c };
         }),
+      addQuestion: (containerId, title) => setPaletteFor({ containerId, title }),
       toggle: (id) =>
         setCollapsed((set) => {
           const next = new Set(set);
@@ -230,6 +245,10 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           return next;
         }),
       question: {
+        edit: (id) => {
+          const found = content ? findQuestion(content, id) : null;
+          if (found) setFieldEdit({ mode: "edit", containerId: found.containerId, question: found.question });
+        },
         duplicate: (id) => draft.edit((c) => duplicateQuestion(c, id)),
         moveTo: (id) => {
           setMoving(id);
@@ -351,7 +370,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           }}
         />
 
-        <main className="ga-builder__main" aria-label="Page editor">
+        <section className="ga-builder__main" aria-label="Page editor">
           <PageTitle key={page.id} title={page.title ?? ""} editable={editable} onSave={(title) => draft.edit((c) => updatePage(c, page.id, { title }))} />
           {editable && content.pages.length > 1 && (
             <Button size="sm" variant="danger" onClick={() => setRemoval({ kind: "page", id: page.id, name: page.title?.trim() || "Untitled page" })}>
@@ -378,7 +397,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
               Add section
             </Button>
           )}
-        </main>
+        </section>
 
         <SidePanel title="Settings" className="ga-builder__settings">
           <dl className="ga-details">
@@ -450,6 +469,45 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
       >
         <SelectField label="Section" hint="The question goes to the end of the section." value={moveTarget} options={sectionOptions} onChange={(e) => setMoveTarget(e.target.value)} />
       </Dialog>
+
+      {paletteFor && (
+        <Palette
+          sectionTitle={paletteFor.title}
+          fieldTypes={fieldTypes}
+          favourites={favourites}
+          onClose={() => setPaletteFor(null)}
+          onPickType={(code) => {
+            const type = fieldTypes.data?.types.find((x) => x.code === code);
+            if (!type) return;
+            setFieldEdit({ mode: "add", containerId: paletteFor.containerId, question: newQuestion(code, type.defaults) });
+            setPaletteFor(null);
+          }}
+          onPickFavourite={(fav) => {
+            setFieldEdit({ mode: "add", containerId: paletteFor.containerId, question: fromFavourite(fav) });
+            setPaletteFor(null);
+          }}
+        />
+      )}
+
+      {fieldEdit && (
+        <FieldDialog
+          key={fieldEdit.question.id}
+          mode={fieldEdit.mode}
+          question={fieldEdit.question}
+          scoring={content.scoring !== false}
+          fieldTypes={fieldTypes.data ?? FALLBACK_TYPES}
+          onClose={() => setFieldEdit(null)}
+          onSave={(question) => {
+            const { mode, containerId } = fieldEdit;
+            draft.edit((c) => (mode === "add" ? addQuestion(c, containerId, question) : replaceQuestion(c, question)));
+            setFieldEdit(null);
+          }}
+          onSaveFavourite={async (name, fieldType, settings) => {
+            await favourites.create(name, fieldType, settings);
+            toast.show({ message: `Saved "${name}" as a favourite`, tone: "success" });
+          }}
+        />
+      )}
 
       {editingDetails && (
         <ChecklistDetailsDialog
