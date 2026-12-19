@@ -1,0 +1,62 @@
+# Action names: recorded system to GetAudits
+
+Input for the data migration feature (feature 002, plan A4). The recorded system names its permission keys after each feature (`departments`, `tags`) and gives each key the verbs `read`, `write`, `create`, `archive` and `delete`. GetAudits keeps the recorded feature names with a `feat:` prefix and uses the 001 action style `<entity>:portal:<verb>`.
+
+Sources: the live portal's entitlement response and New Permission screen, and the demo portal's permission notes (research R1 in [specs/features/002-configuration-access/research.md](../../specs/features/002-configuration-access/research.md)). Only names and verbs were taken; no recorded values. The catalogue in `services/platform/src/getaudits_platform/features.py` is the source of truth, and `tools/tests/test_docs.py` fails if this file misses one of its rows or actions.
+
+## Verbs
+
+| Recorded verb | GetAudits action verb | Notes |
+|---|---|---|
+| `read` | `view` | |
+| `write` | `edit` | |
+| `create` | `create` | |
+| `archive` | `archive` | Restore needs the same action. |
+| `delete` | none | GetAudits never deletes records (constitution Article 4, spec decision Q2). Migrate a `delete` grant as `archive`. |
+
+Other recorded verbs (`execute`, `submit`, `skip`, `lock`, `unlock`, `missed_status`) and the per-capsule `flags` belong to audits, schedules and tasks. Each of those modules maps its own verbs when it ships and adds them here.
+
+## Levels
+
+A permission set grants each row one level, a fixed bundle of actions:
+
+| Level | Actions |
+|---|---|
+| Off | none |
+| Read only | `view` |
+| Edit | `view`, `create`, `edit` |
+| Full | `view`, `create`, `edit`, `archive` |
+
+When migrating a recorded grant, pick the lowest level that holds every migrated verb (for example, `read` and `write` become Edit). The licence tier still caps the result; a grant above the cap is lowered and reported.
+
+## Rows
+
+| Row | Recorded key(s) | New key | New actions | Status |
+|---|---|---|---|---|
+| Companies | `business_units` | `feat:companies` | `company:portal:view`, `company:portal:create`, `company:portal:edit`, `company:portal:archive` | Built (feature 001, extended in 002) |
+| Locations | `locations` | `feat:locations` | `location:portal:view`, `location:portal:create`, `location:portal:edit`, `location:portal:archive` | Built (feature 001, extended in 002) |
+| Departments | `departments` | `feat:departments` | `department:portal:view`, `department:portal:create`, `department:portal:edit`, `department:portal:archive` | Built (feature 002) |
+| Tags and categories | `tags` | `feat:tags` | `tag:portal:view`, `tag:portal:create`, `tag:portal:edit`, `tag:portal:archive` | Built (feature 002) |
+| Associations | `associations` | `feat:associations` | `association:portal:view`, `association:portal:create`, `association:portal:edit`, `association:portal:archive` | In the catalogue; the screen comes with feature 002 group 3 |
+| Hierarchy | `hierarchy_nodes` | `feat:hierarchy_nodes` | `hierarchy_node:portal:view`, `hierarchy_node:portal:create`, `hierarchy_node:portal:edit`, `hierarchy_node:portal:archive` | Built (feature 002) |
+| Custom fields | `custom_fields` | `feat:custom_fields` | `custom_field:portal:view`, `custom_field:portal:create`, `custom_field:portal:edit`, `custom_field:portal:archive` | Built (feature 002) |
+| Users | `users` | `feat:users` | `user:portal:view`, `user:portal:create`, `user:portal:edit`, `user:portal:archive` | Built (feature 002) |
+| Roles | `roles` | `feat:roles` | `role:portal:view`, `role:portal:create`, `role:portal:edit`, `role:portal:archive` | Built (feature 002) |
+| Permissions | `policies` | `feat:policies` | `policy:portal:view`, `policy:portal:create`, `policy:portal:edit`, `policy:portal:archive` | Built (feature 002) |
+| Checklists and audits | `checklists` | `feat:checklists` | `checklist:portal:view`, `checklist:portal:create`, `checklist:portal:edit`, `checklist:portal:archive` | Coming soon (feature 003 and 005 confirm the row) |
+| Audit types | none (flags `audits.allowScheduled`, `audits.allowAdhoc`) | `feat:audit_types` | `audit_type:portal:view`, `audit_type:portal:create`, `audit_type:portal:edit`, `audit_type:portal:archive` | Coming soon |
+| Message templates | `message_templates`, `email_templates` | `feat:message_templates` | `message_template:portal:view`, `message_template:portal:create`, `message_template:portal:edit`, `message_template:portal:archive` | Coming soon |
+| Distribution list | `distribution_list` | `feat:distribution_list` | `distribution_list:portal:view`, `distribution_list:portal:create`, `distribution_list:portal:edit`, `distribution_list:portal:archive` | Coming soon |
+| Report styles | `report_styles` | `feat:report_styles` | `report_style:portal:view`, `report_style:portal:create`, `report_style:portal:edit`, `report_style:portal:archive` | Coming soon |
+| Reports | `reports` | `feat:reports` | `report:portal:view`, `report:portal:create`, `report:portal:edit`, `report:portal:archive` | Coming soon |
+| Dashboards | `dashboards` | `feat:dashboards` | `dashboard:portal:view`, `dashboard:portal:create`, `dashboard:portal:edit`, `dashboard:portal:archive` | Coming soon |
+| Tasks and actions | `tasks` and its `tasks_*` keys | `feat:tasks` | `task:portal:view`, `task:portal:create`, `task:portal:edit`, `task:portal:archive` | Coming soon |
+| Action settings | `action_settings` | `feat:action_settings` | `action_setting:portal:view`, `action_setting:portal:create`, `action_setting:portal:edit`, `action_setting:portal:archive` | Coming soon |
+| Schedules | `schedules`, `schedules_others`, `schedules_calendar` and the `schedules_*` action keys | `feat:schedules` | `schedule:portal:view`, `schedule:portal:create`, `schedule:portal:edit`, `schedule:portal:archive` | Coming soon |
+| Settings | `settings` | `feat:settings` | `setting:portal:view`, `setting:portal:create`, `setting:portal:edit`, `setting:portal:archive` | Coming soon |
+
+The recorded `assets` key has no row in the live New Permission screen and no GetAudits row yet (research R1, not verified).
+
+## Data access
+
+Recorded permission sets also carry data selections. They map one to one onto the permission set payload: companies to `entityIds`, locations to `locationIds`, location tags to `locationTags`, hierarchy nodes to `hierarchyNodeIds`, departments to `departmentIds` and checklists to `checklistIds`. An empty list means no restriction on that dimension (plan A6).

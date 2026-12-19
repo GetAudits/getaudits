@@ -44,6 +44,11 @@ The platform functions need an image in the repository before they can be create
 7. [ ] Set the repository variables (section 2), then merge to `main` (or re-run the workflows) and approve the deploy jobs: host first, then the configuration remote. The first remote deploy writes `remotes.json` from `web/remotes/configuration/remote.json`.
 8. [ ] Create a tenant and the first users: seed the tenant in the database (see `getaudits_platform.seed` for the shape; do not use the demo seed in a shared stage), create each Cognito user with the custom attribute `tenant_id` set to the tenant's id, and add the matching user row with `auth_subject` equal to the Cognito `sub`.
 
+9. [ ] **Inviting people (feature 002).** The platform stack sets `GETAUDITS_IDENTITY=cognito` and `GETAUDITS_USER_POOL_ID`, and lets the API function call `AdminCreateUser`, `AdminDisableUser` and `AdminEnableUser` on that user pool only. After the first admin exists (step 8, with the Owner role), invite the rest from Configuration, Users: Cognito creates each person with `custom:tenant_id` set and sends the invite email. Archiving a person disables them in Cognito; restoring enables them.
+   - [ ] Invite a test address you can read and confirm the invite email arrives, the temporary password works, and the first sign-in asks for a new password.
+   - [ ] Cognito's built-in email has a low daily sending limit (check the current quota in the AWS documentation). Before inviting many people, connect the user pool to Amazon SES in the same region; this is a separate decision for you.
+   - [ ] Licence seats: a tier with no limit is not limited. To set one, run `uv run python -m getaudits_platform.support seats --tenant <tenant id> --tier FULL --seats <n>` with `GETAUDITS_SUPPORT_DATABASE_URL` set to the database owner url (the master secret `DatabaseMasterSecret` in the base stack), from a machine that can reach the database inside the VPC. To move the Owner, use `support transfer-owner --tenant <tenant id> --to <email>`.
+
 Later platform stack deploys must pass the tag that is live (`-c platform_image_tag=<tag>`), or CloudFormation moves the functions back to the tag in the template; the pipeline moves them to each new image (plan A26).
 
 ## 4. Checks that need a real account
