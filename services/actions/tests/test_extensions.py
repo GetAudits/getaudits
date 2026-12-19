@@ -160,3 +160,31 @@ def test_no_request_on_a_submitted_action(api, tenant, platform):
     )
     assert post(api, f"{action['id']}/submit", h).status_code == 200
     assert ask(api, action, h).status_code == 409
+
+
+def test_review_list_says_who_may_decide_each_request(api, tenant, platform):
+    """FR-006-13: the screen offers Approve and Reject only where the service would allow them."""
+    action, _, person = raised(api, tenant, platform)
+    asker = worker(api, tenant, person, (VIEW, EDIT, OTHERS, APPROVE_EXTENSION))
+    ask(api, action, asker)
+
+    def decidable(headers):
+        r = api.client.get(EXTENSIONS, headers=headers)
+        assert r.status_code == 200, r.text
+        return [e["canDecide"] for e in r.json()["items"]]
+
+    assert decidable(approver(api, tenant)) == [True]
+    # Nobody decides their own request, even with the grant.
+    assert decidable(asker) == [False]
+    # A viewer who may see the action but not decide.
+    assert decidable(api.as_user(tenant, (VIEW, OTHERS), user_id="5" * 32)) == [False]
+
+
+def test_decided_requests_are_not_decidable(api, tenant, platform):
+    action, _, person = raised(api, tenant, platform)
+    extension = ask(api, action, worker(api, tenant, person)).json()
+    a = approver(api, tenant)
+    decide(api, extension, "approve", a)
+    items = api.client.get(EXTENSIONS, headers=a).json()["items"]
+    assert [e["canDecide"] for e in items] == [False]
+    assert items[0]["timeZone"] == action["timeZone"]

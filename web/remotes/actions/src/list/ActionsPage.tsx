@@ -7,7 +7,6 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
-  formatInZone,
   PageHeader,
   SearchBox,
   SelectField,
@@ -16,6 +15,7 @@ import {
   type Column,
   type TableQuery,
 } from "@getaudits/ui-kit";
+import { timeText } from "../shared/timeText";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useActionsClient } from "../api/client";
@@ -83,12 +83,6 @@ const OVERVIEW: { key: keyof OverviewOut; status: StatusFilter | ""; label: stri
   { key: "closed", status: "closed", label: "Closed" },
   { key: "overdue", status: "overdue", label: "Overdue" },
 ];
-
-function timeText(iso: string | null | undefined, zone: string): ReactNode {
-  if (!iso) return "None";
-  const t = formatInZone(iso, zone);
-  return t ? <time dateTime={t.iso}>{`${t.text} ${t.zoneName}`}</time> : iso;
-}
 
 function dateText(iso: string | null | undefined): string {
   if (!iso) return "None";

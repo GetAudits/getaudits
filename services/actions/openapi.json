@@ -1255,6 +1255,11 @@
             "title": "Actiontitle",
             "type": "string"
           },
+          "canDecide": {
+            "default": false,
+            "title": "Candecide",
+            "type": "boolean"
+          },
           "createdAt": {
             "format": "date-time",
             "title": "Createdat",
@@ -1367,6 +1372,11 @@
               "rejected"
             ],
             "title": "Status",
+            "type": "string"
+          },
+          "timeZone": {
+            "default": "UTC",
+            "title": "Timezone",
             "type": "string"
           }
         },

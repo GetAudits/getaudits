@@ -294,7 +294,20 @@ export function fakeActions(
       if (!item) return problem(404, "not_found", "No such request");
       item.status = ext[2] === "approve" ? "approved" : "rejected";
       item.decidedByName = "Dev User";
+      item.decisionNote = call.body.reason ?? call.body.note ?? null;
+      item.canDecide = false;
       return json(200, item);
+    }
+    if (method === "GET" && path === "/api/actions/extensions") {
+      const tab = query.get("tab") ?? "all";
+      const search = (query.get("search") ?? "").toLowerCase();
+      const found = extensions.filter((e) =>
+        !search || `${e.actionNumber} ${e.actionTitle} ${e.reason} ${e.requestedByName}`.toLowerCase().includes(search),
+      );
+      const counts: Record<string, number> = { all: found.length, pending: 0, approved: 0, rejected: 0 };
+      for (const e of found) counts[e.status as string] = (counts[e.status as string] ?? 0) + 1;
+      const items = tab === "all" ? found : found.filter((e) => e.status === tab);
+      return json(200, { items, total: items.length, totalPages: items.length ? 1 : 0, page: 1, size: 25, counts });
     }
     if (method === "GET" && path === "/api/actions/views") {
       return json(200, views.filter((v) => v.list === query.get("list")));

@@ -670,6 +670,10 @@ export type ExtensionOut = {
      */
     actionTitle: string;
     /**
+     * Candecide
+     */
+    canDecide?: boolean;
+    /**
      * Createdat
      */
     createdAt: string;
@@ -725,6 +729,10 @@ export type ExtensionOut = {
      * Status
      */
     status: 'pending' | 'approved' | 'rejected';
+    /**
+     * Timezone
+     */
+    timeZone?: string;
 };
 
 /**
