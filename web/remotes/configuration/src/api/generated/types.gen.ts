@@ -177,6 +177,74 @@ export type AssociationRef = {
 };
 
 /**
+ * AuditPicksOut
+ *
+ * Active locations of one company in the caller's audits scope, the people the caller may
+ * name as auditor (everyone active with `audit:portal:others`, otherwise themselves), and the
+ * checklist availability rules.
+ */
+export type AuditPicksOut = {
+    /**
+     * Locations
+     */
+    locations: Array<PickLocation>;
+    /**
+     * Rules
+     */
+    rules: Array<AvailabilityRule>;
+    /**
+     * Users
+     */
+    users: Array<PickPerson>;
+};
+
+/**
+ * AuditSetupOut
+ *
+ * Active custom fields that active associations attach to the checklist and location.
+ */
+export type AuditSetupOut = {
+    /**
+     * Fields
+     */
+    fields: Array<SetupField>;
+};
+
+/**
+ * AvailabilityRule
+ *
+ * An active association that limits checklists to locations (002 FR-002-43). A checklist
+ * it matches, by id, department or tag, is available only at its locations (and company, when
+ * set); a checklist no rule matches is available everywhere the caller's scope allows.
+ */
+export type AvailabilityRule = {
+    /**
+     * Checklistids
+     */
+    checklistIds: Array<string>;
+    /**
+     * Companyid
+     */
+    companyId?: string | null;
+    /**
+     * Departmentids
+     */
+    departmentIds: Array<string>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Locationids
+     */
+    locationIds: Array<string>;
+    /**
+     * Tagids
+     */
+    tagIds: Array<string>;
+};
+
+/**
  * CatalogueExtraOut
  */
 export type CatalogueExtraOut = {
@@ -1857,6 +1925,40 @@ export type SeatsOut = {
 };
 
 /**
+ * SetupField
+ */
+export type SetupField = {
+    /**
+     * Defaultvalue
+     */
+    defaultValue?: string | null;
+    /**
+     * Displayname
+     */
+    displayName?: string | null;
+    /**
+     * Fieldname
+     */
+    fieldName: string;
+    /**
+     * Fieldtype
+     */
+    fieldType: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Mandatory
+     */
+    mandatory: boolean;
+    /**
+     * Options
+     */
+    options: Array<string>;
+};
+
+/**
  * TagIn
  */
 export type TagIn = {
@@ -2514,6 +2616,78 @@ export type RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostRes
 };
 
 export type RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostResponse = RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostResponses[keyof RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostResponses];
+
+export type AuditPicksApiPlatformAuditPicksGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Companyid
+         */
+        companyId: string;
+    };
+    url: '/api/platform/audit-picks';
+};
+
+export type AuditPicksApiPlatformAuditPicksGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AuditPicksApiPlatformAuditPicksGetError = AuditPicksApiPlatformAuditPicksGetErrors[keyof AuditPicksApiPlatformAuditPicksGetErrors];
+
+export type AuditPicksApiPlatformAuditPicksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuditPicksOut;
+};
+
+export type AuditPicksApiPlatformAuditPicksGetResponse = AuditPicksApiPlatformAuditPicksGetResponses[keyof AuditPicksApiPlatformAuditPicksGetResponses];
+
+export type AuditSetupApiPlatformAuditSetupGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Checklistid
+         */
+        checklistId: string;
+        /**
+         * Locationid
+         */
+        locationId: string;
+        /**
+         * Departmentids
+         */
+        departmentIds?: Array<string> | null;
+        /**
+         * Tagids
+         */
+        tagIds?: Array<string> | null;
+    };
+    url: '/api/platform/audit-setup';
+};
+
+export type AuditSetupApiPlatformAuditSetupGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AuditSetupApiPlatformAuditSetupGetError = AuditSetupApiPlatformAuditSetupGetErrors[keyof AuditSetupApiPlatformAuditSetupGetErrors];
+
+export type AuditSetupApiPlatformAuditSetupGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuditSetupOut;
+};
+
+export type AuditSetupApiPlatformAuditSetupGetResponse = AuditSetupApiPlatformAuditSetupGetResponses[keyof AuditSetupApiPlatformAuditSetupGetResponses];
 
 export type ListCompaniesApiPlatformCompaniesGetData = {
     body?: never;

@@ -102,6 +102,16 @@ MODULE_ROWS: tuple[Row, ...] = (
             "others": ("FULL", "LITE"),
         },
     ),
+    # 005 plan A7, spec Q3: Full and Lite run audits, Guest reads them. Archive comes with the
+    # full level, so only Full holds it; reopen is a Full-only extra.
+    Row(
+        "feat:audits",
+        "audit",
+        "Audits",
+        "audits",
+        ceiling={"FULL": "full", "LITE": "edit", "GUEST": "read"},
+        extras={"others": ("FULL", "LITE"), "reopen": ("FULL",)},
+    ),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -149,6 +159,7 @@ def ceiling_grants(tier: str) -> dict[str, tuple[str, ...]]:
 SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "forms": ("feat:checklists",),
     "schedules": ("feat:schedules",),  # 004 plan A7
+    "audits": ("feat:audits",),  # 005 plan A7
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
@@ -160,6 +171,7 @@ SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
         "checklist_tag_ids",
     ),
 }
+SERVICE_DIMENSIONS["audits"] = SERVICE_DIMENSIONS["schedules"]  # 005 plan A7
 # Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.
 CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})
 

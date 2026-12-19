@@ -16,8 +16,9 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 Hex = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
 
 ROUTES: dict[str, tuple[str, ...]] = {
-    # forms: a checklist version was published; audits keeps a copy (005 FR-005-30).
-    "checklist.version_published": ("audits",),
+    # forms: a checklist's current state and published version; audits keeps a copy
+    # (005 FR-005-30; sent on publish, unpublish, edit, archive and restore).
+    "checklist.changed": ("audits",),
     # audits: an audit linked to an occurrence moved (004 FR-004-18, 005 FR-005-28).
     "audit.started": ("schedules",),
     "audit.submitted": ("schedules",),

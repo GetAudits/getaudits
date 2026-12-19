@@ -307,6 +307,113 @@
         "title": "AssociationRef",
         "type": "object"
       },
+      "AuditPicksOut": {
+        "description": "Active locations of one company in the caller's audits scope, the people the caller may\nname as auditor (everyone active with `audit:portal:others`, otherwise themselves), and the\nchecklist availability rules.",
+        "properties": {
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/PickLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/PickPerson"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locations",
+          "users",
+          "rules"
+        ],
+        "title": "AuditPicksOut",
+        "type": "object"
+      },
+      "AuditSetupOut": {
+        "description": "Active custom fields that active associations attach to the checklist and location.",
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/SetupField"
+            },
+            "title": "Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "title": "AuditSetupOut",
+        "type": "object"
+      },
+      "AvailabilityRule": {
+        "description": "An active association that limits checklists to locations (002 FR-002-43). A checklist\nit matches, by id, department or tag, is available only at its locations (and company, when\nset); a checklist no rule matches is available everywhere the caller's scope allows.",
+        "properties": {
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companyid"
+          },
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "locationIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locationids",
+            "type": "array"
+          },
+          "tagIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tagids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "checklistIds",
+          "departmentIds",
+          "tagIds",
+          "locationIds"
+        ],
+        "title": "AvailabilityRule",
+        "type": "object"
+      },
       "CatalogueExtraOut": {
         "properties": {
           "action": {
@@ -2965,6 +3072,64 @@
         "title": "SeatsOut",
         "type": "object"
       },
+      "SetupField": {
+        "properties": {
+          "defaultValue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defaultvalue"
+          },
+          "displayName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Displayname"
+          },
+          "fieldName": {
+            "title": "Fieldname",
+            "type": "string"
+          },
+          "fieldType": {
+            "title": "Fieldtype",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mandatory": {
+            "title": "Mandatory",
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "fieldName",
+          "fieldType",
+          "options",
+          "mandatory"
+        ],
+        "title": "SetupField",
+        "type": "object"
+      },
       "TagIn": {
         "properties": {
           "categoryId": {
@@ -4258,6 +4423,137 @@
         "summary": "Restore an association",
         "tags": [
           "associations"
+        ]
+      }
+    },
+    "/api/platform/audit-picks": {
+      "get": {
+        "operationId": "audit_picks_api_platform_audit_picks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "companyId",
+            "required": true,
+            "schema": {
+              "title": "Companyid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPicksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Locations, people and checklist availability for starting an audit (FR-005-02)",
+        "tags": [
+          "audits"
+        ]
+      }
+    },
+    "/api/platform/audit-setup": {
+      "get": {
+        "operationId": "audit_setup_api_platform_audit_setup_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "checklistId",
+            "required": true,
+            "schema": {
+              "title": "Checklistid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locationId",
+            "required": true,
+            "schema": {
+              "title": "Locationid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "departmentIds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Departmentids"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tagids"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditSetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Custom fields associations attach to a checklist and location (FR-005-04)",
+        "tags": [
+          "audits"
         ]
       }
     },

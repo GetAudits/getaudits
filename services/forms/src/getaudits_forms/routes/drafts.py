@@ -12,6 +12,7 @@ from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 
 from getaudits_forms.access import ARCHIVE, EDIT, VIEW, Context, FormsContext, path_id
+from getaudits_forms.events import checklist_changed
 from getaudits_forms.repo import checklists as repo
 from getaudits_forms.routes.checklists import checklist_out, locked_checklist
 from getaudits_forms.schemas import (
@@ -159,6 +160,7 @@ async def publish(ctx: Context, checklist_id: str, body: PublishIn) -> Checklist
         )
         version = await repo.get_version(ctx.cur, row["published_version_id"])
         await _log(ctx, cid, "publish", {"in_use": False}, {"number": version["number"]})
+        await checklist_changed(ctx.cur, cid)
         return await checklist_out(ctx, cid)
     draft = await repo.get_version(ctx.cur, row["draft_version_id"])
     if body.revision is not None and body.revision != draft["revision"]:
@@ -183,6 +185,7 @@ async def publish(ctx: Context, checklist_id: str, body: PublishIn) -> Checklist
     )
     before = {"published_version_id": row["published_version_id"]}
     await _log(ctx, cid, "publish", before, {"number": number, "version_id": draft["id"]})
+    await checklist_changed(ctx.cur, cid)
     return await checklist_out(ctx, cid)
 
 
@@ -201,6 +204,7 @@ async def unpublish(ctx: Context, checklist_id: str) -> ChecklistOut:
         in_use=False,
     )
     await _log(ctx, cid, "unpublish", {"in_use": True}, {"in_use": False})
+    await checklist_changed(ctx.cur, cid)
     return await checklist_out(ctx, cid)
 
 
