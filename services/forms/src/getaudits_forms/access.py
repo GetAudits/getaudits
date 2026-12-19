@@ -91,7 +91,8 @@ async def forms_context(
         yield FormsContext(grant, cur, request_id_of(request))
 
 
-Context = Annotated[FormsContext, Depends(forms_context)]
+# `scope="function"`: the transaction commits before the response is sent (#236).
+Context = Annotated[FormsContext, Depends(forms_context, scope="function")]
 
 
 def path_id(value: str, what: str = "Checklist") -> str:

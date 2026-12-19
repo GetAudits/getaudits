@@ -210,7 +210,8 @@ async def schedules_context(
         yield SchedulesContext(grant, cur, request_id_of(request), clock())
 
 
-Context = Annotated[SchedulesContext, Depends(schedules_context)]
+# `scope="function"`: the transaction commits before the response is sent (#236).
+Context = Annotated[SchedulesContext, Depends(schedules_context, scope="function")]
 
 
 def path_id(value: str, what: str = "Schedule") -> str:
