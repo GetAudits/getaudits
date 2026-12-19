@@ -9,6 +9,9 @@ import "./schedules.css";
 const OccurrencesPage = lazy(() =>
   import("./occurrences/OccurrencesPage").then((m) => ({ default: m.OccurrencesPage })),
 );
+const ScheduleWizard = lazy(() =>
+  import("./wizard/ScheduleWizard").then((m) => ({ default: m.ScheduleWizard })),
+);
 const ArchivedSchedulesPage = lazy(() =>
   import("./schedules/ArchivedSchedulesPage").then((m) => ({ default: m.ArchivedSchedulesPage })),
 );
@@ -28,9 +31,15 @@ function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Spinner label="Loading" />}>{children}</Suspense>;
 }
 
+function EditRoute({ mode, root }: { mode: "edit" | "clone"; root: string }) {
+  const { scheduleId } = useParams();
+  return <ScheduleWizard key={`${mode}-${scheduleId}`} mode={mode} scheduleId={scheduleId} root={root} />;
+}
+
 /** Exposed `./App`: schedule occurrences and their schedules, under `/schedules/*`. */
 export default function App() {
   const canView = useCan(ACTIONS.view);
+  const canCreate = useCan(ACTIONS.create);
   const root = useModuleRoot();
   if (!canView) {
     return <EmptyState title="No access to schedules" description="Ask an administrator for access to schedules." />;
@@ -41,7 +50,14 @@ export default function App() {
         index
         element={
           <Lazy>
-            <OccurrencesPage actions={<Link to={`${root}archived`}>Archived schedules</Link>} />
+            <OccurrencesPage
+              actions={
+                <>
+                  {canCreate ? <Link to={`${root}new`}>New schedule</Link> : null}
+                  <Link to={`${root}archived`}>Archived schedules</Link>
+                </>
+              }
+            />
           </Lazy>
         }
       />
@@ -50,6 +66,30 @@ export default function App() {
         element={
           <Lazy>
             <ArchivedSchedulesPage actions={<Link to={root}>Back to schedules</Link>} />
+          </Lazy>
+        }
+      />
+      <Route
+        path="new"
+        element={
+          <Lazy>
+            <ScheduleWizard mode="new" root={root} />
+          </Lazy>
+        }
+      />
+      <Route
+        path=":scheduleId/edit"
+        element={
+          <Lazy>
+            <EditRoute mode="edit" root={root} />
+          </Lazy>
+        }
+      />
+      <Route
+        path=":scheduleId/clone"
+        element={
+          <Lazy>
+            <EditRoute mode="clone" root={root} />
           </Lazy>
         }
       />

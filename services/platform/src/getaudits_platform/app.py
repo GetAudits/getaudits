@@ -25,6 +25,7 @@ from getaudits_platform.routes import (
     policies,
     preview,
     roles,
+    schedule_picks,
     tags,
     users,
 )
@@ -96,5 +97,6 @@ def create_app(
     router.include_router(custom_fields.router)
     router.include_router(associations.router)
     router.include_router(grants.router)
+    router.include_router(schedule_picks.router)
     app.include_router(router)
     return app

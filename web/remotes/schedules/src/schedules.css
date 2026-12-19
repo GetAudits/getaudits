@@ -45,3 +45,50 @@
 .ga-schedules-status {
   white-space: nowrap;
 }
+
+.ga-schedules-wizard__section {
+  margin-block: var(--ga-space-4);
+}
+
+.ga-schedules-picks {
+  margin: 0 0 var(--ga-space-3);
+  padding: var(--ga-space-3);
+  border: 1px solid var(--ga-color-border);
+}
+
+.ga-schedules-picks__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--ga-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-schedules-picks__filter {
+  display: flex;
+  gap: var(--ga-space-2);
+  margin-bottom: var(--ga-space-2);
+}
+
+.ga-schedules-radio {
+  display: block;
+  margin-bottom: var(--ga-space-2);
+}
+
+.ga-schedules-wizard__summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--ga-space-2) var(--ga-space-4);
+}
+
+.ga-schedules-wizard__counts {
+  border-collapse: collapse;
+}
+
+.ga-schedules-wizard__counts th,
+.ga-schedules-wizard__counts td {
+  padding: var(--ga-space-2);
+  border-bottom: 1px solid var(--ga-color-border);
+  text-align: left;
+}

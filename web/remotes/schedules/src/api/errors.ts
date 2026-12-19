@@ -58,7 +58,8 @@ export function toProblem(body: unknown, response: Response | undefined): ApiPro
   const requestId = typeof error?.requestId === "string" ? error.requestId : undefined;
   const fieldErrors = code === "validation_error" ? fieldErrorsFrom(error?.details) : {};
   let message = FRIENDLY[status] ?? (status >= 500 ? "The server could not complete this request." : "");
-  if (code === "out_of_scope") message = "This checklist is outside your access.";
+  // The schedules service names what is outside the access (a schedule, locations, checklists).
+  if (code === "out_of_scope") message = serverMessage || "This is outside your access.";
   if (status === 409 || status === 422) message = serverMessage || "Please check the values entered.";
   if (code === "stale_draft") message = serverMessage || message;
   if (!message) message = serverMessage || "Something went wrong.";
