@@ -93,10 +93,10 @@ def _event(kind: str = "audit.started", tenant: str | None = None) -> Event:
 
 
 def test_routes_name_each_consumer():
-    assert ROUTES["checklist.version_published"] == ("audits",)
+    assert ROUTES["checklist.changed"] == ("audits",)
     assert set(kinds_for("schedules")) == {"audit.started", "audit.submitted", "audit.reopened"}
     assert filter_policy("audits") == {
-        "kind": sorted(["checklist.version_published", "occurrence.link_refused"])
+        "kind": sorted(["checklist.changed", "occurrence.link_refused"])
     }
 
 
@@ -176,7 +176,7 @@ async def test_http_transport_posts_sqs_shaped_batches_per_consumer():
     def post(url, body):
         posts.append((url, json.loads(body)))
 
-    started, published = _event("audit.started"), _event("checklist.version_published")
+    started, published = _event("audit.started"), _event("checklist.changed")
     transport = HttpTransport(
         {"schedules": "http://127.0.0.1:8714/events", "audits": "http://127.0.0.1:8715/events"},
         post=post,
@@ -235,7 +235,7 @@ async def test_consumer_reads_sns_envelopes_and_ignores_other_kinds(pool):
 
     event = _event("audit.reopened")
     envelope = {"Type": "Notification", "Message": event.model_dump_json()}
-    other = _event("checklist.version_published")
+    other = _event("checklist.changed")
     records = [
         {"messageId": "a", "body": json.dumps(envelope)},
         {"messageId": "b", "body": other.model_dump_json()},
