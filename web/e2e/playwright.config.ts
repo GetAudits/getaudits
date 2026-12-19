@@ -1,5 +1,14 @@
 import { defineConfig } from "@playwright/test";
-import { FORMS_PORT, GATEWAY, ISSUER_PORT, PLATFORM_PORT, REPO, SCHEDULES_PORT } from "./stack/config.mjs";
+import {
+  AUDITS_PORT,
+  CONSUMER_PORTS,
+  FORMS_PORT,
+  GATEWAY,
+  ISSUER_PORT,
+  PLATFORM_PORT,
+  REPO,
+  SCHEDULES_PORT,
+} from "./stack/config.mjs";
 
 // Headless Edge by default (installed on Windows, no browser download); CI sets
 // PW_CHANNEL=chromium after `playwright install chromium` (T26).
@@ -48,6 +57,29 @@ export default defineConfig({
       command: "uv run python tools/local-stack.py schedules",
       cwd: REPO,
       url: `http://127.0.0.1:${SCHEDULES_PORT}/api/schedules/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run python tools/local-stack.py audits",
+      cwd: REPO,
+      url: `http://127.0.0.1:${AUDITS_PORT}/api/audits/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    // Events between services (005 plan A3): one consumer app per consuming service, and the
+    // relay loop that reads every outbox once a second.
+    ...Object.entries(CONSUMER_PORTS).map(([service, port]) => ({
+      command: `uv run python tools/local-stack.py consumer ${service}`,
+      cwd: REPO,
+      url: `http://127.0.0.1:${port}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    })),
+    {
+      command: "uv run python tools/local-stack.py relay",
+      cwd: REPO,
+      wait: { stdout: /relay started/ },
       reuseExistingServer: false,
       timeout: 60_000,
     },
