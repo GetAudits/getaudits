@@ -81,6 +81,8 @@ export async function unwrap<T>(call: Promise<SdkResult<T>>): Promise<T> {
       fieldErrors: {},
     });
   }
+  // The generated client returns a cancelled request as `{ error }`; it is a cancel, not a failure.
+  if (isAbort(result.error)) throw result.error;
   if (result.response?.ok && result.error === undefined) return result.data as T;
   throw new ApiFailure(toProblem(result.error, result.response));
 }

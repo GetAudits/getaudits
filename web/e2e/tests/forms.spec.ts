@@ -1,30 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { apiAs, invite, signIn, USERS } from "./helpers";
+import { addYesNoQuestion, apiAs, createChecklist, invite, signIn, USERS } from "./helpers";
 
 // Feature 003 (T17): the forms remote, the forms service and the platform's access grants work
 // together through the gateway, as CloudFront routes them in AWS.
 
 const unique = (label: string) => `${label} ${Date.now().toString(36)}`;
-
-async function createChecklist(page: Page, name: string): Promise<void> {
-  await page.goto("/forms");
-  await page.getByRole("button", { name: "Start from scratch" }).click();
-  const dialog = page.getByRole("dialog", { name: "New checklist" });
-  await dialog.getByRole("textbox", { name: /^Name/ }).fill(name);
-  await dialog.getByRole("button", { name: "Create and open" }).click();
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-}
-
-async function addYesNoQuestion(page: Page, text: string): Promise<void> {
-  await page.getByRole("button", { name: "Add question to Section 1" }).click();
-  await page.getByRole("dialog", { name: "Add a question to Section 1" }).getByRole("button", { name: /^Single choice/ }).click();
-  const dialog = page.getByRole("dialog", { name: "Add Single choice question" });
-  await dialog.getByRole("textbox", { name: /^Question/ }).fill(text);
-  await dialog.getByRole("combobox", { name: "Answer preset" }).selectOption({ label: "Yes / No / N/A" });
-  await dialog.getByRole("button", { name: "Use preset" }).click();
-  await dialog.getByRole("button", { name: "Save question" }).click();
-  await expect(dialog).toBeHidden();
-}
 
 const saved = (page: Page) => expect(page.getByRole("status", { name: "Save status" })).toHaveText("Saved");
 
