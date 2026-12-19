@@ -225,6 +225,127 @@
         "title": "ArchiveIn",
         "type": "object"
       },
+      "AttachmentCreated": {
+        "properties": {
+          "attachment": {
+            "$ref": "#/components/schemas/AttachmentOut"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/UploadForm"
+          }
+        },
+        "required": [
+          "attachment",
+          "upload"
+        ],
+        "title": "AttachmentCreated",
+        "type": "object"
+      },
+      "AttachmentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "contentType": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "fileName": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "file"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "questionId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Questionid",
+            "type": "string"
+          },
+          "size": {
+            "maximum": 10485760.0,
+            "minimum": 1.0,
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questionId",
+          "kind",
+          "fileName",
+          "contentType",
+          "size"
+        ],
+        "title": "AttachmentIn",
+        "type": "object"
+      },
+      "AttachmentOut": {
+        "description": "A photo or document on one question (FR-005-12).",
+        "properties": {
+          "addedAt": {
+            "format": "date-time",
+            "title": "Addedat",
+            "type": "string"
+          },
+          "contentType": {
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "file"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "stored",
+              "removed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "questionId",
+          "kind",
+          "fileName",
+          "contentType",
+          "size",
+          "state",
+          "addedAt"
+        ],
+        "title": "AttachmentOut",
+        "type": "object"
+      },
       "AuditOut": {
         "properties": {
           "answers": {
@@ -248,6 +369,14 @@
           "archived": {
             "title": "Archived",
             "type": "boolean"
+          },
+          "attachments": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AttachmentOut"
+            },
+            "title": "Attachments",
+            "type": "array"
           },
           "auditDate": {
             "format": "date",
@@ -627,6 +756,20 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "LinkOut": {
+        "description": "A short-lived link to the file (5 minutes).",
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
       "Location": {
         "additionalProperties": false,
         "description": "A copy of the location as the start screen chose it (plan A8).",
@@ -934,6 +1077,28 @@
         "title": "StartableChecklist",
         "type": "object"
       },
+      "UploadForm": {
+        "description": "Post the file as multipart form data to `url` with these fields, the file last.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "fields"
+        ],
+        "title": "UploadForm",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -982,6 +1147,125 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/audits/attachments/{attachment_id}/complete": {
+      "post": {
+        "operationId": "complete_attachment_api_audits_attachments__attachment_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The file is not the type it claimed; it was removed"
+          }
+        },
+        "summary": "Check an uploaded file by its content and keep it (AC-005-11)",
+        "tags": [
+          "attachments"
+        ]
+      }
+    },
+    "/api/audits/attachments/{attachment_id}/link": {
+      "get": {
+        "operationId": "attachment_link_api_audits_attachments__attachment_id__link_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A 5-minute link to a stored file",
+        "tags": [
+          "attachments"
+        ]
+      }
+    },
+    "/api/audits/attachments/{attachment_id}/remove": {
+      "post": {
+        "operationId": "remove_attachment_api_audits_attachments__attachment_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove an attachment while the audit is in progress",
+        "tags": [
+          "attachments"
+        ]
+      }
+    },
     "/api/audits/audits": {
       "get": {
         "operationId": "list_audits_api_audits_audits_get",
@@ -1589,6 +1873,58 @@
         "summary": "Archive an audit (FR-005-20)",
         "tags": [
           "audits"
+        ]
+      }
+    },
+    "/api/audits/audits/{audit_id}/attachments": {
+      "post": {
+        "operationId": "add_attachment_api_audits_audits__audit_id__attachments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add a photo or document to a question: returns the upload form (FR-005-12)",
+        "tags": [
+          "attachments"
         ]
       }
     },

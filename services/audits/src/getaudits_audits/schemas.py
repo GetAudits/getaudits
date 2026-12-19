@@ -96,6 +96,48 @@ class StartableChecklist(_Camel):
     version_number: int
 
 
+AttachmentKind = Literal["photo", "file"]
+
+
+class AttachmentOut(_Camel):
+    """A photo or document on one question (FR-005-12)."""
+
+    id: str
+    question_id: str
+    kind: AttachmentKind
+    file_name: str
+    content_type: str
+    size: int
+    state: Literal["pending", "stored", "removed"]
+    added_at: datetime
+
+
+class AttachmentIn(_Strict):
+    question_id: str = Field(min_length=1, max_length=64)
+    kind: AttachmentKind
+    file_name: str = Field(min_length=1, max_length=255)
+    content_type: str = Field(min_length=1, max_length=100)
+    size: int = Field(ge=1, le=10 * 1024 * 1024)
+
+
+class UploadForm(_Camel):
+    """Post the file as multipart form data to `url` with these fields, the file last."""
+
+    url: str
+    fields: dict[str, str]
+
+
+class AttachmentCreated(_Camel):
+    attachment: AttachmentOut
+    upload: UploadForm
+
+
+class LinkOut(_Camel):
+    """A short-lived link to the file (5 minutes)."""
+
+    url: str
+
+
 class AuditOut(_Camel):
     id: str
     report_no: str
@@ -128,6 +170,7 @@ class AuditOut(_Camel):
     reopened_count: int
     updated_at: datetime
     content: dict[str, Any]
+    attachments: list[AttachmentOut] = []
 
 
 Rating = Literal["good", "needs_improvement", "poor", "not_scored"]

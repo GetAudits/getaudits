@@ -22,6 +22,7 @@ from getaudits_audits.access import CREATE, EDIT, VIEW, AuditsContext, Context, 
 from getaudits_audits.answers import apply_changes, rating, result
 from getaudits_audits.schemas import (
     AnswersIn,
+    AttachmentOut,
     AuditOut,
     Location,
     ScoreOut,
@@ -102,7 +103,7 @@ async def load(ctx: AuditsContext, audit_id: str, action: str, *, lock: bool = F
     return row
 
 
-def to_out(row: dict[str, Any]) -> AuditOut:
+def to_out(row: dict[str, Any], attachments: list[AttachmentOut] | None = None) -> AuditOut:
     return AuditOut(
         id=row["id"],
         report_no=row["report_no"],
@@ -140,7 +141,28 @@ def to_out(row: dict[str, Any]) -> AuditOut:
         reopened_count=row["reopened_count"],
         updated_at=row["updated_at"],
         content=row["content"],
+        attachments=attachments or [],
     )
+
+
+ATTACHMENT_COLUMNS = "id, question_id, kind, file_name, content_type, size, state, added_at"
+
+
+def attachment_out(row: dict[str, Any]) -> AttachmentOut:
+    return AttachmentOut(**{k: row[k] for k in ATTACHMENT_COLUMNS.split(", ")})
+
+
+async def full(ctx: AuditsContext, audit_id: str) -> AuditOut:
+    """The audit as the caller may view it, with its attachments that are not removed."""
+    row = await load(ctx, audit_id, VIEW)
+    await ctx.cur.execute(
+        sql.SQL(
+            "SELECT {columns} FROM audits.attachments"
+            " WHERE audit_id = %s AND state <> 'removed' ORDER BY added_at, id"
+        ).format(columns=sql.SQL(ATTACHMENT_COLUMNS)),
+        (row["id"],),
+    )
+    return to_out(row, [attachment_out(r) for r in await ctx.cur.fetchall()])
 
 
 @router.get(
@@ -287,7 +309,7 @@ async def start_audit(body: StartIn, ctx: Context) -> AuditOut:
         },
     )
     await event(ctx, "audit.started", row)
-    return to_out(await load(ctx, audit_id, VIEW))
+    return await full(ctx, audit_id)
 
 
 @router.get(
@@ -298,7 +320,7 @@ async def start_audit(body: StartIn, ctx: Context) -> AuditOut:
 )
 async def get_audit(audit_id: str, ctx: Context) -> AuditOut:
     ctx.require(VIEW)
-    return to_out(await load(ctx, audit_id, VIEW))
+    return await full(ctx, audit_id)
 
 
 @router.put(

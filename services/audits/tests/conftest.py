@@ -149,7 +149,7 @@ class Api:
 
 
 @pytest.fixture(scope="session")
-def api(migrated_db, fake_issuer):
+def api(migrated_db, fake_issuer, tmp_path_factory):
     import asyncio
 
     from fastapi.testclient import TestClient
@@ -167,7 +167,18 @@ def api(migrated_db, fake_issuer):
     signer = LocalSigner.generate()
     grants = GrantVerifier("audits", jwks_fetcher=lambda: jwks_of(signer))
     pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
-    app = create_app(token_verifier=verifier, grant_verifier=grants, pool=pool, clock=lambda: NOW)
+    from getaudits_audits.blobs import LocalBlobStore
+
+    blobs = LocalBlobStore(
+        tmp_path_factory.mktemp("blobs"), b"audits-test-secret", prefix="/api/audits"
+    )
+    app = create_app(
+        token_verifier=verifier,
+        grant_verifier=grants,
+        pool=pool,
+        clock=lambda: NOW,
+        blob_store=blobs,
+    )
     with TestClient(
         app,
         backend_options={"loop_factory": asyncio.SelectorEventLoop},
