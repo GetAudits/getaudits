@@ -1,0 +1,90 @@
+"""Fixtures: a fresh migrated database per session and connections as each role (003 T5)."""
+
+import re
+import uuid
+from pathlib import Path
+
+import psycopg
+import pytest
+from alembic import command
+from alembic.config import Config
+from getaudits_shared.testing import fixtures as shared_fixtures
+from psycopg import sql
+from sqlalchemy.engine import make_url
+
+anyio_backend = shared_fixtures.anyio_backend
+fake_issuer = shared_fixtures.fake_issuer
+pg_url = shared_fixtures.pg_url
+
+FORMS_DIR = Path(__file__).resolve().parents[1]
+APP_PASSWORD = "forms-app-local-test"  # throwaway, local test cluster only
+
+
+def with_database(url: str, dbname: str, user: str | None = None, password: str | None = None):
+    parsed = make_url(url).set(database=dbname)
+    if user:
+        parsed = parsed.set(username=user, password=password)
+    return parsed.render_as_string(hide_password=False)
+
+
+def alembic_config(url: str) -> Config:
+    cfg = Config(str(FORMS_DIR / "alembic.ini"))
+    cfg.set_main_option("script_location", str(FORMS_DIR / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
+    return cfg
+
+
+class TestDatabase:
+    __test__ = False
+
+    def __init__(self, admin_url: str, name: str) -> None:
+        self.name = name
+        self.admin_url = with_database(admin_url, name)
+        self.app_url = with_database(admin_url, name, "forms_app", APP_PASSWORD)
+
+    def admin(self) -> psycopg.Connection:
+        return psycopg.connect(self.admin_url, autocommit=True)
+
+    def app(self) -> psycopg.Connection:
+        return psycopg.connect(self.app_url)
+
+
+def create_database(admin_url: str) -> TestDatabase:
+    name = f"ga_test_{uuid.uuid4().hex[:12]}"
+    assert re.fullmatch(r"ga_test_[0-9a-f]{12}", name)
+    with psycopg.connect(admin_url, autocommit=True) as conn:
+        conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    return TestDatabase(admin_url, name)
+
+
+def drop_database(admin_url: str, db: TestDatabase) -> None:
+    with psycopg.connect(admin_url, autocommit=True) as conn:
+        conn.execute(
+            sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(db.name))
+        )
+
+
+def set_app_password(admin_url: str) -> None:
+    with psycopg.connect(admin_url, autocommit=True) as conn:
+        conn.execute(sql.SQL("ALTER ROLE forms_app PASSWORD {}").format(sql.Literal(APP_PASSWORD)))
+
+
+@pytest.fixture(scope="session")
+def migrated_db(pg_url):
+    db = create_database(pg_url)
+    command.upgrade(alembic_config(db.admin_url), "head")
+    set_app_password(pg_url)
+    yield db
+    drop_database(pg_url, db)
+
+
+@pytest.fixture
+def empty_db(pg_url):
+    db = create_database(pg_url)
+    yield db
+    drop_database(pg_url, db)
+
+
+@pytest.fixture
+def make_alembic_config():
+    return alembic_config
