@@ -65,10 +65,10 @@ pnpm check:guardrails          # every file against the guard hook's rules
 End to end, with Postgres running (`docker compose up -d`):
 
 ```
-pnpm e2e                       # builds the stack, starts it, runs the four Playwright specs
+pnpm e2e                       # builds the stack, starts it, runs the Playwright specs
 ```
 
-`pnpm e2e` builds the host with the fake sign-in and two versions of the configuration remote into `web/e2e/.stack`, recreates a seeded database, then starts the fake issuer (port 8701), the platform service (8702) and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand: `uv run python tools/local-stack.py issuer`, `... platform`, and `node web/e2e/stack/gateway.mjs`, then sign in with a subject such as `e2e-a-admin`.
+`pnpm e2e` builds the host with the fake sign-in, two versions of the configuration remote and the forms remote into `web/e2e/.stack`, recreates a seeded database with the platform and forms schemas and a local grant signing key, then starts the fake issuer (port 8701), the platform service (8702), the forms service (8703) and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand, run `pnpm --filter @getaudits/e2e prepare-stack` once, then `uv run python tools/local-stack.py issuer`, `uv run python tools/local-stack.py platform`, `uv run python tools/local-stack.py forms` and `node web/e2e/stack/gateway.mjs`, and sign in with a subject such as `e2e-a-admin`.
 
 ## Start a new module
 
@@ -134,6 +134,26 @@ uv run pytest infra             # template assertions, from the repository root
 
 `platform_image_tag` and `forms_image_tag` are the image tags that are live; for synth alone any value will do. Stacks are `getaudits-<stage>-base` (VPC, Aurora, Cognito, web bucket, CloudFront, image repositories), `getaudits-<stage>-platform` and `getaudits-<stage>-forms`. Both service stacks come from `infra/stacks/service.py` (API and migration functions, HTTP API, RDS Proxy, alarm); the platform stack adds the KMS key that signs access grants. Optional context `platform_api_domain` and `forms_api_domain` add the CloudFront routes to those APIs. Deploying is for the product owner: see [docs/runbook.md](docs/runbook.md).
 
+## Forms module
+
+Feature 003 builds Forms: the `forms` remote (`web/remotes/forms`) and the forms service (`services/forms`, schema `forms`). Screens: the Template builder library (My forms and Archived forms, as cards or a list, with bulk actions), Checklists, and the builder itself (pages, sections, ten question types, answer presets, favourites, conditions, scoring, bulk edit, autosave, publish with checks, version history, discard, unpublish and a phone preview). A checklist has one editable draft and frozen published versions; audits always use a published version.
+
+The forms service does not read the platform's tables. It learns who may do what from an access grant (ADR-005): the host asks the platform for one (`GET /api/platform/me/access-grant?service=forms`), keeps it for its five minutes and sends it as `X-Access-Grant` on every `/api/forms/*` call; remotes never see it. The service checks the Cognito token as usual, then the grant's signature, audience, expiry and that it belongs to the same person and tenant, and takes the checklist actions and scope from it. Settings:
+
+| Setting | Service | Value |
+|---|---|---|
+| `GETAUDITS_ACCESS_SIGNER` | platform | `kms` in AWS (with `GETAUDITS_ACCESS_KMS_KEY_ID`), `local` on the local stack (with `GETAUDITS_ACCESS_KEY_FILE`, a PEM key the stack writes) |
+| `GETAUDITS_ACCESS_JWKS_URL` | forms | the platform's `/api/platform/access-keys.json` |
+
+After changing a forms endpoint, regenerate the contract and the remote's clients (the remote has one for forms and one for platform lookups):
+
+```
+uv run python -m getaudits_forms.export_openapi
+pnpm --filter @getaudits/remote-forms generate:api
+```
+
+The field types and the scoring cases live once, in `web/remotes/forms/tests/fieldTypes.json` and `scoreCases.json`; the service's tests check its own lists and scoring against them, so the builder's preview and the service cannot drift apart.
+
 ## Release and rollback of a remote
 
 A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job in the remote's workflow uploads the folder, then points `remotes.json` at it. Rollback rewrites only that remote's entry, and the host files stay as they are:
@@ -144,6 +164,8 @@ node web/tools/manifest/bin/manifest.mjs verify --store s3://<web bucket>
 node web/tools/manifest/bin/manifest.mjs set-version configuration <version> --store s3://<web bucket>
 node web/tools/manifest/bin/manifest.mjs rollback configuration --store s3://<web bucket>
 ```
+
+A remote's first release adds its entry from its `remote.json` (`manifest.mjs add-remote web/remotes/forms/remote.json <version> --site <site url> --store s3://<web bucket>`). It writes conditionally, creates `remotes.json` when there is none, and leaves a remote that is already listed unchanged, so the deploy jobs run it every time before `set-version`.
 
 `rollback configuration` without a version goes back to the version before the current one (from `remotes-history.json`). The tool refuses a version that was never uploaded, and refuses to write if `remotes.json` changed meanwhile (exit 2: run it again). Then refresh `/remotes.json` in CloudFront (`aws cloudfront create-invalidation --paths /remotes.json`). Locally the same commands work with `--store <folder>`.
 

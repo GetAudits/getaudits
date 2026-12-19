@@ -33,6 +33,7 @@ _spec.loader.exec_module(check)
         "## Infrastructure: cdk synth",
         "## Release and rollback of a remote",
         "## Deploying",
+        "## Forms module",
     ],
 )
 def test_readme_has_the_runbook_sections(heading: str) -> None:
@@ -57,6 +58,14 @@ def test_readme_lists_every_template_command(label: str, command: list[str]) -> 
         "manifest.mjs rollback configuration",
         "manifest.mjs set-version configuration",
         "docs/runbook.md",
+        # 003 T18: the forms service, its remote and access grants.
+        "uv run python tools/local-stack.py forms",
+        "uv run python -m getaudits_forms.export_openapi",
+        "pnpm --filter @getaudits/remote-forms generate:api",
+        "manifest.mjs add-remote",
+        "X-Access-Grant",
+        "GETAUDITS_ACCESS_JWKS_URL",
+        "-c forms_image_tag=",
     ],
 )
 def test_readme_has_the_key_commands(text: str) -> None:
@@ -89,6 +98,11 @@ def test_runbook_documents_every_repository_variable() -> None:
         "getaudits-<stage>-base",
         "getaudits-<stage>-platform",
         "platform_api_domain",
+        "getaudits-<stage>-forms",
+        "forms_api_domain",
+        "AccessGrantKeyId",
+        "getaudits-dev-forms-migrate",
+        "Access grants (feature 003)",
         "first image",
         "Cognito",
         "tenant_id",

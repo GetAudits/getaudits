@@ -43,7 +43,7 @@ When migrating a recorded grant, pick the lowest level that holds every migrated
 | Users | `users` | `feat:users` | `user:portal:view`, `user:portal:create`, `user:portal:edit`, `user:portal:archive` | Built (feature 002) |
 | Roles | `roles` | `feat:roles` | `role:portal:view`, `role:portal:create`, `role:portal:edit`, `role:portal:archive` | Built (feature 002) |
 | Permissions | `policies` | `feat:policies` | `policy:portal:view`, `policy:portal:create`, `policy:portal:edit`, `policy:portal:archive` | Built (feature 002) |
-| Checklists and audits | `checklists` | `feat:checklists` | `checklist:portal:view`, `checklist:portal:create`, `checklist:portal:edit`, `checklist:portal:archive` | Coming soon (feature 003 and 005 confirm the row) |
+| Checklists and audits | `checklists` | `feat:checklists` | `checklist:portal:view`, `checklist:portal:create`, `checklist:portal:edit`, `checklist:portal:archive` | Built (feature 003: Template builder and Checklists; Full users build, Lite and Guest read; feature 005 adds running audits) |
 | Audit types | none (flags `audits.allowScheduled`, `audits.allowAdhoc`) | `feat:audit_types` | `audit_type:portal:view`, `audit_type:portal:create`, `audit_type:portal:edit`, `audit_type:portal:archive` | Coming soon |
 | Message templates | `message_templates`, `email_templates` | `feat:message_templates` | `message_template:portal:view`, `message_template:portal:create`, `message_template:portal:edit`, `message_template:portal:archive` | Coming soon |
 | Distribution list | `distribution_list` | `feat:distribution_list` | `distribution_list:portal:view`, `distribution_list:portal:create`, `distribution_list:portal:edit`, `distribution_list:portal:archive` | Coming soon |
