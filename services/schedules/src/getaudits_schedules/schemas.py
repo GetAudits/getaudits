@@ -260,3 +260,22 @@ class SummaryGroup(_Camel):
 class SummaryOut(_Camel):
     group_by: Literal["location", "checklist", "assignee"]
     groups: list[SummaryGroup]
+
+
+class OccurrenceEditIn(_Strict):
+    """Edit this event (FR-004-14): the new local date and window, and optionally another of the
+    schedule's checklists or other assignees."""
+
+    date: date
+    start_time: time
+    duration_minutes: Annotated[int, Field(ge=15, le=10080)]
+    checklist_id: Id | None = None
+    assignees: list[Person] | None = Field(None, min_length=1, max_length=MAX_ASSIGNEES)
+
+
+class ReassignIn(_Strict):
+    assignees: list[Person] = Field(min_length=1, max_length=MAX_ASSIGNEES)
+
+
+class SkipIn(_Strict):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]

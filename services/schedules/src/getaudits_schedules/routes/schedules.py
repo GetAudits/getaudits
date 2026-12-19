@@ -197,7 +197,7 @@ def _out(row: dict[str, Any], upcoming: int = 0) -> ScheduleOut:
     )
 
 
-async def _log(ctx: SchedulesContext, action: str, before: dict | None, after: dict) -> None:
+async def log(ctx: SchedulesContext, action: str, before: dict | None, after: dict) -> None:
     await write_activity(
         ctx.cur,
         tenant_id=ctx.tenant_id,
@@ -226,7 +226,7 @@ async def _load(
     raise ApiError(403, "out_of_scope", "This schedule is outside your access")
 
 
-async def _schedule_out(ctx: SchedulesContext, row: dict[str, Any]) -> ScheduleOut:
+async def schedule_out(ctx: SchedulesContext, row: dict[str, Any]) -> ScheduleOut:
     counts = await repo.upcoming_counts(ctx.cur, [row["id"]], ctx.now)
     return _out(row, counts.get(row["id"], 0))
 
@@ -284,7 +284,14 @@ async def preview(ctx: Context, body: ScheduleIn) -> PreviewOut:
 
 @router.post("", response_model=ScheduleOut, status_code=201, summary="Create a schedule")
 async def create_schedule(ctx: Context, body: ScheduleIn) -> ScheduleOut:
-    series = _check(ctx, body, CREATE)
+    return await schedule_out(ctx, await save_new(ctx, body, CREATE, "create"))
+
+
+async def save_new(
+    ctx: SchedulesContext, body: ScheduleIn, action: str, logged: str
+) -> dict[str, Any]:
+    """Check, save and generate a new schedule (create, and the new half of a split)."""
+    series = _check(ctx, body, action)
     occurrences = _planned(series, ctx)
     row = {
         "id": new_id(),
@@ -297,10 +304,10 @@ async def create_schedule(ctx: Context, body: ScheduleIn) -> ScheduleOut:
     }
     await repo.insert(ctx.cur, row)
     await _write_occurrences(ctx, row, occurrences)
-    saved = await repo.get(ctx.cur, row["id"], ctx.visible_sql(CREATE))
+    saved = await repo.get(ctx.cur, row["id"], ctx.visible_sql(action))
     assert saved is not None  # noqa: S101  (just written in this transaction)
-    await _log(ctx, "create", None, saved)
-    return await _schedule_out(ctx, saved)
+    await log(ctx, logged, None, saved)
+    return saved
 
 
 @router.get("", response_model=Page[ScheduleOut], summary="List schedules")
@@ -331,7 +338,7 @@ async def list_schedules(
 
 @router.get("/{schedule_id}", response_model=ScheduleOut, summary="Get a schedule")
 async def get_schedule(ctx: Context, schedule_id: str) -> ScheduleOut:
-    return await _schedule_out(ctx, await _load(ctx, schedule_id, VIEW))
+    return await schedule_out(ctx, await _load(ctx, schedule_id, VIEW))
 
 
 @router.put("/{schedule_id}", response_model=ScheduleOut, summary="Edit the series (plan A9)")
@@ -350,8 +357,8 @@ async def edit_schedule(ctx: Context, schedule_id: str, body: ScheduleIn) -> Sch
         # The new locations or assignees are outside what the caller may change.
         raise ApiError(403, "out_of_scope", "Locations or checklists are outside your access")
     await _write_occurrences(ctx, after, occurrences)
-    await _log(ctx, "edit", before, after)
-    return await _schedule_out(ctx, after)
+    await log(ctx, "edit", before, after)
+    return await schedule_out(ctx, after)
 
 
 @router.post("/{schedule_id}/archive", response_model=ScheduleOut, summary="Archive a schedule")
@@ -362,8 +369,8 @@ async def archive_schedule(ctx: Context, schedule_id: str) -> ScheduleOut:
     await repo.update(ctx.cur, before["id"], {"status": repo.ARCHIVED, "updated_by": ctx.user_id})
     await repo.set_future_archived(ctx.cur, before["id"], ctx.now, archived=True)
     after = await _load(ctx, schedule_id, ARCHIVE)
-    await _log(ctx, "archive", before, after)
-    return await _schedule_out(ctx, after)
+    await log(ctx, "archive", before, after)
+    return await schedule_out(ctx, after)
 
 
 @router.post("/{schedule_id}/restore", response_model=ScheduleOut, summary="Restore a schedule")
@@ -385,8 +392,8 @@ async def restore_schedule(ctx: Context, schedule_id: str) -> ScheduleOut:
     body = ScheduleIn.model_validate({k: after[k] for k in ScheduleIn.model_fields})
     series = _check(ctx, body, ARCHIVE)
     await _write_occurrences(ctx, after, generate.plan(series, ctx.now))
-    await _log(ctx, "restore", before, after)
-    return await _schedule_out(ctx, after)
+    await log(ctx, "restore", before, after)
+    return await schedule_out(ctx, after)
 
 
 @router.get(
