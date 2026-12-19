@@ -174,3 +174,89 @@ class ActivityOut(_Camel):
     user_id: str | None
     before: dict[str, Any] | None
     after: dict[str, Any] | None
+
+
+Status = Literal["in_progress", "to_do", "due_soon", "missed", "completed", "skipped"]
+
+
+class OccurrenceOut(_Camel):
+    """One row of the occurrence list (FR-004-19). Status is worked out at read time."""
+
+    id: str
+    schedule_id: str
+    title: str
+    category: str
+    frequency: str
+    interval: int
+    company_id: str
+    company_name: str
+    location_id: str
+    location_name: str
+    time_zone: str
+    checklist_id: str
+    checklist_name: str
+    assignees: list[Person]
+    mode: Literal["any", "each"]
+    starts_at: datetime
+    ends_at: datetime
+    status: Status
+    locked: bool
+    edited: bool
+    audit_id: str | None
+    started_by: str | None
+    started_by_name: str | None
+    started_at: datetime | None
+    completed_at: datetime | None
+    skip_reason: str | None
+    skipped_by_name: str | None
+    skipped_at: datetime | None
+
+
+class OccurrencePage(_Camel):
+    """A page of occurrences with tab counts for the same filters (FR-004-21)."""
+
+    items: list[OccurrenceOut]
+    total: int
+    page: int
+    size: int
+    counts: dict[Status, int]
+
+
+class ScheduleBrief(_Camel):
+    id: str
+    title: str
+    status: Literal["active", "archived"]
+    rule: Rule
+
+
+class OccurrenceDetail(OccurrenceOut):
+    schedule: ScheduleBrief
+
+
+class CalendarItem(_Camel):
+    id: str
+    schedule_id: str
+    title: str
+    location_name: str
+    checklist_name: str
+    time_zone: str
+    starts_at: datetime
+    ends_at: datetime
+    status: Status
+
+
+class CalendarOut(_Camel):
+    items: list[CalendarItem]
+    truncated: bool = Field(description="More occurrences matched than the calendar returns")
+
+
+class SummaryGroup(_Camel):
+    id: str
+    name: str
+    total: int
+    counts: dict[Status, int]
+
+
+class SummaryOut(_Camel):
+    group_by: Literal["location", "checklist", "assignee"]
+    groups: list[SummaryGroup]
