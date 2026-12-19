@@ -84,7 +84,8 @@ Extend the platform service and the configuration remote; no new service. The pl
 | `GET/POST /departments`, `PUT /departments/{id}`, `/archive`, `/restore` | `department:portal:*` | Icon key from the built-in set |
 | `GET/POST /custom-fields`, `PUT /custom-fields/{id}`, `/archive`, `/restore` | `custom_field:portal:*` | Unique field name (409 `duplicate_field_name`) |
 | `GET/POST /hierarchy-types`, `PUT /hierarchy-types/{id}` | `hierarchy_node:portal:*` | One analytics spine |
-| `POST /hierarchy-nodes`, `PUT /hierarchy-nodes/{id}`, `POST /hierarchy-nodes/{id}/move`, `/archive` | `hierarchy_node:portal:*` | A14 |
+| `POST /hierarchy-nodes`, `PUT /hierarchy-nodes/{id}`, `POST /hierarchy-nodes/{id}/move`, `/archive`, `/restore` | `hierarchy_node:portal:*` | A14. A node's path is its parent's path plus its own id and `/` (root `/`), so a rename keeps paths and a move rewrites one prefix (T16) |
+| `GET /hierarchy?status=` | `hierarchy_node:portal:view` | The tree with active child and location counts (T16). `GET /hierarchy-types` and the 001 `GET /hierarchy-nodes` also accept `location:portal:view`, for the location form. The People tab reads `GET /users/people-tree` |
 | Group 3: `/associations` (CRUD, archive, restore), department checklists | `association:portal:*`, `department:portal:edit` | After 003 |
 
 All lists: `page`, `size` (10, 15, 25, 50, 100), `search`, `status`, `sort`, default sort by name (FR-002-01). Archive of an archived record returns it unchanged with no log row (as 001).

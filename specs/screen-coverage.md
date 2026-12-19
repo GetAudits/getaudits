@@ -19,7 +19,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Tags and categories | live, demo, admin (report tags) | 002 T13, T13b | Built |
 | Departments, add department | live, demo | 002 T14 | Built (checklists column with group 3) |
 | Custom fields | live, demo, admin | 002 T15 | Built (association column with group 3) |
-| Location hierarchy | live | 002 T16 | In progress |
+| Location hierarchy | live | 002 T16 | Built |
 | Associations, new association | live, demo | 002 group 3 (after 003) | In progress |
 | Departments' checklists, checklist part of data access | live | 002 group 3 (after 003) | In progress |
 | Verify it's you (second sign-in step) | demo | 001 sign-in (Cognito) | Gap: MFA step not built; add to 002 T18 scope or a 001 follow-up |
