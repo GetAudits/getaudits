@@ -24,7 +24,13 @@ class PolicyIn(ApiModel):
     location_ids: list[Id] = Field(default_factory=list, description="Empty: all locations")
     location_tags: list[Tag] = Field(default_factory=list, description="Dynamic selection")
     hierarchy_node_ids: list[Id] = Field(default_factory=list, description="Dynamic selection")
-    department_ids: list[Id] = Field(default_factory=list, description="Empty: all departments")
+    department_ids: list[Id] = Field(
+        default_factory=list, description="Checklists by department (dynamic); see plan A18"
+    )
+    checklist_ids: list[Id] = Field(default_factory=list, description="Specific checklists")
+    checklist_tag_ids: list[Id] = Field(
+        default_factory=list, description="Checklists by tag (dynamic)"
+    )
 
 
 class PolicyOut(ApiModel):
@@ -40,6 +46,9 @@ class PolicyOut(ApiModel):
     location_tags: list[str]
     hierarchy_node_ids: list[str]
     department_ids: list[str]
+    # Added in 002 T19 with defaults, so older clients keep working (contract check).
+    checklist_ids: list[str] = Field(default_factory=list)
+    checklist_tag_ids: list[str] = Field(default_factory=list)
     role_count: int
     user_count: int
     created_at: datetime

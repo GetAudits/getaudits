@@ -83,6 +83,8 @@ export function makePolicy(n: number, overrides: Partial<PolicyOut> = {}): Polic
     locationTags: [],
     hierarchyNodeIds: [],
     departmentIds: [],
+    checklistIds: [],
+    checklistTagIds: [],
     roleCount: 0,
     userCount: 0,
     createdAt: T0,

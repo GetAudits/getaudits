@@ -70,7 +70,7 @@ BULK_ACTION = {"archive": ARCHIVE, "unpublish": ARCHIVE, "publish": EDIT, "assig
 
 async def _assign_department(ctx: FormsContext, checklist_id: str, department_id: str) -> None:
     cid = path_id(checklist_id)
-    ctx.require_checklist(EDIT, cid)
+    await ctx.require_checklist(EDIT, cid)
     row = await locked_checklist(ctx, cid)
     if row["status"] == checklists_repo.ARCHIVED:
         raise ApiError(409, "archived", "Restore the checklist before changing it")
@@ -235,6 +235,8 @@ async def module_version(ctx: Context, version_id: str) -> ModuleVersionOut:
     row = await repo.published_version(ctx.cur, vid)
     if row is None:
         raise ApiError(404, "not_found", "Version not found")
-    if scope is not None and row["checklist_id"] not in scope:
+    if scope is not None and not scope.covers(
+        row["checklist_id"], row["department_ids"], row["tag_ids"]
+    ):
         raise ApiError(403, "out_of_scope", "Checklist is outside your access")
     return ModuleVersionOut.model_validate(row)

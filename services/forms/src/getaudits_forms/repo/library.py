@@ -2,10 +2,17 @@
 
 from typing import Any
 
+from getaudits_shared.access_grant import ChecklistScope
 from psycopg import AsyncCursor, sql
 from psycopg.types.json import Jsonb
 
-from getaudits_forms.repo.checklists import ACTIVE, ARCHIVED, PUBLISHED, like_pattern
+from getaudits_forms.repo.checklists import (
+    ACTIVE,
+    ARCHIVED,
+    PUBLISHED,
+    like_pattern,
+    scope_part,
+)
 from getaudits_forms.schemas import PublishedQuery
 
 MAX_FAVOURITES = 200  # per user
@@ -78,14 +85,15 @@ JOIN forms.checklist_versions v ON v.tenant_id = c.tenant_id AND v.id = c.publis
 
 
 async def published(
-    cur: AsyncCursor, q: PublishedQuery, scope: set[str] | None
+    cur: AsyncCursor, q: PublishedQuery, scope: ChecklistScope | None
 ) -> tuple[list[dict], int]:
     """Active checklists in use, with their published version (FR-003-35)."""
     parts = ["c.status = %s", "c.in_use"]
     params: list[Any] = [ACTIVE]
     if scope is not None:
-        parts.append("c.id = ANY(%s)")
-        params.append(sorted(scope))
+        part, values = scope_part(scope)
+        parts.append(part)
+        params += values
     if q.search:
         parts.append("(c.name ILIKE %s OR c.description ILIKE %s)")
         params += [like_pattern(q.search)] * 2

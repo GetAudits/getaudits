@@ -10,16 +10,17 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 from getaudits_shared.access_grant import (
+    ChecklistScope,
     GrantCapsule,
     GrantClaims,
     GrantVerifier,
     KmsSigner,
     LocalSigner,
+    checklist_scope,
     current_grant,
     grants_action,
     issue_grant,
     jwks_of,
-    scope_ids,
 )
 from getaudits_shared.auth import Claims, TokenVerifier
 from getaudits_shared.errors import ApiError, install_error_handlers
@@ -172,16 +173,45 @@ def test_grants_action_is_a_union():
     assert not grants_action(g, "feat:tags", VIEW)
 
 
-def test_scope_ids():
-    limited = GrantCapsule(
-        policy_id="p1", grants={"feat:checklists": [VIEW, EDIT]}, checklist_ids=[A]
+D1, D2, T1 = "d" * 32, "e" * 32, "f" * 32
+
+
+def test_checklist_scope_unions_ids_departments_and_tags():
+    """002 plan A18: a capsule limits checklists by id, department or tag; capsules add up."""
+    by_dept = GrantCapsule(policy_id="p1", grants={"feat:checklists": [VIEW]}, department_ids=[D1])
+    by_tag = GrantCapsule(
+        policy_id="p2",
+        grants={"feat:checklists": [VIEW, EDIT]},
+        checklist_ids=[A],
+        checklist_tag_ids=[T1],
     )
-    other = GrantCapsule(policy_id="p2", grants={"feat:checklists": [VIEW]}, checklist_ids=[B])
+    scope = checklist_scope(grant_claims(capsules=[by_dept, by_tag]), "feat:checklists", VIEW)
+    assert scope == ChecklistScope(frozenset({A}), frozenset({D1}), frozenset({T1}))
+    assert scope.covers(A, [], [])
+    assert scope.covers(B, [D2, D1], [])
+    assert scope.covers(B, [], [T1])
+    assert not scope.covers(B, [D2], ["0" * 32])
+    edit = checklist_scope(grant_claims(capsules=[by_dept, by_tag]), "feat:checklists", EDIT)
+    assert not edit.covers(B, [D1], [])
     everything = GrantCapsule(policy_id="p3", grants={"feat:checklists": [VIEW]})
-    assert scope_ids(grant_claims(capsules=[limited, other]), "feat:checklists", VIEW) == {A, B}
-    assert scope_ids(grant_claims(capsules=[limited, other]), "feat:checklists", EDIT) == {A}
-    assert scope_ids(grant_claims(capsules=[limited, everything]), "feat:checklists", VIEW) is None
-    assert scope_ids(grant_claims(capsules=[]), "feat:checklists", VIEW) == set()
+    assert (
+        checklist_scope(grant_claims(capsules=[by_dept, everything]), "feat:checklists", VIEW)
+        is None
+    )
+    assert checklist_scope(grant_claims(capsules=[]), "feat:checklists", VIEW) == ChecklistScope()
+
+
+def test_checklist_scope_survives_the_round_trip(signer, verifier):
+    capsule = GrantCapsule(
+        policy_id="p1",
+        grants={"feat:checklists": [VIEW]},
+        department_ids=[D1],
+        checklist_tag_ids=[T1],
+    )
+    token = issue_grant(signer, grant_claims(capsules=[capsule]))
+    got = verifier.verify(token, token_claims())
+    assert got.capsules[0].department_ids == [D1]
+    assert got.capsules[0].checklist_tag_ids == [T1]
 
 
 def test_dependency_reads_the_header(signer):

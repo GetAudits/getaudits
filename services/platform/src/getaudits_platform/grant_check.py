@@ -10,7 +10,14 @@ from typing import Any
 from getaudits_shared.errors import ApiError
 from psycopg import AsyncCursor
 
-from getaudits_platform.ceiling import Caller, Requested, Scope, check_grant, check_role
+from getaudits_platform.ceiling import (
+    Caller,
+    Checklists,
+    Requested,
+    Scope,
+    check_grant,
+    check_role,
+)
 from getaudits_platform.context import RequestContext
 from getaudits_platform.entitlements import policy_view
 from getaudits_platform.policy_payload import NO_MATCH, dynamic_locations
@@ -41,6 +48,9 @@ async def requested_from_row(cur: AsyncCursor, row: Mapping[str, Any]) -> Reques
             company_ids=capsule.entity_ids,
             location_ids=frozenset(payload.get("locationIds") or []),
             dynamic_location_ids=dynamic,
+        ),
+        checklists=Checklists(
+            capsule.checklist_ids, capsule.department_ids, capsule.checklist_tag_ids
         ),
     )
 

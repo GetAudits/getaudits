@@ -202,3 +202,24 @@ async def active_labels(cur: AsyncCursor) -> list[str]:
         " WHERE t.status = 1 AND c.status = 1"
     )
     return sorted(label(r["category"], r["tag"]) for r in await cur.fetchall())
+
+
+async def check_ids(
+    cur: AsyncCursor, ids: list[str], keep: list[str] | None = None, *, field: str = "tagIds"
+) -> None:
+    """Tag ids newly chosen in a checklist selection must be active catalogue tags in an active
+    category (002 plan A18, A19). Ones already held stay, so archiving a tag breaks nothing."""
+    new = sorted(set(ids) - set(keep or []))
+    if not new:
+        return
+    await cur.execute(
+        "SELECT t.id FROM platform.tags t JOIN platform.tag_categories c ON c.id = t.category_id"
+        " WHERE t.id = ANY(%s::bpchar[]) AND t.status = 1 AND c.status = 1",
+        (new,),
+    )
+    found = {r["id"] for r in await cur.fetchall()}
+    missing = [i for i in new if i not in found]
+    if missing:
+        raise ApiError(
+            422, "invalid_tag", "Choose active tags", {"field": field, "tagIds": missing}
+        )

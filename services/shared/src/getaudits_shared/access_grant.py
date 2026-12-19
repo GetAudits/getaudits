@@ -14,7 +14,8 @@ import hashlib
 import json
 import secrets
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -41,7 +42,15 @@ class GrantCapsule(BaseModel):
 
     policy_id: str
     grants: dict[str, list[str]] = Field(default_factory=dict)  # feature -> actions
-    checklist_ids: list[str] = Field(default_factory=list)  # empty: no restriction
+    # Checklist selection (002 plan A18): specific ids, departments and checklist tag ids. All
+    # three empty means no restriction; otherwise a checklist matching any one part is reachable.
+    checklist_ids: list[str] = Field(default_factory=list)
+    department_ids: list[str] = Field(default_factory=list)
+    checklist_tag_ids: list[str] = Field(default_factory=list)
+
+    @property
+    def limits_checklists(self) -> bool:
+        return bool(self.checklist_ids or self.department_ids or self.checklist_tag_ids)
 
 
 class GrantClaims(BaseModel):
@@ -175,7 +184,19 @@ def issue_grant(
         "lic": claims.licence,
         "own": claims.owner,
         "caps": [
-            {"p": c.policy_id, "g": c.grants, **({"k": c.checklist_ids} if c.checklist_ids else {})}
+            {
+                "p": c.policy_id,
+                "g": c.grants,
+                **{
+                    key: value
+                    for key, value in (
+                        ("k", c.checklist_ids),
+                        ("kd", c.department_ids),
+                        ("kt", c.checklist_tag_ids),
+                    )
+                    if value
+                },
+            }
             for c in claims.capsules
         ],
         "iat": issued,
@@ -242,7 +263,11 @@ class GrantVerifier:
                 service=payload["aud"],
                 capsules=[
                     GrantCapsule(
-                        policy_id=c["p"], grants=c.get("g", {}), checklist_ids=c.get("k", [])
+                        policy_id=c["p"],
+                        grants=c.get("g", {}),
+                        checklist_ids=c.get("k", []),
+                        department_ids=c.get("kd", []),
+                        checklist_tag_ids=c.get("kt", []),
                     )
                     for c in payload.get("caps", [])
                 ],
@@ -265,16 +290,37 @@ def grants_action(grant: GrantClaims, feature: str, action: str) -> bool:
     return any(action in c.grants.get(feature, ()) for c in grant.capsules)
 
 
-def scope_ids(
-    grant: GrantClaims, feature: str, action: str, dimension: str = "checklist_ids"
-) -> set[str] | None:
-    """Ids the caller may reach with `action`: None means no restriction; empty means none."""
-    found: set[str] = set()
+@dataclass(frozen=True)
+class ChecklistScope:
+    """Checklists reachable with one action (002 plan A18): the union over the granting
+    capsules of their ids, departments and tag ids. A checklist matching any part is in scope."""
+
+    ids: frozenset[str] = frozenset()
+    department_ids: frozenset[str] = frozenset()
+    tag_ids: frozenset[str] = frozenset()
+
+    def covers(
+        self, checklist_id: str, department_ids: Iterable[str], tag_ids: Iterable[str]
+    ) -> bool:
+        return (
+            checklist_id in self.ids
+            or not self.department_ids.isdisjoint(department_ids)
+            or not self.tag_ids.isdisjoint(tag_ids)
+        )
+
+
+def checklist_scope(grant: GrantClaims, feature: str, action: str) -> ChecklistScope | None:
+    """None when some capsule granting `action` has no checklist selection (no restriction);
+    an empty scope when no capsule grants it."""
+    ids: set[str] = set()
+    departments: set[str] = set()
+    tags: set[str] = set()
     for capsule in grant.capsules:
         if action not in capsule.grants.get(feature, ()):
             continue
-        ids = getattr(capsule, dimension)
-        if not ids:
+        if not capsule.limits_checklists:
             return None
-        found.update(ids)
-    return found
+        ids.update(capsule.checklist_ids)
+        departments.update(capsule.department_ids)
+        tags.update(capsule.checklist_tag_ids)
+    return ChecklistScope(frozenset(ids), frozenset(departments), frozenset(tags))

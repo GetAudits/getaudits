@@ -1,8 +1,10 @@
 """Permission set payloads (feature 002 T7; FR-002-23, 25, 26; plan A5).
 
 The stored payload keeps the 001 capsule shape (entityIds, locationIds, departmentIds,
-checklistIds, flags, policies with actionScopes) and adds `levels`, `locationTags` and
-`hierarchyNodeIds`. Tag and hierarchy selections are dynamic: they are resolved to location ids
+checklistIds, flags, policies with actionScopes) and adds `levels`, `locationTags`,
+`hierarchyNodeIds` and `checklistTagIds`. `departmentIds` is the checklist selection by
+department; with `checklistIds` and `checklistTagIds` it is applied by the forms service
+(plan A18). Tag and hierarchy selections are dynamic: they are resolved to location ids
 each time access is loaded, so locations that later match are included (AC-002-13).
 """
 
@@ -52,6 +54,8 @@ def build_payload(
     location_tags: Iterable[str],
     hierarchy_node_ids: Iterable[str],
     department_ids: Iterable[str],
+    checklist_ids: Iterable[str] = (),
+    checklist_tag_ids: Iterable[str] = (),
 ) -> dict[str, Any]:
     grants = grants_for(levels)
     return {
@@ -60,7 +64,8 @@ def build_payload(
         "locationTags": sorted(set(location_tags)),
         "hierarchyNodeIds": sorted(set(hierarchy_node_ids)),
         "departmentIds": sorted(set(department_ids)),
-        "checklistIds": [],
+        "checklistIds": sorted(set(checklist_ids)),
+        "checklistTagIds": sorted(set(checklist_tag_ids)),
         "flags": {},
         "levels": {feature: level for feature, level in levels.items() if level != "off"},
         "policies": {

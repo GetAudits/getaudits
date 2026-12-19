@@ -13,6 +13,7 @@ from psycopg_pool import AsyncConnectionPool
 
 from getaudits_platform.identity import IdentityProvider
 from getaudits_platform.routes import (
+    associations,
     catalogue,
     companies,
     custom_fields,
@@ -93,6 +94,7 @@ def create_app(
     router.include_router(tags.router)
     router.include_router(departments.router)
     router.include_router(custom_fields.router)
+    router.include_router(associations.router)
     router.include_router(grants.router)
     app.include_router(router)
     return app

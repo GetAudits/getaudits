@@ -12,6 +12,12 @@ A unit passes when at least one of the caller's usable capsules grants the actio
 ("per company, most permissive wins": different capsules may cover different units). The Owner
 passes everything. When an existing set is edited, units it already had pass unchanged, so a
 caller may keep or lower parts above their own access but never raise them.
+
+Checklist rows also carry a checklist selection (plan A18): specific ids, departments and tags,
+none meaning every checklist. The platform cannot list a department's or tag's checklists (they
+live in the forms service), so it compares part by part: a capsule granting the action passes the
+selection when it has no checklist selection itself, or when every requested part is inside the
+same part of its own selection. Other rows ignore the checklist selection.
 """
 
 from collections.abc import Iterable, Mapping
@@ -20,6 +26,7 @@ from dataclasses import dataclass, field
 from getaudits_shared.entitlement import Capsule, Entitlement
 
 from getaudits_platform.entitlements import TIER_RANK
+from getaudits_platform.features import CHECKLIST_FEATURES
 
 ALL = "*"
 
@@ -49,10 +56,32 @@ class Scope:
 
 
 @dataclass(frozen=True)
+class Checklists:
+    """Checklist selection of one permission set. All parts empty means every checklist."""
+
+    ids: frozenset[str] = frozenset()
+    departments: frozenset[str] = frozenset()
+    tags: frozenset[str] = frozenset()
+
+    @property
+    def unlimited(self) -> bool:
+        return not (self.ids or self.departments or self.tags)
+
+    def within(self, capsule: Capsule) -> bool:
+        own = Checklists(capsule.checklist_ids, capsule.department_ids, capsule.checklist_tag_ids)
+        if own.unlimited:
+            return True
+        if self.unlimited:
+            return False
+        return self.ids <= own.ids and self.departments <= own.departments and self.tags <= own.tags
+
+
+@dataclass(frozen=True)
 class Requested:
     tier: str
     grants: Mapping[str, Iterable[str]]
     scope: Scope = field(default_factory=Scope)
+    checklists: Checklists = field(default_factory=Checklists)
 
 
 @dataclass(frozen=True)
@@ -108,6 +137,26 @@ def check_grant(
             c.grants_action(feature, action) and _covers(c, company, location) for c in capsules
         ):
             out.append(Violation(feature, action, company, location, "above_your_access"))
+    out.extend(_checklist_violations(capsules, requested, existing))
+    return out
+
+
+def _checklist_violations(
+    capsules: Iterable[Capsule], requested: Requested, existing: Requested | None
+) -> list[Violation]:
+    out: list[Violation] = []
+    for feature in sorted(set(requested.grants) & CHECKLIST_FEATURES):
+        kept = (
+            set(existing.grants.get(feature, ()))
+            if existing is not None and existing.checklists == requested.checklists
+            else set()
+        )
+        for action in sorted(set(requested.grants[feature]) - kept):
+            if not any(
+                c.grants_action(feature, action) and requested.checklists.within(c)
+                for c in capsules
+            ):
+                out.append(Violation(feature, action, None, None, "above_your_checklists"))
     return out
 
 

@@ -108,6 +108,8 @@ class Api:
         actions=ALL_ACTIONS,
         scope: list[str] | None = None,
         user_id: str | None = None,
+        departments: list[str] | None = None,
+        tags: list[str] | None = None,
         name: str = "Ada Lovelace",
     ) -> dict:
         from getaudits_shared.access_grant import GrantCapsule, GrantClaims, issue_grant
@@ -128,6 +130,8 @@ class Api:
                         policy_id="p" * 32,
                         grants={"feat:checklists": list(actions)},
                         checklist_ids=scope or [],
+                        department_ids=departments or [],
+                        checklist_tag_ids=tags or [],
                     )
                 ],
             ),

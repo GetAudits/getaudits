@@ -119,7 +119,11 @@ def ceiling_grants(tier: str) -> dict[str, tuple[str, ...]]:
 
 # Access grants (ADR-005, 003 plan A2): which rows and scope dimensions each module service gets.
 SERVICE_ROWS: dict[str, tuple[str, ...]] = {"forms": ("feat:checklists",)}
-SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {"forms": ("checklist_ids",)}
+SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
+    "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
+}
+# Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.
+CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})
 
 
 def tier_violations(tier: str, grants: Mapping[str, Iterable[str]]) -> list[tuple[str, str, str]]:

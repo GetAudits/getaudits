@@ -115,6 +115,180 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "AssociationIn": {
+        "properties": {
+          "appliesTo": {
+            "default": "all",
+            "enum": [
+              "locations",
+              "custom_fields",
+              "all"
+            ],
+            "title": "Appliesto",
+            "type": "string"
+          },
+          "checklistDepartmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Checklistdepartmentids",
+            "type": "array"
+          },
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "checklistTagIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Checklisttagids",
+            "type": "array"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Blank means every company",
+            "title": "Companyid"
+          },
+          "customFieldIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Customfieldids",
+            "type": "array"
+          },
+          "locationIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Blank takes the custom fields' labels; a taken name gets a number",
+            "title": "Name"
+          }
+        },
+        "title": "AssociationIn",
+        "type": "object"
+      },
+      "AssociationOut": {
+        "properties": {
+          "appliesTo": {
+            "title": "Appliesto",
+            "type": "string"
+          },
+          "checklistDepartmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklistdepartmentids",
+            "type": "array"
+          },
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "checklistTagIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklisttagids",
+            "type": "array"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty means every company"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "customFields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldRef"
+            },
+            "title": "Customfields",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/NamedRef"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "description": "1 active, 2 archived",
+            "title": "Status",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "appliesTo",
+          "checklistIds",
+          "checklistDepartmentIds",
+          "checklistTagIds",
+          "company",
+          "locations",
+          "customFields",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "AssociationOut",
+        "type": "object"
+      },
       "CatalogueOut": {
         "properties": {
           "levels": {
@@ -698,6 +872,24 @@
           "actionScopes"
         ],
         "title": "FeaturePolicy",
+        "type": "object"
+      },
+      "FieldRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "FieldRef",
         "type": "object"
       },
       "GrantOut": {
@@ -1345,6 +1537,24 @@
         "title": "NameLookup",
         "type": "object"
       },
+      "NamedRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "NamedRef",
+        "type": "object"
+      },
       "NodeCreate": {
         "properties": {
           "code": {
@@ -1566,6 +1776,42 @@
           "size"
         ],
         "title": "Page[ActivityOut]",
+        "type": "object"
+      },
+      "Page_AssociationOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssociationOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[AssociationOut]",
         "type": "object"
       },
       "Page_CompanyOut_": {
@@ -1924,6 +2170,24 @@
       },
       "PolicyIn": {
         "properties": {
+          "checklistIds": {
+            "description": "Specific checklists",
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "checklistTagIds": {
+            "description": "Checklists by tag (dynamic)",
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "title": "Checklisttagids",
+            "type": "array"
+          },
           "companyIds": {
             "description": "Empty: all companies",
             "items": {
@@ -1934,7 +2198,7 @@
             "type": "array"
           },
           "departmentIds": {
-            "description": "Empty: all departments",
+            "description": "Checklists by department (dynamic); see plan A18",
             "items": {
               "pattern": "^[0-9a-f]{32}$",
               "type": "string"
@@ -2021,6 +2285,20 @@
       },
       "PolicyOut": {
         "properties": {
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "checklistTagIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklisttagids",
+            "type": "array"
+          },
           "companyIds": {
             "items": {
               "type": "string"
@@ -3212,6 +3490,474 @@
         "summary": "Compare effective access",
         "tags": [
           "access preview"
+        ]
+      }
+    },
+    "/api/platform/associations": {
+      "get": {
+        "operationId": "list_associations_api_platform_associations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "companyId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Companyid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locationId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Locationid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customFieldId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customfieldid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "appliesTo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "locations",
+                    "custom_fields",
+                    "all"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Appliesto"
+            }
+          },
+          {
+            "description": "1 active, 2 archived",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1 active, 2 archived",
+              "maximum": 2,
+              "minimum": 1,
+              "title": "Status",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AssociationOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List associations",
+        "tags": [
+          "associations"
+        ]
+      },
+      "post": {
+        "operationId": "create_association_api_platform_associations_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssociationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssociationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add an association",
+        "tags": [
+          "associations"
+        ]
+      }
+    },
+    "/api/platform/associations/{association_id}": {
+      "get": {
+        "operationId": "get_association_api_platform_associations__association_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "association_id",
+            "required": true,
+            "schema": {
+              "title": "Association Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssociationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get an association",
+        "tags": [
+          "associations"
+        ]
+      },
+      "put": {
+        "operationId": "update_association_api_platform_associations__association_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "association_id",
+            "required": true,
+            "schema": {
+              "title": "Association Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssociationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssociationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit an association",
+        "tags": [
+          "associations"
+        ]
+      }
+    },
+    "/api/platform/associations/{association_id}/archive": {
+      "post": {
+        "operationId": "archive_association_api_platform_associations__association_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "association_id",
+            "required": true,
+            "schema": {
+              "title": "Association Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssociationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive an association",
+        "tags": [
+          "associations"
+        ]
+      }
+    },
+    "/api/platform/associations/{association_id}/restore": {
+      "post": {
+        "operationId": "restore_association_api_platform_associations__association_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "association_id",
+            "required": true,
+            "schema": {
+              "title": "Association Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssociationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore an association",
+        "tags": [
+          "associations"
         ]
       }
     },

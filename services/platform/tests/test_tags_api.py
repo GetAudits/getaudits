@@ -149,7 +149,8 @@ def test_renaming_a_tag_changes_every_record_and_keeps_the_same_records(api, mig
     logged = _sql(
         migrated_db,
         tenant,
-        "SELECT action FROM platform.activity_log WHERE entity_type = 'tag' AND entity_id = %s",
+        "SELECT action FROM platform.activity_log WHERE entity_type = 'tag' AND entity_id = %s"
+        " ORDER BY at",
         (tag["id"],),
     )
     assert [r[0] for r in logged] == ["create", "update"]

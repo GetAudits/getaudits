@@ -20,6 +20,7 @@ TABLES = {
     "tags",
     "departments",
     "custom_fields",
+    "associations",
 }
 
 
