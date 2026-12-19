@@ -274,3 +274,45 @@ def test_starter_has_one_page_one_section_and_fresh_ids():
     assert counts(a) == (0, 1)
     assert a.pages[0].id != b.pages[0].id
     assert a.pages[0].sections[0].id != b.pages[0].sections[0].id
+
+
+def test_section_scores_split_the_total_by_top_level_section():
+    """006 T19 (FR-006-25): actual and target per section; subsections count in their section;
+    hidden and N/A questions count for neither, as in the total."""
+    from getaudits_shared.checklist import section_scores
+
+    a = yes_no(10)
+    sub = {"id": hid(3), "title": "Sub", "questions": [yes_no(11, base=200)]}
+    second = {
+        "id": hid(4),
+        "title": "Second",
+        "questions": [
+            yes_no(12, base=300, condition={"questionId": hid(10), "anyOf": [hid(102)]}),
+            yes_no(13, base=400),
+        ],
+    }
+    raw = content(a, subsection=sub)
+    raw["pages"][0]["sections"].append(second)
+    parsed = Content.model_validate(raw)
+    answers = {hid(10): [hid(101)], hid(11): [hid(202)], hid(13): [hid(403)]}
+    found = [(s.section_id, s.title, s.score, s.max_score) for s in section_scores(parsed, answers)]
+    # Section: a (1 of 1) and the subsection's question (0 of 1); Second: 12 hidden, 13 N/A.
+    assert found == [(hid(2), "Section", 1, 2), (hid(4), "Second", 0, 0)]
+    assert sum(s.score for s in section_scores(parsed, answers)) == score(parsed, answers)[0]
+
+
+def test_section_scores_are_empty_when_scoring_is_off():
+    from getaudits_shared.checklist import section_scores
+
+    parsed = Content.model_validate(content(yes_no(10), scoring=False))
+    assert section_scores(parsed, {hid(10): [hid(101)]}) == []
+
+
+@pytest.mark.parametrize(
+    ("total", "maximum", "expected"),
+    [(1, 3, 33.3), (2, 3, 66.7), (1, 8, 12.5), (0, 4, 0.0), (4, 4, 100.0), (1, 0, None)],
+)
+def test_percentage_is_one_decimal_half_up(total, maximum, expected):
+    from getaudits_shared.checklist import percentage
+
+    assert percentage(total, maximum) == expected

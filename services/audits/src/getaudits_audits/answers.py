@@ -9,7 +9,6 @@ questions count for neither score nor maximum, and answers to hidden questions a
 
 from __future__ import annotations
 
-import math
 from datetime import datetime
 from typing import Any
 
@@ -17,6 +16,7 @@ from getaudits_shared.checklist import (
     AnswerError,
     Content,
     failed_questions,
+    percentage,
     score,
     validate_answer,
     walk,
@@ -29,12 +29,6 @@ from getaudits_audits.schemas import AnswerChange
 def values_of(answers: dict[str, Any]) -> dict[str, Any]:
     """Question id to answer value, as the shared scoring takes them."""
     return {qid: entry.get("value") for qid, entry in answers.items() if isinstance(entry, dict)}
-
-
-def percentage(total: float, maximum: float) -> float | None:
-    """One decimal, half up (BR-003-04), computed as `Math.round(total * 1000 / max) / 10` is in
-    `@getaudits/checklist`, so the browser and the service agree on every value."""
-    return math.floor(total * 1000 / maximum + 0.5) / 10 if maximum > 0 else None
 
 
 def result(content: Content, answers: dict[str, Any]) -> dict[str, Any]:
