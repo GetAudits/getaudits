@@ -194,6 +194,29 @@ def db_rows(migrated_db):
 
 
 @pytest.fixture
+def in_tenant(migrated_db):
+    """Run `await fn(cur)` inside one tenant transaction as the app role, as a queue consumer or
+    the daily job would, and return its result."""
+    import asyncio
+
+    from getaudits_shared.db import make_pool, tenant_transaction
+
+    def run(tenant_id: str, fn):
+        async def main():
+            pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=1)
+            await pool.open()
+            try:
+                async with tenant_transaction(pool, tenant_id) as cur:
+                    return await fn(cur)
+            finally:
+                await pool.close()
+
+        return asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop)
+
+    return run
+
+
+@pytest.fixture
 def tenant() -> str:
     """A fresh tenant id per test: row-level security keeps tests apart."""
     return uuid.uuid4().hex

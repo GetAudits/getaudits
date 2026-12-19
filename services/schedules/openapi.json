@@ -488,6 +488,63 @@
         "title": "OccurrenceDetail",
         "type": "object"
       },
+      "OccurrenceEditIn": {
+        "additionalProperties": false,
+        "description": "Edit this event (FR-004-14): the new local date and window, and optionally another of the\nschedule's checklists or other assignees.",
+        "properties": {
+          "assignees": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "maxItems": 200,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignees"
+          },
+          "checklistId": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checklistid"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "durationMinutes": {
+            "maximum": 10080.0,
+            "minimum": 15.0,
+            "title": "Durationminutes",
+            "type": "integer"
+          },
+          "startTime": {
+            "format": "time",
+            "title": "Starttime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "startTime",
+          "durationMinutes"
+        ],
+        "title": "OccurrenceEditIn",
+        "type": "object"
+      },
       "OccurrenceOut": {
         "description": "One row of the occurrence list (FR-004-19). Status is worked out at read time.",
         "properties": {
@@ -974,6 +1031,25 @@
           "endsAt"
         ],
         "title": "PreviewWindow",
+        "type": "object"
+      },
+      "ReassignIn": {
+        "additionalProperties": false,
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Assignees",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assignees"
+        ],
+        "title": "ReassignIn",
         "type": "object"
       },
       "Resolved": {
@@ -1548,6 +1624,22 @@
           "updatedAt"
         ],
         "title": "ScheduleOut",
+        "type": "object"
+      },
+      "SkipIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "SkipIn",
         "type": "object"
       },
       "SummaryGroup": {
@@ -2938,6 +3030,364 @@
           }
         },
         "summary": "Get an occurrence",
+        "tags": [
+          "occurrences"
+        ]
+      },
+      "put": {
+        "description": "FR-004-14: date, window, checklist and assignees of one to-do occurrence.",
+        "operationId": "edit_occurrence_api_schedules_occurrences__occurrence_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "occurrence_id",
+            "required": true,
+            "schema": {
+              "title": "Occurrence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OccurrenceEditIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit this event",
+        "tags": [
+          "occurrences"
+        ]
+      }
+    },
+    "/api/schedules/occurrences/{occurrence_id}/activity": {
+      "get": {
+        "operationId": "occurrence_activity_api_schedules_occurrences__occurrence_id__activity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "occurrence_id",
+            "required": true,
+            "schema": {
+              "title": "Occurrence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActivityOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Occurrence activity",
+        "tags": [
+          "occurrences"
+        ]
+      }
+    },
+    "/api/schedules/occurrences/{occurrence_id}/lock": {
+      "post": {
+        "description": "FR-004-17: its audit can then start only inside its window (BR-004-04).",
+        "operationId": "lock_api_schedules_occurrences__occurrence_id__lock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "occurrence_id",
+            "required": true,
+            "schema": {
+              "title": "Occurrence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lock",
+        "tags": [
+          "occurrences"
+        ]
+      }
+    },
+    "/api/schedules/occurrences/{occurrence_id}/reassign": {
+      "post": {
+        "description": "FR-004-15. The occurrence counts as edited, so a series edit keeps it (plan A9).",
+        "operationId": "reassign_api_schedules_occurrences__occurrence_id__reassign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "occurrence_id",
+            "required": true,
+            "schema": {
+              "title": "Occurrence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reassign",
+        "tags": [
+          "occurrences"
+        ]
+      }
+    },
+    "/api/schedules/occurrences/{occurrence_id}/skip": {
+      "post": {
+        "description": "FR-004-16, AC-004-04: to do, due soon or missed only.",
+        "operationId": "skip_api_schedules_occurrences__occurrence_id__skip_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "occurrence_id",
+            "required": true,
+            "schema": {
+              "title": "Occurrence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkipIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Skip with reason",
+        "tags": [
+          "occurrences"
+        ]
+      }
+    },
+    "/api/schedules/occurrences/{occurrence_id}/split": {
+      "post": {
+        "description": "Plan A10, AC-004-06: the old schedule ends the day before; a new one starts on it.",
+        "operationId": "split_api_schedules_occurrences__occurrence_id__split_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "occurrence_id",
+            "required": true,
+            "schema": {
+              "title": "Occurrence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit this and following events",
+        "tags": [
+          "occurrences"
+        ]
+      }
+    },
+    "/api/schedules/occurrences/{occurrence_id}/unlock": {
+      "post": {
+        "operationId": "unlock_api_schedules_occurrences__occurrence_id__unlock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "occurrence_id",
+            "required": true,
+            "schema": {
+              "title": "Occurrence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unlock",
         "tags": [
           "occurrences"
         ]

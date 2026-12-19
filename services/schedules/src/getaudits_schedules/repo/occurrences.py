@@ -10,6 +10,8 @@ from datetime import date, datetime, time
 from typing import Any
 
 from psycopg import AsyncCursor, sql
+from psycopg.errors import UniqueViolation
+from psycopg.types.json import Jsonb
 
 from getaudits_schedules.status import status_sql
 
@@ -141,7 +143,9 @@ SELECT = (
     " o.time_zone, o.checklist_id, o.checklist_name, o.assignee_ids, o.mode, o.starts_at,"
     " o.ends_at, o.locked, o.edited, o.audit_id, o.started_by, o.started_by_name, o.started_at,"
     " o.completed_at, o.skip_reason, o.skipped_by_name, o.skipped_at, s.title, s.category,"
-    " s.rule, s.status AS schedule_status, s.resolved -> 'assignees' AS people"
+    " s.rule, s.status AS schedule_status, s.resolved -> 'assignees' AS people,"
+    " o.assignee_names, o.status AS stored_status, o.slot_date, o.assignee_key,"
+    " s.resolved -> 'checklists' AS checklists"
 )
 
 
@@ -233,18 +237,73 @@ async def summary(
 
 
 async def get(
-    cur: AsyncCursor, occurrence_id: str, visible: sql.Composable, now: datetime
+    cur: AsyncCursor,
+    occurrence_id: str,
+    visible: sql.Composable,
+    now: datetime,
+    *,
+    lock: bool = False,
 ) -> dict[str, Any] | None:
     await cur.execute(
-        sql.SQL("SELECT {cols}, {st} AS derived FROM {f} WHERE o.id = {id} AND {v}").format(
+        sql.SQL("SELECT {cols}, {st} AS derived FROM {f} WHERE o.id = {id} AND {v}{lock}").format(
             cols=sql.SQL(SELECT),
             st=status_sql(now),
             f=FROM,
             id=sql.Literal(occurrence_id),
             v=visible,
+            lock=sql.SQL(" FOR UPDATE OF o" if lock else ""),
         )
     )
     return await cur.fetchone()
+
+
+class SlotTakenError(Exception):
+    """Another occurrence of the schedule already holds that location, checklist, person and day."""
+
+
+async def update(cur: AsyncCursor, occurrence_id: str, fields: dict[str, Any]) -> None:
+    """Change one occurrence. Raises SlotTakenError when the change would duplicate a slot."""
+    values = {k: Jsonb(v) if k == "assignee_names" else v for k, v in fields.items()}
+    statement = sql.SQL(
+        "UPDATE schedules.occurrences SET {}, updated_at = now() WHERE id = {}"
+    ).format(
+        sql.SQL(", ").join(
+            sql.SQL("{} = {}").format(sql.Identifier(k), sql.Placeholder(k)) for k in values
+        ),
+        sql.Placeholder("occurrence_id"),
+    )
+    try:
+        async with cur.connection.transaction():
+            await cur.execute(statement, {**values, "occurrence_id": occurrence_id})
+    except UniqueViolation as exc:
+        raise SlotTakenError from exc
+
+
+async def drop_following(cur: AsyncCursor, schedule_id: str, slot_date: date) -> None:
+    """Plan A10: to-do, unedited occurrences from that day on leave the old schedule."""
+    await cur.execute(
+        "DELETE FROM schedules.occurrences WHERE schedule_id = %s AND slot_date >= %s"
+        " AND status = 1 AND NOT edited",
+        (schedule_id, slot_date),
+    )
+
+
+async def activity_page(
+    cur: AsyncCursor, occurrence_id: str, limit: int, offset: int
+) -> tuple[list[dict[str, Any]], int]:
+    await cur.execute(
+        "SELECT count(*) AS n FROM schedules.activity_log WHERE entity_type = 'occurrence'"
+        " AND entity_id = %s",
+        (occurrence_id,),
+    )
+    total = (await cur.fetchone())["n"]
+    await cur.execute(
+        "SELECT id, at, action, user_id, before, after FROM schedules.activity_log"
+        " WHERE entity_type = 'occurrence' AND entity_id = %s"
+        " ORDER BY at DESC, id DESC LIMIT %s OFFSET %s",
+        (occurrence_id, limit, offset),
+    )
+    return list(await cur.fetchall()), total
 
 
 async def exists(cur: AsyncCursor, occurrence_id: str) -> bool:

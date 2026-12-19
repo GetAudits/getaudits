@@ -9,6 +9,7 @@ an occurrence edited on its own keeps its day (BR-004-03).
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from typing import Any
 
 from getaudits_shared.ids import new_id
 from getaudits_shared.timeutil import local_window
@@ -63,6 +64,28 @@ class Series:
         if self.by_location is None:
             return self.assignee_ids
         return self.by_location.get(location_id, ())
+
+
+def series_of(row: dict[str, Any]) -> Series:
+    """The series a stored schedule row describes (its resolved lists, plan A6)."""
+    resolved = row["resolved"]
+    by_location = None
+    if row["responsible_only"]:
+        by_location = {
+            loc: tuple(ids) for loc, ids in (resolved.get("assigneesByLocation") or {}).items()
+        }
+    return Series(
+        rule=Rule.model_validate(row["rule"]),
+        start_time=row["start_time"],
+        duration_minutes=row["duration_minutes"],
+        mode=row["assignee_mode"],
+        locations=tuple(
+            Place(p["id"], p["name"], p["timeZone"], p["companyId"]) for p in resolved["locations"]
+        ),
+        checklists=tuple(Checklist(c["id"], c["name"]) for c in resolved["checklists"]),
+        assignee_ids=tuple(p["id"] for p in resolved["assignees"]),
+        by_location=by_location,
+    )
 
 
 def horizon(now: datetime) -> date:
