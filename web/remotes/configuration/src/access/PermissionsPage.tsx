@@ -4,30 +4,37 @@ import {
   Checkbox,
   ConfirmDialog,
   DataTable,
+  DateTimeText,
   EmptyState,
   ErrorPanel,
   FilterBar,
   PageHeader,
+  SearchBox,
+  SelectField,
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
 import { usePagedList } from "../shared/usePagedList";
-import { PAGE_SIZES, TIER_LABEL } from "../users/usersApi";
+import { VIEWER_ZONE } from "../users/ActivityDialog";
+import { PAGE_SIZES, TIER_LABEL, TIERS } from "../users/usersApi";
 import { PolicyBuilder } from "./PolicyBuilder";
 import { PreviewAccessDialog } from "./PreviewAccessDialog";
 import {
+  accessSummary,
   archivePolicy,
+  catalogue,
   createPolicy,
-  DEFAULT_ACCESS_QUERY,
+  DEFAULT_POLICY_QUERY,
   listPolicies,
   restorePolicy,
+  scopeSummary,
   updatePolicy,
-  type AccessQuery,
   type PolicyOut,
+  type PolicyQuery,
 } from "./accessApi";
 
 const COLUMNS: Column<PolicyOut>[] = [
@@ -42,8 +49,32 @@ const COLUMNS: Column<PolicyOut>[] = [
     ),
   },
   { key: "licence", header: "Licence", render: (p) => TIER_LABEL[p.licenceType] ?? p.licenceType },
+  { key: "access", header: "Access", render: (p) => accessSummary(p.levels) },
+  { key: "scope", header: "Scope", render: (p) => scopeSummary(p) },
   { key: "roles", header: "Roles", render: (p) => String(p.roleCount) },
   { key: "users", header: "Users", render: (p) => String(p.userCount) },
+  { key: "updated", header: "Updated", render: (p) => <DateTimeText value={p.updatedAt} timeZone={VIEWER_ZONE} /> },
+  { key: "status", header: "Status", render: (p) => (p.status === 1 ? "Active" : "Archived") },
+];
+
+const SCOPES = [
+  { value: "all", label: "All data" },
+  { value: "limited", label: "A selection" },
+];
+const DATA_SCOPES = [
+  { value: "companies", label: "By company" },
+  { value: "locations", label: "Specific locations" },
+  { value: "tags", label: "By tag" },
+  { value: "hierarchy", label: "By hierarchy node" },
+  { value: "departments", label: "By department" },
+];
+const ROLE_USE = [
+  { value: "used", label: "In a role" },
+  { value: "unused", label: "In no role" },
+];
+const USER_USE = [
+  { value: "with", label: "Has users" },
+  { value: "without", label: "No users" },
 ];
 
 /** Permission sets with the builder and the access preview (FR-002-20 to 28). */
@@ -53,8 +84,18 @@ export function PermissionsPage() {
   const canCreate = useCan(ACTIONS.policy.create);
   const canEdit = useCan(ACTIONS.policy.edit);
   const canArchive = useCan(ACTIONS.policy.archive);
-  const load = useCallback((q: AccessQuery, signal: AbortSignal) => listPolicies(client, q, signal), [client]);
-  const { query, data, loading, error, reload, filter, setPage } = usePagedList(DEFAULT_ACCESS_QUERY, load);
+  const load = useCallback((q: PolicyQuery, signal: AbortSignal) => listPolicies(client, q, signal), [client]);
+  const { query, data, loading, error, reload, filter, setPage, reset } = usePagedList(DEFAULT_POLICY_QUERY, load);
+  const [features, setFeatures] = useState<{ value: string; label: string }[]>([]);
+  const [filterKey, setFilterKey] = useState(0);
+  useEffect(() => {
+    const abort = new AbortController();
+    catalogue(client, abort.signal).then(
+      (c) => setFeatures(c.rows.filter((r) => !r.comingSoon).map((r) => ({ value: r.feature, label: r.label }))),
+      () => setFeatures([]),
+    );
+    return () => abort.abort();
+  }, [client]);
   const [editing, setEditing] = useState<{ policy?: PolicyOut } | null>(null);
   const [previewing, setPreviewing] = useState<string[] | null>(null);
   const [archiving, setArchiving] = useState<PolicyOut | null>(null);
@@ -102,7 +143,60 @@ export function PermissionsPage() {
           onChange={({ page, size }) => setPage(page, size)}
           emptyState={<EmptyState title="No permission sets found" />}
           filters={
-            <FilterBar activeCount={query.archived ? 1 : 0} onClear={() => filter({ archived: false })}>
+            <FilterBar
+              activeCount={
+                [query.search, query.licence, query.feature, query.scope, query.dataScope, query.roles, query.users, query.archived].filter(
+                  Boolean,
+                ).length
+              }
+              onClear={() => {
+                setFilterKey((k) => k + 1);
+                reset();
+              }}
+            >
+              <SearchBox key={`search-${filterKey}`} label="Search permission sets" onSearch={(search) => filter({ search })} />
+              <SelectField
+                label="Licence"
+                placeholder="Any licence"
+                value={query.licence}
+                options={TIERS.map((t) => ({ value: t, label: TIER_LABEL[t]! }))}
+                onChange={(e) => filter({ licence: e.target.value as PolicyQuery["licence"] })}
+              />
+              <SelectField
+                label="Access to"
+                placeholder="Any feature"
+                value={query.feature}
+                options={features}
+                onChange={(e) => filter({ feature: e.target.value })}
+              />
+              <SelectField
+                label="Scope"
+                placeholder="Any scope"
+                value={query.scope}
+                options={SCOPES}
+                onChange={(e) => filter({ scope: e.target.value as PolicyQuery["scope"] })}
+              />
+              <SelectField
+                label="Data scope"
+                placeholder="Any selection"
+                value={query.dataScope}
+                options={DATA_SCOPES}
+                onChange={(e) => filter({ dataScope: e.target.value as PolicyQuery["dataScope"] })}
+              />
+              <SelectField
+                label="Roles"
+                placeholder="Any"
+                value={query.roles}
+                options={ROLE_USE}
+                onChange={(e) => filter({ roles: e.target.value as PolicyQuery["roles"] })}
+              />
+              <SelectField
+                label="Users"
+                placeholder="Any"
+                value={query.users}
+                options={USER_USE}
+                onChange={(e) => filter({ users: e.target.value as PolicyQuery["users"] })}
+              />
               <Checkbox
                 label="Show archived"
                 checked={query.archived}

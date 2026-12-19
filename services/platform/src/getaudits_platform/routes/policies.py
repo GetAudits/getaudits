@@ -32,6 +32,10 @@ ClaimsDep = Annotated[Claims, Depends(current_claims)]
 CompanyHeader = Annotated[str | None, Header(alias="X-Company-Id")]
 
 
+def _levels_of(row: dict[str, Any]) -> dict[str, str]:
+    return levels_from_grants(policy_view(row).capsule.grants)
+
+
 def _out(row: dict[str, Any]) -> PolicyOut:
     payload = row.get("policy_payload") or {}
     levels = levels_from_grants(policy_view(row).capsule.grants)
@@ -123,11 +127,30 @@ async def list_policies(
     search: str | None = None,
     licence: Annotated[str | None, Query(pattern="^(FULL|LITE|GUEST)$")] = None,
     status: Annotated[int, Query(ge=1, le=2, description="1 active, 2 archived")] = 1,
+    feature: Annotated[
+        str | None, Query(max_length=64, description="Sets granting this feature at any level")
+    ] = None,
+    scope: Annotated[
+        str | None, Query(pattern="^(all|limited)$", description="All data or a selection")
+    ] = None,
+    data_scope: Annotated[
+        str | None,
+        Query(
+            alias="dataScope",
+            pattern="^(companies|locations|tags|hierarchy|departments)$",
+            description="Sets selecting data this way",
+        ),
+    ] = None,
+    roles: Annotated[str | None, Query(pattern="^(used|unused)$")] = None,
+    users: Annotated[str | None, Query(pattern="^(with|without)$")] = None,
 ) -> Page[PolicyOut]:
     params = page_params(page, size)
     async with request_context(request, claims) as ctx:
         await check_company_header(ctx.cur, ctx.access, x_company_id)
         require_action(ctx.access, FEATURE, "policy:portal:view")
+        system_ids = (
+            await repo.system_policy_ids_with(ctx.cur, _levels_of, feature) if feature else []
+        )
         rows, total = await repo.policy_page(
             ctx.cur,
             status=status,
@@ -135,6 +158,12 @@ async def list_policies(
             licence=licence,
             limit=params.size,
             offset=params.offset,
+            feature=feature,
+            feature_system_ids=system_ids,
+            scope=scope,
+            data_scope=data_scope,
+            roles=roles,
+            users=users,
         )
     return Page[PolicyOut].build([_out(r) for r in rows], total, params)
 
@@ -150,6 +179,7 @@ async def create_policy(
             require_action(ctx.access, FEATURE, "policy:portal:create")
             policy_id = new_id()
             await departments_repo.check_ids(ctx.cur, body.department_ids)
+            await repo.check_selection(ctx.cur, body.location_ids, body.hierarchy_node_ids)
             await tags_repo.check_labels(ctx.cur, ctx.tenant_id, body.location_tags)
             requested = await requested_from_row(ctx.cur, _as_row(policy_id, body, payload))
             await enforce_set(ctx, requested)
@@ -209,6 +239,13 @@ async def update_policy(
             )
             await tags_repo.check_labels(
                 ctx.cur, ctx.tenant_id, body.location_tags, stored.get("locationTags") or []
+            )
+            await repo.check_selection(
+                ctx.cur,
+                body.location_ids,
+                body.hierarchy_node_ids,
+                stored.get("locationIds") or [],
+                stored.get("hierarchyNodeIds") or [],
             )
             requested = await requested_from_row(ctx.cur, _as_row(before["id"], body, payload))
             existing = await requested_from_row(ctx.cur, before)

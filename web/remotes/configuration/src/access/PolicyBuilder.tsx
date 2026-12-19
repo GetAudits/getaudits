@@ -12,7 +12,7 @@ import {
   TextField,
   type FormError,
 } from "@getaudits/ui-kit";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { listDepartments, DEFAULT_DEPARTMENT_QUERY, type DepartmentOut } from "../departments/departmentsApi";
 import { ACTIONS } from "../features";
 import { useTagOptions } from "../shared/useTagOptions";
@@ -31,6 +31,7 @@ import {
   type PolicyIn,
   type PolicyOut,
 } from "./accessApi";
+import { HierarchyPicker, LocationPicker } from "./DataPickers";
 
 const STEPS = ["Details", "Feature access", "Data access", "Review and save"];
 
@@ -71,6 +72,12 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
   const [companyIds, setCompanyIds] = useState<string[]>(policy?.companyIds ?? []);
   const [locationTags, setLocationTags] = useState<string[]>(policy?.locationTags ?? []);
   const [departmentIds, setDepartmentIds] = useState<string[]>(policy?.departmentIds ?? []);
+  const [locationIds, setLocationIds] = useState<string[]>(policy?.locationIds ?? []);
+  const [nodeIds, setNodeIds] = useState<string[]>(policy?.hierarchyNodeIds ?? []);
+  const [locationNames, setLocationNames] = useState<Record<string, string>>({});
+  const [nodeNames, setNodeNames] = useState<Record<string, string>>({});
+  const onLocationNames = useCallback((n: Record<string, string>) => setLocationNames(n), []);
+  const onNodeNames = useCallback((n: Record<string, string>) => setNodeNames(n), []);
   const [departments, setDepartments] = useState<DepartmentOut[] | null>(null);
   const canSeeDepartments = can(entitlement, ACTIONS.department.view);
   const [rows, setRows] = useState<CatalogueRowOut[] | null>(null);
@@ -111,6 +118,12 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
     const level = levels[feature] ?? "off";
     return allowed[feature]?.tier.includes(level) ? level : "off";
   };
+  /** Rows this set holds above the caller's own access (FR-002-28): kept, lowered, never raised. */
+  const aboveMe = (rows ?? []).filter((r) => {
+    const stored = initialLevels(policy)[r.feature] ?? "off";
+    const mine = allowed[r.feature]?.mine ?? ["off"];
+    return rank(stored) > rank(mine[mine.length - 1] ?? "off");
+  });
   const limitedByMe = (rows ?? []).some((r) => (allowed[r.feature]?.mine.length ?? 1) < (allowed[r.feature]?.tier.length ?? 1));
   const granted = (rows ?? []).filter((r) => levelOf(r.feature) !== "off");
   const labelOf = (feature: string) => rows?.find((r) => r.feature === feature)?.label ?? feature;
@@ -136,8 +149,8 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
         levels: Object.fromEntries((rows ?? []).map((r) => [r.feature, levelOf(r.feature)])),
         companyIds: specific ? companyIds : [],
         locationTags,
-        locationIds: policy?.locationIds ?? [],
-        hierarchyNodeIds: policy?.hierarchyNodeIds ?? [],
+        locationIds,
+        hierarchyNodeIds: nodeIds,
         departmentIds,
       });
     } catch (err) {
@@ -203,6 +216,12 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
     >
       <Stepper steps={STEPS} current={step} onSelect={setStep} label="Permission set steps" />
       <FormErrors errors={errors} />
+      {aboveMe.length ? (
+        <div className="ga-summary" role="note">
+          This set grants more than you hold for {aboveMe.map((r) => r.label).join(", ")}. Those parts are read only
+          above your own access: you can lower them, but not raise them.
+        </div>
+      ) : null}
       {refusal ? (
         <div className="ga-form-errors" role="alert">
           <p className="ga-form-errors__title">{refusal.message}</p>
@@ -260,7 +279,11 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
                         onChange={(e) => setLevels((l) => ({ ...l, [r.feature]: e.target.value as Level }))}
                       >
                         {LEVELS.map((l) => (
-                          <option key={l} value={l} disabled={!allowed[r.feature]?.mine.includes(l)}>
+                          <option
+                            key={l}
+                            value={l}
+                            disabled={!allowed[r.feature]?.mine.includes(l) && l !== levelOf(r.feature)}
+                          >
                             {LEVEL_LABEL[l]}
                           </option>
                         ))}
@@ -304,6 +327,13 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
               )
             ) : null}
           </fieldset>
+          <LocationPicker
+            radioName={`locations-${ids}`}
+            value={locationIds}
+            onChange={setLocationIds}
+            onNames={onLocationNames}
+          />
+          <HierarchyPicker value={nodeIds} onChange={setNodeIds} onNames={onNodeNames} />
           <TagField
             label="Location tags"
             hint={tagOptions.hint ?? "Locations with any of these tags are included, now and when tagged later."}
@@ -369,6 +399,12 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
                   .join(", ") || "none chosen"
               : "all"}
           </p>
+          {locationIds.length ? (
+            <p>Locations: {locationIds.map((id) => locationNames[id] ?? "Unavailable location").join(", ")}</p>
+          ) : null}
+          {nodeIds.length ? (
+            <p>Hierarchy nodes: {nodeIds.map((id) => nodeNames[id] ?? "Unavailable node").join(", ")}</p>
+          ) : null}
           {locationTags.length ? <p>Location tags: {locationTags.join(", ")}</p> : null}
         </section>
       ) : null}

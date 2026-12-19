@@ -15,7 +15,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Locations list, add, edit, archive | live, demo, admin | 001 | Built |
 | Users list, invite, edit, archive, restore, people tree, licence seats | live, demo, admin | 002 T5, T9 | Built |
 | Roles list, new role, edit, archive | live, demo, admin | 002 T6, T10 | Built |
-| Permissions (permission sets), new permission, preview access | live, demo, admin (Advanced > Permissions) | 002 T7, T10 | Built; hierarchy and tag selection in T10b |
+| Permissions (permission sets), new permission, preview access | live, demo, admin (Advanced > Permissions) | 002 T7, T10, T10b | Built; per-row extra capabilities (lock audit date, skip, reassign, reopen) arrive with the audits and schedules rows in 004 and 005 |
 | Tags and categories | live, demo, admin (report tags) | 002 T13, T13b | Built |
 | Departments, add department | live, demo | 002 T14 | Built (checklists column with group 3) |
 | Custom fields | live, demo, admin | 002 T15 | Built (association column with group 3) |

@@ -27,8 +27,8 @@ def _system_policy(db, tenant: dict, name: str) -> str:
     return _sql(
         db,
         tenant["tenant_id"],
-        "SELECT id FROM platform.policies WHERE name = %s AND is_system",
-        (name,),
+        "SELECT id FROM platform.policies WHERE tenant_id = %s AND name = %s AND is_system",
+        (tenant["tenant_id"], name),
     )[0][0]
 
 

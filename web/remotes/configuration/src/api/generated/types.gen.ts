@@ -3094,6 +3094,32 @@ export type ListPoliciesApiPlatformPoliciesGetData = {
          * 1 active, 2 archived
          */
         status?: number;
+        /**
+         * Feature
+         *
+         * Sets granting this feature at any level
+         */
+        feature?: string | null;
+        /**
+         * Scope
+         *
+         * All data or a selection
+         */
+        scope?: string | null;
+        /**
+         * Datascope
+         *
+         * Sets selecting data this way
+         */
+        dataScope?: string | null;
+        /**
+         * Roles
+         */
+        roles?: string | null;
+        /**
+         * Users
+         */
+        users?: string | null;
     };
     url: '/api/platform/policies';
 };

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from getaudits_shared.errors import ApiError
 from psycopg import AsyncCursor, sql
 from psycopg.types.json import Jsonb
 
@@ -80,9 +81,119 @@ async def _page(
     return list(await cur.fetchall()), total
 
 
-async def policy_page(cur, *, status, search, licence, limit, offset):
-    clause = _filters("p", status=status, search=search, licence=licence)
+# Payload keys behind each data scope filter value (FR-002-21).
+DATA_SCOPES = {
+    "companies": "entityIds",
+    "locations": "locationIds",
+    "tags": "locationTags",
+    "hierarchy": "hierarchyNodeIds",
+    "departments": "departmentIds",
+}
+_SCOPE_KEYS = ("entityIds", "locationIds", "locationTags", "hierarchyNodeIds")
+_ROLE_USE = (
+    "EXISTS (SELECT 1 FROM platform.role_policies rp"
+    " JOIN platform.roles r ON r.id = rp.role_id AND r.status = 1 WHERE rp.policy_id = p.id)"
+)
+_USER_USE = (
+    "EXISTS (SELECT 1 FROM platform.role_policies rp"
+    " JOIN platform.roles r ON r.id = rp.role_id AND r.status = 1"
+    " JOIN platform.user_roles ur ON ur.role_id = r.id"
+    " JOIN platform.users u ON u.id = ur.user_id AND u.status IN (1, 3)"
+    " WHERE rp.policy_id = p.id)"
+)
+
+
+def _has(key: str) -> sql.Composable:
+    return sql.SQL("jsonb_array_length(coalesce(p.policy_payload -> {}, '[]'::jsonb)) > 0").format(
+        sql.Literal(key)
+    )
+
+
+async def policy_page(
+    cur,
+    *,
+    status,
+    search,
+    licence,
+    limit,
+    offset,
+    feature: str | None = None,
+    feature_system_ids: list[str] | None = None,
+    scope: str | None = None,
+    data_scope: str | None = None,
+    roles: str | None = None,
+    users: str | None = None,
+):
+    where = [_filters("p", status=status, search=search, licence=licence)]
+    if feature:
+        # Custom sets keep their levels in the payload; system sets were matched in code.
+        where.append(
+            sql.SQL(
+                "(coalesce(p.policy_payload -> 'levels', '{{}}'::jsonb) ? {} OR p.id = ANY({}))"
+            ).format(sql.Literal(feature), sql.Literal(feature_system_ids or []))
+        )
+    if scope:
+        limited = sql.SQL("({})").format(sql.SQL(" OR ").join(_has(k) for k in _SCOPE_KEYS))
+        where.append(limited if scope == "limited" else sql.SQL("NOT {}").format(limited))
+    if data_scope:
+        where.append(_has(DATA_SCOPES[data_scope]))
+    if roles:
+        where.append(sql.SQL(_ROLE_USE if roles == "used" else f"NOT {_ROLE_USE}"))
+    if users:
+        where.append(sql.SQL(_USER_USE if users == "with" else f"NOT {_USER_USE}"))
+    clause = sql.SQL(" AND ").join(where)
     return await _page(cur, POLICY_SELECT, "policies", "p", clause, limit, offset)
+
+
+async def system_policy_ids_with(cur: AsyncCursor, levels_of, feature: str) -> list[str]:
+    """Ids of system sets granting `feature`; their grants live in code, not in a payload."""
+    await cur.execute(
+        "SELECT id, name, licence_type, is_system, policy_payload, status FROM platform.policies"
+        " WHERE is_system"
+    )
+    return [
+        row["id"] for row in await cur.fetchall() if levels_of(row).get(feature, "off") != "off"
+    ]
+
+
+async def check_selection(
+    cur: AsyncCursor,
+    location_ids: list[str],
+    node_ids: list[str],
+    keep_locations: list[str] | None = None,
+    keep_nodes: list[str] | None = None,
+) -> None:
+    """Specific locations and hierarchy nodes newly chosen in a set must be active records
+    (FR-002-25). Ones the set already held stay, so archiving a record never breaks a set."""
+    checks = (
+        (
+            "locations",
+            sorted(set(location_ids) - set(keep_locations or [])),
+            "invalid_location",
+            "Choose active locations",
+            "locationIds",
+        ),
+        (
+            "hierarchy_nodes",
+            sorted(set(node_ids) - set(keep_nodes or [])),
+            "invalid_hierarchy_node",
+            "Choose active hierarchy nodes",
+            "hierarchyNodeIds",
+        ),
+    )
+    for table, new, code, message, field in checks:
+        if not new:
+            continue
+        await cur.execute(
+            sql.SQL("SELECT id FROM {} WHERE id = ANY(%s) AND status = 1").format(
+                sql.Identifier("platform", table)
+            ),
+            (new,),
+        )
+        found = {r["id"] for r in await cur.fetchall()}
+        missing = [i for i in new if i not in found]
+        if missing:
+            raise ApiError(422, code, message, {field: missing})
 
 
 async def role_page(cur, *, status, search, licence, limit, offset):

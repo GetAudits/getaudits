@@ -7,6 +7,7 @@ import {
   createPolicyApiPlatformPoliciesPost,
   createRoleApiPlatformRolesPost,
   getCatalogueApiPlatformPermissionCatalogueGet,
+  getLocationApiPlatformLocationsLocationIdGet,
   listCompaniesApiPlatformCompaniesGet,
   listPoliciesApiPlatformPoliciesGet,
   listRolesApiPlatformRolesGet,
@@ -19,6 +20,7 @@ import type {
   CatalogueOut,
   CatalogueRowOut,
   CompanyOut,
+  LocationOut,
   PagePolicyOut,
   PageRoleOut,
   PolicyIn,
@@ -51,14 +53,74 @@ export function listRoles(client: Client, q: AccessQuery, signal?: AbortSignal):
   );
 }
 
-export function listPolicies(client: Client, q: AccessQuery, signal?: AbortSignal): Promise<PagePolicyOut> {
+/** Permission set list filters (FR-002-21); "" means any. */
+export type PolicyQuery = AccessQuery & {
+  search: string;
+  licence: "" | "FULL" | "LITE" | "GUEST";
+  feature: string;
+  scope: "" | "all" | "limited";
+  dataScope: "" | "companies" | "locations" | "tags" | "hierarchy" | "departments";
+  roles: "" | "used" | "unused";
+  users: "" | "with" | "without";
+};
+export const DEFAULT_POLICY_QUERY: PolicyQuery = {
+  ...DEFAULT_ACCESS_QUERY,
+  search: "",
+  licence: "",
+  feature: "",
+  scope: "",
+  dataScope: "",
+  roles: "",
+  users: "",
+};
+
+export function listPolicies(client: Client, q: PolicyQuery, signal?: AbortSignal): Promise<PagePolicyOut> {
   return unwrap(
     listPoliciesApiPlatformPoliciesGet({
       client,
       signal,
-      query: { page: q.page, size: q.size, status: q.archived ? 2 : 1 },
+      query: {
+        page: q.page,
+        size: q.size,
+        status: q.archived ? 2 : 1,
+        search: q.search || undefined,
+        licence: q.licence || undefined,
+        feature: q.feature || undefined,
+        scope: q.scope || undefined,
+        dataScope: q.dataScope || undefined,
+        roles: q.roles || undefined,
+        users: q.users || undefined,
+      },
     }),
   );
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "2 full, 1 read only" from a set's levels, highest first (FR-002-21). */
+export function accessSummary(levels: Record<string, string>): string {
+  const counts = [...LEVELS].reverse().flatMap((level) => {
+    const n = Object.values(levels).filter((l) => l === level).length;
+    return level !== "off" && n ? [`${n} ${LEVEL_LABEL[level]!.toLowerCase()}`] : [];
+  });
+  return counts.length ? counts.join(", ") : "No access";
+}
+
+/** Which data a set covers, or "All data" when it selects nothing (FR-002-21, 25). */
+export function scopeSummary(p: PolicyOut): string {
+  const parts = [
+    p.companyIds.length ? plural(p.companyIds.length, "company", "companies") : "",
+    p.locationIds.length ? plural(p.locationIds.length, "location", "locations") : "",
+    p.locationTags.length ? `Tags: ${p.locationTags.join(", ")}` : "",
+    p.hierarchyNodeIds.length ? plural(p.hierarchyNodeIds.length, "hierarchy node", "hierarchy nodes") : "",
+    p.departmentIds.length ? plural(p.departmentIds.length, "department", "departments") : "",
+  ].filter(Boolean);
+  return parts.length ? parts.join("; ") : "All data";
+}
+
+/** One location by id, for the names of locations a set already holds. */
+export function getLocation(client: Client, id: string, signal?: AbortSignal): Promise<LocationOut> {
+  return unwrap(getLocationApiPlatformLocationsLocationIdGet({ client, signal, path: { location_id: id } }));
 }
 
 /** Every active permission set, for the role form (a role holds at most 50). */
