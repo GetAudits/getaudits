@@ -161,7 +161,7 @@ async def test_sns_transport_publishes_each_event_with_its_kind():
             return {"MessageId": "x"}
 
     event = _event()
-    await SnsTransport("arn:aws:sns:eu-west-2:000000000000:events", client=Client()).send([event])
+    await SnsTransport("arn:aws:sns:test-region:000000000000:events", client=Client()).send([event])
     assert calls[0]["TopicArn"].endswith(":events")
     assert calls[0]["MessageAttributes"]["kind"] == {
         "DataType": "String",
