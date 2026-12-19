@@ -124,3 +124,26 @@ def test_without_others_only_own_audits_are_listed(api, tenant, in_tenant):
     assert ids(listed(api, tenant, headers=company_only)) == [w["b"]]
     r = api.client.get(f"{URL}/audits", headers=api.as_user(tenant, [CREATE]))
     assert r.status_code == 403
+
+
+def test_filter_options_come_from_what_the_caller_can_see(api, tenant, in_tenant):
+    """FR-005-23: names for the filters without the platform's company or user permissions."""
+    world(api, tenant, in_tenant)
+    r = api.client.get(f"{URL}/audits/filters", headers=api.as_user(tenant))
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["companies"] == [
+        {"id": COMPANY, "name": "Company One"},
+        {"id": OTHER_COMPANY, "name": "Company Two"},
+    ]
+    assert [c["name"] for c in out["checklists"]] == ["Fire safety", "Food hygiene"]
+    assert all(c["versions"] == [1] for c in out["checklists"])
+    assert [loc["name"] for loc in out["locations"]] == ["Harbour", "Main street"]
+    assert [a["name"] for a in out["auditors"]] == ["Ada Lovelace", "Grace Hopper"]
+    assert sorted(out["departmentIds"]) == sorted([DEPARTMENT, "9" * 32])
+    own = api.client.get(f"{URL}/audits/filters", headers=api.as_user(tenant, [VIEW])).json()
+    assert [a["name"] for a in own["auditors"]] == ["Ada Lovelace"]
+    assert (
+        api.client.get(f"{URL}/audits/filters", headers=api.as_user(tenant, [CREATE])).status_code
+        == 403
+    )

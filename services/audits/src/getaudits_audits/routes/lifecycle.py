@@ -27,6 +27,7 @@ from getaudits_audits.schemas import (
     AuditOut,
     AuditPage,
     AuditRow,
+    FilterOptionsOut,
     ReasonIn,
 )
 from getaudits_audits.submit import problems
@@ -59,6 +60,51 @@ def _size(size: int) -> None:
 def _like(text: str) -> str:
     escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return f"%{escaped}%"
+
+
+@router.get(
+    "/audits/filters",
+    response_model=FilterOptionsOut,
+    response_model_by_alias=True,
+    summary="Names for the list filters, from the audits the caller can see (FR-005-23)",
+)
+async def filter_options(ctx: Context) -> FilterOptionsOut:
+    ctx.require(VIEW)
+    visible = ctx.visible_sql(VIEW, "a")
+
+    async def pairs(id_col: str, name_col: str) -> list[dict[str, Any]]:
+        # The latest name wins when a copy was renamed; names sort for the dropdowns.
+        await ctx.cur.execute(
+            sql.SQL(
+                "SELECT DISTINCT ON (a.{id}) a.{id} AS id, a.{name} AS name"
+                " FROM audits.audits a WHERE {visible} ORDER BY a.{id}, a.updated_at DESC"
+            ).format(id=sql.Identifier(id_col), name=sql.Identifier(name_col), visible=visible)
+        )
+        return sorted(await ctx.cur.fetchall(), key=lambda r: (r["name"].lower(), r["id"]))
+
+    await ctx.cur.execute(
+        sql.SQL(
+            "SELECT a.checklist_id AS id,"
+            " (array_agg(a.checklist_name ORDER BY a.updated_at DESC))[1] AS name,"
+            " array_agg(DISTINCT a.version_number ORDER BY a.version_number) AS versions"
+            " FROM audits.audits a WHERE {visible} GROUP BY a.checklist_id"
+        ).format(visible=visible)
+    )
+    checklists = sorted(await ctx.cur.fetchall(), key=lambda r: (r["name"].lower(), r["id"]))
+    await ctx.cur.execute(
+        sql.SQL(
+            "SELECT DISTINCT unnest(a.department_ids)::text AS id FROM audits.audits a"
+            " WHERE {visible} ORDER BY 1"
+        ).format(visible=visible)
+    )
+    departments = [r["id"].strip() for r in await ctx.cur.fetchall()]
+    return FilterOptionsOut(
+        companies=await pairs("company_id", "company_name"),
+        checklists=checklists,
+        locations=await pairs("location_id", "location_name"),
+        auditors=await pairs("auditor_id", "auditor_name"),
+        department_ids=departments,
+    )
 
 
 @router.get(

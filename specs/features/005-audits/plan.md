@@ -90,6 +90,7 @@ Indexes: (tenant_id, updated_at desc), (tenant_id, auditor_id), (tenant_id, loca
 | `GET /checklists/startable` | create | published versions copied here that the grant's checklist selection allows, grouped by department; `locationId` narrows by the remote-supplied association list |
 | `POST /audits` | create | company, location copy, checklist id (latest copied version), date, auditor (others needed for another person), setup answers, occurrence id; 422 `checklist_not_available`, 403 `out_of_scope` |
 | `GET /audits` | view | FR-005-22, 23 filters, search, sort, page; archived filter; own only without `others` |
+| `GET /audits/filters` | view | names for the list filters (companies, checklists with versions, locations, auditors, department ids) from the audits the caller can see; added in T11 so viewers without platform permissions get working filters |
 | `GET /audits/{id}` | view | with the version content |
 | `PUT /audits/{id}/answers` | edit | A9; BR-005-05 checks; returns revision and running score |
 | `POST /audits/{id}/submit` | edit | 422 `incomplete` with problems (question id, code: `required`, `photo_required`, `comment_required`, `uploads_pending`) |
