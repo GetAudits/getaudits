@@ -159,6 +159,20 @@ export class SaveQueue {
     await this.store.clear(this.auditId);
   }
 
+  /** Sends what waits now; resolves once saved, or with the failure that stopped it. */
+  settle(): Promise<QueueState> {
+    if (!this.hasWaiting || this.state.status === "conflict") return Promise.resolve(this.state);
+    return new Promise((resolve) => {
+      const off = this.subscribe((s) => {
+        if (s.status === "saved" || s.status === "conflict" || s.status === "offline" || s.status === "error") {
+          off();
+          resolve(s);
+        }
+      });
+      this.flush();
+    });
+  }
+
   dispose(): void {
     this.stopped = true;
     if (this.timer !== null) this.clearTimer(this.timer);

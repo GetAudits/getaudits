@@ -262,8 +262,10 @@ describe("run screen", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
-  it("does not open a submitted audit for answering", async () => {
+  it("shows a submitted audit read only instead of opening it for answering", async () => {
     setup(audit({ status: "submitted", submittedAt: "2026-12-18T11:00:00Z" }));
-    expect(await screen.findByText("This audit is submitted")).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("Status").nextElementSibling?.textContent).toBe("Submitted"));
+    expect(screen.queryByRole("button", { name: "Submit audit" })).toBeNull();
+    expect(screen.queryByRole("spinbutton")).toBeNull();
   });
 });
