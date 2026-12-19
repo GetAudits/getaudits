@@ -94,15 +94,37 @@ export const SETUP_FIELDS = [
 ];
 
 /** A fake of the audits service (and the platform picks and lookups) behind the host's API client. */
-export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS } = {}) {
+export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS; audit?: Record<string, unknown> } = {}) {
   const rows = structuredClone(initial);
+  /** One full audit for the run screen; saves follow the service's revision rule. */
+  const audit = options.audit ? structuredClone(options.audit) : null;
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
+  let networkUp = true;
 
   function handle(call: Call): Response {
     const { method, path, query } = call;
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
+    if (audit && path === `/api/audits/audits/${audit.id as string}`) {
+      if (method === "GET") return json(200, audit);
+    }
+    if (audit && method === "PUT" && path === `/api/audits/audits/${audit.id as string}/answers`) {
+      const body = call.body as { baseRevision: number; changes: { questionId: string; value?: unknown; clear?: boolean; note?: string }[] };
+      if (body.baseRevision !== audit.revision) {
+        return problem(409, "stale_revision", "The audit changed since it was opened.", { revision: audit.revision });
+      }
+      const answers = audit.answers as Record<string, { value?: unknown; note?: string | null }>;
+      for (const c of body.changes) {
+        const prev = answers[c.questionId] ?? {};
+        if (c.clear) prev.value = null;
+        else if ("value" in c) prev.value = c.value;
+        if (c.note !== undefined) prev.note = c.note || null;
+        answers[c.questionId] = prev;
+      }
+      audit.revision = (audit.revision as number) + 1;
+      return json(200, { revision: audit.revision, score: 0, maxScore: 0, percentage: null, failedCount: 0 });
+    }
     if (method === "GET" && path === "/api/platform/lookups") {
       return json(200, { tags: [], departments: [{ id: DEPT, name: "Kitchen" }] });
     }
@@ -148,6 +170,7 @@ export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS 
       const body = typeof init.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
       const call = { method, path: url.pathname, query: url.searchParams, body };
       calls.push(call);
+      if (!networkUp) throw new TypeError("Failed to fetch");
       return handle(call);
     },
   };
@@ -155,6 +178,15 @@ export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS 
     apiClient,
     calls,
     rows,
+    audit,
+    /** While down, every request fails as if the connection dropped. */
+    network(up: boolean) {
+      networkUp = up;
+    },
+    /** The bodies of answer saves, in order. */
+    saves(): Record<string, unknown>[] {
+      return calls.filter((c) => c.method === "PUT" && c.path.endsWith("/answers")).map((c) => c.body);
+    },
     /** The query of the last list request. */
     lastList(): URLSearchParams {
       const found = calls.filter((c) => c.method === "GET" && c.path === "/api/audits/audits");

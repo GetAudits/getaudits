@@ -27,7 +27,12 @@ _PYTHON_ROOT = ["pyproject.toml", "uv.lock", ".python-version"]
 
 AREAS: dict[str, list[str]] = {
     # ruff, pytest against Postgres, OpenAPI checks and the image of the platform service
-    "platform": ["services/platform/", "services/shared/", *_PYTHON_ROOT],
+    "platform": [
+        "services/platform/",
+        "services/shared/",
+        "web/packages/checklist/tests/answerCases.json",  # read by services/shared tests
+        *_PYTHON_ROOT,
+    ],
     # the container image: only when how it is built or what it installs changes (code changes
     # are covered by the tests; the deploy builds the image every time)
     "image": [
@@ -64,6 +69,7 @@ AREAS: dict[str, list[str]] = {
         "services/shared/",
         "web/packages/checklist/tests/scoreCases.json",  # shared with the web package
         "web/packages/checklist/tests/submitCases.json",
+        "web/packages/checklist/tests/answerCases.json",
         *_PYTHON_ROOT,
     ],
     "audits_image": [
