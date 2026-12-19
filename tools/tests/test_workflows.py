@@ -23,6 +23,7 @@ CHECK_JOBS = [
     "forms",
     "schedules",
     "audits",
+    "actions",
     "web",
     "infra",
     "templates",
@@ -89,6 +90,17 @@ COMMANDS: dict[str, list[str]] = {
         "getaudits_audits.export_openapi --check",
         "services/audits/openapi.json",
         "docker build -f services/audits/Dockerfile",
+    ],
+    # 006 T5: the actions service is checked the same way; deploys come with T28.
+    "actions": [
+        "postgres:16",
+        "GETAUDITS_TEST_DATABASE_URL",
+        "uv run ruff check services/actions",
+        "uv run ruff format --check services/actions",
+        "uv run pytest services/actions",
+        "getaudits_actions.export_openapi --check",
+        "services/actions/openapi.json",
+        "docker build -f services/actions/Dockerfile",
     ],
     "web": [
         "pnpm install --frozen-lockfile",
@@ -201,7 +213,7 @@ def test_drafts_and_main_spend_no_minutes_until_deploys_exist() -> None:
 
 
 @pytest.mark.parametrize(
-    "job", ["platform", "forms", "schedules", "audits", "web", "infra", "templates"]
+    "job", ["platform", "forms", "schedules", "audits", "actions", "web", "infra", "templates"]
 )
 def test_each_area_job_runs_only_when_its_area_changed(job: str) -> None:
     block = JOBS[job]
@@ -214,6 +226,7 @@ def test_image_builds_only_when_its_recipe_changed() -> None:
     assert "if: needs.changes.outputs.forms_image == 'true'" in JOBS["forms"]
     assert "if: needs.changes.outputs.schedules_image == 'true'" in JOBS["schedules"]
     assert "if: needs.changes.outputs.audits_image == 'true'" in JOBS["audits"]
+    assert "if: needs.changes.outputs.actions_image == 'true'" in JOBS["actions"]
 
 
 def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None:
