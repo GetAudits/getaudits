@@ -7,8 +7,10 @@ from getaudits_platform.features import (
     CONFIGURATION_ROWS,
     LEVELS,
     actions_for,
+    extra_actions,
     tier_violations,
 )
+from getaudits_platform.policy_payload import extras_from_grants, grants_for, levels_from_grants
 
 CONFIG_KEYS = {
     "feat:companies",
@@ -68,15 +70,13 @@ def test_checklists_row_is_live_with_the_003_ceilings():
     assert row.ceiling == {"FULL": "full", "LITE": "read", "GUEST": "read"}
     assert set(SYSTEM_GRANTS["FULL"]["feat:checklists"]) == actions_for(row, "full")
     view = ("checklist:portal:view",)
-    assert SYSTEM_GRANTS["LITE"] == {"feat:checklists": view}
-    assert SYSTEM_GRANTS["GUEST"] == {"feat:checklists": view}
+    assert SYSTEM_GRANTS["LITE"]["feat:checklists"] == view
+    assert SYSTEM_GRANTS["GUEST"]["feat:checklists"] == view
 
 
 def test_rows_of_modules_not_built_are_coming_soon_and_not_grantable():
     soon = [r for r in CATALOGUE if r.coming_soon]
-    assert {"feat:dashboards", "feat:reports", "feat:schedules", "feat:tasks"} <= {
-        r.feature for r in soon
-    }
+    assert {"feat:dashboards", "feat:reports", "feat:tasks"} <= {r.feature for r in soon}
     violations = tier_violations("FULL", {"feat:reports": ["report:portal:view"]})
     assert violations == [("feat:reports", "report:portal:view", "coming_soon")]
 
@@ -111,4 +111,67 @@ def test_catalogue_endpoint_lists_rows_for_any_signed_in_user(api, seeded):
     assert dept["ceiling"] == {"FULL": "full", "LITE": "off", "GUEST": "off"}
     assert dept["actionsByLevel"]["read"] == ["department:portal:view"]
     assert dept["comingSoon"] is False
+    assert dept["extras"] == []
     assert body["levels"] == ["off", "read", "edit", "full"]
+    schedules = rows["feat:schedules"]
+    assert {e["name"]: e["tiers"] for e in schedules["extras"]} == {
+        "skip": ["FULL", "LITE"],
+        "lock": ["FULL"],
+        "reassign": ["FULL"],
+        "others": ["FULL", "LITE"],
+    }
+    assert next(e for e in schedules["extras"] if e["name"] == "skip")["action"] == (
+        "schedule:portal:skip"
+    )
+
+
+def test_schedules_row_is_live_with_the_004_ceilings_and_extras():
+    """004 plan A5, spec Q3: Full manages schedules; Lite and Guest read them."""
+    row = next(r for r in CATALOGUE if r.feature == "feat:schedules")
+    assert not row.coming_soon
+    assert row.ceiling == {"FULL": "full", "LITE": "read", "GUEST": "read"}
+    assert set(extra_actions(row)) == {
+        "schedule:portal:skip",
+        "schedule:portal:lock",
+        "schedule:portal:reassign",
+        "schedule:portal:others",
+    }
+    # Admins hold every action, extras included; the system Lite and Guest sets hold none.
+    assert set(SYSTEM_GRANTS["FULL"]["feat:schedules"]) == actions_for(row, "full") | set(
+        extra_actions(row)
+    )
+    assert SYSTEM_GRANTS["LITE"]["feat:schedules"] == ("schedule:portal:view",)
+    assert SYSTEM_GRANTS["GUEST"]["feat:schedules"] == ("schedule:portal:view",)
+
+
+def test_extras_follow_the_tier_and_need_the_row():
+    """AC-004-10."""
+    skip_and_others = {"feat:schedules": ["schedule:portal:view", "schedule:portal:skip"]}
+    assert tier_violations("LITE", skip_and_others) == []
+    lock = {"feat:schedules": ["schedule:portal:view", "schedule:portal:lock"]}
+    assert tier_violations("LITE", lock) == [
+        ("feat:schedules", "schedule:portal:lock", "above_licence")
+    ]
+    assert tier_violations("GUEST", skip_and_others) == [
+        ("feat:schedules", "schedule:portal:skip", "above_licence")
+    ]
+    without_row = {"feat:schedules": ["schedule:portal:skip"]}
+    assert tier_violations("FULL", without_row) == [
+        ("feat:schedules", "schedule:portal:skip", "extra_without_row")
+    ]
+
+
+def test_extras_round_trip_through_grants():
+    levels = {"feat:schedules": "read"}
+    extras = {"feat:schedules": ["others", "skip"]}
+    grants = grants_for(levels, extras)
+    assert grants["feat:schedules"] == (
+        "schedule:portal:others",
+        "schedule:portal:skip",
+        "schedule:portal:view",
+    )
+    assert levels_from_grants(grants)["feat:schedules"] == "read"
+    assert extras_from_grants(grants) == {"feat:schedules": ["others", "skip"]}
+    assert grants_for(levels, {"feat:schedules": ["nope"]})["feat:schedules"][0] == (
+        "schedule:portal:nope"
+    )

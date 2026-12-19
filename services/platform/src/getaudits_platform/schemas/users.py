@@ -104,3 +104,19 @@ class PersonNode(ApiModel):
 
 class PeopleTreeOut(ApiModel):
     items: list[PersonNode]
+
+
+class ResponsibleUser(ApiModel):
+    id: str
+    name: str
+
+
+class ResponsibleAtLocation(ApiModel):
+    location_id: str
+    users: list[ResponsibleUser]
+
+
+class ResponsibleOut(ApiModel):
+    """004 FR-004-04, plan A6: per location, the users responsible for it."""
+
+    items: list[ResponsibleAtLocation]

@@ -132,6 +132,69 @@ describe("Permission set builder", () => {
     expect(within(dialog).getByText(/Levels above your own access cannot be chosen/)).toBeTruthy();
   });
 
+  const SCHEDULE_ACTIONS = ["view", "create", "edit", "archive", "skip", "lock", "reassign", "others"].map(
+    (v) => `schedule:portal:${v}`,
+  );
+
+  async function toFeatureAccess(user: ReturnType<typeof userEvent.setup>, tier: string) {
+    await screen.findByRole("table", { name: "Permission sets" });
+    await user.click(screen.getByRole("button", { name: "New permission set" }));
+    const dialog = await screen.findByRole("dialog", { name: "New permission set" });
+    await user.type(within(dialog).getByLabelText(/Name/), "Shift leads");
+    await user.selectOptions(within(dialog).getByLabelText(/Licence/), tier);
+    await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    await within(dialog).findByLabelText("Schedules level");
+    return dialog;
+  }
+
+  const extra = (dialog: HTMLElement, label: RegExp) => within(dialog).getByLabelText(label) as HTMLInputElement;
+
+  it("offers a row's extras within the licence, only once the row is on, and saves them (FR-004-28)", async () => {
+    const { platform, user, container } = setup(<PermissionsPage />, {
+      ...REQUIRED_FEATURES,
+      "feat:schedules": SCHEDULE_ACTIONS,
+    });
+    const dialog = await toFeatureAccess(user, "LITE");
+    expect(extra(dialog, /Skip occurrences/).disabled).toBe(true);
+    await user.selectOptions(within(dialog).getByLabelText("Schedules level"), "read");
+    expect(extra(dialog, /Skip occurrences/).disabled).toBe(false);
+    expect(extra(dialog, /others' occurrences/).disabled).toBe(false);
+    expect(extra(dialog, /Lock schedules/).disabled).toBe(true);
+    expect(extra(dialog, /Reassign occurrences/).disabled).toBe(true);
+    expect(within(dialog).getAllByText(/Not available on the Lite licence/).length).toBe(2);
+    await user.click(extra(dialog, /Skip occurrences/));
+    await user.click(extra(dialog, /others' occurrences/));
+    expect((await axe(container)).violations).toEqual([]);
+    for (let i = 0; i < 2; i++) await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    const review = within(dialog).getByRole("region", { name: "Review" });
+    expect(within(review).getByText(/Schedules: Read only, plus skip occurrences, see and act on others' occurrences/i)).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Save permission set" }));
+    await waitFor(() => expect(sent(platform, "POST", "/api/platform/policies")).toBeTruthy());
+    expect(sent(platform, "POST", "/api/platform/policies")).toMatchObject({
+      licenceType: "LITE",
+      levels: { "feat:schedules": "read" },
+      extras: { "feat:schedules": ["skip", "others"] },
+    });
+  });
+
+  it("drops extras when the row is turned off and does not offer extras the caller lacks", async () => {
+    const { platform, user } = setup(<PermissionsPage />, {
+      ...REQUIRED_FEATURES,
+      "feat:schedules": SCHEDULE_ACTIONS.filter((a) => a !== "schedule:portal:lock"),
+    });
+    const dialog = await toFeatureAccess(user, "FULL");
+    await user.selectOptions(within(dialog).getByLabelText("Schedules level"), "full");
+    expect(extra(dialog, /Lock schedules/).disabled).toBe(true);
+    expect(extra(dialog, /Reassign occurrences/).disabled).toBe(false);
+    await user.click(extra(dialog, /Reassign occurrences/));
+    await user.selectOptions(within(dialog).getByLabelText("Schedules level"), "off");
+    expect(extra(dialog, /Reassign occurrences/).checked).toBe(false);
+    for (let i = 0; i < 2; i++) await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    await user.click(within(dialog).getByRole("button", { name: "Save permission set" }));
+    await waitFor(() => expect(sent(platform, "POST", "/api/platform/policies")).toBeTruthy());
+    expect(sent(platform, "POST", "/api/platform/policies").extras).toEqual({});
+  });
+
   it("shows the server's ceiling refusal", async () => {
     const { platform, user } = setup(<PermissionsPage />);
     await screen.findByRole("table", { name: "Permission sets" });

@@ -34,6 +34,19 @@ function row(feature: string, entity: string, label: string, comingSoon = false)
 /** Labels the tag pickers offer (GET /tag-labels). */
 export const TAG_LABELS = ["kitchen", "night", "north", "Region: North"];
 
+/** A row with extra capabilities (004 FR-004-28): Lite may read and hold skip and others. */
+const schedules = {
+  ...row("feat:schedules", "schedule", "Schedules"),
+  group: "audits",
+  ceiling: { FULL: "full", LITE: "read", GUEST: "read" },
+  extras: [
+    { name: "skip", action: "schedule:portal:skip", tiers: ["FULL", "LITE"] },
+    { name: "lock", action: "schedule:portal:lock", tiers: ["FULL"] },
+    { name: "reassign", action: "schedule:portal:reassign", tiers: ["FULL"] },
+    { name: "others", action: "schedule:portal:others", tiers: ["FULL", "LITE"] },
+  ],
+};
+
 export const CATALOGUE = {
   levels: LEVELS,
   rows: [
@@ -41,6 +54,7 @@ export const CATALOGUE = {
     row("feat:locations", "location", "Locations"),
     row("feat:users", "user", "Users"),
     row("feat:checklists", "checklist", "Checklists", true),
+    schedules,
   ],
 };
 

@@ -245,6 +245,42 @@ async def activity(
     return list(await cur.fetchall()), total
 
 
+async def active_locations(cur: AsyncCursor, location_ids: list[str]) -> dict[str, str]:
+    """Location id to company id, for the active locations among the ids (this tenant only)."""
+    await cur.execute(
+        "SELECT id, company_id FROM platform.locations WHERE status = 1 AND id::text = ANY(%s)",
+        (location_ids,),
+    )
+    return {row["id"]: row["company_id"] for row in await cur.fetchall()}
+
+
+async def responsible_candidates(cur: AsyncCursor, location_ids: list[str]) -> list[dict[str, Any]]:
+    """Active, unexpired users responsible for any of the locations (004 FR-004-04)."""
+    await cur.execute(
+        "SELECT id, name, licence_type, responsible_location_ids::text[] AS responsible"
+        " FROM platform.users"
+        " WHERE status = 1 AND (licence_expires_at IS NULL OR licence_expires_at > now())"
+        " AND responsible_location_ids::text[] && %s::text[]"
+        " ORDER BY name, id",
+        (location_ids,),
+    )
+    return list(await cur.fetchall())
+
+
+async def policies_of_users(cur: AsyncCursor, user_ids: list[str]) -> list[dict[str, Any]]:
+    """The active permission sets of each user, through their active roles."""
+    await cur.execute(
+        "SELECT DISTINCT ur.user_id, p.id, p.name, p.licence_type, p.is_system, p.policy_payload"
+        " FROM platform.user_roles ur"
+        " JOIN platform.roles r ON r.id = ur.role_id AND r.status = 1"
+        " JOIN platform.role_policies rp ON rp.role_id = r.id"
+        " JOIN platform.policies p ON p.id = rp.policy_id AND p.status = 1"
+        " WHERE ur.user_id::text = ANY(%s) ORDER BY ur.user_id, p.id",
+        (user_ids,),
+    )
+    return list(await cur.fetchall())
+
+
 async def people(cur: AsyncCursor) -> list[dict[str, Any]]:
     await cur.execute(
         "SELECT id, name, reports_to_user_id FROM platform.users WHERE status IN (1, 3)"

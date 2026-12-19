@@ -35,10 +35,22 @@ class Row:
     group: str
     ceiling: Mapping[str, str] = field(default_factory=lambda: dict(CONFIG_CEILING))
     coming_soon: bool = False
+    # Extra capabilities granted on top of a level (002 FR-002-23; 004 plan A5): name to the
+    # licence tiers allowed to hold it. An extra needs at least read on its row.
+    extras: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 def actions_for(row: Row, level: str) -> frozenset[str]:
     return frozenset(f"{row.entity}:portal:{verb}" for verb in LEVEL_VERBS[level])
+
+
+def extra_action(row: Row, name: str) -> str:
+    return f"{row.entity}:portal:{name}"
+
+
+def extra_actions(row: Row) -> dict[str, str]:
+    """Action name to extra name, for every extra the row offers."""
+    return {extra_action(row, name): name for name in row.extras}
 
 
 CONFIGURATION_ROWS: tuple[Row, ...] = (
@@ -76,6 +88,20 @@ MODULE_ROWS: tuple[Row, ...] = (
         "audits",
         ceiling={"FULL": "full", "LITE": "read", "GUEST": "read"},
     ),
+    # 004 plan A5, spec Q3: managers plan schedules; Lite and Guest read their own occurrences.
+    Row(
+        "feat:schedules",
+        "schedule",
+        "Schedules",
+        "schedules",
+        ceiling={"FULL": "full", "LITE": "read", "GUEST": "read"},
+        extras={
+            "skip": ("FULL", "LITE"),
+            "lock": ("FULL",),
+            "reassign": ("FULL",),
+            "others": ("FULL", "LITE"),
+        },
+    ),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -93,7 +119,6 @@ COMING_SOON_ROWS: tuple[Row, ...] = (
     _soon("feat:dashboards", "dashboard", "Dashboards", "reports", "off", "off"),
     _soon("feat:tasks", "task", "Tasks and actions", "tasks", "edit", "read"),
     _soon("feat:action_settings", "action_setting", "Action settings", "tasks", "off", "off"),
-    _soon("feat:schedules", "schedule", "Schedules", "schedules", "off", "off"),
     _soon("feat:settings", "setting", "Settings", "configuration", "off", "off"),
 )
 
@@ -104,7 +129,10 @@ BY_FEATURE: dict[str, Row] = {row.feature: row for row in CATALOGUE}
 def full_grants() -> dict[str, tuple[str, ...]]:
     """Every shipped row at full: the system FULL policy (Admin and Owner)."""
     rows = CONFIGURATION_ROWS + MODULE_ROWS
-    return {row.feature: tuple(sorted(actions_for(row, "full"))) for row in rows}
+    return {
+        row.feature: tuple(sorted(actions_for(row, "full") | set(extra_actions(row))))
+        for row in rows
+    }
 
 
 def ceiling_grants(tier: str) -> dict[str, tuple[str, ...]]:
@@ -118,9 +146,19 @@ def ceiling_grants(tier: str) -> dict[str, tuple[str, ...]]:
 
 
 # Access grants (ADR-005, 003 plan A2): which rows and scope dimensions each module service gets.
-SERVICE_ROWS: dict[str, tuple[str, ...]] = {"forms": ("feat:checklists",)}
+SERVICE_ROWS: dict[str, tuple[str, ...]] = {
+    "forms": ("feat:checklists",),
+    "schedules": ("feat:schedules",),  # 004 plan A7
+}
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
+    "schedules": (
+        "entity_ids",
+        "location_ids",
+        "checklist_ids",
+        "department_ids",
+        "checklist_tag_ids",
+    ),
 }
 # Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.
 CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})
@@ -129,18 +167,25 @@ CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})
 def tier_violations(tier: str, grants: Mapping[str, Iterable[str]]) -> list[tuple[str, str, str]]:
     """(feature, action, reason) for each requested action the catalogue or tier refuses.
 
-    Reasons: unknown_feature, unknown_action, coming_soon, above_licence.
+    Reasons: unknown_feature, unknown_action, coming_soon, above_licence, extra_without_row.
     """
     out: list[tuple[str, str, str]] = []
     for feature, actions in grants.items():
         row = BY_FEATURE.get(feature)
+        held = set(actions)
         for action in sorted(actions):
             if row is None:
                 out.append((feature, action, "unknown_feature"))
-            elif action not in actions_for(row, "full"):
+                continue
+            extra = extra_actions(row).get(action)
+            if extra is None and action not in actions_for(row, "full"):
                 out.append((feature, action, "unknown_action"))
             elif row.coming_soon:
                 out.append((feature, action, "coming_soon"))
-            elif action not in actions_for(row, row.ceiling[tier]):
+            elif extra is not None and tier not in row.extras[extra]:
+                out.append((feature, action, "above_licence"))
+            elif extra is not None and not actions_for(row, "read") <= held:
+                out.append((feature, action, "extra_without_row"))
+            elif extra is None and action not in actions_for(row, row.ceiling[tier]):
                 out.append((feature, action, "above_licence"))
     return out

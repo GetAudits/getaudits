@@ -47,10 +47,18 @@ class GrantCapsule(BaseModel):
     checklist_ids: list[str] = Field(default_factory=list)
     department_ids: list[str] = Field(default_factory=list)
     checklist_tag_ids: list[str] = Field(default_factory=list)
+    # Company and location scope (004 plan A7). Empty means no restriction (plan A6).
+    entity_ids: list[str] = Field(default_factory=list)
+    location_ids: list[str] = Field(default_factory=list)
 
     @property
     def limits_checklists(self) -> bool:
         return bool(self.checklist_ids or self.department_ids or self.checklist_tag_ids)
+
+    def covers_location(self, company_id: str, location_id: str) -> bool:
+        entity_ok = not self.entity_ids or company_id in self.entity_ids
+        location_ok = not self.location_ids or location_id in self.location_ids
+        return entity_ok and location_ok
 
 
 class GrantClaims(BaseModel):
@@ -193,6 +201,8 @@ def issue_grant(
                         ("k", c.checklist_ids),
                         ("kd", c.department_ids),
                         ("kt", c.checklist_tag_ids),
+                        ("e", c.entity_ids),
+                        ("l", c.location_ids),
                     )
                     if value
                 },
@@ -268,6 +278,8 @@ class GrantVerifier:
                         checklist_ids=c.get("k", []),
                         department_ids=c.get("kd", []),
                         checklist_tag_ids=c.get("kt", []),
+                        entity_ids=c.get("e", []),
+                        location_ids=c.get("l", []),
                     )
                     for c in payload.get("caps", [])
                 ],

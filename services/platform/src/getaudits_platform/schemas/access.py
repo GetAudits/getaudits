@@ -13,6 +13,7 @@ Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
 Tag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Tier = Literal["FULL", "LITE", "GUEST"]
 Level = Literal["off", "read", "edit", "full"]
+ExtraName = Annotated[str, StringConstraints(pattern=r"^[a-z_]{1,40}$")]
 
 
 class PolicyIn(ApiModel):
@@ -30,6 +31,9 @@ class PolicyIn(ApiModel):
     checklist_ids: list[Id] = Field(default_factory=list, description="Specific checklists")
     checklist_tag_ids: list[Id] = Field(
         default_factory=list, description="Checklists by tag (dynamic)"
+    )
+    extras: dict[str, list[ExtraName]] = Field(
+        default_factory=dict, description="Feature key to extra capabilities (004 plan A5)"
     )
 
 
@@ -49,6 +53,8 @@ class PolicyOut(ApiModel):
     # Added in 002 T19 with defaults, so older clients keep working (contract check).
     checklist_ids: list[str] = Field(default_factory=list)
     checklist_tag_ids: list[str] = Field(default_factory=list)
+    # Added in 004 T1 with a default, so older clients keep working (contract check).
+    extras: dict[str, list[str]] = Field(default_factory=dict)
     role_count: int
     user_count: int
     created_at: datetime

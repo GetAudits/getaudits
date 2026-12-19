@@ -79,6 +79,8 @@ def reduce_capsules(views: list[Any], service: str) -> list[GrantCapsule]:
                 checklist_ids=_dimension(capsule, "checklist_ids", dimensions),
                 department_ids=_dimension(capsule, "department_ids", dimensions),
                 checklist_tag_ids=_dimension(capsule, "checklist_tag_ids", dimensions),
+                entity_ids=_dimension(capsule, "entity_ids", dimensions),
+                location_ids=_dimension(capsule, "location_ids", dimensions),
             )
         )
     return out
