@@ -33,10 +33,13 @@ def test_admin_gets_the_company_locations_and_active_people(api, world):
     assert place["timeZone"] == "Asia/Kolkata"
     assert place["companyId"] == tenant["companies"][0]
     assert place["tags"] == ["demo"]
-    people = {p["id"] for p in body["users"]}
+    # Codes and emails let the CSV import resolve rows (004 T14; plan A12).
+    assert place["code"] == f"{tenant['code']}-LOC-00001"
+    people = {p["id"]: p for p in body["users"]}
     assert tenant["users"]["admin"]["id"] in people
     assert tenant["users"]["auditor"]["id"] in people
-    assert all(set(p) == {"id", "name", "tags"} for p in body["users"])
+    assert people[tenant["users"]["admin"]["id"]]["email"] == "admin.a@example.test"
+    assert all(set(p) == {"id", "name", "email", "tags"} for p in body["users"])
 
 
 def test_location_scope_limits_the_locations(api, world, schedules_user):

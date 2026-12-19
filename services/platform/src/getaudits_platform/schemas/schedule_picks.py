@@ -6,6 +6,7 @@ from getaudits_platform.schemas.base import ApiModel
 class PickLocation(ApiModel):
     id: str
     name: str
+    code: str = ""
     time_zone: str
     company_id: str
     tags: list[str]
@@ -14,6 +15,7 @@ class PickLocation(ApiModel):
 class PickPerson(ApiModel):
     id: str
     name: str
+    email: str | None = None
     tags: list[str]
 
 

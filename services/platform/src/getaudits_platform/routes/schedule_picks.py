@@ -47,7 +47,7 @@ async def schedule_picks(
         if not capsules:
             raise ApiError(403, "forbidden", "Not allowed: schedule:portal:create")
         await ctx.cur.execute(
-            "SELECT id, name, time_zone, company_id, tags FROM platform.locations"
+            "SELECT id, name, code, time_zone, company_id, tags FROM platform.locations"
             " WHERE status = 1 AND company_id::text = %s ORDER BY name, id",
             (company,),
         )
@@ -55,6 +55,7 @@ async def schedule_picks(
             PickLocation(
                 id=r["id"],
                 name=r["name"],
+                code=r["code"],
                 time_zone=r["time_zone"],
                 company_id=r["company_id"],
                 tags=list(r["tags"] or []),
@@ -65,13 +66,13 @@ async def schedule_picks(
         # Assigning other people needs `others` (FR-004-30); without it, only the author.
         others = any(c.grants_action(SCHEDULES, OTHERS) for c in capsules)
         await ctx.cur.execute(
-            "SELECT id, name, tags FROM platform.users"
+            "SELECT id, name, email, tags FROM platform.users"
             " WHERE status = 1 AND (licence_expires_at IS NULL OR licence_expires_at > now())"
             " AND (%s OR auth_subject = %s) ORDER BY name, id",
             (others, claims.sub),
         )
         people = [
-            PickPerson(id=r["id"], name=r["name"], tags=list(r["tags"] or []))
+            PickPerson(id=r["id"], name=r["name"], email=r["email"], tags=list(r["tags"] or []))
             for r in await ctx.cur.fetchall()
         ]
     return SchedulePicksOut(locations=locations, users=people)

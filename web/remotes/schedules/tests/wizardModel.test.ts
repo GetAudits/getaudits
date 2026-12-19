@@ -17,12 +17,12 @@ const id = (n: number) => n.toString(16).padStart(32, "0");
 const CO = id(1);
 const LISTS: Lists = {
   locations: [
-    { id: id(10), name: "North", timeZone: "Europe/London", companyId: CO, tags: ["Region: North"] },
-    { id: id(11), name: "South", timeZone: "Asia/Kolkata", companyId: CO, tags: [] },
+    { id: id(10), name: "North", code: "N1", timeZone: "Europe/London", companyId: CO, tags: ["Region: North"] },
+    { id: id(11), name: "South", code: "S1", timeZone: "Asia/Kolkata", companyId: CO, tags: [] },
   ],
   people: [
-    { id: id(20), name: "Ana", tags: ["Team: Leads"] },
-    { id: id(21), name: "Ben", tags: [] },
+    { id: id(20), name: "Ana", email: "ana@example.test", tags: ["Team: Leads"] },
+    { id: id(21), name: "Ben", email: null, tags: [] },
   ],
   checklists: [
     { id: id(30), name: "Fire", departmentIds: [id(40)], tagIds: [] },

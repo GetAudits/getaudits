@@ -43,7 +43,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Schedules list, status tabs, add schedule (four steps) | live, demo, admin | 004 T10, T11 | Built: list, tabs and filters (T10); add, edit and clone schedule in four steps (T11) |
 | Calendar and summary views | live, demo | 004 T13 | Built |
 | Row actions: view, activity, edit this event, edit this and following, clone, reassign, skip, lock, archive; archived schedules | demo | 004 T12 | Built: occurrence side panel (edit this event, edit this and following, reassign, skip, lock), View schedule with activity, clone, archive and restore |
-| Import schedules (template download and import) | admin | 004 T14 | Planned |
+| Import schedules (template download and import) | admin | 004 T14 | Built |
 | Action plan schedules ("Tasks and actions > Schedules", coming soon) | demo | 006 | Planned |
 
 ## Reports, actions and notifications (006)

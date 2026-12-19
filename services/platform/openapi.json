@@ -2173,6 +2173,11 @@
       },
       "PickLocation": {
         "properties": {
+          "code": {
+            "default": "",
+            "title": "Code",
+            "type": "string"
+          },
           "companyId": {
             "title": "Companyid",
             "type": "string"
@@ -2209,6 +2214,17 @@
       },
       "PickPerson": {
         "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
           "id": {
             "title": "Id",
             "type": "string"

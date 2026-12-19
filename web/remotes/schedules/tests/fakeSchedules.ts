@@ -118,12 +118,12 @@ export const TAGS = [
 ];
 export const PICKS = {
   locations: [
-    { id: LONDON, name: "London site", timeZone: "Europe/London", companyId: CO_A, tags: ["Region: North"] },
-    { id: KOLKATA, name: "Kolkata site", timeZone: "Asia/Kolkata", companyId: CO_A, tags: [] },
+    { id: LONDON, name: "London site", code: "LON-1", timeZone: "Europe/London", companyId: CO_A, tags: ["Region: North"] },
+    { id: KOLKATA, name: "Kolkata site", code: "KOL-1", timeZone: "Asia/Kolkata", companyId: CO_A, tags: [] },
   ],
   users: [
-    { id: BEN, name: "Ben Lead", tags: ["Team: Leads"] },
-    { id: ME, name: "Dev User", tags: [] },
+    { id: BEN, name: "Ben Lead", email: "ben@example.test", tags: ["Team: Leads"] },
+    { id: ME, name: "Dev User", email: null, tags: [] },
   ],
 };
 export const PUBLISHED = [
@@ -177,6 +177,10 @@ export function fakeSchedules(initial: OccurrenceOut[], schedules: ScheduleOut[]
         horizonUntil: "2027-04-06",
         suggestedTitle: "Weekly Fire Safety",
       });
+    }
+    if (method === "POST" && path === "/api/schedules/schedules/import") {
+      const n = (call.body.rows as unknown[]).length;
+      return json(201, { created: n, ids: Array.from({ length: n }, (_, i) => hex(800 + i)) });
     }
     if (method === "POST" && path === "/api/schedules/schedules") {
       return json(201, schedule(9, { title: "Weekly Fire Safety" }));
