@@ -94,6 +94,11 @@ def test_checklist_cases_reach_both_services_and_the_web() -> None:
     assert {"forms", "audits", "web"} <= on(["web/packages/checklist/tests/scoreCases.json"])
 
 
+def test_answer_cases_reach_the_shared_tests_the_audits_service_and_the_web() -> None:
+    # services/shared tests run in the platform job
+    assert {"platform", "audits", "web"} <= on(["web/packages/checklist/tests/answerCases.json"])
+
+
 def test_field_types_fixture_change_runs_the_forms_check() -> None:
     assert "forms" in on(["web/remotes/forms/tests/fieldTypes.json"])
 

@@ -1,0 +1,300 @@
+import { Button, EmptyState, ErrorPanel, PageHeader, SearchBox, Spinner } from "@getaudits/ui-kit";
+import { visibleQuestions } from "@getaudits/checklist";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams } from "react-router";
+import { useAuditsClient } from "../api/client";
+import { ApiFailure, isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
+import { getAuditApiAuditsAuditsAuditIdGet, saveAnswersApiAuditsAuditsAuditIdAnswersPut } from "../api/generated/audits/sdk.gen";
+import type { AuditOut } from "../api/generated/audits/types.gen";
+import { RATING_LABEL } from "../list/auditsApi";
+import { SaveQueue, type Change, type PendingStore, type QueueState } from "./queue";
+import { QuestionField } from "./QuestionField";
+import {
+  contentOf,
+  entriesOf,
+  openOnPage,
+  pageTitle,
+  progress,
+  runningScore,
+  searchSections,
+  sectionTitle,
+  valuesOf,
+  type Entries,
+  type RunBox,
+} from "./runModel";
+import { deviceStores } from "./store";
+
+const STATUS_TEXT: Record<QueueState["status"], string> = {
+  saved: "All changes saved",
+  saving: "Saving",
+  waiting: "Saving",
+  offline: "Offline: changes kept on this device",
+  error: "Could not save. Trying again.",
+  conflict: "This audit changed elsewhere",
+};
+
+export type RunPageProps = {
+  root: string;
+  /** Where waiting changes are kept; IndexedDB unless a test passes one. */
+  store?: PendingStore;
+  /** Queue timing, for tests. */
+  debounceMs?: number;
+};
+
+function applyChange(entries: Entries, c: Change): Entries {
+  const prev = entries[c.questionId] ?? {};
+  const next = { ...prev };
+  if (c.clear) next.value = null;
+  else if ("value" in c) next.value = c.value;
+  if (c.note !== undefined) next.note = c.note || null;
+  return { ...entries, [c.questionId]: next };
+}
+
+/** Run an in-progress audit: answer, note, save as you go, work offline (005 T13, T14). */
+export function RunPage({ root, store, debounceMs }: RunPageProps) {
+  const { auditId = "" } = useParams();
+  const client = useAuditsClient();
+  const [audit, setAudit] = useState<AuditOut | null>(null);
+  const [entries, setEntries] = useState<Entries>({});
+  const [loadError, setLoadError] = useState<ApiProblem | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [queueState, setQueueState] = useState<QueueState | null>(null);
+  const [durable, setDurable] = useState(true);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [search, setSearch] = useState("");
+  const queueRef = useRef<SaveQueue | null>(null);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    setLoadError(null);
+    setAudit(null);
+    unwrap(getAuditApiAuditsAuditsAuditIdGet({ client, signal: abort.signal, path: { audit_id: auditId } })).then(
+      (a) => {
+        setAudit(a);
+        setEntries(entriesOf(a));
+      },
+      (err) => {
+        if (!isAbort(err)) setLoadError(problemOf(err));
+      },
+    );
+    return () => abort.abort();
+  }, [client, auditId, reloadKey]);
+
+  const send = useCallback(
+    async (baseRevision: number, changes: Change[]) => {
+      try {
+        const out = await unwrap(
+          saveAnswersApiAuditsAuditsAuditIdAnswersPut({
+            client,
+            path: { audit_id: auditId },
+            body: {
+              baseRevision,
+              changes: changes.map((c) => ({
+                questionId: c.questionId,
+                ...("value" in c && !c.clear ? { value: c.value } : {}),
+                ...(c.clear ? { clear: true } : {}),
+                ...(c.note !== undefined ? { note: c.note } : {}),
+              })),
+            },
+          }),
+        );
+        return { revision: out.revision };
+      } catch (err) {
+        const p = problemOf(err);
+        if (err instanceof ApiFailure && p.status === 0) throw { kind: "offline" };
+        if (p.code === "stale_revision") {
+          const revision = (p.details as { revision?: number } | undefined)?.revision ?? baseRevision;
+          throw { kind: "stale", revision };
+        }
+        throw { kind: "error", message: p.message };
+      }
+    },
+    [client, auditId],
+  );
+
+  // One queue per loaded audit revision; a reload starts a fresh one.
+  useEffect(() => {
+    if (!audit || audit.status !== "in_progress") return;
+    let queue: SaveQueue | null = null;
+    let unsubscribe = () => {};
+    let cancelled = false;
+    (async () => {
+      let pending: PendingStore;
+      if (store) pending = store;
+      else {
+        const stores = await deviceStores();
+        pending = stores.changes;
+        if (!cancelled) setDurable(stores.durable);
+      }
+      if (cancelled) return;
+      queue = new SaveQueue(audit.id, audit.revision, send, pending, debounceMs === undefined ? {} : { debounceMs });
+      queueRef.current = queue;
+      unsubscribe = queue.subscribe(setQueueState);
+      setQueueState(queue.current);
+      const kept = await queue.restore();
+      if (!cancelled && kept.length) setEntries((e) => kept.reduce(applyChange, e));
+    })();
+    return () => {
+      cancelled = true;
+      unsubscribe();
+      queue?.dispose();
+      queueRef.current = null;
+    };
+  }, [audit, send, store, debounceMs]);
+
+  useEffect(() => {
+    const online = () => queueRef.current?.flush();
+    const leave = (e: BeforeUnloadEvent) => {
+      if (queueRef.current?.current.waiting) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("online", online);
+    window.addEventListener("beforeunload", leave);
+    return () => {
+      window.removeEventListener("online", online);
+      window.removeEventListener("beforeunload", leave);
+    };
+  }, []);
+
+  const content = useMemo(() => (audit ? contentOf(audit) : null), [audit]);
+  const shown = useMemo(
+    () => new Set(content ? visibleQuestions(content, valuesOf(entries)).map((q) => q.id) : []),
+    [content, entries],
+  );
+
+  if (loadError) {
+    return (
+      <ErrorPanel
+        title="Could not load this audit"
+        message={loadError.message}
+        onRetry={loadError.status === 404 ? undefined : () => setReloadKey((k) => k + 1)}
+      />
+    );
+  }
+  if (!audit || !content) return <Spinner label="Loading audit" />;
+  if (audit.status !== "in_progress") {
+    return (
+      <EmptyState
+        title="This audit is submitted"
+        description="Submitted audits can be viewed but not changed."
+        action={<Link to={root}>Go to audits</Link>}
+      />
+    );
+  }
+
+  const readOnly = queueState?.status === "conflict";
+  const change = (c: Change) => {
+    if (readOnly) return;
+    setEntries((e) => applyChange(e, c));
+    queueRef.current?.add(c);
+  };
+  const photosOn = (questionId: string) =>
+    (audit.attachments ?? []).filter((a) => a.questionId === questionId && a.kind === "photo").length;
+
+  const done = progress(content, entries);
+  const live = content.scoring ? runningScore(content, entries) : null;
+  const open = openOnPage(content, entries);
+  const found = searchSections(content, search);
+  const page = content.pages[pageIndex] ?? content.pages[0];
+  const visibleSections = new Set(found.find((f) => f.pageIndex === pageIndex)?.sectionIds ?? []);
+
+  const renderBox = (box: RunBox, level: 2 | 3) => {
+    const questions = (box.questions ?? []).filter((q) => shown.has(q.id));
+    const Heading = level === 2 ? "h2" : "h3";
+    return (
+      <section key={box.id} className="ga-audits-run__section" aria-label={sectionTitle(box)}>
+        <Heading>{sectionTitle(box)}</Heading>
+        {box.help ? <p className="ga-audits-question__hint">{box.help}</p> : null}
+        {questions.map((q) => (
+          <QuestionField
+            key={q.id}
+            question={q}
+            entry={entries[q.id]}
+            photos={photosOn(q.id)}
+            readOnly={readOnly}
+            onValue={(value) => change(value === null ? { questionId: q.id, clear: true } : { questionId: q.id, value })}
+            onNote={(note) => change({ questionId: q.id, note })}
+          />
+        ))}
+      </section>
+    );
+  };
+
+  const status = queueState?.status ?? "saved";
+  return (
+    <div className="ga-audits-run">
+      <PageHeader
+        title={`${audit.checklistName} (version ${audit.versionNumber})`}
+        description={`${audit.reportNo} · ${audit.location.name} · ${audit.auditDate} · ${audit.auditorName}`}
+        actions={<Link to={root}>Back to audits</Link>}
+      />
+      <div className="ga-audits-run__summary">
+        <p>
+          <strong>Progress:</strong> {`${done.answered} of ${done.required} required answered`}
+        </p>
+        {live ? (
+          <p>
+            <strong>Score:</strong> {`${live.score} of ${live.max}`}
+            {live.percentage === null ? "" : ` (${live.percentage}%, ${RATING_LABEL[live.rating]})`}
+          </p>
+        ) : null}
+        <p role="status" aria-live="polite" className={`ga-audits-save ga-audits-save--${status}`}>
+          {STATUS_TEXT[status]}
+          {queueState?.waiting && status !== "saving" ? ` (${queueState.waiting} waiting)` : ""}
+        </p>
+        {!durable ? <p className="ga-audits-question__need">This browser cannot keep changes offline. Stay connected until saved.</p> : null}
+      </div>
+      {readOnly ? (
+        <div className="ga-audits-run__conflict" role="alert">
+          <p>Someone else saved this audit since you opened it. Your unsaved changes are kept on this device but were not sent.</p>
+          <Button
+            onClick={async () => {
+              await queueRef.current?.discard();
+              setReloadKey((k) => k + 1);
+            }}
+          >
+            Reload latest answers
+          </Button>
+        </div>
+      ) : null}
+      <div className="ga-audits-run__layout">
+        <nav aria-label="Pages" className="ga-audits-run__pages">
+          <SearchBox label="Search sections" showLabel onSearch={setSearch} debounceMs={200} />
+          <ul>
+            {content.pages.map((p, i) => {
+              const hit = found.some((f) => f.pageIndex === i);
+              if (!hit) return null;
+              return (
+                <li key={p.id}>
+                  <button type="button" aria-current={i === pageIndex ? "page" : undefined} onClick={() => setPageIndex(i)}>
+                    {pageTitle(p, i)}
+                    {open[i] ? ` (${open[i]} open)` : ""}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {found.length === 0 ? <p>No sections match.</p> : null}
+        </nav>
+        <div className="ga-audits-run__page">
+          <h2 className="ga-audits-run__page-title">{page ? pageTitle(page, content.pages.indexOf(page)) : ""}</h2>
+          {(page?.sections ?? [])
+            .filter((s) => !search.trim() || visibleSections.has(s.id))
+            .map((s) => (
+              <div key={s.id}>
+                {renderBox(s, 2)}
+                {(s.subsections ?? []).map((b) => renderBox(b, 3))}
+              </div>
+            ))}
+          <div className="ga-audits-run__pager">
+            {pageIndex > 0 ? <Button onClick={() => setPageIndex(pageIndex - 1)}>Previous page</Button> : null}
+            {pageIndex < content.pages.length - 1 ? <Button onClick={() => setPageIndex(pageIndex + 1)}>Next page</Button> : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+

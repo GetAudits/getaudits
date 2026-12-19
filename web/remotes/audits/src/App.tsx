@@ -8,6 +8,7 @@ import "./audits.css";
 // Each screen is its own chunk, loaded when first opened (005 plan A16).
 const AuditsPage = lazy(() => import("./list/AuditsPage").then((m) => ({ default: m.AuditsPage })));
 const StartPage = lazy(() => import("./start/StartPage").then((m) => ({ default: m.StartPage })));
+const RunPage = lazy(() => import("./run/RunPage").then((m) => ({ default: m.RunPage })));
 
 /**
  * The module's root path, for example "/audits/". The host mounts the module on a splat route,
@@ -52,6 +53,14 @@ export default function App() {
           }
         />
       ) : null}
+      <Route
+        path=":auditId"
+        element={
+          <Lazy>
+            <RunPage root={root} />
+          </Lazy>
+        }
+      />
       <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to audits</Link>} />} />
     </Routes>
   );
