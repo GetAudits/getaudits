@@ -32,6 +32,7 @@ from getaudits_actions.routes.common import (
     STATUS_CODES,
     STATUS_NAMES,
     activity_page,
+    like,
     log,
 )
 from getaudits_actions.schemas import (
@@ -201,7 +202,7 @@ async def list_configurations(
     params = PageParams(page=page, size=size)
     where = sql.SQL("status = {}").format(sql.Literal(STATUS_CODES[status]))
     if search.strip():
-        pattern = sql.Literal(f"%{_like(search.strip())}%")
+        pattern = sql.Literal(f"%{like(search.strip())}%")
         where = sql.SQL("{w} AND (name ILIKE {p} OR action_type ILIKE {p})").format(
             w=where, p=pattern
         )
@@ -218,10 +219,6 @@ async def list_configurations(
     )
     rows = await ctx.cur.fetchall()
     return Page[ConfigurationOut].build([configuration_out(r) for r in rows], total, params)
-
-
-def _like(text: str) -> str:
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 @router.post(
