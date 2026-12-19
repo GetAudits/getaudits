@@ -3,10 +3,10 @@
 from typing import Any
 
 from getaudits_shared.access_grant import ChecklistScope
+from getaudits_shared.checklist import Content, counts, max_score
 from psycopg import AsyncCursor, sql
 from psycopg.types.json import Jsonb
 
-from getaudits_forms.content import Content, counts, max_score
 from getaudits_forms.schemas import ChecklistQuery
 
 ACTIVE, ARCHIVED = 1, 2

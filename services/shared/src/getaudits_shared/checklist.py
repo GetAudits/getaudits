@@ -1,5 +1,8 @@
 """Checklist content: one JSON document per version (003 plan A7; BR-003-02 to 06).
 
+Moved from the forms service to the shared package in 005 T1 (005 plan A5), so the audits
+service checks and scores answers with the same code that forms publishes with.
+
 `Content` is checked on every save: types, settings and the limits in BR-003-05. Rules that a
 draft may break while being built (empty text, too few options, missing scores, conditions) are
 checked only at publish, by `validate_for_publish`, which returns every problem with where it is.
@@ -8,14 +11,17 @@ Ids are 32-character lowercase hex, made once by the builder and kept across ver
 
 from __future__ import annotations
 
+import math
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from pydantic.alias_generators import to_camel
 
-from getaudits_forms.field_types import CHOICE_TYPES, COLOURS, NUMERIC_TYPES
+from getaudits_shared.field_types import CHOICE_TYPES, COLOURS, NUMERIC_TYPES
 
 Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
 ShortText = Annotated[str, StringConstraints(max_length=200)]
@@ -402,6 +408,117 @@ def score(content: Content, answers: Answers) -> tuple[float, float]:
         maximum += _question_max(q)
         total += sum(o.score or 0 for o in picked)
     return total, maximum
+
+
+def visible_questions(content: Content, answers: Answers) -> list[Question]:
+    """Questions shown for these answers, in reading order (conditions, FR-005-10)."""
+    shown: dict[str, Question] = {}
+    for placed in walk(content):
+        if _visible(placed.question, answers, shown):
+            shown[placed.question.id] = placed.question
+    return list(shown.values())
+
+
+def failed_questions(content: Content, answers: Answers) -> list[str]:
+    """Ids of visible choice questions answered with an option marked failed."""
+    out: list[str] = []
+    for q in visible_questions(content, answers):
+        chosen = answers.get(q.id)
+        if not (q.type in CHOICE_TYPES and isinstance(chosen, list)):
+            continue
+        if any(o.failed and o.id in chosen for o in q.options):  # type: ignore[union-attr]
+            out.append(q.id)
+    return out
+
+
+class AnswerError(ValueError):
+    """An answer that does not fit its question (BR-005-05)."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+_EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s.]{2,}$")
+_PHONE = re.compile(r"^\+?[0-9][0-9 ()\-]{4,23}[0-9]$")
+_DATE_FORMATS = {"date": "%Y-%m-%d", "time": "%H:%M", "datetime": "%Y-%m-%dT%H:%M"}
+
+
+def _number(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise AnswerError("wrong_type", "this question takes a number")
+    if not math.isfinite(value):
+        raise AnswerError("wrong_type", "this question takes a number")
+    return float(value)
+
+
+def _in_range(value: float, low: float | None, high: float | None) -> None:
+    if (low is not None and value < low) or (high is not None and value > high):
+        raise AnswerError("out_of_range", f"the answer must be between {low} and {high}")
+
+
+def _check_choice(q: ChoiceQuestion, value: object) -> None:
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise AnswerError("wrong_type", "this question takes a list of options")
+    ids = {o.id for o in q.options}
+    if any(v not in ids for v in value):
+        raise AnswerError("unknown_option", "an option is not part of this question")
+    if len(set(value)) != len(value):
+        raise AnswerError("duplicate_option", "an option is chosen twice")
+    if isinstance(q, MultipleChoiceQuestion):
+        top = q.max_selections if q.max_selections is not None else len(q.options)
+    else:
+        top = 1
+    if len(value) > top:
+        raise AnswerError("too_many", f"choose at most {top}")
+
+
+def _check_text(q: Question, value: object) -> str:
+    if not isinstance(value, str):
+        raise AnswerError("wrong_type", "this question takes text")
+    limit = q.max_length if isinstance(q, TextQuestion) else 320
+    if len(value) > limit:
+        raise AnswerError("too_long", f"the answer can be at most {limit} characters")
+    return value
+
+
+def validate_answer(q: Question, value: object) -> None:
+    """Refuse an answer that does not fit its question (BR-005-05); None clears an answer."""
+    if value is None:
+        return
+    if isinstance(q, DropdownQuestion | SingleChoiceQuestion | MultipleChoiceQuestion):
+        _check_choice(q, value)
+    elif isinstance(q, NumberQuestion):
+        number = _number(value)
+        if q.format == "integer" and not number.is_integer():
+            raise AnswerError("not_integer", "the answer must be a whole number")
+        _in_range(number, q.min, q.max)
+    elif isinstance(q, RatingQuestion):
+        number = _number(value)
+        if not number.is_integer():
+            raise AnswerError("not_integer", "the rating must be a whole number")
+        _in_range(number, 1, q.scale)
+    elif isinstance(q, SliderQuestion):
+        number = _number(value)
+        _in_range(number, q.min, q.max)
+        steps = (number - q.min) / q.step
+        if abs(steps - round(steps)) > 1e-9:
+            raise AnswerError("off_step", f"the answer must move in steps of {q.step}")
+    elif isinstance(q, TextQuestion):
+        _check_text(q, value)
+    elif isinstance(q, EmailQuestion):
+        if not _EMAIL.match(_check_text(q, value)):
+            raise AnswerError("invalid_email", "enter an email address")
+    elif isinstance(q, PhoneQuestion):
+        if not _PHONE.match(_check_text(q, value)):
+            raise AnswerError("invalid_phone", "enter a phone number")
+    elif isinstance(q, DateTimeQuestion):
+        text = _check_text(q, value)
+        try:
+            datetime.strptime(text, _DATE_FORMATS[q.mode])
+        except ValueError as exc:
+            raise AnswerError("invalid_date", "enter a valid date or time") from exc
 
 
 def starter() -> Content:
