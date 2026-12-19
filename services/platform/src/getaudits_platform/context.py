@@ -10,13 +10,17 @@ from dataclasses import dataclass
 from typing import Any
 
 from fastapi import Request
+from getaudits_shared.activity import write_activity
 from getaudits_shared.auth import Claims
 from getaudits_shared.db import tenant_transaction
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
+from getaudits_shared.timeutil import utc_now
 from psycopg import AsyncCursor
 
 from getaudits_platform.entitlements import UserEntitlement, load_user, load_user_entitlement
+
+ACTIVE, ARCHIVED, INVITED = 1, 2, 3  # users.status (plan A7)
 
 
 @dataclass
@@ -46,8 +50,29 @@ async def request_context(request: Request, claims: Claims) -> AsyncIterator[Req
         user = await load_user(cur, claims.sub)
         if user is None:
             raise ApiError(403, "unknown_user", "No user for this sign-in in this tenant")
-        if user["status"] != 1:
+        if user["status"] == ARCHIVED:
             raise ApiError(403, "user_inactive", "User is archived")
+        expires = user["licence_expires_at"]
+        if expires is not None and expires <= utc_now():
+            raise ApiError(403, "licence_expired", "This licence has expired")
+        if user["status"] == INVITED:
+            # A valid token proves the first sign-in is complete (plan A6, A7).
+            await cur.execute(
+                "UPDATE platform.users SET status = %s, updated_at = now() WHERE id = %s",
+                (ACTIVE, user["id"]),
+            )
+            await write_activity(
+                cur,
+                tenant_id=claims.tenant_id,
+                user_id=user["id"],
+                action="activate",
+                entity_type="user",
+                entity_id=user["id"],
+                before={"status": INVITED},
+                after={"status": ACTIVE},
+                request_id=request_id_of(request),
+            )
+            user = {**user, "status": ACTIVE}
         access = await load_user_entitlement(cur, user)
         yield RequestContext(
             cur=cur,

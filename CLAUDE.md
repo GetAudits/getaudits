@@ -5,7 +5,7 @@ This repository is the GetAudits rebuild: React micro-frontends, Python microser
 ## Method: SDD + RPI, no exceptions
 
 1. **Spec first.** No code without an approved `spec.md`, `research.md`, `plan.md` and `tasks.md` in `specs/features/NNN-name/` (constitution Article 1).
-2. **Research** finds facts with sources; **Plan** decides how; **Implement** follows tasks.md in order. Each phase ends at a product owner review. Never start the next phase without that approval in writing (in the file's Status row or decisions table).
+2. **Research** finds facts with sources; **Plan** decides how; **Implement** follows tasks.md in order. Each phase ends at a product owner review. Never start the next phase without that approval in writing (in the file's Status row or decisions table). From feature 003 on, spec, research, plan and tasks for one feature are written together and reviewed once, in one pull request; implementation starts only after that combined approval (product owner, 19-12-2026).
 3. **When the plan is wrong:** stop, make the smallest fix, record it in the tasks.md Implementation log, and update plan.md (and spec.md if behaviour changes) in the same change.
 4. **Clarifications** are marked `[NEEDS CLARIFICATION: ...]`, never guessed. Assumptions in plan.md carry a status: Decided, Pending, Deferred.
 

@@ -18,6 +18,7 @@ TENANT_FKS: list[tuple[str, str, str]] = [
     ("locations", "company_id", "companies"),
     ("locations", "hierarchy_node_id", "hierarchy_nodes"),
     ("users", "hierarchy_node_id", "hierarchy_nodes"),
+    ("users", "reports_to_user_id", "users"),
     ("roles", "hierarchy_node_id", "hierarchy_nodes"),
     ("user_roles", "user_id", "users"),
     ("user_roles", "role_id", "roles"),

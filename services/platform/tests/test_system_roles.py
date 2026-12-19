@@ -28,6 +28,7 @@ def test_seed_creates_root_and_three_system_roles_with_policies(migrated_db, ten
         ("Admin", "FULL", True, "Admin", True, None),
         ("Auditor", "LITE", True, "Auditor", True, None),
         ("Guest", "GUEST", True, "Guest", True, None),
+        ("Owner", "FULL", True, "Owner", True, None),
     ]
 
 

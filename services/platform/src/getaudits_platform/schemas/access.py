@@ -1,0 +1,100 @@
+"""Roles, permission sets and access preview (feature 002; FR-002-16 to 29; plan A5)."""
+
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import Field, StringConstraints
+
+from getaudits_platform.schemas.base import ApiModel
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Description = Annotated[str, StringConstraints(max_length=2000)]
+Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
+Tag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Tier = Literal["FULL", "LITE", "GUEST"]
+Level = Literal["off", "read", "edit", "full"]
+
+
+class PolicyIn(ApiModel):
+    name: Name
+    description: Description | None = None
+    licence_type: Tier
+    levels: dict[str, Level] = Field(default_factory=dict, description="Feature key to level")
+    company_ids: list[Id] = Field(default_factory=list, description="Empty: all companies")
+    location_ids: list[Id] = Field(default_factory=list, description="Empty: all locations")
+    location_tags: list[Tag] = Field(default_factory=list, description="Dynamic selection")
+    hierarchy_node_ids: list[Id] = Field(default_factory=list, description="Dynamic selection")
+    department_ids: list[Id] = Field(default_factory=list, description="Empty: all departments")
+
+
+class PolicyOut(ApiModel):
+    id: str
+    name: str
+    description: str | None
+    licence_type: str
+    is_system: bool
+    status: int = Field(description="1 active, 2 archived")
+    levels: dict[str, str]
+    company_ids: list[str]
+    location_ids: list[str]
+    location_tags: list[str]
+    hierarchy_node_ids: list[str]
+    department_ids: list[str]
+    role_count: int
+    user_count: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class RoleIn(ApiModel):
+    name: Name
+    description: Description | None = None
+    policy_ids: list[Id] = Field(max_length=50, description="At least one")
+
+
+class RolePolicy(ApiModel):
+    id: str
+    name: str
+    licence_type: str
+
+
+class RoleOut(ApiModel):
+    id: str
+    name: str
+    description: str | None
+    licence_type: str = Field(description="The highest tier among its permission sets")
+    is_system: bool
+    status: int = Field(description="1 active, 2 archived")
+    policies: list[RolePolicy]
+    user_count: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class PreviewIn(ApiModel):
+    user_ids: list[Id] = Field(default_factory=list, max_length=5)
+    policy_ids: list[Id] = Field(default_factory=list, max_length=5)
+
+
+class PreviewRow(ApiModel):
+    feature: str
+    label: str
+    level: Literal["off", "read", "edit", "full", "outside"]
+
+
+class PreviewCompany(ApiModel):
+    company_id: str
+    company_name: str
+    rows: list[PreviewRow]
+
+
+class PreviewSubject(ApiModel):
+    id: str
+    name: str
+    kind: Literal["user", "policy"]
+    licence_type: str
+    companies: list[PreviewCompany]
+
+
+class PreviewOut(ApiModel):
+    subjects: list[PreviewSubject]

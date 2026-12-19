@@ -37,6 +37,9 @@ class Capsule(BaseModel):
         location_ok = not self.location_ids or location_id in self.location_ids
         return entity_ok and location_ok
 
+    def covers_department(self, department_id: str) -> bool:
+        return not self.department_ids or department_id in self.department_ids
+
     def grants_action(self, feature: str, action: str) -> bool:
         return action in self.grants.get(feature, frozenset())
 
@@ -72,15 +75,19 @@ def allows_action(
     *,
     company_id: str | None = None,
     location_id: str | None = None,
+    department_id: str | None = None,
 ) -> bool:
     """True when one capsule grants the action and, if a target is given, also covers it.
 
     With a location target (company_id and location_id) the location rule applies; with only a
     company target the company rule applies, using no location knowledge (pass
-    `allows_company` first when company location ids matter).
+    `allows_company` first when company location ids matter). A department target must be in
+    the same capsule's departments (feature 002, FR-002-26: each set applies to its own data).
     """
     for capsule in ent.capsules:
         if not capsule.grants_action(feature, action):
+            continue
+        if department_id is not None and not capsule.covers_department(department_id):
             continue
         if location_id is not None:
             if company_id is None:

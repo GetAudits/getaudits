@@ -15,6 +15,7 @@ TABLES = {
     "role_policies",
     "code_counters",
     "activity_log",
+    "licence_seats",
 }
 
 

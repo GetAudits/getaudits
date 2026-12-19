@@ -10,7 +10,19 @@ from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
 from psycopg_pool import AsyncConnectionPool
 
-from getaudits_platform.routes import companies, hierarchy, locations, me
+from getaudits_platform.identity import IdentityProvider
+from getaudits_platform.routes import (
+    catalogue,
+    companies,
+    hierarchy,
+    locations,
+    me,
+    policies,
+    preview,
+    roles,
+    users,
+)
+from getaudits_platform.settings import identity_from
 
 API_PREFIX = "/api/platform"
 
@@ -20,6 +32,7 @@ def create_app(
     *,
     token_verifier: TokenVerifier | None = None,
     pool: AsyncConnectionPool | None = None,
+    identity: IdentityProvider | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -46,6 +59,7 @@ def create_app(
     install_error_handlers(app)
     app.state.settings = settings
     app.state.pool = pool
+    app.state.identity = identity if identity is not None else identity_from(settings)
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -62,5 +76,10 @@ def create_app(
     router.include_router(companies.router)
     router.include_router(locations.router)
     router.include_router(hierarchy.router)
+    router.include_router(catalogue.router)
+    router.include_router(users.router)
+    router.include_router(roles.router)
+    router.include_router(policies.router)
+    router.include_router(preview.router)
     app.include_router(router)
     return app

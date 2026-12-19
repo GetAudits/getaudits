@@ -159,4 +159,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | ID | Feature | Phase | Status | Depends on |
 |---|---|---|---|---|
 | 001 | [Foundation: host, UI kit, configuration pilot, platform service, AWS pipeline](specs/features/001-foundation/spec.md) | Implement | Plan approved | |
-| 002 | [Configuration: people, access and setup data](specs/features/002-configuration-access/spec.md) | Plan | Research approved | 001, 003 (checklist parts) |
+| 002 | [Configuration: people, access and setup data](specs/features/002-configuration-access/spec.md) | Implement | Plan approved | 001, 003 (checklist parts) |

@@ -22,14 +22,13 @@ from typing import Any
 from getaudits_shared.entitlement import Capsule, Entitlement
 from psycopg import AsyncCursor
 
+from getaudits_platform.features import full_grants
+from getaudits_platform.policy_payload import with_dynamic
+
 COMPANY_ACTIONS = tuple(f"company:portal:{v}" for v in ("view", "create", "edit", "archive"))
 LOCATION_ACTIONS = tuple(f"location:portal:{v}" for v in ("view", "create", "edit", "archive"))
-PILOT_GRANTS: dict[str, tuple[str, ...]] = {
-    "feat:companies": COMPANY_ACTIONS,
-    "feat:locations": LOCATION_ACTIONS,
-}
 SYSTEM_GRANTS: dict[str, dict[str, tuple[str, ...]]] = {
-    "FULL": PILOT_GRANTS,
+    "FULL": full_grants(),  # every configuration row at full (feature 002, plan A5)
     "LITE": {},
     "GUEST": {},
 }
@@ -146,7 +145,8 @@ def build_entitlement(
 
 
 USER_SQL = (
-    "SELECT id, name, email, phone, status, tags, hierarchy_node_id, licence_type"
+    "SELECT id, name, email, phone, status, tags, hierarchy_node_id, licence_type,"
+    " licence_expires_at, is_owner, last_active_at"
     " FROM platform.users WHERE auth_subject = %s"
 )
 ROLES_SQL = (
@@ -182,7 +182,8 @@ async def load_roles(cur: AsyncCursor, user_id: str) -> list[dict[str, Any]]:
 
 async def load_user_entitlement(cur: AsyncCursor, user: Mapping[str, Any]) -> UserEntitlement:
     await cur.execute(POLICIES_SQL, (user["id"],))
-    return build_entitlement(user["licence_type"], await cur.fetchall())
+    rows = [await with_dynamic(cur, row) for row in await cur.fetchall()]
+    return build_entitlement(user["licence_type"], rows)
 
 
 async def active_companies(cur: AsyncCursor) -> list[dict[str, Any]]:

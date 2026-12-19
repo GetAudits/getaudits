@@ -24,6 +24,12 @@ async def get_me(
     request: Request, claims: Annotated[Claims, Depends(current_claims)]
 ) -> MeResponse:
     async with request_context(request, claims) as ctx:
+        # "Last active" (FR-002-15, plan A6): written at most every five minutes.
+        await ctx.cur.execute(
+            "UPDATE platform.users SET last_active_at = now() WHERE id = %s"
+            " AND (last_active_at IS NULL OR last_active_at < now() - interval '5 minutes')",
+            (ctx.user["id"],),
+        )
         roles = await load_roles(ctx.cur, ctx.user["id"])
         await ctx.cur.execute("SELECT id, name, code FROM platform.tenants")
         tenant = await ctx.cur.fetchone()

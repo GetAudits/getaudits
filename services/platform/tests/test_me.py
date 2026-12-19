@@ -1,6 +1,7 @@
 """`GET /api/platform/me` (FR-001-11, AC-001-02)."""
 
 from getaudits_platform.entitlements import COMPANY_ACTIONS, LOCATION_ACTIONS
+from getaudits_platform.features import CONFIGURATION_ROWS
 
 URL = "/api/platform/me"
 CAPSULE_KEYS = {
@@ -52,7 +53,8 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
     assert set(capsule) == CAPSULE_KEYS
     assert capsule["policyName"] == "Admin"
     assert capsule["entityIds"] == capsule["locationIds"] == capsule["departmentIds"] == []
-    assert set(ent["policies"]) == {"feat:companies", "feat:locations"}
+    # Feature 002: the system FULL policy grants every configuration row (plan A5).
+    assert set(ent["policies"]) == {row.feature for row in CONFIGURATION_ROWS}
     company_scopes = ent["policies"]["feat:companies"]["actionScopes"]
     assert set(company_scopes) == set(COMPANY_ACTIONS)
     assert set(ent["policies"]["feat:locations"]["actionScopes"]) == set(LOCATION_ACTIONS)

@@ -129,6 +129,7 @@ def _seed_tenant(conn: psycopg.Connection, letter: str, prefix: str) -> dict[str
             (tenant_id, role_id, policy_id),
         )
         people = {
+            "owner": ("FULL", [roles["Owner"]]),
             "admin": ("FULL", [roles["Admin"]]),
             "auditor": ("LITE", [roles["Auditor"]]),
             "multi": ("LITE", [roles["Auditor"], role_id]),
@@ -138,7 +139,8 @@ def _seed_tenant(conn: psycopg.Connection, letter: str, prefix: str) -> dict[str
             uid = new_id()
             conn.execute(
                 "INSERT INTO platform.users (id, tenant_id, auth_subject, name, email,"
-                " licence_type, hierarchy_node_id) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                " licence_type, hierarchy_node_id, is_owner)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
                 (
                     uid,
                     tenant_id,
@@ -147,6 +149,7 @@ def _seed_tenant(conn: psycopg.Connection, letter: str, prefix: str) -> dict[str
                     f"{kind}.{letter}@example.test",
                     tier,
                     root,
+                    kind == "owner",
                 ),
             )
             for rid in role_ids:
