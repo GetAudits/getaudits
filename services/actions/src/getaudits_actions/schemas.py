@@ -567,6 +567,10 @@ class ExtensionOut(_Camel):
     decided_at: datetime | None
     decision_note: str | None
     created_at: datetime
+    # The action's location zone, for showing the dates (added in 006 T14).
+    time_zone: str = "UTC"
+    # Set on the review list: whether the caller may approve or reject it now.
+    can_decide: bool = False
 
 
 class ExtensionPage(_Camel):

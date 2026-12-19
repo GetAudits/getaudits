@@ -57,7 +57,7 @@ JOINED = sql.SQL(
 )
 SELECTED = sql.SQL(
     "SELECT e.*, x.number AS action_number, x.title AS action_title,"
-    " x.location_name, x.due_at AS action_due_at "
+    " x.location_name, x.time_zone, x.due_at AS action_due_at "
 )
 
 
@@ -68,6 +68,7 @@ def extension_out(row: dict[str, Any]) -> ExtensionOut:
         action_number=row["action_number"],
         action_title=row["action_title"],
         location_name=row["location_name"],
+        time_zone=row["time_zone"],
         due_at=row["action_due_at"],
         requested_due_at=row["requested_due_at"],
         reason=row["reason"],
@@ -80,6 +81,7 @@ def extension_out(row: dict[str, Any]) -> ExtensionOut:
         decided_at=row["decided_at"],
         decision_note=row["decision_note"],
         created_at=row["created_at"],
+        can_decide=bool(row.get("can_decide", False)),
     )
 
 
@@ -273,8 +275,8 @@ async def action_extensions(ctx: Context, action_id: str) -> list[ExtensionOut]:
     return [extension_out(r) for r in await ctx.cur.fetchall()]
 
 
-def _scope(ctx: ActionsContext) -> sql.Composable:
-    """Requests on actions the caller may see, or may decide (FR-006-13)."""
+def _approver_sql(ctx: ActionsContext) -> sql.Composable:
+    """`may_decide` in SQL: listed approvers, or the grant when the configuration lists nobody."""
     granted = ctx.capsules(APPROVE_EXTENSION)
     approve = (
         sql.SQL("(jsonb_array_length(cv.payload->'extension_approvers') = 0 AND ({}))").format(
@@ -283,8 +285,27 @@ def _scope(ctx: ActionsContext) -> sql.Composable:
         if granted
         else sql.SQL("FALSE")
     )
-    return sql.SQL("({visible} OR {approve} OR cv.payload->'extension_approvers' ? {me})").format(
-        visible=ctx.visible_sql(VIEW, "x"), approve=approve, me=sql.Literal(ctx.user_id)
+    return sql.SQL("({approve} OR cv.payload->'extension_approvers' ? {me})").format(
+        approve=approve, me=sql.Literal(ctx.user_id)
+    )
+
+
+def _scope(ctx: ActionsContext) -> sql.Composable:
+    """Requests on actions the caller may see, or may decide (FR-006-13)."""
+    return sql.SQL("({visible} OR {approver})").format(
+        visible=ctx.visible_sql(VIEW, "x"), approver=_approver_sql(ctx)
+    )
+
+
+def _can_decide(ctx: ActionsContext) -> sql.Composable:
+    """The same checks as `for_decision`, so the screen offers only what the service allows."""
+    return sql.SQL(
+        "(e.status = 'pending' AND e.requested_by IS DISTINCT FROM {me} AND NOT x.archived"
+        " AND x.status IN ({workable}) AND {approver})"
+    ).format(
+        me=sql.Literal(ctx.user_id),
+        workable=sql.SQL(", ").join(sql.Literal(v) for v in WORKABLE),
+        approver=_approver_sql(ctx),
     )
 
 
@@ -325,10 +346,11 @@ async def review_list(
         where = sql.SQL("{} AND e.status = {}").format(where, sql.Literal(tab))
     await ctx.cur.execute(
         sql.SQL(
-            "{selected}{joined} WHERE {where} ORDER BY e.created_at DESC, e.id"
-            " LIMIT {limit} OFFSET {offset}"
+            "{selected}, {decide} AS can_decide {joined} WHERE {where}"
+            " ORDER BY e.created_at DESC, e.id LIMIT {limit} OFFSET {offset}"
         ).format(
             selected=SELECTED,
+            decide=_can_decide(ctx),
             joined=JOINED,
             where=where,
             limit=sql.Literal(params.size),
