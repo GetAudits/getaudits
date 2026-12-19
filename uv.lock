@@ -483,6 +483,7 @@ source = { virtual = "infra" }
 dependencies = [
     { name = "aws-cdk-lib" },
     { name = "constructs" },
+    { name = "getaudits-shared" },
 ]
 
 [package.dev-dependencies]
@@ -494,6 +495,7 @@ dev = [
 requires-dist = [
     { name = "aws-cdk-lib", specifier = "==2.279.0" },
     { name = "constructs", specifier = "==10.8.1" },
+    { name = "getaudits-shared", editable = "services/shared" },
 ]
 
 [package.metadata.requires-dev]

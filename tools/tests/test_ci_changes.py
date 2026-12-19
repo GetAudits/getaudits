@@ -99,6 +99,11 @@ def test_answer_cases_reach_the_shared_tests_the_audits_service_and_the_web() ->
     assert {"platform", "audits", "web"} <= on(["web/packages/checklist/tests/answerCases.json"])
 
 
+def test_event_routes_reach_the_infra_check() -> None:
+    # the SNS subscriptions' filter policies are built from ROUTES (005 T17)
+    assert "infra" in on(["services/shared/src/getaudits_shared/events.py"])
+
+
 def test_field_types_fixture_change_runs_the_forms_check() -> None:
     assert "forms" in on(["web/remotes/forms/tests/fieldTypes.json"])
 

@@ -24,6 +24,7 @@ def base_template(stage: str = "dev", **context: str) -> assertions.Template:
             "platform_image_tag": "test-tag",
             "forms_image_tag": "forms-tag",
             "schedules_image_tag": "schedules-tag",
+            "audits_image_tag": "audits-tag",
             **context,
         }
     )
@@ -44,6 +45,7 @@ def test_both_stages_synthesise() -> None:
                 "platform_image_tag": "test-tag",
                 "forms_image_tag": "forms-tag",
                 "schedules_image_tag": "schedules-tag",
+                "audits_image_tag": "audits-tag",
             }
         ).synth()
         assert assembly.get_stack_by_name(f"getaudits-{stage}-base").template
@@ -57,6 +59,7 @@ def test_region_comes_only_from_context() -> None:
                 "platform_image_tag": "test-tag",
                 "forms_image_tag": "forms-tag",
                 "schedules_image_tag": "schedules-tag",
+                "audits_image_tag": "audits-tag",
             }
         )
 
@@ -70,6 +73,7 @@ def test_unknown_stage_is_refused() -> None:
                 "platform_image_tag": "test-tag",
                 "forms_image_tag": "forms-tag",
                 "schedules_image_tag": "schedules-tag",
+                "audits_image_tag": "audits-tag",
             }
         )
 
@@ -82,6 +86,7 @@ def test_base_stack_has_termination_protection() -> None:
             "platform_image_tag": "test-tag",
             "forms_image_tag": "forms-tag",
             "schedules_image_tag": "schedules-tag",
+            "audits_image_tag": "audits-tag",
         }
     )
     stack = app.node.find_child("getaudits-dev-base")

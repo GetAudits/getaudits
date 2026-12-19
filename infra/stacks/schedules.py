@@ -13,13 +13,14 @@ from __future__ import annotations
 from aws_cdk import CfnOutput, Duration
 from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_ec2 as ec2
-from aws_cdk import aws_events as events
+from aws_cdk import aws_events as eventbridge
 from aws_cdk import aws_events_targets as targets
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from constructs import Construct
 
 from stacks.base import BaseStack
+from stacks.events import EventsStack
 from stacks.platform import PlatformStack
 from stacks.service import ServiceStack
 
@@ -32,6 +33,7 @@ class SchedulesStack(ServiceStack):
         *,
         base: BaseStack,
         platform: PlatformStack,
+        events: EventsStack,
         stage: str,
         image_tag: str,
         **kwargs,
@@ -48,6 +50,9 @@ class SchedulesStack(ServiceStack):
             api_environment={"GETAUDITS_ACCESS_JWKS_URL": platform.access_keys_url},
             **kwargs,
         )
+        # Schedules consumes the audit events and publishes `occurrence.link_refused` (005 T17).
+        self.add_relay(events.topic)
+        self.add_consumer(events.queues["schedules"])
         name = f"getaudits-{stage}-schedules"
         app_password = self.app_secret.secret_value_from_json("password").unsafe_unwrap()
 
@@ -93,11 +98,11 @@ class SchedulesStack(ServiceStack):
             "schedules extend",
         )
 
-        events.Rule(
+        eventbridge.Rule(
             self,
             "DailyExtend",
             description="Extend schedules' occurrences to 90 days ahead (004 plan A1)",
-            schedule=events.Schedule.cron(minute="0", hour="2"),
+            schedule=eventbridge.Schedule.cron(minute="0", hour="2"),
             targets=[targets.LambdaFunction(self.extend_function, retry_attempts=2)],
         )
 

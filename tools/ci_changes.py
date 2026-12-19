@@ -125,7 +125,12 @@ AREAS: dict[str, list[str]] = {
         "services/platform/openapi.json",
         *_WEB_ROOT,
     ],
-    "infra": ["infra/", *_PYTHON_ROOT],
+    "infra": [
+        "infra/",
+        # the SNS subscriptions' filter policies are built from ROUTES (005 T17)
+        "services/shared/src/getaudits_shared/events.py",
+        *_PYTHON_ROOT,
+    ],
     "templates": [
         "services/_template/",
         "web/remotes/_template/",

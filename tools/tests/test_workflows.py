@@ -36,6 +36,8 @@ DEPLOY_JOBS = {
     "deploy-forms-remote": "forms_remote",
     "deploy-schedules": "schedules",
     "deploy-schedules-remote": "schedules_remote",
+    "deploy-audits": "audits",
+    "deploy-audits-remote": "audits_remote",
 }
 
 # job -> commands that must appear in it
@@ -103,7 +105,7 @@ COMMANDS: dict[str, list[str]] = {
         "pnpm check:first-load",
         "upload-artifact",
     ],
-    "infra": ["uv run pytest infra", "synth", "-c forms_image_tag=ci"],
+    "infra": ["uv run pytest infra", "synth", "-c forms_image_tag=ci", "-c audits_image_tag=ci"],
     "templates": ["uv run python tools/check_templates.py"],
     "e2e": ["postgres:16", "playwright install", "PW_CHANNEL: chromium", "pnpm e2e"],
     "gate": ["python3 tools/automerge.py"],
@@ -124,6 +126,26 @@ COMMANDS: dict[str, list[str]] = {
         "aws lambda invoke",
         '"status":"ok"',
         "FORMS_API_FUNCTION",
+        "FORMS_RELAY_FUNCTION",  # 005 T17
+    ],
+    # 005 T17: the event functions run the service image, so each deploy moves them too.
+    "deploy-schedules": ["SCHEDULES_RELAY_FUNCTION", "SCHEDULES_CONSUMER_FUNCTION"],
+    "deploy-audits": [
+        "docker build -f services/audits/Dockerfile",
+        "AUDITS_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "AUDITS_API_FUNCTION",
+        "AUDITS_RELAY_FUNCTION",
+        "AUDITS_CONSUMER_FUNCTION",
+    ],
+    "deploy-audits-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/audits/",
+        "manifest.mjs add-remote web/remotes/audits/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version audits",
+        "/remotes.json",
     ],
     "deploy-forms-remote": [
         "REMOTE_BASE_URL",
@@ -260,12 +282,17 @@ def test_only_deploy_jobs_on_main_get_aws_tokens() -> None:
 
 
 def test_service_deploys_migrate_before_the_api_moves() -> None:
-    for job in ("deploy-platform", "deploy-forms", "deploy-schedules"):
+    for job in ("deploy-platform", "deploy-forms", "deploy-schedules", "deploy-audits"):
         block = JOBS[job]
         assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job
 
 
 def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
     """The manifest tool adds a remote's first entry (conditional write), not inline scripts."""
-    for job in ("deploy-configuration", "deploy-forms-remote", "deploy-schedules-remote"):
+    for job in (
+        "deploy-configuration",
+        "deploy-forms-remote",
+        "deploy-schedules-remote",
+        "deploy-audits-remote",
+    ):
         assert "writeFileSync" not in JOBS[job], job
