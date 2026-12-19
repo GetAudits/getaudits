@@ -212,6 +212,7 @@ async def log(ctx: SchedulesContext, action: str, before: dict | None, after: di
         after=_snapshot(after),
         request_id=ctx.request_id,
         schema="schedules",
+        user_name=ctx.user_name,
     )
 
 

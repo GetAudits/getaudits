@@ -262,3 +262,21 @@ def test_occurrence_activity(api, tenant, db_rows):
     assert res.status_code == 200, res.text
     assert [a["action"] for a in res.json()["items"]] == ["skip", "lock"]
     assert res.json()["items"][0]["after"]["skipReason"] == "Closed for works"
+    assert res.json()["items"][0]["userName"] == "Ada Lovelace"
+
+
+def test_summary_names_people_added_by_reassigning(api, tenant, db_rows):
+    """FR-004-23: an assignee who is not among the schedule's people keeps their name."""
+    occ = occurrences(db_rows, tenant, daily(api, tenant)["id"])[0]
+    headers = api.as_user(tenant)
+    moved = act(
+        api, headers, occ["id"], "reassign", {"assignees": [{"id": THIRD, "name": "Cy Third"}]}
+    )
+    assert moved.status_code == 200, moved.text
+    res = api.client.get(
+        f"{BASE}/occurrences/summary",
+        params={"groupBy": "assignee", "from": "2027-01-07", "to": "2027-01-07"},
+        headers=headers,
+    )
+    assert res.status_code == 200, res.text
+    assert {g["id"]: g["name"] for g in res.json()["groups"]}[THIRD] == "Cy Third"

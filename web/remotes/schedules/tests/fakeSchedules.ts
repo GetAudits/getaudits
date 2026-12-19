@@ -134,6 +134,7 @@ export const PUBLISHED = [
 export function fakeSchedules(initial: OccurrenceOut[], schedules: ScheduleOut[] = []) {
   const rows = [...initial];
   let previewCount = 13;
+  let calendarTruncated = false;
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
 
@@ -180,6 +181,40 @@ export function fakeSchedules(initial: OccurrenceOut[], schedules: ScheduleOut[]
     if (method === "POST" && path === "/api/schedules/schedules") {
       return json(201, schedule(9, { title: "Weekly Fire Safety" }));
     }
+    const occ = /^\/api\/schedules\/occurrences\/([0-9a-f]{32})(?:\/([a-z]+))?$/.exec(path);
+    if (occ) {
+      const row = rows.find((r) => r.id === occ[1]);
+      if (!row) return problem(404, "not_found", "Occurrence not found");
+      const owner = schedules.find((s) => s.id === row.scheduleId);
+      const detail = () => ({
+        ...row,
+        schedule: { id: row.scheduleId, title: owner?.title ?? row.title, status: owner?.status ?? "active", rule: owner?.rule ?? { kind: "weekly", start: "2027-01-04" } },
+      });
+      const action = occ[2];
+      if (method === "GET" && !action) return json(200, detail());
+      if (method === "GET" && action === "activity") {
+        const items = [{ id: hex(900), at: "2027-01-05T10:00:00Z", action: "lock", userId: ME, userName: "Ada Lovelace", before: { locked: false }, after: { locked: true } }];
+        return json(200, { items, total: 1, page: 1, size: 25, totalPages: 1 });
+      }
+      if (method === "POST" && action === "skip") Object.assign(row, { status: "skipped", skipReason: call.body.reason });
+      if (method === "POST" && action === "lock") row.locked = true;
+      if (method === "POST" && action === "unlock") row.locked = false;
+      if (method === "POST" && action === "reassign") row.assignees = call.body.assignees as OccurrenceOut["assignees"];
+      if (method === "PUT" && !action) row.edited = true;
+      if (method === "POST" && action === "split") return json(201, schedule(8, { title: "Split walk" }));
+      return json(200, detail());
+    }
+    const sAct = /^\/api\/schedules\/schedules\/([0-9a-f]{32})\/(archive|restore|activity)$/.exec(path);
+    if (sAct) {
+      const found = schedules.find((s) => s.id === sAct[1]);
+      if (!found) return problem(404, "not_found", "Schedule not found");
+      if (sAct[2] === "activity") {
+        const items = [{ id: hex(901), at: "2027-01-02T09:00:00Z", action: "create", userId: ME, userName: "Ada Lovelace", before: null, after: { title: found.title } }];
+        return json(200, { items, total: 1, page: 1, size: 25, totalPages: 1 });
+      }
+      found.status = sAct[2] === "archive" ? "archived" : "active";
+      return json(200, found);
+    }
     const one = /^\/api\/schedules\/schedules\/([0-9a-f]{32})$/.exec(path);
     if (one) {
       const found = schedules.find((s) => s.id === one[1]);
@@ -188,6 +223,44 @@ export function fakeSchedules(initial: OccurrenceOut[], schedules: ScheduleOut[]
       if (method === "PUT") return json(200, found);
     }
     if (method === "GET" && path === "/api/schedules/occurrences/filters") return json(200, FILTERS);
+    if (method === "GET" && path === "/api/schedules/occurrences/calendar") {
+      const from = query.get("from") ?? "";
+      const to = query.get("to") ?? "";
+      const location = query.get("locationId");
+      const items = rows
+        .filter((r) => r.startsAt.slice(0, 10) >= from && r.startsAt.slice(0, 10) <= to && (!location || r.locationId === location))
+        .map((r) => ({
+          id: r.id,
+          scheduleId: r.scheduleId,
+          title: r.title,
+          locationName: r.locationName,
+          checklistName: r.checklistName,
+          timeZone: r.timeZone,
+          startsAt: r.startsAt,
+          endsAt: r.endsAt,
+          status: r.status,
+        }));
+      return json(200, { items, truncated: calendarTruncated });
+    }
+    if (method === "GET" && path === "/api/schedules/occurrences/summary") {
+      const by = query.get("groupBy") ?? "location";
+      const groups = new Map<string, { id: string; name: string; total: number; counts: Record<string, number> }>();
+      for (const r of rows) {
+        const keys =
+          by === "location"
+            ? [[r.locationId, r.locationName]]
+            : by === "checklist"
+              ? [[r.checklistId, r.checklistName]]
+              : r.assignees.map((a) => [a.id, a.name]);
+        for (const [id, name] of keys) {
+          const g = groups.get(id!) ?? { id: id!, name: name!, total: 0, counts: Object.fromEntries(STATUSES.map((s) => [s, 0])) };
+          g.counts[r.status] = (g.counts[r.status] ?? 0) + 1;
+          g.total += 1;
+          groups.set(id!, g);
+        }
+      }
+      return json(200, { groupBy: by, groups: [...groups.values()] });
+    }
     if (method === "GET" && path === "/api/schedules/schedules") {
       const status = query.get("status") ?? "active";
       const items = schedules.filter((s) => s.status === status);
@@ -231,6 +304,15 @@ export function fakeSchedules(initial: OccurrenceOut[], schedules: ScheduleOut[]
     apiClient,
     calls,
     rows,
+    /** Makes the calendar say it cut the list short. */
+    setCalendarTruncated(value: boolean) {
+      calendarTruncated = value;
+    },
+    /** The query of the last request to the path. */
+    lastQuery(path: string): URLSearchParams {
+      const found = calls.filter((c) => c.method === "GET" && c.path === path);
+      return found[found.length - 1]!.query;
+    },
     /** Occurrences the preview reports per location and checklist. */
     setPreviewCount(n: number) {
       previewCount = n;

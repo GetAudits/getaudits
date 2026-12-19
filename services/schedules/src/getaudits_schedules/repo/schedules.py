@@ -144,7 +144,7 @@ async def activity_page(
     )
     total = (await cur.fetchone())["n"]
     await cur.execute(
-        "SELECT id, at, action, user_id, before, after FROM schedules.activity_log"
+        "SELECT id, at, action, user_id, user_name, before, after FROM schedules.activity_log"
         " WHERE entity_type = %s AND entity_id = %s ORDER BY at DESC, id DESC LIMIT %s OFFSET %s",
         (entity_type, entity_id, limit, offset),
     )

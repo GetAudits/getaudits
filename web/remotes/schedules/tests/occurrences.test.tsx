@@ -148,9 +148,11 @@ describe("app", () => {
     render(
       <MemoryRouter initialEntries={["/schedules/"]}>
         <HostProvider value={host}>
-          <Routes>
-            <Route path="/schedules/*" element={<App />} />
-          </Routes>
+          <ToastProvider>
+            <Routes>
+              <Route path="/schedules/*" element={<App />} />
+            </Routes>
+          </ToastProvider>
         </HostProvider>
       </MemoryRouter>,
     );

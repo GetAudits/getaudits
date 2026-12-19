@@ -172,6 +172,7 @@ class ActivityOut(_Camel):
     at: datetime
     action: str
     user_id: str | None
+    user_name: str | None = None
     before: dict[str, Any] | None
     after: dict[str, Any] | None
 

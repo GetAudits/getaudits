@@ -47,3 +47,12 @@ async def test_a_service_names_its_own_schema():
 async def test_schema_must_be_a_plain_lowercase_name(bad):
     with pytest.raises(ValueError):
         await _write(_Cursor(), schema=bad)
+
+
+async def test_user_name_is_written_when_given():
+    cur = _Cursor()
+    await _write(cur, schema="schedules", user_name="Dev User")
+    assert "user_name" in cur.statements[0]
+    plain = _Cursor()
+    await _write(plain)
+    assert "user_name" not in plain.statements[0]

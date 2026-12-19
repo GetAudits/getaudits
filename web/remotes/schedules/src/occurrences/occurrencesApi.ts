@@ -1,14 +1,18 @@
 import type { SchedulesClient } from "../api/client";
 import { unwrap } from "../api/errors";
 import type {
+  CalendarOut,
   FilterOptionsOut,
   ListOccurrencesApiSchedulesOccurrencesGetData,
   OccurrenceOut,
   OccurrencePage,
+  SummaryOut,
 } from "../api/generated/schedules/types.gen";
 import {
+  calendarApiSchedulesOccurrencesCalendarGet,
   filterOptionsApiSchedulesOccurrencesFiltersGet,
   listOccurrencesApiSchedulesOccurrencesGet,
+  summaryApiSchedulesOccurrencesSummaryGet,
 } from "../api/generated/schedules/sdk.gen";
 
 export type { FilterOptionsOut, OccurrenceOut, OccurrencePage };
@@ -134,6 +138,34 @@ function toServer(q: OccurrenceQuery): ServerQuery {
   }
   if (q.status) out.status = [q.status];
   return out;
+}
+
+/** The filters alone, for the calendar and summary, which take their own dates (FR-004-22, 23). */
+function filterParams(q: OccurrenceQuery): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of FILTER_KEYS) if (q[key] !== "") out[key] = q[key];
+  if (q.status) out.status = [q.status];
+  return out;
+}
+
+export function loadCalendar(
+  client: SchedulesClient,
+  q: OccurrenceQuery,
+  range: { from: string; to: string },
+  signal: AbortSignal,
+): Promise<CalendarOut> {
+  return unwrap(calendarApiSchedulesOccurrencesCalendarGet({ client, signal, query: { ...filterParams(q), ...range } }));
+}
+
+export type GroupBy = SummaryOut["groupBy"];
+
+/** Counts by status per group for the list's dates and filters; the status tab does not apply. */
+export function loadSummary(client: SchedulesClient, q: OccurrenceQuery, groupBy: GroupBy, signal: AbortSignal): Promise<SummaryOut> {
+  const rest = filterParams(q);
+  delete rest.status;
+  return unwrap(
+    summaryApiSchedulesOccurrencesSummaryGet({ client, signal, query: { ...rest, from: q.from, to: q.to, groupBy } }),
+  );
 }
 
 export function listOccurrences(client: SchedulesClient, q: OccurrenceQuery, signal: AbortSignal): Promise<OccurrencePage> {

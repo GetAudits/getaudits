@@ -16,6 +16,7 @@ import { ApiFailure } from "../api/errors";
 import type { PreviewOut, ScheduleOut } from "../api/generated/schedules/types.gen";
 import { ACTIONS } from "../features";
 import { useDepartments } from "../shared/useDepartments";
+import { getOccurrence, splitOccurrence, zoneDateTime } from "../occurrences/actionsApi";
 import { getSchedule, loadLists, loadResponsible, previewSchedule, saveSchedule } from "./wizardApi";
 import { ConfigurationStep, DetailsStep, RemindersStep } from "./steps";
 import {
@@ -30,9 +31,14 @@ import {
   type Lists,
 } from "./wizardModel";
 
-export type WizardMode = "new" | "edit" | "clone";
+export type WizardMode = "new" | "edit" | "clone" | "split";
 
-const HEADINGS: Record<WizardMode, string> = { new: "New schedule", edit: "Edit schedule", clone: "Clone schedule" };
+const HEADINGS: Record<WizardMode, string> = {
+  new: "New schedule",
+  edit: "Edit schedule",
+  clone: "Clone schedule",
+  split: "Edit this and following events",
+};
 const NO_LISTS: Lists = { locations: [], people: [], checklists: [], locationTags: [], userTags: [] };
 
 /** Today in the browser's time zone, as YYYY-MM-DD. */
@@ -51,11 +57,19 @@ function message(err: unknown): string {
   return err instanceof ApiFailure ? err.problem.message : "Something went wrong. Try again.";
 }
 
-export type ScheduleWizardProps = { mode: WizardMode; scheduleId?: string; root: string };
+export type ScheduleWizardProps = {
+  mode: WizardMode;
+  /** Edit and clone: the schedule. */
+  scheduleId?: string;
+  /** Split: the occurrence the new schedule starts from (FR-004-14). */
+  occurrenceId?: string;
+  root: string;
+};
 
 /** The four-step schedule form (FR-004-01 to 08, 11). */
-export function ScheduleWizard({ mode, scheduleId, root }: ScheduleWizardProps) {
-  const allowed = useCan(mode === "edit" ? ACTIONS.edit : ACTIONS.create);
+export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: ScheduleWizardProps) {
+  const changing = mode === "edit" || mode === "split";
+  const allowed = useCan(changing ? ACTIONS.edit : ACTIONS.create);
   const host = useHost();
   const company = useCompany();
   const schedules = useSchedulesClient();
@@ -85,19 +99,26 @@ export function ScheduleWizard({ mode, scheduleId, root }: ScheduleWizardProps) 
 
   // Edit and clone start from the saved schedule.
   useEffect(() => {
-    if (mode === "new" || !scheduleId || !allowed) return;
+    if (mode === "new" || !allowed) return;
     const abort = new AbortController();
-    getSchedule(schedules, scheduleId, abort.signal).then(
-      (s: ScheduleOut) => {
-        setArchived(mode === "edit" && s.status === "archived");
-        setDraft(fromSchedule(s, mode, localToday()));
-      },
-      (err: unknown) => {
-        if (!abort.signal.aborted) setLoadError(message(err));
-      },
-    );
+    const load = async () => {
+      if (mode === "split") {
+        const occ = await getOccurrence(schedules, occurrenceId ?? "", abort.signal);
+        const s = await getSchedule(schedules, occ.scheduleId, abort.signal);
+        const start = zoneDateTime(occ.startsAt, occ.timeZone).date;
+        setArchived(s.status === "archived");
+        setDraft({ ...fromSchedule(s, "edit", localToday()), start });
+        return;
+      }
+      const s: ScheduleOut = await getSchedule(schedules, scheduleId ?? "", abort.signal);
+      setArchived(mode === "edit" && s.status === "archived");
+      setDraft(fromSchedule(s, mode, localToday()));
+    };
+    load().catch((err: unknown) => {
+      if (!abort.signal.aborted) setLoadError(message(err));
+    });
     return () => abort.abort();
-  }, [mode, scheduleId, schedules, allowed]);
+  }, [mode, scheduleId, occurrenceId, schedules, allowed]);
 
   const companyId = draft?.companyId;
   useEffect(() => {
@@ -155,7 +176,7 @@ export function ScheduleWizard({ mode, scheduleId, root }: ScheduleWizardProps) 
   if (!allowed) {
     return (
       <EmptyState
-        title={mode === "edit" ? "You cannot edit schedules" : "You cannot create schedules"}
+        title={changing ? "You cannot edit schedules" : "You cannot create schedules"}
         description="Ask an administrator for access."
         action={<Link to={root}>Back to schedules</Link>}
       />
@@ -190,7 +211,9 @@ export function ScheduleWizard({ mode, scheduleId, root }: ScheduleWizardProps) 
     setSaving(true);
     setSaveError(null);
     try {
-      await saveSchedule(schedules, toBody(draft, resolved), mode === "edit" ? scheduleId : undefined);
+      const body = toBody(draft, resolved);
+      if (mode === "split") await splitOccurrence(schedules, occurrenceId ?? "", body);
+      else await saveSchedule(schedules, body, mode === "edit" ? scheduleId : undefined);
       toast.show({ message: "Schedule saved", tone: "success" });
       navigate(root);
     } catch (err) {

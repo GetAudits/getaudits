@@ -19,6 +19,13 @@ _INSERT = (
     "(id, tenant_id, user_id, at, action, entity_type, entity_id, before, after, request_id) "
     "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 )
+# With the actor's name, for logs that show who changed what (004 T12); the schema's
+# activity_log must have a nullable `user_name` column.
+_INSERT_NAMED = (
+    "INSERT INTO {}.activity_log "
+    "(id, tenant_id, user_id, at, action, entity_type, entity_id, before, after, request_id,"
+    " user_name) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+)
 
 
 async def write_activity(
@@ -33,24 +40,27 @@ async def write_activity(
     after: dict[str, Any] | None,
     request_id: str | None,
     schema: str = "platform",
+    user_name: str | None = None,
 ) -> str:
     """Insert one row and return its id. Carries ids and field values, never tokens."""
     if not _SCHEMA.fullmatch(schema):
         raise ValueError("schema must be a plain lowercase name")
     activity_id = new_id()
-    await cur.execute(
-        sql.SQL(_INSERT).format(sql.Identifier(schema)),
-        (
-            activity_id,
-            tenant_id,
-            user_id,
-            utc_now(),
-            action,
-            entity_type,
-            entity_id,
-            Jsonb(before) if before is not None else None,
-            Jsonb(after) if after is not None else None,
-            request_id,
-        ),
-    )
+    values = [
+        activity_id,
+        tenant_id,
+        user_id,
+        utc_now(),
+        action,
+        entity_type,
+        entity_id,
+        Jsonb(before) if before is not None else None,
+        Jsonb(after) if after is not None else None,
+        request_id,
+    ]
+    statement = _INSERT
+    if user_name is not None:
+        statement = _INSERT_NAMED
+        values.append(user_name)
+    await cur.execute(sql.SQL(statement).format(sql.Identifier(schema)), tuple(values))
     return activity_id

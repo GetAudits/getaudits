@@ -36,6 +36,10 @@ export type ActivityOut = {
      * Userid
      */
     userId: string | null;
+    /**
+     * Username
+     */
+    userName?: string | null;
 };
 
 /**

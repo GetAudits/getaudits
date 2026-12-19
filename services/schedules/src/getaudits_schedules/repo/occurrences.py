@@ -205,7 +205,8 @@ GROUPS = {
     "checklist": ("o.checklist_id::text", "o.checklist_name", sql.SQL("")),
     "assignee": (
         "a.id",
-        "coalesce(p.name, '')",
+        # The occurrence's own names first: reassigning may add people the schedule lacks.
+        "coalesce(o.assignee_names ->> a.id, p.name, '')",
         sql.SQL(
             " CROSS JOIN LATERAL unnest(o.assignee_ids) AS a(id)"
             " LEFT JOIN LATERAL (SELECT v ->> 'name' AS name"
@@ -355,7 +356,7 @@ async def activity_page(
     )
     total = (await cur.fetchone())["n"]
     await cur.execute(
-        "SELECT id, at, action, user_id, before, after FROM schedules.activity_log"
+        "SELECT id, at, action, user_id, user_name, before, after FROM schedules.activity_log"
         " WHERE entity_type = 'occurrence' AND entity_id = %s"
         " ORDER BY at DESC, id DESC LIMIT %s OFFSET %s",
         (occurrence_id, limit, offset),

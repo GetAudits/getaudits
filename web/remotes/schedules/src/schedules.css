@@ -92,3 +92,74 @@
   border-bottom: 1px solid var(--ga-color-border);
   text-align: left;
 }
+
+.ga-schedules-calendar__grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ga-schedules-calendar__grid th {
+  padding: var(--ga-space-2);
+  text-align: left;
+}
+
+.ga-schedules-calendar__day {
+  height: 7rem;
+  padding: var(--ga-space-1);
+  border: 1px solid var(--ga-color-border);
+  vertical-align: top;
+}
+
+.ga-schedules-calendar__day:focus {
+  outline: 2px solid var(--ga-color-primary);
+  outline-offset: -2px;
+}
+
+.ga-schedules-calendar__day.is-outside {
+  background: var(--ga-color-surface-raised);
+}
+
+.ga-schedules-calendar__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-schedules-calendar__item {
+  display: block;
+  width: 100%;
+  margin-top: var(--ga-space-1);
+  padding: var(--ga-space-1);
+  border: 0;
+  border-left: 4px solid var(--ga-color-border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ga-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Status shows in words too; the bar colour only repeats it (FR-004-22). */
+.ga-schedules-calendar__item.is-due_soon,
+.ga-schedules-calendar__item.is-in_progress {
+  border-left-color: var(--ga-color-primary);
+}
+
+.ga-schedules-calendar__item.is-missed {
+  border-left-color: var(--ga-color-danger);
+}
+
+.ga-schedules-calendar__item.is-completed {
+  border-left-color: var(--ga-color-success-text);
+}
+
+.ga-schedules-activity {
+  padding-left: var(--ga-space-4);
+}
+
+.ga-schedules-inline {
+  margin: 0;
+  padding-left: var(--ga-space-4);
+}
