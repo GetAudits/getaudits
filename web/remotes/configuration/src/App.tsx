@@ -1,54 +1,96 @@
 import { useCan } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
-import { lazy, Suspense, type ReactNode } from "react";
-import { Link, Navigate, Route, Routes } from "react-router";
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
+import { Link, Navigate, NavLink, Route, Routes } from "react-router";
 import { ACTIONS } from "./features";
 
+type Screen = {
+  path: string;
+  label: string;
+  /** The view action that opens the screen; the server checks again. */
+  action: string;
+  Page: LazyExoticComponent<ComponentType>;
+};
+
 // Each screen is its own chunk, loaded when first opened (plan A10 of feature 002).
-const CompaniesPage = lazy(() =>
-  import("./companies/CompaniesPage").then((m) => ({ default: m.CompaniesPage })),
-);
-const LocationsPage = lazy(() =>
-  import("./locations/LocationsPage").then((m) => ({ default: m.LocationsPage })),
-);
+const SCREENS: Screen[] = [
+  {
+    path: "companies",
+    label: "Companies",
+    action: ACTIONS.company.view,
+    Page: lazy(() => import("./companies/CompaniesPage").then((m) => ({ default: m.CompaniesPage }))),
+  },
+  {
+    path: "locations",
+    label: "Locations",
+    action: ACTIONS.location.view,
+    Page: lazy(() => import("./locations/LocationsPage").then((m) => ({ default: m.LocationsPage }))),
+  },
+  {
+    path: "users",
+    label: "Users",
+    action: ACTIONS.user.view,
+    Page: lazy(() => import("./users/UsersPage").then((m) => ({ default: m.UsersPage }))),
+  },
+];
 
-function Screen({ children }: { children: ReactNode }) {
-  return <Suspense fallback={<Spinner label="Loading" />}>{children}</Suspense>;
-}
-
-function Index() {
-  const canCompanies = useCan(ACTIONS.company.view);
-  const canLocations = useCan(ACTIONS.location.view);
-  if (canCompanies) return <Navigate to="companies" replace />;
-  if (canLocations) return <Navigate to="locations" replace />;
-  return <EmptyState title="Nothing to configure" description="You have no configuration access." />;
+/** The screens this user may open, in menu order. */
+function useAllowedScreens(): Screen[] {
+  const allowed = SCREENS.map((s) => useCan(s.action)); // fixed list, so hook order is stable
+  return SCREENS.filter((_, i) => allowed[i]);
 }
 
 /** Exposed `./App`. Routes are relative to the host's `/configuration/*`. */
 export default function App() {
+  const screens = useAllowedScreens();
+  const first = screens[0];
   return (
-    <Routes>
-      <Route index element={<Index />} />
-      <Route
-        path="companies/*"
-        element={
-          <Screen>
-            <CompaniesPage />
-          </Screen>
-        }
-      />
-      <Route
-        path="locations/*"
-        element={
-          <Screen>
-            <LocationsPage />
-          </Screen>
-        }
-      />
-      <Route
-        path="*"
-        element={<EmptyState title="Page not found" action={<Link to="companies">Go to companies</Link>} />}
-      />
-    </Routes>
+    <>
+      {screens.length > 1 ? (
+        <nav aria-label="Configuration" className="ga-subnav">
+          {screens.map((s) => (
+            <NavLink key={s.path} to={s.path} className="ga-subnav__link">
+              {s.label}
+            </NavLink>
+          ))}
+        </nav>
+      ) : screens.length === 1 ? (
+        <nav aria-label="Configuration" className="ga-visually-hidden">
+          <NavLink to={screens[0]!.path}>{screens[0]!.label}</NavLink>
+        </nav>
+      ) : null}
+      <Routes>
+        <Route
+          index
+          element={
+            first ? (
+              <Navigate to={first.path} replace />
+            ) : (
+              <EmptyState title="Nothing to configure" description="You have no configuration access." />
+            )
+          }
+        />
+        {SCREENS.map(({ path, Page }) => (
+          <Route
+            key={path}
+            path={`${path}/*`}
+            element={
+              <Suspense fallback={<Spinner label="Loading" />}>
+                <Page />
+              </Suspense>
+            }
+          />
+        ))}
+        <Route
+          path="*"
+          element={
+            <EmptyState
+              title="Page not found"
+              action={first ? <Link to={first.path}>Go to {first.label.toLowerCase()}</Link> : undefined}
+            />
+          }
+        />
+      </Routes>
+    </>
   );
 }

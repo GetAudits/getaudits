@@ -25,6 +25,14 @@ function renderApp(features: Record<string, string[]>, path = "/configuration") 
 }
 
 describe("configuration remote shell", () => {
+  it("opens users when only users are allowed, with links only to allowed screens", async () => {
+    renderApp({ "feat:users": ["user:portal:view"] });
+    expect(await screen.findByRole("heading", { name: "Users" })).toBeTruthy();
+    const nav = screen.getByRole("navigation", { name: "Configuration" });
+    expect(nav.textContent).toContain("Users");
+    expect(nav.textContent).not.toContain("Companies");
+  });
+
   // Screens load lazily (plan A10 of feature 002), so the headings arrive after a moment.
   it("opens companies when the user may view them", async () => {
     renderApp(REQUIRED_FEATURES);

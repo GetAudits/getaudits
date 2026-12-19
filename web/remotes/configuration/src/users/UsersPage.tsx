@@ -1,0 +1,300 @@
+import { useCan } from "@getaudits/host-contract";
+import {
+  Button,
+  ColumnChooser,
+  ConfirmDialog,
+  DataTable,
+  DateTimeText,
+  EmptyState,
+  ErrorPanel,
+  FilterBar,
+  PageHeader,
+  SearchBox,
+  SelectField,
+  useToast,
+  type Column,
+  type SortState,
+} from "@getaudits/ui-kit";
+import { useCallback, useEffect, useState } from "react";
+import { usePlatformClient } from "../api/client";
+import { isAbort, problemOf } from "../api/errors";
+import { ACTIONS } from "../features";
+import { usePagedList } from "../shared/usePagedList";
+import { ActivityDialog, VIEWER_ZONE } from "./ActivityDialog";
+import { UserFormDialog } from "./UserFormDialog";
+import {
+  archiveUser,
+  DEFAULT_USER_QUERY,
+  inviteUser,
+  licenceSeats,
+  listUsers,
+  PAGE_SIZES,
+  resendInvite,
+  restoreUser,
+  STATUS_LABEL,
+  TIER_LABEL,
+  TIERS,
+  updateUser,
+  type LicenceSeatsOut,
+  type UserOut,
+  type UserQuery,
+} from "./usersApi";
+
+type Editing = { mode: "invite" } | { mode: "edit"; user: UserOut } | null;
+
+const time = (value: string | null | undefined) =>
+  value ? <DateTimeText value={value} timeZone={VIEWER_ZONE} /> : "";
+
+const COLUMNS: (Column<UserOut> & { locked?: boolean })[] = [
+  {
+    key: "user",
+    header: "User",
+    sortable: true,
+    locked: true,
+    render: (u) => (
+      <>
+        {u.name}
+        {u.isOwner ? <span className="ga-tag"> Owner</span> : null}
+        <br />
+        <span className="ga-hint">{u.email}</span>
+      </>
+    ),
+  },
+  { key: "status", header: "Status", render: (u) => <span className="ga-tag">{STATUS_LABEL[u.displayStatus]}</span> },
+  { key: "licence", header: "Licence", render: (u) => TIER_LABEL[u.licenceType] ?? u.licenceType },
+  { key: "role", header: "Role", render: (u) => u.roleName ?? "No role" },
+  { key: "tags", header: "Tags", render: (u) => u.tags.join(", ") },
+  { key: "reportsTo", header: "Reports to", render: (u) => u.reportsToName ?? "" },
+  { key: "lastActive", header: "Last active", render: (u) => time(u.lastActiveAt) },
+  { key: "expiry", header: "Expiry", render: (u) => time(u.licenceExpiresAt) },
+];
+
+function SeatSummary({ seats }: { seats: LicenceSeatsOut }) {
+  const n = seats.noAccessCount;
+  return (
+    <section aria-label="Licence seats" className="ga-summary">
+      <ul className="ga-summary__list">
+        {seats.tiers.map((t) => (
+          <li key={t.licenceType}>
+            {TIER_LABEL[t.licenceType]}:{" "}
+            {t.seats === null || t.seats === undefined ? `${t.used} used, no limit` : `${t.used} of ${t.seats} used`}
+          </li>
+        ))}
+      </ul>
+      {n > 0 ? (
+        <p>
+          {n} active {n === 1 ? "user has" : "users have"} no access defined.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * Users list with seats, filters, column chooser and row actions (FR-002-05 to 15). Buttons
+ * show only with their action; the platform service checks the action again.
+ */
+export function UsersPage() {
+  const client = usePlatformClient();
+  const toast = useToast();
+  const canInvite = useCan(ACTIONS.user.create);
+  const canEdit = useCan(ACTIONS.user.edit);
+  const canArchive = useCan(ACTIONS.user.archive);
+
+  const load = useCallback((q: UserQuery, signal: AbortSignal) => listUsers(client, q, signal), [client]);
+  const { query, data, loading, error, reload, filter, setPage, reset } = usePagedList(DEFAULT_USER_QUERY, load);
+  const [seats, setSeats] = useState<LicenceSeatsOut | null>(null);
+  const [seatsKey, setSeatsKey] = useState(0);
+  const [visible, setVisible] = useState(COLUMNS.map((c) => c.key));
+  const [filterKey, setFilterKey] = useState(0);
+  const [editing, setEditing] = useState<Editing>(null);
+  const [archiving, setArchiving] = useState<UserOut | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [activityOf, setActivityOf] = useState<UserOut | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    licenceSeats(client, controller.signal).then(setSeats, (err: unknown) => {
+      if (!isAbort(err)) setSeats(null);
+    });
+    return () => controller.abort();
+  }, [client, seatsKey]);
+
+  function refresh(): void {
+    reload();
+    setSeatsKey((k) => k + 1);
+  }
+
+  async function act(run: () => Promise<unknown>, message: string): Promise<void> {
+    try {
+      await run();
+      toast.show({ message, tone: "success" });
+      refresh();
+    } catch (err) {
+      toast.show({ message: problemOf(err).message, tone: "error" });
+    }
+  }
+
+  async function confirmArchive(): Promise<void> {
+    if (!archiving) return;
+    setBusy(true);
+    await act(() => archiveUser(client, archiving.id), "User archived");
+    setBusy(false);
+    setArchiving(null);
+  }
+
+  const sort: SortState = { key: "user", direction: query.sort.startsWith("-") ? "desc" : "asc" };
+  const activeFilters = [query.search, query.licence, query.status, query.access].filter(Boolean).length;
+  const columns = COLUMNS.filter((c) => visible.includes(c.key));
+
+  return (
+    <>
+      <PageHeader
+        title="Users"
+        actions={
+          canInvite ? (
+            <Button variant="primary" onClick={() => setEditing({ mode: "invite" })}>
+              Invite user
+            </Button>
+          ) : undefined
+        }
+      />
+      {seats ? <SeatSummary seats={seats} /> : null}
+      {error ? (
+        <ErrorPanel title="Could not load users" message={error.message} onRetry={reload} />
+      ) : (
+        <DataTable
+          caption="Users"
+          columns={columns}
+          rows={data?.items ?? []}
+          getRowId={(u) => u.id}
+          page={query.page}
+          size={query.size}
+          sizeOptions={PAGE_SIZES}
+          total={data?.total ?? 0}
+          loading={loading}
+          sort={sort}
+          onChange={({ page, size, sort: next }) => {
+            const wanted = next?.direction === "desc" ? "-name" : "name";
+            if (wanted !== query.sort) filter({ sort: wanted });
+            else setPage(page, size);
+          }}
+          emptyState={<EmptyState title="No users found" description="Change the filters or invite someone." />}
+          filters={
+            <FilterBar
+              activeCount={activeFilters}
+              onClear={() => {
+                setFilterKey((k) => k + 1);
+                reset();
+              }}
+            >
+              <SearchBox
+                key={`search-${filterKey}`}
+                label="Search users"
+                placeholder="Search by name or email"
+                onSearch={(search) => filter({ search })}
+              />
+              <SelectField
+                label="Filter by licence"
+                placeholder="All licences"
+                options={TIERS.map((t) => ({ value: t, label: TIER_LABEL[t]! }))}
+                value={query.licence}
+                onChange={(e) => filter({ licence: e.target.value as UserQuery["licence"] })}
+              />
+              <SelectField
+                label="Filter by status"
+                placeholder="All but archived"
+                options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))}
+                value={query.status}
+                onChange={(e) => filter({ status: e.target.value as UserQuery["status"] })}
+              />
+              <SelectField
+                label="Filter by access"
+                placeholder="Any access"
+                options={[
+                  { value: "none", label: "No access defined" },
+                  { value: "defined", label: "Access defined" },
+                ]}
+                value={query.access}
+                onChange={(e) => filter({ access: e.target.value as UserQuery["access"] })}
+              />
+              <ColumnChooser
+                columns={COLUMNS.map((c) => ({ key: c.key, label: c.header, locked: c.locked }))}
+                visible={visible}
+                onChange={setVisible}
+              />
+            </FilterBar>
+          }
+          rowActions={(u) => (
+            <>
+              {canEdit ? (
+                <Button size="sm" aria-label={`Edit ${u.name}`} onClick={() => setEditing({ mode: "edit", user: u })}>
+                  Edit
+                </Button>
+              ) : null}
+              {canInvite && u.displayStatus === "invited" ? (
+                <Button
+                  size="sm"
+                  aria-label={`Resend invite to ${u.name}`}
+                  onClick={() => void act(() => resendInvite(client, u.id), "Invitation sent again")}
+                >
+                  Resend invite
+                </Button>
+              ) : null}
+              {canArchive && !u.isOwner && u.status !== 2 ? (
+                <Button size="sm" variant="danger" aria-label={`Archive ${u.name}`} onClick={() => setArchiving(u)}>
+                  Archive
+                </Button>
+              ) : null}
+              {canArchive && u.status === 2 ? (
+                <Button
+                  size="sm"
+                  aria-label={`Restore ${u.name}`}
+                  onClick={() => void act(() => restoreUser(client, u.id), "User restored")}
+                >
+                  Restore
+                </Button>
+              ) : null}
+              <Button size="sm" aria-label={`Activity of ${u.name}`} onClick={() => setActivityOf(u)}>
+                Activity
+              </Button>
+            </>
+          )}
+        />
+      )}
+      {editing ? (
+        <UserFormDialog
+          user={editing.mode === "edit" ? editing.user : undefined}
+          onClose={() => setEditing(null)}
+          onInvite={async (body) => {
+            await inviteUser(client, body);
+            toast.show({ message: "Invitation sent", tone: "success" });
+            setEditing(null);
+            refresh();
+          }}
+          onUpdate={async (id, body) => {
+            await updateUser(client, id, body);
+            toast.show({ message: "User updated", tone: "success" });
+            setEditing(null);
+            refresh();
+          }}
+        />
+      ) : null}
+      {activityOf ? <ActivityDialog user={activityOf} onClose={() => setActivityOf(null)} /> : null}
+      <ConfirmDialog
+        open={archiving !== null}
+        title="Archive user?"
+        message={
+          archiving
+            ? `${archiving.name} will no longer be able to sign in and frees a seat. Their records keep their name, and they can be restored.`
+            : ""
+        }
+        confirmLabel="Archive"
+        tone="danger"
+        busy={busy}
+        onCancel={() => setArchiving(null)}
+        onConfirm={() => void confirmArchive()}
+      />
+    </>
+  );
+}

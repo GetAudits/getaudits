@@ -10,6 +10,9 @@ export const REQUIRED_FEATURES: Record<string, string[]> = {
     "location:portal:edit",
     "location:portal:archive",
   ],
+  "feat:users": ["user:portal:view", "user:portal:create", "user:portal:edit", "user:portal:archive"],
+  "feat:roles": ["role:portal:view", "role:portal:create", "role:portal:edit", "role:portal:archive"],
+  "feat:policies": ["policy:portal:view", "policy:portal:create", "policy:portal:edit", "policy:portal:archive"],
 };
 
 export const ACTIONS = {
@@ -24,5 +27,23 @@ export const ACTIONS = {
     create: "location:portal:create",
     edit: "location:portal:edit",
     archive: "location:portal:archive",
+  },
+  user: {
+    view: "user:portal:view",
+    create: "user:portal:create",
+    edit: "user:portal:edit",
+    archive: "user:portal:archive",
+  },
+  role: {
+    view: "role:portal:view",
+    create: "role:portal:create",
+    edit: "role:portal:edit",
+    archive: "role:portal:archive",
+  },
+  policy: {
+    view: "policy:portal:view",
+    create: "policy:portal:create",
+    edit: "policy:portal:edit",
+    archive: "policy:portal:archive",
   },
 } as const;

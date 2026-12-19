@@ -771,3 +771,51 @@
   border: 1px solid var(--ga-color-border-strong);
   border-radius: var(--ga-radius);
 }
+
+/* Module sub navigation, summaries and hints (feature 002) */
+.ga-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-4);
+  margin-bottom: var(--ga-space-4);
+  border-bottom: 1px solid var(--ga-color-border);
+}
+
+.ga-subnav__link {
+  padding: var(--ga-space-2) 0;
+  color: var(--ga-color-link);
+  text-decoration: none;
+}
+
+.ga-subnav__link[aria-current="page"] {
+  color: var(--ga-color-text);
+  font-weight: 600;
+  border-bottom: 2px solid var(--ga-color-primary);
+}
+
+.ga-summary,
+.ga-preview {
+  margin-bottom: var(--ga-space-4);
+  padding: var(--ga-space-3);
+  background: var(--ga-color-surface);
+  border-radius: var(--ga-radius);
+}
+
+.ga-summary__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-preview__title {
+  margin: 0 0 var(--ga-space-2);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-hint {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
