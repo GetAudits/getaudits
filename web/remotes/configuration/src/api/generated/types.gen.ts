@@ -1356,7 +1356,7 @@ export type PickLocation = {
     /**
      * Code
      */
-    code: string;
+    code?: string;
     /**
      * Companyid
      */
@@ -1386,7 +1386,7 @@ export type PickPerson = {
     /**
      * Email
      */
-    email: string | null;
+    email?: string | null;
     /**
      * Id
      */

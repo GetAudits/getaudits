@@ -175,7 +175,7 @@ export function buildRow(raw: RawRow, number: number, ctx: ImportContext): Built
   if (list(raw.checklist_names).length === 0) errors.push("checklist_names needs at least one checklist");
   if (company && lists) {
     for (const code of list(raw.location_codes)) {
-      const found = lists.locations.find((l) => same(l.code, code));
+      const found = lists.locations.find((l) => l.code !== undefined && same(l.code, code));
       if (found) locationIds.push(found.id);
       else errors.push(`location code ${code} is not an active location you can schedule in ${company.name}`);
     }
@@ -186,7 +186,7 @@ export function buildRow(raw: RawRow, number: number, ctx: ImportContext): Built
       else errors.push(`checklist ${name} is not published`);
     }
     for (const email of list(raw.assignee_emails)) {
-      const found = lists.people.find((p) => p.email !== null && same(p.email, email));
+      const found = lists.people.find((p) => typeof p.email === "string" && same(p.email, email));
       if (found) userIds.push(found.id);
       else errors.push(`${email} is not a person you can assign`);
     }

@@ -2174,6 +2174,7 @@
       "PickLocation": {
         "properties": {
           "code": {
+            "default": "",
             "title": "Code",
             "type": "string"
           },
@@ -2204,7 +2205,6 @@
         "required": [
           "id",
           "name",
-          "code",
           "timeZone",
           "companyId",
           "tags"
@@ -2244,7 +2244,6 @@
         "required": [
           "id",
           "name",
-          "email",
           "tags"
         ],
         "title": "PickPerson",
