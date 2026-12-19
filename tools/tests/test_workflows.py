@@ -74,6 +74,8 @@ COMMANDS: dict[str, list[str]] = {
         "git diff --exit-code",
         "remote-forms generate:api",
         "web/remotes/forms/src/api/generated",
+        "remote-schedules generate:api",
+        "web/remotes/schedules/src/api/generated",
         "run build",
         "pnpm check:first-load",
         "upload-artifact",

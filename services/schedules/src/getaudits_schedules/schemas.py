@@ -262,6 +262,24 @@ class SummaryOut(_Camel):
     groups: list[SummaryGroup]
 
 
+class Option(_Camel):
+    id: str
+    name: str
+
+
+class FilterOptionsOut(_Camel):
+    """Choices for the occurrence filters, from what the caller can see (FR-004-20)."""
+
+    companies: list[Option]
+    locations: list[Option]
+    checklists: list[Option]
+    assignees: list[Option]
+    created_by: list[Option]
+    started_by: list[Option]
+    categories: list[str]
+    department_ids: list[str]
+
+
 class OccurrenceEditIn(_Strict):
     """Edit this event (FR-004-14): the new local date and window, and optionally another of the
     schedule's checklists or other assignees."""

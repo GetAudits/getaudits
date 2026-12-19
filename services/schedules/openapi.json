@@ -198,6 +198,79 @@
         "title": "ChecklistPicks",
         "type": "object"
       },
+      "FilterOptionsOut": {
+        "description": "Choices for the occurrence filters, from what the caller can see (FR-004-20).",
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "checklists": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "title": "Checklists",
+            "type": "array"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "createdBy": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "title": "Createdby",
+            "type": "array"
+          },
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "startedBy": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "title": "Startedby",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies",
+          "locations",
+          "checklists",
+          "assignees",
+          "createdBy",
+          "startedBy",
+          "categories",
+          "departmentIds"
+        ],
+        "title": "FilterOptionsOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -859,6 +932,24 @@
           "counts"
         ],
         "title": "OccurrencePage",
+        "type": "object"
+      },
+      "Option": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Option",
         "type": "object"
       },
       "Page_ActivityOut_": {
@@ -2638,6 +2729,28 @@
           }
         },
         "summary": "Occurrences for a calendar range",
+        "tags": [
+          "occurrences"
+        ]
+      }
+    },
+    "/api/schedules/occurrences/filters": {
+      "get": {
+        "description": "FR-004-20: names come from the occurrences the caller can see, so a viewer without the\nplatform's company, location or user permissions still gets working filters.",
+        "operationId": "filter_options_api_schedules_occurrences_filters_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Choices for the filters",
         "tags": [
           "occurrences"
         ]

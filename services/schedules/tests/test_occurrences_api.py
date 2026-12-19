@@ -299,3 +299,24 @@ def test_get_occurrence(api, tenant, db_rows):
     hidden = api.client.get(f"{BASE}/occurrences/{occ['id']}", headers=auditor)
     assert hidden.status_code == 403
     assert hidden.json()["error"]["code"] == "out_of_scope"
+
+
+def test_filter_options_come_from_visible_occurrences(api, tenant):
+    """FR-004-20: choices for the filters, without the platform permissions a viewer may lack."""
+    weekly(api, tenant, title="Mine", category="Safety")
+    weekly(
+        api, tenant, title="Theirs", category="Stock", locations=[LONDON], assignees=[OTHER_USER]
+    )
+    res = api.client.get(f"{BASE}/occurrences/filters", headers=api.as_user(tenant))
+    assert res.status_code == 200, res.text
+    out = res.json()
+    assert [c["name"] for c in out["companies"]] == ["Company A"]
+    assert [loc["name"] for loc in out["locations"]] == ["Kolkata site", "London site"]
+    assert [c["name"] for c in out["checklists"]] == ["Fire Safety"]
+    assert {p["id"] for p in out["assignees"]} == {ME, OTHER_USER}
+    assert out["categories"] == ["Safety", "Stock"]
+    assert [p["id"] for p in out["createdBy"]] == [ME]
+    auditor = api.as_user(tenant, actions=[VIEW], user_id=OTHER_USER)
+    theirs = api.client.get(f"{BASE}/occurrences/filters", headers=auditor).json()
+    assert [loc["name"] for loc in theirs["locations"]] == ["London site"]
+    assert theirs["categories"] == ["Stock"]

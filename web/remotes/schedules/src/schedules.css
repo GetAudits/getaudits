@@ -1,0 +1,47 @@
+/* Schedules module styles, built only on the UI kit's design tokens (shipped with the remote). */
+
+.ga-schedules-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ga-space-3);
+  margin-bottom: var(--ga-space-3);
+}
+
+.ga-schedules-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-4);
+  margin-bottom: var(--ga-space-3);
+  border-bottom: 1px solid var(--ga-color-border);
+}
+
+.ga-schedules-tabs__tab {
+  padding: var(--ga-space-2) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ga-color-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ga-schedules-tabs__tab[aria-pressed="true"] {
+  border-bottom-color: var(--ga-color-primary);
+  color: var(--ga-color-text);
+  font-weight: 600;
+}
+
+.ga-schedules-tabs__tab:focus-visible {
+  outline: 2px solid var(--ga-color-focus);
+  outline-offset: 2px;
+}
+
+.ga-schedules-about {
+  margin: 0 0 var(--ga-space-3);
+  color: var(--ga-color-text-muted);
+}
+
+.ga-schedules-status {
+  white-space: nowrap;
+}
