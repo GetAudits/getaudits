@@ -108,3 +108,33 @@ def test_merge_body_drops_attribution_lines() -> None:
     assert "co-authored-by" not in body.lower()
     assert "generated with" not in body.lower()
     assert "Merge branch" not in body
+
+
+def test_to_close_keeps_each_issue_once_in_order() -> None:
+    refs = [{"number": 141}, {"number": 13}, {"number": 141}, {"url": "no number"}]
+    assert am.to_close(refs) == [141, 13]
+
+
+def test_close_issues_closes_only_open_ones(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, ...]] = []
+    states = {"141": "OPEN", "13": "CLOSED"}
+
+    def fake_gh(*args: str) -> str:
+        calls.append(args)
+        return states[args[2]] + "\n" if args[1] == "view" else ""
+
+    monkeypatch.setattr(am, "gh", fake_gh)
+    am.close_issues("GetAudits/getaudits", 154, [141, 13])
+    closed = [c[2] for c in calls if c[1] == "close"]
+    assert closed == ["141"]
+    close = next(c for c in calls if c[1] == "close")
+    assert "completed" in close and "Closed by #154, merged automatically." in close
+
+
+def test_gate_job_may_close_issues() -> None:
+    ci = (Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml").read_text(
+        encoding="utf-8"
+    )
+    gate = ci[ci.index("tools/automerge.py") - 2500 : ci.index("tools/automerge.py")]
+    assert "issues: write" in gate
+    assert "closingIssuesReferences" in TOOL.read_text(encoding="utf-8")
