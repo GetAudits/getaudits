@@ -1,0 +1,6 @@
+{
+  "name": "actions",
+  "label": "Actions",
+  "path": "actions",
+  "requires": { "anyFeature": ["feat:actions"] }
+}
