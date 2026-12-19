@@ -156,6 +156,23 @@ pnpm --filter @getaudits/remote-forms generate:api
 
 The field types and the scoring cases live once, in `web/remotes/forms/tests/fieldTypes.json` and `scoreCases.json`; the service's tests check its own lists and scoring against them, so the builder's preview and the service cannot drift apart.
 
+## Schedules module
+
+Feature 004 builds Schedules: the `schedules` remote (`web/remotes/schedules`) and the schedules service (`services/schedules`, schema `schedules`). A schedule is a recurrence rule (once, daily, weekly, monthly or yearly, with an end) and picks of locations, checklists and assignees; each location's occurrences use that location's time zone. Screens: the occurrence list with status tabs, filters and a column chooser; Calendar (month and week, keyboard navigation) and Summary (by location, checklist or assignee) views on the same filters; the four-step schedule form with a preview of what it creates (new, edit, clone, and edit this and following events); a side panel per occurrence to skip with a reason, lock or unlock, reassign or edit; the schedule view with archive, restore and activity; archived schedules; and import from a CSV template, where every row is checked and nothing is created unless all rows are valid.
+
+Occurrences are rows created 90 days ahead when a schedule is saved, then extended once a day. Like forms, the service learns access from the platform's access grant (`X-Access-Grant`, `GETAUDITS_ACCESS_JWKS_URL`); people without `schedule:portal:others` see only occurrences assigned to them. The daily job runs in AWS as its own function at 02:00 UTC; to run it by hand against a database:
+
+```
+GETAUDITS_DATABASE_URL=postgresql://schedules_app:...@host/getaudits uv run python -m getaudits_schedules.extend_app
+```
+
+It asks `schedules.tenants_to_extend` which tenants are due (tenant ids only) and extends each inside that tenant's own transaction. After changing a schedules endpoint, regenerate the contract and the remote's clients (schedules, platform and forms):
+
+```
+uv run python -m getaudits_schedules.export_openapi
+pnpm --filter @getaudits/remote-schedules generate:api
+```
+
 ## Release and rollback of a remote
 
 A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job in the remote's workflow uploads the folder, then points `remotes.json` at it. Rollback rewrites only that remote's entry, and the host files stay as they are:
