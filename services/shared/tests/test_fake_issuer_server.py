@@ -71,3 +71,29 @@ def test_refuses_unknown_subjects_and_bad_requests(server):
     with pytest.raises(urllib.error.HTTPError) as err:
         urllib.request.urlopen(f"{server.issuer.issuer}/nope", timeout=5)  # noqa: S310 (local test server)
     assert err.value.code == 404
+
+
+def test_signs_in_a_subject_invited_after_start(tmp_path):
+    """The local stack's fake identity appends invitations; the issuer reads them (002 T17)."""
+    invites = tmp_path / "invites.jsonl"
+    invites.write_text("", encoding="utf-8")
+    srv = make_server(port=0, users={}, client_id="e2e-client", invites=invites)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"{srv.issuer.issuer}/token"
+        assert post(url, {"sub": "fake-new"})[0] == 404
+        line = {
+            "event": "invite",
+            "email": "n@example.test",
+            "sub": "fake-new",
+            "tenant_id": TENANT,
+        }
+        invites.write_text(json.dumps(line) + "\n", encoding="utf-8")
+        status, body = post(url, {"sub": "fake-new"})
+        assert status == 200
+        claims = jwt.decode(body["access_token"], options={"verify_signature": False})
+        assert claims["tenant_id"] == TENANT
+    finally:
+        srv.shutdown()
+        srv.server_close()

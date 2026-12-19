@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
-import { Link, Navigate, NavLink, Route, Routes } from "react-router";
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from "react-router";
 import { ACTIONS } from "./features";
 
 type Screen = {
@@ -76,23 +76,36 @@ function useAllowedScreens(): Screen[] {
   return SCREENS.filter((_, i) => allowed[i]);
 }
 
+/**
+ * The module's root path, for example "/configuration/". The host mounts the module on a splat
+ * route, where React Router resolves relative links against the whole URL, so links built from
+ * the root stay correct whichever screen is open.
+ */
+function useModuleRoot(): string {
+  const { pathname } = useLocation();
+  const rest = useParams()["*"] ?? "";
+  const root = rest && pathname.endsWith(rest) ? pathname.slice(0, pathname.length - rest.length) : pathname;
+  return root.endsWith("/") ? root : `${root}/`;
+}
+
 /** Exposed `./App`. Routes are relative to the host's `/configuration/*`. */
 export default function App() {
   const screens = useAllowedScreens();
   const first = screens[0];
+  const root = useModuleRoot();
   return (
     <>
       {screens.length > 1 ? (
         <nav aria-label="Configuration" className="ga-subnav">
           {screens.map((s) => (
-            <NavLink key={s.path} to={s.path} className="ga-subnav__link">
+            <NavLink key={s.path} to={`${root}${s.path}`} className="ga-subnav__link">
               {s.label}
             </NavLink>
           ))}
         </nav>
       ) : screens.length === 1 ? (
         <nav aria-label="Configuration" className="ga-visually-hidden">
-          <NavLink to={screens[0]!.path}>{screens[0]!.label}</NavLink>
+          <NavLink to={`${root}${screens[0]!.path}`}>{screens[0]!.label}</NavLink>
         </nav>
       ) : null}
       <Routes>
@@ -122,7 +135,7 @@ export default function App() {
           element={
             <EmptyState
               title="Page not found"
-              action={first ? <Link to={first.path}>Go to {first.label.toLowerCase()}</Link> : undefined}
+              action={first ? <Link to={`${root}${first.path}`}>Go to {first.label.toLowerCase()}</Link> : undefined}
             />
           }
         />

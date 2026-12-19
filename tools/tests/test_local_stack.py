@@ -41,6 +41,8 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
         assert users["e2e-a-admin"] == seed["a"]["tenant_id"]
         assert users["e2e-b-auditor"] == seed["b"]["tenant_id"]
         assert json.loads((tmp_path / "seed.json").read_text(encoding="utf-8")) == seed
+        # Invitations from the fake identity start empty on every prepare (T17).
+        assert (tmp_path / "invites.jsonl").read_text(encoding="utf-8") == ""
 
         # The platform role can sign in with the stack's url and sees rows only with a tenant set.
         app_url = stack.app_url(ADMIN_URL, name)
@@ -69,3 +71,6 @@ def test_platform_environment_points_at_the_issuer_and_database() -> None:
     assert env["GETAUDITS_COGNITO_CLIENT_ID"] == stack.CLIENT_ID
     assert "platform_app" in env["GETAUDITS_DATABASE_URL"]
     assert env["GETAUDITS_DATABASE_URL"].endswith("/getaudits_e2e")
+    # Invitations go to the fake identity, whose log the issuer reads (002 T17).
+    assert env["GETAUDITS_IDENTITY"] == "fake"
+    assert env["GETAUDITS_FAKE_IDENTITY_LOG"].endswith("invites.jsonl")
