@@ -13,6 +13,10 @@ holds:
 It waits for the other checks, then squash merges with ``--match-head-commit`` so a commit
 pushed after the review is never merged unreviewed. The squash message keeps the commit
 headlines (with their board references) and drops attribution lines.
+
+After the merge it closes the issues the pull request names with ``Closes #N``. GitHub
+does not do this for a merge made with the workflow token (19-12-2026: 67 done tasks were
+left open that way), so the tool closes them itself.
 """
 
 from __future__ import annotations
@@ -64,6 +68,35 @@ def merge_body(messages: list[str]) -> str:
     return "\n".join(lines)
 
 
+def to_close(references: list[dict[str, object]]) -> list[int]:
+    """Issue numbers from the pull request's closing references, in order, once each."""
+    numbers: list[int] = []
+    for ref in references:
+        number = ref.get("number")
+        if isinstance(number, int) and number not in numbers:
+            numbers.append(number)
+    return numbers
+
+
+def close_issues(repo: str, pr: int, numbers: list[int]) -> None:
+    for number in numbers:
+        state = gh("issue", "view", str(number), "-R", repo, "--json", "state", "-q", ".state")
+        if state.strip() != "OPEN":
+            continue
+        gh(
+            "issue",
+            "close",
+            str(number),
+            "-R",
+            repo,
+            "--reason",
+            "completed",
+            "--comment",
+            f"Closed by #{pr}, merged automatically.",
+        )
+        print(f"Closed #{number}.")
+
+
 def gh(*args: str) -> str:
     return subprocess.run(  # noqa: S603 (fixed gh command in CI)
         ["gh", *args],  # noqa: S607 (gh is on the runner PATH)
@@ -98,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
             "-R",
             args.repo,
             "--json",
-            "headRefName,labels,isDraft,title,commits",
+            "headRefName,labels,isDraft,title,commits,closingIssuesReferences",
         )
     )
     branch, draft = pr["headRefName"], pr["isDraft"]
@@ -132,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         merge_body(messages),
     )
     print(f"Merged #{args.pr}: every check is green.")
+    close_issues(args.repo, args.pr, to_close(pr.get("closingIssuesReferences") or []))
     return 0
 
 
