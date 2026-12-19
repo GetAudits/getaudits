@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ActivityApiAuditsAuditsAuditIdActivityGetData, ActivityApiAuditsAuditsAuditIdActivityGetErrors, ActivityApiAuditsAuditsAuditIdActivityGetResponses, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostData, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostErrors, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostResponses, ArchiveApiAuditsAuditsAuditIdArchivePostData, ArchiveApiAuditsAuditsAuditIdArchivePostErrors, ArchiveApiAuditsAuditsAuditIdArchivePostResponses, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetData, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetErrors, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetResponses, CancelApiAuditsAuditsAuditIdCancelPostData, CancelApiAuditsAuditsAuditIdCancelPostErrors, CancelApiAuditsAuditsAuditIdCancelPostResponses, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostData, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostErrors, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostResponses, FilterOptionsApiAuditsAuditsFiltersGetData, FilterOptionsApiAuditsAuditsFiltersGetResponses, GetAuditApiAuditsAuditsAuditIdGetData, GetAuditApiAuditsAuditsAuditIdGetErrors, GetAuditApiAuditsAuditsAuditIdGetResponses, HealthApiAuditsHealthGetData, HealthApiAuditsHealthGetResponses, ListAuditsApiAuditsAuditsGetData, ListAuditsApiAuditsAuditsGetErrors, ListAuditsApiAuditsAuditsGetResponses, MeApiAuditsMeGetData, MeApiAuditsMeGetResponses, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostData, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostErrors, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostResponses, ReopenApiAuditsAuditsAuditIdReopenPostData, ReopenApiAuditsAuditsAuditIdReopenPostErrors, ReopenApiAuditsAuditsAuditIdReopenPostResponses, RestoreApiAuditsAuditsAuditIdRestorePostData, RestoreApiAuditsAuditsAuditIdRestorePostErrors, RestoreApiAuditsAuditsAuditIdRestorePostResponses, SaveAnswersApiAuditsAuditsAuditIdAnswersPutData, SaveAnswersApiAuditsAuditsAuditIdAnswersPutErrors, SaveAnswersApiAuditsAuditsAuditIdAnswersPutResponses, StartableApiAuditsChecklistsStartableGetData, StartableApiAuditsChecklistsStartableGetResponses, StartAuditApiAuditsAuditsPostData, StartAuditApiAuditsAuditsPostErrors, StartAuditApiAuditsAuditsPostResponses, SubmitApiAuditsAuditsAuditIdSubmitPostData, SubmitApiAuditsAuditsAuditIdSubmitPostErrors, SubmitApiAuditsAuditsAuditIdSubmitPostResponses } from './types.gen';
+import type { ActivityApiAuditsAuditsAuditIdActivityGetData, ActivityApiAuditsAuditsAuditIdActivityGetErrors, ActivityApiAuditsAuditsAuditIdActivityGetResponses, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostData, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostErrors, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostResponses, ArchiveApiAuditsAuditsAuditIdArchivePostData, ArchiveApiAuditsAuditsAuditIdArchivePostErrors, ArchiveApiAuditsAuditsAuditIdArchivePostResponses, ArchiveViewApiAuditsViewsViewIdArchivePostData, ArchiveViewApiAuditsViewsViewIdArchivePostErrors, ArchiveViewApiAuditsViewsViewIdArchivePostResponses, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetData, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetErrors, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetResponses, CancelApiAuditsAuditsAuditIdCancelPostData, CancelApiAuditsAuditsAuditIdCancelPostErrors, CancelApiAuditsAuditsAuditIdCancelPostResponses, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostData, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostErrors, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostResponses, CreateViewApiAuditsViewsPostData, CreateViewApiAuditsViewsPostErrors, CreateViewApiAuditsViewsPostResponses, ExportAuditsApiAuditsAuditsExportGetData, ExportAuditsApiAuditsAuditsExportGetErrors, ExportAuditsApiAuditsAuditsExportGetResponses, FilterOptionsApiAuditsAuditsFiltersGetData, FilterOptionsApiAuditsAuditsFiltersGetResponses, GetAuditApiAuditsAuditsAuditIdGetData, GetAuditApiAuditsAuditsAuditIdGetErrors, GetAuditApiAuditsAuditsAuditIdGetResponses, HealthApiAuditsHealthGetData, HealthApiAuditsHealthGetResponses, ListAuditsApiAuditsAuditsGetData, ListAuditsApiAuditsAuditsGetErrors, ListAuditsApiAuditsAuditsGetResponses, ListViewsApiAuditsViewsGetData, ListViewsApiAuditsViewsGetErrors, ListViewsApiAuditsViewsGetResponses, MeApiAuditsMeGetData, MeApiAuditsMeGetResponses, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostData, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostErrors, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostResponses, ReopenApiAuditsAuditsAuditIdReopenPostData, ReopenApiAuditsAuditsAuditIdReopenPostErrors, ReopenApiAuditsAuditsAuditIdReopenPostResponses, RestoreApiAuditsAuditsAuditIdRestorePostData, RestoreApiAuditsAuditsAuditIdRestorePostErrors, RestoreApiAuditsAuditsAuditIdRestorePostResponses, SaveAnswersApiAuditsAuditsAuditIdAnswersPutData, SaveAnswersApiAuditsAuditsAuditIdAnswersPutErrors, SaveAnswersApiAuditsAuditsAuditIdAnswersPutResponses, StartableApiAuditsChecklistsStartableGetData, StartableApiAuditsChecklistsStartableGetResponses, StartAuditApiAuditsAuditsPostData, StartAuditApiAuditsAuditsPostErrors, StartAuditApiAuditsAuditsPostResponses, SubmitApiAuditsAuditsAuditIdSubmitPostData, SubmitApiAuditsAuditsAuditIdSubmitPostErrors, SubmitApiAuditsAuditsAuditIdSubmitPostResponses, UpdateViewApiAuditsViewsViewIdPutData, UpdateViewApiAuditsViewsViewIdPutErrors, UpdateViewApiAuditsViewsViewIdPutResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -49,6 +49,11 @@ export const startAuditApiAuditsAuditsPost = <ThrowOnError extends boolean = fal
         ...options.headers
     }
 });
+
+/**
+ * CSV of the filtered audits with the chosen columns (FR-006-29)
+ */
+export const exportAuditsApiAuditsAuditsExportGet = <ThrowOnError extends boolean = false>(options: Options<ExportAuditsApiAuditsAuditsExportGetData, ThrowOnError>): RequestResult<ExportAuditsApiAuditsAuditsExportGetResponses, ExportAuditsApiAuditsAuditsExportGetErrors, ThrowOnError> => (options.client ?? client).get<ExportAuditsApiAuditsAuditsExportGetResponses, ExportAuditsApiAuditsAuditsExportGetErrors, ThrowOnError>({ url: '/api/audits/audits/export', ...options });
 
 /**
  * Names for the list filters, from the audits the caller can see (FR-005-23)
@@ -142,3 +147,39 @@ export const healthApiAuditsHealthGet = <ThrowOnError extends boolean = false>(o
  * The caller, as the access grant names them
  */
 export const meApiAuditsMeGet = <ThrowOnError extends boolean = false>(options?: Options<MeApiAuditsMeGetData, ThrowOnError>): RequestResult<MeApiAuditsMeGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MeApiAuditsMeGetResponses, unknown, ThrowOnError>({ url: '/api/audits/me', ...options });
+
+/**
+ * List Views
+ *
+ * Your views and those shared with everyone, by name.
+ */
+export const listViewsApiAuditsViewsGet = <ThrowOnError extends boolean = false>(options: Options<ListViewsApiAuditsViewsGetData, ThrowOnError>): RequestResult<ListViewsApiAuditsViewsGetResponses, ListViewsApiAuditsViewsGetErrors, ThrowOnError> => (options.client ?? client).get<ListViewsApiAuditsViewsGetResponses, ListViewsApiAuditsViewsGetErrors, ThrowOnError>({ url: '/api/audits/views', ...options });
+
+/**
+ * Create View
+ */
+export const createViewApiAuditsViewsPost = <ThrowOnError extends boolean = false>(options: Options<CreateViewApiAuditsViewsPostData, ThrowOnError>): RequestResult<CreateViewApiAuditsViewsPostResponses, CreateViewApiAuditsViewsPostErrors, ThrowOnError> => (options.client ?? client).post<CreateViewApiAuditsViewsPostResponses, CreateViewApiAuditsViewsPostErrors, ThrowOnError>({
+    url: '/api/audits/views',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Update View
+ */
+export const updateViewApiAuditsViewsViewIdPut = <ThrowOnError extends boolean = false>(options: Options<UpdateViewApiAuditsViewsViewIdPutData, ThrowOnError>): RequestResult<UpdateViewApiAuditsViewsViewIdPutResponses, UpdateViewApiAuditsViewsViewIdPutErrors, ThrowOnError> => (options.client ?? client).put<UpdateViewApiAuditsViewsViewIdPutResponses, UpdateViewApiAuditsViewsViewIdPutErrors, ThrowOnError>({
+    url: '/api/audits/views/{view_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Archive View
+ */
+export const archiveViewApiAuditsViewsViewIdArchivePost = <ThrowOnError extends boolean = false>(options: Options<ArchiveViewApiAuditsViewsViewIdArchivePostData, ThrowOnError>): RequestResult<ArchiveViewApiAuditsViewsViewIdArchivePostResponses, ArchiveViewApiAuditsViewsViewIdArchivePostErrors, ThrowOnError> => (options.client ?? client).post<ArchiveViewApiAuditsViewsViewIdArchivePostResponses, ArchiveViewApiAuditsViewsViewIdArchivePostErrors, ThrowOnError>({ url: '/api/audits/views/{view_id}/archive', ...options });

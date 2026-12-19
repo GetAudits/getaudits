@@ -1,16 +1,20 @@
 """The audits list, submit, reopen, archive, restore, cancel and activity (005 T8; FR-005-17 to
 27; BR-005-02, 04; AC-005-01, 03, 08, 09)."""
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Query
-from getaudits_shared.checklist import Content
+from fastapi import APIRouter, Depends, Query, Response
+from getaudits_shared.checklist import Content, failed_questions, walk
+from getaudits_shared.csvexport import MAX_ROWS, csv_text
 from getaudits_shared.errors import ApiError
 from psycopg import sql
 
 from getaudits_audits.access import ARCHIVE, EDIT, REOPEN, VIEW, AuditsContext, Context
-from getaudits_audits.answers import rating, result
+from getaudits_audits.answers import rating, result, values_of
 from getaudits_audits.routes.audits import (
     IN_PROGRESS,
     STATUS_NAMES,
@@ -107,18 +111,28 @@ async def filter_options(ctx: Context) -> FilterOptionsOut:
     )
 
 
-@router.get(
-    "/audits",
-    response_model=AuditPage,
-    response_model_by_alias=True,
-    summary="Audits the caller may see, filtered, searched, sorted and paged (FR-005-22, 23)",
-)
-async def list_audits(
-    ctx: Context,
-    page: Annotated[int, Query(ge=1)] = 1,
-    size: int = 25,
-    sort: Annotated[Literal[tuple(SORTS)], Query()] = "updatedAt",  # type: ignore[valid-type]
-    direction: Annotated[Literal["asc", "desc"], Query()] = "desc",
+@dataclass(frozen=True)
+class AuditFilters:
+    """The list's filters (FR-005-22, 23), shared by the list and its export (FR-006-29)."""
+
+    search: str | None
+    archived: bool
+    date_from: date | None
+    date_to: date | None
+    updated_from: datetime | None
+    updated_to: datetime | None
+    company_id: list[str] | None
+    checklist_id: list[str] | None
+    version_number: int | None
+    department_id: list[str] | None
+    location_id: list[str] | None
+    auditor_id: list[str] | None
+    status: str | None
+    score_min: float | None
+    score_max: float | None
+
+
+def audit_filters(
     search: Annotated[str | None, Query(max_length=200)] = None,
     archived: bool = False,
     date_from: Annotated[date | None, Query(alias="dateFrom")] = None,
@@ -134,46 +148,68 @@ async def list_audits(
     status: Annotated[Literal["in_progress", "submitted"] | None, Query()] = None,
     score_min: Annotated[float | None, Query(alias="scoreMin", ge=0, le=100)] = None,
     score_max: Annotated[float | None, Query(alias="scoreMax", ge=0, le=100)] = None,
-) -> AuditPage:
-    ctx.require(VIEW)
-    _size(size)
+) -> AuditFilters:
     if date_from and date_to and date_to < date_from:
         raise ApiError(422, "invalid_range", "The end date is before the start date")
+    return AuditFilters(
+        search,
+        archived,
+        date_from,
+        date_to,
+        updated_from,
+        updated_to,
+        company_id,
+        checklist_id,
+        version_number,
+        department_id,
+        location_id,
+        auditor_id,
+        status,
+        score_min,
+        score_max,
+    )
+
+
+Filters = Annotated[AuditFilters, Depends(audit_filters)]
+
+
+def filter_sql(ctx: AuditsContext, f: AuditFilters) -> tuple[sql.Composable, list[Any]]:
+    """The WHERE condition and its parameters for the audits the caller may see."""
     where: list[sql.Composable] = [ctx.visible_sql(VIEW, "a"), sql.SQL("a.archived = %s")]
-    params: list[Any] = [archived]
+    params: list[Any] = [f.archived]
 
     def add(clause: str, value: Any) -> None:
         where.append(sql.SQL(clause))
         params.append(value)
 
-    if date_from:
-        add("a.audit_date >= %s", date_from)
-    if date_to:
-        add("a.audit_date <= %s", date_to)
-    if updated_from:
-        add("a.updated_at >= %s", updated_from)
-    if updated_to:
-        add("a.updated_at <= %s", updated_to)
+    if f.date_from:
+        add("a.audit_date >= %s", f.date_from)
+    if f.date_to:
+        add("a.audit_date <= %s", f.date_to)
+    if f.updated_from:
+        add("a.updated_at >= %s", f.updated_from)
+    if f.updated_to:
+        add("a.updated_at <= %s", f.updated_to)
     for column, values in (
-        ("company_id", company_id),
-        ("checklist_id", checklist_id),
-        ("location_id", location_id),
-        ("auditor_id", auditor_id),
+        ("company_id", f.company_id),
+        ("checklist_id", f.checklist_id),
+        ("location_id", f.location_id),
+        ("auditor_id", f.auditor_id),
     ):
         if values:
             add(f"a.{column}::text = ANY(%s::text[])", values)
-    if department_id:
-        add("a.department_ids && %s::text[]", department_id)
-    if version_number is not None:
-        add("a.version_number = %s", version_number)
-    if status:
-        add("a.status = %s", IN_PROGRESS if status == "in_progress" else SUBMITTED)
-    if score_min is not None:
-        add("a.percentage >= %s", score_min)
-    if score_max is not None:
-        add("a.percentage <= %s", score_max)
-    if search and search.strip():
-        pattern = _like(search.strip())
+    if f.department_id:
+        add("a.department_ids && %s::text[]", f.department_id)
+    if f.version_number is not None:
+        add("a.version_number = %s", f.version_number)
+    if f.status:
+        add("a.status = %s", IN_PROGRESS if f.status == "in_progress" else SUBMITTED)
+    if f.score_min is not None:
+        add("a.percentage >= %s", f.score_min)
+    if f.score_max is not None:
+        add("a.percentage <= %s", f.score_max)
+    if f.search and f.search.strip():
+        pattern = _like(f.search.strip())
         where.append(
             sql.SQL(
                 "(a.report_no ILIKE %s OR a.company_name ILIKE %s OR a.checklist_name ILIKE %s"
@@ -181,14 +217,127 @@ async def list_audits(
             )
         )
         params.extend([pattern] * 5)
-    condition = sql.SQL(" AND ").join(where)
+    return sql.SQL(" AND ").join(where), params
+
+
+def _order(sort: str, direction: str) -> sql.Composable:
+    return sql.SQL("{} {} NULLS LAST, a.id {}").format(
+        sql.SQL(SORTS[sort]), sql.SQL(direction.upper()), sql.SQL(direction.upper())
+    )
+
+
+Sort = Annotated[Literal[tuple(SORTS)], Query()]  # type: ignore[valid-type]
+Direction = Annotated[Literal["asc", "desc"], Query()]
+
+# Export columns (FR-006-29): key, header and how a row shows it. Times are local to the site.
+EXPORT_LIMIT = MAX_ROWS
+EXPORT_COLUMNS: dict[str, tuple[str, Callable[[dict[str, Any]], Any]]] = {
+    "reportNo": ("Report number", lambda r: r["report_no"]),
+    "companyName": ("Company", lambda r: r["company_name"]),
+    "checklistName": ("Checklist", lambda r: r["checklist_name"]),
+    "versionNumber": ("Version", lambda r: r["version_number"]),
+    "locationName": ("Location", lambda r: r["location_name"]),
+    "auditDate": ("Audit date", lambda r: r["audit_date"].isoformat()),
+    "auditorName": ("Auditor", lambda r: r["auditor_name"]),
+    "status": ("Status", lambda r: "Submitted" if r["status"] == SUBMITTED else "In progress"),
+    "score": ("Score", lambda r: float(r["score"])),
+    "maxScore": ("Maximum", lambda r: float(r["max_score"])),
+    "percentage": (
+        "Percentage",
+        lambda r: None if r["percentage"] is None else float(r["percentage"]),
+    ),
+    "rating": ("Rating", lambda r: RATING_LABELS[_rating(r)]),
+    "failedCount": ("Failed answers", lambda r: r["failed_count"]),
+    "submittedAt": ("Submitted", lambda r: local_time(r["submitted_at"], r["time_zone"])),
+    "updatedAt": ("Updated", lambda r: local_time(r["updated_at"], r["time_zone"])),
+}
+RATING_LABELS = {
+    "good": "Good",
+    "needs_improvement": "Needs improvement",
+    "poor": "Poor",
+    "not_scored": "Not scored",
+}
+
+
+def _rating(row: dict[str, Any]) -> str:
+    return rating(None if row["percentage"] is None else float(row["percentage"]))
+
+
+def local_time(value: datetime | None, zone: str) -> str | None:
+    """ISO local time with the zone named, for example 2027-01-06T17:30:00+05:30 (Asia/Kolkata)."""
+    if value is None:
+        return None
+    return f"{value.astimezone(ZoneInfo(zone)).isoformat(timespec='seconds')} ({zone})"
+
+
+@router.get(
+    "/audits/export",
+    response_class=Response,
+    summary="CSV of the filtered audits with the chosen columns (FR-006-29)",
+    responses={200: {"content": {"text/csv": {}}}},
+)
+async def export_audits(
+    ctx: Context,
+    filters: Filters,
+    columns: Annotated[str, Query(min_length=1, max_length=500)],
+    sort: Sort = "updatedAt",
+    direction: Direction = "desc",
+) -> Response:
+    ctx.require(VIEW)
+    keys = [k.strip() for k in columns.split(",") if k.strip()]
+    unknown = [k for k in keys if k not in EXPORT_COLUMNS]
+    if not keys or unknown:
+        raise ApiError(422, "unknown_columns", "Choose columns the list has", {"unknown": unknown})
+    condition, params = filter_sql(ctx, filters)
+    await ctx.cur.execute(
+        sql.SQL(
+            "SELECT a.report_no, a.company_name, a.checklist_name, a.version_number,"
+            " a.location_name, a.time_zone, a.audit_date, a.auditor_name, a.status, a.score,"
+            " a.max_score, a.percentage, a.failed_count, a.submitted_at, a.updated_at"
+            " FROM audits.audits a WHERE {} ORDER BY {} LIMIT %s"
+        ).format(condition, _order(sort, direction)),
+        [*params, EXPORT_LIMIT + 1],
+    )
+    rows = await ctx.cur.fetchall()
+    if len(rows) > EXPORT_LIMIT:
+        raise ApiError(
+            422,
+            "too_many_rows",
+            f"An export holds at most {EXPORT_LIMIT} rows. Narrow the filters.",
+        )
+    chosen = [(k, EXPORT_COLUMNS[k][0]) for k in keys]
+    shown = ({k: EXPORT_COLUMNS[k][1](r) for k in keys} for r in rows)
+    text = "".join(csv_text(chosen, shown, limit=EXPORT_LIMIT))
+    name = f"audits-{ctx.now:%Y%m%d}.csv"
+    return Response(
+        content=text.encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+@router.get(
+    "/audits",
+    response_model=AuditPage,
+    response_model_by_alias=True,
+    summary="Audits the caller may see, filtered, searched, sorted and paged (FR-005-22, 23)",
+)
+async def list_audits(
+    ctx: Context,
+    filters: Filters,
+    page: Annotated[int, Query(ge=1)] = 1,
+    size: int = 25,
+    sort: Sort = "updatedAt",
+    direction: Direction = "desc",
+) -> AuditPage:
+    ctx.require(VIEW)
+    _size(size)
+    condition, params = filter_sql(ctx, filters)
     await ctx.cur.execute(
         sql.SQL("SELECT count(*) AS n FROM audits.audits a WHERE {}").format(condition), params
     )
     total = (await ctx.cur.fetchone())["n"]
-    order = sql.SQL("{} {} NULLS LAST, a.id {}").format(
-        sql.SQL(SORTS[sort]), sql.SQL(direction.upper()), sql.SQL(direction.upper())
-    )
+    order = _order(sort, direction)
     await ctx.cur.execute(
         sql.SQL(
             "SELECT a.id, a.report_no, a.company_id, a.company_name, a.checklist_id,"
@@ -294,8 +443,40 @@ async def submit(audit_id: str, ctx: Context) -> AuditOut:
             "failedCount": score["failed_count"],
         },
     )
-    await event(ctx, "audit.submitted", row)
+    await event(ctx, "audit.submitted", row, submitted_data(row, content, score, ctx.now))
     return await _reload(ctx, row["id"])
+
+
+def submitted_data(
+    row: dict[str, Any], content: Content, score: dict[str, Any], at: datetime
+) -> dict[str, Any]:
+    """FR-006-41: what reports, actions and notifications need from a submitted audit."""
+    texts = {placed.question.id: placed.question.text for placed in walk(content)}
+    failed = failed_questions(content, values_of(row["answers"]))
+    pct = score["percentage"]
+    return {
+        "report_no": row["report_no"],
+        "score": score["score"],
+        "max_score": score["max_score"],
+        "percentage": pct,
+        "rating": rating(pct),
+        "failed_count": score["failed_count"],
+        "failed_questions": [{"id": qid, "text": texts.get(qid, "")} for qid in failed],
+        "checklist_id": row["checklist_id"],
+        "checklist_name": row["checklist_name"],
+        "version_id": row["version_id"],
+        "version_number": row["version_number"],
+        "department_ids": list(row["department_ids"]),
+        "company_id": row["company_id"],
+        "company_name": row["company_name"],
+        "location_id": row["location_id"],
+        "location_name": row["location_name"],
+        "time_zone": row["time_zone"],
+        "audit_date": row["audit_date"].isoformat(),
+        "auditor_id": row["auditor_id"],
+        "auditor_name": row["auditor_name"],
+        "submitted_at": at.isoformat(),
+    }
 
 
 @router.post(
@@ -345,6 +526,8 @@ async def _set_archived(
         {"archived": archived, "reason": reason},
         {"archived": row["archived"], "reason": row["archive_reason"]},
     )
+    # 006 plan A2: reports withdraws (or restores) the audit's report; actions follows it.
+    await event(ctx, "audit.archived", row, {"archived": archived, "reason": reason})
     return await _reload(ctx, row["id"])
 
 
