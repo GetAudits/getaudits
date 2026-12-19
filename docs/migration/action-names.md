@@ -52,7 +52,8 @@ When migrating a recorded grant, pick the lowest level that holds every migrated
 | Dashboards | `dashboards` | `feat:dashboards` | `dashboard:portal:view`, `dashboard:portal:create`, `dashboard:portal:edit`, `dashboard:portal:archive` | Coming soon |
 | Tasks and actions | `tasks` and its `tasks_*` keys | `feat:tasks` | `task:portal:view`, `task:portal:create`, `task:portal:edit`, `task:portal:archive` | Coming soon |
 | Action settings | `action_settings` | `feat:action_settings` | `action_setting:portal:view`, `action_setting:portal:create`, `action_setting:portal:edit`, `action_setting:portal:archive` | Coming soon |
-| Schedules | `schedules`, `schedules_others`, `schedules_calendar` and the `schedules_*` action keys | `feat:schedules` | `schedule:portal:view`, `schedule:portal:create`, `schedule:portal:edit`, `schedule:portal:archive` | Coming soon |
+| Schedules | `schedules`, `schedules_others`, `schedules_calendar` and the `schedules_*` action keys | `feat:schedules` | `schedule:portal:view`, `schedule:portal:create`, `schedule:portal:edit`, `schedule:portal:archive` | Built (feature 004; extras `schedule:portal:skip`, `lock`, `reassign`, `others`) |
+| Audits | the recorded `audit:portal:*` actions (`read` maps to view; `execute` and `submit` map to edit) | `feat:audits` | `audit:portal:view`, `audit:portal:create`, `audit:portal:edit`, `audit:portal:archive` | Built (feature 005; extras `audit:portal:others` and `audit:portal:reopen`) |
 | Settings | `settings` | `feat:settings` | `setting:portal:view`, `setting:portal:create`, `setting:portal:edit`, `setting:portal:archive` | Coming soon |
 
 The recorded `assets` key has no row in the live New Permission screen and no GetAudits row yet (research R1, not verified).
