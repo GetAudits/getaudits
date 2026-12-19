@@ -55,4 +55,4 @@ Every screen works by keyboard, has visible focus, labelled controls, and colour
 
 | # | Date | Article | Change | Approved by |
 |---|---|---|---|---|
-| | | | | |
+| 1 | 19-12-2026 | Article 1 | Approval gates removed to deliver by 25-12-2026: spec, research, plan and tasks are still written first and kept in step with the code, but a feature's documents count as approved when their pull request merges green. The product owner reviews after merge and asks for changes through new tasks. | Product owner (chat, 19-12-2026) |
