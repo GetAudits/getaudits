@@ -211,6 +211,47 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "ImportIn": {
+        "additionalProperties": false,
+        "description": "Plan A12: rows the remote parsed from the CSV and resolved, at most 500.",
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleIn"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "ImportIn",
+        "type": "object"
+      },
+      "ImportOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "created",
+          "ids"
+        ],
+        "title": "ImportOut",
+        "type": "object"
+      },
       "LocationPicks": {
         "additionalProperties": false,
         "properties": {
@@ -3543,6 +3584,48 @@
           }
         },
         "summary": "Create a schedule",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/schedules/schedules/import": {
+      "post": {
+        "description": "FR-004-26, AC-004-08, plan A12: every row is checked first; one bad row creates nothing\nand the error lists each bad row by its number (1 is the first data row).",
+        "operationId": "import_schedules_api_schedules_schedules_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import schedules (all or none)",
         "tags": [
           "schedules"
         ]

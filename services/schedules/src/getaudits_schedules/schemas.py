@@ -277,5 +277,16 @@ class ReassignIn(_Strict):
     assignees: list[Person] = Field(min_length=1, max_length=MAX_ASSIGNEES)
 
 
+class ImportIn(_Strict):
+    """Plan A12: rows the remote parsed from the CSV and resolved, at most 500."""
+
+    rows: list[ScheduleIn] = Field(min_length=1, max_length=500)
+
+
+class ImportOut(_Camel):
+    created: int
+    ids: list[str]
+
+
 class SkipIn(_Strict):
     reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
