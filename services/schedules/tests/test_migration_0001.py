@@ -35,9 +35,9 @@ def add_occurrence(conn, tenant_id: str, schedule: str, *, assignee_key: str = "
     conn.execute(
         "INSERT INTO schedules.occurrences (id, tenant_id, schedule_id, location_id,"
         " location_name, time_zone, company_id, company_name, checklist_id, checklist_name,"
-        " assignee_ids, assignee_key, mode, starts_at, ends_at)"
+        " assignee_ids, assignee_key, mode, slot_date, starts_at, ends_at)"
         " VALUES (%s, %s, %s, %s, 'Site One', 'UTC', %s, 'Company One', %s, 'Safety',"
-        " %s, %s, 'any', %s, %s)",
+        " %s, %s, 'any', %s, %s, %s)",
         (
             occurrence,
             tenant_id,
@@ -47,6 +47,7 @@ def add_occurrence(conn, tenant_id: str, schedule: str, *, assignee_key: str = "
             "d" * 32,
             [USER],
             assignee_key,
+            START.date(),
             START,
             START + timedelta(hours=1),
         ),

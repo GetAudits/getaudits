@@ -5,8 +5,9 @@ signs (ADR-005): the service never reads another service's schema. Data lives in
 schema, always inside `getaudits_shared.db.tenant_transaction`.
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI
@@ -15,10 +16,12 @@ from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
+from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_schedules.routes import schedules as schedules_routes
 from getaudits_schedules.settings import SchedulesSettings
 
 API_PREFIX = "/api/schedules"
@@ -41,6 +44,7 @@ def create_app(
     token_verifier: TokenVerifier | None = None,
     grant_verifier: GrantVerifier | None = None,
     pool: AsyncConnectionPool | None = None,
+    clock: Callable[[], datetime] = utc_now,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -67,6 +71,8 @@ def create_app(
     install_error_handlers(app)
     app.state.settings = settings
     app.state.pool = pool
+    # Tests pass a fixed clock so generated occurrences are predictable.
+    app.state.clock = clock
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -91,5 +97,6 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
+    router.include_router(schedules_routes.router)
     app.include_router(router)
     return app

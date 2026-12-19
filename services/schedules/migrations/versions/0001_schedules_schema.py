@@ -95,6 +95,10 @@ def upgrade() -> None:
         " lock_default boolean NOT NULL DEFAULT false,"
         " late_minutes integer NOT NULL DEFAULT 0 CHECK (late_minutes >= 0),"
         " resolved jsonb NOT NULL DEFAULT '{}',"
+        # Copies of the resolved ids, for scope and own-only filters in SQL (plan A7, A8).
+        " location_ids text[] NOT NULL DEFAULT '{}',"
+        " checklist_ids text[] NOT NULL DEFAULT '{}',"
+        " assignee_ids text[] NOT NULL DEFAULT '{}',"
         " horizon_until date,"
         " status smallint NOT NULL DEFAULT 1 CHECK (status IN (1, 2)),"
         f" created_by {_id('created_by')}, created_by_name text NOT NULL,"
@@ -102,6 +106,7 @@ def upgrade() -> None:
         " UNIQUE (tenant_id, id))"
     )
     op.execute("CREATE INDEX schedules_list ON schedules.schedules (tenant_id, status, company_id)")
+    op.execute("CREATE INDEX schedules_assignees ON schedules.schedules USING gin (assignee_ids)")
     op.execute(
         "CREATE INDEX schedules_horizon ON schedules.schedules (horizon_until) WHERE status = 1"
     )
@@ -122,6 +127,9 @@ def upgrade() -> None:
         # '' for mode any (one row any assignee may start); the assignee id for mode each.
         " assignee_key text NOT NULL DEFAULT '',"
         " mode text NOT NULL CHECK (mode IN ('any', 'each')),"
+        # The local date the rule made this occurrence for. It never changes, so an occurrence
+        # edited on its own keeps its place and the series never adds a second one that day.
+        " slot_date date NOT NULL,"
         " starts_at timestamptz NOT NULL,"
         " ends_at timestamptz NOT NULL,"
         " status smallint NOT NULL DEFAULT 1 CHECK (status IN (1, 2, 3, 4)),"
@@ -144,7 +152,7 @@ def upgrade() -> None:
     )
     op.execute(
         "CREATE UNIQUE INDEX occurrences_slot ON schedules.occurrences"
-        " (tenant_id, schedule_id, location_id, checklist_id, assignee_key, starts_at)"
+        " (tenant_id, schedule_id, location_id, checklist_id, assignee_key, slot_date)"
     )
     op.execute("CREATE INDEX occurrences_starts ON schedules.occurrences (tenant_id, starts_at)")
     op.execute(

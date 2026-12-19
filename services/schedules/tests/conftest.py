@@ -2,6 +2,7 @@
 
 import re
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 import psycopg
@@ -18,6 +19,8 @@ fake_issuer = shared_fixtures.fake_issuer
 pg_url = shared_fixtures.pg_url
 
 SCHEDULES_DIR = Path(__file__).resolve().parents[1]
+# The API tests run at a fixed time: Wednesday 6 January 2027, 12:00 UTC.
+NOW = datetime(2027, 1, 6, 12, 0, tzinfo=UTC)
 APP_PASSWORD = "schedules-app-local-test"  # throwaway, local test cluster only
 
 
@@ -166,13 +169,28 @@ def api(migrated_db, fake_issuer):
     signer = LocalSigner.generate()
     grants = GrantVerifier("schedules", jwks_fetcher=lambda: jwks_of(signer))
     pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
-    app = create_app(token_verifier=verifier, grant_verifier=grants, pool=pool)
+    app = create_app(token_verifier=verifier, grant_verifier=grants, pool=pool, clock=lambda: NOW)
     with TestClient(
         app,
         backend_options={"loop_factory": asyncio.SelectorEventLoop},
         raise_server_exceptions=False,
     ) as client:
         yield Api(client, fake_issuer, signer)
+
+
+@pytest.fixture
+def db_rows(migrated_db):
+    """Run a query as the app role inside one tenant and return dict rows."""
+    from psycopg.rows import dict_row
+
+    def run(tenant_id: str, query: str, params: tuple = ()) -> list[dict]:
+        with migrated_db.app() as conn, conn.transaction():
+            conn.execute(sql.SQL("SET LOCAL app.tenant_id = {}").format(sql.Literal(tenant_id)))
+            cur = conn.cursor(row_factory=dict_row)
+            cur.execute(query, params)
+            return cur.fetchall() if cur.description else []
+
+    return run
 
 
 @pytest.fixture

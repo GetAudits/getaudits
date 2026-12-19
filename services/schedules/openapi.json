@@ -1,6 +1,156 @@
 {
   "components": {
     "schemas": {
+      "ActivityOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "action",
+          "userId",
+          "before",
+          "after"
+        ],
+        "title": "ActivityOut",
+        "type": "object"
+      },
+      "AssigneePicks": {
+        "additionalProperties": false,
+        "properties": {
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tagids",
+            "type": "array"
+          },
+          "userIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Userids",
+            "type": "array"
+          }
+        },
+        "title": "AssigneePicks",
+        "type": "object"
+      },
+      "ChecklistPicks": {
+        "additionalProperties": false,
+        "properties": {
+          "checklistIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "departmentIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Departmentids",
+            "type": "array"
+          }
+        },
+        "title": "ChecklistPicks",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LocationPicks": {
+        "additionalProperties": false,
+        "properties": {
+          "locationIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Locationids",
+            "type": "array"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tagids",
+            "type": "array"
+          }
+        },
+        "title": "LocationPicks",
+        "type": "object"
+      },
       "MeOut": {
         "description": "Who called, as the access grant says.",
         "properties": {
@@ -23,6 +173,802 @@
           "tenantId"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "Page_ActivityOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[ActivityOut]",
+        "type": "object"
+      },
+      "Page_ScheduleOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[ScheduleOut]",
+        "type": "object"
+      },
+      "Person": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Person",
+        "type": "object"
+      },
+      "PreviewCount": {
+        "properties": {
+          "checklistId": {
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "checklistName": {
+            "title": "Checklistname",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "locationName": {
+            "title": "Locationname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationId",
+          "locationName",
+          "checklistId",
+          "checklistName",
+          "count"
+        ],
+        "title": "PreviewCount",
+        "type": "object"
+      },
+      "PreviewOut": {
+        "description": "What saving would create in the first 90 days (FR-004-08).",
+        "properties": {
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewCount"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "first": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewWindow"
+            },
+            "title": "First",
+            "type": "array"
+          },
+          "horizonUntil": {
+            "format": "date",
+            "title": "Horizonuntil",
+            "type": "string"
+          },
+          "suggestedTitle": {
+            "title": "Suggestedtitle",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "counts",
+          "first",
+          "suggestedTitle",
+          "horizonUntil"
+        ],
+        "title": "PreviewOut",
+        "type": "object"
+      },
+      "PreviewWindow": {
+        "properties": {
+          "checklistId": {
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "checklistName": {
+            "title": "Checklistname",
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "title": "Endsat",
+            "type": "string"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "locationName": {
+            "title": "Locationname",
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "title": "Startsat",
+            "type": "string"
+          },
+          "timeZone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationId",
+          "locationName",
+          "checklistId",
+          "checklistName",
+          "timeZone",
+          "startsAt",
+          "endsAt"
+        ],
+        "title": "PreviewWindow",
+        "type": "object"
+      },
+      "Resolved": {
+        "additionalProperties": false,
+        "description": "What the picks resolved to when the remote saved (plan A6), with names to show.",
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "maxItems": 200,
+            "title": "Assignees",
+            "type": "array"
+          },
+          "assigneesByLocation": {
+            "anyOf": [
+              {
+                "patternProperties": {
+                  "^[0-9a-f]{32}$": {
+                    "items": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigneesbylocation"
+          },
+          "checklists": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedChecklist"
+            },
+            "maxItems": 20,
+            "title": "Checklists",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedLocation"
+            },
+            "maxItems": 200,
+            "title": "Locations",
+            "type": "array"
+          }
+        },
+        "title": "Resolved",
+        "type": "object"
+      },
+      "ResolvedChecklist": {
+        "additionalProperties": false,
+        "properties": {
+          "departmentIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tagids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ResolvedChecklist",
+        "type": "object"
+      },
+      "ResolvedLocation": {
+        "additionalProperties": false,
+        "properties": {
+          "companyId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Companyid",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "timeZone": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "timeZone",
+          "companyId"
+        ],
+        "title": "ResolvedLocation",
+        "type": "object"
+      },
+      "Rule": {
+        "additionalProperties": false,
+        "description": "How often a schedule repeats, from its start date.",
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "end": {
+            "default": "never",
+            "enum": [
+              "never",
+              "until",
+              "count"
+            ],
+            "title": "End",
+            "type": "string"
+          },
+          "interval": {
+            "default": 1,
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Interval",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "once",
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month"
+          },
+          "monthDay": {
+            "anyOf": [
+              {
+                "maximum": 31.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthday"
+          },
+          "nth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nth"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekday"
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "start"
+        ],
+        "title": "Rule",
+        "type": "object"
+      },
+      "ScheduleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "assigneeMode": {
+            "enum": [
+              "any",
+              "each"
+            ],
+            "title": "Assigneemode",
+            "type": "string"
+          },
+          "assigneePicks": {
+            "$ref": "#/components/schemas/AssigneePicks"
+          },
+          "category": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Category",
+            "type": "string"
+          },
+          "checklistPicks": {
+            "$ref": "#/components/schemas/ChecklistPicks"
+          },
+          "companyId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Companyid",
+            "type": "string"
+          },
+          "companyName": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Companyname",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "dueSoonMinutes": {
+            "default": 1440,
+            "maximum": 10080.0,
+            "minimum": 0.0,
+            "title": "Duesoonminutes",
+            "type": "integer"
+          },
+          "durationMinutes": {
+            "maximum": 10080.0,
+            "minimum": 15.0,
+            "title": "Durationminutes",
+            "type": "integer"
+          },
+          "lateMinutes": {
+            "default": 0,
+            "maximum": 10080.0,
+            "minimum": 0.0,
+            "title": "Lateminutes",
+            "type": "integer"
+          },
+          "locationPicks": {
+            "$ref": "#/components/schemas/LocationPicks"
+          },
+          "lockDefault": {
+            "default": false,
+            "title": "Lockdefault",
+            "type": "boolean"
+          },
+          "remindBeforeEndMinutes": {
+            "items": {
+              "maximum": 10080.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 5,
+            "title": "Remindbeforeendminutes",
+            "type": "array"
+          },
+          "remindBeforeStartMinutes": {
+            "items": {
+              "maximum": 10080.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 5,
+            "title": "Remindbeforestartminutes",
+            "type": "array"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/Resolved"
+          },
+          "responsibleOnly": {
+            "default": false,
+            "title": "Responsibleonly",
+            "type": "boolean"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "startTime": {
+            "format": "time",
+            "title": "Starttime",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyId",
+          "companyName",
+          "assigneeMode",
+          "rule",
+          "startTime",
+          "durationMinutes",
+          "resolved"
+        ],
+        "title": "ScheduleIn",
+        "type": "object"
+      },
+      "ScheduleOut": {
+        "properties": {
+          "assigneeMode": {
+            "title": "Assigneemode",
+            "type": "string"
+          },
+          "assigneePicks": {
+            "$ref": "#/components/schemas/AssigneePicks"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "checklistPicks": {
+            "$ref": "#/components/schemas/ChecklistPicks"
+          },
+          "companyId": {
+            "title": "Companyid",
+            "type": "string"
+          },
+          "companyName": {
+            "title": "Companyname",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdBy": {
+            "title": "Createdby",
+            "type": "string"
+          },
+          "createdByName": {
+            "title": "Createdbyname",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "dueSoonMinutes": {
+            "title": "Duesoonminutes",
+            "type": "integer"
+          },
+          "durationMinutes": {
+            "title": "Durationminutes",
+            "type": "integer"
+          },
+          "horizonUntil": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizonuntil"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lateMinutes": {
+            "title": "Lateminutes",
+            "type": "integer"
+          },
+          "locationPicks": {
+            "$ref": "#/components/schemas/LocationPicks"
+          },
+          "lockDefault": {
+            "title": "Lockdefault",
+            "type": "boolean"
+          },
+          "occurrenceCount": {
+            "default": 0,
+            "description": "Upcoming to-do occurrences",
+            "title": "Occurrencecount",
+            "type": "integer"
+          },
+          "remindBeforeEndMinutes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Remindbeforeendminutes",
+            "type": "array"
+          },
+          "remindBeforeStartMinutes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Remindbeforestartminutes",
+            "type": "array"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/Resolved"
+          },
+          "responsibleOnly": {
+            "title": "Responsibleonly",
+            "type": "boolean"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "startTime": {
+            "description": "HH:MM, wall clock time in each location's time zone",
+            "title": "Starttime",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "titleEdited": {
+            "title": "Titleedited",
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "companyId",
+          "companyName",
+          "title",
+          "titleEdited",
+          "category",
+          "description",
+          "locationPicks",
+          "checklistPicks",
+          "assigneePicks",
+          "assigneeMode",
+          "responsibleOnly",
+          "rule",
+          "startTime",
+          "durationMinutes",
+          "dueSoonMinutes",
+          "remindBeforeStartMinutes",
+          "remindBeforeEndMinutes",
+          "lockDefault",
+          "lateMinutes",
+          "resolved",
+          "horizonUntil",
+          "status",
+          "createdBy",
+          "createdByName",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "ScheduleOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       }
     }
@@ -71,6 +1017,441 @@
           }
         },
         "summary": "The caller, as the access grant names them"
+      }
+    },
+    "/api/schedules/schedules": {
+      "get": {
+        "operationId": "list_schedules_api_schedules_schedules_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "title": "Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "companyId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Companyid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "pattern": "^(active|archived)$",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ScheduleOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List schedules",
+        "tags": [
+          "schedules"
+        ]
+      },
+      "post": {
+        "operationId": "create_schedule_api_schedules_schedules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a schedule",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/schedules/schedules/preview": {
+      "post": {
+        "operationId": "preview_api_schedules_schedules_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "What saving would create (FR-004-08)",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/schedules/schedules/{schedule_id}": {
+      "get": {
+        "operationId": "get_schedule_api_schedules_schedules__schedule_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get a schedule",
+        "tags": [
+          "schedules"
+        ]
+      },
+      "put": {
+        "operationId": "edit_schedule_api_schedules_schedules__schedule_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit the series (plan A9)",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/schedules/schedules/{schedule_id}/activity": {
+      "get": {
+        "operationId": "schedule_activity_api_schedules_schedules__schedule_id__activity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActivityOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Schedule activity log",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/schedules/schedules/{schedule_id}/archive": {
+      "post": {
+        "operationId": "archive_schedule_api_schedules_schedules__schedule_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive a schedule",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/schedules/schedules/{schedule_id}/restore": {
+      "post": {
+        "operationId": "restore_schedule_api_schedules_schedules__schedule_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore a schedule",
+        "tags": [
+          "schedules"
+        ]
       }
     }
   }
