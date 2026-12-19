@@ -74,6 +74,8 @@ Hooks in `.claude/settings.json` run `.claude/hooks/getaudits_guard.py` on every
 
 ## Commit messages
 
+Every commit message references its board item as `#N` (task, story or sub-task on `feature/*` branches; any typed board issue otherwise), for example `001 T7: RLS tests (#13)`. `.githooks/commit-msg` refuses a message without one and CI (`board-links` in `commit-message-rules.yml`) checks the number is a real board issue of the right type. Merge commits are exempt.
+
 Never add `Co-authored-by:` trailers, "Generated with Claude Code" lines or any other tool attribution to commits or pull requests (product owner rule). `.claude/settings.json` turns Claude Code's attribution off, the guard hook blocks commit and pull request commands that contain it, `.githooks/commit-msg` rejects such commits, and CI checks every pull request and every push to `main`. When squash merging on GitHub, delete any `Co-authored-by:` lines GitHub suggests in the merge box.
 
 ## Safety
