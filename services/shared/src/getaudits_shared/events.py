@@ -21,14 +21,15 @@ ROUTES: dict[str, tuple[str, ...]] = {
     "checklist.changed": ("audits",),
     # audits: an audit linked to an occurrence moved (004 FR-004-18, 005 FR-005-28).
     "audit.started": ("schedules",),
-    "audit.submitted": ("schedules",),
-    "audit.reopened": ("schedules",),
+    # actions (006 T7): raise on failure, keep a copy, note reopen and archive on actions.
+    "audit.submitted": ("schedules", "actions"),
+    "audit.reopened": ("schedules", "actions"),
     # schedules: the occurrence refused the link; the audit carries on unlinked (005 FR-005-29).
     "occurrence.link_refused": ("audits",),
     # 006 (plan A2). Each kind is known now so producers can send it; its consumers (actions,
     # reports, notifications) join here when their consumer apps exist, so the local relay never
     # posts to a service that is not running yet. A kind with no consumer is published and dropped.
-    "audit.archived": (),
+    "audit.archived": ("actions",),
     "occurrence.changed": (),
     "action.changed": (),
     "report.ready": (),

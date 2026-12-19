@@ -3,12 +3,13 @@
 Field names follow the recorded configuration shape (research R2), in camelCase on the wire.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
 from getaudits_shared.ids import normalize_id
 from pydantic import (
     AfterValidator,
+    AwareDatetime,
     BaseModel,
     ConfigDict,
     Field,
@@ -312,5 +313,101 @@ class RuleOut(_Camel):
     status: Literal["active", "archived"]
     created_by_name: str | None
     updated_by_name: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+# Actions (FR-006-01 to 08).
+
+ActionStatus = Literal["open", "in_progress", "submitted", "rejected", "closed"]
+QuestionId = Annotated[str, StringConstraints(min_length=1, max_length=64)]
+
+
+class RaiseIn(_In):
+    """Raise an action by hand: from a question of an audit, or ad hoc at a location.
+
+    For a submitted audit the service takes the audit's details from its own copy of the
+    submission; for one still in progress it takes them from here and checks them against the
+    caller's access (plan A8).
+    """
+
+    source: Literal["audit", "ad_hoc"]
+    title: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
+    description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)] = ""
+    location_id: Id | None = None
+    audit_id: Id | None = None
+    question_id: QuestionId | None = None
+    question_text: (
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None
+    ) = None
+    checklist_id: Id | None = None
+    checklist_name: Annotated[str, StringConstraints(max_length=200)] | None = None
+    version_id: Id | None = None
+    department_ids: Annotated[list[Id], Field(max_length=200)] = Field(default_factory=list)
+    report_no: Annotated[str, StringConstraints(pattern=r"^AUD-[0-9]{6,}$")] | None = None
+    audit_date: date | None = None
+    priority_id: str | None = None
+    due_at: AwareDatetime | None = None
+    assignees: Annotated[list[Assignee], Field(max_length=50)] | None = None
+    custom_fields: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _source(self) -> "RaiseIn":
+        audit_fields = (self.audit_id, self.question_id, self.checklist_id, self.version_id)
+        if self.source == "ad_hoc":
+            if self.location_id is None:
+                raise ValueError("An ad hoc action needs a location")
+            if any(v is not None for v in audit_fields) or self.department_ids:
+                raise ValueError("An ad hoc action names no audit, question or checklist")
+            if not self.title:
+                raise ValueError("An ad hoc action needs a title")
+        elif self.audit_id is None or self.question_id is None:
+            raise ValueError("An action from an audit names the audit and the question")
+        return self
+
+
+class PriorityOut(_Camel):
+    id: str
+    label: str
+    color: str
+
+
+class ActionOut(_Camel):
+    id: str
+    number: str
+    title: str
+    description: str
+    source: Literal["audit", "ad_hoc", "automatic"]
+    status: ActionStatus
+    overdue: bool
+    archived: bool
+    action_type: str
+    configuration_id: str
+    configuration_version: int
+    priority: PriorityOut | None
+    due_at: datetime | None
+    time_zone: str
+    company_id: str
+    company_name: str
+    location_id: str
+    location_name: str
+    checklist_id: str | None
+    checklist_name: str | None
+    version_id: str | None
+    department_ids: list[str]
+    audit_id: str | None
+    report_no: str | None
+    audit_date: date | None
+    question_id: str | None
+    question_text: str | None
+    repeat_of: str | None
+    duplicate_of: str | None
+    raised_by: str | None
+    raised_by_name: str
+    raised_at: datetime
+    assignees: list[Assignee]
+    custom_fields: dict[str, Any]
+    resolution: dict[str, Any]
+    revision: int
     created_at: datetime
     updated_at: datetime

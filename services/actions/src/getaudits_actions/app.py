@@ -23,7 +23,8 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_actions.access import VIEW, actions_context
-from getaudits_actions.routes import assignee_rules, configurations
+from getaudits_actions.platform import Transport, transport_for
+from getaudits_actions.routes import actions, assignee_rules, configurations
 from getaudits_actions.settings import ActionsSettings
 
 API_PREFIX = "/api/actions"
@@ -59,6 +60,7 @@ def create_app(
     pool: AsyncConnectionPool | None = None,
     clock: Callable[[], datetime] = utc_now,
     blob_store: BlobStore | None = None,
+    platform: Transport | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -96,6 +98,10 @@ def create_app(
     if blob_store is None and isinstance(settings, ActionsSettings):
         blob_store = blob_store_for(settings)
     app.state.blobs = blob_store
+    if platform is None and isinstance(settings, ActionsSettings):
+        platform = transport_for(settings.platform_function, settings.platform_invoke_url)
+    # Places, people and custom fields for raising (plan A3).
+    app.state.platform = platform
     app.state.token_verifier = token_verifier
     app.state.grant_verifier = grant_verifier
 
@@ -114,6 +120,7 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
+    router.include_router(actions.router)
     router.include_router(configurations.router)
     router.include_router(assignee_rules.router)
     router.include_router(saved_views.make_router("actions", ("actions",), actions_context, VIEW))

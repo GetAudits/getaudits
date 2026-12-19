@@ -42,8 +42,8 @@ def test_schedules_service_change_runs_schedules_and_e2e_only() -> None:
 
 
 def test_actions_service_change_runs_the_actions_job() -> None:
-    """006 T5: the actions service is its own area; T29 adds it to the local stack and e2e."""
-    assert on(["services/actions/src/getaudits_actions/app.py"]) == {"actions"}
+    """006 T5: the actions service is its own area; since T7 its consumer runs in the e2e stack."""
+    assert on(["services/actions/src/getaudits_actions/app.py"]) == {"actions", "e2e"}
     assert "actions_image" in on(["services/actions/Dockerfile"])
     assert "actions" in on(["services/shared/src/getaudits_shared/access_grant.py"])
 

@@ -12,3 +12,8 @@ class ActionsSettings(BaseServiceSettings):
     # Local runs and tests only: a folder and an HMAC secret (`GETAUDITS_LOCAL_BLOBS_*`).
     local_blobs_dir: str | None = None
     local_blobs_secret: str | None = None
+
+    # The platform's internal function (AWS) or its local app (local runs, 127.0.0.1 only):
+    # places, people and custom fields an action copies or checks when it is raised (plan A3).
+    platform_function: str | None = None
+    platform_invoke_url: str | None = None

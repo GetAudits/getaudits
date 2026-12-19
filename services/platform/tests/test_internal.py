@@ -6,6 +6,7 @@ row-level security keeps every lookup inside the caller's tenant.
 """
 
 import asyncio
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -183,3 +184,57 @@ def test_one_user_and_refusals(client, tenants, area):
     assert other == {"ok": False, "error": {"code": "not_found", "message": "No such user."}}
     bad = _call(client, "user", a["tenant_id"], user_id="nope")
     assert bad["error"]["code"] == "invalid_request"
+
+
+def test_place_names_the_location_company_and_time_zone(client, tenants):
+    """006 T7: actions copies authoritative names and the time zone when raising."""
+    a, b = tenants["a"], tenants["b"]
+    location = a["locations"][0]
+    got = _call(client, "place", a["tenant_id"], location_id=location)
+    assert got["ok"] is True, got
+    place = got["result"]
+    assert set(place) == {
+        "location_id",
+        "location_name",
+        "location_code",
+        "company_id",
+        "company_name",
+        "time_zone",
+        "active",
+    }
+    assert place["location_id"] == location
+    assert place["active"] is True
+    assert place["time_zone"]
+    other = _call(client, "place", b["tenant_id"], location_id=location)
+    assert other["error"]["code"] == "not_found"
+
+
+def test_custom_fields_are_returned_by_id(client, migrated_db, tenants):
+    t = tenants["a"]
+    tid = t["tenant_id"]
+    text, choice, archived = new_id(), new_id(), new_id()
+    conn = _admin(migrated_db, tid)
+    try:
+        for fid, name, ftype, options, status in (
+            (text, f"Cost {text[:6]}", "number", [], 1),
+            (choice, f"Area {choice[:6]}", "single_choice", ["Kitchen", "Yard"], 1),
+            (archived, f"Old {archived[:6]}", "text", [], 2),
+        ):
+            conn.execute(
+                "INSERT INTO platform.custom_fields (id, tenant_id, field_name, field_type,"
+                " options, mandatory, status) VALUES (%s, %s, %s, %s, %s::jsonb, true, %s)",
+                (fid, tid, name, ftype, json.dumps(options), status),
+            )
+        conn.execute("COMMIT")
+    finally:
+        conn.close()
+    got = _call(client, "custom_fields", tid, ids=[choice, text, archived, new_id()])
+    assert got["ok"] is True, got
+    by_id = {f["id"]: f for f in got["result"]}
+    assert set(by_id) == {text, choice, archived}
+    assert by_id[choice]["field_type"] == "single_choice"
+    assert by_id[choice]["options"] == ["Kitchen", "Yard"]
+    assert by_id[choice]["label"] == f"Area {choice[:6]}"
+    assert by_id[archived]["active"] is False
+    assert by_id[text]["active"] is True
+    assert _call(client, "custom_fields", tenants["b"]["tenant_id"], ids=[text])["result"] == []
