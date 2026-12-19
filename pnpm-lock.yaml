@@ -88,6 +88,8 @@ importers:
         specifier: 8.4.4
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)
 
+  web/packages/checklist: {}
+
   web/packages/dev-host:
     dependencies:
       '@getaudits/host-contract':
@@ -282,6 +284,10 @@ importers:
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)
 
   web/remotes/forms:
+    dependencies:
+      '@getaudits/checklist':
+        specifier: workspace:*
+        version: link:../../packages/checklist
     devDependencies:
       '@getaudits/dev-host':
         specifier: workspace:*

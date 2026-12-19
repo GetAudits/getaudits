@@ -1,7 +1,7 @@
 import { Button, PhoneFrame } from "@getaudits/ui-kit";
 import { useId, useState, type ReactNode } from "react";
 import { isChoice, questionLabel, type Content, type Page, type Question } from "./model";
-import { score, visibleQuestions, type Answers } from "./score";
+import { score, visibleQuestions, type Answers } from "@getaudits/checklist";
 
 type Values = Record<string, string>;
 

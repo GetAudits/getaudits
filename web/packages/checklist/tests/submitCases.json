@@ -1,0 +1,310 @@
+{
+  "content": {
+    "scoring": true,
+    "pages": [
+      {
+        "id": "00000000000000000000000000000001",
+        "title": "P1",
+        "sections": [
+          {
+            "id": "00000000000000000000000000000002",
+            "title": "S1",
+            "questions": [
+              {
+                "id": "00000000000000000000000000000064",
+                "type": "single-choice",
+                "text": "Q100",
+                "required": true,
+                "options": [
+                  {
+                    "id": "00000000000000000000000000000065",
+                    "label": "Yes",
+                    "score": 1
+                  },
+                  {
+                    "id": "00000000000000000000000000000066",
+                    "label": "No",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "00000000000000000000000000000067",
+                    "label": "N/A",
+                    "score": null,
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "000000000000000000000000000000c8",
+                "type": "number",
+                "text": "Temp",
+                "required": true
+              },
+              {
+                "id": "0000000000000000000000000000012c",
+                "type": "single-choice",
+                "text": "Q300",
+                "required": false,
+                "options": [
+                  {
+                    "id": "0000000000000000000000000000012d",
+                    "label": "Yes",
+                    "score": 1
+                  },
+                  {
+                    "id": "0000000000000000000000000000012e",
+                    "label": "No",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "0000000000000000000000000000012f",
+                    "label": "N/A",
+                    "score": null,
+                    "na": true
+                  }
+                ],
+                "condition": {
+                  "questionId": "00000000000000000000000000000064",
+                  "anyOf": [
+                    "00000000000000000000000000000066"
+                  ]
+                }
+              },
+              {
+                "id": "00000000000000000000000000000190",
+                "type": "multiple-choice",
+                "text": "Which",
+                "maxSelections": 2,
+                "options": [
+                  {
+                    "id": "00000000000000000000000000000191",
+                    "label": "A",
+                    "score": 2
+                  },
+                  {
+                    "id": "00000000000000000000000000000192",
+                    "label": "B",
+                    "score": 3
+                  },
+                  {
+                    "id": "00000000000000000000000000000193",
+                    "label": "C",
+                    "score": 5
+                  },
+                  {
+                    "id": "00000000000000000000000000000194",
+                    "label": "None",
+                    "score": null,
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "000000000000000000000000000001f4",
+                "type": "single-choice",
+                "text": "Q500",
+                "required": false,
+                "options": [
+                  {
+                    "id": "000000000000000000000000000001f5",
+                    "label": "Yes",
+                    "score": 1
+                  },
+                  {
+                    "id": "000000000000000000000000000001f6",
+                    "label": "No",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "000000000000000000000000000001f7",
+                    "label": "N/A",
+                    "score": null,
+                    "na": true
+                  }
+                ],
+                "condition": {
+                  "questionId": "000000000000000000000000000000c8",
+                  "compare": {
+                    "op": "gt",
+                    "value": 8
+                  }
+                }
+              }
+            ],
+            "subsections": [
+              {
+                "id": "00000000000000000000000000000003",
+                "title": "Sub",
+                "questions": [
+                  {
+                    "id": "00000000000000000000000000000258",
+                    "type": "dropdown",
+                    "text": "Grade",
+                    "options": [
+                      {
+                        "id": "00000000000000000000000000000259",
+                        "label": "Good",
+                        "score": 4
+                      },
+                      {
+                        "id": "0000000000000000000000000000025a",
+                        "label": "Bad",
+                        "score": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "nothing answered: required questions only, hidden ones never",
+      "answers": {},
+      "notes": {},
+      "photos": {},
+      "pending": {},
+      "problems": [
+        {
+          "questionId": "00000000000000000000000000000064",
+          "code": "required"
+        },
+        {
+          "questionId": "000000000000000000000000000000c8",
+          "code": "required"
+        }
+      ]
+    },
+    {
+      "name": "No without a note or photo on the follow-up",
+      "answers": {
+        "00000000000000000000000000000064": [
+          "00000000000000000000000000000066"
+        ],
+        "000000000000000000000000000000c8": 3,
+        "0000000000000000000000000000012c": [
+          "0000000000000000000000000000012e"
+        ]
+      },
+      "notes": {},
+      "photos": {},
+      "pending": {},
+      "problems": [
+        {
+          "questionId": "00000000000000000000000000000064",
+          "code": "comment_required"
+        },
+        {
+          "questionId": "0000000000000000000000000000012c",
+          "code": "photo_required"
+        }
+      ]
+    },
+    {
+      "name": "note and stored photo clear them; a pending upload still blocks",
+      "answers": {
+        "00000000000000000000000000000064": [
+          "00000000000000000000000000000066"
+        ],
+        "000000000000000000000000000000c8": 3,
+        "0000000000000000000000000000012c": [
+          "0000000000000000000000000000012e"
+        ]
+      },
+      "notes": {
+        "00000000000000000000000000000064": "Broken"
+      },
+      "photos": {
+        "0000000000000000000000000000012c": 1
+      },
+      "pending": {
+        "00000000000000000000000000000190": 1
+      },
+      "problems": [
+        {
+          "questionId": "00000000000000000000000000000190",
+          "code": "uploads_pending"
+        }
+      ]
+    },
+    {
+      "name": "everything answered is clean",
+      "answers": {
+        "00000000000000000000000000000064": [
+          "00000000000000000000000000000065"
+        ],
+        "000000000000000000000000000000c8": 0
+      },
+      "notes": {},
+      "photos": {},
+      "pending": {},
+      "problems": []
+    }
+  ],
+  "ratings": [
+    [
+      null,
+      "not_scored"
+    ],
+    [
+      0,
+      "poor"
+    ],
+    [
+      69.99,
+      "poor"
+    ],
+    [
+      70,
+      "needs_improvement"
+    ],
+    [
+      89.99,
+      "needs_improvement"
+    ],
+    [
+      90,
+      "good"
+    ],
+    [
+      100,
+      "good"
+    ]
+  ],
+  "percentages": [
+    [
+      0,
+      0,
+      null
+    ],
+    [
+      1,
+      3,
+      33.33
+    ],
+    [
+      2,
+      3,
+      66.67
+    ],
+    [
+      15,
+      15,
+      100.0
+    ],
+    [
+      7,
+      8,
+      87.5
+    ]
+  ]
+}

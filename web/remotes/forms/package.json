@@ -13,6 +13,9 @@
     "build": "tsc -p tsconfig.json && vite build && node ../../tools/checks/bin/check-size.mjs remote dist && node ../../tools/checks/bin/check-federation.mjs remote dist",
     "preview": "vite preview"
   },
+  "dependencies": {
+    "@getaudits/checklist": "workspace:*"
+  },
   "peerDependencies": {
     "@getaudits/host-contract": "workspace:*",
     "@getaudits/ui-kit": "workspace:*",
