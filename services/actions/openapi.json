@@ -1,6 +1,93 @@
 {
   "components": {
     "schemas": {
+      "AbilitiesOut": {
+        "description": "What the caller may do with one action now (FR-006-17), by the routes' own rules.",
+        "properties": {
+          "archive": {
+            "title": "Archive",
+            "type": "boolean"
+          },
+          "decideExtensions": {
+            "title": "Decideextensions",
+            "type": "boolean"
+          },
+          "evidenceRequirements": {
+            "items": {
+              "enum": [
+                "photo",
+                "file",
+                "note"
+              ],
+              "type": "string"
+            },
+            "title": "Evidencerequirements",
+            "type": "array"
+          },
+          "pendingExtension": {
+            "title": "Pendingextension",
+            "type": "boolean"
+          },
+          "reopen": {
+            "title": "Reopen",
+            "type": "boolean"
+          },
+          "requestExtension": {
+            "title": "Requestextension",
+            "type": "boolean"
+          },
+          "resolutionRequirements": {
+            "items": {
+              "enum": [
+                "root_cause",
+                "resolution_summary",
+                "corrective_action",
+                "preventive_action",
+                "estimated_cost"
+              ],
+              "type": "string"
+            },
+            "title": "Resolutionrequirements",
+            "type": "array"
+          },
+          "restore": {
+            "title": "Restore",
+            "type": "boolean"
+          },
+          "review": {
+            "title": "Review",
+            "type": "boolean"
+          },
+          "start": {
+            "title": "Start",
+            "type": "boolean"
+          },
+          "submit": {
+            "title": "Submit",
+            "type": "boolean"
+          },
+          "work": {
+            "title": "Work",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "work",
+          "start",
+          "submit",
+          "review",
+          "reopen",
+          "archive",
+          "restore",
+          "requestExtension",
+          "pendingExtension",
+          "decideExtensions",
+          "evidenceRequirements",
+          "resolutionRequirements"
+        ],
+        "title": "AbilitiesOut",
+        "type": "object"
+      },
       "ActionOut": {
         "properties": {
           "actionType": {
@@ -4381,6 +4468,48 @@
           }
         },
         "summary": "One action",
+        "tags": [
+          "actions"
+        ]
+      }
+    },
+    "/api/actions/actions/{action_id}/abilities": {
+      "get": {
+        "operationId": "abilities_api_actions_actions__action_id__abilities_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "title": "Action Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbilitiesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "What the caller may do with this action, and what submitting needs",
         "tags": [
           "actions"
         ]

@@ -15,7 +15,7 @@ export default defineConfig({
     federation({
       name: "actions",
       filename: "remoteEntry.js",
-      exposes: { "./App": "./src/App.tsx" },
+      exposes: { "./App": "./src/App.tsx", "./RaiseAction": "./src/raise/RaiseAction.tsx" },
       manifest: true,
       shared: {
         react: hostProvided,

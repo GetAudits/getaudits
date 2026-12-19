@@ -27,6 +27,7 @@ from pydantic.alias_generators import to_camel
 from getaudits_actions.access import VIEW, actions_context
 from getaudits_actions.platform import Transport, transport_for
 from getaudits_actions.routes import (
+    abilities,
     actions,
     assignee_rules,
     configurations,
@@ -145,6 +146,7 @@ def create_app(
     router.include_router(list_routes.router)
     router.include_router(actions.router)
     router.include_router(lifecycle.router)
+    router.include_router(abilities.router)
     router.include_router(evidence.router)
     router.include_router(extensions.router)
     router.include_router(public.router)

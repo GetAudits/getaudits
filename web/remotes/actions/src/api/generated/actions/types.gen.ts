@@ -5,6 +5,62 @@ export type ClientOptions = {
 };
 
 /**
+ * AbilitiesOut
+ *
+ * What the caller may do with one action now (FR-006-17), by the routes' own rules.
+ */
+export type AbilitiesOut = {
+    /**
+     * Archive
+     */
+    archive: boolean;
+    /**
+     * Decideextensions
+     */
+    decideExtensions: boolean;
+    /**
+     * Evidencerequirements
+     */
+    evidenceRequirements: Array<'photo' | 'file' | 'note'>;
+    /**
+     * Pendingextension
+     */
+    pendingExtension: boolean;
+    /**
+     * Reopen
+     */
+    reopen: boolean;
+    /**
+     * Requestextension
+     */
+    requestExtension: boolean;
+    /**
+     * Resolutionrequirements
+     */
+    resolutionRequirements: Array<'root_cause' | 'resolution_summary' | 'corrective_action' | 'preventive_action' | 'estimated_cost'>;
+    /**
+     * Restore
+     */
+    restore: boolean;
+    /**
+     * Review
+     */
+    review: boolean;
+    /**
+     * Start
+     */
+    start: boolean;
+    /**
+     * Submit
+     */
+    submit: boolean;
+    /**
+     * Work
+     */
+    work: boolean;
+};
+
+/**
  * ActionOut
  */
 export type ActionOut = {
@@ -2005,6 +2061,36 @@ export type GetActionApiActionsActionsActionIdGetResponses = {
 };
 
 export type GetActionApiActionsActionsActionIdGetResponse = GetActionApiActionsActionsActionIdGetResponses[keyof GetActionApiActionsActionsActionIdGetResponses];
+
+export type AbilitiesApiActionsActionsActionIdAbilitiesGetData = {
+    body?: never;
+    path: {
+        /**
+         * Action Id
+         */
+        action_id: string;
+    };
+    query?: never;
+    url: '/api/actions/actions/{action_id}/abilities';
+};
+
+export type AbilitiesApiActionsActionsActionIdAbilitiesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AbilitiesApiActionsActionsActionIdAbilitiesGetError = AbilitiesApiActionsActionsActionIdAbilitiesGetErrors[keyof AbilitiesApiActionsActionsActionIdAbilitiesGetErrors];
+
+export type AbilitiesApiActionsActionsActionIdAbilitiesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AbilitiesOut;
+};
+
+export type AbilitiesApiActionsActionsActionIdAbilitiesGetResponse = AbilitiesApiActionsActionsActionIdAbilitiesGetResponses[keyof AbilitiesApiActionsActionsActionIdAbilitiesGetResponses];
 
 export type ActionActivityApiActionsActionsActionIdActivityGetData = {
     body?: never;

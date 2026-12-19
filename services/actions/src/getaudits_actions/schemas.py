@@ -424,6 +424,23 @@ class ActionOut(_Camel):
     reopened_count: int = 0
 
 
+class AbilitiesOut(_Camel):
+    """What the caller may do with one action now (FR-006-17), by the routes' own rules."""
+
+    work: bool
+    start: bool
+    submit: bool
+    review: bool
+    reopen: bool
+    archive: bool
+    restore: bool
+    request_extension: bool
+    pending_extension: bool
+    decide_extensions: bool
+    evidence_requirements: list[Evidence]
+    resolution_requirements: list[Resolution]
+
+
 # Working and closing (006 T8).
 
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]

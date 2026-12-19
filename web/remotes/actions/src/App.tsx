@@ -1,12 +1,14 @@
-import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { useCan } from "@getaudits/host-contract";
-import { lazy, Suspense, type ReactNode } from "react";
-import { Link, Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
+import { Button, EmptyState, Spinner } from "@getaudits/ui-kit";
+import { lazy, Suspense, useState, type ReactNode } from "react";
+import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { ACTIONS } from "./features";
 import "./actions.css";
 
 // Each screen is its own chunk, loaded when first opened (006 plan A25).
 const ActionsPage = lazy(() => import("./list/ActionsPage").then((m) => ({ default: m.ActionsPage })));
+const ActionPage = lazy(() => import("./action/ActionPage").then((m) => ({ default: m.ActionPage })));
+const RaiseDialog = lazy(() => import("./raise/RaiseDialog").then((m) => ({ default: m.RaiseDialog })));
 
 /**
  * The module's root path, for example "/actions/". The host mounts the module on a splat route,
@@ -26,9 +28,20 @@ function Lazy({ children }: { children: ReactNode }) {
 function ListRoute({ root }: { root: string }) {
   const [params] = useSearchParams();
   const questionId = params.get("questionId") ?? "";
+  const canCreate = useCan(ACTIONS.create);
+  const navigate = useNavigate();
+  const [raising, setRaising] = useState(false);
   return (
     <Lazy>
-      <ActionsPage key={questionId} root={root} questionId={questionId} />
+      <ActionsPage
+        key={questionId}
+        root={root}
+        questionId={questionId}
+        actions={canCreate ? <Button onClick={() => setRaising(true)}>Create action</Button> : null}
+      />
+      {raising ? (
+        <RaiseDialog open onClose={() => setRaising(false)} onRaised={(a) => navigate(`${root}${a.id}`)} />
+      ) : null}
     </Lazy>
   );
 }
@@ -43,6 +56,14 @@ export default function App() {
   return (
     <Routes>
       <Route index element={<ListRoute root={root} />} />
+      <Route
+        path=":actionId"
+        element={
+          <Lazy>
+            <ActionPage root={root} />
+          </Lazy>
+        }
+      />
       <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to actions</Link>} />} />
     </Routes>
   );

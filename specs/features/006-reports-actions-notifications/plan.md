@@ -41,6 +41,7 @@ Add three module services and remotes: `services/actions` and `web/remotes/actio
 | A23 | Exports: `GET /audits/export` and `GET /actions/export` stream CSV (UTF-8 with BOM for spreadsheet apps), the filters of the list endpoint, `columns=` chosen keys, at most 10,000 rows (refused with 422 `too_many_rows` above), times as ISO local time with the zone name. Saved views: table per service (`saved_views`: owner, name, list, query jsonb, shared). | Decided |
 | A24 | Packages: `reportlab` 5.1.3 (pulls `pillow` 13.0.0 or later and `charset-normalizer`) in `services/reports` only; `boto3` 1.45.3 (approved) in the three services; no new web packages. | Decided |
 | A25 | Size budgets as other remotes: remote 50 KB, lazy screens 30 KB each. | Decided |
+| A26 | Added in T13 (20-12-2026): platform `GET /api/platform/action-picks` (create-gated pick lists and custom field definitions) and actions `GET /actions/{id}/abilities` (allowed moves and requirements per caller). Photos at raise time are not offered; they are added as evidence after raising. | Decided |
 
 ## Constitution check
 

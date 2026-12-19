@@ -1,6 +1,38 @@
 {
   "components": {
     "schemas": {
+      "ActionPicksOut": {
+        "description": "Active locations of one company in the caller's actions scope, every active person, and\nthe active custom fields asked for by id (a configuration's fields, FR-006-23).",
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/SetupField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/PickLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/PickPerson"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locations",
+          "users"
+        ],
+        "title": "ActionPicksOut",
+        "type": "object"
+      },
       "ActionScope": {
         "properties": {
           "departments": {
@@ -3895,6 +3927,68 @@
         "summary": "Compare effective access",
         "tags": [
           "access preview"
+        ]
+      }
+    },
+    "/api/platform/action-picks": {
+      "get": {
+        "operationId": "action_picks_api_platform_action_picks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "companyId",
+            "required": true,
+            "schema": {
+              "title": "Companyid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fieldIds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fieldids"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionPicksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Locations and people for raising an action (FR-006-01, 02)",
+        "tags": [
+          "actions"
         ]
       }
     },
