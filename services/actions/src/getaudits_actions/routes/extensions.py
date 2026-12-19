@@ -121,10 +121,20 @@ def _event(row: dict[str, Any]) -> dict[str, Any]:
     summary="Ask for a later due date (FR-006-12)",
 )
 async def request_extension(ctx: Context, action_id: str, body: ExtensionIn) -> ExtensionOut:
-    action = await for_work(ctx, action_id)
+    return await request_on(ctx, await for_work(ctx, action_id), body)
+
+
+async def request_on(
+    ctx: ActionsContext, action: dict[str, Any], body: ExtensionIn, *, third_party: bool = False
+) -> ExtensionOut:
+    """Ask for a later due date on an action the caller may work (staff or a third party,
+    who also needs the configuration's third-party setting)."""
     in_status(action, *WORKABLE)
     settings = await settings_of(ctx.cur, action)
-    if not settings.allow_extension_requests:
+    allowed = settings.allow_extension_requests and (
+        not third_party or settings.allow_third_party_extensions
+    )
+    if not allowed:
         raise ApiError(409, "extensions_off", "This action's configuration does not allow it")
     if action["due_at"] is None:
         raise ApiError(409, "no_due_date", "This action has no due date to extend")
@@ -144,13 +154,14 @@ async def request_extension(ctx: Context, action_id: str, body: ExtensionIn) -> 
     extension_id = new_id()
     await ctx.cur.execute(
         "INSERT INTO actions.extensions (id, tenant_id, action_id, requested_by,"
-        " requested_by_name, requested_due_at, reason, created_at)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+        " requested_by_email, requested_by_name, requested_due_at, reason, created_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
         (
             extension_id,
             ctx.tenant_id,
             action["id"],
             ctx.user_id,
+            getattr(ctx, "email", None),
             ctx.user_name,
             body.requested_due_at,
             body.reason,

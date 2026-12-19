@@ -17,6 +17,7 @@ from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.local_files import local_router
+from getaudits_shared.mail import EmailTransport, transport_from_env
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
@@ -32,6 +33,7 @@ from getaudits_actions.routes import (
     evidence,
     extensions,
     lifecycle,
+    public,
 )
 from getaudits_actions.routes import list as list_routes
 from getaudits_actions.settings import ActionsSettings
@@ -70,6 +72,8 @@ def create_app(
     clock: Callable[[], datetime] = utc_now,
     blob_store: BlobStore | None = None,
     platform: Transport | None = None,
+    mail: EmailTransport | None = None,
+    third_party_secret: bytes | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -107,6 +111,14 @@ def create_app(
     if blob_store is None and isinstance(settings, ActionsSettings):
         blob_store = blob_store_for(settings)
     app.state.blobs = blob_store
+    # Third-party codes (plan A12): sent by email from here, hashed with this secret.
+    if mail is None and isinstance(settings, ActionsSettings):
+        mail = transport_from_env()
+    app.state.mail = mail
+    if third_party_secret is None and isinstance(settings, ActionsSettings):
+        secret = settings.third_party_secret
+        third_party_secret = secret.encode() if secret else None
+    app.state.third_party_secret = third_party_secret
     if platform is None and isinstance(settings, ActionsSettings):
         platform = transport_for(settings.platform_function, settings.platform_invoke_url)
     # Places, people and custom fields for raising (plan A3).
@@ -135,6 +147,7 @@ def create_app(
     router.include_router(lifecycle.router)
     router.include_router(evidence.router)
     router.include_router(extensions.router)
+    router.include_router(public.router)
     router.include_router(configurations.router)
     router.include_router(assignee_rules.router)
     router.include_router(saved_views.make_router("actions", ("actions",), actions_context, VIEW))

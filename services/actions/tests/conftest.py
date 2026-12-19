@@ -230,6 +230,29 @@ class FakePlatform:
 PLATFORM = FakePlatform()
 
 
+class Outbox:
+    """Emails the app sent in a test (the shared `EmailTransport`)."""
+
+    def __init__(self) -> None:
+        self.sent: list = []
+
+    def send(self, email) -> None:
+        self.sent.append(email)
+
+    def to(self, address: str) -> list:
+        return [e for e in self.sent if e.to == address]
+
+
+MAIL = Outbox()
+THIRD_PARTY_SECRET = b"third-party-test-secret"
+
+
+@pytest.fixture
+def mail() -> Outbox:
+    MAIL.sent.clear()
+    return MAIL
+
+
 @pytest.fixture
 def platform() -> FakePlatform:
     PLATFORM.down = False
@@ -267,6 +290,8 @@ def api(migrated_db, fake_issuer, tmp_path_factory):
         clock=lambda: NOW,
         blob_store=blobs,
         platform=PLATFORM,
+        mail=MAIL,
+        third_party_secret=THIRD_PARTY_SECRET,
     )
     with TestClient(
         app,
