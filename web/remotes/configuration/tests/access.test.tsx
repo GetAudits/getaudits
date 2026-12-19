@@ -97,7 +97,8 @@ describe("Permission set builder", () => {
 
     await user.click(within(dialog).getByLabelText("Specific companies"));
     await user.click(await within(dialog).findByLabelText("Company Two"));
-    // Only active departments are offered (AC-002-16).
+    // Departments are a checklist selection (plan A18); only active ones are offered (AC-002-16).
+    await user.click(within(dialog).getByLabelText("Selected checklists"));
     await user.click(await within(dialog).findByLabelText("Bakery"));
     expect(within(dialog).queryByLabelText("Closed site")).toBeNull();
     await user.click(within(dialog).getByRole("button", { name: "Next" }));

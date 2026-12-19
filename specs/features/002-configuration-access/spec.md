@@ -120,7 +120,7 @@ An organisation cannot run audits until it has said who works for it, what each 
 
 | ID | Requirement |
 |---|---|
-| FR-002-40 | The Associations list shall show name, company, locations, applies to, custom fields and status, with filters for each. |
+| FR-002-40 | The Associations list shall show name, company, checklists, locations, applies to, custom fields and status, with filters for each. The Custom Fields list shall show each field's associations and filter by association. |
 | FR-002-41 | The system shall let an administrator create and edit an association with a scope (checklist and location, checklist and custom fields, or all), one or more checklists (individually, by department or by tag), a company (or all), locations, and custom fields. |
 | FR-002-42 | An association needs at least one checklist and at least one location or custom field; one without a checklist is refused. Its name defaults from the chosen custom fields and may be edited; a duplicate name gets a number added. |
 | FR-002-43 | Associations add to each other: several associations touching one checklist or location all apply. A checklist with no association is available wherever permissions allow. |

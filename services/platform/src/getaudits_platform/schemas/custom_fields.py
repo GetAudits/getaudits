@@ -61,6 +61,11 @@ class CustomFieldIn(ApiModel):
         return self
 
 
+class AssociationRef(ApiModel):
+    id: str
+    name: str
+
+
 class CustomFieldOut(ApiModel):
     id: str
     field_name: str
@@ -74,3 +79,7 @@ class CustomFieldOut(ApiModel):
     status: int = Field(description="1 active, 2 archived")
     created_at: datetime
     updated_at: datetime
+    associations: list[AssociationRef] = Field(
+        default_factory=list,
+        description="Active associations asking this field; empty without association access",
+    )

@@ -57,6 +57,12 @@ const SCREENS: Screen[] = [
     Page: lazy(() => import("./custom-fields/CustomFieldsPage").then((m) => ({ default: m.CustomFieldsPage }))),
   },
   {
+    path: "associations",
+    label: "Associations",
+    action: ACTIONS.association.view,
+    Page: lazy(() => import("./associations/AssociationsPage").then((m) => ({ default: m.AssociationsPage }))),
+  },
+  {
     path: "hierarchy",
     label: "Location hierarchy",
     action: ACTIONS.hierarchy.view,

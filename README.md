@@ -99,9 +99,11 @@ pnpm --filter @getaudits/remote-<module> dev    # the remote in the stub host
 
 ## Configuration module
 
-Feature 002 builds the Configuration area: the `configuration` remote (`web/remotes/configuration`) and the platform service (`services/platform`). Screens: Companies, Locations, Users, Roles, Permissions (permission sets and preview access), Tags and categories, Departments, Custom fields and Location hierarchy. Each screen appears only for users whose permission sets grant it; the service checks every request again.
+Feature 002 builds the Configuration area: the `configuration` remote (`web/remotes/configuration`) and the platform service (`services/platform`). Screens: Companies, Locations, Users, Roles, Permissions (permission sets and preview access), Tags and categories, Departments, Custom fields, Associations and Location hierarchy. Each screen appears only for users whose permission sets grant it; the service checks every request again.
 
 Access is a catalogue of rows (`services/platform/src/getaudits_platform/features.py`). Each row has the levels Off, Read only, Edit and Full, and a licence tier (Full, Lite, Guest) caps the level a set can grant. An administrator can only grant access they hold. There is no delete: records are archived and restored.
+
+Checklists come from the forms service (feature 003). A permission set's Checklists row can be limited to chosen checklists, to every checklist of chosen departments, or to every checklist with chosen tags; the platform puts that selection in the access grant and the forms service applies it, so a checklist given a department or tag later is included automatically. Departments list and change their checklists, Tags count the checklists that carry each tag, and Associations link checklists to locations, custom fields or both. The configuration remote has a second generated client for the forms API (`src/api/forms/generated`); `generate:api` writes both.
 
 People are invited, disabled and enabled through the sign-in service. `GETAUDITS_IDENTITY` picks it: `cognito` in AWS (with `GETAUDITS_USER_POOL_ID`), `fake` for the local stack and tests, where `GETAUDITS_FAKE_IDENTITY_LOG` names a file that records each invite. `pnpm e2e` sets both; an invited person can then sign in on the local stack.
 

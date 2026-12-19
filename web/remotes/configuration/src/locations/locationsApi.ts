@@ -22,6 +22,8 @@ export type LocationQuery = {
   tag: string;
   /** Lists archived locations instead of active ones. */
   archived: boolean;
+  /** Narrows to one company; the header company still applies when it is set. */
+  companyId?: string;
 };
 
 export const DEFAULT_LOCATION_QUERY: LocationQuery = {
@@ -45,6 +47,7 @@ export function listLocations(client: Client, q: LocationQuery, signal?: AbortSi
         search: q.search || undefined,
         code: q.code || undefined,
         tags: q.tag ? [q.tag] : undefined,
+        company_id: q.companyId || undefined,
         status: q.archived ? LOCATION_STATUS.archived : LOCATION_STATUS.active,
       },
     }),

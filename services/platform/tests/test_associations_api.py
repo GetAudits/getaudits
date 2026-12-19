@@ -280,3 +280,37 @@ def test_other_tenant_cannot_see_or_change(api, world):
     assert api.client.post(f"{BASE}/{item['id']}/archive", headers=other).status_code == 404
     listed = api.client.get(BASE, params={"search": item["name"]}, headers=other)
     assert listed.json()["items"] == []
+
+
+def test_filter_by_checklist_reaches_ids_departments_and_tags(api, migrated_db, world):
+    """The live list filters by checklist: an association reaches a checklist named in it, or one
+    of the checklist's departments or tags (the remote sends them, plan A19)."""
+    tag = new_id()[:6]
+    checklist, department, catalogue_tag = (
+        new_id(),
+        _department(api, world),
+        _tag_id(migrated_db, world),
+    )
+    by_id = _create(api, world, name=f"Reach {tag} id", checklistIds=[checklist]).json()
+    by_dept = _create(
+        api, world, name=f"Reach {tag} dept", checklistIds=[], checklistDepartmentIds=[department]
+    ).json()
+    by_tag = _create(
+        api, world, name=f"Reach {tag} tag", checklistIds=[], checklistTagIds=[catalogue_tag]
+    ).json()
+    _create(api, world, name=f"Reach {tag} other")
+    headers = _admin(api, world)
+
+    def names(**params) -> list[str]:
+        res = api.client.get(BASE, params={"search": f"Reach {tag}", **params}, headers=headers)
+        assert res.status_code == 200, res.text
+        return sorted(i["name"] for i in res.json()["items"])
+
+    assert names(checklistId=checklist) == [by_id["name"]]
+    assert names(checklistId=new_id(), checklistDepartmentId=[department]) == [by_dept["name"]]
+    assert names(checklistId=new_id(), checklistTagId=[catalogue_tag]) == [by_tag["name"]]
+    assert names(
+        checklistId=checklist, checklistDepartmentId=[department], checklistTagId=[catalogue_tag]
+    ) == sorted([by_id["name"], by_dept["name"], by_tag["name"]])
+    bad = api.client.get(BASE, params={"checklistId": "nope"}, headers=headers)
+    assert bad.status_code == 422

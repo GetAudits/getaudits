@@ -289,6 +289,24 @@
         "title": "AssociationOut",
         "type": "object"
       },
+      "AssociationRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "AssociationRef",
+        "type": "object"
+      },
       "CatalogueOut": {
         "properties": {
           "levels": {
@@ -624,6 +642,14 @@
       },
       "CustomFieldOut": {
         "properties": {
+          "associations": {
+            "description": "Active associations asking this field; empty without association access",
+            "items": {
+              "$ref": "#/components/schemas/AssociationRef"
+            },
+            "title": "Associations",
+            "type": "array"
+          },
           "createdAt": {
             "format": "date-time",
             "title": "Createdat",
@@ -3620,6 +3646,66 @@
             }
           },
           {
+            "description": "Associations that reach this checklist",
+            "in": "query",
+            "name": "checklistId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Associations that reach this checklist",
+              "title": "Checklistid"
+            }
+          },
+          {
+            "description": "The checklist's departments",
+            "in": "query",
+            "name": "checklistDepartmentId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The checklist's departments",
+              "title": "Checklistdepartmentid"
+            }
+          },
+          {
+            "description": "The checklist's tags",
+            "in": "query",
+            "name": "checklistTagId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The checklist's tags",
+              "title": "Checklisttagid"
+            }
+          },
+          {
             "in": "header",
             "name": "X-Company-Id",
             "required": false,
@@ -4444,6 +4530,24 @@
               "minimum": 1,
               "title": "Status",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Fields this association asks",
+            "in": "query",
+            "name": "associationId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fields this association asks",
+              "title": "Associationid"
             }
           },
           {

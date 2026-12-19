@@ -26,6 +26,12 @@ export const REQUIRED_FEATURES: Record<string, string[]> = {
     "hierarchy_node:portal:edit",
     "hierarchy_node:portal:archive",
   ],
+  "feat:associations": [
+    "association:portal:view",
+    "association:portal:create",
+    "association:portal:edit",
+    "association:portal:archive",
+  ],
   "feat:departments": [
     "department:portal:view",
     "department:portal:create",
@@ -35,6 +41,14 @@ export const REQUIRED_FEATURES: Record<string, string[]> = {
 };
 
 export const ACTIONS = {
+  association: {
+    view: "association:portal:view",
+    create: "association:portal:create",
+    edit: "association:portal:edit",
+    archive: "association:portal:archive",
+  },
+  /** Checklists belong to the forms module; this module reads them for selections (plan A18). */
+  checklist: { view: "checklist:portal:view", edit: "checklist:portal:edit" },
   company: {
     view: "company:portal:view",
     create: "company:portal:create",

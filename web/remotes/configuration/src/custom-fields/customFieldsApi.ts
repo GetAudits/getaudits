@@ -31,6 +31,8 @@ export type CustomFieldQuery = {
   mandatory: "" | "true" | "false";
   showInApp: "" | "true" | "false";
   archived: boolean;
+  /** Fields this association asks; "" means any. */
+  associationId: string;
 };
 export const DEFAULT_CUSTOM_FIELD_QUERY: CustomFieldQuery = {
   page: 1,
@@ -40,6 +42,7 @@ export const DEFAULT_CUSTOM_FIELD_QUERY: CustomFieldQuery = {
   mandatory: "",
   showInApp: "",
   archived: false,
+  associationId: "",
 };
 
 const flag = (v: "" | "true" | "false") => (v === "" ? undefined : v === "true");
@@ -56,6 +59,7 @@ export function listCustomFields(client: Client, q: CustomFieldQuery, signal?: A
         fieldType: q.fieldType || undefined,
         mandatory: flag(q.mandatory),
         showInApp: flag(q.showInApp),
+        associationId: q.associationId || undefined,
         status: q.archived ? 2 : 1,
       },
     }),

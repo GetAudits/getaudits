@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signIn, USERS } from "./helpers";
+import { apiAs, invite, signIn, USERS } from "./helpers";
 
 // Feature 003 (T17): the forms remote, the forms service and the platform's access grants work
 // together through the gateway, as CloudFront routes them in AWS.
@@ -69,6 +69,41 @@ test("an administrator builds, publishes and then changes a checklist", async ({
   await expect(page.getByRole("dialog", { name: "Version history" }).getByRole("listitem")).toContainText(
     "1 question, 1 section, maximum score 1",
   );
+});
+
+// AC-003-07 (moved to 002 T20): a person whose permission set is limited to one checklist sees
+// only that checklist; the selection travels in the access grant to the forms service.
+test("a person limited to one checklist sees only that checklist", async ({ page, browser, request }) => {
+  const run = Date.now().toString(36);
+  const allowed = `E2E Scope allowed ${run}`;
+  const hidden = `E2E Scope hidden ${run}`;
+  await signIn(page, USERS.admin);
+  await createChecklist(page, allowed);
+  const allowedId = page.url().split("/").at(-1)!;
+  await createChecklist(page, hidden);
+
+  const admin = await apiAs(request, USERS.admin);
+  const set = await admin("POST", "/policies", {
+    name: `E2E one checklist ${run}`,
+    licenceType: "LITE",
+    levels: { "feat:checklists": "read" },
+    checklistIds: [allowedId],
+  });
+  expect(set.status, JSON.stringify(set.body)).toBe(201);
+  const role = await admin("POST", "/roles", { name: `E2E one checklist ${run}`, policyIds: [set.body.id] });
+  expect(role.status, JSON.stringify(role.body)).toBe(201);
+  const subject = await invite(admin, role.body.id, "LITE", "onechecklist");
+
+  const context = await browser.newContext();
+  const limited = await context.newPage();
+  await signIn(limited, subject);
+  await limited.goto("/forms/checklists");
+  await limited.getByRole("searchbox", { name: "Search checklists" }).fill(`E2E Scope`);
+  await limited.getByRole("searchbox", { name: "Search checklists" }).press("Enter");
+  const table = limited.getByRole("table", { name: "Checklists" });
+  await expect(table.getByText(allowed)).toBeVisible();
+  await expect(table.getByText(hidden)).toHaveCount(0);
+  await context.close();
 });
 
 // Lite users read checklists (feature 003 plan A9): they can open one but not change it.

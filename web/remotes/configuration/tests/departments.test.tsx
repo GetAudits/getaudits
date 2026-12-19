@@ -10,6 +10,7 @@ import type { DepartmentOut } from "../src/api/generated/types.gen";
 import { DepartmentsPage } from "../src/departments/DepartmentsPage";
 import { REQUIRED_FEATURES } from "../src/features";
 import { problem, TAG_LABELS, type Call } from "./fakeAccess";
+import { createFakeChecklists, DEPT_BAKERY } from "./fakeChecklists";
 
 const T0 = "2026-12-01T09:00:00Z";
 const hex = (n: number) => n.toString(16).padStart(32, "0");
@@ -22,13 +23,20 @@ function dept(n: number, over: Partial<DepartmentOut> = {}): DepartmentOut {
 }
 
 function fakeDepartments() {
-  const rows = [dept(1), dept(2, { name: "Kitchen", icon: "kitchen", tags: [] }), dept(3, { name: "Old", status: 2 })];
+  const rows = [
+    dept(1),
+    dept(2, { name: "Kitchen", icon: "kitchen", tags: [] }),
+    dept(3, { name: "Old", status: 2 }),
+    dept(4, { id: DEPT_BAKERY, name: "Bakery", icon: "store", tags: [] }),
+  ];
+  const checklists = createFakeChecklists();
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let next = 50;
   function handle(method: string, path: string, query: URLSearchParams, body: Record<string, unknown>): Response {
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
+    if (path.startsWith("/api/forms/")) return checklists.handle(method, path, query, body)!;
     const base = "/api/platform";
     if (method === "GET" && path === `${base}/tag-labels`) return json(200, TAG_LABELS);
     if (method === "GET" && path === `${base}/departments/icons`) return json(200, ICONS);
@@ -151,6 +159,53 @@ describe("Departments", () => {
     await waitFor(() =>
       expect(platform.calls.some((c) => c.path === `/api/platform/departments/${hex(3)}/restore`)).toBe(true),
     );
+  });
+
+  it("lists a department's checklists, adds some and removes one (FR-002-32)", async () => {
+    const { platform, user, container } = setup({
+      ...REQUIRED_FEATURES,
+      "feat:checklists": ["checklist:portal:view", "checklist:portal:edit"],
+    });
+    await user.click(await screen.findByRole("button", { name: "Checklists in Bakery" }));
+    const dialog = await screen.findByRole("dialog", { name: "Checklists in Bakery" });
+    expect(await within(dialog).findByText("Opening checks")).toBeTruthy();
+    expect(within(dialog).queryByText("Fire safety")).toBeNull();
+    expect(await axe(container)).toHaveNoViolations();
+
+    await user.click(within(dialog).getByRole("button", { name: "Add checklists" }));
+    const add = within(dialog).getByRole("group", { name: "Add checklists" });
+    await user.click(await within(add).findByRole("checkbox", { name: "Fire safety" }));
+    await user.click(within(add).getByRole("button", { name: "Add 1 to department" }));
+    await waitFor(() =>
+      expect(lastBody(platform, "POST", "/api/forms/checklists/bulk")).toMatchObject({
+        ids: [hex(0xc003)],
+        departmentId: DEPT_BAKERY,
+      }),
+    );
+    expect(await screen.findByText("1 added to Bakery")).toBeTruthy();
+    expect(await within(dialog).findByText("Fire safety")).toBeTruthy();
+
+    await user.click(within(dialog).getByRole("button", { name: "Remove Opening checks" }));
+    await waitFor(() => {
+      const put = lastBody(platform, "PUT", `/api/forms/checklists/${hex(0xc001)}`) as { departmentIds?: string[] } | undefined;
+      expect(put?.departmentIds).toEqual([]);
+    });
+    expect(await screen.findByText("Opening checks removed from Bakery")).toBeTruthy();
+  });
+
+  it("lets a checklist viewer see but not change a department's checklists", async () => {
+    const { user } = setup({ ...REQUIRED_FEATURES, "feat:checklists": ["checklist:portal:view"] });
+    await user.click(await screen.findByRole("button", { name: "Checklists in Bakery" }));
+    const dialog = await screen.findByRole("dialog", { name: "Checklists in Bakery" });
+    expect(await within(dialog).findByText("Opening checks")).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: /^Remove / })).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "Add checklists" })).toBeNull();
+  });
+
+  it("offers no checklists button without checklist access", async () => {
+    setup();
+    await screen.findByText("Bakery");
+    expect(screen.queryByRole("button", { name: "Checklists in Bakery" })).toBeNull();
   });
 
   it("offers no changes to a view-only admin", async () => {

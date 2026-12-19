@@ -101,6 +101,34 @@ describe("Permission set data access (FR-002-25)", () => {
     );
   });
 
+  it("limits checklists by specific checklist, department and tag (FR-002-25, plan A18)", async () => {
+    const { platform, user } = setup([makePolicy(1)]);
+    await screen.findByRole("table", { name: "Permission sets" });
+    await user.click(screen.getByRole("button", { name: "New permission set" }));
+    const dialog = await screen.findByRole("dialog", { name: "New permission set" });
+    await user.type(within(dialog).getByLabelText(/Name/), "Bakery checklists");
+    await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    await within(dialog).findByLabelText("Companies level");
+    await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    expect((within(dialog).getByLabelText("All checklists") as HTMLInputElement).checked).toBe(true);
+    await user.click(within(dialog).getByLabelText("Selected checklists"));
+    await user.click(await within(dialog).findByRole("checkbox", { name: "Fire safety" }));
+    const byDept = within(dialog).getByRole("group", { name: "Checklists by department" });
+    await user.click(await within(byDept).findByRole("checkbox", { name: "Bakery" }));
+    const byTag = within(dialog).getByRole("group", { name: "Checklists by tag" });
+    await user.click(await within(byTag).findByRole("checkbox", { name: "Area: Food" }));
+    await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    expect(within(dialog).getByText(/Checklists: 1 chosen, 1 departments, 1 tags/)).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Save permission set" }));
+    await waitFor(() =>
+      expect(sent(platform, "POST", "/api/platform/policies")).toMatchObject({
+        checklistIds: [hex(0xc003)],
+        departmentIds: ["0".repeat(29) + "d01"],
+        checklistTagIds: [hex(0x7a01)],
+      }),
+    );
+  });
+
   it("shows the names of locations a set already holds", async () => {
     const { user } = setup([makePolicy(3, { name: "Bakery only", locationIds: [hex(301)] })]);
     const table = await screen.findByRole("table", { name: "Permission sets" });

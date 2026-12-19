@@ -17,11 +17,11 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Roles list, new role, edit, archive | live, demo, admin | 002 T6, T10 | Built |
 | Permissions (permission sets), new permission, preview access | live, demo, admin (Advanced > Permissions) | 002 T7, T10, T10b | Built; per-row extra capabilities (lock audit date, skip, reassign, reopen) arrive with the audits and schedules rows in 004 and 005 |
 | Tags and categories | live, demo, admin (report tags) | 002 T13, T13b | Built |
-| Departments, add department | live, demo | 002 T14 | Built (checklists column with group 3) |
-| Custom fields | live, demo, admin | 002 T15 | Built (association column with group 3) |
+| Departments, add department | live, demo | 002 T14, T20 | Built (checklists through the row's Checklists action) |
+| Custom fields | live, demo, admin | 002 T15, T20 | Built (associations column and filter) |
 | Location hierarchy | live | 002 T16 | Built |
-| Associations, new association | live, demo | 002 group 3 (after 003) | In progress |
-| Departments' checklists, checklist part of data access | live | 002 group 3 (after 003) | In progress |
+| Associations, new association | live, demo | 002 T19, T20 | Built |
+| Departments' checklists, checklist part of data access | live | 002 T19, T20 | Built (by checklist, department or tag; end to end in `web/e2e/tests/forms.spec.ts`) |
 | Verify it's you (second sign-in step) | demo | 001 sign-in (Cognito) | Gap: MFA step not built; add to 002 T18 scope or a 001 follow-up |
 
 ## Forms and audits (003, 005)

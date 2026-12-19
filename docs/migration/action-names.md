@@ -37,7 +37,7 @@ When migrating a recorded grant, pick the lowest level that holds every migrated
 | Locations | `locations` | `feat:locations` | `location:portal:view`, `location:portal:create`, `location:portal:edit`, `location:portal:archive` | Built (feature 001, extended in 002) |
 | Departments | `departments` | `feat:departments` | `department:portal:view`, `department:portal:create`, `department:portal:edit`, `department:portal:archive` | Built (feature 002) |
 | Tags and categories | `tags` | `feat:tags` | `tag:portal:view`, `tag:portal:create`, `tag:portal:edit`, `tag:portal:archive` | Built (feature 002) |
-| Associations | `associations` | `feat:associations` | `association:portal:view`, `association:portal:create`, `association:portal:edit`, `association:portal:archive` | In the catalogue; the screen comes with feature 002 group 3 |
+| Associations | `associations` | `feat:associations` | `association:portal:view`, `association:portal:create`, `association:portal:edit`, `association:portal:archive` | Built (002 T19, T20) |
 | Hierarchy | `hierarchy_nodes` | `feat:hierarchy_nodes` | `hierarchy_node:portal:view`, `hierarchy_node:portal:create`, `hierarchy_node:portal:edit`, `hierarchy_node:portal:archive` | Built (feature 002) |
 | Custom fields | `custom_fields` | `feat:custom_fields` | `custom_field:portal:view`, `custom_field:portal:create`, `custom_field:portal:edit`, `custom_field:portal:archive` | Built (feature 002) |
 | Users | `users` | `feat:users` | `user:portal:view`, `user:portal:create`, `user:portal:edit`, `user:portal:archive` | Built (feature 002) |

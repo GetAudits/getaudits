@@ -163,6 +163,20 @@ export type AssociationOut = {
 };
 
 /**
+ * AssociationRef
+ */
+export type AssociationRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * CatalogueOut
  */
 export type CatalogueOut = {
@@ -376,6 +390,12 @@ export type CustomFieldIn = {
  * CustomFieldOut
  */
 export type CustomFieldOut = {
+    /**
+     * Associations
+     *
+     * Active associations asking this field; empty without association access
+     */
+    associations?: Array<AssociationRef>;
     /**
      * Createdat
      */
@@ -2135,6 +2155,24 @@ export type ListAssociationsApiPlatformAssociationsGetData = {
          * 1 active, 2 archived
          */
         status?: number;
+        /**
+         * Checklistid
+         *
+         * Associations that reach this checklist
+         */
+        checklistId?: string | null;
+        /**
+         * Checklistdepartmentid
+         *
+         * The checklist's departments
+         */
+        checklistDepartmentId?: Array<string> | null;
+        /**
+         * Checklisttagid
+         *
+         * The checklist's tags
+         */
+        checklistTagId?: Array<string> | null;
     };
     url: '/api/platform/associations';
 };
@@ -2569,6 +2607,12 @@ export type ListCustomFieldsApiPlatformCustomFieldsGetData = {
          * 1 active, 2 archived
          */
         status?: number;
+        /**
+         * Associationid
+         *
+         * Fields this association asks
+         */
+        associationId?: string | null;
     };
     url: '/api/platform/custom-fields';
 };
