@@ -8,7 +8,8 @@ Written 19-12-2026 at the product owner's request: complete GetAudits by 25-12-2
 |---|---|
 | 001 Foundation | Done and merged (host, UI kit, platform service, CI, CDK stacks). AWS deploy not yet run (product owner steps, issues #50 to #57). |
 | 002 Configuration | Group 1 done (users, roles, permission sets, access preview, Cognito invites). Group 2 (T12 to T18, T10b) to do. Group 3 (T19, T20) waits for 003. |
-| 003 to 009 | Not started. |
+| 003 Forms | Spec, research, plan and tasks merged with ADR-005 (access grants). Implementation T1 to T18 next. |
+| 004 to 009 | Not started. |
 
 Pace so far: about 10 to 12 tasks a day, each with tests first, the full suites and a merged pull request.
 
