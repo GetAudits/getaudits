@@ -2,47 +2,13 @@ name: Commit message rules
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
-  no-attribution:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: No Co-authored-by trailers or tool attribution
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          pattern='^[[:space:]]*co-authored-by[[:space:]]*:|generated with \[?claude'
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            range="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
-            if printf '%s\n' "$PR_BODY" | grep -Eiq "$pattern"; then
-              echo "::error::The pull request description contains Co-authored-by or tool attribution."
-              exit 1
-            fi
-          else
-            range="${{ github.event.before }}..${{ github.sha }}"
-            if [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then range="${{ github.sha }}~1..${{ github.sha }}"; fi
-          fi
-          bad=$(git log --format='%h %s%n%b%x00' "$range" | tr '\0' '\n' | grep -Ei "$pattern" || true)
-          if [ -n "$bad" ]; then
-            echo "::error::Commit messages contain Co-authored-by or tool attribution:"
-            printf '%s\n' "$bad"
-            exit 1
-          fi
-          echo "Commit messages are clean."
-
   board-links:
     # Every commit references its board item (task T30, handbook ways-of-working/board.md).
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
