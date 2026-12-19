@@ -10,6 +10,8 @@ export type ApiProblem = {
   /** Request body field name to message, from a 422 `validation_error`. */
   fieldErrors: Record<string, string>;
   requestId?: string;
+  /** The server's `details`, for errors a screen explains itself (tier_change, above_your_access). */
+  details?: unknown;
 };
 
 export class ApiFailure extends Error {
@@ -58,8 +60,9 @@ export function toProblem(body: unknown, response: Response | undefined): ApiPro
   let message = FRIENDLY[status] ?? (status >= 500 ? "The server could not complete this request." : "");
   if (code === "out_of_scope") message = "This is outside the companies and locations you can access.";
   if (status === 409 || status === 422) message = serverMessage || "Please check the values entered.";
+  if (code === "above_your_access" || code === "system_record") message = serverMessage || message;
   if (!message) message = serverMessage || "Something went wrong.";
-  return { status, code, message, fieldErrors, requestId };
+  return { status, code, message, fieldErrors, requestId, details: error?.details };
 }
 
 type SdkResult<T> = { data?: T; error?: unknown; response?: Response };

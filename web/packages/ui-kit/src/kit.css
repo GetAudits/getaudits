@@ -819,3 +819,11 @@
   color: var(--ga-color-text-muted);
   font-size: var(--ga-font-size-sm);
 }
+
+/* Grouped choices in a form, such as permission sets or companies (feature 002). */
+.ga-fieldset {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-space-1);
+  margin: 0 0 var(--ga-space-2);
+  padding: var(--ga-space-2);
+}

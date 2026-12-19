@@ -32,6 +32,18 @@ const SCREENS: Screen[] = [
     action: ACTIONS.user.view,
     Page: lazy(() => import("./users/UsersPage").then((m) => ({ default: m.UsersPage }))),
   },
+  {
+    path: "roles",
+    label: "Roles",
+    action: ACTIONS.role.view,
+    Page: lazy(() => import("./access/RolesPage").then((m) => ({ default: m.RolesPage }))),
+  },
+  {
+    path: "permissions",
+    label: "Permission sets",
+    action: ACTIONS.policy.view,
+    Page: lazy(() => import("./access/PermissionsPage").then((m) => ({ default: m.PermissionsPage }))),
+  },
 ];
 
 /** The screens this user may open, in menu order. */
