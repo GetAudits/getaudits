@@ -13,7 +13,7 @@ from getaudits_shared.auth import Claims, current_claims
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import normalize_id
 
-from getaudits_platform.access import check_company_header, require_action
+from getaudits_platform.access import check_company_header, granting, require_action
 from getaudits_platform.context import RequestContext, request_context
 from getaudits_platform.repo import tags as repo
 from getaudits_platform.schemas.tags import (
@@ -275,3 +275,27 @@ async def tag_usage(
         tag, cat = await _tag(ctx, tag_id)
         found = await repo.usage(ctx.cur, repo.label(cat["name"], tag["name"]))
     return TagUsage.model_validate(found)
+
+
+# Anyone who may tag a record, or manage tags, may list the labels they can apply.
+TAGGERS = (
+    (FEATURE, "tag:portal:view"),
+    ("feat:locations", "location:portal:create"),
+    ("feat:locations", "location:portal:edit"),
+    ("feat:users", "user:portal:create"),
+    ("feat:users", "user:portal:edit"),
+    ("feat:policies", "policy:portal:create"),
+    ("feat:policies", "policy:portal:edit"),
+)
+
+
+@router.get("/tag-labels", response_model=list[str], summary="Labels that can be applied")
+async def tag_labels(
+    request: Request, claims: ClaimsDep, x_company_id: CompanyHeader = None
+) -> list[str]:
+    """Active tags of active categories, as the labels records carry (FR-002-35)."""
+    async with request_context(request, claims) as ctx:
+        await check_company_header(ctx.cur, ctx.access, x_company_id)
+        if not any(granting(ctx.access, f, a) for f, a in TAGGERS):
+            raise ApiError(403, "forbidden", "Not allowed: tag labels")
+        return await repo.active_labels(ctx.cur)

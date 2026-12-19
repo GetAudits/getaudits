@@ -4629,6 +4629,60 @@
         ]
       }
     },
+    "/api/platform/tag-labels": {
+      "get": {
+        "description": "Active tags of active categories, as the labels records carry (FR-002-35).",
+        "operationId": "tag_labels_api_platform_tag_labels_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Tag Labels Api Platform Tag Labels Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Labels that can be applied",
+        "tags": [
+          "tags"
+        ]
+      }
+    },
     "/api/platform/tags": {
       "post": {
         "operationId": "create_tag_api_platform_tags_post",

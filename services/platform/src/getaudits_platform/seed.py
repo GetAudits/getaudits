@@ -22,6 +22,8 @@ from psycopg.types.json import Jsonb
 
 from getaudits_platform.entitlements import FULL_SCOPE
 
+SAMPLE_TAGS = ("demo", "north", "cold", "night")
+
 
 def _set_tenant(conn: psycopg.Connection, tenant_id: str) -> None:
     conn.execute(sql.SQL("SET LOCAL app.tenant_id = {}").format(sql.Literal(tenant_id)))
@@ -92,6 +94,19 @@ def _seed_tenant(conn: psycopg.Connection, letter: str, prefix: str) -> dict[str
             )
             companies.append(cid)
             locations.append(lid)
+        # Tags come from the catalogue (FR-002-35): list the demo labels there.
+        category = new_id()
+        conn.execute(
+            "INSERT INTO platform.tag_categories (id, tenant_id, name)"
+            " VALUES (%s, %s, 'Uncategorised')",
+            (category, tenant_id),
+        )
+        for tag in SAMPLE_TAGS:
+            conn.execute(
+                "INSERT INTO platform.tags (id, tenant_id, category_id, name)"
+                " VALUES (%s, %s, %s, %s)",
+                (new_id(), tenant_id, category, tag),
+            )
         for kind in ("company", "location"):
             conn.execute(
                 "INSERT INTO platform.code_counters (tenant_id, kind, next_value)"

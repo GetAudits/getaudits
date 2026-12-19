@@ -9,6 +9,7 @@ import {
   type FormError,
 } from "@getaudits/ui-kit";
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { useTagOptions } from "../shared/useTagOptions";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
 import { RolePreview } from "./RolePreview";
@@ -73,6 +74,7 @@ function toLocalInput(iso: string | null | undefined): string {
  */
 export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDialogProps) {
   const client = usePlatformClient();
+  const tagOptions = useTagOptions();
   const editing = user !== undefined;
   const ownerLocked = Boolean(user?.isOwner);
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -306,7 +308,14 @@ export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDi
           error={errors.reportsToUserId}
           onChange={(e) => set("reportsToUserId", e.target.value)}
         />
-        <TagField label="Tags" value={values.tags} onChange={(tags) => set("tags", tags)} maxTags={50} />
+        <TagField
+          label="Tags"
+          hint={tagOptions.hint}
+          options={tagOptions.options}
+          value={values.tags}
+          onChange={(tags) => set("tags", tags)}
+          maxTags={50}
+        />
         <TextField
           id={fieldId("licenceExpiresAt")}
           label="Expiry date"

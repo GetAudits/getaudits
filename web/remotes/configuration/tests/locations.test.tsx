@@ -141,7 +141,12 @@ describe("Location form", () => {
     const dialog = await openCreate(user);
     expect((field(dialog, /^Company/) as HTMLSelectElement).value).toBe(DEV_COMPANIES[0]!.id);
     await user.type(field(dialog, /^Name/), "Harbour Kitchen");
-    await user.type(within(dialog).getByRole("textbox", { name: /Tags/ }), "kitchen{Enter}night{Enter}");
+    const tags = within(dialog).getByRole("combobox", { name: /Tags/ });
+    // Tags come from the catalogue: a name outside it is not added.
+    await waitFor(() => expect(dialog.querySelectorAll("datalist option").length).toBeGreaterThan(0));
+    await user.type(tags, "kitchen{Enter}spare{Enter}");
+    expect(within(dialog).getByText("Choose a tag from the list")).toBeTruthy();
+    await user.type(tags, "night{Enter}");
     await user.type(field(dialog, /^Street/), "1 Quay Road");
     await user.type(field(dialog, /^City/), "Bristol");
     await user.type(field(dialog, /^Latitude/), "51.45");

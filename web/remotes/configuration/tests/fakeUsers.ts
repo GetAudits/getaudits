@@ -1,3 +1,4 @@
+import { TAG_LABELS } from "./fakeAccess";
 import type { ApiClient } from "@getaudits/host-contract";
 import type { RoleOut, UserOut } from "../src/api/generated/types.gen";
 
@@ -79,6 +80,7 @@ export function createFakeUsers(users: UserOut[]): FakeUsers {
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
     const base = "/api/platform";
+    if (method === "GET" && path === "/api/platform/tag-labels") return json(200, TAG_LABELS);
     if (method === "GET" && path === `${base}/users`) {
       const status = query.get("status");
       let rows = users.filter((u) => (status ? u.displayStatus === status : u.displayStatus !== "archived"));

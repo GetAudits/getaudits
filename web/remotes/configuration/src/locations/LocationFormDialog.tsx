@@ -15,6 +15,7 @@ import { isAbort, problemOf } from "../api/errors";
 import type { Client } from "../api/generated/client";
 import { CODE_PATTERN, NAME_MAX } from "../companies/CompanyFormDialog";
 import { listHierarchyNodes, type HierarchyNodeOut, type LocationIn, type LocationOut } from "./locationsApi";
+import { useTagOptions } from "../shared/useTagOptions";
 import { defaultTimeZone, isValidTimeZone, timeZoneOptions } from "./timeZones";
 
 /** Limits from services/platform/src/getaudits_platform/schemas/locations.py. */
@@ -147,6 +148,7 @@ export type LocationFormDialogProps = {
 /** Create or edit a location. The server checks every rule again. */
 export function LocationFormDialog({ client, location, onClose, onSubmit }: LocationFormDialogProps) {
   const { company, companies } = useHost();
+  const tagOptions = useTagOptions();
   const editing = location !== undefined;
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const fieldId = (f: Field) => `location-${f}-${ids}`;
@@ -292,7 +294,8 @@ export function LocationFormDialog({ client, location, onClose, onSubmit }: Loca
         <TagField
           id={fieldId("tags")}
           label="Tags"
-          hint="Press Enter or comma after each tag."
+          hint={tagOptions.hint ?? "Choose tags from the catalogue; press Enter after each."}
+          options={tagOptions.options}
           maxTags={TAGS_MAX}
           value={values.tags}
           error={errors.tags}

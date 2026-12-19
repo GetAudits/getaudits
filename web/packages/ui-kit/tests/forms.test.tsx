@@ -107,6 +107,26 @@ describe("TagField", () => {
     expect(screen.queryByRole("button", { name: "Remove b" })).toBeNull();
     expect(screen.getByLabelText("Tags").getAttribute("aria-invalid")).toBeNull();
   });
+
+  it("with options, adds only listed tags in their listed spelling and explains a miss", async () => {
+    function Picker() {
+      const [tags, setTags] = useState<string[]>([]);
+      return <TagField label="Tags" value={tags} onChange={setTags} options={["Region: North", "night"]} />;
+    }
+    const user = userEvent.setup();
+    const { container } = render(<Picker />);
+    const input = screen.getByLabelText("Tags");
+    expect(input.getAttribute("list")).toBeTruthy();
+    expect(container.querySelectorAll("datalist option")).toHaveLength(2);
+    await user.type(input, "region: north{Enter}");
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Region: North×"]);
+    expect(container.querySelectorAll("datalist option")).toHaveLength(1);
+    await user.type(input, "south{Enter}");
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(describedText(input)).toBe("Choose a tag from the list");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    await expectNoAxeViolations(container);
+  });
 });
 
 describe("Button and IconButton", () => {

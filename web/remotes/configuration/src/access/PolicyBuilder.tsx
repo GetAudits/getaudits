@@ -13,6 +13,7 @@ import {
   type FormError,
 } from "@getaudits/ui-kit";
 import { useEffect, useId, useMemo, useState } from "react";
+import { useTagOptions } from "../shared/useTagOptions";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
 import { TIER_LABEL, TIERS, type Tier } from "../users/usersApi";
@@ -55,6 +56,7 @@ function initialLevels(policy?: PolicyOut): Record<string, Level> {
  */
 export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
   const client = usePlatformClient();
+  const tagOptions = useTagOptions();
   const { entitlement } = useHost();
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const nameId = `policy-name-${ids}`;
@@ -293,7 +295,8 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
           </fieldset>
           <TagField
             label="Location tags"
-            hint="Locations with any of these tags are included, now and when tagged later."
+            hint={tagOptions.hint ?? "Locations with any of these tags are included, now and when tagged later."}
+            options={tagOptions.options}
             value={locationTags}
             onChange={setLocationTags}
           />
