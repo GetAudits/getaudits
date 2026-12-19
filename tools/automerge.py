@@ -1,7 +1,7 @@
 """Merge a green pull request automatically (task T31).
 
 No approval is needed (product owner, 19-12-2026: approval gates removed to deliver by
-25-12-2026). Run by the review-bot workflow after the review job. It merges when every rule
+25-12-2026). Run by the gate job, the last node of ci.yml. It merges when every rule
 holds:
 
 - the branch type is one of the repository's types (feature, fix, chore, docs, spike, spec,
@@ -25,7 +25,7 @@ import sys
 import time
 
 MERGEABLE = ("feature/", "fix/", "chore/", "docs/", "spike/", "spec/", "research/", "plan/")
-OWN_JOBS = {"review", "merge"}  # this workflow's jobs, never waited on
+OWN_JOBS = {"gate"}  # the ci.yml job running this tool, never waited on
 GREEN = {"success", "skipped", "neutral"}
 _ATTRIBUTION = re.compile(r"^\s*co-authored-by\s*:|generated with \[?claude", re.IGNORECASE)
 

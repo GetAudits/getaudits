@@ -95,7 +95,7 @@ pnpm --filter @getaudits/remote-<module> build
 pnpm --filter @getaudits/remote-<module> dev    # the remote in the stub host
 ```
 
-`uv run python tools/check_templates.py` does exactly this on a copy of the repository in a temporary folder (CI runs it in `templates.yml`). A new module also needs its own workflows (copy `web-remote-configuration.yml` and `service-platform.yml`), an entry in `remotes.json` on its first deploy, and, once it has tables, its own schema, migrations, forced row-level security and a cross-tenant test, as the platform service has.
+`uv run python tools/check_templates.py` does exactly this on a copy of the repository in a temporary folder (CI runs it in the `templates` job of `ci.yml`). A new module also needs its area in `tools/ci_changes.py` and its jobs in `ci.yml` (copy the `platform` job and the configuration parts of `web` and `deploy-configuration`), an entry in `remotes.json` on its first deploy, and, once it has tables, its own schema, migrations, forced row-level security and a cross-tenant test, as the platform service has.
 
 ## Infrastructure: cdk synth
 

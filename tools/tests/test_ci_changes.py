@@ -1,0 +1,79 @@
+"""CI change detection: which parts of the DAG in ci.yml a change set needs."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+TOOL = Path(__file__).resolve().parents[1] / "ci_changes.py"
+_spec = importlib.util.spec_from_file_location("ci_changes", TOOL)
+assert _spec is not None and _spec.loader is not None
+cc = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cc)
+
+
+def on(paths: list[str]) -> set[str]:
+    return {area for area, needed in cc.areas(paths).items() if needed}
+
+
+def test_docs_only_change_runs_nothing_but_the_always_jobs() -> None:
+    assert on(["specs/features/002-configuration-access/tasks.md", "README.md"]) == set()
+
+
+def test_platform_change_runs_platform_and_e2e_only() -> None:
+    assert on(["services/platform/src/getaudits_platform/routes/users.py"]) == {"platform", "e2e"}
+
+
+def test_remote_change_runs_web_configuration_and_e2e() -> None:
+    assert on(["web/remotes/configuration/src/App.tsx"]) == {"web", "configuration", "e2e"}
+
+
+def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
+    assert on(["web/packages/ui-kit/src/kit.css"]) == {
+        "web",
+        "host",
+        "configuration",
+        "templates",
+        "e2e",
+    }
+
+
+def test_root_web_config_runs_every_web_package() -> None:
+    for path in ("pnpm-lock.yaml", "tsconfig.base.json", "eslint.config.js", "web/budgets.json"):
+        assert {"web", "web_all"} <= on([path]), path
+
+
+def test_openapi_change_checks_the_generated_client() -> None:
+    assert {"platform", "web", "configuration"} <= on(["services/platform/openapi.json"])
+
+
+def test_infra_and_templates_are_separate() -> None:
+    assert on(["infra/stacks/base.py"]) == {"infra"}
+    assert on(["services/_template/src/app.py"]) == {"templates"}
+
+
+def test_lockfile_for_python_runs_python_parts() -> None:
+    assert {"platform", "image", "infra", "e2e"} <= on(["uv.lock"])
+
+
+def test_image_builds_only_when_its_recipe_or_dependencies_change() -> None:
+    assert "image" in on(["services/platform/Dockerfile"])
+    assert "image" in on(["services/platform/pyproject.toml"])
+    assert "image" not in on(["services/platform/src/getaudits_platform/app.py"])
+
+
+@pytest.mark.parametrize("path", [".github/workflows/ci.yml", "tools/ci_changes.py"])
+def test_pipeline_change_runs_everything(path: str) -> None:
+    assert on([path]) == set(cc.AREAS)
+
+
+def test_unknown_base_runs_everything() -> None:
+    assert cc.changed_files("0" * 40, "HEAD") is None
+    assert cc.changed_files("", "HEAD") is None
+
+
+def test_output_is_github_output_lines() -> None:
+    lines = cc.output_lines({"web": True, "infra": False})
+    assert lines == ["web=true", "infra=false"]

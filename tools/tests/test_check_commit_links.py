@@ -138,8 +138,9 @@ ROOT = TOOL.parents[1]
 
 
 def test_ci_runs_the_check_on_pull_requests() -> None:
-    text = (ROOT / ".github/workflows/commit-message-rules.yml").read_text(encoding="utf-8")
-    assert "board-links:" in text
+    # Part of the changes job, the first node of ci.yml (one job instead of a workflow).
+    text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "Each commit names a board issue" in text
     assert "issues: read" in text
     assert "python3 tools/check_commit_links.py" in text
     assert "--branch" in text
@@ -154,7 +155,7 @@ def test_local_hook_requires_a_reference() -> None:
 
 
 def test_ci_passes_the_branch_name_through_the_environment() -> None:
-    text = (ROOT / ".github/workflows/commit-message-rules.yml").read_text(encoding="utf-8")
+    text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert "HEAD_BRANCH: ${{ github.head_ref }}" in text
     assert '--branch "$HEAD_BRANCH"' in text
     assert '--branch "${{ github.head_ref }}"' not in text

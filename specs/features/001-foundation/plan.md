@@ -250,15 +250,22 @@ Region comes from CDK context `region` (settings, not literal). Two environments
 
 Deploy order: `base`, then `platform`, then host and remote assets. Host and remotes are static files in the bucket, not stacks.
 
-## Pipelines (GitHub Actions, path filtered)
+## Pipelines (GitHub Actions, one workflow run as a DAG)
 
-| Workflow | Triggers on | Steps |
+Changed 19-12-2026 (product owner: fewer builds, a DAG, free plan minutes): the seven per-area workflows were replaced by `.github/workflows/ci.yml`. A `changes` job checks the board links and decides once which areas changed (`tools/ci_changes.py`); each job below runs only for its area.
+
+| Job | Runs when | Steps |
 |---|---|---|
-| `web-host.yml` | `web/host/**`, shared web packages | lint, typecheck, unit tests, build, check-size, check-federation, upload to bucket (deploy job needs approval) |
-| `web-remote-configuration.yml` | `web/remotes/configuration/**`, shared web packages | same, plus API client drift check; deploy uploads to `/remotes/configuration/<version>/`, runs `manifest verify`, then `manifest set-version` and invalidates `/remotes.json` |
-| `service-platform.yml` | `services/platform/**`, `services/shared/**` | ruff, pytest against Postgres service container, export and compare OpenAPI, build image; deploy job runs the migration function, then updates the stack |
-| `infra.yml` | `infra/**` | pytest assertions, `cdk synth` for both stages |
-| `templates.yml` | template folders | copies templates and runs their tests (AC-001-10) |
+| `repo` | every pull request | guardrail scan, tools tests |
+| `platform` | `services/platform/**`, `services/shared/**`, Python lock files | ruff, pytest against Postgres, OpenAPI file up to date and no breaking change; image build only when the Dockerfile or dependencies change |
+| `web` | any web package or root web setting | one install; lint and test of the changed packages and their dependents (pnpm package graph); build in dependency order, always including host and configuration; API client drift check; first-load budget |
+| `infra` | `infra/**` | pytest assertions, `cdk synth` for both stages |
+| `templates` | template folders | copies templates and runs their tests (AC-001-10) |
+| `e2e` | host, configuration, shared web packages, platform | after `platform` and `web` pass: the end to end specs |
+| `gate` | pull requests | the one result to watch; then the automatic merge |
+| `deploy-platform`, `deploy-host`, `deploy-configuration` | push to `main`, AWS set up, area changed, after `e2e` | as before: migration function then API image; host files and page shell; versioned remote folder, `manifest verify`, `manifest set-version`, `/remotes.json` invalidation (environment `dev`, approval) |
+
+Drafts and pushes to `main` run nothing until deploys exist; the review bot runs only with `REVIEW_BOT=on`.
 
 Rollback of a remote: `manifest set-version configuration <previous>` (or the `rollback` shortcut), which rewrites only the manifest entry (FR-001-18). The tool refuses a version whose assets do not exist (business rule). Writes use a conditional write on the manifest object's ETag to avoid lost updates.
 

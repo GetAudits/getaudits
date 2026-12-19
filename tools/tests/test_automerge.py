@@ -19,7 +19,7 @@ GREEN = [
     {"name": "checks", "status": "completed", "conclusion": "success"},
     {"name": "board-links", "status": "completed", "conclusion": "success"},
     {"name": "deploy", "status": "completed", "conclusion": "skipped"},
-    {"name": "review", "status": "in_progress", "conclusion": None},  # this workflow, ignored
+    {"name": "gate", "status": "in_progress", "conclusion": None},  # the job running this, ignored
 ]
 
 
@@ -64,6 +64,12 @@ def test_no_approval_needed_when_the_bot_did_not_object(verdict: str) -> None:
 
 def test_bot_findings_hold_the_merge() -> None:
     ok, reason = decide(verdict="changes")
+    assert not ok and "review" in reason
+
+
+def test_a_failed_review_check_holds_the_merge() -> None:
+    checks = [*GREEN, {"name": "review", "status": "completed", "conclusion": "failure"}]
+    ok, reason = decide(checks=checks)
     assert not ok and "review" in reason
 
 

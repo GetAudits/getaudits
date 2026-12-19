@@ -1,0 +1,126 @@
+"""Which parts of the CI DAG (.github/workflows/ci.yml) a change set needs.
+
+The `changes` job runs this once; every later job reads its outputs instead of each workflow
+carrying its own path filter. A path ending in "/" matches everything under it; any other path
+matches that file only. A change to the pipeline itself, or an unknown base (a new branch, a
+force push), runs everything.
+
+    python3 tools/ci_changes.py --base <sha> --head <sha> >> "$GITHUB_OUTPUT"
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+
+_WEB_ROOT = [
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.base.json",
+    "eslint.config.js",
+    "web/budgets.json",
+    "web/tools/checks/",
+]
+_PYTHON_ROOT = ["pyproject.toml", "uv.lock", ".python-version"]
+
+AREAS: dict[str, list[str]] = {
+    # ruff, pytest against Postgres, OpenAPI checks and the image of the platform service
+    "platform": ["services/platform/", "services/shared/", *_PYTHON_ROOT],
+    # the container image: only when how it is built or what it installs changes (code changes
+    # are covered by the tests; the deploy builds the image every time)
+    "image": [
+        "services/platform/Dockerfile",
+        "services/platform/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
+    # one pnpm install; lint, test and build of the affected workspace packages
+    "web": ["web/", *_WEB_ROOT, "services/platform/openapi.json"],
+    # a root setting every web package reads: run every package, not only the affected ones
+    "web_all": _WEB_ROOT,
+    # deploy targets
+    "host": ["web/host/", "web/packages/", *_WEB_ROOT],
+    "configuration": [
+        "web/remotes/configuration/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/platform/openapi.json",
+        *_WEB_ROOT,
+    ],
+    "infra": ["infra/", *_PYTHON_ROOT],
+    "templates": [
+        "services/_template/",
+        "web/remotes/_template/",
+        "services/shared/",
+        "web/packages/",
+        "web/tools/checks/",
+        "tools/check_templates.py",
+        "tools/tests/test_templates.py",
+    ],
+    "e2e": [
+        "web/e2e/",
+        "web/host/",
+        "web/remotes/configuration/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/platform/",
+        "services/shared/",
+        "tools/local-stack.py",
+        "pnpm-lock.yaml",
+        "uv.lock",
+    ],
+}
+
+PIPELINE = [".github/workflows/ci.yml", "tools/ci_changes.py"]
+
+
+def _matches(path: str, pattern: str) -> bool:
+    return path.startswith(pattern) if pattern.endswith("/") else path == pattern
+
+
+def areas(paths: list[str] | None) -> dict[str, bool]:
+    """Area name to whether the change set needs it; None (unknown) needs everything."""
+    if paths is None or any(p in PIPELINE for p in paths):
+        return dict.fromkeys(AREAS, True)
+    return {
+        name: any(_matches(p, pattern) for p in paths for pattern in patterns)
+        for name, patterns in AREAS.items()
+    }
+
+
+def changed_files(base: str, head: str) -> list[str] | None:
+    """Files changed between base and head, or None when the base is unknown."""
+    if not base or set(base) == {"0"}:
+        return None
+    try:
+        out = subprocess.run(  # noqa: S603 (fixed git command, shas from the CI event)
+            ["git", "diff", "--name-only", f"{base}...{head}"],  # noqa: S607 (git on PATH)
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    except subprocess.CalledProcessError:
+        return None
+    return [line for line in out.splitlines() if line]
+
+
+def output_lines(result: dict[str, bool]) -> list[str]:
+    return [f"{name}={'true' if needed else 'false'}" for name, needed in result.items()]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base", default="")
+    parser.add_argument("--head", default="HEAD")
+    args = parser.parse_args(argv)
+    result = areas(changed_files(args.base, args.head))
+    print("\n".join(output_lines(result)))
+    needed = ", ".join(n for n, v in result.items() if v) or "none"
+    print(f"CI areas needed: {needed}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
