@@ -192,13 +192,13 @@ def schedules_user(migrated_db):
     limited to the companies and locations given (004 tests)."""
     from psycopg.types.json import Jsonb
 
-    def make(tenant, grants, *, entity_ids=(), location_ids=()):
+    def make(tenant, grants, *, entity_ids=(), location_ids=(), feature="feat:schedules"):
         tid = tenant["tenant_id"]
         policy, role, user = new_id(), new_id(), new_id()
         payload = {
             "entityIds": list(entity_ids),
             "locationIds": list(location_ids),
-            "policies": {"feat:schedules": {"actionScopes": {a: {} for a in grants}}},
+            "policies": {feature: {"actionScopes": {a: {} for a in grants}}},
         }
         sub = f"sched-{user[:8]}"
         with migrated_db.admin() as conn, conn.transaction():
@@ -228,5 +228,17 @@ def schedules_user(migrated_db):
                 (tid, user, role),
             )
         return {"id": user, "sub": sub}
+
+    return make
+
+
+@pytest.fixture(scope="session")
+def audits_user(schedules_user):
+    """Factory: a LITE user whose one permission set grants the audits actions given (005)."""
+
+    def make(tenant, grants, *, entity_ids=(), location_ids=()):
+        return schedules_user(
+            tenant, grants, entity_ids=entity_ids, location_ids=location_ids, feature="feat:audits"
+        )
 
     return make
