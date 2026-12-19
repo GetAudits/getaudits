@@ -48,7 +48,7 @@ An audit only matters if what it finds gets fixed and the right people hear abou
 
 | ID | Requirement |
 |---|---|
-| FR-006-01 | A user with `action` create access shall raise an action from a question of an in-progress or submitted audit, giving action type (from the action configuration that applies), description, priority, due date (filled from the priority's due time), assignees and optional photos; the action records the audit, report number, checklist, version, question id and text, company and location. |
+| FR-006-01 | A user with `action` create access shall raise an action from a question of an in-progress or submitted audit, giving action type (from the action configuration that applies), description, priority, due date (filled from the priority's due time), assignees (photos are added as evidence on the action page once it is raised; changed in T13, 20-12-2026); the action records the audit, report number, checklist, version, question id and text, company and location. |
 | FR-006-02 | A user with create access shall raise an action without an audit ("ad hoc") at a company and location of their scope. |
 | FR-006-03 | When an audit is submitted, the actions service shall raise one action per failed answer whose checklist has an action configuration with apply mode "automatic on failure" that applies to it, unless an open action already exists for the same audit and question. |
 | FR-006-04 | The action configuration that applies to an audit question is the most specific active one: a configuration scoped to the checklist, then one scoped to the checklist's department, then the default configuration. |

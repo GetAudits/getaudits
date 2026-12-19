@@ -5,6 +5,27 @@ export type ClientOptions = {
 };
 
 /**
+ * ActionPicksOut
+ *
+ * Active locations of one company in the caller's actions scope, every active person, and
+ * the active custom fields asked for by id (a configuration's fields, FR-006-23).
+ */
+export type ActionPicksOut = {
+    /**
+     * Fields
+     */
+    fields?: Array<SetupField>;
+    /**
+     * Locations
+     */
+    locations: Array<PickLocation>;
+    /**
+     * Users
+     */
+    users: Array<PickPerson>;
+};
+
+/**
  * ActionScope
  */
 export type ActionScope = {
@@ -2357,6 +2378,40 @@ export type AccessPreviewApiPlatformAccessPreviewPostResponses = {
 };
 
 export type AccessPreviewApiPlatformAccessPreviewPostResponse = AccessPreviewApiPlatformAccessPreviewPostResponses[keyof AccessPreviewApiPlatformAccessPreviewPostResponses];
+
+export type ActionPicksApiPlatformActionPicksGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Companyid
+         */
+        companyId: string;
+        /**
+         * Fieldids
+         */
+        fieldIds?: Array<string> | null;
+    };
+    url: '/api/platform/action-picks';
+};
+
+export type ActionPicksApiPlatformActionPicksGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ActionPicksApiPlatformActionPicksGetError = ActionPicksApiPlatformActionPicksGetErrors[keyof ActionPicksApiPlatformActionPicksGetErrors];
+
+export type ActionPicksApiPlatformActionPicksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ActionPicksOut;
+};
+
+export type ActionPicksApiPlatformActionPicksGetResponse = ActionPicksApiPlatformActionPicksGetResponses[keyof ActionPicksApiPlatformActionPicksGetResponses];
 
 export type ListAssociationsApiPlatformAssociationsGetData = {
     body?: never;
