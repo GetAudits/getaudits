@@ -21,6 +21,8 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_audits.blobs import BlobStore, LocalBlobStore, S3BlobStore
+from getaudits_audits.routes import attachments as attachment_routes
 from getaudits_audits.routes import audits as audits_routes
 from getaudits_audits.routes import lifecycle as lifecycle_routes
 from getaudits_audits.settings import AuditsSettings
@@ -39,6 +41,17 @@ class MeOut(BaseModel):
     tenant_id: str
 
 
+def _blob_store(settings: AuditsSettings) -> BlobStore | None:
+    """The S3 bucket in AWS; a local folder only when one is configured and no bucket is."""
+    if settings.audit_files_bucket:
+        return S3BlobStore(settings.audit_files_bucket)
+    if settings.local_blobs_dir and settings.local_blobs_secret:
+        return LocalBlobStore(
+            settings.local_blobs_dir, settings.local_blobs_secret.encode(), prefix=API_PREFIX
+        )
+    return None
+
+
 def create_app(
     settings: BaseServiceSettings | None = None,
     *,
@@ -46,6 +59,7 @@ def create_app(
     grant_verifier: GrantVerifier | None = None,
     pool: AsyncConnectionPool | None = None,
     clock: Callable[[], datetime] = utc_now,
+    blob_store: BlobStore | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -80,6 +94,9 @@ def create_app(
         )
     if grant_verifier is None and isinstance(settings, AuditsSettings):
         grant_verifier = GrantVerifier(SERVICE, settings.access_jwks_url)
+    if blob_store is None and isinstance(settings, AuditsSettings):
+        blob_store = _blob_store(settings)
+    app.state.blobs = blob_store
     app.state.token_verifier = token_verifier
     app.state.grant_verifier = grant_verifier
 
@@ -100,5 +117,8 @@ def create_app(
 
     router.include_router(audits_routes.router)
     router.include_router(lifecycle_routes.router)
+    router.include_router(attachment_routes.router)
+    if isinstance(blob_store, LocalBlobStore):
+        router.include_router(attachment_routes.local_router)
     app.include_router(router)
     return app

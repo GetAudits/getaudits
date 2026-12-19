@@ -6,3 +6,9 @@ from getaudits_shared.settings import BaseServiceSettings
 class AuditsSettings(BaseServiceSettings):
     # Public keys of the platform's access grant signer (`/api/platform/access-keys.json`).
     access_jwks_url: str
+
+    # Private bucket for attachments (AWS). Without it, local runs may use a folder instead.
+    audit_files_bucket: str | None = None
+    # Local runs and tests only: a folder and an HMAC secret (`GETAUDITS_LOCAL_BLOBS_*`).
+    local_blobs_dir: str | None = None
+    local_blobs_secret: str | None = None

@@ -16,9 +16,9 @@ from getaudits_audits.routes.audits import (
     STATUS_NAMES,
     SUBMITTED,
     event,
+    full,
     load,
     log,
-    to_out,
 )
 from getaudits_audits.schemas import (
     ActivityOut,
@@ -200,7 +200,7 @@ async def _attachment_counts(ctx: AuditsContext, audit_id: str) -> tuple[dict, d
 
 
 async def _reload(ctx: AuditsContext, audit_id: str) -> AuditOut:
-    return to_out(await load(ctx, audit_id, VIEW))
+    return await full(ctx, audit_id)
 
 
 @router.post(
