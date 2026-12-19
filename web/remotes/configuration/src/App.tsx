@@ -45,6 +45,12 @@ const SCREENS: Screen[] = [
     Page: lazy(() => import("./access/PermissionsPage").then((m) => ({ default: m.PermissionsPage }))),
   },
   {
+    path: "departments",
+    label: "Departments",
+    action: ACTIONS.department.view,
+    Page: lazy(() => import("./departments/DepartmentsPage").then((m) => ({ default: m.DepartmentsPage }))),
+  },
+  {
     path: "tags",
     label: "Tags",
     action: ACTIONS.tag.view,

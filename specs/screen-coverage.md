@@ -17,7 +17,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Roles list, new role, edit, archive | live, demo, admin | 002 T6, T10 | Built |
 | Permissions (permission sets), new permission, preview access | live, demo, admin (Advanced > Permissions) | 002 T7, T10 | Built; hierarchy and tag selection in T10b |
 | Tags and categories | live, demo, admin (report tags) | 002 T13, T13b | Built |
-| Departments, add department | live, demo | 002 T14 | In progress |
+| Departments, add department | live, demo | 002 T14 | Built (checklists column with group 3) |
 | Custom fields | live, demo, admin | 002 T15 | In progress |
 | Location hierarchy | live | 002 T16 | In progress |
 | Associations, new association | live, demo | 002 group 3 (after 003) | In progress |

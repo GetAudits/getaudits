@@ -235,6 +235,60 @@ export type CompanyRef = {
 };
 
 /**
+ * DepartmentIn
+ */
+export type DepartmentIn = {
+    /**
+     * Icon
+     */
+    icon?: 'building' | 'factory' | 'store' | 'warehouse' | 'kitchen' | 'office' | 'truck' | 'hospital' | 'school' | 'hotel' | 'tools' | 'shield';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tags
+     */
+    tags?: Array<string>;
+};
+
+/**
+ * DepartmentOut
+ */
+export type DepartmentOut = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Icon
+     */
+    icon: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
  * EntitlementOut
  */
 export type EntitlementOut = {
@@ -591,6 +645,32 @@ export type PageCompanyOut = {
      * Items
      */
     items: Array<CompanyOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
+ * Page[DepartmentOut]
+ */
+export type PageDepartmentOut = {
+    /**
+     * Items
+     */
+    items: Array<DepartmentOut>;
     /**
      * Page
      */
@@ -1659,6 +1739,217 @@ export type ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponses = {
 };
 
 export type ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponse = ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponses[keyof ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponses];
+
+export type ListDepartmentsApiPlatformDepartmentsGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Tag
+         */
+        tag?: string | null;
+        /**
+         * Status
+         *
+         * 1 active, 2 archived
+         */
+        status?: number;
+    };
+    url: '/api/platform/departments';
+};
+
+export type ListDepartmentsApiPlatformDepartmentsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListDepartmentsApiPlatformDepartmentsGetError = ListDepartmentsApiPlatformDepartmentsGetErrors[keyof ListDepartmentsApiPlatformDepartmentsGetErrors];
+
+export type ListDepartmentsApiPlatformDepartmentsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageDepartmentOut;
+};
+
+export type ListDepartmentsApiPlatformDepartmentsGetResponse = ListDepartmentsApiPlatformDepartmentsGetResponses[keyof ListDepartmentsApiPlatformDepartmentsGetResponses];
+
+export type CreateDepartmentApiPlatformDepartmentsPostData = {
+    body: DepartmentIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/departments';
+};
+
+export type CreateDepartmentApiPlatformDepartmentsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateDepartmentApiPlatformDepartmentsPostError = CreateDepartmentApiPlatformDepartmentsPostErrors[keyof CreateDepartmentApiPlatformDepartmentsPostErrors];
+
+export type CreateDepartmentApiPlatformDepartmentsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: DepartmentOut;
+};
+
+export type CreateDepartmentApiPlatformDepartmentsPostResponse = CreateDepartmentApiPlatformDepartmentsPostResponses[keyof CreateDepartmentApiPlatformDepartmentsPostResponses];
+
+export type DepartmentIconsApiPlatformDepartmentsIconsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/departments/icons';
+};
+
+export type DepartmentIconsApiPlatformDepartmentsIconsGetResponses = {
+    /**
+     * Response Department Icons Api Platform Departments Icons Get
+     *
+     * Successful Response
+     */
+    200: Array<string>;
+};
+
+export type DepartmentIconsApiPlatformDepartmentsIconsGetResponse = DepartmentIconsApiPlatformDepartmentsIconsGetResponses[keyof DepartmentIconsApiPlatformDepartmentsIconsGetResponses];
+
+export type UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutData = {
+    body: DepartmentIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/platform/departments/{department_id}';
+};
+
+export type UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutError = UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutErrors[keyof UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutErrors];
+
+export type UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentOut;
+};
+
+export type UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutResponse = UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutResponses[keyof UpdateDepartmentApiPlatformDepartmentsDepartmentIdPutResponses];
+
+export type ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/platform/departments/{department_id}/archive';
+};
+
+export type ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostError = ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostErrors[keyof ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostErrors];
+
+export type ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentOut;
+};
+
+export type ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostResponse = ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostResponses[keyof ArchiveDepartmentApiPlatformDepartmentsDepartmentIdArchivePostResponses];
+
+export type RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/platform/departments/{department_id}/restore';
+};
+
+export type RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostError = RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostErrors[keyof RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostErrors];
+
+export type RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentOut;
+};
+
+export type RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostResponse = RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostResponses[keyof RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostResponses];
 
 export type HealthApiPlatformHealthGetData = {
     body?: never;

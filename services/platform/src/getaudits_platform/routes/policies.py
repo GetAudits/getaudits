@@ -21,6 +21,8 @@ from getaudits_platform.features import tier_violations
 from getaudits_platform.grant_check import enforce_set, requested_from_row
 from getaudits_platform.policy_payload import build_payload, grants_for, levels_from_grants
 from getaudits_platform.repo import access as repo
+from getaudits_platform.repo import departments as departments_repo
+from getaudits_platform.repo import tags as tags_repo
 from getaudits_platform.routes.users import page_params
 from getaudits_platform.schemas.access import PolicyIn, PolicyOut
 
@@ -147,6 +149,8 @@ async def create_policy(
             await check_company_header(ctx.cur, ctx.access, x_company_id)
             require_action(ctx.access, FEATURE, "policy:portal:create")
             policy_id = new_id()
+            await departments_repo.check_ids(ctx.cur, body.department_ids)
+            await tags_repo.check_labels(ctx.cur, ctx.tenant_id, body.location_tags)
             requested = await requested_from_row(ctx.cur, _as_row(policy_id, body, payload))
             await enforce_set(ctx, requested)
             await repo.insert_policy(
@@ -199,6 +203,13 @@ async def update_policy(
                 raise ApiError(
                     409, "policy_in_use", "Remove this set from its roles to change its licence"
                 )
+            stored = before["policy_payload"] or {}
+            await departments_repo.check_ids(
+                ctx.cur, body.department_ids, stored.get("departmentIds") or []
+            )
+            await tags_repo.check_labels(
+                ctx.cur, ctx.tenant_id, body.location_tags, stored.get("locationTags") or []
+            )
             requested = await requested_from_row(ctx.cur, _as_row(before["id"], body, payload))
             existing = await requested_from_row(ctx.cur, before)
             await enforce_set(ctx, requested, existing)

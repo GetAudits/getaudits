@@ -97,6 +97,9 @@ describe("Permission set builder", () => {
 
     await user.click(within(dialog).getByLabelText("Specific companies"));
     await user.click(await within(dialog).findByLabelText("Company Two"));
+    // Only active departments are offered (AC-002-16).
+    await user.click(await within(dialog).findByLabelText("Bakery"));
+    expect(within(dialog).queryByLabelText("Closed site")).toBeNull();
     await user.click(within(dialog).getByRole("button", { name: "Next" }));
     expect(within(dialog).getByText(/Company Two/)).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: "Save permission set" }));
@@ -107,6 +110,7 @@ describe("Permission set builder", () => {
       licenceType: "FULL",
       levels: { "feat:companies": "edit" },
       companyIds: ["0".repeat(31) + "2"],
+      departmentIds: ["0".repeat(29) + "d01"],
     });
   });
 
