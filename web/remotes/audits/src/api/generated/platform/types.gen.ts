@@ -48,6 +48,27 @@ export type ActionScope = {
 };
 
 /**
+ * ActionSettingPicksOut
+ *
+ * Active locations of every company in the caller's action settings scope, every active
+ * person and every active custom field, for the configuration editor and assignee rules.
+ */
+export type ActionSettingPicksOut = {
+    /**
+     * Fields
+     */
+    fields: Array<SetupField>;
+    /**
+     * Locations
+     */
+    locations: Array<SettingLocation>;
+    /**
+     * Users
+     */
+    users: Array<PickPerson>;
+};
+
+/**
  * ActivityOut
  */
 export type ActivityOut = {
@@ -1946,6 +1967,40 @@ export type SeatsOut = {
 };
 
 /**
+ * SettingLocation
+ */
+export type SettingLocation = {
+    /**
+     * Code
+     */
+    code?: string;
+    /**
+     * Companyid
+     */
+    companyId: string;
+    /**
+     * Companyname
+     */
+    companyName: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Timezone
+     */
+    timeZone: string;
+};
+
+/**
  * SetupField
  */
 export type SetupField = {
@@ -2412,6 +2467,22 @@ export type ActionPicksApiPlatformActionPicksGetResponses = {
 };
 
 export type ActionPicksApiPlatformActionPicksGetResponse = ActionPicksApiPlatformActionPicksGetResponses[keyof ActionPicksApiPlatformActionPicksGetResponses];
+
+export type ActionSettingPicksApiPlatformActionSettingPicksGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/action-setting-picks';
+};
+
+export type ActionSettingPicksApiPlatformActionSettingPicksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ActionSettingPicksOut;
+};
+
+export type ActionSettingPicksApiPlatformActionSettingPicksGetResponse = ActionSettingPicksApiPlatformActionSettingPicksGetResponses[keyof ActionSettingPicksApiPlatformActionSettingPicksGetResponses];
 
 export type ListAssociationsApiPlatformAssociationsGetData = {
     body?: never;

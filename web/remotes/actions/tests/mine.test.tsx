@@ -9,6 +9,9 @@ import App from "../src/App";
 import { REQUIRED_FEATURES } from "../src/features";
 import { mineToServer } from "../src/mine/myActionsApi";
 import { expectNoAxeViolations } from "./a11y";
+// Compile the lazy screens when the file loads, not inside a test's wait (cold parallel runs).
+import "../src/mine/MyActionsPage";
+import "../src/extensions/ExtensionsPage";
 import { fakeActions, GRACE, hex, ME, row } from "./fakeActions";
 
 const mine = [{ userId: ME, email: null, name: "Dev User" }];

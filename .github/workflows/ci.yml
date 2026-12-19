@@ -379,7 +379,7 @@ jobs:
         run: |
           pnpm --filter @getaudits/remote-audits generate:api
           git diff --exit-code -- web/remotes/audits/src/api/generated
-      - name: API clients match the actions and platform OpenAPI files
+      - name: API clients match the actions, platform and forms OpenAPI files
         if: needs.changes.outputs.actions_remote == 'true'
         run: |
           pnpm --filter @getaudits/remote-actions generate:api

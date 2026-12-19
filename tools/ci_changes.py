@@ -141,6 +141,7 @@ AREAS: dict[str, list[str]] = {
         "web/tools/manifest/",
         "services/actions/openapi.json",
         "services/platform/openapi.json",
+        "services/forms/openapi.json",
         *_WEB_ROOT,
     ],
     "infra": [

@@ -73,6 +73,39 @@
         "title": "ActionScope",
         "type": "object"
       },
+      "ActionSettingPicksOut": {
+        "description": "Active locations of every company in the caller's action settings scope, every active\nperson and every active custom field, for the configuration editor and assignee rules.",
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/SetupField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/SettingLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/PickPerson"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locations",
+          "users",
+          "fields"
+        ],
+        "title": "ActionSettingPicksOut",
+        "type": "object"
+      },
       "ActivityOut": {
         "properties": {
           "action": {
@@ -3104,6 +3137,52 @@
         "title": "SeatsOut",
         "type": "object"
       },
+      "SettingLocation": {
+        "properties": {
+          "code": {
+            "default": "",
+            "title": "Code",
+            "type": "string"
+          },
+          "companyId": {
+            "title": "Companyid",
+            "type": "string"
+          },
+          "companyName": {
+            "title": "Companyname",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "timeZone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "timeZone",
+          "companyId",
+          "tags",
+          "companyName"
+        ],
+        "title": "SettingLocation",
+        "type": "object"
+      },
       "SetupField": {
         "properties": {
           "defaultValue": {
@@ -3987,6 +4066,27 @@
           }
         },
         "summary": "Locations and people for raising an action (FR-006-01, 02)",
+        "tags": [
+          "actions"
+        ]
+      }
+    },
+    "/api/platform/action-setting-picks": {
+      "get": {
+        "operationId": "action_setting_picks_api_platform_action_setting_picks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionSettingPicksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Locations, people and custom fields for action settings (FR-006-23, 24)",
         "tags": [
           "actions"
         ]

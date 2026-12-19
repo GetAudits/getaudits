@@ -64,3 +64,61 @@
 .ga-actions-overdue {
   color: var(--ga-color-danger-text);
 }
+
+/* Action settings and assignee rules (006 T15). */
+.ga-picklist {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  padding: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+.ga-picklist__items {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.ga-picklist__items li {
+  padding: 0.125rem 0;
+}
+.ga-picklist__count,
+.ga-picklist__hint,
+.ga-picklist__empty {
+  color: var(--ga-color-text-muted);
+}
+.ga-picklist__filter {
+  margin: 0.25rem 0;
+}
+.ga-settings-section {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+.ga-settings-section > legend {
+  font-weight: 600;
+}
+.ga-settings-priorities {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ga-settings-priorities th,
+.ga-settings-priorities td {
+  text-align: start;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  vertical-align: middle;
+}
+.ga-settings-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.ga-badge {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+  font-size: 0.8125rem;
+}

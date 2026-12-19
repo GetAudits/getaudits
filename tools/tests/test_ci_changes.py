@@ -105,6 +105,11 @@ def test_actions_contract_change_checks_the_actions_client() -> None:
     assert {"actions", "web", "actions_remote"} <= on(["services/actions/openapi.json"])
 
 
+def test_forms_contract_change_checks_the_actions_client() -> None:
+    """006 T15: the action settings screens read published checklist names."""
+    assert "actions_remote" in on(["services/forms/openapi.json"])
+
+
 def test_checklist_cases_reach_both_services_and_the_web() -> None:
     assert {"forms", "audits", "web"} <= on(["web/packages/checklist/tests/scoreCases.json"])
 

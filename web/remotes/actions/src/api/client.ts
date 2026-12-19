@@ -1,6 +1,7 @@
 import { useHost, type ApiClient } from "@getaudits/host-contract";
 import { useMemo } from "react";
 import { createClient as createActionsClient, type Client as ActionsClient } from "./generated/actions/client";
+import { createClient as createFormsClient, type Client as FormsClient } from "./generated/forms/client";
 import { createClient as createPlatformClient, type Client as PlatformClient } from "./generated/platform/client";
 
 /**
@@ -29,7 +30,7 @@ export function hostFetch(apiClient: ApiClient, prefix: string): typeof fetch {
   };
 }
 
-export type { ActionsClient, PlatformClient };
+export type { ActionsClient, FormsClient, PlatformClient };
 
 function useClient<C>(create: (config: { baseUrl: string; fetch: typeof fetch }) => C, prefix: string): C {
   const { apiClient } = useHost();
@@ -41,7 +42,12 @@ export function useActionsClient(): ActionsClient {
   return useClient(createActionsClient, "/api/actions/");
 }
 
-/** The platform client: department names. */
+/** The forms client: published checklist names, for action settings (006 T15). */
+export function useFormsClient(): FormsClient {
+  return useClient(createFormsClient, "/api/forms/");
+}
+
+/** The platform client: pick lists and department names. */
 export function usePlatformClient(): PlatformClient {
   return useClient(createPlatformClient, "/api/platform/");
 }
