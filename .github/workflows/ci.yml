@@ -8,6 +8,7 @@ name: CI
 #            ├─ infra ────┤       ├─ deploy-platform, deploy-forms (main only, after AWS setup)
 #            └─ templates ┘       ├─ deploy-host
 #   repo ─────────────────────────┤  └ deploy-configuration, deploy-forms-remote
+#   changes ── schedules ─────────┘  (004: joins e2e and gets its deploy in T15)
 #
 # `changes` checks the board links and reads the diff once (tools/ci_changes.py); a job whose
 # area did not change is skipped. The web job installs once and runs lint, test and build only
@@ -49,6 +50,8 @@ jobs:
       image: ${{ steps.areas.outputs.image }}
       forms: ${{ steps.areas.outputs.forms }}
       forms_image: ${{ steps.areas.outputs.forms_image }}
+      schedules: ${{ steps.areas.outputs.schedules }}
+      schedules_image: ${{ steps.areas.outputs.schedules_image }}
       web: ${{ steps.areas.outputs.web }}
       web_all: ${{ steps.areas.outputs.web_all }}
       host: ${{ steps.areas.outputs.host }}
@@ -179,6 +182,48 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.forms_image == 'true'
         run: docker build -f services/forms/Dockerfile -t getaudits-forms:ci .
+
+  schedules:
+    needs: changes
+    if: needs.changes.outputs.schedules == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: getaudits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GETAUDITS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/getaudits
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check services/schedules
+      - run: uv run ruff format --check services/schedules
+      - run: uv run pytest services/schedules
+      - name: OpenAPI file is up to date
+        run: uv run python -m getaudits_schedules.export_openapi --check
+      - name: No breaking API change against the base
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          if git show "origin/$GITHUB_BASE_REF:services/schedules/openapi.json" > "$RUNNER_TEMP/base-schedules-openapi.json"; then
+            uv run python -m getaudits_schedules.export_openapi --against "$RUNNER_TEMP/base-schedules-openapi.json"
+          else
+            echo "No schedules OpenAPI file on the base branch yet."
+          fi
+      - name: Build the image
+        if: needs.changes.outputs.schedules_image == 'true'
+        run: docker build -f services/schedules/Dockerfile -t getaudits-schedules:ci .
 
   web:
     needs: changes
@@ -329,7 +374,7 @@ jobs:
     # Last node for pull requests: the one result to watch, then the automatic merge (no
     # approval needed, product owner 19-12-2026). It starts only when every job above has
     # finished, so it never polls for long; the short wait covers the review bot, if on.
-    needs: [changes, repo, platform, forms, web, infra, templates, e2e]
+    needs: [changes, repo, platform, forms, schedules, web, infra, templates, e2e]
     if: >-
       always() && github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false

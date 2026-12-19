@@ -50,6 +50,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
+    # the schedules service (feature 004): ruff, pytest against Postgres, and its image
+    "schedules": ["services/schedules/", "services/shared/", *_PYTHON_ROOT],
+    "schedules_image": [
+        "services/schedules/Dockerfile",
+        "services/schedules/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     # one pnpm install; lint, test and build of the affected workspace packages
     "web": ["web/", *_WEB_ROOT, "services/platform/openapi.json", "services/forms/openapi.json"],
     # a root setting every web package reads: run every package, not only the affected ones
