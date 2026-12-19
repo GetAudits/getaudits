@@ -17,7 +17,17 @@ import pytest
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 CI = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
 
-CHECK_JOBS = ["repo", "platform", "forms", "schedules", "web", "infra", "templates", "e2e"]
+CHECK_JOBS = [
+    "repo",
+    "platform",
+    "forms",
+    "schedules",
+    "audits",
+    "web",
+    "infra",
+    "templates",
+    "e2e",
+]
 DEPLOY_JOBS = {
     "deploy-platform": "platform",
     "deploy-host": "host",
@@ -66,6 +76,17 @@ COMMANDS: dict[str, list[str]] = {
         "getaudits_schedules.export_openapi --check",
         "services/schedules/openapi.json",
         "docker build -f services/schedules/Dockerfile",
+    ],
+    # 005 T5: the audits service is checked the same way.
+    "audits": [
+        "postgres:16",
+        "GETAUDITS_TEST_DATABASE_URL",
+        "uv run ruff check services/audits",
+        "uv run ruff format --check services/audits",
+        "uv run pytest services/audits",
+        "getaudits_audits.export_openapi --check",
+        "services/audits/openapi.json",
+        "docker build -f services/audits/Dockerfile",
     ],
     "web": [
         "pnpm install --frozen-lockfile",
@@ -157,7 +178,9 @@ def test_drafts_and_main_spend_no_minutes_until_deploys_exist() -> None:
     assert "github.event_name == 'pull_request'" in condition(JOBS["repo"])
 
 
-@pytest.mark.parametrize("job", ["platform", "forms", "schedules", "web", "infra", "templates"])
+@pytest.mark.parametrize(
+    "job", ["platform", "forms", "schedules", "audits", "web", "infra", "templates"]
+)
 def test_each_area_job_runs_only_when_its_area_changed(job: str) -> None:
     block = JOBS[job]
     assert "needs: changes" in block
@@ -168,6 +191,7 @@ def test_image_builds_only_when_its_recipe_changed() -> None:
     assert "if: needs.changes.outputs.image == 'true'" in JOBS["platform"]
     assert "if: needs.changes.outputs.forms_image == 'true'" in JOBS["forms"]
     assert "if: needs.changes.outputs.schedules_image == 'true'" in JOBS["schedules"]
+    assert "if: needs.changes.outputs.audits_image == 'true'" in JOBS["audits"]
 
 
 def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None:

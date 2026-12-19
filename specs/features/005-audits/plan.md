@@ -76,8 +76,9 @@ Migration 0001: roles `audits_owner`, `audits_app`, `audits_relay`; schema `audi
 
 | Table | Columns |
 |---|---|
-| `checklist_versions` | tenant_id, version_id (key with tenant), checklist_id, checklist_name, department_ids text[], number, content jsonb, max_score, published_at, received_at |
-| `audits` | id, tenant_id, report_no, company_id, company_name, location_id, location_code, location_name, time_zone, checklist_id, checklist_name, department_ids text[], version_id (composite tenant key to `checklist_versions`), version_number, occurrence_id, auditor_id, auditor_name, audit_date, status smallint, answers jsonb (question id to value, note, attachment ids, answered at and by), setup jsonb, score, max_score, percentage, failed_count, revision, started_at, started_by, submitted_at, submitted_by, reopened_count, archived, archive_reason, created_at, updated_at |
+| `checklists` | tenant_id, id (key with tenant), name, department_ids text[], tag_ids text[], status (active, archived), in_use, version_id (latest published), event_at, received_at (added in T5: the latest state per checklist, so startable lists and archive need no scan of versions) |
+| `checklist_versions` | tenant_id, version_id (key with tenant), checklist_id, checklist_name, number, content jsonb, max_score, published_at, received_at |
+| `audits` | id, tenant_id, report_no, company_id, company_name, location_id, location_code, location_name, time_zone, checklist_id, checklist_name, department_ids text[], tag_ids text[], version_id (composite tenant key to `checklist_versions`), version_number, occurrence_id, auditor_id, auditor_name, audit_date, status smallint, answers jsonb (question id to value, note, attachment ids, answered at and by), setup jsonb, score, max_score, percentage, failed_count, revision, started_at, started_by, submitted_at, submitted_by, reopened_count, archived, archive_reason, created_at, updated_at |
 | `attachments` | id, tenant_id, audit_id (composite tenant key), question_id, kind, content_type, size, file_name, storage_key, state (pending, stored, removed), added_by, added_at, removed_by, removed_at |
 | `report_counters` | tenant_id, next |
 | `activity_log`, `outbox`, `inbox` | as forms and A2, A4 |

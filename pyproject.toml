@@ -13,6 +13,7 @@ dev = [
   "getaudits-platform",
   "getaudits-forms",
   "getaudits-schedules",
+  "getaudits-audits",
   "getaudits-infra",
   "httpx2",
 ]
@@ -25,6 +26,7 @@ getaudits-shared = { workspace = true }
 getaudits-platform = { workspace = true }
 getaudits-forms = { workspace = true }
 getaudits-schedules = { workspace = true }
+getaudits-audits = { workspace = true }
 getaudits-infra = { workspace = true }
 
 [tool.uv.workspace]
