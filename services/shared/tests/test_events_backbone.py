@@ -100,6 +100,21 @@ def test_routes_name_each_consumer():
     }
 
 
+def test_006_kinds_are_known_before_their_consumers_exist():
+    """006 T1 (plan A2): each kind is accepted now; its consumers join as their services land."""
+    for kind in ("audit.archived", "occurrence.changed", "action.changed", "report.ready"):
+        assert kind in ROUTES
+        _event(kind)
+    assert "audits" not in kinds_for("actions")
+
+
+async def test_http_transport_skips_kinds_with_no_consumer_yet():
+    posts: list[tuple[str, str]] = []
+    transport = HttpTransport({}, post=lambda url, body: posts.append((url, body)))
+    await transport.send([_event("report.ready")])
+    assert posts == []
+
+
 def test_unknown_kind_is_refused():
     with pytest.raises(ValueError, match="kind"):
         _event("audit.exploded")

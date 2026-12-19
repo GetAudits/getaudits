@@ -8,7 +8,7 @@ Board: feature #190; tasks T1 to T30 are #191 to #220 in order (T1 #191, T10 #20
 
 | # | Task | FR / AC | Files | Done when | Status |
 |---|---|---|---|---|---|
-| T1 | Shared: event routes and kinds (A2), `internal.py` (A3), blob store moved from audits (A11), CSV export helper (A23), once-only sweeper helper (A13) | FR-006-41, 43, A2, A3, A11, A13, A23 | `services/shared/src/getaudits_shared/*`, tests, audits imports | unit tests pass; audits suite unchanged | todo |
+| T1 | Shared: event routes and kinds (A2), `internal.py` (A3), blob store moved from audits (A11), CSV export helper (A23), once-only sweeper helper (A13) | FR-006-41, 43, A2, A3, A11, A13, A23 | `services/shared/src/getaudits_shared/*`, tests, audits imports | unit tests pass; audits suite unchanged | done |
 | T2 | Platform: catalogue rows and extras (A22), internal app with `recipients` and `user` (A4) | FR-006-44, A4, A22 | `services/platform/src/getaudits_platform/features.py`, `internal_app.py`, tests | ceilings per tier; recipients by users, roles and hierarchy level, active only, cross-tenant refused | todo |
 | T3 | Schedules: `occurrence.changed` on skip; missed sweeper (A13) | FR-006-34, A13 | `services/schedules/src/getaudits_schedules/*`, tests | one event per skip and per missed occurrence | todo |
 | T4 | Audits: richer `audit.submitted`, `audit.archived`, internal app (`submitted_audit`), export and saved views | FR-006-29, 41, 42, A4, A23 | `services/audits/src/getaudits_audits/*`, tests, `openapi.json` | payload fields per A2; internal read refuses unsubmitted and other tenants; CSV per AC-006-11 | todo |
@@ -66,3 +66,4 @@ Board: feature #190; tasks T1 to T30 are #191 to #220 in order (T1 #191, T10 #20
 
 ## Implementation log
 
+- 19-12-2026, T1 done (#191). Shared gains `internal.py` (internal app, `InvokeTransport`, `HttpInvokeTransport`, `InternalRefusal`, `InternalCallError`), `csvexport.py` (BOM, formula guard, 10,000 row limit) and `sweeper.py` (per-tenant timed sweep; a failing tenant is rolled back, the others carry on, the run answers 500 so the alarm fires). The blob store moved to `getaudits_shared.blobs`; one change from A11's "unchanged": `LocalBlobStore` now needs its route `prefix` (no `/api/audits` default), because audits and actions both serve `/local-files`. Deviation from A2 (timing only): the four new kinds are in `ROUTES` with no consumers yet; each service adds itself to a kind's targets in the task that builds its consumer (T5 actions, T9 reports, T13 notifications). Naming consumers first would make the local relay post to services that are not running and break the local stack's one-port-per-consumer test. Evidence: shared and audits suites 404 passed; ruff clean; guardrail scan clean.

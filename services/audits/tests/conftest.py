@@ -167,7 +167,7 @@ def api(migrated_db, fake_issuer, tmp_path_factory):
     signer = LocalSigner.generate()
     grants = GrantVerifier("audits", jwks_fetcher=lambda: jwks_of(signer))
     pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
-    from getaudits_audits.blobs import LocalBlobStore
+    from getaudits_shared.blobs import LocalBlobStore
 
     blobs = LocalBlobStore(
         tmp_path_factory.mktemp("blobs"), b"audits-test-secret", prefix="/api/audits"

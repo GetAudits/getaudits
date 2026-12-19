@@ -1,10 +1,10 @@
-"""Blob stores for attachments (005 T9; BR-005-07; plan A10; research R11).
+"""Blob stores for attachments and evidence (005 T9; moved to the shared package in 006 T1, A11).
 
 `S3BlobStore` is checked against a fake client that records calls: nothing here reaches AWS.
 """
 
 import pytest
-from getaudits_audits.blobs import (
+from getaudits_shared.blobs import (
     MAX_SIZE,
     LocalBlobStore,
     S3BlobStore,
@@ -142,7 +142,15 @@ def test_local_store_signs_uploads_and_links(tmp_path):
 
 
 def test_local_store_refuses_keys_outside_its_folder(tmp_path):
-    store = LocalBlobStore(tmp_path, b"secret")
+    store = LocalBlobStore(tmp_path, b"secret", prefix="/api/audits")
     for key in ("../x", "/etc/passwd", "a/../../b", "a\\b"):
         with pytest.raises(ValueError):
             store.write(key, b"x")
+
+
+def test_local_store_needs_the_owning_service_prefix(tmp_path):
+    """006 T1: audits and actions both use the store, so the route prefix is always named."""
+    with pytest.raises(TypeError):
+        LocalBlobStore(tmp_path, b"secret")  # type: ignore[call-arg]
+    store = LocalBlobStore(tmp_path, b"secret", prefix="/api/actions")
+    assert store.link("t/a/x", "x.pdf", "application/pdf").startswith("/api/actions/local-files/")

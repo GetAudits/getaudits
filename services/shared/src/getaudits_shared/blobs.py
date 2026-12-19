@@ -1,4 +1,5 @@
-"""Where attachment files live (005 T9; FR-005-12; BR-005-07; plan A10; research R11).
+"""Where attachment and evidence files live (005 T9; FR-005-12; BR-005-07; 005 plan A10; research
+R11). Shared since 006 T1 (plan A11): audits attachments and actions evidence use one copy.
 
 `S3BlobStore` keeps files in a private bucket. The browser uploads straight to S3 with a
 presigned POST that pins the key, the exact content type and a size of 1 byte to 10 MB, valid
@@ -6,8 +7,9 @@ for 10 minutes; downloads use 5-minute signed links. A removed file is tagged `s
 and a bucket lifecycle rule deletes it later, so the service never deletes on request.
 
 `LocalBlobStore` is for local runs and tests only (`GETAUDITS_LOCAL_BLOBS`, never in AWS): files
-in a folder, uploads and downloads through the audits service's `/local-files` routes, signed
-with HMAC so only the forms and links this service made are accepted.
+in a folder, uploads and downloads through the owning service's `/local-files` routes (its
+`prefix`, for example `/api/audits`), signed with HMAC so only the forms and links that service
+made are accepted.
 
 A file's type is told from its first bytes, never from its name (`sniff`).
 """
@@ -123,7 +125,7 @@ class S3BlobStore:
 class LocalBlobStore:
     """Files under a folder; signed upload forms and links served by this service."""
 
-    def __init__(self, folder: str | Path, secret: bytes, *, prefix: str = "/api/audits") -> None:
+    def __init__(self, folder: str | Path, secret: bytes, *, prefix: str) -> None:
         self.folder = Path(folder).resolve()
         self.folder.mkdir(parents=True, exist_ok=True)
         self.secret = secret
