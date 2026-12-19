@@ -44,6 +44,12 @@ const SCREENS: Screen[] = [
     action: ACTIONS.policy.view,
     Page: lazy(() => import("./access/PermissionsPage").then((m) => ({ default: m.PermissionsPage }))),
   },
+  {
+    path: "tags",
+    label: "Tags",
+    action: ACTIONS.tag.view,
+    Page: lazy(() => import("./tags/TagsPage").then((m) => ({ default: m.TagsPage }))),
+  },
 ];
 
 /** The screens this user may open, in menu order. */

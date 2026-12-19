@@ -20,6 +20,7 @@ from getaudits_platform.routes import (
     policies,
     preview,
     roles,
+    tags,
     users,
 )
 from getaudits_platform.settings import identity_from
@@ -81,5 +82,6 @@ def create_app(
     router.include_router(roles.router)
     router.include_router(policies.router)
     router.include_router(preview.router)
+    router.include_router(tags.router)
     app.include_router(router)
     return app

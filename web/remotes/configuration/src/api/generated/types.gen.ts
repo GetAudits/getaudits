@@ -113,6 +113,54 @@ export type CatalogueRowOut = {
 };
 
 /**
+ * CategoryIn
+ */
+export type CategoryIn = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * CategoryOut
+ */
+export type CategoryOut = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Issystem
+     *
+     * The Uncategorised category cannot be renamed or archived
+     */
+    isSystem: boolean;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Tags
+     */
+    tags: Array<TagOut>;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
  * CompanyIn
  */
 export type CompanyIn = {
@@ -1055,6 +1103,119 @@ export type SeatsOut = {
      * Used
      */
     used: number;
+};
+
+/**
+ * TagIn
+ */
+export type TagIn = {
+    /**
+     * Categoryid
+     */
+    categoryId: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * TagOut
+ */
+export type TagOut = {
+    /**
+     * Categoryid
+     */
+    categoryId: string;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     *
+     * The text records carry for this tag
+     */
+    label: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+    usage: Usage;
+};
+
+/**
+ * TagRename
+ */
+export type TagRename = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * TagUsage
+ */
+export type TagUsage = {
+    /**
+     * Departments
+     */
+    departments: Array<UsageItem>;
+    /**
+     * Locations
+     */
+    locations: Array<UsageItem>;
+    /**
+     * Users
+     */
+    users: Array<UsageItem>;
+};
+
+/**
+ * Usage
+ */
+export type Usage = {
+    /**
+     * Departments
+     */
+    departments: number;
+    /**
+     * Locations
+     */
+    locations: number;
+    /**
+     * Users
+     */
+    users: number;
+};
+
+/**
+ * UsageItem
+ */
+export type UsageItem = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -2287,6 +2448,358 @@ export type RestoreRoleApiPlatformRolesRoleIdRestorePostResponses = {
 };
 
 export type RestoreRoleApiPlatformRolesRoleIdRestorePostResponse = RestoreRoleApiPlatformRolesRoleIdRestorePostResponses[keyof RestoreRoleApiPlatformRolesRoleIdRestorePostResponses];
+
+export type ListCategoriesApiPlatformTagCategoriesGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Include Archived
+         */
+        include_archived?: boolean;
+    };
+    url: '/api/platform/tag-categories';
+};
+
+export type ListCategoriesApiPlatformTagCategoriesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListCategoriesApiPlatformTagCategoriesGetError = ListCategoriesApiPlatformTagCategoriesGetErrors[keyof ListCategoriesApiPlatformTagCategoriesGetErrors];
+
+export type ListCategoriesApiPlatformTagCategoriesGetResponses = {
+    /**
+     * Response List Categories Api Platform Tag Categories Get
+     *
+     * Successful Response
+     */
+    200: Array<CategoryOut>;
+};
+
+export type ListCategoriesApiPlatformTagCategoriesGetResponse = ListCategoriesApiPlatformTagCategoriesGetResponses[keyof ListCategoriesApiPlatformTagCategoriesGetResponses];
+
+export type CreateCategoryApiPlatformTagCategoriesPostData = {
+    body: CategoryIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/tag-categories';
+};
+
+export type CreateCategoryApiPlatformTagCategoriesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCategoryApiPlatformTagCategoriesPostError = CreateCategoryApiPlatformTagCategoriesPostErrors[keyof CreateCategoryApiPlatformTagCategoriesPostErrors];
+
+export type CreateCategoryApiPlatformTagCategoriesPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: CategoryOut;
+};
+
+export type CreateCategoryApiPlatformTagCategoriesPostResponse = CreateCategoryApiPlatformTagCategoriesPostResponses[keyof CreateCategoryApiPlatformTagCategoriesPostResponses];
+
+export type RenameCategoryApiPlatformTagCategoriesCategoryIdPutData = {
+    body: CategoryIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Category Id
+         */
+        category_id: string;
+    };
+    query?: never;
+    url: '/api/platform/tag-categories/{category_id}';
+};
+
+export type RenameCategoryApiPlatformTagCategoriesCategoryIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RenameCategoryApiPlatformTagCategoriesCategoryIdPutError = RenameCategoryApiPlatformTagCategoriesCategoryIdPutErrors[keyof RenameCategoryApiPlatformTagCategoriesCategoryIdPutErrors];
+
+export type RenameCategoryApiPlatformTagCategoriesCategoryIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: CategoryOut;
+};
+
+export type RenameCategoryApiPlatformTagCategoriesCategoryIdPutResponse = RenameCategoryApiPlatformTagCategoriesCategoryIdPutResponses[keyof RenameCategoryApiPlatformTagCategoriesCategoryIdPutResponses];
+
+export type ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Category Id
+         */
+        category_id: string;
+    };
+    query?: never;
+    url: '/api/platform/tag-categories/{category_id}/archive';
+};
+
+export type ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostError = ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostErrors[keyof ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostErrors];
+
+export type ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: CategoryOut;
+};
+
+export type ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostResponse = ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostResponses[keyof ArchiveCategoryApiPlatformTagCategoriesCategoryIdArchivePostResponses];
+
+export type RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Category Id
+         */
+        category_id: string;
+    };
+    query?: never;
+    url: '/api/platform/tag-categories/{category_id}/restore';
+};
+
+export type RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostError = RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostErrors[keyof RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostErrors];
+
+export type RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: CategoryOut;
+};
+
+export type RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostResponse = RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostResponses[keyof RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostResponses];
+
+export type CreateTagApiPlatformTagsPostData = {
+    body: TagIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/tags';
+};
+
+export type CreateTagApiPlatformTagsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateTagApiPlatformTagsPostError = CreateTagApiPlatformTagsPostErrors[keyof CreateTagApiPlatformTagsPostErrors];
+
+export type CreateTagApiPlatformTagsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: TagOut;
+};
+
+export type CreateTagApiPlatformTagsPostResponse = CreateTagApiPlatformTagsPostResponses[keyof CreateTagApiPlatformTagsPostResponses];
+
+export type RenameTagApiPlatformTagsTagIdPutData = {
+    body: TagRename;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Tag Id
+         */
+        tag_id: string;
+    };
+    query?: never;
+    url: '/api/platform/tags/{tag_id}';
+};
+
+export type RenameTagApiPlatformTagsTagIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RenameTagApiPlatformTagsTagIdPutError = RenameTagApiPlatformTagsTagIdPutErrors[keyof RenameTagApiPlatformTagsTagIdPutErrors];
+
+export type RenameTagApiPlatformTagsTagIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: TagOut;
+};
+
+export type RenameTagApiPlatformTagsTagIdPutResponse = RenameTagApiPlatformTagsTagIdPutResponses[keyof RenameTagApiPlatformTagsTagIdPutResponses];
+
+export type ArchiveTagApiPlatformTagsTagIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Tag Id
+         */
+        tag_id: string;
+    };
+    query?: never;
+    url: '/api/platform/tags/{tag_id}/archive';
+};
+
+export type ArchiveTagApiPlatformTagsTagIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveTagApiPlatformTagsTagIdArchivePostError = ArchiveTagApiPlatformTagsTagIdArchivePostErrors[keyof ArchiveTagApiPlatformTagsTagIdArchivePostErrors];
+
+export type ArchiveTagApiPlatformTagsTagIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: TagOut;
+};
+
+export type ArchiveTagApiPlatformTagsTagIdArchivePostResponse = ArchiveTagApiPlatformTagsTagIdArchivePostResponses[keyof ArchiveTagApiPlatformTagsTagIdArchivePostResponses];
+
+export type RestoreTagApiPlatformTagsTagIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Tag Id
+         */
+        tag_id: string;
+    };
+    query?: never;
+    url: '/api/platform/tags/{tag_id}/restore';
+};
+
+export type RestoreTagApiPlatformTagsTagIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreTagApiPlatformTagsTagIdRestorePostError = RestoreTagApiPlatformTagsTagIdRestorePostErrors[keyof RestoreTagApiPlatformTagsTagIdRestorePostErrors];
+
+export type RestoreTagApiPlatformTagsTagIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: TagOut;
+};
+
+export type RestoreTagApiPlatformTagsTagIdRestorePostResponse = RestoreTagApiPlatformTagsTagIdRestorePostResponses[keyof RestoreTagApiPlatformTagsTagIdRestorePostResponses];
+
+export type TagUsageApiPlatformTagsTagIdUsageGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Tag Id
+         */
+        tag_id: string;
+    };
+    query?: never;
+    url: '/api/platform/tags/{tag_id}/usage';
+};
+
+export type TagUsageApiPlatformTagsTagIdUsageGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagUsageApiPlatformTagsTagIdUsageGetError = TagUsageApiPlatformTagsTagIdUsageGetErrors[keyof TagUsageApiPlatformTagsTagIdUsageGetErrors];
+
+export type TagUsageApiPlatformTagsTagIdUsageGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: TagUsage;
+};
+
+export type TagUsageApiPlatformTagsTagIdUsageGetResponse = TagUsageApiPlatformTagsTagIdUsageGetResponses[keyof TagUsageApiPlatformTagsTagIdUsageGetResponses];
 
 export type ListUsersApiPlatformUsersGetData = {
     body?: never;

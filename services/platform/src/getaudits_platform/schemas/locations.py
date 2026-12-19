@@ -10,7 +10,7 @@ from getaudits_platform.schemas.base import ApiModel
 from getaudits_platform.schemas.companies import Code, Name
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
-Tag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+Tag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 TimeZone = Annotated[str, AfterValidator(validate_timezone)]
 
 
