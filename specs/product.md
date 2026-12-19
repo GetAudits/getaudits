@@ -51,6 +51,8 @@ Scope, decided by the product owner 18-12-2026: every recorded screen is in scop
 | 008 | Get started and template library | get started recording |
 | 009 | Demo-only modules (may split further at spec time) | `output-demo` |
 
+Screen by screen mapping, with status: [screen-coverage.md](screen-coverage.md). A feature spec must cover every row it owns there.
+
 Feature boundaries proposed by Claude from the recordings; the spec phase may split or merge them. The admin, form builder, full portal, analytics and get started recordings are the matching `output-*` folders under `screens/` in the reference repository.
 
 ### Epics
