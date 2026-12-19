@@ -511,3 +511,53 @@ class LinkOut(_Camel):
     """A short-lived link to the file (5 minutes)."""
 
     url: str
+
+
+# Extensions (006 T9).
+
+ExtensionStatus = Literal["pending", "approved", "rejected"]
+LongReason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)]
+
+
+class ExtensionIn(_In):
+    requested_due_at: AwareDatetime
+    reason: LongReason
+
+
+class ApproveIn(_In):
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
+
+
+class RejectExtensionIn(_In):
+    reason: LongReason
+
+
+class ExtensionOut(_Camel):
+    id: str
+    action_id: str
+    action_number: str
+    action_title: str
+    location_name: str
+    due_at: datetime | None
+    requested_due_at: datetime
+    reason: str
+    status: ExtensionStatus
+    requested_by: str | None
+    requested_by_email: str | None
+    requested_by_name: str
+    decided_by: str | None
+    decided_by_name: str | None
+    decided_at: datetime | None
+    decision_note: str | None
+    created_at: datetime
+
+
+class ExtensionPage(_Camel):
+    """A page of requests and how many each tab holds (FR-006-13)."""
+
+    items: list[ExtensionOut]
+    total: int
+    total_pages: int
+    page: int
+    size: int
+    counts: dict[str, int]

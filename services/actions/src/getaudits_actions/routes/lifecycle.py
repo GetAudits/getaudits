@@ -156,9 +156,12 @@ async def change(
     """Apply `assignments` (SQL with named params), log it, send the event, answer the action."""
     await ctx.cur.execute(
         sql.SQL(
-            "UPDATE actions.actions SET {assignments}, revision = revision + 1,"
+            "UPDATE actions.actions SET {assignments}revision = revision + 1,"
             " updated_at = %(now)s WHERE id = %(id)s RETURNING *"
-        ).format(assignments=sql.SQL(assignments)),  # constants from this module only
+        ).format(
+            # Constants from the routes only; empty when only the revision moves.
+            assignments=sql.SQL(f"{assignments}, " if assignments else "")
+        ),
         {**params, "now": ctx.now, "id": row["id"]},
     )
     new = await ctx.cur.fetchone()

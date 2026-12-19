@@ -14,6 +14,11 @@ STATUS_NAMES = {ACTIVE: "active", ARCHIVED: "archived"}
 STATUS_CODES = {name: code for code, name in STATUS_NAMES.items()}
 
 
+def like(text: str) -> str:
+    """Text for ILIKE with its wildcards taken literally."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 async def log(
     ctx: ActionsContext,
     action: str,
