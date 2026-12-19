@@ -1,8 +1,13 @@
 name: Review bot
 
 # Task T31: Claude reviews every non-draft pull request against the project rules and posts
-# comments. It reviews only: it cannot push, approve or merge. Until the repository secret
-# ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN) is set, the job reports that and passes.
+# comments, then returns a verdict. The review itself can only read and comment.
+# When the verdict is pass, the merge job squash merges the pull request once every other check
+# is green (tools/automerge.py). It never merges spec, research or plan pull requests (product
+# owner gates), drafts, or pull requests labelled no-automerge.
+# Secrets: ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN for the review; AUTOMERGE_TOKEN (a
+# fine-grained token with contents and pull requests write on this repository) for the merge, so
+# the workflows on main run after it. Without a secret its step reports that and passes.
 
 on:
   pull_request:
@@ -20,6 +25,8 @@ jobs:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      verdict: ${{ steps.review.outputs.structured_output && fromJSON(steps.review.outputs.structured_output).verdict || '' }}
     permissions:
       contents: read
       pull-requests: write
@@ -44,6 +51,7 @@ jobs:
           fetch-depth: 1
 
       - name: Review
+        id: review
         if: steps.key.outputs.present == 'true'
         uses: anthropics/claude-code-action@v1
         with:
@@ -81,6 +89,47 @@ jobs:
             checked, the findings ranked most severe first, and "No findings" if there are
             none. Skip style points the linters already enforce. Write in plain English and
             never use an em dash.
+
+            Return verdict "pass" only when you found no correctness bug, no rule break and
+            no missing test; otherwise "changes". A pass lets the pull request merge
+            automatically once every other check is green, so when unsure, return "changes".
           claude_args: |
             --model claude-sonnet-5-5
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["pass","changes"]},"findings":{"type":"integer"}},"required":["verdict","findings"]}'
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"
+
+  merge:
+    needs: review
+    if: needs.review.outputs.verdict == 'pass'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Check for the merge token
+        id: token
+        env:
+          TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Review passed; not merged automatically: set the repository secret AUTOMERGE_TOKEN."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          fetch-depth: 1
+
+      - name: Merge when every other check is green
+        if: steps.token.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+        run: >
+          python3 tools/automerge.py
+          --repo "${{ github.repository }}"
+          --pr "${{ github.event.pull_request.number }}"
+          --sha "${{ github.event.pull_request.head.sha }}"
+          --verdict "${{ needs.review.outputs.verdict }}"

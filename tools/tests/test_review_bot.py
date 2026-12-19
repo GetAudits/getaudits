@@ -1,4 +1,4 @@
-"""Task T31: the review bot runs on pull requests, reviews only, and skips without a key."""
+"""Task T31: the review bot reviews pull requests, and merges only through tools/automerge.py."""
 
 from __future__ import annotations
 
@@ -49,3 +49,23 @@ def test_reviews_only_with_read_tools() -> None:
 def test_reviews_against_the_project_rules() -> None:
     for source in ("CLAUDE.md", "specs/constitution.md", "tasks.md"):
         assert source in TEXT
+
+
+def test_merge_runs_only_on_a_pass_with_its_own_token() -> None:
+    merge = TEXT.split("\n  merge:\n", 1)[1]
+    assert "needs: review" in merge
+    assert "if: needs.review.outputs.verdict == 'pass'" in merge
+    assert "secrets.AUTOMERGE_TOKEN" in merge
+    assert "python3 tools/automerge.py" in merge
+    assert '--sha "${{ github.event.pull_request.head.sha }}"' in merge
+
+
+def test_review_returns_a_verdict() -> None:
+    assert "--json-schema" in TEXT
+    assert '"enum":["pass","changes"]' in TEXT
+    assert "fromJSON(steps.review.outputs.structured_output).verdict" in TEXT
+
+
+def test_merge_never_overtakes_the_reviewed_commit() -> None:
+    tool = (WORKFLOW.parents[2] / "tools" / "automerge.py").read_text(encoding="utf-8")
+    assert '"--match-head-commit"' in tool
