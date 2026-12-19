@@ -22,7 +22,7 @@ The remaining work is roughly 100 or more tasks. At the current pace six days co
 | Should | 007 Analytics and dashboards, 008 Get started and template library | after 25-12-2026 (about 3 days) |
 | Could | 009 Demo-only modules (workflow and approvals, governance, billing, media gallery, management view) | after 007 and 008 (about 3 to 4 days) |
 
-If the product owner prefers breadth over depth, the alternative is read-only screens for 007 to 009 by 25-12-2026, finished later. That choice changes the plan below.
+Production-ready only (product owner, 19-12-2026): no demo, placeholder or read-only stand-in screens. When the date and quality conflict, quality stays and the feature moves to the next tier. Every recorded screen is tracked in [screen-coverage.md](screen-coverage.md); a feature is done only when every row it owns is Built.
 
 ## Day by day
 
@@ -49,7 +49,8 @@ Each feature keeps the same rules: test first, forced row-level security with a 
 
 | Risk | Effect | Handling |
 |---|---|---|
-| Scope larger than the recordings suggest (form builder logic, offline audits) | Must tier slips past 25-12 | Cut to the core path first; record the rest as tasks under the feature |
+| Scope larger than the recordings suggest (form builder logic, offline audits) | Must tier slips past 25-12 | Build each screen fully, in coverage order; unfinished screens stay Planned in screen-coverage.md rather than shipping half done |
+| A recorded screen with no feature | Missed in delivery | screen-coverage.md lists every recorded screen; seven unassigned screens were placed on 19-12-2026 |
 | No AWS account by 24-12 | Nothing live on 25-12 | Release candidate verified locally and in CI; deploy is a product owner step afterwards |
 | PDF reports and email need packages not yet in a plan | Blocks 006 | Name them in 006's plan (auto-approved by merge) |
 | Host first-load budget is tight (176 of 180 KB) | Size check fails as modules grow | Keep modules lazy; trim the host or raise the budget as a recorded decision |

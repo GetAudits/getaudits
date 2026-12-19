@@ -1,0 +1,98 @@
+# Screen coverage
+
+Every screen in the recordings (`../../GetAudits/screens`, read only) mapped to the feature that builds it, so nothing is missed (product owner, 19-12-2026: all recorded screens are in scope). Update a row's status when its pull request merges. Recording names: live portal (`output-live`), demo portal (`output-demo`), admin, full portal, analytics, form builder and get started recordings (the other `output-*` folders).
+
+Status: **Built** (merged to `main` with tests), **In progress** (feature has an approved plan), **Planned** (feature listed, spec not written yet).
+
+Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo portal 36 pages, admin recording 22 menu entries and 276 screens, full portal 71 screens, analytics 105, form builder 228, get started 277.
+
+## Configuration (001, 002)
+
+| Screen | Recordings | Feature | Status |
+|---|---|---|---|
+| Sign-in, company switcher, menu by access | live, demo | 001 | Built |
+| Companies list, add, edit, archive | live, demo, admin (Company/Dept) | 001 | Built |
+| Locations list, add, edit, archive | live, demo, admin | 001 | Built |
+| Users list, invite, edit, archive, restore, people tree, licence seats | live, demo, admin | 002 T5, T9 | Built |
+| Roles list, new role, edit, archive | live, demo, admin | 002 T6, T10 | Built |
+| Permissions (permission sets), new permission, preview access | live, demo, admin (Advanced > Permissions) | 002 T7, T10 | Built; hierarchy and tag selection in T10b |
+| Tags and categories | live, demo, admin (report tags) | 002 T13, T13b | Built |
+| Departments, add department | live, demo | 002 T14 | In progress |
+| Custom fields | live, demo, admin | 002 T15 | In progress |
+| Location hierarchy | live | 002 T16 | In progress |
+| Associations, new association | live, demo | 002 group 3 (after 003) | In progress |
+| Departments' checklists, checklist part of data access | live | 002 group 3 (after 003) | In progress |
+| Verify it's you (second sign-in step) | demo | 001 sign-in (Cognito) | Gap: MFA step not built; add to 002 T18 scope or a 001 follow-up |
+
+## Forms and audits (003, 005)
+
+| Screen | Recordings | Feature | Status |
+|---|---|---|---|
+| Checklists list, add, edit | live, admin (Forms/Checklists) | 003 | Planned |
+| Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Planned |
+| Audits settings | live, demo | 005 | Planned |
+| Start a new audit, run and submit | live | 005 | Planned |
+| Group audit, person seen | admin | 005 | Planned (not in 005's row yet; added here) |
+| Audit trail | admin | 005 | Planned (added here) |
+| Audit workflow | admin | 009 (workflows) | Planned |
+
+## Schedules (004)
+
+| Screen | Recordings | Feature | Status |
+|---|---|---|---|
+| Schedules list, add schedule | live, demo, admin | 004 | Planned |
+
+## Reports, actions and notifications (006)
+
+| Screen | Recordings | Feature | Status |
+|---|---|---|---|
+| Manage reports, configure report settings | live, demo, admin | 006 | Planned |
+| Summary reports (audits and actions) | demo, admin | 006 | Planned |
+| Report styles | admin | 006 | Planned |
+| Email templates, distribution rules | live, admin | 006 | Planned |
+| Manage actions, assignee, assigned actions, action settings | live, demo, admin (action plan) | 006 | Planned |
+| Action plan extension review | live | 006 | Planned |
+| System notifications, custom notifications, delivery log | demo, admin | 006 | Planned |
+| Broadcast, channels, automations | demo, admin | 006 | Planned |
+
+## Analytics (007)
+
+| Screen | Recordings | Feature | Status |
+|---|---|---|---|
+| Home dashboard | live, demo | 007 | Planned |
+| Analytics dashboard, summary, trends, performance, performance analysis | analytics | 007 | Planned |
+| Action plan analytics, incident and incident dashboard | analytics | 007 | Planned |
+| Smart search, dynamic search, export, data export, analytics settings | analytics | 007 | Planned |
+| Insights: audits, actions, schedules, locations | admin | 007 | Planned |
+
+## Get started and templates (008)
+
+| Screen | Recordings | Feature | Status |
+|---|---|---|---|
+| Get started flow | admin, get started | 008 | Planned |
+| Template library by industry, preview and chart per template | get started (277 screens) | 008 | Planned |
+
+## Demo-only modules (009)
+
+| Screen | Recordings | Feature | Status |
+|---|---|---|---|
+| Pending approvals, workflows | demo, admin (audit workflow) | 009 | Planned |
+| Media gallery | demo, admin (gallery) | 009 | Planned |
+| Billing and subscriptions, payments and plans | demo, admin | 009 | Planned |
+| Governance | demo | 009 | Planned |
+| Management view | demo | 009 | Planned |
+| Configuration health | demo | 009 | Planned (added here) |
+| API and webhooks | demo | 009 | Planned (added here) |
+
+## Not yet assigned in product.md
+
+These screens are recorded but had no feature before this check. Each is placed above with the recommended feature; the feature's spec must include it.
+
+| Screen | Recording | Placed in |
+|---|---|---|
+| Copilot (AI assistant) | live | 007 (labelled as a draft per the constitution); [NEEDS CLARIFICATION: confirm scope] |
+| Verify it's you | demo | 001 follow-up or 002 T18 |
+| Group audit, person seen, audit trail | admin | 005 |
+| Configuration health, API and webhooks | demo | 009 |
+
+Out of scope: the demo portal's internal test page.
