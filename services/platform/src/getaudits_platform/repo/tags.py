@@ -165,29 +165,40 @@ async def rewrite_label(cur: AsyncCursor, old: str, new: str) -> None:
 async def check_labels(
     cur: AsyncCursor, tenant_id: str, labels: list[str], keep: list[str] | None = None
 ) -> None:
-    """Labels newly applied to a record must not be archived; unknown ones join the catalogue,
-    so it lists every label (FR-002-35, plan A13). Labels the record already had are kept."""
+    """Labels newly applied to a record must be active catalogue tags (FR-002-35, plan A13).
+    Labels the record already had are kept, so a record keeps an archived tag. An unknown label
+    is refused rather than created: a save that read a label before a rename cannot bring the
+    old name back as a new tag."""
     kept = set(keep or [])
     for value in dict.fromkeys(labels):
         if value in kept:
             continue
         category, tag = split(value)
         await cur.execute(
-            "SELECT c.id AS cid, c.status AS cstatus, t.id AS tid, t.status AS tstatus"
-            " FROM platform.tag_categories c LEFT JOIN platform.tags t"
-            " ON t.tenant_id = c.tenant_id AND t.category_id = c.id AND t.name = %s"
-            " WHERE c.name = %s",
-            (tag, category),
+            "SELECT c.status AS cstatus, t.status AS tstatus FROM platform.tags t"
+            " JOIN platform.tag_categories c ON c.tenant_id = t.tenant_id AND c.id = t.category_id"
+            " WHERE c.name = %s AND t.name = %s",
+            (category, tag),
         )
         row = await cur.fetchone()
-        if row and (row["cstatus"] == 2 or (row["tid"] and row["tstatus"] == 2)):
+        if row is None:
+            raise ApiError(
+                422, "unknown_tag", f"The tag {value} is not in the tag catalogue", {"tag": value}
+            )
+        if row["cstatus"] == 2 or row["tstatus"] == 2:
             raise ApiError(
                 422,
                 "tag_archived",
                 f"The tag {value} is archived and cannot be applied",
                 {"tag": value},
             )
-        if row and row["tid"]:
-            continue
-        cid = row["cid"] if row else (await insert_category(cur, tenant_id, category))["id"]
-        await insert_tag(cur, tenant_id, cid, tag)
+
+
+async def active_labels(cur: AsyncCursor) -> list[str]:
+    """Every label that can be applied, for tag pickers."""
+    await cur.execute(
+        "SELECT c.name AS category, t.name AS tag FROM platform.tags t"
+        " JOIN platform.tag_categories c ON c.tenant_id = t.tenant_id AND c.id = t.category_id"
+        " WHERE t.status = 1 AND c.status = 1"
+    )
+    return sorted(label(r["category"], r["tag"]) for r in await cur.fetchall())

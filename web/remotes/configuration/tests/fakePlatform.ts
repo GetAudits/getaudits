@@ -1,3 +1,4 @@
+import { TAG_LABELS } from "./fakeAccess";
 import type { ApiClient } from "@getaudits/host-contract";
 import type { CompanyOut, HierarchyNodeOut, LocationIn, LocationOut } from "../src/api/generated/types.gen";
 
@@ -98,6 +99,7 @@ export function createFakePlatform(
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
 
+    if (method === "GET" && path === "/api/platform/tag-labels") return json(200, TAG_LABELS);
     if (method === "GET" && path === "/api/platform/companies") {
       const page = Number(query.get("page") ?? 1);
       const size = Number(query.get("size") ?? 20);

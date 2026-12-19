@@ -2626,6 +2626,39 @@ export type RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostResponse
 
 export type RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostResponse = RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostResponses[keyof RestoreCategoryApiPlatformTagCategoriesCategoryIdRestorePostResponses];
 
+export type TagLabelsApiPlatformTagLabelsGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/tag-labels';
+};
+
+export type TagLabelsApiPlatformTagLabelsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagLabelsApiPlatformTagLabelsGetError = TagLabelsApiPlatformTagLabelsGetErrors[keyof TagLabelsApiPlatformTagLabelsGetErrors];
+
+export type TagLabelsApiPlatformTagLabelsGetResponses = {
+    /**
+     * Response Tag Labels Api Platform Tag Labels Get
+     *
+     * Successful Response
+     */
+    200: Array<string>;
+};
+
+export type TagLabelsApiPlatformTagLabelsGetResponse = TagLabelsApiPlatformTagLabelsGetResponses[keyof TagLabelsApiPlatformTagLabelsGetResponses];
+
 export type CreateTagApiPlatformTagsPostData = {
     body: TagIn;
     headers?: {

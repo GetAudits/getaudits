@@ -177,7 +177,7 @@ def test_an_archived_tag_stays_on_records_but_cannot_be_applied(api, migrated_db
     res = api.client.post(f"{BASE}/tags/{tag['id']}/archive", headers=_admin(api, world))
     assert res.status_code == 200, res.text
     assert res.json()["status"] == 2
-    kept = _put_user_tags(api, world, "multi", [tag["label"], "kept-free"])
+    kept = _put_user_tags(api, world, "multi", [tag["label"], "night"])
     assert kept.status_code == 200, kept.text
     assert tag["label"] in kept.json()["tags"]
     refused = _put_user_tags(api, world, "scoped", [tag["label"]])
@@ -197,20 +197,49 @@ def test_tags_of_an_archived_category_cannot_be_applied(api, world):
     assert refused.status_code == 422
 
 
-def test_a_new_label_is_added_to_the_catalogue(api, world):
-    """Free labels typed on a record join the catalogue, so it lists every label (A13)."""
+def test_a_label_not_in_the_catalogue_is_refused(api, world):
+    """FR-002-35: tags come from the catalogue; nothing is created by tagging a record."""
     free = f"free-{new_id()[:6]}"
-    assert _put_user_tags(api, world, "auditor", [free]).status_code == 200
+    res = _put_user_tags(api, world, "auditor", [free])
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "unknown_tag"
     cats = api.client.get(f"{BASE}/tag-categories", headers=_admin(api, world)).json()
-    uncategorised = next(c for c in cats if c["name"] == "Uncategorised")
-    assert free in [t["label"] for t in uncategorised["tags"]]
-    assert uncategorised["isSystem"] is True
+    labels = [t["label"] for c in cats for t in c["tags"]]
+    assert free not in labels
+
+
+def test_a_save_after_a_rename_cannot_bring_the_old_name_back(api, world):
+    cat = _category(api, world)
+    tag = _tag(api, world, cat["id"])
+    old = tag["label"]
+    res = api.client.put(
+        f"{BASE}/tags/{tag['id']}", json={"name": "New"}, headers=_admin(api, world)
+    )
+    assert res.status_code == 200
+    stale = _put_user_tags(api, world, "scoped", [old])
+    assert stale.status_code == 422
+    assert stale.json()["error"]["code"] == "unknown_tag"
+
+
+def test_tag_labels_lists_what_can_be_applied(api, world):
+    cat = _category(api, world)
+    live = _tag(api, world, cat["id"])
+    gone = _tag(api, world, cat["id"])
+    api.client.post(f"{BASE}/tags/{gone['id']}/archive", headers=_admin(api, world))
+    res = api.client.get(f"{BASE}/tag-labels", headers=_admin(api, world))
+    assert res.status_code == 200, res.text
+    assert live["label"] in res.json()
+    assert gone["label"] not in res.json()
+    assert "demo" in res.json()
+    denied = api.client.get(f"{BASE}/tag-labels", headers=api.as_user(world["a"], "auditor"))
+    assert denied.status_code == 403
 
 
 def test_uncategorised_cannot_be_renamed_or_archived(api, world):
-    _put_user_tags(api, world, "auditor", [f"free-{new_id()[:6]}"])
     cats = api.client.get(f"{BASE}/tag-categories", headers=_admin(api, world)).json()
-    cid = next(c["id"] for c in cats if c["name"] == "Uncategorised")
+    uncategorised = next(c for c in cats if c["name"] == "Uncategorised")
+    assert uncategorised["isSystem"] is True
+    cid = uncategorised["id"]
     res = api.client.put(
         f"{BASE}/tag-categories/{cid}", json={"name": "Other"}, headers=_admin(api, world)
     )

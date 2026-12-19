@@ -115,5 +115,6 @@ describe("check-size main", () => {
     expect(main(["host", hostDist], { budgets: real, log: out.log })).toBe(0);
     expect(main(["remote", remoteDist], { budgets: real, log: out.log })).toBe(0);
     expect(main(["first-load", hostDist, remoteDist], { budgets: real, log: out.log })).toBe(0);
-  });
+    // Gzips every real asset: under 1 s alone, but over 5 s while `pnpm -r test` runs all packages.
+  }, 30000);
 });

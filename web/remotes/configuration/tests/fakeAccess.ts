@@ -30,6 +30,9 @@ function row(feature: string, entity: string, label: string, comingSoon = false)
   };
 }
 
+/** Labels the tag pickers offer (GET /tag-labels). */
+export const TAG_LABELS = ["kitchen", "night", "north", "Region: North"];
+
 export const CATALOGUE = {
   levels: LEVELS,
   rows: [
@@ -95,6 +98,7 @@ export function createFakeAccess(roles: RoleOut[], policies: PolicyOut[]): FakeA
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
     const base = "/api/platform";
+    if (method === "GET" && path === "/api/platform/tag-labels") return json(200, TAG_LABELS);
     if (method === "GET" && path === `${base}/permission-catalogue`) return json(200, CATALOGUE);
     if (method === "GET" && path === `${base}/companies`) {
       return page([

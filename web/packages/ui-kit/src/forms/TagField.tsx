@@ -7,10 +7,12 @@ export type TagFieldProps = FieldBaseProps & {
   placeholder?: string;
   maxTags?: number;
   disabled?: boolean;
+  /** When given, only these tags can be added (offered as suggestions), in their listed spelling. */
+  options?: string[];
 };
 
 /**
- * Free-text tags. Enter or comma adds the typed tag, Backspace in an empty box removes the last
+ * Tags. Free text, or with `options` a picker that accepts only listed tags. Enter or comma adds the typed tag, Backspace in an empty box removes the last
  * one, and each tag has its own remove button. Duplicates (case ignored) are not added.
  */
 export function TagField({
@@ -24,15 +26,26 @@ export function TagField({
   placeholder,
   maxTags,
   disabled,
+  options,
 }: TagFieldProps) {
   const ids = useFieldIds(id);
   const [draft, setDraft] = useState("");
+  const [miss, setMiss] = useState(false);
+  const listId = `${ids.inputId}-options`;
+  const remaining = options?.filter((o) => !value.some((t) => t.toLowerCase() === o.toLowerCase()));
+  const shownError = error ?? (miss ? "Choose a tag from the list" : undefined);
   const full = maxTags !== undefined && value.length >= maxTags;
 
   function commit(): void {
-    const tag = draft.trim();
+    const typed = draft.trim();
     setDraft("");
-    if (!tag || full) return;
+    setMiss(false);
+    if (!typed || full) return;
+    const tag = options ? options.find((o) => o.toLowerCase() === typed.toLowerCase()) : typed;
+    if (tag === undefined) {
+      setMiss(true);
+      return;
+    }
     if (value.some((t) => t.toLowerCase() === tag.toLowerCase())) return;
     onChange([...value, tag]);
   }
@@ -52,7 +65,7 @@ export function TagField({
         {label}
         <RequiredMark required={required} />
       </label>
-      <div className="ga-tags" data-invalid={error ? "true" : undefined}>
+      <div className="ga-tags" data-invalid={shownError ? "true" : undefined}>
         {value.length > 0 ? (
           <ul className="ga-tags__list" aria-label={`${label}, selected`}>
             {value.map((tag) => (
@@ -77,14 +90,22 @@ export function TagField({
           value={draft}
           placeholder={placeholder}
           disabled={disabled || full}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(ids, hint, error)}
+          list={options ? listId : undefined}
+          aria-invalid={shownError ? true : undefined}
+          aria-describedby={describedBy(ids, hint, shownError)}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
           onBlur={commit}
         />
+        {remaining ? (
+          <datalist id={listId}>
+            {remaining.map((o) => (
+              <option key={o} value={o} />
+            ))}
+          </datalist>
+        ) : null}
       </div>
-      <FieldMessages ids={ids} hint={hint} error={error} />
+      <FieldMessages ids={ids} hint={hint} error={shownError} />
     </div>
   );
 }
