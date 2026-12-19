@@ -83,11 +83,11 @@ Unique: active checklist name per tenant (lower(name)); version number per check
 
 | Endpoint | Action | Notes |
 |---|---|---|
-| `GET /checklists` | view | page, search, status (published, draft, changes), department, owner, archived, sort (updated, name); scope filtered |
-| `POST /checklists` | create | name unique (409 `duplicate_name`); creates draft with one page and one section |
+| `GET /checklists` | view | page, search (name and description), status (published: any published version; draft: never published; changes: published with a newer draft), department, owner, tag, archived, sort (updated, name, used = name until 005); scope filtered. Tag search: the screen turns typed tag names into ids from the platform lookups and passes `tag` (forms stores tag ids only; changed in T7) |
+| `POST /checklists` | create | name unique (409 `duplicate_name`); creates draft with one page and one section; refused with 403 `out_of_scope` for a user whose checklist access is limited to some checklists (they could not see the new one; T7) |
 | `GET/PUT /checklists/{id}` | view, edit | details only |
 | `POST /checklists/{id}/archive`, `/restore` | archive | restore checks name uniqueness |
-| `POST /checklists/{id}/duplicate` | create | "Copy of" naming |
+| `POST /checklists/{id}/duplicate` | view on the source, create (unrestricted) | "Copy of" naming, then "(2)", "(3)"; copies details and the latest draft or published content |
 | `GET/PUT /checklists/{id}/draft` | view, edit | PUT with revision (409 `stale_draft`); PUT on a published checklist without draft creates one |
 | `POST /checklists/{id}/draft/validate` | view | publish problems, each with page, section and question ids |
 | `POST /checklists/{id}/publish` | edit | 422 `invalid_content` with problems; new version number |

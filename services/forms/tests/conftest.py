@@ -8,6 +8,7 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
+from getaudits_forms.access import ARCHIVE, CREATE, EDIT, VIEW
 from getaudits_shared.testing import fixtures as shared_fixtures
 from psycopg import sql
 from sqlalchemy.engine import make_url
@@ -88,3 +89,84 @@ def empty_db(pg_url):
 @pytest.fixture
 def make_alembic_config():
     return alembic_config
+
+
+ALL_ACTIONS = (VIEW, CREATE, EDIT, ARCHIVE)
+
+
+class Api:
+    """A TestClient for the forms app as `forms_app`, with access-grant helpers (003 T7)."""
+
+    def __init__(self, client, issuer, signer) -> None:
+        self.client = client
+        self.issuer = issuer
+        self.signer = signer
+
+    def as_user(
+        self,
+        tenant_id: str,
+        actions=ALL_ACTIONS,
+        scope: list[str] | None = None,
+        user_id: str | None = None,
+        name: str = "Ada Lovelace",
+    ) -> dict:
+        from getaudits_shared.access_grant import GrantCapsule, GrantClaims, issue_grant
+
+        uid = user_id or "1" * 32
+        sub = f"sub-{uid[:8]}"
+        grant = issue_grant(
+            self.signer,
+            GrantClaims(
+                sub=sub,
+                tenant_id=tenant_id,
+                user_id=uid,
+                user_name=name,
+                licence="FULL",
+                service="forms",
+                capsules=[
+                    GrantCapsule(
+                        policy_id="p" * 32,
+                        grants={"feat:checklists": list(actions)},
+                        checklist_ids=scope or [],
+                    )
+                ],
+            ),
+        )
+        return {
+            "Authorization": f"Bearer {self.issuer.mint(sub, tenant_id)}",
+            "X-Access-Grant": grant,
+        }
+
+
+@pytest.fixture(scope="session")
+def api(migrated_db, fake_issuer):
+    import asyncio
+
+    from fastapi.testclient import TestClient
+    from getaudits_forms.app import create_app
+    from getaudits_shared.access_grant import GrantVerifier, LocalSigner, jwks_of
+    from getaudits_shared.auth import TokenVerifier
+    from getaudits_shared.db import make_pool
+
+    verifier = TokenVerifier(
+        fake_issuer.issuer,
+        fake_issuer.client_id,
+        fake_issuer.jwks_url,
+        jwks_fetcher=fake_issuer.jwks,
+    )
+    signer = LocalSigner.generate()
+    grants = GrantVerifier("forms", jwks_fetcher=lambda: jwks_of(signer))
+    pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
+    app = create_app(token_verifier=verifier, grant_verifier=grants, pool=pool)
+    with TestClient(
+        app,
+        backend_options={"loop_factory": asyncio.SelectorEventLoop},
+        raise_server_exceptions=False,
+    ) as client:
+        yield Api(client, fake_issuer, signer)
+
+
+@pytest.fixture
+def tenant() -> str:
+    """A fresh tenant id per test: row-level security keeps tests apart."""
+    return uuid.uuid4().hex

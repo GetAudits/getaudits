@@ -48,6 +48,8 @@ COMMANDS: dict[str, list[str]] = {
         "uv run ruff check services/forms",
         "uv run ruff format --check services/forms",
         "uv run pytest services/forms",
+        "getaudits_forms.export_openapi --check",
+        "services/forms/openapi.json",
         "docker build -f services/forms/Dockerfile",
     ],
     "web": [

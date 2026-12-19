@@ -402,3 +402,14 @@ def score(content: Content, answers: Answers) -> tuple[float, float]:
         maximum += _question_max(q)
         total += sum(o.score or 0 for o in picked)
     return total, maximum
+
+
+def starter() -> Content:
+    """A new checklist's first draft: one page with one empty section (plan, POST /checklists)."""
+    from getaudits_shared.ids import new_id
+
+    return Content(
+        pages=[
+            Page(id=new_id(), title="Page 1", sections=[Section(id=new_id(), title="Section 1")])
+        ]
+    )

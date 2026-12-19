@@ -265,3 +265,12 @@ def test_scoring_off_scores_nothing():
     parsed = Content.model_validate(content(yes_no(10), scoring=False))
     assert max_score(parsed) == 0
     assert score(parsed, {hid(10): [hid(101)]}) == (0, 0)
+
+
+def test_starter_has_one_page_one_section_and_fresh_ids():
+    from getaudits_forms.content import counts, starter
+
+    a, b = starter(), starter()
+    assert counts(a) == (0, 1)
+    assert a.pages[0].id != b.pages[0].id
+    assert a.pages[0].sections[0].id != b.pages[0].sections[0].id
