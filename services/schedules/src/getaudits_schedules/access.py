@@ -79,6 +79,45 @@ def capsule_sql(capsule: GrantCapsule, alias: str = "s") -> sql.Composable:
     return sql.SQL("({})").format(sql.SQL(" AND ").join(parts))
 
 
+def occurrence_capsule_sql(
+    capsule: GrantCapsule, occ: str = "o", schedule: str = "s"
+) -> sql.Composable:
+    """`covers` for one occurrence: its company, location and checklist. The checklist's
+    departments and tags come from the schedule's resolved list (plan A6)."""
+    o, s = sql.Identifier(occ), sql.Identifier(schedule)
+    parts: list[sql.Composable] = []
+    if capsule.entity_ids:
+        parts.append(
+            sql.SQL("{}.company_id::text = ANY({}::text[])").format(
+                o, sql.Literal(capsule.entity_ids)
+            )
+        )
+    if capsule.location_ids:
+        parts.append(
+            sql.SQL("{}.location_id::text = ANY({}::text[])").format(
+                o, sql.Literal(capsule.location_ids)
+            )
+        )
+    if capsule.limits_checklists:
+        parts.append(
+            sql.SQL(
+                "({o}.checklist_id::text = ANY({k}::text[]) OR EXISTS (SELECT 1 FROM"
+                " jsonb_array_elements({s}.resolved -> 'checklists') AS c(v)"
+                " WHERE (v ->> 'id') = {o}.checklist_id::text"
+                " AND ((v -> 'departmentIds') ?| {kd}::text[] OR (v -> 'tagIds') ?| {kt}::text[])))"
+            ).format(
+                o=o,
+                s=s,
+                k=sql.Literal(capsule.checklist_ids),
+                kd=sql.Literal(capsule.department_ids),
+                kt=sql.Literal(capsule.checklist_tag_ids),
+            )
+        )
+    if not parts:
+        return sql.SQL("TRUE")
+    return sql.SQL("({})").format(sql.SQL(" AND ").join(parts))
+
+
 @dataclass
 class SchedulesContext:
     """One request: the grant, an open tenant transaction, the request id and the time."""
@@ -135,6 +174,23 @@ class SchedulesContext:
             return scope
         return sql.SQL("({} AND {}.assignee_ids @> {}::text[])").format(
             scope, sql.Identifier(alias), sql.Literal([self.user_id])
+        )
+
+    def occurrence_visible_sql(
+        self, action: str, occ: str = "o", schedule: str = "s"
+    ) -> sql.Composable:
+        """Occurrences the caller may act on: in scope, and assigned to them without
+        `others` (plan A8; FR-004-25)."""
+        capsules = self.capsules(action)
+        if not capsules:
+            return sql.SQL("FALSE")
+        scope = sql.SQL("({})").format(
+            sql.SQL(" OR ").join(occurrence_capsule_sql(c, occ, schedule) for c in capsules)
+        )
+        if self.has(OTHERS):
+            return scope
+        return sql.SQL("({} AND {}.assignee_ids @> {}::text[])").format(
+            scope, sql.Identifier(occ), sql.Literal([self.user_id])
         )
 
 

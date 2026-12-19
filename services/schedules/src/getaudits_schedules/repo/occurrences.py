@@ -1,0 +1,252 @@
+"""SQL for occurrences (004 T7). Row-level security limits every row to the tenant.
+
+Every value goes in as a literal (`sql.Literal`) and no parameters are passed, so search text
+with `%` in it is never read as a placeholder. Queries join the schedule (`s`) for its title,
+category, rule, lead times and resolved names.
+"""
+
+from dataclasses import dataclass
+from datetime import date, datetime, time
+from typing import Any
+
+from psycopg import AsyncCursor, sql
+
+from getaudits_schedules.status import status_sql
+
+FROM = sql.SQL(
+    "schedules.occurrences o JOIN schedules.schedules s"
+    " ON s.tenant_id = o.tenant_id AND s.id = o.schedule_id"
+)
+SORTS = {
+    "date": "o.starts_at",
+    "title": "lower(s.title)",
+    "company": "lower(o.company_name)",
+    "location": "lower(o.location_name)",
+    "checklist": "lower(o.checklist_name)",
+    "frequency": "s.rule ->> 'kind'",
+    "status": "derived",
+}
+
+
+@dataclass(frozen=True)
+class Filters:
+    """FR-004-20. Status is kept apart: tab counts ignore it (FR-004-21)."""
+
+    date_from: date
+    date_to: date
+    search: str | None = None
+    title: str | None = None
+    schedule_id: str | None = None
+    company_id: str | None = None
+    location_id: str | None = None
+    department_id: str | None = None
+    category: str | None = None
+    frequency: str | None = None
+    checklist_id: str | None = None
+    assignee_id: str | None = None
+    started_by: str | None = None
+    started: bool | None = None
+    created_by: str | None = None
+    reason: str | None = None
+    start_from: time | None = None
+    start_to: time | None = None
+    statuses: tuple[str, ...] = ()
+
+
+def _like(text: str) -> sql.Composable:
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return sql.Literal(f"%{escaped}%")
+
+
+def conditions(f: Filters, visible: sql.Composable) -> list[sql.Composable]:
+    local = sql.SQL("(o.starts_at AT TIME ZONE o.time_zone)")
+    out: list[sql.Composable] = [
+        visible,
+        sql.SQL("NOT o.archived"),
+        sql.SQL("{}::date BETWEEN {} AND {}").format(
+            local, sql.Literal(f.date_from), sql.Literal(f.date_to)
+        ),
+    ]
+
+    def eq(column: str, value: Any) -> None:
+        if value is not None:
+            out.append(sql.SQL(column + " = {}").format(sql.Literal(value)))
+
+    if f.search:
+        like = _like(f.search)
+        out.append(
+            sql.SQL(
+                "(s.title ILIKE {l} OR o.location_name ILIKE {l} OR o.checklist_name ILIKE {l}"
+                " OR EXISTS (SELECT 1 FROM jsonb_array_elements(s.resolved -> 'assignees') AS p(v)"
+                " WHERE (v ->> 'id') = ANY(o.assignee_ids) AND (v ->> 'name') ILIKE {l}))"
+            ).format(l=like)
+        )
+    if f.title:
+        out.append(sql.SQL("s.title ILIKE {}").format(_like(f.title)))
+    if f.reason:
+        out.append(sql.SQL("o.skip_reason ILIKE {}").format(_like(f.reason)))
+    eq("o.schedule_id", f.schedule_id)
+    eq("o.company_id", f.company_id)
+    eq("o.location_id", f.location_id)
+    eq("o.checklist_id", f.checklist_id)
+    eq("o.started_by", f.started_by)
+    eq("s.created_by", f.created_by)
+    eq("s.rule ->> 'kind'", f.frequency)
+    if f.category:
+        out.append(sql.SQL("lower(s.category) = lower({})").format(sql.Literal(f.category)))
+    if f.department_id:
+        out.append(
+            sql.SQL(
+                "EXISTS (SELECT 1 FROM jsonb_array_elements(s.resolved -> 'checklists') AS c(v)"
+                " WHERE (v ->> 'id') = o.checklist_id::text AND (v -> 'departmentIds') ? {})"
+            ).format(sql.Literal(f.department_id))
+        )
+    if f.assignee_id:
+        out.append(sql.SQL("o.assignee_ids @> {}::text[]").format(sql.Literal([f.assignee_id])))
+    if f.started is not None:
+        out.append(sql.SQL("o.started_at IS NOT NULL" if f.started else "o.started_at IS NULL"))
+    if f.start_from is not None:
+        out.append(sql.SQL("{}::time >= {}").format(local, sql.Literal(f.start_from)))
+    if f.start_to is not None:
+        out.append(sql.SQL("{}::time <= {}").format(local, sql.Literal(f.start_to)))
+    return out
+
+
+def _where(parts: list[sql.Composable]) -> sql.Composable:
+    return sql.SQL(" AND ").join(parts)
+
+
+def _with_status(f: Filters, parts: list[sql.Composable], now: datetime) -> list[sql.Composable]:
+    if not f.statuses:
+        return parts
+    return [
+        *parts,
+        sql.SQL("{} = ANY({}::text[])").format(status_sql(now), sql.Literal(list(f.statuses))),
+    ]
+
+
+async def counts(
+    cur: AsyncCursor, f: Filters, visible: sql.Composable, now: datetime
+) -> dict[str, int]:
+    await cur.execute(
+        sql.SQL("SELECT {} AS derived, count(*) AS n FROM {} WHERE {} GROUP BY 1").format(
+            status_sql(now), FROM, _where(conditions(f, visible))
+        )
+    )
+    return {row["derived"]: row["n"] for row in await cur.fetchall()}
+
+
+SELECT = (
+    "o.id, o.schedule_id, o.company_id, o.company_name, o.location_id, o.location_name,"
+    " o.time_zone, o.checklist_id, o.checklist_name, o.assignee_ids, o.mode, o.starts_at,"
+    " o.ends_at, o.locked, o.edited, o.audit_id, o.started_by, o.started_by_name, o.started_at,"
+    " o.completed_at, o.skip_reason, o.skipped_by_name, o.skipped_at, s.title, s.category,"
+    " s.rule, s.status AS schedule_status, s.resolved -> 'assignees' AS people"
+)
+
+
+async def page(
+    cur: AsyncCursor,
+    f: Filters,
+    visible: sql.Composable,
+    now: datetime,
+    *,
+    sort: str,
+    descending: bool,
+    limit: int,
+    offset: int,
+) -> tuple[list[dict[str, Any]], int]:
+    where = _where(_with_status(f, conditions(f, visible), now))
+    await cur.execute(sql.SQL("SELECT count(*) AS n FROM {} WHERE {}").format(FROM, where))
+    total = (await cur.fetchone())["n"]
+    direction = sql.SQL("DESC" if descending else "ASC")
+    await cur.execute(
+        sql.SQL(
+            "SELECT {cols}, {st} AS derived FROM {f} WHERE {w}"
+            " ORDER BY {key} {d}, o.starts_at {d}, o.id LIMIT {lim} OFFSET {off}"
+        ).format(
+            cols=sql.SQL(SELECT),
+            st=status_sql(now),
+            f=FROM,
+            w=where,
+            key=sql.SQL(SORTS[sort]),
+            d=direction,
+            lim=sql.Literal(limit),
+            off=sql.Literal(offset),
+        )
+    )
+    return list(await cur.fetchall()), total
+
+
+async def calendar(
+    cur: AsyncCursor, f: Filters, visible: sql.Composable, now: datetime, limit: int
+) -> list[dict[str, Any]]:
+    await cur.execute(
+        sql.SQL(
+            "SELECT o.id, o.schedule_id, s.title, o.location_name, o.checklist_name, o.time_zone,"
+            " o.starts_at, o.ends_at, {st} AS derived FROM {f} WHERE {w}"
+            " ORDER BY o.starts_at, o.id LIMIT {lim}"
+        ).format(
+            st=status_sql(now),
+            f=FROM,
+            w=_where(_with_status(f, conditions(f, visible), now)),
+            lim=sql.Literal(limit),
+        )
+    )
+    return list(await cur.fetchall())
+
+
+GROUPS = {
+    "location": ("o.location_id::text", "o.location_name", sql.SQL("")),
+    "checklist": ("o.checklist_id::text", "o.checklist_name", sql.SQL("")),
+    "assignee": (
+        "a.id",
+        "coalesce(p.name, '')",
+        sql.SQL(
+            " CROSS JOIN LATERAL unnest(o.assignee_ids) AS a(id)"
+            " LEFT JOIN LATERAL (SELECT v ->> 'name' AS name"
+            " FROM jsonb_array_elements(s.resolved -> 'assignees') AS r(v)"
+            " WHERE (v ->> 'id') = a.id LIMIT 1) AS p ON TRUE"
+        ),
+    ),
+}
+
+
+async def summary(
+    cur: AsyncCursor, f: Filters, visible: sql.Composable, now: datetime, group_by: str
+) -> list[dict[str, Any]]:
+    key, name, joins = GROUPS[group_by]
+    await cur.execute(
+        sql.SQL(
+            "SELECT {k} AS id, {n} AS name, {st} AS derived, count(*) AS n FROM {f}{j}"
+            " WHERE {w} GROUP BY 1, 2, 3 ORDER BY lower({n}), 1"
+        ).format(
+            k=sql.SQL(key),
+            n=sql.SQL(name),
+            st=status_sql(now),
+            f=FROM,
+            j=joins,
+            w=_where(_with_status(f, conditions(f, visible), now)),
+        )
+    )
+    return list(await cur.fetchall())
+
+
+async def get(
+    cur: AsyncCursor, occurrence_id: str, visible: sql.Composable, now: datetime
+) -> dict[str, Any] | None:
+    await cur.execute(
+        sql.SQL("SELECT {cols}, {st} AS derived FROM {f} WHERE o.id = {id} AND {v}").format(
+            cols=sql.SQL(SELECT),
+            st=status_sql(now),
+            f=FROM,
+            id=sql.Literal(occurrence_id),
+            v=visible,
+        )
+    )
+    return await cur.fetchone()
+
+
+async def exists(cur: AsyncCursor, occurrence_id: str) -> bool:
+    await cur.execute("SELECT 1 FROM schedules.occurrences WHERE id = %s", (occurrence_id,))
+    return await cur.fetchone() is not None

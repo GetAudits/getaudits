@@ -21,6 +21,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_schedules.routes import occurrences as occurrences_routes
 from getaudits_schedules.routes import schedules as schedules_routes
 from getaudits_schedules.settings import SchedulesSettings
 
@@ -98,5 +99,6 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(schedules_routes.router)
+    router.include_router(occurrences_routes.router)
     app.include_router(router)
     return app

@@ -131,7 +131,7 @@ Permission builder: extras checkboxes per row (A5); the review step lists them.
 | R1 | Many locations times daily schedules make many rows (100 locations, 3 checklists, 90 days = 27,000). | Indexes by tenant and time; list always ranged by date; preview warns over 10,000 occurrences and refuses over 50,000. |
 | R2 | Grants carrying location lists grow large. | Reduction to `feat:schedules` capsules only; measured in the grant test; the outbox copy of access stays the fallback (ADR-005). |
 | R3 | Resolved assignees go stale when tags change (A6). | Shown in View schedule as "resolved on <date>"; re-saving refreshes; a later feature may refresh from events. |
-| R4 | Derived statuses depend on the server clock. | All comparisons in SQL with `now()`; tests freeze time with explicit timestamps. |
+| R4 | Derived statuses depend on the server clock. | All comparisons in SQL against the request's time, passed as a literal from the app clock (changed in T7 from `now()`); tests fix the clock. |
 
 ## Traceability
 
