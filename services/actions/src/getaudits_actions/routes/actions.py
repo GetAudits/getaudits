@@ -90,6 +90,15 @@ def action_out(row: dict[str, Any], assignees: list[dict[str, Any]], now: dateti
         revision=row["revision"],
         created_at=row["created_at"],
         updated_at=row["updated_at"],
+        started_at=row["started_at"],
+        submitted_at=row["submitted_at"],
+        submitted_by=row["submitted_by"],
+        submitted_by_name=row["submitted_by_name"],
+        closed_at=row["closed_at"],
+        closed_by=row["closed_by"],
+        closed_by_name=row["closed_by_name"],
+        rejected_reason=row["rejected_reason"],
+        reopened_count=row["reopened_count"],
     )
 
 

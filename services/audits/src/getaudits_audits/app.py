@@ -17,6 +17,7 @@ from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.local_files import local_router
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
@@ -123,6 +124,6 @@ def create_app(
     router.include_router(attachment_routes.router)
     router.include_router(saved_views.make_router("audits", ("audits",), audits_context, VIEW))
     if isinstance(blob_store, LocalBlobStore):
-        router.include_router(attachment_routes.local_router)
+        router.include_router(local_router)
     app.include_router(router)
     return app
