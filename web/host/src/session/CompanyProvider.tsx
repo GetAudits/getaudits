@@ -1,6 +1,16 @@
 import { HostProvider, type CompanyRef, type HostApi, type Session } from "@getaudits/host-contract";
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createApiClient } from "../api/client";
+import { createGrantCache } from "../api/grants";
 import type { MeResponse } from "./me";
 import { useSession } from "./SessionProvider";
 
@@ -31,6 +41,12 @@ export function CompanyProvider({ me, session, children }: CompanyProviderProps)
   const [company, setCompany] = useState<CompanyRef>(() => initialCompany(me));
   const companyId = useRef(company.id);
 
+  const grants = useMemo(
+    () => createGrantCache({ baseUrl: apiBase, getToken: () => auth.getAccessToken(), fetchImpl }),
+    [apiBase, auth, fetchImpl],
+  );
+  useEffect(() => () => grants.clear(), [grants]);
+
   const apiClient = useMemo(
     () =>
       createApiClient({
@@ -38,9 +54,10 @@ export function CompanyProvider({ me, session, children }: CompanyProviderProps)
         getToken: () => auth.getAccessToken(),
         getCompanyId: () => companyId.current,
         onUnauthorized: () => void signOut(),
+        grants,
         fetchImpl,
       }),
-    [apiBase, auth, fetchImpl, signOut],
+    [apiBase, auth, fetchImpl, signOut, grants],
   );
 
   const selectCompany = useCallback(

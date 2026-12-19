@@ -1,4 +1,5 @@
 import type { ApiClient } from "@getaudits/host-contract";
+import { GRANT_HEADER, type GrantSource, moduleServiceOf } from "./grants";
 
 export type ApiClientOptions = {
   /** API origin; empty for same origin. */
@@ -7,6 +8,8 @@ export type ApiClientOptions = {
   getCompanyId: () => string | null;
   /** Called on a 401, for example to sign out. */
   onUnauthorized?: () => void;
+  /** Access grants for module services (ADR-005); platform calls never carry one. */
+  grants?: GrantSource;
   fetchImpl?: typeof fetch;
 };
 
@@ -19,6 +22,7 @@ export function createApiClient({
   getToken,
   getCompanyId,
   onUnauthorized,
+  grants,
   fetchImpl = (...args) => fetch(...args),
 }: ApiClientOptions): ApiClient {
   return {
@@ -34,11 +38,33 @@ export function createApiClient({
       if (companyId) headers.set("X-Company-Id", companyId);
       else headers.delete("X-Company-Id");
       if (!headers.has("Accept")) headers.set("Accept", "application/json");
-      const res = await fetchImpl(`${baseUrl}${path}`, { ...init, headers });
+      headers.delete(GRANT_HEADER);
+      const service = grants ? moduleServiceOf(path) : null;
+      const send = async (force: boolean) => {
+        if (service && grants) {
+          const grant = await grants.get(service, { force });
+          if (grant) headers.set(GRANT_HEADER, grant);
+          else headers.delete(GRANT_HEADER);
+        }
+        return fetchImpl(`${baseUrl}${path}`, { ...init, headers });
+      };
+      let res = await send(false);
+      if (res.status === 401 && service && (await errorCode(res)) === "grant_expired") {
+        res = await send(true);
+      }
       if (res.status === 401) onUnauthorized?.();
       return res;
     },
   };
+}
+
+async function errorCode(res: Response): Promise<string | null> {
+  try {
+    const body = (await res.clone().json()) as { error?: { code?: string } };
+    return body.error?.code ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export type ApiErrorBody = { code: string; message: string; requestId?: string };
