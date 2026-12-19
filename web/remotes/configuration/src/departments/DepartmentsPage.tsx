@@ -20,6 +20,7 @@ import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
 import { usePagedList } from "../shared/usePagedList";
 import { useTagOptions } from "../shared/useTagOptions";
+import { DepartmentChecklistsDialog } from "./DepartmentChecklistsDialog";
 import { DepartmentFormDialog } from "./DepartmentFormDialog";
 import {
   createDepartment,
@@ -49,7 +50,7 @@ type Editing = { department?: DepartmentOut } | null;
 
 /**
  * Departments list with search, tag filter and archived view; create, edit, archive, restore
- * (FR-002-30 to 32). Checklists join the list in group 3, once feature 003 exists.
+ * (FR-002-30 to 32). A department's checklists open from its row (FR-002-31; plan A17).
  */
 export function DepartmentsPage() {
   const client = usePlatformClient();
@@ -58,6 +59,8 @@ export function DepartmentsPage() {
   const canCreate = useCan(ACTIONS.department.create);
   const canEdit = useCan(ACTIONS.department.edit);
   const canArchive = useCan(ACTIONS.department.archive);
+  const canSeeChecklists = useCan(ACTIONS.checklist.view);
+  const [viewing, setViewing] = useState<DepartmentOut | null>(null);
   const load = useCallback((q: DepartmentQuery, signal: AbortSignal) => listDepartments(client, q, signal), [client]);
   const { query, data, loading, error, reload, filter, setPage, reset } = usePagedList(DEFAULT_DEPARTMENT_QUERY, load);
   const [filterKey, setFilterKey] = useState(0);
@@ -123,6 +126,11 @@ export function DepartmentsPage() {
           }
           rowActions={(d) => (
             <>
+              {canSeeChecklists ? (
+                <Button size="sm" aria-label={`Checklists in ${d.name}`} onClick={() => setViewing(d)}>
+                  Checklists
+                </Button>
+              ) : null}
               {canEdit && d.status === 1 ? (
                 <Button size="sm" aria-label={`Edit ${d.name}`} onClick={() => setEditing({ department: d })}>
                   Edit
@@ -146,6 +154,7 @@ export function DepartmentsPage() {
           )}
         />
       )}
+      {viewing ? <DepartmentChecklistsDialog department={viewing} onClose={() => setViewing(null)} /> : null}
       {editing ? (
         <DepartmentFormDialog
           department={editing.department}

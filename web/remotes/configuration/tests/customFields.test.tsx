@@ -36,17 +36,27 @@ function field(n: number, over: Partial<CustomFieldOut> = {}): CustomFieldOut {
 }
 
 function fakeFields() {
-  const rows = [field(1, { displayName: "Shift lead", mandatory: true }), field(2, { fieldType: "single_choice", options: ["Red", "Blue"] })];
+  const rows = [
+    field(1, { displayName: "Shift lead", mandatory: true, associations: [{ id: hex(901), name: "Night shift" }] }),
+    field(2, { fieldType: "single_choice", options: ["Red", "Blue"] }),
+  ];
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let next = 50;
   function handle(method: string, path: string, query: URLSearchParams, body: Record<string, unknown>): Response {
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
+    if (method === "GET" && path === "/api/platform/associations") {
+      const items = [{ id: hex(901), name: "Night shift" }];
+      return json(200, { items, total: items.length, totalPages: 1, page: 1, size: 100 });
+    }
     const base = "/api/platform/custom-fields";
     if (method === "GET" && path === base) {
       const status = Number(query.get("status") ?? 1);
-      const items = rows.filter((r) => r.status === status);
+      const association = query.get("associationId");
+      const items = rows.filter(
+        (r) => r.status === status && (!association || (r.associations ?? []).some((a) => a.id === association)),
+      );
       return json(200, { items, total: items.length, totalPages: 1, page: 1, size: 25 });
     }
     if (method === "POST" && path === base) {
@@ -188,6 +198,22 @@ describe("Custom fields", () => {
     await waitFor(() =>
       expect(platform.calls.some((c) => c.path === `/api/platform/custom-fields/${hex(1)}/restore`)).toBe(true),
     );
+  });
+
+  it("names each field's associations and filters by one (002 T20)", async () => {
+    const { platform, user } = setup();
+    const table = await screen.findByRole("table", { name: "Custom fields" });
+    expect(within(table).getByText("Shift lead").closest("tr")!.textContent).toContain("Night shift");
+    await user.selectOptions(await screen.findByRole("combobox", { name: "Association" }), hex(901));
+    await waitFor(() => expect(platform.calls.at(-1)?.query.get("associationId")).toBe(hex(901)));
+    await waitFor(() => expect(within(table).queryByText("field_2")).toBeNull());
+  });
+
+  it("hides associations from an admin who cannot view them", async () => {
+    setup({ "feat:custom_fields": ["custom_field:portal:view"] });
+    await screen.findByRole("table", { name: "Custom fields" });
+    expect(screen.queryByRole("columnheader", { name: "Associations" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Association" })).toBeNull();
   });
 
   it("offers no changes to a view-only admin", async () => {

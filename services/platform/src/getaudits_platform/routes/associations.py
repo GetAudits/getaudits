@@ -55,6 +55,10 @@ def _id_or_422(value: str | None, field: str) -> str | None:
         raise _invalid("invalid_id", f"{field} is not a valid id", field) from exc
 
 
+def _ids_or_422(values: list[str] | None, field: str) -> list[str]:
+    return [i for v in values or [] if (i := _id_or_422(v, field))]
+
+
 async def _load(ctx: RequestContext, association_id: str, *, lock: bool = False) -> dict:
     try:
         aid = normalize_id(association_id)
@@ -188,6 +192,17 @@ async def list_associations(
     custom_field_id: Annotated[str | None, Query(alias="customFieldId")] = None,
     applies_to: Annotated[AppliesTo | None, Query(alias="appliesTo")] = None,
     status: Annotated[int, Query(ge=1, le=2, description="1 active, 2 archived")] = 1,
+    checklist_id: Annotated[
+        str | None,
+        Query(alias="checklistId", description="Associations that reach this checklist"),
+    ] = None,
+    checklist_department_id: Annotated[
+        list[str] | None,
+        Query(alias="checklistDepartmentId", description="The checklist's departments"),
+    ] = None,
+    checklist_tag_id: Annotated[
+        list[str] | None, Query(alias="checklistTagId", description="The checklist's tags")
+    ] = None,
 ) -> Page[AssociationOut]:
     params = PageParams(page=page, size=size)
     async with request_context(request, claims) as ctx:
@@ -204,6 +219,9 @@ async def list_associations(
             applies_to=applies_to,
             limit=params.size,
             offset=params.offset,
+            checklist_id=_id_or_422(checklist_id, "checklistId"),
+            checklist_department_ids=_ids_or_422(checklist_department_id, "checklistDepartmentId"),
+            checklist_tag_ids=_ids_or_422(checklist_tag_id, "checklistTagId"),
         )
     return Page[AssociationOut].build([_out(r) for r in rows], total, params)
 

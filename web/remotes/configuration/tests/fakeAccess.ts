@@ -1,5 +1,6 @@
 import type { ApiClient } from "@getaudits/host-contract";
 import type { PolicyOut, RoleOut } from "../src/api/generated/types.gen";
+import { createFakeChecklists } from "./fakeChecklists";
 
 export type Call = { method: string; path: string; query: URLSearchParams; body: unknown };
 
@@ -117,6 +118,7 @@ export type FakeAccess = {
 
 /** In-memory stand-in for roles, permission sets, the catalogue, companies and preview. */
 export function createFakeAccess(roles: RoleOut[], policies: PolicyOut[]): FakeAccess {
+  const checklists = createFakeChecklists();
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let next = 50;
@@ -126,6 +128,8 @@ export function createFakeAccess(roles: RoleOut[], policies: PolicyOut[]): FakeA
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
     const base = "/api/platform";
+    const forms = checklists.handle(method, path, query, body);
+    if (forms) return forms;
     if (method === "GET" && path === "/api/platform/tag-labels") return json(200, TAG_LABELS);
     if (method === "GET" && path === `${base}/permission-catalogue`) return json(200, CATALOGUE);
     if (method === "GET" && path === `${base}/departments`) {

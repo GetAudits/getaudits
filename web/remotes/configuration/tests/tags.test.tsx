@@ -10,6 +10,7 @@ import type { CategoryOut, TagOut } from "../src/api/generated/types.gen";
 import { REQUIRED_FEATURES } from "../src/features";
 import { TagsPage } from "../src/tags/TagsPage";
 import { problem, type Call } from "./fakeAccess";
+import { createFakeChecklists, makeChecklist } from "./fakeChecklists";
 
 const T0 = "2026-12-01T09:00:00Z";
 const hex = (n: number) => n.toString(16).padStart(32, "0");
@@ -31,6 +32,11 @@ function catalogue(): CategoryOut[] {
 
 function fakeTags() {
   const cats = catalogue();
+  const checklists = createFakeChecklists([
+    makeChecklist(1, { name: "Opening checks", tagIds: [hex(11)] }),
+    makeChecklist(2, { name: "Closing checks", tagIds: [hex(11)] }),
+    makeChecklist(3, { name: "Fire safety" }),
+  ]);
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let next = 50;
@@ -38,6 +44,7 @@ function fakeTags() {
   function handle(method: string, path: string, query: URLSearchParams, body: Record<string, string>): Response {
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
+    if (path.startsWith("/api/forms/")) return checklists.handle(method, path, query, body)!;
     const base = "/api/platform";
     if (method === "GET" && path === `${base}/tag-categories`) {
       const archived = query.get("include_archived") === "true";
@@ -188,6 +195,22 @@ describe("Tags", () => {
     await waitFor(() =>
       expect(platform.calls.some((c) => c.path === `/api/platform/tags/${hex(11)}/restore`)).toBe(true),
     );
+  });
+
+  it("counts the checklists carrying a tag and lists them (FR-002-35)", async () => {
+    const { user } = setup({ ...REQUIRED_FEATURES, "feat:checklists": ["checklist:portal:view"] });
+    await user.click(await screen.findByRole("button", { name: "North: 2 checklists" }));
+    const dialog = await screen.findByRole("dialog", { name: "Where Region: North is used" });
+    const list = await within(dialog).findByRole("region", { name: "Checklists" });
+    expect(within(list).getByText("Opening checks")).toBeTruthy();
+    expect(within(list).getByText("Closing checks")).toBeTruthy();
+    expect(within(list).queryByText("Fire safety")).toBeNull();
+  });
+
+  it("shows no checklist counts to an admin without checklist access", async () => {
+    setup();
+    await screen.findByRole("button", { name: "North: 3 locations" });
+    expect(screen.queryByRole("button", { name: /checklists$/ })).toBeNull();
   });
 
   it("opens where a tag is applied from its count", async () => {

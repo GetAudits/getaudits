@@ -13,9 +13,10 @@ import {
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
+import { DEFAULT_ASSOCIATION_QUERY, listAssociations } from "../associations/associationsApi";
 import { ACTIONS } from "../features";
 import { usePagedList } from "../shared/usePagedList";
 import { CustomFieldFormDialog } from "./CustomFieldFormDialog";
@@ -41,6 +42,11 @@ const COLUMNS: Column<CustomFieldOut>[] = [
   { key: "inApp", header: "In app", render: (f) => yesNo(f.showInApp) },
   { key: "status", header: "Status", render: (f) => (f.status === 1 ? "Active" : "Archived") },
 ];
+const ASSOCIATIONS_COLUMN: Column<CustomFieldOut> = {
+  key: "associations",
+  header: "Associations",
+  render: (f) => (f.associations?.length ? f.associations.map((a) => a.name).join(", ") : "None"),
+};
 const ANY_YES_NO = [
   { value: "true", label: "Yes" },
   { value: "false", label: "No" },
@@ -64,6 +70,22 @@ export function CustomFieldsPage() {
   const [editing, setEditing] = useState<Editing>(null);
   const [archiving, setArchiving] = useState<CustomFieldOut | null>(null);
   const [busy, setBusy] = useState(false);
+  const canSeeAssociations = useCan(ACTIONS.association.view);
+  const [associations, setAssociations] = useState<{ value: string; label: string }[]>([]);
+  const columns = useMemo(
+    () => (canSeeAssociations ? [...COLUMNS.slice(0, -1), ASSOCIATIONS_COLUMN, COLUMNS.at(-1)!] : COLUMNS),
+    [canSeeAssociations],
+  );
+
+  useEffect(() => {
+    if (!canSeeAssociations) return;
+    const abort = new AbortController();
+    listAssociations(client, { ...DEFAULT_ASSOCIATION_QUERY, size: 100 }, abort.signal).then(
+      (page) => setAssociations(page.items.map((a) => ({ value: a.id, label: a.name }))),
+      () => undefined, // the filter then offers no choices; the list still works
+    );
+    return () => abort.abort();
+  }, [client, canSeeAssociations]);
 
   async function act(run: () => Promise<unknown>, message: string): Promise<void> {
     try {
@@ -75,7 +97,14 @@ export function CustomFieldsPage() {
     }
   }
 
-  const activeFilters = [query.search, query.fieldType, query.mandatory, query.showInApp, query.archived].filter(Boolean).length;
+  const activeFilters = [
+    query.search,
+    query.fieldType,
+    query.mandatory,
+    query.showInApp,
+    query.associationId,
+    query.archived,
+  ].filter(Boolean).length;
   return (
     <>
       <PageHeader
@@ -93,7 +122,7 @@ export function CustomFieldsPage() {
       ) : (
         <DataTable
           caption="Custom fields"
-          columns={COLUMNS}
+          columns={columns}
           rows={data?.items ?? []}
           getRowId={(f) => f.id}
           page={query.page}
@@ -132,6 +161,15 @@ export function CustomFieldsPage() {
                 options={ANY_YES_NO}
                 onChange={(e) => filter({ showInApp: e.target.value as CustomFieldQuery["showInApp"] })}
               />
+              {canSeeAssociations ? (
+                <SelectField
+                  label="Association"
+                  placeholder="Any association"
+                  value={query.associationId}
+                  options={associations}
+                  onChange={(e) => filter({ associationId: e.target.value })}
+                />
+              ) : null}
               <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
             </FilterBar>
           }

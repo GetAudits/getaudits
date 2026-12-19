@@ -1,5 +1,6 @@
 """SQL for associations. Runs inside the request transaction; RLS limits rows to the tenant."""
 
+from collections.abc import Sequence
 from typing import Any
 
 from psycopg import AsyncCursor, sql
@@ -61,6 +62,9 @@ async def page(
     applies_to: str | None,
     limit: int,
     offset: int,
+    checklist_id: str | None = None,
+    checklist_department_ids: Sequence[str] = (),
+    checklist_tag_ids: Sequence[str] = (),
 ) -> tuple[list[dict[str, Any]], int]:
     where: list[sql.Composable] = [
         sql.SQL("a.status = {}").format(sql.Literal(status)),
@@ -83,6 +87,25 @@ async def page(
         )
     if applies_to:
         where.append(sql.SQL("a.applies_to = {}").format(sql.Literal(applies_to)))
+    reach: list[sql.Composable] = []
+    if checklist_id:
+        reach.append(
+            sql.SQL("a.checklist_ids @> ARRAY[{}]::text[]").format(sql.Literal(checklist_id))
+        )
+    if checklist_department_ids:
+        reach.append(
+            sql.SQL("a.checklist_department_ids && {}::text[]").format(
+                sql.Literal(list(checklist_department_ids))
+            )
+        )
+    if checklist_tag_ids:
+        reach.append(
+            sql.SQL("a.checklist_tag_ids && {}::text[]").format(
+                sql.Literal(list(checklist_tag_ids))
+            )
+        )
+    if reach:
+        where.append(sql.SQL("({})").format(sql.SQL(" OR ").join(reach)))
     clause = sql.SQL(" AND ").join(where)
     await cur.execute(
         sql.SQL("SELECT count(*) AS n FROM platform.associations a WHERE {}").format(clause)

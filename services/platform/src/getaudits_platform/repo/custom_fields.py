@@ -36,6 +36,28 @@ async def get(cur: AsyncCursor, field_id: str, *, lock: bool = False) -> dict | 
     return await cur.fetchone()
 
 
+async def associations_of(
+    cur: AsyncCursor, field_ids: list[str], company_scope: sql.Composable
+) -> dict[str, list[dict[str, str]]]:
+    """Active associations naming each field, by name; only those the caller may see."""
+    found: dict[str, list[dict[str, str]]] = {f: [] for f in field_ids}
+    if not field_ids:
+        return found
+    await cur.execute(
+        sql.SQL(
+            "SELECT f.field_id, a.id, a.name FROM platform.associations a"
+            " CROSS JOIN LATERAL unnest(a.custom_field_ids) AS f(field_id)"
+            " WHERE a.status = 1 AND f.field_id = ANY({ids}::text[])"
+            " AND (a.company_id IS NULL OR EXISTS (SELECT 1 FROM platform.companies a_c"
+            " WHERE a_c.id = a.company_id AND {scope}))"
+            " ORDER BY lower(a.name), a.id"
+        ).format(ids=sql.Literal(field_ids), scope=company_scope)
+    )
+    for row in await cur.fetchall():
+        found[row["field_id"]].append({"id": row["id"], "name": row["name"]})
+    return found
+
+
 async def page(
     cur: AsyncCursor,
     *,
@@ -46,8 +68,16 @@ async def page(
     show_in_app: bool | None,
     limit: int,
     offset: int,
+    association_id: str | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     where: list[sql.Composable] = [sql.SQL("status = {}").format(sql.Literal(status))]
+    if association_id:
+        where.append(
+            sql.SQL(
+                "EXISTS (SELECT 1 FROM platform.associations fa WHERE fa.id = {}"
+                " AND fa.custom_field_ids @> ARRAY[custom_fields.id::text])"
+            ).format(sql.Literal(association_id))
+        )
     if search:
         where.append(
             sql.SQL("(field_name ILIKE {s} OR display_name ILIKE {s})").format(

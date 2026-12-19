@@ -158,3 +158,42 @@ def test_without_the_feature_or_in_another_tenant(api, world):
         f"{BASE}/{field['id']}/archive", headers=api.as_user(world["b"], "admin")
     )
     assert other.status_code == 404
+
+
+def test_rows_name_their_active_associations_and_filter_by_one(api, world):
+    """The live Custom Fields list has an Association name filter (002 T20)."""
+    headers = _admin(api, world)
+    used, unused = _create(api, world).json(), _create(api, world).json()
+    tag = new_id()[:6]
+
+    def association(name: str) -> dict:
+        res = api.client.post(
+            "/api/platform/associations",
+            json={
+                "name": name,
+                "appliesTo": "custom_fields",
+                "checklistIds": [new_id()],
+                "customFieldIds": [used["id"]],
+            },
+            headers=headers,
+        )
+        assert res.status_code == 201, res.text
+        return res.json()
+
+    second, first = association(f"Zeta {tag}"), association(f"Alpha {tag}")
+    archived = association(f"Old {tag}")
+    api.client.post(f"/api/platform/associations/{archived['id']}/archive", headers=headers)
+
+    def row(field_id: str, **params) -> list[dict]:
+        res = api.client.get(BASE, params={"size": 100, **params}, headers=headers)
+        assert res.status_code == 200, res.text
+        return [r for r in res.json()["items"] if r["id"] == field_id]
+
+    assert [a["name"] for a in row(used["id"])[0]["associations"]] == [
+        first["name"],
+        second["name"],
+    ]
+    assert row(unused["id"])[0]["associations"] == []
+    assert len(row(used["id"], associationId=first["id"])) == 1
+    assert row(unused["id"], associationId=first["id"]) == []
+    assert api.client.get(BASE, params={"associationId": "x"}, headers=headers).status_code == 422

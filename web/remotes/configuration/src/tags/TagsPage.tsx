@@ -29,6 +29,7 @@ import {
   type TagOut,
   type TagUsage,
 } from "./tagsApi";
+import { listChecklists, useChecklistTagCounts, useFormsClient } from "../shared/checklists";
 
 type Naming = { title: string; initial: string; hint?: string; save: (name: string) => Promise<unknown>; done: string };
 type Archiving = { title: string; message: string; run: () => Promise<unknown>; done: string };
@@ -54,6 +55,8 @@ export function TagsPage() {
   const [archiving, setArchiving] = useState<Archiving | null>(null);
   const [busy, setBusy] = useState(false);
   const [using, setUsing] = useState<TagOut | null>(null);
+  const canSeeChecklists = useCan(ACTIONS.checklist.view);
+  const checklistCounts = useChecklistTagCounts(canSeeChecklists);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
@@ -94,6 +97,18 @@ export function TagsPage() {
               </Button>
             );
           })}
+          {checklistCounts.counts?.[tag.id] ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={`${tag.name}: ${checklistCounts.counts[tag.id]} checklists`}
+              onClick={() => setUsing(tag)}
+            >
+              {`${checklistCounts.counts[tag.id]}${checklistCounts.capped ? "+" : ""} ${
+                checklistCounts.counts[tag.id] === 1 ? "checklist" : "checklists"
+              }`}
+            </Button>
+          ) : null}
           {canEdit && active ? (
             <Button
               size="sm"
@@ -259,7 +274,7 @@ export function TagsPage() {
           }}
         />
       ) : null}
-      {using ? <UsageDialog tag={using} onClose={() => setUsing(null)} /> : null}
+      {using ? <UsageDialog tag={using} withChecklists={canSeeChecklists} onClose={() => setUsing(null)} /> : null}
       <ConfirmDialog
         open={archiving !== null}
         title={archiving?.title ?? ""}
@@ -345,15 +360,26 @@ function NameDialog({ naming, onClose, onSaved }: { naming: Naming; onClose: () 
   );
 }
 
-function UsageDialog({ tag, onClose }: { tag: TagOut; onClose: () => void }) {
+function UsageDialog({ tag, withChecklists, onClose }: { tag: TagOut; withChecklists: boolean; onClose: () => void }) {
   const client = usePlatformClient();
+  const forms = useFormsClient();
   const [usage, setUsage] = useState<TagUsage | null>(null);
+  const [checklists, setChecklists] = useState<{ names: string[]; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     tagUsage(client, tag.id)
       .then(setUsage)
       .catch((err: unknown) => setError(problemOf(err).message));
   }, [client, tag.id]);
+  useEffect(() => {
+    if (!withChecklists) return;
+    const abort = new AbortController();
+    listChecklists(forms, { tag: tag.id, size: 100 }, abort.signal).then(
+      (page) => setChecklists({ names: page.items.map((c) => c.name), total: page.total }),
+      () => undefined, // the platform usage still shows
+    );
+    return () => abort.abort();
+  }, [forms, tag.id, withChecklists]);
   const groups: { key: keyof TagUsage; label: string }[] = [
     { key: "locations", label: "Locations" },
     { key: "users", label: "Users" },
@@ -379,6 +405,17 @@ function UsageDialog({ tag, onClose }: { tag: TagOut; onClose: () => void }) {
             </section>
           ))
       )}
+      {checklists && checklists.total > 0 ? (
+        <section aria-label="Checklists">
+          <h3>Checklists</h3>
+          <ul>
+            {checklists.names.map((name, i) => (
+              <li key={`${name}-${i}`}>{name}</li>
+            ))}
+          </ul>
+          {checklists.total > checklists.names.length ? <p className="ga-hint">Showing the first {checklists.names.length}.</p> : null}
+        </section>
+      ) : null}
     </Dialog>
   );
 }

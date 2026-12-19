@@ -14,7 +14,12 @@ from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id, normalize_id
 from getaudits_shared.pagination import Page, PageParams
 
-from getaudits_platform.access import check_company_header, require_action
+from getaudits_platform.access import (
+    check_company_header,
+    company_scope_sql,
+    granting,
+    require_action,
+)
 from getaudits_platform.context import RequestContext, request_context
 from getaudits_platform.repo import custom_fields as repo
 from getaudits_platform.schemas.custom_fields import CustomFieldIn, CustomFieldOut, FieldType
@@ -36,14 +41,29 @@ def _duplicate(exc: Exception) -> ApiError:
     return error
 
 
-def _out(row: dict[str, Any]) -> CustomFieldOut:
+def _out(row: dict[str, Any], associations: list[dict[str, str]] | None = None) -> CustomFieldOut:
     return CustomFieldOut.model_validate(
         {
             **row,
             "label": row["display_name"] or row["field_name"],
             "default_value": repo.shown_default(row["field_type"], row["default_value"]),
+            "associations": associations or [],
         }
     )
+
+
+async def _associations(ctx: RequestContext, rows: list[dict]) -> dict[str, list[dict[str, str]]]:
+    """Association names per field, only for callers who may view associations (002 T20)."""
+    capsules = granting(ctx.access, "feat:associations", "association:portal:view")
+    if not capsules:
+        return {}
+    return await repo.associations_of(
+        ctx.cur, [r["id"] for r in rows], company_scope_sql(capsules, "a_c")
+    )
+
+
+async def _shown(ctx: RequestContext, row: dict) -> CustomFieldOut:
+    return _out(row, (await _associations(ctx, [row])).get(row["id"]))
 
 
 def _fields(body: CustomFieldIn) -> dict[str, Any]:
@@ -97,8 +117,20 @@ async def list_custom_fields(
     mandatory: bool | None = None,
     show_in_app: Annotated[bool | None, Query(alias="showInApp")] = None,
     status: Annotated[int, Query(ge=1, le=2, description="1 active, 2 archived")] = 1,
+    association_id: Annotated[
+        str | None, Query(alias="associationId", description="Fields this association asks")
+    ] = None,
 ) -> Page[CustomFieldOut]:
     params = PageParams(page=page, size=size)
+    if association_id is not None and association_id.strip():
+        try:
+            association_id = normalize_id(association_id)
+        except ValueError as exc:
+            raise ApiError(
+                422, "invalid_id", "associationId is not a valid id", {"field": "associationId"}
+            ) from exc
+    else:
+        association_id = None
     async with request_context(request, claims) as ctx:
         await check_company_header(ctx.cur, ctx.access, x_company_id)
         require_action(ctx.access, FEATURE, "custom_field:portal:view")
@@ -111,8 +143,10 @@ async def list_custom_fields(
             show_in_app=show_in_app,
             limit=params.size,
             offset=params.offset,
+            association_id=association_id,
         )
-    return Page[CustomFieldOut].build([_out(r) for r in rows], total, params)
+        named = await _associations(ctx, rows)
+    return Page[CustomFieldOut].build([_out(r, named.get(r["id"])) for r in rows], total, params)
 
 
 @router.post(
@@ -166,9 +200,10 @@ async def update_custom_field(
                 )
             after = await repo.update(ctx.cur, before["id"], _fields(body))
             await _log(ctx, "update", before, after)
+            shown = await _shown(ctx, after)
     except psycopg.errors.UniqueViolation as exc:
         raise _duplicate(exc) from exc
-    return _out(after)
+    return shown
 
 
 async def _set_status(request, claims, field_id, x_company_id, status: int) -> CustomFieldOut:
@@ -178,10 +213,10 @@ async def _set_status(request, claims, field_id, x_company_id, status: int) -> C
         require_action(ctx.access, FEATURE, "custom_field:portal:archive")
         before = await _load(ctx, field_id, lock=True)
         if before["status"] == status:
-            return _out(before)
+            return await _shown(ctx, before)
         after = await repo.update(ctx.cur, before["id"], {"status": status})
         await _log(ctx, action, before, after)
-    return _out(after)
+        return await _shown(ctx, after)
 
 
 @router.post(
