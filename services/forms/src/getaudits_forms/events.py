@@ -39,6 +39,7 @@ async def state_of(cur: AsyncCursor, checklist_id: str) -> dict | None:
         "checklist_id": row["id"],
         "name": row["name"],
         "department_ids": list(row["department_ids"]),
+        "tag_ids": list(row["tag_ids"]),
         "status": "archived" if row["status"] == ARCHIVED else "active",
         "in_use": bool(row["in_use"]),
         "version": {

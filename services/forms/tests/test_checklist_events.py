@@ -74,6 +74,9 @@ def test_publish_sends_the_state_and_the_version(api, migrated_db, tenant):
     assert data["checklist_id"] == cid
     assert data["name"] == "Fire safety"
     assert data["status"] == "active"
+    # Tags reach audits too: a permission set may select checklists by tag (005 FR-005-32).
+    assert data["tag_ids"] == []
+    assert data["department_ids"] == []
     assert data["in_use"] is True
     assert data["version"]["number"] == 1
     assert data["version"]["max_score"] == 1
