@@ -102,7 +102,18 @@ class Api:
         self.issuer = issuer
         self.signer = signer
 
-    def as_user(self, tenant_id: str, *, name: str = "Ada Lovelace") -> dict:
+    def as_user(
+        self,
+        tenant_id: str,
+        actions=("report:portal:view",),
+        *,
+        entity_ids: list[str] | None = None,
+        location_ids: list[str] | None = None,
+        checklist_ids: list[str] | None = None,
+        departments: list[str] | None = None,
+        tags: list[str] | None = None,
+        name: str = "Ada Lovelace",
+    ) -> dict:
         from getaudits_shared.access_grant import GrantCapsule, GrantClaims, issue_grant
 
         uid = "1" * 32
@@ -116,13 +127,58 @@ class Api:
                 user_name=name,
                 licence="FULL",
                 service="reports",
-                capsules=[GrantCapsule(policy_id="p" * 32, grants={})],
+                capsules=[
+                    GrantCapsule(
+                        policy_id="p" * 32,
+                        grants={"feat:reports": list(actions)} if actions else {},
+                        entity_ids=entity_ids or [],
+                        location_ids=location_ids or [],
+                        checklist_ids=checklist_ids or [],
+                        department_ids=departments or [],
+                        checklist_tag_ids=tags or [],
+                    )
+                ],
             ),
         )
         return {
             "Authorization": f"Bearer {self.issuer.mint(sub, tenant_id)}",
             "X-Access-Grant": grant,
         }
+
+
+class FakeInternal:
+    """An internal function for tests (plan A3): answers registered per tenant and op key, as the
+    real operations answer; `down` makes every call fail like an unreachable function."""
+
+    def __init__(self, key: str) -> None:
+        self.key = key
+        self.answers: dict[tuple[str, str], dict] = {}
+        self.refusals: dict[tuple[str, str], str] = {}
+        self.calls: list[str] = []
+        self.down = False
+
+    async def call(self, op: str, tenant_id: str, **args):
+        from getaudits_shared.internal import InternalCallError, InternalRefusal
+
+        self.calls.append(op)
+        if self.down:
+            raise InternalCallError("down")
+        found = (tenant_id, args[self.key])
+        if found in self.refusals:
+            raise InternalRefusal(self.refusals[found], "refused")
+        if found not in self.answers:
+            raise InternalRefusal("not_found", "No such thing.")
+        return self.answers[found]
+
+
+AUDITS = FakeInternal("audit_id")
+PLATFORM = FakeInternal("location_id")
+
+
+@pytest.fixture
+def internal():
+    AUDITS.down = PLATFORM.down = False
+    return AUDITS, PLATFORM
 
 
 @pytest.fixture(scope="session")
@@ -144,7 +200,14 @@ def api(migrated_db, fake_issuer):
     signer = LocalSigner.generate()
     grants = GrantVerifier("reports", jwks_fetcher=lambda: jwks_of(signer))
     pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
-    app = create_app(token_verifier=verifier, grant_verifier=grants, pool=pool)
+    app = create_app(
+        token_verifier=verifier,
+        grant_verifier=grants,
+        pool=pool,
+        clock=lambda: NOW,
+        audits=AUDITS,
+        platform=PLATFORM,
+    )
     with TestClient(
         app,
         backend_options={"loop_factory": asyncio.SelectorEventLoop},

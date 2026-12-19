@@ -1,12 +1,13 @@
 """Reports service app (feature 006 T18; ADR-002, ADR-005; plan A14).
 
 All routes sit under `/api/reports` and take the Cognito token and the platform's access grant
-for this service. T18 serves health and `me`; reports, settings and summaries follow in T19 to
-T21.
+for this service. T19 adds the report of a submitted audit, read from the audits and platform
+internal functions (plan A3, A4); the PDF, settings and summaries follow in T20 to T21.
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI
@@ -15,10 +16,13 @@ from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
+from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_reports.internal import Transport, transport_for
+from getaudits_reports.routes import reports
 from getaudits_reports.settings import ReportsSettings
 
 API_PREFIX = "/api/reports"
@@ -41,6 +45,9 @@ def create_app(
     token_verifier: TokenVerifier | None = None,
     grant_verifier: GrantVerifier | None = None,
     pool: AsyncConnectionPool | None = None,
+    clock: Callable[[], datetime] = utc_now,
+    audits: Transport | None = None,
+    platform: Transport | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -67,6 +74,15 @@ def create_app(
     install_error_handlers(app)
     app.state.settings = settings
     app.state.pool = pool
+    app.state.clock = clock
+    if isinstance(settings, ReportsSettings):
+        if audits is None:
+            audits = transport_for(settings.audits_function, settings.audits_invoke_url)
+        if platform is None:
+            platform = transport_for(settings.platform_function, settings.platform_invoke_url)
+    # The audits read (answers, version, files) and the platform's place (address), plan A3, A4.
+    app.state.audits = audits
+    app.state.platform = platform
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -91,5 +107,6 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
+    router.include_router(reports.router)
     app.include_router(router)
     return app

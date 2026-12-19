@@ -87,10 +87,12 @@ async def user(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
 
 
 async def place(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
-    """A location with its company and time zone (006 T7: names an action copies at raise)."""
+    """A location with its company, time zone and address (006 T7: names an action copies at
+    raise; T19: the report header)."""
     location_id = _one_id(args, "location_id", required=True)
     await cur.execute(
-        "SELECT l.id, l.name, l.code, l.time_zone, c.id AS company_id, c.name AS company_name,"
+        "SELECT l.id, l.name, l.code, l.time_zone, l.street, l.city, l.state, l.postcode,"
+        " l.country, c.id AS company_id, c.name AS company_name,"
         " (l.status = 1 AND c.status = 1) AS active FROM platform.locations l"
         " JOIN platform.companies c ON c.id = l.company_id WHERE l.id = %s",
         (location_id,),
@@ -106,6 +108,7 @@ async def place(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
         "company_name": row["company_name"],
         "time_zone": row["time_zone"],
         "active": row["active"],
+        "address": {k: row[k] for k in ("street", "city", "state", "postcode", "country")},
     }
 
 

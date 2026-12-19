@@ -201,8 +201,11 @@ def test_place_names_the_location_company_and_time_zone(client, tenants):
         "company_name",
         "time_zone",
         "active",
+        "address",
     }
     assert place["location_id"] == location
+    # 006 T19: the report header shows the address; parts not set come back as None.
+    assert set(place["address"]) == {"street", "city", "state", "postcode", "country"}
     assert place["active"] is True
     assert place["time_zone"]
     other = _call(client, "place", b["tenant_id"], location_id=location)

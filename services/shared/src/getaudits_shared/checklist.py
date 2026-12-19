@@ -410,6 +410,51 @@ def score(content: Content, answers: Answers) -> tuple[float, float]:
     return total, maximum
 
 
+@dataclass(frozen=True)
+class SectionScore:
+    """One top-level section's actual and target (006 FR-006-25); subsections count in it."""
+
+    section_id: str
+    title: str
+    score: float
+    max_score: float
+
+
+def section_scores(content: Content, answers: Answers) -> list[SectionScore]:
+    """`score` split by top-level section, in reading order; empty when scoring is off."""
+    if not content.scoring:
+        return []
+    out: list[SectionScore] = []
+    shown: dict[str, Question] = {}
+    for page in content.pages:
+        for section in page.sections:
+            total = maximum = 0.0
+            questions = [
+                *section.questions,
+                *(q for sub in section.subsections for q in sub.questions),
+            ]
+            for q in questions:
+                if not _visible(q, answers, shown):
+                    continue
+                shown[q.id] = q
+                if q.type not in CHOICE_TYPES:
+                    continue
+                chosen = answers.get(q.id)
+                picked = [o for o in q.options if isinstance(chosen, Sequence) and o.id in chosen]  # type: ignore[union-attr]
+                if any(o.na for o in picked):
+                    continue
+                maximum += _question_max(q)
+                total += sum(o.score or 0 for o in picked)
+            out.append(SectionScore(section.id, section.title, total, maximum))
+    return out
+
+
+def percentage(total: float, maximum: float) -> float | None:
+    """One decimal, half up (BR-003-04), as `Math.round(total * 1000 / max) / 10` is in
+    `@getaudits/checklist`, so the browser and the services agree on every value."""
+    return math.floor(total * 1000 / maximum + 0.5) / 10 if maximum > 0 else None
+
+
 def visible_questions(content: Content, answers: Answers) -> list[Question]:
     """Questions shown for these answers, in reading order (conditions, FR-005-10)."""
     shown: dict[str, Question] = {}

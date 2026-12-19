@@ -1,6 +1,476 @@
 {
   "components": {
     "schemas": {
+      "ActionOut": {
+        "properties": {
+          "actionId": {
+            "title": "Actionid",
+            "type": "string"
+          },
+          "assignees": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueat"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "questionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionid"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actionId",
+          "number",
+          "title",
+          "status",
+          "priority",
+          "dueAt",
+          "questionId",
+          "assignees"
+        ],
+        "title": "ActionOut",
+        "type": "object"
+      },
+      "Address": {
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "postcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postcode"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          }
+        },
+        "title": "Address",
+        "type": "object"
+      },
+      "AnswerGroup": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pageTitle": {
+            "title": "Pagetitle",
+            "type": "string"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "sectionTitle": {
+            "title": "Sectiontitle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pageTitle",
+          "sectionId",
+          "sectionTitle",
+          "items"
+        ],
+        "title": "AnswerGroup",
+        "type": "object"
+      },
+      "AnswerItem": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "answered": {
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "boolean"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId",
+          "text",
+          "type",
+          "answer",
+          "answered",
+          "note",
+          "failed",
+          "files"
+        ],
+        "title": "AnswerItem",
+        "type": "object"
+      },
+      "FileOut": {
+        "properties": {
+          "contentType": {
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "file"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "fileName",
+          "contentType",
+          "url"
+        ],
+        "title": "FileOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Header": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "auditDate": {
+            "format": "date",
+            "title": "Auditdate",
+            "type": "string"
+          },
+          "auditorName": {
+            "title": "Auditorname",
+            "type": "string"
+          },
+          "checklistName": {
+            "title": "Checklistname",
+            "type": "string"
+          },
+          "companyName": {
+            "title": "Companyname",
+            "type": "string"
+          },
+          "locationCode": {
+            "title": "Locationcode",
+            "type": "string"
+          },
+          "locationName": {
+            "title": "Locationname",
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "title": "Submittedat",
+            "type": "string"
+          },
+          "submittedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedbyname"
+          },
+          "submittedLocal": {
+            "format": "date-time",
+            "title": "Submittedlocal",
+            "type": "string"
+          },
+          "timeZone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "versionNumber": {
+            "title": "Versionnumber",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checklistName",
+          "versionNumber",
+          "companyName",
+          "locationName",
+          "locationCode",
+          "address",
+          "timeZone",
+          "auditDate",
+          "submittedAt",
+          "submittedLocal",
+          "auditorName",
+          "submittedByName"
+        ],
+        "title": "Header",
+        "type": "object"
+      },
+      "HistoryPoint": {
+        "properties": {
+          "auditDate": {
+            "format": "date",
+            "title": "Auditdate",
+            "type": "string"
+          },
+          "auditId": {
+            "title": "Auditid",
+            "type": "string"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "reportNo": {
+            "title": "Reportno",
+            "type": "string"
+          }
+        },
+        "required": [
+          "auditId",
+          "reportNo",
+          "auditDate",
+          "percentage",
+          "rating",
+          "current"
+        ],
+        "title": "HistoryPoint",
+        "type": "object"
+      },
+      "Logo": {
+        "properties": {
+          "logoId": {
+            "title": "Logoid",
+            "type": "string"
+          },
+          "placement": {
+            "default": "left",
+            "enum": [
+              "left",
+              "centre",
+              "right"
+            ],
+            "title": "Placement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "logoId"
+        ],
+        "title": "Logo",
+        "type": "object"
+      },
+      "LogosOut": {
+        "properties": {
+          "primary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Logo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secondary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Logo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "primary",
+          "secondary"
+        ],
+        "title": "LogosOut",
+        "type": "object"
+      },
       "MeOut": {
         "description": "Who called, as the access grant says.",
         "properties": {
@@ -23,6 +493,285 @@
           "tenantId"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "ReportModel": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerGroup"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "auditId": {
+            "title": "Auditid",
+            "type": "string"
+          },
+          "confidentiality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidentiality"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerItem"
+            },
+            "title": "Failed",
+            "type": "array"
+          },
+          "header": {
+            "$ref": "#/components/schemas/Header"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPoint"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "logos": {
+            "$ref": "#/components/schemas/LogosOut"
+          },
+          "parts": {
+            "items": {
+              "enum": [
+                "header",
+                "history",
+                "summary",
+                "sections",
+                "failed",
+                "answers",
+                "actions",
+                "setup",
+                "confidentiality"
+              ],
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "reportNo": {
+            "title": "Reportno",
+            "type": "string"
+          },
+          "score": {
+            "$ref": "#/components/schemas/ScoreOut"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "settingsVersion": {
+            "title": "Settingsversion",
+            "type": "integer"
+          },
+          "setup": {
+            "items": {
+              "$ref": "#/components/schemas/SetupOut"
+            },
+            "title": "Setup",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "auditId",
+          "reportNo",
+          "settingsVersion",
+          "title",
+          "description",
+          "confidentiality",
+          "logos",
+          "parts",
+          "header",
+          "score",
+          "history",
+          "summary",
+          "sections",
+          "failed",
+          "answers",
+          "actions",
+          "setup"
+        ],
+        "title": "ReportModel",
+        "type": "object"
+      },
+      "ScoreOut": {
+        "properties": {
+          "failedCount": {
+            "title": "Failedcount",
+            "type": "integer"
+          },
+          "maxScore": {
+            "title": "Maxscore",
+            "type": "number"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "string"
+          },
+          "ratingLabel": {
+            "title": "Ratinglabel",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "maxScore",
+          "percentage",
+          "rating",
+          "ratingLabel",
+          "failedCount"
+        ],
+        "title": "ScoreOut",
+        "type": "object"
+      },
+      "SectionOut": {
+        "properties": {
+          "maxScore": {
+            "title": "Maxscore",
+            "type": "number"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sectionId",
+          "title",
+          "score",
+          "maxScore",
+          "percentage"
+        ],
+        "title": "SectionOut",
+        "type": "object"
+      },
+      "SetupOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "SetupOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       }
     }
@@ -71,6 +820,48 @@
           }
         },
         "summary": "The caller, as the access grant names them"
+      }
+    },
+    "/api/reports/reports/{audit_id}": {
+      "get": {
+        "operationId": "get_report_api_reports_reports__audit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportModel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The report of a submitted audit (FR-006-25)",
+        "tags": [
+          "reports"
+        ]
       }
     }
   }
