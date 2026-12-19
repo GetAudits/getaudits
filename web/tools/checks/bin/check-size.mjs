@@ -32,7 +32,11 @@ export function measureHost(dist) {
   return measure(dist, importClosure(dist, refs));
 }
 
-/** Remote: remoteEntry.js and its imports, plus the exposed modules' sync and async JS and CSS. */
+/**
+ * Remote (plan A10 of feature 002): the first load is remoteEntry.js, its imports and the exposed
+ * modules' sync JS and CSS. Each async (lazily loaded) asset is measured on its own, with only
+ * the files the first load does not already bring, and returned in `lazy`.
+ */
 export function measureRemote(dist) {
   const files = listFiles(dist);
   if (!files.includes("mf-manifest.json")) {
@@ -40,14 +44,25 @@ export function measureRemote(dist) {
   }
   const manifest = JSON.parse(read(dist, "mf-manifest.json"));
   const entry = manifest.metaData?.remoteEntry?.name ?? "remoteEntry.js";
-  const exposed = (manifest.exposes ?? []).flatMap((e) => [
-    ...(e.assets?.js?.sync ?? []),
-    ...(e.assets?.js?.async ?? []),
-    ...(e.assets?.css?.sync ?? []),
-    ...(e.assets?.css?.async ?? []),
-  ]);
-  if (exposed.length === 0) throw new BuildShapeError(`${dist}/mf-manifest.json lists no exposed assets.`);
-  return measure(dist, importClosure(dist, [entry, ...exposed]));
+  const exposes = manifest.exposes ?? [];
+  const sync = exposes.flatMap((e) => [...(e.assets?.js?.sync ?? []), ...(e.assets?.css?.sync ?? [])]);
+  const lazy = exposes.flatMap((e) => [...(e.assets?.js?.async ?? []), ...(e.assets?.css?.async ?? [])]);
+  if (sync.length + lazy.length === 0) {
+    throw new BuildShapeError(`${dist}/mf-manifest.json lists no exposed assets.`);
+  }
+  const first = importClosure(dist, [entry, ...sync]);
+  const loaded = new Set(first);
+  const chunks = [...new Set(lazy)]
+    .filter((name) => !loaded.has(name))
+    .sort()
+    .map((name) => ({
+      name,
+      ...measure(
+        dist,
+        importClosure(dist, [name]).filter((n) => !loaded.has(n)),
+      ),
+    }));
+  return { ...measure(dist, first), lazy: chunks };
 }
 
 function report(label, result, budgetKb, log) {
@@ -70,7 +85,15 @@ export function main(argv, { budgets, log }) {
   const [mode, a, b] = argv;
   try {
     if (mode === "host" && a) return report("host", measureHost(a), budgets.host, log);
-    if (mode === "remote" && a) return report("remote", measureRemote(a), budgets.remote, log);
+    if (mode === "remote" && a) {
+      const result = measureRemote(a);
+      const lazyBudget = budgets.remoteLazyChunk ?? budgets.remote;
+      let code = report("remote", result, budgets.remote, log);
+      for (const chunk of result.lazy) {
+        code = Math.max(code, report(`remote lazy ${chunk.name}`, chunk, lazyBudget, log));
+      }
+      return code;
+    }
     if (mode === "first-load" && a && b) {
       const host = measureHost(a);
       const remote = measureRemote(b);

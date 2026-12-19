@@ -670,3 +670,104 @@
   color: var(--ga-color-text-muted);
   font-size: var(--ga-font-size-sm);
 }
+
+/* Stepper (feature 002) */
+.ga-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-4);
+  margin: 0 0 var(--ga-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.ga-stepper__step {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  color: var(--ga-color-text-muted);
+}
+
+.ga-stepper__step--current {
+  color: var(--ga-color-text);
+  font-weight: 600;
+}
+
+.ga-stepper__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: 50%;
+}
+
+.ga-stepper__step--current .ga-stepper__number {
+  background: var(--ga-color-primary);
+  border-color: var(--ga-color-primary);
+  color: var(--ga-color-on-primary);
+}
+
+.ga-stepper__link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ga-color-link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Tree view */
+.ga-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-tree__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  min-height: 2.25rem;
+  padding-block: var(--ga-space-1);
+  border-radius: var(--ga-radius);
+  cursor: pointer;
+}
+
+.ga-tree__item:focus-visible {
+  outline: 2px solid var(--ga-color-focus);
+  outline-offset: -2px;
+}
+
+.ga-tree__item--selected {
+  background: var(--ga-color-sidebar-active-bg);
+}
+
+.ga-tree__twisty {
+  width: 1rem;
+  text-align: center;
+}
+
+.ga-tree__meta {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+/* Column chooser */
+.ga-chooser {
+  position: relative;
+  display: inline-block;
+}
+
+.ga-chooser__panel {
+  position: absolute;
+  z-index: 10;
+  min-width: 12rem;
+  margin: var(--ga-space-1) 0 0;
+  padding: var(--ga-space-3);
+  background: var(--ga-color-surface-raised);
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+}
