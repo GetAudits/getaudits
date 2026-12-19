@@ -5,6 +5,7 @@
     uv run python tools/local-stack.py issuer     fake token issuer on 127.0.0.1:8701
     uv run python tools/local-stack.py platform   platform service (uvicorn) on 127.0.0.1:8702
     uv run python tools/local-stack.py forms      forms service (uvicorn) on 127.0.0.1:8703
+    uv run python tools/local-stack.py schedules  schedules service (uvicorn) on 127.0.0.1:8704
 
 Postgres comes from docker compose (`docker compose up -d`, port 5433) or
 GETAUDITS_TEST_DATABASE_URL. Local only: throwaway passwords, nothing leaves this machine.
@@ -29,6 +30,7 @@ from sqlalchemy.engine import make_url
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM_DIR = ROOT / "services" / "platform"
 FORMS_DIR = ROOT / "services" / "forms"
+SCHEDULES_DIR = ROOT / "services" / "schedules"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -38,11 +40,13 @@ DATABASE_PATTERN = re.compile(r"(getaudits_e2e|ga_e2e_test_[0-9a-f]{8})")
 # Same throwaway value as the platform tests: the role is cluster-wide, so both must agree.
 APP_PASSWORD = "platform-app-local-test"  # noqa: S105 (local test cluster only)
 FORMS_PASSWORD = "forms-app-local-test"  # noqa: S105 (same value as the forms tests)
+SCHEDULES_PASSWORD = "schedules-app-local-test"  # noqa: S105 (same value as the schedules tests)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 ISSUER_PORT = 8701
 PLATFORM_PORT = 8702
 FORMS_PORT = 8703
+SCHEDULES_PORT = 8704
 CLIENT_ID = "e2e-client"
 SEED_PREFIX = "E2E"
 
@@ -64,6 +68,10 @@ def app_url(url: str, name: str) -> str:
 
 def forms_url(url: str, name: str) -> str:
     return with_database(url, name, "forms_app", FORMS_PASSWORD)
+
+
+def schedules_url(url: str, name: str) -> str:
+    return with_database(url, name, "schedules_app", SCHEDULES_PASSWORD)
 
 
 def _upgrade(service_dir: Path, owner_url: str) -> None:
@@ -96,8 +104,13 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     # Each service migrates its own schema in the one database, as in AWS (003 T17).
     _upgrade(PLATFORM_DIR, owner_url)
     _upgrade(FORMS_DIR, owner_url)
+    _upgrade(SCHEDULES_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
-        for role, password in (("platform_app", APP_PASSWORD), ("forms_app", FORMS_PASSWORD)):
+        for role, password in (
+            ("platform_app", APP_PASSWORD),
+            ("forms_app", FORMS_PASSWORD),
+            ("schedules_app", SCHEDULES_PASSWORD),
+        ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(
                     sql.Identifier(role), sql.Literal(password)
@@ -138,9 +151,18 @@ def platform_env(url: str, name: str) -> dict[str, str]:
 
 
 def forms_env(url: str, name: str) -> dict[str, str]:
+    return _module_env(forms_url(url, name))
+
+
+def schedules_env(url: str, name: str) -> dict[str, str]:
+    return _module_env(schedules_url(url, name))
+
+
+def _module_env(database_url: str) -> dict[str, str]:
+    """A module service: its own app role, and the platform's access grant keys (ADR-005)."""
     issuer = f"http://127.0.0.1:{ISSUER_PORT}"
     return {
-        "GETAUDITS_DATABASE_URL": forms_url(url, name),
+        "GETAUDITS_DATABASE_URL": database_url,
         "GETAUDITS_REGION": "local",
         "GETAUDITS_COGNITO_ISSUER": issuer,
         "GETAUDITS_COGNITO_CLIENT_ID": CLIENT_ID,
@@ -192,6 +214,10 @@ def main(argv: list[str]) -> int:
         )
     if cmd == "forms":
         return serve("getaudits_forms.main:app", FORMS_PORT, forms_env(admin_url(), DATABASE))
+    if cmd == "schedules":
+        return serve(
+            "getaudits_schedules.main:app", SCHEDULES_PORT, schedules_env(admin_url(), DATABASE)
+        )
     print(__doc__)
     return 2
 

@@ -3,9 +3,9 @@
     cdk synth -c stage=dev -c region=<region>        (or stage=pilot)
 
 The region comes only from context, never a literal (plan A5). Optional context:
-`platform_api_domain` and `forms_api_domain` add the CloudFront behaviours for /api/platform/*
-and /api/forms/* once those stacks exist (runbook). Each service stack needs the image tag that
-is live: `platform_image_tag`, `forms_image_tag`.
+`platform_api_domain`, `forms_api_domain` and `schedules_api_domain` add the CloudFront behaviours
+for /api/<service>/* once those stacks exist (runbook). Each service stack needs the image tag
+that is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import aws_cdk as cdk
 from stacks.base import BaseStack
 from stacks.forms import FormsStack
 from stacks.platform import PlatformStack
+from stacks.schedules import SchedulesStack
 
 STAGES = ("dev", "pilot")
 
@@ -30,7 +31,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
     if not region:
         raise ValueError("context region is required (cdk synth -c region=<region>)")
     tags = {}
-    for service in ("platform", "forms"):
+    for service in ("platform", "forms", "schedules"):
         tag = app.node.try_get_context(f"{service}_image_tag")
         if not tag:
             raise ValueError(
@@ -45,6 +46,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         stage=stage,
         platform_api_domain=app.node.try_get_context("platform_api_domain"),
         forms_api_domain=app.node.try_get_context("forms_api_domain"),
+        schedules_api_domain=app.node.try_get_context("schedules_api_domain"),
         env=env,
     )
     platform = PlatformStack(
@@ -62,6 +64,15 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         platform=platform,
         stage=stage,
         image_tag=tags["forms"],
+        env=env,
+    )
+    SchedulesStack(
+        app,
+        f"getaudits-{stage}-schedules",
+        base=base,
+        platform=platform,
+        stage=stage,
+        image_tag=tags["schedules"],
         env=env,
     )
     cdk.Tags.of(app).add("project", "getaudits")

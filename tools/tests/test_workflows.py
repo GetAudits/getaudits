@@ -24,6 +24,8 @@ DEPLOY_JOBS = {
     "deploy-configuration": "configuration",
     "deploy-forms": "forms",
     "deploy-forms-remote": "forms_remote",
+    "deploy-schedules": "schedules",
+    "deploy-schedules-remote": "schedules_remote",
 }
 
 # job -> commands that must appear in it
@@ -170,7 +172,7 @@ def test_image_builds_only_when_its_recipe_changed() -> None:
 
 def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None:
     block = JOBS["e2e"]
-    assert "needs: [changes, platform, forms, web]" in block
+    assert "needs: [changes, platform, forms, schedules, web]" in block
     cond = condition(block)
     assert "needs.changes.outputs.e2e == 'true'" in cond
     assert "!contains(needs.*.result, 'failure')" in cond
@@ -234,12 +236,12 @@ def test_only_deploy_jobs_on_main_get_aws_tokens() -> None:
 
 
 def test_service_deploys_migrate_before_the_api_moves() -> None:
-    for job in ("deploy-platform", "deploy-forms"):
+    for job in ("deploy-platform", "deploy-forms", "deploy-schedules"):
         block = JOBS[job]
         assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job
 
 
 def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
     """The manifest tool adds a remote's first entry (conditional write), not inline scripts."""
-    for job in ("deploy-configuration", "deploy-forms-remote"):
+    for job in ("deploy-configuration", "deploy-forms-remote", "deploy-schedules-remote"):
         assert "writeFileSync" not in JOBS[job], job

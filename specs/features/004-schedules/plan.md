@@ -102,13 +102,13 @@ Permission builder: extras checkboxes per row (A5); the review step lists them.
 ## AWS resources
 
 - Schedules stack from `ServiceStack`: API and migration functions, HTTP API, RDS Proxy, `schedules_app` secret, alarm; env `GETAUDITS_ACCESS_JWKS_URL`.
-- EventBridge rule (daily, 02:00 UTC) invoking the API image with the `extend` handler; alarm on errors.
+- EventBridge rule (daily, 02:00 UTC) invoking the extend function: the schedules image running `getaudits_schedules.extend_app` behind the Lambda Web Adapter, as `schedules_app` through the proxy. It lists due tenants with `schedules.tenants_to_extend(until)` (migration 0004: tenant ids only, through the no-login role `schedules_job`, which may read three columns) and extends each tenant in its own transaction. Alarms on function errors and on the app's "extension failed" log line (changed in T15).
 - Base stack: `getaudits-<stage>-schedules` image repository; CloudFront route `/api/schedules/*`.
 - CI: areas `schedules` and `remote-schedules`; deploy jobs as forms.
 
 ## Local development
 
-`tools/local-stack.py` starts the schedules service on port 8704 after its migrations; the gateway routes `/api/schedules/*`; `pnpm e2e` builds the schedules remote and lists it in the local `remotes.json`. `uv run python -m getaudits_schedules.extend` runs the daily job by hand.
+`tools/local-stack.py` starts the schedules service on port 8704 after its migrations; the gateway routes `/api/schedules/*`; `pnpm e2e` builds the schedules remote and lists it in the local `remotes.json`. `uv run python -m getaudits_schedules.extend_app` (with `GETAUDITS_DATABASE_URL`) runs the daily job by hand.
 
 ## Test plan
 

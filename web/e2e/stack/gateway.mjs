@@ -1,6 +1,7 @@
 /* global process, console, fetch, Buffer, URL */
 // One origin for the browser, standing in for CloudFront (plan, AWS: behaviours):
 //   /api/forms/*            -> forms service (127.0.0.1:8703)
+//   /api/schedules/*        -> schedules service (127.0.0.1:8704)
 //   /api/*                  -> platform service (127.0.0.1:8702)
 //   /issuer/*               -> fake issuer (127.0.0.1:8701), so the browser needs no CORS
 //   /remotes.json           -> local remote store, Cache-Control: no-cache (research Q7)
@@ -10,7 +11,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { Readable } from "node:stream";
-import { CDN_DIR, FORMS_PORT, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT } from "./config.mjs";
+import { CDN_DIR, FORMS_PORT, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT, SCHEDULES_PORT } from "./config.mjs";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -69,6 +70,7 @@ const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://gateway.local");
   const path = url.pathname;
   if (path.startsWith("/api/forms/")) return proxy(req, res, `http://127.0.0.1:${FORMS_PORT}${path}${url.search}`);
+  if (path.startsWith("/api/schedules/")) return proxy(req, res, `http://127.0.0.1:${SCHEDULES_PORT}${path}${url.search}`);
   if (path.startsWith("/api/")) return proxy(req, res, `http://127.0.0.1:${PLATFORM_PORT}${path}${url.search}`);
   if (path.startsWith("/issuer/")) {
     return proxy(req, res, `http://127.0.0.1:${ISSUER_PORT}${path.slice("/issuer".length)}${url.search}`);

@@ -1,12 +1,23 @@
 /* global process, console */
 // Prepares the end to end stack (T24): builds the host with the fake sign-in, builds the
-// configuration remote as two versions and the forms remote (003 T17) into a local remote store
-// laid out like the web bucket, writes remotes.json, builds the manifest tool and recreates the
-// seeded database with both service schemas.
+// configuration remote as two versions, the forms remote (003 T17) and the schedules remote
+// (004 T15) into a local remote store laid out like the web bucket, writes remotes.json, builds
+// the manifest tool and recreates the seeded database with every service schema.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { CDN_DIR, FORMS_VERSION, GATEWAY, HOST_DIR, REPO, STACK_DIR, VERSIONS, remoteBase, remoteEntry } from "./config.mjs";
+import {
+  CDN_DIR,
+  FORMS_VERSION,
+  GATEWAY,
+  HOST_DIR,
+  REPO,
+  SCHEDULES_VERSION,
+  STACK_DIR,
+  VERSIONS,
+  remoteBase,
+  remoteEntry,
+} from "./config.mjs";
 
 function run(label, command, args, options = {}) {
   console.log(`\n> ${label}`);
@@ -63,6 +74,19 @@ run(`build forms ${FORMS_VERSION}`, "pnpm", [
   env: { ...process.env, REMOTE_BASE_URL: remoteBase("forms", FORMS_VERSION) },
 });
 
+const schedulesCwd = join(REPO, "web/remotes/schedules");
+run(`build schedules ${SCHEDULES_VERSION}`, "pnpm", [
+  "exec",
+  "vite",
+  "build",
+  "--outDir",
+  relative(schedulesCwd, join(CDN_DIR, "remotes/schedules", SCHEDULES_VERSION)),
+  "--emptyOutDir",
+], {
+  cwd: schedulesCwd,
+  env: { ...process.env, REMOTE_BASE_URL: remoteBase("schedules", SCHEDULES_VERSION) },
+});
+
 const manifest = {
   schema: 1,
   remotes: [
@@ -81,6 +105,14 @@ const manifest = {
       label: "Forms",
       path: "forms",
       requires: { anyFeature: ["feat:checklists"] },
+    },
+    {
+      name: "schedules",
+      version: SCHEDULES_VERSION,
+      entry: remoteEntry("schedules", SCHEDULES_VERSION),
+      label: "Schedules",
+      path: "schedules",
+      requires: { anyFeature: ["feat:schedules"] },
     },
   ],
 };

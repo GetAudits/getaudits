@@ -49,6 +49,13 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
         with psycopg.connect(stack.forms_url(ADMIN_URL, name)) as conn:
             assert conn.execute("SELECT current_user").fetchone() == ("forms_app",)
             assert conn.execute("SELECT count(*) FROM forms.checklists").fetchone() == (0,)
+        # 004 T15: and the schedules schema, with the daily job's tenant list.
+        with psycopg.connect(stack.schedules_url(ADMIN_URL, name)) as conn:
+            assert conn.execute("SELECT current_user").fetchone() == ("schedules_app",)
+            assert conn.execute("SELECT count(*) FROM schedules.schedules").fetchone() == (0,)
+            assert conn.execute(
+                "SELECT count(*) FROM schedules.tenants_to_extend('2100-01-01')"
+            ).fetchone() == (0,)
         from getaudits_shared.access_grant import LocalSigner
 
         assert LocalSigner.from_pem_file(tmp_path / stack.ACCESS_KEY).public_key() is not None
@@ -98,3 +105,14 @@ def test_forms_environment_verifies_grants_from_the_platform() -> None:
         f"http://127.0.0.1:{stack.PLATFORM_PORT}/api/platform/access-keys.json"
     )
     assert stack.FORMS_PORT == 8703
+
+
+def test_schedules_environment_verifies_grants_from_the_platform() -> None:
+    env = stack.schedules_env(ADMIN_URL, "getaudits_e2e")
+    assert "schedules_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_DATABASE_URL"].endswith("/getaudits_e2e")
+    assert env["GETAUDITS_COGNITO_ISSUER"] == f"http://127.0.0.1:{stack.ISSUER_PORT}"
+    assert env["GETAUDITS_ACCESS_JWKS_URL"] == (
+        f"http://127.0.0.1:{stack.PLATFORM_PORT}/api/platform/access-keys.json"
+    )
+    assert stack.SCHEDULES_PORT == 8704
