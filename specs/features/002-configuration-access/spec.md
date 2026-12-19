@@ -113,7 +113,7 @@ An organisation cannot run audits until it has said who works for it, what each 
 | ID | Requirement |
 |---|---|
 | FR-002-37 | The Custom fields list shall show field name, display name, type, association name, mandatory, in app and status, with filters for each. |
-| FR-002-38 | The system shall let an administrator create and edit a custom field with a field name (unique in the tenant), optional display name, type (text, number, email, list with single choice, list with multiple choice, with its options), optional default value, mandatory, and show in app. |
+| FR-002-38 | The system shall let an administrator create and edit a custom field with a field name (unique in the tenant), optional display name, type (text, number, email, list with single choice, list with multiple choice, with its options), optional default value, mandatory, and show in app. The type is fixed once the field exists, because stored answers depend on it; options, default and flags stay editable. |
 | FR-002-39 | When the display name is blank, the field name is shown. Several fields may share a display name. Stored answers and associations stay linked to the field, so renaming never changes past data. |
 
 ### Associations

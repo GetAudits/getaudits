@@ -14,6 +14,12 @@ export const REQUIRED_FEATURES: Record<string, string[]> = {
   "feat:roles": ["role:portal:view", "role:portal:create", "role:portal:edit", "role:portal:archive"],
   "feat:policies": ["policy:portal:view", "policy:portal:create", "policy:portal:edit", "policy:portal:archive"],
   "feat:tags": ["tag:portal:view", "tag:portal:create", "tag:portal:edit", "tag:portal:archive"],
+  "feat:custom_fields": [
+    "custom_field:portal:view",
+    "custom_field:portal:create",
+    "custom_field:portal:edit",
+    "custom_field:portal:archive",
+  ],
   "feat:departments": [
     "department:portal:view",
     "department:portal:create",
@@ -52,6 +58,12 @@ export const ACTIONS = {
     create: "policy:portal:create",
     edit: "policy:portal:edit",
     archive: "policy:portal:archive",
+  },
+  customField: {
+    view: "custom_field:portal:view",
+    create: "custom_field:portal:create",
+    edit: "custom_field:portal:edit",
+    archive: "custom_field:portal:archive",
   },
   department: {
     view: "department:portal:view",
