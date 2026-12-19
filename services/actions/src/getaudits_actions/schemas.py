@@ -561,3 +561,33 @@ class ExtensionPage(_Camel):
     page: int
     size: int
     counts: dict[str, int]
+
+
+# The actions list (006 T10).
+
+
+class OverviewOut(_Camel):
+    """Counts by status for the list's filters, status aside (FR-006-16)."""
+
+    all: int
+    open: int
+    in_progress: int
+    submitted: int
+    rejected: int
+    closed: int
+    overdue: int
+
+
+class Option(_Camel):
+    id: str
+    name: str
+
+
+class FilterOptionsOut(_Camel):
+    companies: list[Option]
+    locations: list[Option]
+    checklists: list[Option]
+    assignees: list[Option]
+    action_types: list[str]
+    priorities: list[str]
+    department_ids: list[str]
