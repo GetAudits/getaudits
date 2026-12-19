@@ -15,6 +15,7 @@ from getaudits_shared.ids import new_id
 from getaudits_shared.pagination import Page
 
 from getaudits_forms.access import ARCHIVE, CREATE, EDIT, VIEW, Context, FormsContext, path_id
+from getaudits_forms.events import checklist_changed
 from getaudits_forms.repo import checklists as repo
 from getaudits_forms.schemas import ChecklistIn, ChecklistOut, ChecklistQuery
 
@@ -135,6 +136,7 @@ async def update_checklist(ctx: Context, checklist_id: str, body: ChecklistIn) -
     details = body.model_dump()
     await repo.update_details(ctx.cur, cid, details, ctx.user_id)
     await _log(ctx, "update", _details(row), {**_details(row), **details})
+    await checklist_changed(ctx.cur, cid)
     return await checklist_out(ctx, cid)
 
 
@@ -148,6 +150,7 @@ async def archive_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
         raise ApiError(409, "already_archived", "Checklist is already archived")
     await repo.set_status(ctx.cur, cid, repo.ARCHIVED, ctx.user_id)
     await _log(ctx, "archive", _details(row), {**_details(row), "status": repo.ARCHIVED})
+    await checklist_changed(ctx.cur, cid)
     return await checklist_out(ctx, cid)
 
 
@@ -162,6 +165,7 @@ async def restore_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
         raise ApiError(409, "duplicate_name", "Rename the active checklist with this name first")
     await repo.set_status(ctx.cur, cid, repo.ACTIVE, ctx.user_id)
     await _log(ctx, "restore", _details(row), {**_details(row), "status": repo.ACTIVE})
+    await checklist_changed(ctx.cur, cid)
     return await checklist_out(ctx, cid)
 
 

@@ -23,6 +23,7 @@ from getaudits_forms.access import (
     FormsContext,
     path_id,
 )
+from getaudits_forms.events import checklist_changed
 from getaudits_forms.repo import checklists as checklists_repo
 from getaudits_forms.repo import library as repo
 from getaudits_forms.routes.checklists import archive_checklist, locked_checklist
@@ -80,6 +81,7 @@ async def _assign_department(ctx: FormsContext, checklist_id: str, department_id
     before = {"department_ids": list(row["department_ids"])}
     after = {"department_ids": [*row["department_ids"], department_id]}
     await _log(ctx, "checklist", cid, "update", before, after)
+    await checklist_changed(ctx.cur, cid)
 
 
 async def _one(ctx: FormsContext, body: BulkIn, checklist_id: str) -> None:

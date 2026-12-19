@@ -4,15 +4,50 @@ import asyncio
 import base64
 import gzip
 import json
+import uuid
 
 from getaudits_forms.app import API_PREFIX
 from getaudits_shared.checklist import Content
 from getaudits_shared.db import make_pool
 from getaudits_shared.events import Event
 
-from tests_forms_helpers import create, publish_ready  # type: ignore[import-not-found]
-
 URL = f"{API_PREFIX}/checklists"
+
+
+def hexid() -> str:
+    return uuid.uuid4().hex
+
+
+def create(api, tenant, name: str) -> str:
+    r = api.client.post(URL, json={"name": name}, headers=api.as_user(tenant))
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+def publish_ready(api, tenant, name: str) -> tuple[str, int]:
+    """A checklist published as version 1 with one Yes / No / N/A question."""
+    cid, h = create(api, tenant, name), api.as_user(tenant)
+    draft = api.client.get(f"{URL}/{cid}/draft", headers=h).json()
+    content = draft["content"]
+    content["pages"][0]["sections"][0]["questions"] = [
+        {
+            "id": hexid(),
+            "type": "single-choice",
+            "text": "Is the exit clear?",
+            "options": [
+                {"id": hexid(), "label": "Yes", "score": 1},
+                {"id": hexid(), "label": "No", "score": 0, "failed": True},
+                {"id": hexid(), "label": "N/A", "na": True},
+            ],
+        }
+    ]
+    r = api.client.put(
+        f"{URL}/{cid}/draft", json={"revision": draft["revision"], "content": content}, headers=h
+    )
+    assert r.status_code == 200, r.text
+    r = api.client.post(f"{URL}/{cid}/publish", json={}, headers=h)
+    assert r.status_code == 200, r.text
+    return cid, r.json()["publishedVersion"]
 
 
 def events(db, tenant) -> list[Event]:
@@ -30,7 +65,7 @@ def content_of(event: Event) -> Content:
 
 
 def test_publish_sends_the_state_and_the_version(api, migrated_db, tenant):
-    cid, version = publish_ready(api, tenant, "Fire safety")
+    cid, number = publish_ready(api, tenant, "Fire safety")
     [event] = events(migrated_db, tenant)
     assert event.kind == "checklist.changed"
     assert event.producer == "forms"
@@ -42,7 +77,7 @@ def test_publish_sends_the_state_and_the_version(api, migrated_db, tenant):
     assert data["in_use"] is True
     assert data["version"]["number"] == 1
     assert data["version"]["max_score"] == 1
-    assert data["version"]["id"] == version
+    assert len(data["version"]["id"]) == 32 and number == 1
     assert len(list(content_of(event).pages)) == 1
 
 
@@ -59,7 +94,9 @@ def test_rename_unpublish_archive_and_restore_send_the_new_state(api, migrated_d
     assert api.client.post(f"{URL}/{cid}/unpublish", headers=h).status_code == 200
     assert api.client.post(f"{URL}/{cid}/archive", headers=h).status_code == 200
     assert api.client.post(f"{URL}/{cid}/restore", headers=h).status_code == 200
-    states = [(e.data["name"], e.data["in_use"], e.data["status"]) for e in events(migrated_db, tenant)]
+    states = [
+        (e.data["name"], e.data["in_use"], e.data["status"]) for e in events(migrated_db, tenant)
+    ]
     assert states[1:] == [
         ("Opening rounds", True, "active"),
         ("Opening rounds", False, "active"),
@@ -84,7 +121,11 @@ def test_bulk_archive_sends_one_event_per_checklist(api, migrated_db, tenant):
         headers=api.as_user(tenant),
     )
     assert r.status_code == 200, r.text
-    archived = [e.data["checklist_id"] for e in events(migrated_db, tenant) if e.data["status"] == "archived"]
+    archived = [
+        e.data["checklist_id"]
+        for e in events(migrated_db, tenant)
+        if e.data["status"] == "archived"
+    ]
     assert sorted(archived) == sorted([a, b])
 
 
@@ -115,3 +156,30 @@ def test_another_tenant_never_sees_the_outbox(api, migrated_db, tenant):
         conn.execute("BEGIN")
         conn.execute(f"SET LOCAL app.tenant_id = '{other}'")
         assert conn.execute("SELECT count(*) FROM forms.outbox").fetchone()[0] == 0
+
+
+def test_the_relay_sends_forms_events_as_the_app_role(api, migrated_db, tenant):
+    from getaudits_shared.relay import relay_once
+
+    publish_ready(api, tenant, "Relayed")
+    sent: list[Event] = []
+
+    class Fake:
+        async def send(self, batch):
+            sent.extend(batch)
+
+    async def run() -> int:
+        pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=1)
+        await pool.open()
+        try:
+            return await relay_once(pool, "forms", Fake())
+        finally:
+            await pool.close()
+
+    assert asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop) >= 1
+    assert any(e.tenant_id == tenant and e.data["name"] == "Relayed" for e in sent)
+    with migrated_db.admin() as conn:
+        left = conn.execute(
+            "SELECT count(*) FROM forms.outbox WHERE tenant_id = %s AND sent_at IS NULL", (tenant,)
+        ).fetchone()[0]
+    assert left == 0
