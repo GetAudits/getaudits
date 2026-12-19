@@ -156,7 +156,13 @@ def test_every_consuming_service_has_a_local_consumer() -> None:
 
 def test_the_relay_reads_each_outbox_as_its_own_service() -> None:
     targets = stack.relay_targets(ADMIN_URL, "getaudits_e2e")
-    assert [schema for schema, _ in targets] == ["forms", "schedules", "audits", "actions"]
+    assert [schema for schema, _ in targets] == [
+        "forms",
+        "schedules",
+        "audits",
+        "actions",
+        "reports",
+    ]
     for schema, url in targets:
         assert f"{schema}_app" in url
         assert url.endswith("/getaudits_e2e")
@@ -171,3 +177,11 @@ def test_actions_consumer_reaches_the_platform_internal_app() -> None:
     assert env["GETAUDITS_PLATFORM_INVOKE_URL"] == "http://127.0.0.1:8722/invoke"
     internal = stack.platform_internal_env(ADMIN_URL, "getaudits_e2e")
     assert "platform_app" in internal["GETAUDITS_DATABASE_URL"]
+
+
+def test_reports_consumer_and_relay_use_the_reports_role() -> None:
+    """006 T18 (plan A1, A14): reports keeps its copies with its own role and relays its outbox."""
+    assert stack.CONSUMER_PORTS["reports"] == 8717
+    env = stack.consumer_env(ADMIN_URL, "getaudits_e2e", "reports")
+    assert "reports_app" in env["GETAUDITS_DATABASE_URL"]
+    assert "reports" in stack.RELAY_SCHEMAS

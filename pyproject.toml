@@ -14,6 +14,7 @@ dev = [
   "getaudits-forms",
   "getaudits-schedules",
   "getaudits-actions",
+  "getaudits-reports",
   "getaudits-audits",
   "getaudits-infra",
   "httpx2",
@@ -28,6 +29,7 @@ getaudits-platform = { workspace = true }
 getaudits-forms = { workspace = true }
 getaudits-schedules = { workspace = true }
 getaudits-actions = { workspace = true }
+getaudits-reports = { workspace = true }
 getaudits-audits = { workspace = true }
 getaudits-infra = { workspace = true }
 

@@ -114,6 +114,17 @@ def test_actions_takes_the_audit_events():
     assert "actions" in SERVICES
 
 
+def test_reports_takes_the_audit_events_and_action_changes():
+    """006 T18 (plan A2, A14): reports keeps copies and withdraws them on reopen and archive."""
+    assert set(kinds_for("reports")) == {
+        "audit.submitted",
+        "audit.reopened",
+        "audit.archived",
+        "action.changed",
+    }
+    assert "reports" in SERVICES
+
+
 async def test_http_transport_skips_kinds_with_no_consumer_yet():
     posts: list[tuple[str, str]] = []
     transport = HttpTransport({}, post=lambda url, body: posts.append((url, body)))

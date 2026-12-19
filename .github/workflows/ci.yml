@@ -7,6 +7,7 @@ name: CI
 #            ├─ schedules ─┤
 #            ├─ audits ────┤
 #            ├─ actions ───┤
+#            ├─ reports ───┤
 #            ├─ web ───────┼─ e2e ─┬─ gate (pull requests: result and automatic merge)
 #            ├─ infra ─────┤       ├─ deploy-platform, deploy-forms, deploy-schedules, deploy-audits
 #            └─ templates ─┘       ├─ deploy-host            (main only, after AWS setup)
@@ -59,6 +60,8 @@ jobs:
       audits_image: ${{ steps.areas.outputs.audits_image }}
       actions: ${{ steps.areas.outputs.actions }}
       actions_image: ${{ steps.areas.outputs.actions_image }}
+      reports: ${{ steps.areas.outputs.reports }}
+      reports_image: ${{ steps.areas.outputs.reports_image }}
       web: ${{ steps.areas.outputs.web }}
       web_all: ${{ steps.areas.outputs.web_all }}
       host: ${{ steps.areas.outputs.host }}
@@ -319,6 +322,48 @@ jobs:
         if: needs.changes.outputs.actions_image == 'true'
         run: docker build -f services/actions/Dockerfile -t getaudits-actions:ci .
 
+  reports:
+    needs: changes
+    if: needs.changes.outputs.reports == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: getaudits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GETAUDITS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/getaudits
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check services/reports
+      - run: uv run ruff format --check services/reports
+      - run: uv run pytest services/reports
+      - name: OpenAPI file is up to date
+        run: uv run python -m getaudits_reports.export_openapi --check
+      - name: No breaking API change against the base
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          if git show "origin/$GITHUB_BASE_REF:services/reports/openapi.json" > "$RUNNER_TEMP/base-reports-openapi.json"; then
+            uv run python -m getaudits_reports.export_openapi --against "$RUNNER_TEMP/base-reports-openapi.json"
+          else
+            echo "No reports OpenAPI file on the base branch yet."
+          fi
+      - name: Build the image
+        if: needs.changes.outputs.reports_image == 'true'
+        run: docker build -f services/reports/Dockerfile -t getaudits-reports:ci .
+
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -419,7 +464,7 @@ jobs:
             npx --yes aws-cdk@2.1151.0 synth -c stage="$stage" -c region="$REGION" \
               -c platform_image_tag=ci -c forms_image_tag=ci -c schedules_image_tag=ci \
               -c audits_image_tag=ci \
-              -c actions_image_tag=ci \
+              -c actions_image_tag=ci -c reports_image_tag=ci \
               --no-notices > /dev/null
           done
 
@@ -442,7 +487,7 @@ jobs:
       - run: uv run python tools/check_templates.py
 
   e2e:
-    needs: [changes, platform, forms, schedules, audits, actions, web]
+    needs: [changes, platform, forms, schedules, audits, actions, reports, web]
     # After the services and web: skipped ones are fine, failed or cancelled ones stop it.
     if: >-
       always() && needs.changes.outputs.e2e == 'true' &&
@@ -492,7 +537,7 @@ jobs:
     # Last node for pull requests: the one result to watch, then the automatic merge (no
     # approval needed, product owner 19-12-2026). It starts only when every job above has
     # finished, so it never polls for long; the short wait covers the review bot, if on.
-    needs: [changes, repo, platform, forms, schedules, audits, actions, web, infra, templates, e2e]
+    needs: [changes, repo, platform, forms, schedules, audits, actions, reports, web, infra, templates, e2e]
     if: >-
       always() && github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false

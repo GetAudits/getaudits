@@ -86,6 +86,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
+    # the reports service (feature 006 T18): ruff, pytest against Postgres, and its image
+    "reports": ["services/reports/", "services/shared/", *_PYTHON_ROOT],
+    "reports_image": [
+        "services/reports/Dockerfile",
+        "services/reports/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     # one pnpm install; lint, test and build of the affected workspace packages
     "web": [
         "web/",
@@ -174,6 +182,7 @@ AREAS: dict[str, list[str]] = {
         "services/schedules/",
         "services/audits/",
         "services/actions/",
+        "services/reports/",
         "services/shared/",
         "tools/local-stack.py",
         "pnpm-lock.yaml",

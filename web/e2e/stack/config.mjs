@@ -17,7 +17,7 @@ export const FORMS_PORT = 8703;
 export const SCHEDULES_PORT = 8704;
 export const AUDITS_PORT = 8705;
 /** Event consumer apps (tools/local-stack.py CONSUMER_PORTS). */
-export const CONSUMER_PORTS = { audits: 8714, schedules: 8715, actions: 8716 };
+export const CONSUMER_PORTS = { audits: 8714, schedules: 8715, actions: 8716, reports: 8717 };
 /** The platform's internal app (tools/local-stack.py PLATFORM_INTERNAL_PORT; 006 plan A3). */
 export const PLATFORM_INTERNAL_PORT = 8722;
 export const GATEWAY = `http://127.0.0.1:${GATEWAY_PORT}`;
