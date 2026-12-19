@@ -7,8 +7,9 @@ Two modes:
 - ``--range <base>..<head> --branch <name>`` (CI, pull requests): every commit in the range
   must reference at least one real board issue. On ``feature/*`` branches that issue must be a
   Task, User Story or Sub-task; on other branches any issue with an issue type counts. A pull
-  request number is not a board item. Merge commits (more than one parent) are exempt; a
-  subject that only starts with "Merge" is not.
+  request number is not a board item. Merge commits (more than one parent) and empty commits
+  (no file changed, such as the Copilot agent's first "Initial plan") are exempt; a subject that
+  only starts with "Merge" is not.
 
 The board rules are in the handbook page ways-of-working/board.md.
 """
@@ -51,8 +52,8 @@ def has_reference(message: str) -> bool:
     return bool(references(message))
 
 
-def check_message(message: str, branch: str, lookup: Lookup, *, merge: bool = False) -> list[str]:
-    if merge:
+def check_message(message: str, branch: str, lookup: Lookup, *, exempt: bool = False) -> list[str]:
+    if exempt:
         return []
     headline = message.splitlines()[0] if message else ""
     refs = references(message)
@@ -106,20 +107,29 @@ def github_lookup(token: str) -> Lookup:
     return lookup
 
 
-def commits(revision_range: str) -> list[tuple[str, bool]]:
-    """Each commit's message, and whether it is a merge commit (more than one parent)."""
-    out = subprocess.run(  # noqa: S603 (fixed git command, range from CI)
-        ["git", "log", "--format=%P%x1f%B%x00", revision_range],  # noqa: S607 (git on PATH in CI)
+def _git(*args: str) -> str:
+    return subprocess.run(  # noqa: S603 (fixed git command, range from CI)
+        ["git", *args],  # noqa: S607 (git on PATH in CI)
         check=True,
         capture_output=True,
         text=True,
     ).stdout
+
+
+def commits(revision_range: str) -> list[tuple[str, bool]]:
+    """Each commit's message, and whether it is exempt: a merge (more than one parent) or an
+    empty commit (no file changed)."""
     found = []
-    for record in out.split("\x00"):
+    for record in _git("log", "--format=%H%x1f%P%x1f%B%x00", revision_range).split("\x00"):
         if not record.strip():
             continue
-        parents, _, message = record.strip("\n").partition("\x1f")
-        found.append((message.strip(), len(parents.split()) > 1))
+        sha, parents, message = record.strip("\n").split("\x1f", 2)
+        merge = len(parents.split()) > 1
+        empty = (
+            not merge
+            and not _git("diff-tree", "--no-commit-id", "--name-only", "-r", "--root", sha).strip()
+        )
+        found.append((message.strip(), merge or empty))
     return found
 
 
@@ -147,8 +157,8 @@ def main(argv: list[str] | None = None) -> int:
     lookup = github_lookup(token)
     errors = [
         e
-        for message, merge in commits(args.revision_range)
-        for e in check_message(message, args.branch, lookup, merge=merge)
+        for message, exempt in commits(args.revision_range)
+        for e in check_message(message, args.branch, lookup, exempt=exempt)
     ]
     for error in errors:
         print(f"::error::{error}")

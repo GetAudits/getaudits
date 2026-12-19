@@ -42,7 +42,7 @@ def test_references_are_found(message: str, expected: set[int]) -> None:
     "message", ["Merge branch 'main' into feature/x", "Merge origin/main into feature/x"]
 )
 def test_merge_commits_are_exempt(message: str) -> None:
-    assert links.check_message(message, "feature/001-x", lookup, merge=True) == []
+    assert links.check_message(message, "feature/001-x", lookup, exempt=True) == []
 
 
 def test_one_parent_commit_named_merge_is_not_exempt() -> None:
@@ -50,7 +50,7 @@ def test_one_parent_commit_named_merge_is_not_exempt() -> None:
     assert errors and "no board item" in errors[0]
 
 
-def test_commits_reads_parent_count(tmp_path: Path) -> None:
+def test_commits_exempts_merges_and_empty_commits(tmp_path: Path) -> None:
     import shutil
     import subprocess
 
@@ -69,9 +69,14 @@ def test_commits_reads_parent_count(tmp_path: Path) -> None:
     run("init", "-q", "-b", "main")
     run("commit", "-q", "--allow-empty", "-m", "base (#1)")
     run("switch", "-q", "-c", "side")
-    run("commit", "-q", "--allow-empty", "-m", "Merge in my changes")
+    (tmp_path / "side.txt").write_text("side", encoding="utf-8")
+    run("add", "side.txt")
+    run("commit", "-q", "-m", "Merge in my changes")
     run("switch", "-q", "main")
-    run("commit", "-q", "--allow-empty", "-m", "main work (#2)")
+    (tmp_path / "main.txt").write_text("main", encoding="utf-8")
+    run("add", "main.txt")
+    run("commit", "-q", "-m", "main work (#2)")
+    run("commit", "-q", "--allow-empty", "-m", "Initial plan")
     run("merge", "-q", "--no-ff", "side", "-m", "Merge branch 'side'")
     base = run("rev-list", "--max-parents=0", "HEAD")
     import os
@@ -85,6 +90,8 @@ def test_commits_reads_parent_count(tmp_path: Path) -> None:
     assert found["Merge branch 'side'"] is True
     assert found["Merge in my changes"] is False
     assert found["main work (#2)"] is False
+    # An empty commit (such as the Copilot agent's first "Initial plan") changes no file.
+    assert found["Initial plan"] is True
 
 
 def test_message_without_reference_fails() -> None:
