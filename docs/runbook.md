@@ -27,6 +27,9 @@ Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the 
 | `PLATFORM_ECR_REPOSITORY` | `getaudits-dev-platform` | base stack output `ImageRepository` |
 | `PLATFORM_API_FUNCTION` | `getaudits-dev-platform-api` | platform stack output `ApiFunctionName` |
 | `PLATFORM_MIGRATE_FUNCTION` | `getaudits-dev-platform-migrate` | platform stack output `MigrateFunctionName` |
+| `REVIEW_BOT` | `on` to start the review bot (optional; it spends Actions minutes on every pull request) | your decision, with the secret `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` |
+
+Once `AWS_DEPLOY_ROLE_ARN` is set, a push to `main` also runs the checks the deploys depend on in `ci.yml`; before that, a push to `main` runs nothing (the pull request already ran every check).
 
 ## 3. First deploy, in order
 

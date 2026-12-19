@@ -1,4 +1,4 @@
-"""Task T31: the review bot reviews pull requests, and merges only through tools/automerge.py."""
+"""Task T31: the review bot reviews pull requests; its findings hold the automatic merge."""
 
 from __future__ import annotations
 
@@ -21,13 +21,16 @@ def test_skips_drafts_and_superseded_runs() -> None:
     assert "cancel-in-progress: true" in TEXT
 
 
+def test_spends_no_minutes_until_switched_on() -> None:
+    """Free plan (product owner, 19-12-2026): the job starts only with REVIEW_BOT=on."""
+    assert "if: github.event.pull_request.draft == false && vars.REVIEW_BOT == 'on'" in TEXT
+
+
 def test_least_privilege() -> None:
     top = TEXT.split("\njobs:\n", 1)[0]
     assert re.search(r"^permissions:\n  contents: read$", top, flags=re.MULTILINE)
-    review, merge = TEXT.split("\n  merge:\n", 1)
-    assert "pull-requests: write" in review
-    assert "contents: write" not in review, "the review job can only read and comment"
-    assert "contents: write" in merge, "the merge job merges with the workflow token if needed"
+    assert "pull-requests: write" in TEXT
+    assert "contents: write" not in TEXT, "the review can only read and comment"
     assert "id-token: write" not in TEXT
 
 
@@ -53,15 +56,12 @@ def test_reviews_against_the_project_rules() -> None:
         assert source in TEXT
 
 
-def test_merge_runs_without_approval_unless_the_bot_objects() -> None:
-    merge = TEXT.split("\n  merge:\n", 1)[1]
-    assert "needs: review" in merge
-    assert "needs.review.result == 'success'" in merge
-    assert "needs.review.outputs.verdict != 'changes'" in merge
-    assert "github.event.pull_request.draft == false" in merge
-    assert "secrets.AUTOMERGE_TOKEN || github.token" in merge
-    assert "python3 tools/automerge.py" in merge
-    assert '--sha "${{ github.event.pull_request.head.sha }}"' in merge
+def test_review_does_not_merge_but_findings_hold_the_merge() -> None:
+    """The gate job in ci.yml merges; a failed review check holds it (tools/automerge.py)."""
+    assert "\n  merge:\n" not in TEXT
+    assert "tools/automerge.py" not in TEXT
+    assert ".verdict == 'changes'" in TEXT
+    assert "exit 1" in TEXT
 
 
 def test_review_returns_a_verdict() -> None:

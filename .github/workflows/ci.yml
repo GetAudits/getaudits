@@ -1,0 +1,442 @@
+name: CI
+
+# One pipeline as a DAG (replaces the seven per-area workflows):
+#
+#   changes ─┬─ platform ─┐
+#            ├─ web ──────┼─ e2e ─┬─ gate (pull requests: result and automatic merge)
+#            ├─ infra ────┤       ├─ deploy-platform   (main only, after AWS is set up)
+#            └─ templates ┘       ├─ deploy-host
+#   repo ─────────────────────────┤  └ deploy-configuration
+#
+# `changes` checks the board links and reads the diff once (tools/ci_changes.py); a job whose
+# area did not change is skipped. The web job installs once and runs lint, test and build only
+# for the workspace packages that changed and those that depend on them (pnpm's own package
+# graph, in dependency order); a root setting runs them all. e2e starts only after platform and
+# web pass, so a unit failure never spends end to end minutes. `gate` is the last node: it
+# fails when any job failed and otherwise merges, so no job sits waiting for the others.
+#
+# Free plan (product owner, 19-12-2026): drafts run nothing; a push to main runs nothing until
+# deploys exist (the pull request already ran every check on that tree); the image builds only
+# when its recipe or dependencies change; the Playwright browser is cached.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Cancel only pull request runs: a deploy on main is never cut off halfway.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    if: >-
+      github.event.pull_request.draft != true &&
+      (github.event_name == 'pull_request' || vars.AWS_DEPLOY_ROLE_ARN != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      platform: ${{ steps.areas.outputs.platform }}
+      image: ${{ steps.areas.outputs.image }}
+      web: ${{ steps.areas.outputs.web }}
+      web_all: ${{ steps.areas.outputs.web_all }}
+      host: ${{ steps.areas.outputs.host }}
+      configuration: ${{ steps.areas.outputs.configuration }}
+      infra: ${{ steps.areas.outputs.infra }}
+      templates: ${{ steps.areas.outputs.templates }}
+      e2e: ${{ steps.areas.outputs.e2e }}
+      base: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: base
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: echo "sha=${PR_BASE:-$BEFORE}" >> "$GITHUB_OUTPUT"
+      - name: Each commit names a board issue
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: >
+          python3 tools/check_commit_links.py
+          --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          --branch "$HEAD_BRANCH"
+      - id: areas
+        run: python3 tools/ci_changes.py --base "${{ steps.base.outputs.sha }}" --head "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  repo:
+    # Every pull request: guardrail scan and the repository tool tests (the full template
+    # copy runs in the templates job, only when templates change).
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run python tools/guardrails_scan.py
+      - run: >-
+          uv run pytest tools
+          --deselect tools/tests/test_templates.py::test_copied_templates_install_test_and_build
+
+  platform:
+    needs: changes
+    if: needs.changes.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: getaudits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GETAUDITS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/getaudits
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check services/shared services/platform
+      - run: uv run ruff format --check services/shared services/platform
+      - run: uv run pytest services/shared services/platform
+      - name: OpenAPI file is up to date
+        run: uv run python -m getaudits_platform.export_openapi --check
+      - name: No breaking API change against the base
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          if git show "origin/$GITHUB_BASE_REF:services/platform/openapi.json" > "$RUNNER_TEMP/base-openapi.json"; then
+            uv run python -m getaudits_platform.export_openapi --against "$RUNNER_TEMP/base-openapi.json"
+          else
+            echo "No OpenAPI file on the base branch yet."
+          fi
+      - name: Build the image
+        if: needs.changes.outputs.image == 'true'
+        run: docker build -f services/platform/Dockerfile -t getaudits-platform:ci .
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE: ${{ needs.changes.outputs.base }}
+      ALL: ${{ needs.changes.outputs.web_all }}
+      CONFIGURATION: ${{ needs.changes.outputs.configuration }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Select the affected packages
+        run: |
+          if [ "$ALL" = "true" ] || [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "SELECT=--recursive" >> "$GITHUB_ENV"
+          else
+            # Changed packages and every package that depends on them.
+            echo "SELECT=--filter=...[$BASE]" >> "$GITHUB_ENV"
+          fi
+          if [ "$CONFIGURATION" = "true" ]; then
+            echo "EXTRA=--filter=@getaudits/remote-configuration" >> "$GITHUB_ENV"
+          fi
+      - run: pnpm $SELECT $EXTRA run lint
+      - run: pnpm $SELECT $EXTRA run test
+      - name: API client matches the platform OpenAPI file
+        if: needs.changes.outputs.configuration == 'true'
+        run: |
+          pnpm --filter @getaudits/remote-configuration generate:api
+          git diff --exit-code -- web/remotes/configuration/src/api/generated
+      # Each package builds once, in dependency order; the host and the configuration remote
+      # always build so the first-load budget is checked and their deploys have a build.
+      - run: pnpm $SELECT $EXTRA --filter=@getaudits/host --filter=@getaudits/remote-configuration run build
+      - run: pnpm check:first-load
+      - uses: actions/upload-artifact@v4
+        with:
+          name: host-dist
+          path: web/host/dist
+          retention-days: 7
+
+  infra:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: uv sync --frozen
+      - run: uv run pytest infra
+      - name: cdk synth (dev and pilot)
+        working-directory: infra
+        env:
+          REGION: ${{ vars.AWS_REGION || 'test-region-1' }}
+          CDK_DISABLE_VERSION_CHECK: "1"
+        run: |
+          for stage in dev pilot; do
+            npx --yes aws-cdk@2.1151.0 synth -c stage="$stage" -c region="$REGION" \
+              -c platform_image_tag=ci --no-notices > /dev/null
+          done
+
+  templates:
+    needs: changes
+    if: needs.changes.outputs.templates == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: uv sync --frozen
+      - run: uv run python tools/check_templates.py
+
+  e2e:
+    needs: [changes, platform, web]
+    # After platform and web: skipped ones are fine, failed or cancelled ones stop it.
+    if: >-
+      always() && needs.changes.outputs.e2e == 'true' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: getaudits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GETAUDITS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/getaudits
+      PW_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: uv sync --frozen
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ hashFiles('web/e2e/package.json') }}
+      - run: pnpm --filter @getaudits/e2e exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: web/e2e/test-results
+          retention-days: 7
+
+  gate:
+    # Last node for pull requests: the one result to watch, then the automatic merge (no
+    # approval needed, product owner 19-12-2026). It starts only when every job above has
+    # finished, so it never polls for long; the short wait covers the review bot, if on.
+    needs: [changes, repo, platform, web, infra, templates, e2e]
+    if: >-
+      always() && github.event_name == 'pull_request' &&
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    steps:
+      - name: Every needed job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*) echo "::error::A CI job failed."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      - name: Merge
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN || github.token }}
+        run: >
+          python3 tools/automerge.py
+          --repo "${{ github.repository }}"
+          --pr "${{ github.event.pull_request.number }}"
+          --sha "${{ github.event.pull_request.head.sha }}"
+          --wait-minutes 10
+
+  deploy-platform:
+    needs: [changes, platform, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REPOSITORY: ${{ vars.PLATFORM_ECR_REPOSITORY }}
+      MIGRATE_FUNCTION: ${{ vars.PLATFORM_MIGRATE_FUNCTION }}
+      API_FUNCTION: ${{ vars.PLATFORM_API_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the image
+        run: |
+          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
+          docker build -f services/platform/Dockerfile -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Run migrations with the new image
+        run: |
+          aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$MIGRATE_FUNCTION"
+          aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
+            --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
+          cat migrate-result.json
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
+            echo "::error::Migration failed; the API keeps the previous image."
+            exit 1
+          fi
+      - name: Move the API to the new image
+        run: |
+          aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$API_FUNCTION"
+
+  deploy-host:
+    needs: [changes, web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.host == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: host-dist
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload host files
+        run: |
+          aws s3 sync dist "s3://${{ vars.WEB_BUCKET }}/" \
+            --exclude "index.html" --exclude "remotes.json" --exclude "remotes/*" \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp dist/index.html "s3://${{ vars.WEB_BUCKET }}/index.html" \
+            --cache-control "no-cache"
+      - name: Refresh the page shell
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/index.html" "/"
+
+  deploy-configuration:
+    needs: [changes, web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.configuration == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Version for this build
+        run: |
+          version="$(node -p "require('./web/remotes/configuration/package.json').version")-${GITHUB_SHA::7}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # This build differs from the web job's: its files are served from the version folder.
+      - name: Build for its versioned folder
+        env:
+          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/configuration/${{ env.VERSION }}/
+        run: pnpm --filter @getaudits/remote-configuration build
+      - run: pnpm --filter @getaudits/manifest build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload the version folder
+        run: |
+          aws s3 sync web/remotes/configuration/dist "s3://$BUCKET/remotes/configuration/$VERSION/" \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Create remotes.json on the first deploy
+        run: |
+          if ! aws s3api head-object --bucket "$BUCKET" --key remotes.json > /dev/null 2>&1; then
+            node -e '
+              const remote = require("./web/remotes/configuration/remote.json");
+              const { VERSION, SITE_URL } = process.env;
+              const entry = `${SITE_URL}/remotes/configuration/${VERSION}/mf-manifest.json`;
+              const manifest = { schema: 1, remotes: [{ ...remote, version: VERSION, entry }] };
+              require("fs").writeFileSync("remotes.json", JSON.stringify(manifest, null, 2) + "\n");
+            '
+            aws s3 cp remotes.json "s3://$BUCKET/remotes.json" \
+              --content-type application/json --cache-control "no-cache"
+          fi
+      - name: Point remotes.json at the new version
+        run: |
+          node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
+          node web/tools/manifest/bin/manifest.mjs set-version configuration "$VERSION" --store "s3://$BUCKET"
+      - name: Refresh remotes.json
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
