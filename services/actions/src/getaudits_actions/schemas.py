@@ -591,3 +591,47 @@ class FilterOptionsOut(_Camel):
     action_types: list[str]
     priorities: list[str]
     department_ids: list[str]
+
+
+# Third parties (006 T11; FR-006-20 to 22; plan A12).
+
+
+class CodeIn(_In):
+    """Any text for the tenant: an unknown or malformed one gets the same answer."""
+
+    tenant_id: Annotated[str, StringConstraints(strip_whitespace=True, max_length=64)]
+    email: Email
+
+
+class SessionIn(CodeIn):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{6}$")]
+
+
+class SessionOut(_Camel):
+    """Send as `Authorization: ThirdParty <token>`; it ends at `expires_at`."""
+
+    token: str
+    expires_at: datetime
+
+
+class PublicActionOut(_Camel):
+    """What a third party sees of their own action: no other people (FR-006-22)."""
+
+    id: str
+    number: str
+    title: str
+    description: str
+    status: ActionStatus
+    overdue: bool
+    priority: PriorityOut | None
+    due_at: datetime | None
+    time_zone: str
+    company_name: str
+    location_name: str
+    checklist_name: str | None
+    question_text: str | None
+    resolution: dict[str, Any]
+    rejected_reason: str | None = None
+    evidence_requirements: list[str] | None = None
+    resolution_requirements: list[str] | None = None
+    may_request_extension: bool | None = None

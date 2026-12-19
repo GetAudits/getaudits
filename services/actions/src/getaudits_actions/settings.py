@@ -17,3 +17,6 @@ class ActionsSettings(BaseServiceSettings):
     # places, people and custom fields an action copies or checks when it is raised (plan A3).
     platform_function: str | None = None
     platform_invoke_url: str | None = None
+
+    # HMAC key for third-party sign-in codes (plan A12; Secrets Manager in AWS).
+    third_party_secret: str | None = None

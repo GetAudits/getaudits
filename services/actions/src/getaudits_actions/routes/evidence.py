@@ -50,8 +50,8 @@ LISTED = sql.SQL(
 ).format(c=COLUMNS)
 INSERT = sql.SQL(
     "INSERT INTO actions.evidence (id, tenant_id, action_id, kind, note, file_name,"
-    " content_type, size, storage_key, state, added_by, added_by_name, added_at)"
-    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING {c}"
+    " content_type, size, storage_key, state, added_by, added_by_email, added_by_name, added_at)"
+    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING {c}"
 ).format(c=COLUMNS)
 
 
@@ -82,7 +82,7 @@ async def _touch(ctx: ActionsContext, action_id: str) -> None:
     )
 
 
-async def _evidence(ctx: ActionsContext, evidence_id: str) -> dict[str, Any]:
+async def evidence_row(ctx: ActionsContext, evidence_id: str) -> dict[str, Any]:
     await ctx.cur.execute(SELECT_ONE, (path_id(evidence_id, "Evidence"),))
     row = await ctx.cur.fetchone()
     if row is None:
@@ -97,7 +97,10 @@ async def _evidence(ctx: ActionsContext, evidence_id: str) -> dict[str, Any]:
     summary="The action's evidence, oldest first (removed items left out)",
 )
 async def list_evidence(ctx: Context, action_id: str) -> list[EvidenceOut]:
-    action = await load(ctx, action_id, VIEW)
+    return await listed(ctx, await load(ctx, action_id, VIEW))
+
+
+async def listed(ctx: ActionsContext, action: dict[str, Any]) -> list[EvidenceOut]:
     await ctx.cur.execute(LISTED, (action["id"],))
     return [evidence_out(r) for r in await ctx.cur.fetchall()]
 
@@ -112,7 +115,13 @@ async def list_evidence(ctx: Context, action_id: str) -> list[EvidenceOut]:
 async def add_evidence(
     ctx: Context, action_id: str, body: EvidenceIn, request: Request
 ) -> EvidenceCreated:
-    action = await for_work(ctx, action_id)
+    return await add_to(ctx, await for_work(ctx, action_id), body, request)
+
+
+async def add_to(
+    ctx: ActionsContext, action: dict[str, Any], body: EvidenceIn, request: Request
+) -> EvidenceCreated:
+    """Add evidence to an action the caller may work (staff or a third party)."""
     in_status(action, *WORKABLE)
     store = None
     if body.kind != "note":
@@ -146,6 +155,7 @@ async def add_evidence(
             key,
             "stored" if store is None else "pending",
             ctx.user_id,
+            getattr(ctx, "email", None),
             ctx.user_name,
             ctx.now,
         ),
@@ -169,8 +179,13 @@ async def add_evidence(
 async def complete_evidence(
     ctx: Context, evidence_id: str, request: Request
 ) -> EvidenceOut | JSONResponse:
-    row = await _evidence(ctx, evidence_id)
-    action = await for_work(ctx, row["action_id"])
+    row = await evidence_row(ctx, evidence_id)
+    return await complete_on(ctx, row, await for_work(ctx, row["action_id"]), request)
+
+
+async def complete_on(
+    ctx: ActionsContext, row: dict[str, Any], action: dict[str, Any], request: Request
+) -> EvidenceOut | JSONResponse:
     if row["state"] == "stored":
         return evidence_out(row)
     if row["state"] == "removed":
@@ -207,10 +222,14 @@ async def complete_evidence(
     summary="A 5-minute link to a stored file",
 )
 async def evidence_link(ctx: Context, evidence_id: str, request: Request) -> LinkOut:
-    row = await _evidence(ctx, evidence_id)
+    row = await evidence_row(ctx, evidence_id)
     action = await locked(ctx, row["action_id"], lock=False)
     if not (action["can_view"] or covered(ctx, REVIEW, action)):
         raise ApiError(404, "not_found", "Evidence not found")
+    return link_to(row, request)
+
+
+def link_to(row: dict[str, Any], request: Request) -> LinkOut:
     if row["state"] != "stored" or row["storage_key"] is None:
         raise ApiError(409, "not_stored", "The file is not available")
     store = _store(request)
@@ -224,8 +243,13 @@ async def evidence_link(ctx: Context, evidence_id: str, request: Request) -> Lin
     summary="Remove evidence while the action is being worked",
 )
 async def remove_evidence(ctx: Context, evidence_id: str, request: Request) -> EvidenceOut:
-    row = await _evidence(ctx, evidence_id)
-    action = await for_work(ctx, row["action_id"])
+    row = await evidence_row(ctx, evidence_id)
+    return await remove_on(ctx, row, await for_work(ctx, row["action_id"]), request)
+
+
+async def remove_on(
+    ctx: ActionsContext, row: dict[str, Any], action: dict[str, Any], request: Request
+) -> EvidenceOut:
     in_status(action, *WORKABLE)
     if row["state"] == "removed":
         return evidence_out(row)
