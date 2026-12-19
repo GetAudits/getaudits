@@ -743,6 +743,81 @@
         "title": "AuditRow",
         "type": "object"
       },
+      "ChecklistChoice": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "versions"
+        ],
+        "title": "ChecklistChoice",
+        "type": "object"
+      },
+      "FilterOptionsOut": {
+        "description": "Choices for the audits list filters, from the audits the caller can see (FR-005-23).",
+        "properties": {
+          "auditors": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Auditors",
+            "type": "array"
+          },
+          "checklists": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistChoice"
+            },
+            "title": "Checklists",
+            "type": "array"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Locations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies",
+          "checklists",
+          "locations",
+          "auditors",
+          "departmentIds"
+        ],
+        "title": "FilterOptionsOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -828,6 +903,24 @@
           "tenantId"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "Named": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Named",
         "type": "object"
       },
       "ReasonIn": {
@@ -1653,6 +1746,27 @@
           }
         },
         "summary": "Start an audit from a checklist's current published version (FR-005-05)",
+        "tags": [
+          "audits"
+        ]
+      }
+    },
+    "/api/audits/audits/filters": {
+      "get": {
+        "operationId": "filter_options_api_audits_audits_filters_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Names for the list filters, from the audits the caller can see (FR-005-23)",
         "tags": [
           "audits"
         ]

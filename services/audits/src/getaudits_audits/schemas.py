@@ -234,3 +234,22 @@ class ActivityPage(_Camel):
     total: int
     page: int
     size: int
+
+
+class Named(_Camel):
+    id: str
+    name: str
+
+
+class ChecklistChoice(Named):
+    versions: list[int]
+
+
+class FilterOptionsOut(_Camel):
+    """Choices for the audits list filters, from the audits the caller can see (FR-005-23)."""
+
+    companies: list[Named]
+    checklists: list[ChecklistChoice]
+    locations: list[Named]
+    auditors: list[Named]
+    department_ids: list[str]

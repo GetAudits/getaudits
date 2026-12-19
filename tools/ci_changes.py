@@ -41,7 +41,7 @@ AREAS: dict[str, list[str]] = {
         "services/forms/",
         "services/shared/",
         "web/remotes/forms/tests/fieldTypes.json",  # checked against the service
-        "web/remotes/forms/tests/scoreCases.json",  # shared with the preview
+        "web/packages/checklist/tests/scoreCases.json",  # shared with the web package
         *_PYTHON_ROOT,
     ],
     "forms_image": [
@@ -59,7 +59,13 @@ AREAS: dict[str, list[str]] = {
         *_PYTHON_ROOT,
     ],
     # the audits service (feature 005): ruff, pytest against Postgres, and its image
-    "audits": ["services/audits/", "services/shared/", *_PYTHON_ROOT],
+    "audits": [
+        "services/audits/",
+        "services/shared/",
+        "web/packages/checklist/tests/scoreCases.json",  # shared with the web package
+        "web/packages/checklist/tests/submitCases.json",
+        *_PYTHON_ROOT,
+    ],
     "audits_image": [
         "services/audits/Dockerfile",
         "services/audits/pyproject.toml",
@@ -73,6 +79,7 @@ AREAS: dict[str, list[str]] = {
         "services/platform/openapi.json",
         "services/forms/openapi.json",
         "services/schedules/openapi.json",
+        "services/audits/openapi.json",
     ],
     # a root setting every web package reads: run every package, not only the affected ones
     "web_all": _WEB_ROOT,
@@ -103,6 +110,15 @@ AREAS: dict[str, list[str]] = {
         "services/forms/openapi.json",
         *_WEB_ROOT,
     ],
+    # the audits remote (feature 005); deployed by deploy-audits-remote (T17)
+    "audits_remote": [
+        "web/remotes/audits/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/audits/openapi.json",
+        "services/platform/openapi.json",
+        *_WEB_ROOT,
+    ],
     "infra": ["infra/", *_PYTHON_ROOT],
     "templates": [
         "services/_template/",
@@ -119,6 +135,7 @@ AREAS: dict[str, list[str]] = {
         "web/remotes/configuration/",
         "web/remotes/forms/",
         "web/remotes/schedules/",
+        "web/remotes/audits/",
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/",

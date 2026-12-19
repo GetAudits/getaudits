@@ -115,8 +115,9 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
-    router.include_router(audits_routes.router)
+    # The list routes first: `/audits/filters` must win over `/audits/{audit_id}`.
     router.include_router(lifecycle_routes.router)
+    router.include_router(audits_routes.router)
     router.include_router(attachment_routes.router)
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(attachment_routes.local_router)

@@ -1,0 +1,31 @@
+/* Audits module styles: design tokens only (001 plan, UI kit). Ratings are always written out,
+   so colour is never the only signal. */
+.ga-audits-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-basis: 100%;
+}
+
+.ga-audits-rating {
+  font-weight: 600;
+}
+
+.ga-audits-rating--good {
+  color: var(--ga-color-success-text);
+}
+
+.ga-audits-rating--needs_improvement {
+  color: var(--ga-color-text);
+}
+
+.ga-audits-rating--poor {
+  color: var(--ga-color-danger-text);
+}
+
+.ga-audits-rating--not_scored {
+  color: var(--ga-color-text-muted);
+}

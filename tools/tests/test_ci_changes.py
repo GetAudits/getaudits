@@ -82,6 +82,18 @@ def test_schedules_contract_change_checks_the_schedules_client() -> None:
     assert {"schedules", "web", "schedules_remote"} <= on(["services/schedules/openapi.json"])
 
 
+def test_audits_remote_change_runs_web_and_e2e() -> None:
+    assert on(["web/remotes/audits/src/App.tsx"]) == {"web", "audits_remote", "e2e"}
+
+
+def test_audits_contract_change_checks_the_audits_client() -> None:
+    assert {"audits", "web", "audits_remote"} <= on(["services/audits/openapi.json"])
+
+
+def test_checklist_cases_reach_both_services_and_the_web() -> None:
+    assert {"forms", "audits", "web"} <= on(["web/packages/checklist/tests/scoreCases.json"])
+
+
 def test_field_types_fixture_change_runs_the_forms_check() -> None:
     assert "forms" in on(["web/remotes/forms/tests/fieldTypes.json"])
 
@@ -93,6 +105,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "configuration",
         "forms_remote",
         "schedules_remote",
+        "audits_remote",
         "templates",
         "e2e",
     }

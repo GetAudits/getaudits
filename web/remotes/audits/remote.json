@@ -1,0 +1,6 @@
+{
+  "name": "audits",
+  "label": "Audits",
+  "path": "audits",
+  "requires": { "anyFeature": ["feat:audits"] }
+}
