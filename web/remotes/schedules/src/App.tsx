@@ -19,6 +19,7 @@ const ScheduleWizard = lazy(() =>
 const ScheduleViewPage = lazy(() =>
   import("./schedules/ScheduleViewPage").then((m) => ({ default: m.ScheduleViewPage })),
 );
+const ImportPage = lazy(() => import("./import/ImportPage").then((m) => ({ default: m.ImportPage })));
 const ArchivedSchedulesPage = lazy(() =>
   import("./schedules/ArchivedSchedulesPage").then((m) => ({ default: m.ArchivedSchedulesPage })),
 );
@@ -49,6 +50,7 @@ function OccurrencesRoute({ root }: { root: string }) {
         actions={
           <>
             {canCreate ? <Link to={`${root}new`}>New schedule</Link> : null}
+            {canCreate ? <Link to={`${root}import`}>Import schedules</Link> : null}
             <Link to={`${root}archived`}>Archived schedules</Link>
           </>
         }
@@ -114,6 +116,14 @@ export default function App() {
         element={
           <Lazy>
             <ArchivedSchedulesPage root={root} canRestore={canArchive} actions={<Link to={root}>Back to schedules</Link>} />
+          </Lazy>
+        }
+      />
+      <Route
+        path="import"
+        element={
+          <Lazy>
+            <ImportPage root={root} />
           </Lazy>
         }
       />

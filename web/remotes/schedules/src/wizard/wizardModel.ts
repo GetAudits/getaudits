@@ -1,9 +1,9 @@
 import type { Resolved, Rule, ScheduleIn, ScheduleOut } from "../api/generated/schedules/types.gen";
 
 /** A location the author may pick (platform `GET /schedule-picks`). */
-export type PickLocation = { id: string; name: string; timeZone: string; companyId: string; tags: string[] };
+export type PickLocation = { id: string; name: string; code: string; timeZone: string; companyId: string; tags: string[] };
 /** A person the author may assign; `tags` are labels, as people carry them. */
-export type PickPerson = { id: string; name: string; tags: string[] };
+export type PickPerson = { id: string; name: string; email: string | null; tags: string[] };
 /** A published checklist the author may see (forms `GET /published`). */
 export type PickChecklist = { id: string; name: string; departmentIds: string[]; tagIds: string[] };
 /** A tag from the catalogue, with the label records carry ("Category: Tag"). */

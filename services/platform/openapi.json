@@ -2173,6 +2173,10 @@
       },
       "PickLocation": {
         "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
           "companyId": {
             "title": "Companyid",
             "type": "string"
@@ -2200,6 +2204,7 @@
         "required": [
           "id",
           "name",
+          "code",
           "timeZone",
           "companyId",
           "tags"
@@ -2209,6 +2214,17 @@
       },
       "PickPerson": {
         "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -2228,6 +2244,7 @@
         "required": [
           "id",
           "name",
+          "email",
           "tags"
         ],
         "title": "PickPerson",

@@ -163,3 +163,23 @@
   margin: 0;
   padding-left: var(--ga-space-4);
 }
+
+/* Import (004 T14) */
+.ga-schedules-import__file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ga-space-1);
+  margin-block: var(--ga-space-3);
+}
+.ga-schedules-import__rows {
+  overflow-x: auto;
+  margin-block: var(--ga-space-3);
+}
+.ga-schedules-import__ok {
+  color: var(--ga-color-success-text);
+}
+.ga-schedules-import__errors {
+  margin: 0;
+  padding-inline-start: var(--ga-space-4);
+  color: var(--ga-color-danger-text);
+}

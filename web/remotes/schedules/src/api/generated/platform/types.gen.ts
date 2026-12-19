@@ -1354,6 +1354,10 @@ export type PersonNode = {
  */
 export type PickLocation = {
     /**
+     * Code
+     */
+    code: string;
+    /**
      * Companyid
      */
     companyId: string;
@@ -1379,6 +1383,10 @@ export type PickLocation = {
  * PickPerson
  */
 export type PickPerson = {
+    /**
+     * Email
+     */
+    email: string | null;
     /**
      * Id
      */
