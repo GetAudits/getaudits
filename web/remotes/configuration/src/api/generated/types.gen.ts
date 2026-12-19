@@ -27,6 +27,44 @@ export type ActionScope = {
 };
 
 /**
+ * ActivityOut
+ */
+export type ActivityOut = {
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * After
+     */
+    after: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Before
+     */
+    before: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Userid
+     */
+    userId: string | null;
+    /**
+     * Username
+     */
+    userName: string | null;
+};
+
+/**
  * CatalogueOut
  */
 export type CatalogueOut = {
@@ -245,6 +283,22 @@ export type HierarchyNodeOut = {
 };
 
 /**
+ * LicenceSeatsOut
+ */
+export type LicenceSeatsOut = {
+    /**
+     * Noaccesscount
+     *
+     * Active users whose role has no permission sets
+     */
+    noAccessCount: number;
+    /**
+     * Tiers
+     */
+    tiers: Array<SeatsOut>;
+};
+
+/**
  * LocationIn
  */
 export type LocationIn = {
@@ -456,6 +510,32 @@ export type MeUser = {
 };
 
 /**
+ * Page[ActivityOut]
+ */
+export type PageActivityOut = {
+    /**
+     * Items
+     */
+    items: Array<ActivityOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * Page[CompanyOut]
  */
 export type PageCompanyOut = {
@@ -508,6 +588,60 @@ export type PageLocationOut = {
 };
 
 /**
+ * Page[UserOut]
+ */
+export type PageUserOut = {
+    /**
+     * Items
+     */
+    items: Array<UserOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
+ * PeopleTreeOut
+ */
+export type PeopleTreeOut = {
+    /**
+     * Items
+     */
+    items: Array<PersonNode>;
+};
+
+/**
+ * PersonNode
+ */
+export type PersonNode = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Reportstouserid
+     */
+    reportsToUserId: string | null;
+};
+
+/**
  * PolicyCapsuleOut
  */
 export type PolicyCapsuleOut = {
@@ -541,6 +675,216 @@ export type PolicyCapsuleOut = {
      * Policyname
      */
     policyName: string;
+};
+
+/**
+ * SeatsOut
+ */
+export type SeatsOut = {
+    /**
+     * Available
+     */
+    available: number | null;
+    /**
+     * Licencetype
+     */
+    licenceType: string;
+    /**
+     * Seats
+     *
+     * null when the tier has no limit
+     */
+    seats: number | null;
+    /**
+     * Used
+     */
+    used: number;
+};
+
+/**
+ * UserInvite
+ */
+export type UserInvite = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Firstname
+     */
+    firstName: string;
+    /**
+     * Lastname
+     */
+    lastName: string;
+    /**
+     * Licenceexpiresat
+     */
+    licenceExpiresAt?: string | null;
+    /**
+     * Licencetype
+     */
+    licenceType: 'FULL' | 'LITE' | 'GUEST';
+    /**
+     * Mobilecountrycode
+     */
+    mobileCountryCode?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Reportstouserid
+     */
+    reportsToUserId?: string | null;
+    /**
+     * Roleid
+     */
+    roleId: string;
+    /**
+     * Tags
+     */
+    tags?: Array<string>;
+};
+
+/**
+ * UserOut
+ */
+export type UserOut = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Displaystatus
+     */
+    displayStatus: 'active' | 'invited' | 'expired' | 'archived';
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * Firstname
+     */
+    firstName: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Isowner
+     */
+    isOwner: boolean;
+    /**
+     * Lastactiveat
+     */
+    lastActiveAt: string | null;
+    /**
+     * Lastname
+     */
+    lastName: string | null;
+    /**
+     * Licenceexpiresat
+     */
+    licenceExpiresAt: string | null;
+    /**
+     * Licencetype
+     */
+    licenceType: string;
+    /**
+     * Mobilecountrycode
+     */
+    mobileCountryCode: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Phone
+     */
+    phone: string | null;
+    /**
+     * Reportstoname
+     */
+    reportsToName: string | null;
+    /**
+     * Reportstouserid
+     */
+    reportsToUserId: string | null;
+    /**
+     * Responsiblelocationids
+     */
+    responsibleLocationIds: Array<string>;
+    /**
+     * Roleid
+     */
+    roleId: string | null;
+    /**
+     * Rolename
+     */
+    roleName: string | null;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived, 3 invited
+     */
+    status: number;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
+ * UserUpdate
+ *
+ * Only the fields sent change. Send null to clear an optional field.
+ */
+export type UserUpdate = {
+    /**
+     * Firstname
+     */
+    firstName?: string | null;
+    /**
+     * Lastname
+     */
+    lastName?: string | null;
+    /**
+     * Licenceexpiresat
+     */
+    licenceExpiresAt?: string | null;
+    /**
+     * Licencetype
+     */
+    licenceType?: 'FULL' | 'LITE' | 'GUEST' | null;
+    /**
+     * Mobilecountrycode
+     */
+    mobileCountryCode?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Reportstouserid
+     */
+    reportsToUserId?: string | null;
+    /**
+     * Responsiblelocationids
+     */
+    responsibleLocationIds?: Array<string> | null;
+    /**
+     * Roleid
+     */
+    roleId?: string | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string> | null;
 };
 
 /**
@@ -820,6 +1164,37 @@ export type ListHierarchyNodesApiPlatformHierarchyNodesGetResponses = {
 
 export type ListHierarchyNodesApiPlatformHierarchyNodesGetResponse = ListHierarchyNodesApiPlatformHierarchyNodesGetResponses[keyof ListHierarchyNodesApiPlatformHierarchyNodesGetResponses];
 
+export type LicenceSeatsApiPlatformLicenceSeatsGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/licence-seats';
+};
+
+export type LicenceSeatsApiPlatformLicenceSeatsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LicenceSeatsApiPlatformLicenceSeatsGetError = LicenceSeatsApiPlatformLicenceSeatsGetErrors[keyof LicenceSeatsApiPlatformLicenceSeatsGetErrors];
+
+export type LicenceSeatsApiPlatformLicenceSeatsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: LicenceSeatsOut;
+};
+
+export type LicenceSeatsApiPlatformLicenceSeatsGetResponse = LicenceSeatsApiPlatformLicenceSeatsGetResponses[keyof LicenceSeatsApiPlatformLicenceSeatsGetResponses];
+
 export type ListLocationsApiPlatformLocationsGetData = {
     body?: never;
     headers?: {
@@ -1060,3 +1435,368 @@ export type GetCatalogueApiPlatformPermissionCatalogueGetResponses = {
 };
 
 export type GetCatalogueApiPlatformPermissionCatalogueGetResponse = GetCatalogueApiPlatformPermissionCatalogueGetResponses[keyof GetCatalogueApiPlatformPermissionCatalogueGetResponses];
+
+export type ListUsersApiPlatformUsersGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Licence
+         */
+        licence?: string | null;
+        /**
+         * Roleid
+         */
+        roleId?: string | null;
+        /**
+         * Tag
+         */
+        tag?: string | null;
+        /**
+         * Reportsto
+         */
+        reportsTo?: string | null;
+        /**
+         * Status
+         *
+         * Default: all but archived
+         */
+        status?: string | null;
+        /**
+         * Expiresbefore
+         */
+        expiresBefore?: string | null;
+        /**
+         * Access
+         */
+        access?: string | null;
+        /**
+         * Sort
+         */
+        sort?: string;
+    };
+    url: '/api/platform/users';
+};
+
+export type ListUsersApiPlatformUsersGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListUsersApiPlatformUsersGetError = ListUsersApiPlatformUsersGetErrors[keyof ListUsersApiPlatformUsersGetErrors];
+
+export type ListUsersApiPlatformUsersGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageUserOut;
+};
+
+export type ListUsersApiPlatformUsersGetResponse = ListUsersApiPlatformUsersGetResponses[keyof ListUsersApiPlatformUsersGetResponses];
+
+export type InviteUserApiPlatformUsersInvitePostData = {
+    body: UserInvite;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/users/invite';
+};
+
+export type InviteUserApiPlatformUsersInvitePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type InviteUserApiPlatformUsersInvitePostError = InviteUserApiPlatformUsersInvitePostErrors[keyof InviteUserApiPlatformUsersInvitePostErrors];
+
+export type InviteUserApiPlatformUsersInvitePostResponses = {
+    /**
+     * Successful Response
+     */
+    201: UserOut;
+};
+
+export type InviteUserApiPlatformUsersInvitePostResponse = InviteUserApiPlatformUsersInvitePostResponses[keyof InviteUserApiPlatformUsersInvitePostResponses];
+
+export type PeopleTreeApiPlatformUsersPeopleTreeGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/users/people-tree';
+};
+
+export type PeopleTreeApiPlatformUsersPeopleTreeGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PeopleTreeApiPlatformUsersPeopleTreeGetError = PeopleTreeApiPlatformUsersPeopleTreeGetErrors[keyof PeopleTreeApiPlatformUsersPeopleTreeGetErrors];
+
+export type PeopleTreeApiPlatformUsersPeopleTreeGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PeopleTreeOut;
+};
+
+export type PeopleTreeApiPlatformUsersPeopleTreeGetResponse = PeopleTreeApiPlatformUsersPeopleTreeGetResponses[keyof PeopleTreeApiPlatformUsersPeopleTreeGetResponses];
+
+export type GetUserApiPlatformUsersUserIdGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}';
+};
+
+export type GetUserApiPlatformUsersUserIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetUserApiPlatformUsersUserIdGetError = GetUserApiPlatformUsersUserIdGetErrors[keyof GetUserApiPlatformUsersUserIdGetErrors];
+
+export type GetUserApiPlatformUsersUserIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserOut;
+};
+
+export type GetUserApiPlatformUsersUserIdGetResponse = GetUserApiPlatformUsersUserIdGetResponses[keyof GetUserApiPlatformUsersUserIdGetResponses];
+
+export type UpdateUserApiPlatformUsersUserIdPutData = {
+    body: UserUpdate;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}';
+};
+
+export type UpdateUserApiPlatformUsersUserIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateUserApiPlatformUsersUserIdPutError = UpdateUserApiPlatformUsersUserIdPutErrors[keyof UpdateUserApiPlatformUsersUserIdPutErrors];
+
+export type UpdateUserApiPlatformUsersUserIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserOut;
+};
+
+export type UpdateUserApiPlatformUsersUserIdPutResponse = UpdateUserApiPlatformUsersUserIdPutResponses[keyof UpdateUserApiPlatformUsersUserIdPutResponses];
+
+export type UserActivityApiPlatformUsersUserIdActivityGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/users/{user_id}/activity';
+};
+
+export type UserActivityApiPlatformUsersUserIdActivityGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UserActivityApiPlatformUsersUserIdActivityGetError = UserActivityApiPlatformUsersUserIdActivityGetErrors[keyof UserActivityApiPlatformUsersUserIdActivityGetErrors];
+
+export type UserActivityApiPlatformUsersUserIdActivityGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageActivityOut;
+};
+
+export type UserActivityApiPlatformUsersUserIdActivityGetResponse = UserActivityApiPlatformUsersUserIdActivityGetResponses[keyof UserActivityApiPlatformUsersUserIdActivityGetResponses];
+
+export type ArchiveUserApiPlatformUsersUserIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}/archive';
+};
+
+export type ArchiveUserApiPlatformUsersUserIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveUserApiPlatformUsersUserIdArchivePostError = ArchiveUserApiPlatformUsersUserIdArchivePostErrors[keyof ArchiveUserApiPlatformUsersUserIdArchivePostErrors];
+
+export type ArchiveUserApiPlatformUsersUserIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserOut;
+};
+
+export type ArchiveUserApiPlatformUsersUserIdArchivePostResponse = ArchiveUserApiPlatformUsersUserIdArchivePostResponses[keyof ArchiveUserApiPlatformUsersUserIdArchivePostResponses];
+
+export type ResendInviteApiPlatformUsersUserIdResendInvitePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}/resend-invite';
+};
+
+export type ResendInviteApiPlatformUsersUserIdResendInvitePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ResendInviteApiPlatformUsersUserIdResendInvitePostError = ResendInviteApiPlatformUsersUserIdResendInvitePostErrors[keyof ResendInviteApiPlatformUsersUserIdResendInvitePostErrors];
+
+export type ResendInviteApiPlatformUsersUserIdResendInvitePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserOut;
+};
+
+export type ResendInviteApiPlatformUsersUserIdResendInvitePostResponse = ResendInviteApiPlatformUsersUserIdResendInvitePostResponses[keyof ResendInviteApiPlatformUsersUserIdResendInvitePostResponses];
+
+export type RestoreUserApiPlatformUsersUserIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}/restore';
+};
+
+export type RestoreUserApiPlatformUsersUserIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreUserApiPlatformUsersUserIdRestorePostError = RestoreUserApiPlatformUsersUserIdRestorePostErrors[keyof RestoreUserApiPlatformUsersUserIdRestorePostErrors];
+
+export type RestoreUserApiPlatformUsersUserIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserOut;
+};
+
+export type RestoreUserApiPlatformUsersUserIdRestorePostResponse = RestoreUserApiPlatformUsersUserIdRestorePostResponses[keyof RestoreUserApiPlatformUsersUserIdRestorePostResponses];

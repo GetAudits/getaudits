@@ -141,9 +141,10 @@ def seeded(seed_factory):
 class Api:
     """A TestClient for the platform app, connected as `platform_app`, with token helpers."""
 
-    def __init__(self, client, issuer) -> None:
+    def __init__(self, client, issuer, identity) -> None:
         self.client = client
         self.issuer = issuer
+        self.identity = identity
 
     def headers(self, sub: str, tenant_id: str, company_id: str | None = None) -> dict:
         h = {"Authorization": f"Bearer {self.issuer.mint(sub, tenant_id)}"}
@@ -161,6 +162,7 @@ def api(migrated_db, fake_issuer):
 
     from fastapi.testclient import TestClient
     from getaudits_platform.app import create_app
+    from getaudits_platform.identity import FakeIdentity
     from getaudits_shared.auth import TokenVerifier
     from getaudits_shared.db import make_pool
 
@@ -171,10 +173,11 @@ def api(migrated_db, fake_issuer):
         jwks_fetcher=fake_issuer.jwks,
     )
     pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
-    app = create_app(token_verifier=verifier, pool=pool)
+    identity = FakeIdentity()
+    app = create_app(token_verifier=verifier, pool=pool, identity=identity)
     with TestClient(
         app,
         backend_options={"loop_factory": asyncio.SelectorEventLoop},
         raise_server_exceptions=False,
     ) as client:
-        yield Api(client, fake_issuer)
+        yield Api(client, fake_issuer, identity)

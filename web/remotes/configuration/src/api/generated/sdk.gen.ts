@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostData, ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostErrors, ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponses, ArchiveLocationApiPlatformLocationsLocationIdArchivePostData, ArchiveLocationApiPlatformLocationsLocationIdArchivePostErrors, ArchiveLocationApiPlatformLocationsLocationIdArchivePostResponses, CreateCompanyApiPlatformCompaniesPostData, CreateCompanyApiPlatformCompaniesPostErrors, CreateCompanyApiPlatformCompaniesPostResponses, CreateLocationApiPlatformLocationsPostData, CreateLocationApiPlatformLocationsPostErrors, CreateLocationApiPlatformLocationsPostResponses, GetCatalogueApiPlatformPermissionCatalogueGetData, GetCatalogueApiPlatformPermissionCatalogueGetResponses, GetCompanyApiPlatformCompaniesCompanyIdGetData, GetCompanyApiPlatformCompaniesCompanyIdGetErrors, GetCompanyApiPlatformCompaniesCompanyIdGetResponses, GetLocationApiPlatformLocationsLocationIdGetData, GetLocationApiPlatformLocationsLocationIdGetErrors, GetLocationApiPlatformLocationsLocationIdGetResponses, GetMeApiPlatformMeGetData, GetMeApiPlatformMeGetResponses, HealthApiPlatformHealthGetData, HealthApiPlatformHealthGetResponses, ListCompaniesApiPlatformCompaniesGetData, ListCompaniesApiPlatformCompaniesGetErrors, ListCompaniesApiPlatformCompaniesGetResponses, ListHierarchyNodesApiPlatformHierarchyNodesGetData, ListHierarchyNodesApiPlatformHierarchyNodesGetErrors, ListHierarchyNodesApiPlatformHierarchyNodesGetResponses, ListLocationsApiPlatformLocationsGetData, ListLocationsApiPlatformLocationsGetErrors, ListLocationsApiPlatformLocationsGetResponses, UpdateCompanyApiPlatformCompaniesCompanyIdPutData, UpdateCompanyApiPlatformCompaniesCompanyIdPutErrors, UpdateCompanyApiPlatformCompaniesCompanyIdPutResponses, UpdateLocationApiPlatformLocationsLocationIdPutData, UpdateLocationApiPlatformLocationsLocationIdPutErrors, UpdateLocationApiPlatformLocationsLocationIdPutResponses } from './types.gen';
+import type { ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostData, ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostErrors, ArchiveCompanyApiPlatformCompaniesCompanyIdArchivePostResponses, ArchiveLocationApiPlatformLocationsLocationIdArchivePostData, ArchiveLocationApiPlatformLocationsLocationIdArchivePostErrors, ArchiveLocationApiPlatformLocationsLocationIdArchivePostResponses, ArchiveUserApiPlatformUsersUserIdArchivePostData, ArchiveUserApiPlatformUsersUserIdArchivePostErrors, ArchiveUserApiPlatformUsersUserIdArchivePostResponses, CreateCompanyApiPlatformCompaniesPostData, CreateCompanyApiPlatformCompaniesPostErrors, CreateCompanyApiPlatformCompaniesPostResponses, CreateLocationApiPlatformLocationsPostData, CreateLocationApiPlatformLocationsPostErrors, CreateLocationApiPlatformLocationsPostResponses, GetCatalogueApiPlatformPermissionCatalogueGetData, GetCatalogueApiPlatformPermissionCatalogueGetResponses, GetCompanyApiPlatformCompaniesCompanyIdGetData, GetCompanyApiPlatformCompaniesCompanyIdGetErrors, GetCompanyApiPlatformCompaniesCompanyIdGetResponses, GetLocationApiPlatformLocationsLocationIdGetData, GetLocationApiPlatformLocationsLocationIdGetErrors, GetLocationApiPlatformLocationsLocationIdGetResponses, GetMeApiPlatformMeGetData, GetMeApiPlatformMeGetResponses, GetUserApiPlatformUsersUserIdGetData, GetUserApiPlatformUsersUserIdGetErrors, GetUserApiPlatformUsersUserIdGetResponses, HealthApiPlatformHealthGetData, HealthApiPlatformHealthGetResponses, InviteUserApiPlatformUsersInvitePostData, InviteUserApiPlatformUsersInvitePostErrors, InviteUserApiPlatformUsersInvitePostResponses, LicenceSeatsApiPlatformLicenceSeatsGetData, LicenceSeatsApiPlatformLicenceSeatsGetErrors, LicenceSeatsApiPlatformLicenceSeatsGetResponses, ListCompaniesApiPlatformCompaniesGetData, ListCompaniesApiPlatformCompaniesGetErrors, ListCompaniesApiPlatformCompaniesGetResponses, ListHierarchyNodesApiPlatformHierarchyNodesGetData, ListHierarchyNodesApiPlatformHierarchyNodesGetErrors, ListHierarchyNodesApiPlatformHierarchyNodesGetResponses, ListLocationsApiPlatformLocationsGetData, ListLocationsApiPlatformLocationsGetErrors, ListLocationsApiPlatformLocationsGetResponses, ListUsersApiPlatformUsersGetData, ListUsersApiPlatformUsersGetErrors, ListUsersApiPlatformUsersGetResponses, PeopleTreeApiPlatformUsersPeopleTreeGetData, PeopleTreeApiPlatformUsersPeopleTreeGetErrors, PeopleTreeApiPlatformUsersPeopleTreeGetResponses, ResendInviteApiPlatformUsersUserIdResendInvitePostData, ResendInviteApiPlatformUsersUserIdResendInvitePostErrors, ResendInviteApiPlatformUsersUserIdResendInvitePostResponses, RestoreUserApiPlatformUsersUserIdRestorePostData, RestoreUserApiPlatformUsersUserIdRestorePostErrors, RestoreUserApiPlatformUsersUserIdRestorePostResponses, UpdateCompanyApiPlatformCompaniesCompanyIdPutData, UpdateCompanyApiPlatformCompaniesCompanyIdPutErrors, UpdateCompanyApiPlatformCompaniesCompanyIdPutResponses, UpdateLocationApiPlatformLocationsLocationIdPutData, UpdateLocationApiPlatformLocationsLocationIdPutErrors, UpdateLocationApiPlatformLocationsLocationIdPutResponses, UpdateUserApiPlatformUsersUserIdPutData, UpdateUserApiPlatformUsersUserIdPutErrors, UpdateUserApiPlatformUsersUserIdPutResponses, UserActivityApiPlatformUsersUserIdActivityGetData, UserActivityApiPlatformUsersUserIdActivityGetErrors, UserActivityApiPlatformUsersUserIdActivityGetResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -68,6 +68,11 @@ export const healthApiPlatformHealthGet = <ThrowOnError extends boolean = false>
 export const listHierarchyNodesApiPlatformHierarchyNodesGet = <ThrowOnError extends boolean = false>(options?: Options<ListHierarchyNodesApiPlatformHierarchyNodesGetData, ThrowOnError>): RequestResult<ListHierarchyNodesApiPlatformHierarchyNodesGetResponses, ListHierarchyNodesApiPlatformHierarchyNodesGetErrors, ThrowOnError> => (options?.client ?? client).get<ListHierarchyNodesApiPlatformHierarchyNodesGetResponses, ListHierarchyNodesApiPlatformHierarchyNodesGetErrors, ThrowOnError>({ url: '/api/platform/hierarchy-nodes', ...options });
 
 /**
+ * Seats per licence tier
+ */
+export const licenceSeatsApiPlatformLicenceSeatsGet = <ThrowOnError extends boolean = false>(options?: Options<LicenceSeatsApiPlatformLicenceSeatsGetData, ThrowOnError>): RequestResult<LicenceSeatsApiPlatformLicenceSeatsGetResponses, LicenceSeatsApiPlatformLicenceSeatsGetErrors, ThrowOnError> => (options?.client ?? client).get<LicenceSeatsApiPlatformLicenceSeatsGetResponses, LicenceSeatsApiPlatformLicenceSeatsGetErrors, ThrowOnError>({ url: '/api/platform/licence-seats', ...options });
+
+/**
  * List locations
  */
 export const listLocationsApiPlatformLocationsGet = <ThrowOnError extends boolean = false>(options?: Options<ListLocationsApiPlatformLocationsGetData, ThrowOnError>): RequestResult<ListLocationsApiPlatformLocationsGetResponses, ListLocationsApiPlatformLocationsGetErrors, ThrowOnError> => (options?.client ?? client).get<ListLocationsApiPlatformLocationsGetResponses, ListLocationsApiPlatformLocationsGetErrors, ThrowOnError>({ url: '/api/platform/locations', ...options });
@@ -115,3 +120,62 @@ export const getMeApiPlatformMeGet = <ThrowOnError extends boolean = false>(opti
  * Feature access rows, levels and licence ceilings
  */
 export const getCatalogueApiPlatformPermissionCatalogueGet = <ThrowOnError extends boolean = false>(options?: Options<GetCatalogueApiPlatformPermissionCatalogueGetData, ThrowOnError>): RequestResult<GetCatalogueApiPlatformPermissionCatalogueGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCatalogueApiPlatformPermissionCatalogueGetResponses, unknown, ThrowOnError>({ url: '/api/platform/permission-catalogue', ...options });
+
+/**
+ * List users
+ */
+export const listUsersApiPlatformUsersGet = <ThrowOnError extends boolean = false>(options?: Options<ListUsersApiPlatformUsersGetData, ThrowOnError>): RequestResult<ListUsersApiPlatformUsersGetResponses, ListUsersApiPlatformUsersGetErrors, ThrowOnError> => (options?.client ?? client).get<ListUsersApiPlatformUsersGetResponses, ListUsersApiPlatformUsersGetErrors, ThrowOnError>({ url: '/api/platform/users', ...options });
+
+/**
+ * Invite a person
+ */
+export const inviteUserApiPlatformUsersInvitePost = <ThrowOnError extends boolean = false>(options: Options<InviteUserApiPlatformUsersInvitePostData, ThrowOnError>): RequestResult<InviteUserApiPlatformUsersInvitePostResponses, InviteUserApiPlatformUsersInvitePostErrors, ThrowOnError> => (options.client ?? client).post<InviteUserApiPlatformUsersInvitePostResponses, InviteUserApiPlatformUsersInvitePostErrors, ThrowOnError>({
+    url: '/api/platform/users/invite',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Reports-to tree
+ */
+export const peopleTreeApiPlatformUsersPeopleTreeGet = <ThrowOnError extends boolean = false>(options?: Options<PeopleTreeApiPlatformUsersPeopleTreeGetData, ThrowOnError>): RequestResult<PeopleTreeApiPlatformUsersPeopleTreeGetResponses, PeopleTreeApiPlatformUsersPeopleTreeGetErrors, ThrowOnError> => (options?.client ?? client).get<PeopleTreeApiPlatformUsersPeopleTreeGetResponses, PeopleTreeApiPlatformUsersPeopleTreeGetErrors, ThrowOnError>({ url: '/api/platform/users/people-tree', ...options });
+
+/**
+ * Get a user
+ */
+export const getUserApiPlatformUsersUserIdGet = <ThrowOnError extends boolean = false>(options: Options<GetUserApiPlatformUsersUserIdGetData, ThrowOnError>): RequestResult<GetUserApiPlatformUsersUserIdGetResponses, GetUserApiPlatformUsersUserIdGetErrors, ThrowOnError> => (options.client ?? client).get<GetUserApiPlatformUsersUserIdGetResponses, GetUserApiPlatformUsersUserIdGetErrors, ThrowOnError>({ url: '/api/platform/users/{user_id}', ...options });
+
+/**
+ * Edit a user
+ */
+export const updateUserApiPlatformUsersUserIdPut = <ThrowOnError extends boolean = false>(options: Options<UpdateUserApiPlatformUsersUserIdPutData, ThrowOnError>): RequestResult<UpdateUserApiPlatformUsersUserIdPutResponses, UpdateUserApiPlatformUsersUserIdPutErrors, ThrowOnError> => (options.client ?? client).put<UpdateUserApiPlatformUsersUserIdPutResponses, UpdateUserApiPlatformUsersUserIdPutErrors, ThrowOnError>({
+    url: '/api/platform/users/{user_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * User log
+ */
+export const userActivityApiPlatformUsersUserIdActivityGet = <ThrowOnError extends boolean = false>(options: Options<UserActivityApiPlatformUsersUserIdActivityGetData, ThrowOnError>): RequestResult<UserActivityApiPlatformUsersUserIdActivityGetResponses, UserActivityApiPlatformUsersUserIdActivityGetErrors, ThrowOnError> => (options.client ?? client).get<UserActivityApiPlatformUsersUserIdActivityGetResponses, UserActivityApiPlatformUsersUserIdActivityGetErrors, ThrowOnError>({ url: '/api/platform/users/{user_id}/activity', ...options });
+
+/**
+ * Archive a user
+ */
+export const archiveUserApiPlatformUsersUserIdArchivePost = <ThrowOnError extends boolean = false>(options: Options<ArchiveUserApiPlatformUsersUserIdArchivePostData, ThrowOnError>): RequestResult<ArchiveUserApiPlatformUsersUserIdArchivePostResponses, ArchiveUserApiPlatformUsersUserIdArchivePostErrors, ThrowOnError> => (options.client ?? client).post<ArchiveUserApiPlatformUsersUserIdArchivePostResponses, ArchiveUserApiPlatformUsersUserIdArchivePostErrors, ThrowOnError>({ url: '/api/platform/users/{user_id}/archive', ...options });
+
+/**
+ * Resend invite
+ */
+export const resendInviteApiPlatformUsersUserIdResendInvitePost = <ThrowOnError extends boolean = false>(options: Options<ResendInviteApiPlatformUsersUserIdResendInvitePostData, ThrowOnError>): RequestResult<ResendInviteApiPlatformUsersUserIdResendInvitePostResponses, ResendInviteApiPlatformUsersUserIdResendInvitePostErrors, ThrowOnError> => (options.client ?? client).post<ResendInviteApiPlatformUsersUserIdResendInvitePostResponses, ResendInviteApiPlatformUsersUserIdResendInvitePostErrors, ThrowOnError>({ url: '/api/platform/users/{user_id}/resend-invite', ...options });
+
+/**
+ * Restore a user
+ */
+export const restoreUserApiPlatformUsersUserIdRestorePost = <ThrowOnError extends boolean = false>(options: Options<RestoreUserApiPlatformUsersUserIdRestorePostData, ThrowOnError>): RequestResult<RestoreUserApiPlatformUsersUserIdRestorePostResponses, RestoreUserApiPlatformUsersUserIdRestorePostErrors, ThrowOnError> => (options.client ?? client).post<RestoreUserApiPlatformUsersUserIdRestorePostResponses, RestoreUserApiPlatformUsersUserIdRestorePostErrors, ThrowOnError>({ url: '/api/platform/users/{user_id}/restore', ...options });
