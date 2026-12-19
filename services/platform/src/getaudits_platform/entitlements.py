@@ -23,6 +23,7 @@ from getaudits_shared.entitlement import Capsule, Entitlement
 from psycopg import AsyncCursor
 
 from getaudits_platform.features import full_grants
+from getaudits_platform.policy_payload import with_dynamic
 
 COMPANY_ACTIONS = tuple(f"company:portal:{v}" for v in ("view", "create", "edit", "archive"))
 LOCATION_ACTIONS = tuple(f"location:portal:{v}" for v in ("view", "create", "edit", "archive"))
@@ -181,7 +182,8 @@ async def load_roles(cur: AsyncCursor, user_id: str) -> list[dict[str, Any]]:
 
 async def load_user_entitlement(cur: AsyncCursor, user: Mapping[str, Any]) -> UserEntitlement:
     await cur.execute(POLICIES_SQL, (user["id"],))
-    return build_entitlement(user["licence_type"], await cur.fetchall())
+    rows = [await with_dynamic(cur, row) for row in await cur.fetchall()]
+    return build_entitlement(user["licence_type"], rows)
 
 
 async def active_companies(cur: AsyncCursor) -> list[dict[str, Any]]:

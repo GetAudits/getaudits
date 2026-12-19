@@ -11,7 +11,17 @@ from getaudits_shared.settings import BaseServiceSettings
 from psycopg_pool import AsyncConnectionPool
 
 from getaudits_platform.identity import IdentityProvider
-from getaudits_platform.routes import catalogue, companies, hierarchy, locations, me, users
+from getaudits_platform.routes import (
+    catalogue,
+    companies,
+    hierarchy,
+    locations,
+    me,
+    policies,
+    preview,
+    roles,
+    users,
+)
 from getaudits_platform.settings import identity_from
 
 API_PREFIX = "/api/platform"
@@ -68,5 +78,8 @@ def create_app(
     router.include_router(hierarchy.router)
     router.include_router(catalogue.router)
     router.include_router(users.router)
+    router.include_router(roles.router)
+    router.include_router(policies.router)
+    router.include_router(preview.router)
     app.include_router(router)
     return app

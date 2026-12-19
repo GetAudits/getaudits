@@ -22,7 +22,9 @@ def _support_log(db, tenant_id: str):
         db,
         tenant_id,
         "SELECT action, entity_type, user_id, request_id, before, after"
-        " FROM platform.activity_log WHERE request_id = 'support' ORDER BY at, id",
+        " FROM platform.activity_log WHERE request_id = 'support' AND tenant_id = %s"
+        " ORDER BY at, id",
+        (tenant_id,),
     )
 
 
@@ -32,7 +34,9 @@ def test_seats_sets_changes_and_clears_a_limit(migrated_db, world):
     support.set_seats(migrated_db.admin_url, tenant["code"], "FULL", 7)
     support.set_seats(migrated_db.admin_url, tenant["code"], "FULL", None)
     tid = tenant["tenant_id"]
-    assert _rows(migrated_db, tid, "SELECT seats FROM platform.licence_seats") == []
+    # The admin connection is a superuser, which row-level security does not limit.
+    seats = "SELECT seats FROM platform.licence_seats WHERE tenant_id = %s"
+    assert _rows(migrated_db, tid, seats, (tid,)) == []
     log = [r for r in _support_log(migrated_db, tid) if r[0] == "set_seats"]
     assert [(r[4], r[5]) for r in log] == [
         ({"licenceType": "FULL", "seats": None}, {"licenceType": "FULL", "seats": 5}),

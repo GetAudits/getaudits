@@ -16,9 +16,9 @@ from getaudits_shared.ids import new_id, normalize_id
 from getaudits_shared.pagination import Page, PageParams
 
 from getaudits_platform.access import check_company_header, require_action
-from getaudits_platform.ceiling import Caller, Requested, Scope, check_role
+from getaudits_platform.ceiling import Requested
 from getaudits_platform.context import RequestContext, request_context
-from getaudits_platform.entitlements import policy_view
+from getaudits_platform.grant_check import enforce_sets, requested_from_row
 from getaudits_platform.identity import IdentityError
 from getaudits_platform.repo import users as repo
 from getaudits_platform.schemas.users import (
@@ -56,11 +56,15 @@ def _path_id(value: str) -> str:
 
 
 def _params(page: int, size: int) -> PageParams:
+    """Page sizes are fixed for every 002 list (FR-002-01)."""
     if size not in SIZES:
         raise ApiError(
             422, "invalid_size", f"Page size must be one of {', '.join(map(str, SIZES))}"
         )
     return PageParams(page=page, size=size)
+
+
+page_params = _params
 
 
 async def _log(ctx: RequestContext, action: str, before: dict | None, after: dict) -> None:
@@ -124,23 +128,8 @@ async def _check_role(ctx: RequestContext, role_id: str, tier: str) -> dict[str,
         )
     sets = [Requested(tier=tier, grants={})]
     for row in await repo.role_policies(ctx.cur, role_id):
-        capsule = policy_view(row).capsule
-        sets.append(
-            Requested(
-                tier=row["licence_type"],
-                grants=dict(capsule.grants),
-                scope=Scope(company_ids=capsule.entity_ids, location_ids=capsule.location_ids),
-            )
-        )
-    caller = Caller(ctx.access.entitlement, ctx.user["licence_type"], bool(ctx.user["is_owner"]))
-    violations = check_role(caller, sets, company_of=await repo.location_companies(ctx.cur))
-    if violations:
-        raise ApiError(
-            403,
-            "above_your_access",
-            "This role gives access you do not hold",
-            {"violations": [v.__dict__ for v in violations]},
-        )
+        sets.append(await requested_from_row(ctx.cur, row))
+    await enforce_sets(ctx, sets)
     return role
 
 

@@ -588,6 +588,58 @@ export type PageLocationOut = {
 };
 
 /**
+ * Page[PolicyOut]
+ */
+export type PagePolicyOut = {
+    /**
+     * Items
+     */
+    items: Array<PolicyOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
+ * Page[RoleOut]
+ */
+export type PageRoleOut = {
+    /**
+     * Items
+     */
+    items: Array<RoleOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * Page[UserOut]
  */
 export type PageUserOut = {
@@ -675,6 +727,310 @@ export type PolicyCapsuleOut = {
      * Policyname
      */
     policyName: string;
+};
+
+/**
+ * PolicyIn
+ */
+export type PolicyIn = {
+    /**
+     * Companyids
+     *
+     * Empty: all companies
+     */
+    companyIds?: Array<string>;
+    /**
+     * Departmentids
+     *
+     * Empty: all departments
+     */
+    departmentIds?: Array<string>;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Hierarchynodeids
+     *
+     * Dynamic selection
+     */
+    hierarchyNodeIds?: Array<string>;
+    /**
+     * Levels
+     *
+     * Feature key to level
+     */
+    levels?: {
+        [key: string]: 'off' | 'read' | 'edit' | 'full';
+    };
+    /**
+     * Licencetype
+     */
+    licenceType: 'FULL' | 'LITE' | 'GUEST';
+    /**
+     * Locationids
+     *
+     * Empty: all locations
+     */
+    locationIds?: Array<string>;
+    /**
+     * Locationtags
+     *
+     * Dynamic selection
+     */
+    locationTags?: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * PolicyOut
+ */
+export type PolicyOut = {
+    /**
+     * Companyids
+     */
+    companyIds: Array<string>;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Departmentids
+     */
+    departmentIds: Array<string>;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Hierarchynodeids
+     */
+    hierarchyNodeIds: Array<string>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Issystem
+     */
+    isSystem: boolean;
+    /**
+     * Levels
+     */
+    levels: {
+        [key: string]: string;
+    };
+    /**
+     * Licencetype
+     */
+    licenceType: string;
+    /**
+     * Locationids
+     */
+    locationIds: Array<string>;
+    /**
+     * Locationtags
+     */
+    locationTags: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Rolecount
+     */
+    roleCount: number;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+    /**
+     * Usercount
+     */
+    userCount: number;
+};
+
+/**
+ * PreviewCompany
+ */
+export type PreviewCompany = {
+    /**
+     * Companyid
+     */
+    companyId: string;
+    /**
+     * Companyname
+     */
+    companyName: string;
+    /**
+     * Rows
+     */
+    rows: Array<PreviewRow>;
+};
+
+/**
+ * PreviewIn
+ */
+export type PreviewIn = {
+    /**
+     * Policyids
+     */
+    policyIds?: Array<string>;
+    /**
+     * Userids
+     */
+    userIds?: Array<string>;
+};
+
+/**
+ * PreviewOut
+ */
+export type PreviewOut = {
+    /**
+     * Subjects
+     */
+    subjects: Array<PreviewSubject>;
+};
+
+/**
+ * PreviewRow
+ */
+export type PreviewRow = {
+    /**
+     * Feature
+     */
+    feature: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Level
+     */
+    level: 'off' | 'read' | 'edit' | 'full' | 'outside';
+};
+
+/**
+ * PreviewSubject
+ */
+export type PreviewSubject = {
+    /**
+     * Companies
+     */
+    companies: Array<PreviewCompany>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'user' | 'policy';
+    /**
+     * Licencetype
+     */
+    licenceType: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * RoleIn
+ */
+export type RoleIn = {
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Policyids
+     *
+     * At least one
+     */
+    policyIds: Array<string>;
+};
+
+/**
+ * RoleOut
+ */
+export type RoleOut = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Issystem
+     */
+    isSystem: boolean;
+    /**
+     * Licencetype
+     *
+     * The highest tier among its permission sets
+     */
+    licenceType: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Policies
+     */
+    policies: Array<RolePolicy>;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+    /**
+     * Usercount
+     */
+    userCount: number;
+};
+
+/**
+ * RolePolicy
+ */
+export type RolePolicy = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Licencetype
+     */
+    licenceType: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -914,6 +1270,37 @@ export type ValidationError = {
      */
     type: string;
 };
+
+export type AccessPreviewApiPlatformAccessPreviewPostData = {
+    body: PreviewIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/access-preview';
+};
+
+export type AccessPreviewApiPlatformAccessPreviewPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AccessPreviewApiPlatformAccessPreviewPostError = AccessPreviewApiPlatformAccessPreviewPostErrors[keyof AccessPreviewApiPlatformAccessPreviewPostErrors];
+
+export type AccessPreviewApiPlatformAccessPreviewPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PreviewOut;
+};
+
+export type AccessPreviewApiPlatformAccessPreviewPostResponse = AccessPreviewApiPlatformAccessPreviewPostResponses[keyof AccessPreviewApiPlatformAccessPreviewPostResponses];
 
 export type ListCompaniesApiPlatformCompaniesGetData = {
     body?: never;
@@ -1435,6 +1822,471 @@ export type GetCatalogueApiPlatformPermissionCatalogueGetResponses = {
 };
 
 export type GetCatalogueApiPlatformPermissionCatalogueGetResponse = GetCatalogueApiPlatformPermissionCatalogueGetResponses[keyof GetCatalogueApiPlatformPermissionCatalogueGetResponses];
+
+export type ListPoliciesApiPlatformPoliciesGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Licence
+         */
+        licence?: string | null;
+        /**
+         * Status
+         *
+         * 1 active, 2 archived
+         */
+        status?: number;
+    };
+    url: '/api/platform/policies';
+};
+
+export type ListPoliciesApiPlatformPoliciesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListPoliciesApiPlatformPoliciesGetError = ListPoliciesApiPlatformPoliciesGetErrors[keyof ListPoliciesApiPlatformPoliciesGetErrors];
+
+export type ListPoliciesApiPlatformPoliciesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PagePolicyOut;
+};
+
+export type ListPoliciesApiPlatformPoliciesGetResponse = ListPoliciesApiPlatformPoliciesGetResponses[keyof ListPoliciesApiPlatformPoliciesGetResponses];
+
+export type CreatePolicyApiPlatformPoliciesPostData = {
+    body: PolicyIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/policies';
+};
+
+export type CreatePolicyApiPlatformPoliciesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreatePolicyApiPlatformPoliciesPostError = CreatePolicyApiPlatformPoliciesPostErrors[keyof CreatePolicyApiPlatformPoliciesPostErrors];
+
+export type CreatePolicyApiPlatformPoliciesPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: PolicyOut;
+};
+
+export type CreatePolicyApiPlatformPoliciesPostResponse = CreatePolicyApiPlatformPoliciesPostResponses[keyof CreatePolicyApiPlatformPoliciesPostResponses];
+
+export type GetPolicyApiPlatformPoliciesPolicyIdGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Policy Id
+         */
+        policy_id: string;
+    };
+    query?: never;
+    url: '/api/platform/policies/{policy_id}';
+};
+
+export type GetPolicyApiPlatformPoliciesPolicyIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetPolicyApiPlatformPoliciesPolicyIdGetError = GetPolicyApiPlatformPoliciesPolicyIdGetErrors[keyof GetPolicyApiPlatformPoliciesPolicyIdGetErrors];
+
+export type GetPolicyApiPlatformPoliciesPolicyIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PolicyOut;
+};
+
+export type GetPolicyApiPlatformPoliciesPolicyIdGetResponse = GetPolicyApiPlatformPoliciesPolicyIdGetResponses[keyof GetPolicyApiPlatformPoliciesPolicyIdGetResponses];
+
+export type UpdatePolicyApiPlatformPoliciesPolicyIdPutData = {
+    body: PolicyIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Policy Id
+         */
+        policy_id: string;
+    };
+    query?: never;
+    url: '/api/platform/policies/{policy_id}';
+};
+
+export type UpdatePolicyApiPlatformPoliciesPolicyIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdatePolicyApiPlatformPoliciesPolicyIdPutError = UpdatePolicyApiPlatformPoliciesPolicyIdPutErrors[keyof UpdatePolicyApiPlatformPoliciesPolicyIdPutErrors];
+
+export type UpdatePolicyApiPlatformPoliciesPolicyIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: PolicyOut;
+};
+
+export type UpdatePolicyApiPlatformPoliciesPolicyIdPutResponse = UpdatePolicyApiPlatformPoliciesPolicyIdPutResponses[keyof UpdatePolicyApiPlatformPoliciesPolicyIdPutResponses];
+
+export type ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Policy Id
+         */
+        policy_id: string;
+    };
+    query?: never;
+    url: '/api/platform/policies/{policy_id}/archive';
+};
+
+export type ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostError = ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostErrors[keyof ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostErrors];
+
+export type ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PolicyOut;
+};
+
+export type ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostResponse = ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostResponses[keyof ArchivePolicyApiPlatformPoliciesPolicyIdArchivePostResponses];
+
+export type RestorePolicyApiPlatformPoliciesPolicyIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Policy Id
+         */
+        policy_id: string;
+    };
+    query?: never;
+    url: '/api/platform/policies/{policy_id}/restore';
+};
+
+export type RestorePolicyApiPlatformPoliciesPolicyIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestorePolicyApiPlatformPoliciesPolicyIdRestorePostError = RestorePolicyApiPlatformPoliciesPolicyIdRestorePostErrors[keyof RestorePolicyApiPlatformPoliciesPolicyIdRestorePostErrors];
+
+export type RestorePolicyApiPlatformPoliciesPolicyIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PolicyOut;
+};
+
+export type RestorePolicyApiPlatformPoliciesPolicyIdRestorePostResponse = RestorePolicyApiPlatformPoliciesPolicyIdRestorePostResponses[keyof RestorePolicyApiPlatformPoliciesPolicyIdRestorePostResponses];
+
+export type ListRolesApiPlatformRolesGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Licence
+         */
+        licence?: string | null;
+        /**
+         * Status
+         *
+         * 1 active, 2 archived
+         */
+        status?: number;
+    };
+    url: '/api/platform/roles';
+};
+
+export type ListRolesApiPlatformRolesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListRolesApiPlatformRolesGetError = ListRolesApiPlatformRolesGetErrors[keyof ListRolesApiPlatformRolesGetErrors];
+
+export type ListRolesApiPlatformRolesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageRoleOut;
+};
+
+export type ListRolesApiPlatformRolesGetResponse = ListRolesApiPlatformRolesGetResponses[keyof ListRolesApiPlatformRolesGetResponses];
+
+export type CreateRoleApiPlatformRolesPostData = {
+    body: RoleIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/roles';
+};
+
+export type CreateRoleApiPlatformRolesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRoleApiPlatformRolesPostError = CreateRoleApiPlatformRolesPostErrors[keyof CreateRoleApiPlatformRolesPostErrors];
+
+export type CreateRoleApiPlatformRolesPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: RoleOut;
+};
+
+export type CreateRoleApiPlatformRolesPostResponse = CreateRoleApiPlatformRolesPostResponses[keyof CreateRoleApiPlatformRolesPostResponses];
+
+export type GetRoleApiPlatformRolesRoleIdGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: string;
+    };
+    query?: never;
+    url: '/api/platform/roles/{role_id}';
+};
+
+export type GetRoleApiPlatformRolesRoleIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRoleApiPlatformRolesRoleIdGetError = GetRoleApiPlatformRolesRoleIdGetErrors[keyof GetRoleApiPlatformRolesRoleIdGetErrors];
+
+export type GetRoleApiPlatformRolesRoleIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleOut;
+};
+
+export type GetRoleApiPlatformRolesRoleIdGetResponse = GetRoleApiPlatformRolesRoleIdGetResponses[keyof GetRoleApiPlatformRolesRoleIdGetResponses];
+
+export type UpdateRoleApiPlatformRolesRoleIdPutData = {
+    body: RoleIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: string;
+    };
+    query?: {
+        /**
+         * Confirm
+         *
+         * Apply a tier change that takes the role
+         */
+        confirm?: boolean;
+    };
+    url: '/api/platform/roles/{role_id}';
+};
+
+export type UpdateRoleApiPlatformRolesRoleIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateRoleApiPlatformRolesRoleIdPutError = UpdateRoleApiPlatformRolesRoleIdPutErrors[keyof UpdateRoleApiPlatformRolesRoleIdPutErrors];
+
+export type UpdateRoleApiPlatformRolesRoleIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleOut;
+};
+
+export type UpdateRoleApiPlatformRolesRoleIdPutResponse = UpdateRoleApiPlatformRolesRoleIdPutResponses[keyof UpdateRoleApiPlatformRolesRoleIdPutResponses];
+
+export type ArchiveRoleApiPlatformRolesRoleIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: string;
+    };
+    query?: never;
+    url: '/api/platform/roles/{role_id}/archive';
+};
+
+export type ArchiveRoleApiPlatformRolesRoleIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveRoleApiPlatformRolesRoleIdArchivePostError = ArchiveRoleApiPlatformRolesRoleIdArchivePostErrors[keyof ArchiveRoleApiPlatformRolesRoleIdArchivePostErrors];
+
+export type ArchiveRoleApiPlatformRolesRoleIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleOut;
+};
+
+export type ArchiveRoleApiPlatformRolesRoleIdArchivePostResponse = ArchiveRoleApiPlatformRolesRoleIdArchivePostResponses[keyof ArchiveRoleApiPlatformRolesRoleIdArchivePostResponses];
+
+export type RestoreRoleApiPlatformRolesRoleIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: string;
+    };
+    query?: never;
+    url: '/api/platform/roles/{role_id}/restore';
+};
+
+export type RestoreRoleApiPlatformRolesRoleIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreRoleApiPlatformRolesRoleIdRestorePostError = RestoreRoleApiPlatformRolesRoleIdRestorePostErrors[keyof RestoreRoleApiPlatformRolesRoleIdRestorePostErrors];
+
+export type RestoreRoleApiPlatformRolesRoleIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleOut;
+};
+
+export type RestoreRoleApiPlatformRolesRoleIdRestorePostResponse = RestoreRoleApiPlatformRolesRoleIdRestorePostResponses[keyof RestoreRoleApiPlatformRolesRoleIdRestorePostResponses];
 
 export type ListUsersApiPlatformUsersGetData = {
     body?: never;
