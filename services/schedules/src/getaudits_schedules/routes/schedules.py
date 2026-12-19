@@ -31,6 +31,8 @@ from getaudits_schedules.recurrence import Rule, suggest_title
 from getaudits_schedules.repo import schedules as repo
 from getaudits_schedules.schemas import (
     ActivityOut,
+    ImportIn,
+    ImportOut,
     PreviewCount,
     PreviewOut,
     PreviewWindow,
@@ -40,6 +42,7 @@ from getaudits_schedules.schemas import (
 
 router = APIRouter(prefix="/schedules", tags=["schedules"])
 SIZES = (10, 15, 25, 50, 100)
+MAX_IMPORT_OCCURRENCES = 100000  # one import, across its rows, in the 90-day horizon
 STATUS = {"active": repo.ACTIVE, "archived": repo.ARCHIVED}
 STATUS_NAME = {v: k for k, v in STATUS.items()}
 LOGGED = (
@@ -292,7 +295,16 @@ async def save_new(
 ) -> dict[str, Any]:
     """Check, save and generate a new schedule (create, and the new half of a split)."""
     series = _check(ctx, body, action)
-    occurrences = _planned(series, ctx)
+    return await _save(ctx, body, _planned(series, ctx), action, logged)
+
+
+async def _save(
+    ctx: SchedulesContext,
+    body: ScheduleIn,
+    occurrences: list[generate.Occurrence],
+    action: str,
+    logged: str,
+) -> dict[str, Any]:
     row = {
         "id": new_id(),
         "tenant_id": ctx.tenant_id,
@@ -308,6 +320,44 @@ async def save_new(
     assert saved is not None  # noqa: S101  (just written in this transaction)
     await log(ctx, logged, None, saved)
     return saved
+
+
+@router.post(
+    "/import", response_model=ImportOut, status_code=201, summary="Import schedules (all or none)"
+)
+async def import_schedules(ctx: Context, body: ImportIn) -> ImportOut:
+    """FR-004-26, AC-004-08, plan A12: every row is checked first; one bad row creates nothing
+    and the error lists each bad row by its number (1 is the first data row)."""
+    ctx.require(CREATE)
+    planned: list[list[generate.Occurrence]] = []
+    errors: list[dict[str, Any]] = []
+    total = 0
+    for number, row in enumerate(body.rows, start=1):
+        try:
+            occurrences = _planned(_check(ctx, row, CREATE), ctx)
+        except ApiError as exc:
+            errors.append({"row": number, "code": exc.code, "message": exc.message})
+            continue
+        planned.append(occurrences)
+        total += len(occurrences)
+    if errors:
+        raise ApiError(
+            422,
+            "import_failed",
+            f"{len(errors)} of {len(body.rows)} rows cannot be imported; nothing was created",
+            {"rows": errors},
+        )
+    if total > MAX_IMPORT_OCCURRENCES:
+        raise ApiError(
+            422,
+            "too_many_occurrences",
+            f"This import would create more than {MAX_IMPORT_OCCURRENCES} occurrences in 90"
+            " days; split it into smaller files",
+        )
+    ids = []
+    for row, occurrences in zip(body.rows, planned, strict=True):
+        ids.append((await _save(ctx, row, occurrences, CREATE, "import"))["id"])
+    return ImportOut(created=len(ids), ids=ids)
 
 
 @router.get("", response_model=Page[ScheduleOut], summary="List schedules")
