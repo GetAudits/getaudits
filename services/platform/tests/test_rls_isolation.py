@@ -37,6 +37,10 @@ TABLE_CASES: dict[str, Case] = {
     "code_counters": Case(key=("tenant_id", "kind")),
     "activity_log": Case(key=("id",)),
     "licence_seats": Case(key=("tenant_id", "licence_type")),
+    "tag_categories": Case(key=("id",)),
+    "tags": Case(key=("id",)),
+    "departments": Case(key=("id",)),
+    "custom_fields": Case(key=("id",)),
 }
 
 
@@ -111,6 +115,20 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
         },
         "code_counters": {"tenant_id": tenant_id, "kind": f"k{new_id()[:8]}"},
         "licence_seats": {"tenant_id": tenant_id, "licence_type": "GUEST", "seats": 1},
+        "tag_categories": {"id": new_id(), "tenant_id": tenant_id, "name": f"Cat {new_id()[:8]}"},
+        "tags": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "category_id": refs.get("tag_category", ""),
+            "name": "Tag",
+        },
+        "departments": {"id": new_id(), "tenant_id": tenant_id, "name": f"Dept {new_id()[:8]}"},
+        "custom_fields": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "field_name": f"f{new_id()[:8]}",
+            "field_type": "text",
+        },
         "activity_log": {
             "id": new_id(),
             "tenant_id": tenant_id,
@@ -133,9 +151,16 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
         rows: dict[str, dict[str, Any]] = {}
         # Rows are built in three waves because later rows refer to ids of earlier ones.
         waves = [
-            ["hierarchy_types", "hierarchy_nodes", "companies"],
-            ["locations", "users", "roles", "policies"],
-            ["user_roles", "role_policies", "code_counters", "activity_log", "licence_seats"],
+            ["hierarchy_types", "hierarchy_nodes", "companies", "tag_categories"],
+            ["locations", "users", "roles", "policies", "departments", "custom_fields"],
+            [
+                "user_roles",
+                "role_policies",
+                "code_counters",
+                "activity_log",
+                "licence_seats",
+                "tags",
+            ],
         ]
         for wave in waves:
             built = _rows_for(tenant_id, refs)
@@ -144,6 +169,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 _insert(conn, table, rows[table])
             if "companies" in rows:
                 refs["company"] = rows["companies"]["id"]
+                refs["tag_category"] = rows["tag_categories"]["id"]
             if "users" in rows:
                 refs.update(user=rows["users"]["id"], role=rows["roles"]["id"])
                 refs["policy"] = rows["policies"]["id"]

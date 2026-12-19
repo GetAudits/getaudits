@@ -16,6 +16,10 @@ TABLES = {
     "code_counters",
     "activity_log",
     "licence_seats",
+    "tag_categories",
+    "tags",
+    "departments",
+    "custom_fields",
 }
 
 
