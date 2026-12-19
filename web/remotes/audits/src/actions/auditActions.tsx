@@ -161,12 +161,16 @@ export function useAuditActions(audit: AuditOut | null): AuditActions {
   };
 }
 
-/** A question's actions, linking to each, and Raise action where the person may raise one. */
-export function QuestionActions({ ctl, question }: { ctl: AuditActions; question: QuestionRef }) {
+/**
+ * A question's actions, linking to each, and Raise action where the person may raise one. Inside
+ * the question's own group (the run screen) pass `nested`, so the group is just "Actions" and
+ * the question's name is not repeated.
+ */
+export function QuestionActions({ ctl, question, nested = false }: { ctl: AuditActions; question: QuestionRef; nested?: boolean }) {
   const items = ctl.forQuestion(question.id);
   if (items.length === 0 && !ctl.canRaise) return null;
   return (
-    <div className="ga-audits-actions" role="group" aria-label={`Actions for ${question.text}`}>
+    <div className="ga-audits-actions" role="group" aria-label={nested ? "Actions" : `Actions for ${question.text}`}>
       {items.length ? (
         <ul className="ga-audits-actions__list">
           {items.map((a) => (

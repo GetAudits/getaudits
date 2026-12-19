@@ -339,7 +339,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
             attachments={
               <>
                 <Attachments questionId={q.id} label={q.text?.trim() || "Untitled question"} api={attachments} readOnly={readOnly} />
-                <QuestionActions ctl={auditActions} question={{ id: q.id, text: q.text?.trim() || "Untitled question" }} />
+                <QuestionActions ctl={auditActions} question={{ id: q.id, text: q.text?.trim() || "Untitled question" }} nested />
               </>
             }
           />

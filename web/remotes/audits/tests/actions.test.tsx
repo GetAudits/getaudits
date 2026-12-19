@@ -201,9 +201,12 @@ describe("actions on an audit's questions", () => {
     await expectNoAxeViolations(view.container);
   });
 
-  it("offers Raise action while the audit is in progress too", async () => {
+  it("offers Raise action while the audit is in progress too, in a group inside the question's", async () => {
     setup(audit({ status: "in_progress", submittedAt: null, answers: {} }));
-    expect(await screen.findByRole("button", { name: "Raise action for Is the exit clear?" })).toBeTruthy();
+    const raise = await screen.findByRole("button", { name: "Raise action for Is the exit clear?" });
+    expect(raise.closest("[role=group]")?.getAttribute("aria-label")).toBe("Actions");
+    // Only the question's own group carries the question's name.
+    expect(screen.getAllByRole("group", { name: /Is the exit clear\?/ })).toHaveLength(1);
   });
 
   it("shows actions but no Raise action without the create right or on an archived audit", async () => {
