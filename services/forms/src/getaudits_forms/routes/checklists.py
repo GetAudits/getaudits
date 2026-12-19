@@ -119,14 +119,14 @@ async def create_checklist(ctx: Context, body: ChecklistIn) -> ChecklistOut:
 @router.get("/{checklist_id}", response_model=ChecklistOut, response_model_by_alias=True)
 async def get_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
     cid = path_id(checklist_id)
-    ctx.require_checklist(VIEW, cid)
+    await ctx.require_checklist(VIEW, cid)
     return await checklist_out(ctx, cid)
 
 
 @router.put("/{checklist_id}", response_model=ChecklistOut, response_model_by_alias=True)
 async def update_checklist(ctx: Context, checklist_id: str, body: ChecklistIn) -> ChecklistOut:
     cid = path_id(checklist_id)
-    ctx.require_checklist(EDIT, cid)
+    await ctx.require_checklist(EDIT, cid)
     row = await locked_checklist(ctx, cid)
     if row["status"] == repo.ARCHIVED:
         raise ApiError(409, "archived", "Restore the checklist before editing it")
@@ -142,7 +142,7 @@ async def update_checklist(ctx: Context, checklist_id: str, body: ChecklistIn) -
 async def archive_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
     """Hides it from the active list and from starting audits; versions stay (FR-003-07)."""
     cid = path_id(checklist_id)
-    ctx.require_checklist(ARCHIVE, cid)
+    await ctx.require_checklist(ARCHIVE, cid)
     row = await locked_checklist(ctx, cid)
     if row["status"] == repo.ARCHIVED:
         raise ApiError(409, "already_archived", "Checklist is already archived")
@@ -154,7 +154,7 @@ async def archive_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
 @router.post("/{checklist_id}/restore", response_model=ChecklistOut, response_model_by_alias=True)
 async def restore_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
     cid = path_id(checklist_id)
-    ctx.require_checklist(ARCHIVE, cid)
+    await ctx.require_checklist(ARCHIVE, cid)
     row = await locked_checklist(ctx, cid)
     if row["status"] == repo.ACTIVE:
         raise ApiError(409, "not_archived", "Checklist is not archived")
@@ -185,7 +185,7 @@ def copy_name(name: str, taken: set[str]) -> str:
 async def duplicate_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
     """A new draft checklist from the source's latest draft or published version (FR-003-05)."""
     cid = path_id(checklist_id)
-    ctx.require_checklist(VIEW, cid)
+    await ctx.require_checklist(VIEW, cid)
     ctx.require_unscoped(CREATE)
     source = await locked_checklist(ctx, cid)
     taken = await repo.active_names_like(ctx.cur, (COPY_PREFIX + source["name"])[: MAX_NAME - 8])

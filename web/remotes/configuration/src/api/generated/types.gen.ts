@@ -65,6 +65,104 @@ export type ActivityOut = {
 };
 
 /**
+ * AssociationIn
+ */
+export type AssociationIn = {
+    /**
+     * Appliesto
+     */
+    appliesTo?: 'locations' | 'custom_fields' | 'all';
+    /**
+     * Checklistdepartmentids
+     */
+    checklistDepartmentIds?: Array<string>;
+    /**
+     * Checklistids
+     */
+    checklistIds?: Array<string>;
+    /**
+     * Checklisttagids
+     */
+    checklistTagIds?: Array<string>;
+    /**
+     * Companyid
+     *
+     * Blank means every company
+     */
+    companyId?: string | null;
+    /**
+     * Customfieldids
+     */
+    customFieldIds?: Array<string>;
+    /**
+     * Locationids
+     */
+    locationIds?: Array<string>;
+    /**
+     * Name
+     *
+     * Blank takes the custom fields' labels; a taken name gets a number
+     */
+    name?: string | null;
+};
+
+/**
+ * AssociationOut
+ */
+export type AssociationOut = {
+    /**
+     * Appliesto
+     */
+    appliesTo: string;
+    /**
+     * Checklistdepartmentids
+     */
+    checklistDepartmentIds: Array<string>;
+    /**
+     * Checklistids
+     */
+    checklistIds: Array<string>;
+    /**
+     * Checklisttagids
+     */
+    checklistTagIds: Array<string>;
+    /**
+     * Empty means every company
+     */
+    company: NamedRef | null;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Customfields
+     */
+    customFields: Array<FieldRef>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Locations
+     */
+    locations: Array<NamedRef>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
  * CatalogueOut
  */
 export type CatalogueOut = {
@@ -428,6 +526,20 @@ export type FeaturePolicy = {
     actionScopes: {
         [key: string]: ActionScope;
     };
+};
+
+/**
+ * FieldRef
+ */
+export type FieldRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string;
 };
 
 /**
@@ -796,6 +908,20 @@ export type NameLookup = {
 };
 
 /**
+ * NamedRef
+ */
+export type NamedRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * NodeCreate
  */
 export type NodeCreate = {
@@ -927,6 +1053,32 @@ export type PageActivityOut = {
      * Items
      */
     items: Array<ActivityOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
+ * Page[AssociationOut]
+ */
+export type PageAssociationOut = {
+    /**
+     * Items
+     */
+    items: Array<AssociationOut>;
     /**
      * Page
      */
@@ -1196,6 +1348,18 @@ export type PolicyCapsuleOut = {
  */
 export type PolicyIn = {
     /**
+     * Checklistids
+     *
+     * Specific checklists
+     */
+    checklistIds?: Array<string>;
+    /**
+     * Checklisttagids
+     *
+     * Checklists by tag (dynamic)
+     */
+    checklistTagIds?: Array<string>;
+    /**
      * Companyids
      *
      * Empty: all companies
@@ -1204,7 +1368,7 @@ export type PolicyIn = {
     /**
      * Departmentids
      *
-     * Empty: all departments
+     * Checklists by department (dynamic); see plan A18
      */
     departmentIds?: Array<string>;
     /**
@@ -1251,6 +1415,14 @@ export type PolicyIn = {
  * PolicyOut
  */
 export type PolicyOut = {
+    /**
+     * Checklistids
+     */
+    checklistIds: Array<string>;
+    /**
+     * Checklisttagids
+     */
+    checklistTagIds: Array<string>;
     /**
      * Companyids
      */
@@ -1918,6 +2090,247 @@ export type AccessPreviewApiPlatformAccessPreviewPostResponses = {
 };
 
 export type AccessPreviewApiPlatformAccessPreviewPostResponse = AccessPreviewApiPlatformAccessPreviewPostResponses[keyof AccessPreviewApiPlatformAccessPreviewPostResponses];
+
+export type ListAssociationsApiPlatformAssociationsGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Companyid
+         */
+        companyId?: string | null;
+        /**
+         * Locationid
+         */
+        locationId?: string | null;
+        /**
+         * Customfieldid
+         */
+        customFieldId?: string | null;
+        /**
+         * Appliesto
+         */
+        appliesTo?: 'locations' | 'custom_fields' | 'all' | null;
+        /**
+         * Status
+         *
+         * 1 active, 2 archived
+         */
+        status?: number;
+    };
+    url: '/api/platform/associations';
+};
+
+export type ListAssociationsApiPlatformAssociationsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListAssociationsApiPlatformAssociationsGetError = ListAssociationsApiPlatformAssociationsGetErrors[keyof ListAssociationsApiPlatformAssociationsGetErrors];
+
+export type ListAssociationsApiPlatformAssociationsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageAssociationOut;
+};
+
+export type ListAssociationsApiPlatformAssociationsGetResponse = ListAssociationsApiPlatformAssociationsGetResponses[keyof ListAssociationsApiPlatformAssociationsGetResponses];
+
+export type CreateAssociationApiPlatformAssociationsPostData = {
+    body: AssociationIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/associations';
+};
+
+export type CreateAssociationApiPlatformAssociationsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateAssociationApiPlatformAssociationsPostError = CreateAssociationApiPlatformAssociationsPostErrors[keyof CreateAssociationApiPlatformAssociationsPostErrors];
+
+export type CreateAssociationApiPlatformAssociationsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: AssociationOut;
+};
+
+export type CreateAssociationApiPlatformAssociationsPostResponse = CreateAssociationApiPlatformAssociationsPostResponses[keyof CreateAssociationApiPlatformAssociationsPostResponses];
+
+export type GetAssociationApiPlatformAssociationsAssociationIdGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Association Id
+         */
+        association_id: string;
+    };
+    query?: never;
+    url: '/api/platform/associations/{association_id}';
+};
+
+export type GetAssociationApiPlatformAssociationsAssociationIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAssociationApiPlatformAssociationsAssociationIdGetError = GetAssociationApiPlatformAssociationsAssociationIdGetErrors[keyof GetAssociationApiPlatformAssociationsAssociationIdGetErrors];
+
+export type GetAssociationApiPlatformAssociationsAssociationIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AssociationOut;
+};
+
+export type GetAssociationApiPlatformAssociationsAssociationIdGetResponse = GetAssociationApiPlatformAssociationsAssociationIdGetResponses[keyof GetAssociationApiPlatformAssociationsAssociationIdGetResponses];
+
+export type UpdateAssociationApiPlatformAssociationsAssociationIdPutData = {
+    body: AssociationIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Association Id
+         */
+        association_id: string;
+    };
+    query?: never;
+    url: '/api/platform/associations/{association_id}';
+};
+
+export type UpdateAssociationApiPlatformAssociationsAssociationIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateAssociationApiPlatformAssociationsAssociationIdPutError = UpdateAssociationApiPlatformAssociationsAssociationIdPutErrors[keyof UpdateAssociationApiPlatformAssociationsAssociationIdPutErrors];
+
+export type UpdateAssociationApiPlatformAssociationsAssociationIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: AssociationOut;
+};
+
+export type UpdateAssociationApiPlatformAssociationsAssociationIdPutResponse = UpdateAssociationApiPlatformAssociationsAssociationIdPutResponses[keyof UpdateAssociationApiPlatformAssociationsAssociationIdPutResponses];
+
+export type ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Association Id
+         */
+        association_id: string;
+    };
+    query?: never;
+    url: '/api/platform/associations/{association_id}/archive';
+};
+
+export type ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostError = ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostErrors[keyof ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostErrors];
+
+export type ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: AssociationOut;
+};
+
+export type ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostResponse = ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostResponses[keyof ArchiveAssociationApiPlatformAssociationsAssociationIdArchivePostResponses];
+
+export type RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Association Id
+         */
+        association_id: string;
+    };
+    query?: never;
+    url: '/api/platform/associations/{association_id}/restore';
+};
+
+export type RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostError = RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostErrors[keyof RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostErrors];
+
+export type RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: AssociationOut;
+};
+
+export type RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostResponse = RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostResponses[keyof RestoreAssociationApiPlatformAssociationsAssociationIdRestorePostResponses];
 
 export type ListCompaniesApiPlatformCompaniesGetData = {
     body?: never;

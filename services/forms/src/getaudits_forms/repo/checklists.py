@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from getaudits_shared.access_grant import ChecklistScope
 from psycopg import AsyncCursor, sql
 from psycopg.types.json import Jsonb
 
@@ -43,12 +44,21 @@ def like_pattern(text: str) -> str:
     return f"%{escaped}%"
 
 
-def _where(q: ChecklistQuery, scope: set[str] | None) -> tuple[sql.Composable, list[Any]]:
+SCOPE_SQL = "(c.id = ANY(%s) OR c.department_ids && %s::text[] OR c.tag_ids && %s::text[])"
+
+
+def scope_part(scope: ChecklistScope) -> tuple[str, list[Any]]:
+    """WHERE part for checklists in scope by id, department or tag (002 plan A18)."""
+    return SCOPE_SQL, [sorted(scope.ids), sorted(scope.department_ids), sorted(scope.tag_ids)]
+
+
+def _where(q: ChecklistQuery, scope: ChecklistScope | None) -> tuple[sql.Composable, list[Any]]:
     parts = ["c.status = %s"]
     params: list[Any] = [ARCHIVED if q.archived else ACTIVE]
     if scope is not None:
-        parts.append("c.id = ANY(%s)")
-        params.append(sorted(scope))
+        part, values = scope_part(scope)
+        parts.append(part)
+        params += values
     if q.search:
         parts.append("(c.name ILIKE %s OR c.description ILIKE %s)")
         params += [like_pattern(q.search)] * 2
@@ -68,7 +78,7 @@ def _where(q: ChecklistQuery, scope: set[str] | None) -> tuple[sql.Composable, l
 
 
 async def list_checklists(
-    cur: AsyncCursor, q: ChecklistQuery, scope: set[str] | None
+    cur: AsyncCursor, q: ChecklistQuery, scope: ChecklistScope | None
 ) -> tuple[list[dict], int]:
     where, params = _where(q, scope)
     await cur.execute(sql.SQL("SELECT count(*) AS n FROM forms.checklists c") + where, params)

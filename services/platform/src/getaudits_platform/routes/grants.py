@@ -58,6 +58,10 @@ def _signer(request: Request) -> Signer:
     return signer
 
 
+def _dimension(capsule: Any, name: str, dimensions: tuple[str, ...]) -> list[str]:
+    return sorted(getattr(capsule, name)) if name in dimensions else []
+
+
 def reduce_capsules(views: list[Any], service: str) -> list[GrantCapsule]:
     """Keep only the service's rows and scope dimensions; drop capsules with nothing left."""
     rows = SERVICE_ROWS[service]
@@ -72,9 +76,9 @@ def reduce_capsules(views: list[Any], service: str) -> list[GrantCapsule]:
             GrantCapsule(
                 policy_id=capsule.policy_id,
                 grants=grants,
-                checklist_ids=sorted(capsule.checklist_ids)
-                if "checklist_ids" in dimensions
-                else [],
+                checklist_ids=_dimension(capsule, "checklist_ids", dimensions),
+                department_ids=_dimension(capsule, "department_ids", dimensions),
+                checklist_tag_ids=_dimension(capsule, "checklist_tag_ids", dimensions),
             )
         )
     return out

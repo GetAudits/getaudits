@@ -41,6 +41,7 @@ TABLE_CASES: dict[str, Case] = {
     "tags": Case(key=("id",)),
     "departments": Case(key=("id",)),
     "custom_fields": Case(key=("id",)),
+    "associations": Case(key=("id",)),
 }
 
 
@@ -129,6 +130,13 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "field_name": f"f{new_id()[:8]}",
             "field_type": "text",
         },
+        "associations": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "name": f"Assoc {new_id()[:8]}",
+            "company_id": refs.get("company"),
+            "checklist_ids": [new_id()],
+        },
         "activity_log": {
             "id": new_id(),
             "tenant_id": tenant_id,
@@ -160,6 +168,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 "activity_log",
                 "licence_seats",
                 "tags",
+                "associations",
             ],
         ]
         for wave in waves:

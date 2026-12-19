@@ -95,6 +95,7 @@ def policy_view(row: Mapping[str, Any]) -> PolicyView:
         department_ids=_ids(payload, "departmentIds"),
         location_ids=_ids(payload, "locationIds"),
         checklist_ids=_ids(payload, "checklistIds"),
+        checklist_tag_ids=_ids(payload, "checklistTagIds"),
         licence_types=tiers,
         grants={f: frozenset(a) for f, a in scopes.items()},
     )
@@ -115,6 +116,7 @@ class UserEntitlement:
                 "departmentIds": sorted(v.capsule.department_ids),
                 "locationIds": sorted(v.capsule.location_ids),
                 "checklistIds": sorted(v.capsule.checklist_ids),
+                "checklistTagIds": sorted(v.capsule.checklist_tag_ids),
                 "flags": v.flags,
             }
             for v in self.views

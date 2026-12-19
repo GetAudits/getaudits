@@ -56,7 +56,7 @@ async def _log(ctx: FormsContext, cid: str, action: str, before: dict | None, af
 
 async def _editable(ctx: FormsContext, checklist_id: str, action: str = EDIT) -> tuple[str, dict]:
     cid = path_id(checklist_id)
-    ctx.require_checklist(action, cid)
+    await ctx.require_checklist(action, cid)
     row = await locked_checklist(ctx, cid)
     if row["status"] == repo.ARCHIVED:
         raise ApiError(409, "archived", "Restore the checklist before changing it")
@@ -106,7 +106,7 @@ async def _replace_draft(
 @router.get("/draft", response_model=DraftOut, response_model_by_alias=True)
 async def get_draft(ctx: Context, checklist_id: str) -> DraftOut:
     cid = path_id(checklist_id)
-    ctx.require_checklist(VIEW, cid)
+    await ctx.require_checklist(VIEW, cid)
     row = await locked_checklist(ctx, cid)
     return await _draft_out(ctx, cid, row)
 
@@ -136,7 +136,7 @@ async def save_draft(ctx: Context, checklist_id: str, body: DraftIn) -> DraftOut
 async def validate_draft(ctx: Context, checklist_id: str) -> ProblemsOut:
     """What would stop a publish, each with its page, section and question."""
     cid = path_id(checklist_id)
-    ctx.require_checklist(VIEW, cid)
+    await ctx.require_checklist(VIEW, cid)
     row = await locked_checklist(ctx, cid)
     content = await repo.latest_content(ctx.cur, row)
     return ProblemsOut.model_validate({"problems": _problems(validate_for_publish(content))})
@@ -234,7 +234,7 @@ def _version_out(v: dict) -> VersionOut:
 async def list_versions(ctx: Context, checklist_id: str) -> list[VersionOut]:
     """Published versions, newest first (FR-003-34)."""
     cid = path_id(checklist_id)
-    ctx.require_checklist(VIEW, cid)
+    await ctx.require_checklist(VIEW, cid)
     await locked_checklist(ctx, cid)
     return [_version_out(v) for v in await repo.published_versions(ctx.cur, cid)]
 
@@ -249,7 +249,7 @@ async def _version(ctx: FormsContext, cid: str, number: int) -> dict:
 @router.get("/versions/{number}", response_model=VersionContentOut, response_model_by_alias=True)
 async def get_version(ctx: Context, checklist_id: str, number: int = Number) -> VersionContentOut:
     cid = path_id(checklist_id)
-    ctx.require_checklist(VIEW, cid)
+    await ctx.require_checklist(VIEW, cid)
     await locked_checklist(ctx, cid)
     return VersionContentOut.model_validate(await _version(ctx, cid, number))
 

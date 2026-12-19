@@ -3,6 +3,7 @@
 from getaudits_platform.ceiling import (
     ALL,
     Caller,
+    Checklists,
     Requested,
     Scope,
     Violation,
@@ -146,3 +147,64 @@ def test_capsule_of_another_licence_tier_does_not_count():
     assert check(c, requested({VIEW}, Scope())) == [
         Violation(DEPT, VIEW, ALL, ALL, "above_your_access")
     ]
+
+
+# Checklist selections (002 plan A18): compared part by part, apart from places.
+CHK = "feat:checklists"
+CVIEW = "checklist:portal:view"
+K1, K2 = "k1" * 16, "k2" * 16
+D1, D2 = "d1" * 16, "d2" * 16
+T1 = "t1" * 16
+
+
+def checklist_capsule(*, ids=(), departments=(), tags=()) -> Capsule:
+    return Capsule(
+        checklist_ids=frozenset(ids),
+        department_ids=frozenset(departments),
+        checklist_tag_ids=frozenset(tags),
+        licence_types=TIERS,
+        grants={CHK: frozenset({CVIEW})},
+    )
+
+
+def checklist_request(*, ids=(), departments=(), tags=()) -> Requested:
+    return Requested(
+        tier="FULL",
+        grants={CHK: frozenset({CVIEW})},
+        checklists=Checklists(frozenset(ids), frozenset(departments), frozenset(tags)),
+    )
+
+
+def test_unlimited_caller_grants_any_checklist_selection():
+    c = caller(checklist_capsule())
+    assert check(c, checklist_request()) == []
+    assert check(c, checklist_request(departments={D1}, tags={T1})) == []
+
+
+def test_limited_caller_grants_only_within_each_part():
+    c = caller(checklist_capsule(ids={K1}, departments={D1}))
+    assert check(c, checklist_request(ids={K1})) == []
+    assert check(c, checklist_request(departments={D1})) == []
+    assert check(c, checklist_request(ids={K1}, departments={D1})) == []
+    above = Violation(CHK, CVIEW, None, None, "above_your_checklists")
+    assert check(c, checklist_request()) == [above]
+    assert check(c, checklist_request(ids={K2})) == [above]
+    assert check(c, checklist_request(departments={D2})) == [above]
+    assert check(c, checklist_request(tags={T1})) == [above]
+
+
+def test_kept_checklist_selection_passes_unchanged():
+    c = caller(checklist_capsule(departments={D1}))
+    existing = checklist_request(departments={D2})
+    assert check(c, checklist_request(departments={D2}), existing=existing) == []
+    assert check(c, checklist_request(departments={D2, D1}), existing=existing) != []
+
+
+def test_checklist_selection_does_not_limit_other_rows():
+    c = caller(capsule({VIEW}), checklist_capsule(departments={D1}))
+    r = Requested(
+        tier="FULL",
+        grants={DEPT: frozenset({VIEW})},
+        checklists=Checklists(departments=frozenset({D2})),
+    )
+    assert check(c, r) == []

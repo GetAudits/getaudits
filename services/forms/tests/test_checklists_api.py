@@ -212,6 +212,24 @@ def test_a_scoped_user_sees_and_reads_only_their_checklists(api, tenant):
     assert r.json()["error"]["code"] == "out_of_scope"
 
 
+def test_department_and_tag_scopes_are_dynamic(api, tenant):
+    """002 plan A18: a set limited by department or tag reaches checklists added later."""
+    in_dept = create(api, tenant, name="Dept", departmentIds=[DEPT_A])
+    tagged = create(api, tenant, name="Tagged", tagIds=[TAG])
+    other = create(api, tenant, name="Other", departmentIds=[DEPT_B])
+    scoped = api.as_user(tenant, departments=[DEPT_A], tags=[TAG], user_id=OTHER_USER)
+    assert sorted(names(listing(api, tenant, headers=scoped))) == ["Dept", "Tagged"]
+    assert api.client.get(f"{URL}/{in_dept['id']}", headers=scoped).status_code == 200
+    assert api.client.get(f"{URL}/{tagged['id']}", headers=scoped).status_code == 200
+    r = api.client.get(f"{URL}/{other['id']}", headers=scoped)
+    assert r.json()["error"]["code"] == "out_of_scope"
+    later = create(api, tenant, name="Later", departmentIds=[DEPT_B, DEPT_A])
+    assert sorted(names(listing(api, tenant, headers=scoped))) == ["Dept", "Later", "Tagged"]
+    assert api.client.get(f"{URL}/{later['id']}", headers=scoped).status_code == 200
+    r = api.client.post(URL, json={"name": "New"}, headers=scoped)
+    assert r.json()["error"]["code"] == "out_of_scope"
+
+
 def test_another_tenant_cannot_see_or_change_a_checklist(api, tenant):
     out = create(api, tenant)
     other_tenant = uuid.uuid4().hex

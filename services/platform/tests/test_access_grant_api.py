@@ -73,8 +73,11 @@ def test_checklist_scope_travels_in_the_grant(api, world, migrated_db):
     """A set limited to one checklist gives a grant limited to it (AC-003-07 at the source)."""
     tenant = world["a"]["tenant_id"]
     checklist, policy, role = new_id(), new_id(), new_id()
+    department, tag = new_id(), new_id()
     payload = {
         "checklistIds": [checklist],
+        "departmentIds": [department],
+        "checklistTagIds": [tag],
         "policies": {"feat:checklists": {"actionScopes": {VIEW: {}}}},
     }
     with migrated_db.admin() as conn, conn.transaction():
@@ -101,6 +104,8 @@ def test_checklist_scope_travels_in_the_grant(api, world, migrated_db):
     grant = _verify(api, world, "scoped", _grant(api, world, "scoped").json()["grant"])
     scoped = [c for c in grant.capsules if c.policy_id == policy]
     assert [c.checklist_ids for c in scoped] == [[checklist]]
+    assert scoped[0].department_ids == [department]
+    assert scoped[0].checklist_tag_ids == [tag]
     assert scoped[0].grants == {"feat:checklists": [VIEW]}
 
 

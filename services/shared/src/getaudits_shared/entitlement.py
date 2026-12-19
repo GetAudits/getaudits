@@ -22,6 +22,7 @@ class Capsule(BaseModel):
     department_ids: frozenset[str] = frozenset()
     location_ids: frozenset[str] = frozenset()
     checklist_ids: frozenset[str] = frozenset()
+    checklist_tag_ids: frozenset[str] = frozenset()
     licence_types: frozenset[str] = frozenset()
     grants: Mapping[str, frozenset[str]] = Field(default_factory=dict)  # feature -> actions
 

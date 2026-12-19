@@ -48,6 +48,8 @@ def _out(row: dict[str, Any]) -> PolicyOut:
             "location_tags": payload.get("locationTags") or [],
             "hierarchy_node_ids": payload.get("hierarchyNodeIds") or [],
             "department_ids": payload.get("departmentIds") or [],
+            "checklist_ids": payload.get("checklistIds") or [],
+            "checklist_tag_ids": payload.get("checklistTagIds") or [],
         }
     )
 
@@ -104,6 +106,8 @@ def _payload(body: PolicyIn) -> dict[str, Any]:
         location_tags=body.location_tags,
         hierarchy_node_ids=body.hierarchy_node_ids,
         department_ids=body.department_ids,
+        checklist_ids=body.checklist_ids,
+        checklist_tag_ids=body.checklist_tag_ids,
     )
 
 
@@ -181,6 +185,7 @@ async def create_policy(
             await departments_repo.check_ids(ctx.cur, body.department_ids)
             await repo.check_selection(ctx.cur, body.location_ids, body.hierarchy_node_ids)
             await tags_repo.check_labels(ctx.cur, ctx.tenant_id, body.location_tags)
+            await tags_repo.check_ids(ctx.cur, body.checklist_tag_ids, field="checklistTagIds")
             requested = await requested_from_row(ctx.cur, _as_row(policy_id, body, payload))
             await enforce_set(ctx, requested)
             await repo.insert_policy(
@@ -239,6 +244,12 @@ async def update_policy(
             )
             await tags_repo.check_labels(
                 ctx.cur, ctx.tenant_id, body.location_tags, stored.get("locationTags") or []
+            )
+            await tags_repo.check_ids(
+                ctx.cur,
+                body.checklist_tag_ids,
+                stored.get("checklistTagIds") or [],
+                field="checklistTagIds",
             )
             await repo.check_selection(
                 ctx.cur,

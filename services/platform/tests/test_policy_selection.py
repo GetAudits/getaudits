@@ -150,3 +150,43 @@ def test_new_selections_must_be_active_records(api, migrated_db, world):
     )
     assert still.status_code == 200, still.text
     assert still.json()["hierarchyNodeIds"] == [node_id]
+
+
+def test_checklist_selection_by_id_department_and_tag(api, migrated_db, world):
+    """FR-002-25, plan A18: checklists all, specific, by department or by tag."""
+    tenant = world["a"]["tenant_id"]
+    tag = _sql(
+        migrated_db,
+        tenant,
+        "SELECT id FROM platform.tags WHERE tenant_id = %s ORDER BY id LIMIT 1",
+        (tenant,),
+    )[0][0]
+    dept = api.client.post(
+        f"{BASE}/departments", json={"name": f"Dept {new_id()[:6]}"}, headers=_admin(api, world)
+    ).json()["id"]
+    checklist = new_id()
+    res = _policy(
+        api,
+        world,
+        levels={"feat:checklists": "read"},
+        checklistIds=[checklist],
+        departmentIds=[dept],
+        checklistTagIds=[tag],
+    )
+    assert res.status_code == 201, res.text
+    body = res.json()
+    assert (body["checklistIds"], body["departmentIds"], body["checklistTagIds"]) == (
+        [checklist],
+        [dept],
+        [tag],
+    )
+    stored = _sql(
+        migrated_db,
+        tenant,
+        "SELECT policy_payload FROM platform.policies WHERE id = %s",
+        (body["id"],),
+    )[0][0]
+    assert stored["checklistTagIds"] == [tag]
+    bad = _policy(api, world, checklistTagIds=[new_id()])
+    assert bad.status_code == 422
+    assert bad.json()["error"]["code"] == "invalid_tag"
