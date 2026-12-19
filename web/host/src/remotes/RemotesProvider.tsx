@@ -47,6 +47,11 @@ export function RemotesProvider({ loader, fetchImpl, manifestUrl, children }: Re
   return <RemotesContext.Provider value={value}>{children}</RemotesContext.Provider>;
 }
 
+/** The remotes context, or null outside a RemotesProvider. */
+export function useOptionalRemotes(): RemotesContextValue | null {
+  return useContext(RemotesContext);
+}
+
 export function useRemotes(): RemotesContextValue {
   const ctx = useContext(RemotesContext);
   if (!ctx) throw new Error("useRemotes must be used inside RemotesProvider");

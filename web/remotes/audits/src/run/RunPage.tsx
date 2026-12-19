@@ -3,6 +3,7 @@ import { Button, ConfirmDialog, ErrorPanel, PageHeader, SearchBox, Spinner, useT
 import { problems as submitProblems, visibleQuestions, type Problem } from "@getaudits/checklist";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
+import { QuestionActions, useAuditActions } from "../actions/auditActions";
 import { useAuditsClient } from "../api/client";
 import { ApiFailure, isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
 import {
@@ -242,6 +243,8 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
     () => new Set(content ? visibleQuestions(content, valuesOf(entries)).map((q) => q.id) : []),
     [content, entries],
   );
+  // The view page loads its own; here only while the audit is being answered (006 T17).
+  const auditActions = useAuditActions(audit && audit.status === "in_progress" && !audit.archived ? audit : null);
 
   if (loadError) {
     return (
@@ -333,7 +336,12 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
             readOnly={readOnly}
             onValue={(value) => change(value === null ? { questionId: q.id, clear: true } : { questionId: q.id, value })}
             onNote={(note) => change({ questionId: q.id, note })}
-            attachments={<Attachments questionId={q.id} label={q.text?.trim() || "Untitled question"} api={attachments} readOnly={readOnly} />}
+            attachments={
+              <>
+                <Attachments questionId={q.id} label={q.text?.trim() || "Untitled question"} api={attachments} readOnly={readOnly} />
+                <QuestionActions ctl={auditActions} question={{ id: q.id, text: q.text?.trim() || "Untitled question" }} nested />
+              </>
+            }
           />
         ))}
       </section>
@@ -348,6 +356,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
         description={`${audit.reportNo} · ${audit.location.name} · ${audit.auditDate} · ${audit.auditorName}`}
         actions={<Link to={root}>Back to audits</Link>}
       />
+      {auditActions.notice}
       <div className="ga-audits-run__summary">
         <p>
           <strong>Progress:</strong> {`${done.answered} of ${done.required} required answered`}
@@ -462,6 +471,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
           />
         </div>
       </div>
+      {auditActions.dialog}
     </div>
   );
 }

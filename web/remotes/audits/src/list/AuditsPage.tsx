@@ -26,22 +26,28 @@ import { useDepartments } from "../shared/useDepartments";
 import { usePagedList } from "../shared/usePagedList";
 import {
   chips,
+  exportCsv,
   initialQuery,
+  isoDate,
   last30Days,
   listAudits,
   loadFilterOptions,
   PAGE_SIZES,
   RATING_LABEL,
   scoreText,
+  saveFile,
   STATUS_LABEL,
   todayRange,
+  viewFilters,
   type AuditPage,
   type AuditQuery,
   type AuditRow,
   type ChipKey,
   type FilterOptionsOut,
   type SortKey,
+  type ViewQuery,
 } from "./auditsApi";
+import { SavedViews } from "./SavedViews";
 
 type Col = Column<AuditRow> & { locked?: boolean };
 
@@ -94,6 +100,7 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
   const [choices, setChoices] = useState<FilterOptionsOut | null>(null);
   const [filterKey, setFilterKey] = useState(0);
   const [restoring, setRestoring] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -189,6 +196,32 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
     }
   };
 
+  const exportRows = async () => {
+    setExporting(true);
+    try {
+      const text = await exportCsv(client, query, visible);
+      saveFile(`audits-${isoDate(new Date())}.csv`, text);
+    } catch (err) {
+      const problem = problemOf(err);
+      const message =
+        problem.code === "too_many_rows" ? "Too many audits to export at once. Narrow the filters and try again." : problem.message;
+      toast.show({ tone: "error", message });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  // A saved view keeps the filters, sort and visible columns (FR-006-29).
+  const viewQuery: ViewQuery = { ...viewFilters(query), columns: visible };
+  const applyView = (saved: Partial<ViewQuery>) => {
+    const { columns: shown, ...rest } = saved;
+    filter({ ...initial, ...rest } as Partial<AuditQuery>);
+    if (Array.isArray(shown)) {
+      setVisible(columns.filter((c) => c.locked || shown.includes(c.key)).map((c) => c.key));
+    }
+    setFilterKey((k) => k + 1);
+  };
+
   const active = chips(query, names);
   const checklist = choices?.checklists.find((c) => c.id === query.checklistId);
 
@@ -281,6 +314,9 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         visible={visible}
         onChange={setVisible}
       />
+      <Button variant="secondary" size="sm" disabled={exporting} onClick={() => void exportRows()}>
+        {exporting ? "Exporting" : "Export"}
+      </Button>
       {active.length ? (
         <ul className="ga-audits-chips" aria-label="Active filters">
           {active.map((chip) => (
@@ -298,6 +334,7 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
   return (
     <>
       <PageHeader title={query.archived ? "Archived audits" : "Audits"} actions={actions} />
+      <SavedViews<ViewQuery> list="audits" current={viewQuery} onApply={applyView} />
       {error ? (
         <ErrorPanel title="Could not load audits" message={error.message} code={error.code} onRetry={reload} />
       ) : (

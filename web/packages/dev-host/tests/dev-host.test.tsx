@@ -36,6 +36,13 @@ describe("createFakeHost", () => {
     }
   });
 
+  it("loadModule returns the modules given to it and refuses others", async () => {
+    const Widget = () => null;
+    const host = createFakeHost({ modules: { "actions/RaiseAction": { default: Widget } } }).host();
+    await expect(host.loadModule("actions", "RaiseAction")).resolves.toEqual({ default: Widget });
+    await expect(host.loadModule("actions", "Other")).rejects.toThrow(/not available/);
+  });
+
   it("switching company emits company-changed and the API client sends the new company", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
     const fake = createFakeHost({ apiBase: "http://localhost:8000/", token: "dev-token" });

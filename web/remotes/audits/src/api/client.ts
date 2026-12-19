@@ -1,5 +1,6 @@
 import { useHost, type ApiClient } from "@getaudits/host-contract";
 import { useMemo } from "react";
+import { createClient as createActionsClient, type Client as ActionsClient } from "./generated/actions/client";
 import { createClient as createAuditsClient, type Client as AuditsClient } from "./generated/audits/client";
 import { createClient as createPlatformClient, type Client as PlatformClient } from "./generated/platform/client";
 
@@ -29,7 +30,7 @@ export function hostFetch(apiClient: ApiClient, prefix: string): typeof fetch {
   };
 }
 
-export type { AuditsClient, PlatformClient };
+export type { ActionsClient, AuditsClient, PlatformClient };
 
 function useClient<C>(create: (config: { baseUrl: string; fetch: typeof fetch }) => C, prefix: string): C {
   const { apiClient } = useHost();
@@ -44,4 +45,9 @@ export function useAuditsClient(): AuditsClient {
 /** The platform client: start screen picks and department names (005 plan A8). */
 export function usePlatformClient(): PlatformClient {
   return useClient(createPlatformClient, "/api/platform/");
+}
+
+/** The actions client: the actions raised on an audit's questions (006 T17, FR-006-19). */
+export function useActionsClient(): ActionsClient {
+  return useClient(createActionsClient, "/api/actions/");
 }

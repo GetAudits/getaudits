@@ -132,6 +132,7 @@ AREAS: dict[str, list[str]] = {
         "web/tools/manifest/",
         "services/audits/openapi.json",
         "services/platform/openapi.json",
+        "services/actions/openapi.json",
         *_WEB_ROOT,
     ],
     # the actions remote (feature 006); its deploy job comes with T28, its e2e with T29

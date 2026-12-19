@@ -45,6 +45,7 @@ Add three module services and remotes: `services/actions` and `web/remotes/actio
 | A27 | Added in T14 (20-12-2026): extension review rows carry optional `canDecide` and `timeZone`, so the screen offers decisions only where the service allows them and shows dates in the location's zone. | Decided |
 | A28 | Added in T15 (20-12-2026): platform `GET /api/platform/action-setting-picks` (settings-gated locations across companies, people and active custom fields) and a forms client in the actions remote for published checklist names; without checklist view the settings screens say so. | Decided |
 | A29 | Added in T16 (20-12-2026): `./AssigneePage` exposes `src/public/AssigneeEntry.tsx`, which lazy-loads the page, so the page and its API calls are a lazy chunk (8.8 KB) and the remote's first load stays within A25 (49.8 KB of 50 KB). The next change that grows the first load must split code out first. | Decided |
+| A30 | Added in T17 (20-12-2026): `HostApi.loadModule(remote, exposed)` in `@getaudits/host-contract` resolves another remote's exposed module through the host's federation loader. The host refuses remotes not in `remotes.json` and names that are not plain identifiers or are `App`; the module checks the default export before use. The audits module loads `actions/RaiseAction` this way and repeats its props type, since remotes never import each other. | Decided |
 
 ## Constitution check
 

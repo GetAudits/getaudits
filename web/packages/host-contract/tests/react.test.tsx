@@ -39,6 +39,7 @@ function makeHost() {
     entitlement,
     apiClient: { fetch: vi.fn() },
     on: bus.on,
+    loadModule: vi.fn(),
   };
   return { host, bus };
 }

@@ -3,6 +3,7 @@ import { Button, Dialog, ErrorPanel, PageHeader, Spinner, formatInZone, useToast
 import { visibleQuestions } from "@getaudits/checklist";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { QuestionActions, useAuditActions } from "../actions/auditActions";
 import { useAuditsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
 import {
@@ -170,6 +171,7 @@ export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps)
   const entries = useMemo(() => entriesOf(audit), [audit]);
   const shown = useMemo(() => new Set(visibleQuestions(content, valuesOf(entries)).map((q) => q.id)), [content, entries]);
   const zone = audit.location.timeZone;
+  const auditActions = useAuditActions(audit);
 
   const act = async (run: () => Promise<AuditOut>, done: string) => {
     setBusy(true);
@@ -210,6 +212,7 @@ export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps)
                   {answerText(q, entry?.value)}
                   {entry?.note ? <p className="ga-audits-view__note">{`Note: ${entry.note}`}</p> : null}
                   <Attachments questionId={q.id} label={q.text?.trim() || "Untitled question"} api={attachments} readOnly />
+                  <QuestionActions ctl={auditActions} question={{ id: q.id, text: q.text?.trim() || "Untitled question" }} />
                 </dd>
               </div>
             );
@@ -228,6 +231,7 @@ export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps)
         description={`${audit.reportNo} · ${audit.location.name} · ${audit.auditDate} · ${audit.auditorName}`}
         actions={<Link to={root}>Back to audits</Link>}
       />
+      {auditActions.notice}
       <dl className="ga-audits-view__summary">
         <div>
           <dt>Status</dt>
@@ -335,6 +339,7 @@ export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps)
           void act(() => unwrap(archiveApiAuditsAuditsAuditIdArchivePost({ client, path, body: reason ? { reason } : {} })), "Audit archived")
         }
       />
+      {auditActions.dialog}
     </div>
   );
 }

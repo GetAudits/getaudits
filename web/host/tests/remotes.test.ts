@@ -55,4 +55,13 @@ describe("federationLoader", () => {
     runtime.loadRemote.mockResolvedValueOnce(null);
     await expect(federationLoader.load("configuration")).rejects.toThrow(/did not provide an App/);
   });
+
+  it("loads another exposed module by name, and refuses one without a default export", async () => {
+    const Widget = () => null;
+    runtime.loadRemote.mockResolvedValueOnce({ default: Widget });
+    expect(await federationLoader.loadExposed("actions", "RaiseAction")).toEqual({ default: Widget });
+    expect(runtime.loadRemote).toHaveBeenCalledWith("actions/RaiseAction");
+    runtime.loadRemote.mockResolvedValueOnce({});
+    await expect(federationLoader.loadExposed("actions", "RaiseAction")).rejects.toThrow(/did not provide RaiseAction/);
+  });
 });

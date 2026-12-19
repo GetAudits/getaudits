@@ -120,6 +120,35 @@ describe("CompanyProvider and company switcher", () => {
     expect(order).toEqual(["event", "auth.signOut"]);
   });
 
+  it("loadModule loads an exposed module of a listed remote and refuses anything else", async () => {
+    const loader = makeLoader();
+    const fetchImpl = makeFetch();
+    let host: ReturnType<typeof useHost> | null = null;
+    function Probe() {
+      host = useHost();
+      return <p>probe ready</p>;
+    }
+    render(
+      <MemoryRouter>
+        <RemotesProvider loader={loader} fetchImpl={fetchImpl as unknown as typeof fetch}>
+          <SessionProvider auth={makeAuth()} apiBase="" fetchImpl={fetchImpl as unknown as typeof fetch}>
+            <Ready>
+              <Probe />
+            </Ready>
+          </SessionProvider>
+        </RemotesProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByText("probe ready");
+    const api = host as unknown as ReturnType<typeof useHost>;
+    await expect(api.loadModule("reports", "Widget")).resolves.toEqual({ default: "reports/Widget" });
+    expect(loader.loadExposed).toHaveBeenCalledWith("reports", "Widget");
+    await expect(api.loadModule("unknown", "Widget")).rejects.toThrow(/not available/);
+    await expect(api.loadModule("reports", "../App")).rejects.toThrow(/not a module name/);
+    await expect(api.loadModule("reports", "App")).rejects.toThrow(/not a module name/);
+    expect(loader.loadExposed).toHaveBeenCalledTimes(1);
+  });
+
   it("selecting the current company again does nothing", async () => {
     const { onEvent } = await renderShell();
     const select = screen.getByLabelText("Company") as HTMLSelectElement;

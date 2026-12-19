@@ -452,3 +452,28 @@
 .ga-audits-activity__detail {
   color: var(--ga-color-text-muted);
 }
+/* Actions on each question (006 T17). */
+.ga-audits-actions {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  margin-block-start: 0.5rem;
+}
+.ga-audits-actions__list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.ga-audits-actions__status {
+  color: var(--ga-color-text-muted);
+}
+.ga-audits-actions__notice {
+  color: var(--ga-color-danger-text);
+}
+/* Saved views on the audits list (006 T17). */
+.ga-audits-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ga-space-2);
+  margin-bottom: var(--ga-space-3);
+}
