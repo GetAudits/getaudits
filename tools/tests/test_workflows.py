@@ -22,6 +22,8 @@ DEPLOY_JOBS = {
     "deploy-platform": "platform",
     "deploy-host": "host",
     "deploy-configuration": "configuration",
+    "deploy-forms": "forms",
+    "deploy-forms-remote": "forms_remote",
 }
 
 # job -> commands that must appear in it
@@ -65,7 +67,7 @@ COMMANDS: dict[str, list[str]] = {
         "pnpm check:first-load",
         "upload-artifact",
     ],
-    "infra": ["uv run pytest infra", "synth"],
+    "infra": ["uv run pytest infra", "synth", "-c forms_image_tag=ci"],
     "templates": ["uv run python tools/check_templates.py"],
     "e2e": ["postgres:16", "playwright install", "PW_CHANNEL: chromium", "pnpm e2e"],
     "gate": ["python3 tools/automerge.py"],
@@ -74,8 +76,25 @@ COMMANDS: dict[str, list[str]] = {
     "deploy-configuration": [
         "REMOTE_BASE_URL",
         "remotes/configuration/",
+        "manifest.mjs add-remote web/remotes/configuration/remote.json",
         "manifest.mjs verify",
         "manifest.mjs set-version configuration",
+        "/remotes.json",
+    ],
+    # 003 T16: the forms service and its remote deploy the same way.
+    "deploy-forms": [
+        "docker build -f services/forms/Dockerfile",
+        "FORMS_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "FORMS_API_FUNCTION",
+    ],
+    "deploy-forms-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/forms/",
+        "manifest.mjs add-remote web/remotes/forms/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version forms",
         "/remotes.json",
     ],
 }
@@ -198,3 +217,15 @@ def test_only_deploy_jobs_on_main_get_aws_tokens() -> None:
         else:
             assert "id-token: write" not in block, f"{job} must not get an AWS token"
             assert "aws-actions/configure-aws-credentials" not in block
+
+
+def test_service_deploys_migrate_before_the_api_moves() -> None:
+    for job in ("deploy-platform", "deploy-forms"):
+        block = JOBS[job]
+        assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job
+
+
+def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
+    """The manifest tool adds a remote's first entry (conditional write), not inline scripts."""
+    for job in ("deploy-configuration", "deploy-forms-remote"):
+        assert "writeFileSync" not in JOBS[job], job

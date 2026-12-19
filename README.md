@@ -128,11 +128,11 @@ The CDK app in `infra/` has two stages, `dev` and `pilot`, and takes the region 
 
 ```
 cd infra
-npx --yes aws-cdk@2.1151.0 synth -c stage=dev -c region=<region> -c platform_image_tag=<tag>
+npx --yes aws-cdk@2.1151.0 synth -c stage=dev -c region=<region> -c platform_image_tag=<tag> -c forms_image_tag=<tag>
 uv run pytest infra             # template assertions, from the repository root
 ```
 
-`platform_image_tag` is the platform image tag that is live; for synth alone any value will do. Stacks are `getaudits-<stage>-base` (VPC, Aurora, Cognito, web bucket, CloudFront) and `getaudits-<stage>-platform` (API and migration functions, HTTP API, RDS Proxy, alarm). Optional context `platform_api_domain` adds the CloudFront route to the platform API. Deploying is for the product owner: see [docs/runbook.md](docs/runbook.md).
+`platform_image_tag` and `forms_image_tag` are the image tags that are live; for synth alone any value will do. Stacks are `getaudits-<stage>-base` (VPC, Aurora, Cognito, web bucket, CloudFront, image repositories), `getaudits-<stage>-platform` and `getaudits-<stage>-forms`. Both service stacks come from `infra/stacks/service.py` (API and migration functions, HTTP API, RDS Proxy, alarm); the platform stack adds the KMS key that signs access grants. Optional context `platform_api_domain` and `forms_api_domain` add the CloudFront routes to those APIs. Deploying is for the product owner: see [docs/runbook.md](docs/runbook.md).
 
 ## Release and rollback of a remote
 

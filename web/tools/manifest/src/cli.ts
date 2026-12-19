@@ -1,5 +1,5 @@
 import { FsStore, type FsLike, type Hasher } from "./fsStore";
-import { ReleaseError, rollback, setVersion, verify, type Change } from "./operations";
+import { addRemote, ReleaseError, rollback, setVersion, verify, type Change, type RemoteDefinition } from "./operations";
 import { S3Store, type S3Like } from "./s3Store";
 import { ConflictError, type ObjectStore } from "./store";
 
@@ -10,6 +10,10 @@ Commands:
   set-version <remote> <version> Point one remote at an uploaded version (release or rollback).
   rollback <remote> [version]    Same as set-version; without a version, go back to the one
                                  before the current version, from remotes-history.json.
+  add-remote <remote.json> <version> --site <url>
+                                 First release of a remote: add its entry, served from
+                                 <url>/remotes/<name>/<version>/. A remote already listed
+                                 is left unchanged (release it with set-version).
 
 Exit codes: 0 done, 1 refused or invalid, 2 conflict (remotes.json changed meanwhile; run again).`;
 
@@ -34,16 +38,33 @@ function openStore(spec: string, deps: CliDeps): ObjectStore {
   return new FsStore(spec, deps.fs, deps.hash);
 }
 
-function parse(argv: string[]): { positional: string[]; store?: string } {
+function parse(argv: string[]): { positional: string[]; store?: string; site?: string } {
   const positional: string[] = [];
   let store: string | undefined;
+  let site: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "--store") store = argv[++i];
     else if (arg.startsWith("--store=")) store = arg.slice("--store=".length);
+    else if (arg === "--site") site = argv[++i];
+    else if (arg.startsWith("--site=")) site = arg.slice("--site=".length);
     else positional.push(arg);
   }
-  return { positional, store };
+  return { positional, store, site };
+}
+
+async function readDefinition(path: string, deps: CliDeps): Promise<RemoteDefinition> {
+  let text: string;
+  try {
+    text = await deps.fs.readFile(path, "utf8");
+  } catch {
+    throw new ReleaseError(`Cannot read ${path}.`);
+  }
+  try {
+    return JSON.parse(text) as RemoteDefinition;
+  } catch {
+    throw new ReleaseError(`${path} is not valid JSON.`);
+  }
 }
 
 function report(change: Change, deps: CliDeps): void {
@@ -58,7 +79,7 @@ function report(change: Change, deps: CliDeps): void {
 
 /** Runs one command and returns the exit code. */
 export async function run(argv: string[], deps: CliDeps): Promise<number> {
-  const { positional, store: spec } = parse(argv);
+  const { positional, store: spec, site } = parse(argv);
   const [command, name, version, ...extra] = positional;
   if (!command || command === "help" || command === "--help") {
     deps.out(USAGE);
@@ -79,6 +100,14 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
     }
     if (command === "set-version" && name && version && extra.length === 0) {
       report(await setVersion(store, name, version, deps.now), deps);
+      return 0;
+    }
+    if (command === "add-remote" && name && version && extra.length === 0) {
+      if (!site) {
+        deps.err("add-remote needs --site <url>, the address the site is served from.");
+        return 1;
+      }
+      report(await addRemote(store, await readDefinition(name, deps), version, site, deps.now), deps);
       return 0;
     }
     if (command === "rollback" && name && extra.length === 0) {

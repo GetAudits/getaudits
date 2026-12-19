@@ -1,8 +1,8 @@
 // Public API of the manifest tool, bundled to dist/index.js for bin/manifest.mjs.
 export { run, USAGE } from "./cli";
 export type { CliDeps } from "./cli";
-export { rollback, ReleaseError, setVersion, verify } from "./operations";
-export type { Change, HistoryEntry, VerifyResult } from "./operations";
+export { addRemote, rollback, ReleaseError, setVersion, verify } from "./operations";
+export type { Change, HistoryEntry, RemoteDefinition, VerifyResult } from "./operations";
 export { FsStore } from "./fsStore";
 export type { FsLike, Hasher } from "./fsStore";
 export { S3Store } from "./s3Store";

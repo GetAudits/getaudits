@@ -3,10 +3,11 @@ name: CI
 # One pipeline as a DAG (replaces the seven per-area workflows):
 #
 #   changes ─┬─ platform ─┐
+#            ├─ forms ────┤
 #            ├─ web ──────┼─ e2e ─┬─ gate (pull requests: result and automatic merge)
-#            ├─ infra ────┤       ├─ deploy-platform   (main only, after AWS is set up)
+#            ├─ infra ────┤       ├─ deploy-platform, deploy-forms (main only, after AWS setup)
 #            └─ templates ┘       ├─ deploy-host
-#   repo ─────────────────────────┤  └ deploy-configuration
+#   repo ─────────────────────────┤  └ deploy-configuration, deploy-forms-remote
 #
 # `changes` checks the board links and reads the diff once (tools/ci_changes.py); a job whose
 # area did not change is skipped. The web job installs once and runs lint, test and build only
@@ -256,7 +257,7 @@ jobs:
         run: |
           for stage in dev pilot; do
             npx --yes aws-cdk@2.1151.0 synth -c stage="$stage" -c region="$REGION" \
-              -c platform_image_tag=ci --no-notices > /dev/null
+              -c platform_image_tag=ci -c forms_image_tag=ci --no-notices > /dev/null
           done
 
   templates:
@@ -403,6 +404,51 @@ jobs:
           aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$API_FUNCTION"
 
+  deploy-forms:
+    needs: [changes, forms, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REPOSITORY: ${{ vars.FORMS_ECR_REPOSITORY }}
+      MIGRATE_FUNCTION: ${{ vars.FORMS_MIGRATE_FUNCTION }}
+      API_FUNCTION: ${{ vars.FORMS_API_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the image
+        run: |
+          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
+          docker build -f services/forms/Dockerfile -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Run migrations with the new image
+        run: |
+          aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$MIGRATE_FUNCTION"
+          aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
+            --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
+          cat migrate-result.json
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
+            echo "::error::Migration failed; the API keeps the previous image."
+            exit 1
+          fi
+      - name: Move the API to the new image
+        run: |
+          aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$API_FUNCTION"
+
   deploy-host:
     needs: [changes, web, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.host == 'true'
@@ -471,23 +517,65 @@ jobs:
         run: |
           aws s3 sync web/remotes/configuration/dist "s3://$BUCKET/remotes/configuration/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
-      - name: Create remotes.json on the first deploy
+      - name: Add the remote on its first deploy
         run: |
-          if ! aws s3api head-object --bucket "$BUCKET" --key remotes.json > /dev/null 2>&1; then
-            node -e '
-              const remote = require("./web/remotes/configuration/remote.json");
-              const { VERSION, SITE_URL } = process.env;
-              const entry = `${SITE_URL}/remotes/configuration/${VERSION}/mf-manifest.json`;
-              const manifest = { schema: 1, remotes: [{ ...remote, version: VERSION, entry }] };
-              require("fs").writeFileSync("remotes.json", JSON.stringify(manifest, null, 2) + "\n");
-            '
-            aws s3 cp remotes.json "s3://$BUCKET/remotes.json" \
-              --content-type application/json --cache-control "no-cache"
-          fi
+          node web/tools/manifest/bin/manifest.mjs add-remote web/remotes/configuration/remote.json \
+            "$VERSION" --site "$SITE_URL" --store "s3://$BUCKET"
       - name: Point remotes.json at the new version
         run: |
           node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
           node web/tools/manifest/bin/manifest.mjs set-version configuration "$VERSION" --store "s3://$BUCKET"
+      - name: Refresh remotes.json
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
+  deploy-forms-remote:
+    needs: [changes, web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms_remote == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Version for this build
+        run: |
+          version="$(node -p "require('./web/remotes/forms/package.json').version")-${GITHUB_SHA::7}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # This build differs from the web job's: its files are served from the version folder.
+      - name: Build for its versioned folder
+        env:
+          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/forms/${{ env.VERSION }}/
+        run: pnpm --filter @getaudits/remote-forms build
+      - run: pnpm --filter @getaudits/manifest build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload the version folder
+        run: |
+          aws s3 sync web/remotes/forms/dist "s3://$BUCKET/remotes/forms/$VERSION/" \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Add the remote on its first deploy
+        run: |
+          node web/tools/manifest/bin/manifest.mjs add-remote web/remotes/forms/remote.json \
+            "$VERSION" --site "$SITE_URL" --store "s3://$BUCKET"
+      - name: Point remotes.json at the new version
+        run: |
+          node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
+          node web/tools/manifest/bin/manifest.mjs set-version forms "$VERSION" --store "s3://$BUCKET"
       - name: Refresh remotes.json
         run: |
           aws cloudfront create-invalidation \

@@ -43,6 +43,7 @@ class BaseStack(Stack):
         *,
         stage: str,
         platform_api_domain: str | None = None,
+        forms_api_domain: str | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, termination_protection=True, **kwargs)
@@ -102,6 +103,17 @@ class BaseStack(Stack):
         self.database.connections.allow_default_port_from(
             self.platform_proxy_group, "platform proxy to database"
         )
+        # The same for the forms service's proxy (003 T16).
+        self.forms_proxy_group = ec2.SecurityGroup(
+            self,
+            "FormsProxyGroup",
+            vpc=self.vpc,
+            description="forms RDS Proxy",
+            allow_all_outbound=True,
+        )
+        self.database.connections.allow_default_port_from(
+            self.forms_proxy_group, "forms proxy to database"
+        )
 
         # The platform service's images. Here rather than in the platform stack, so the first
         # image can be pushed before the platform stack's functions are created (runbook).
@@ -109,6 +121,14 @@ class BaseStack(Stack):
             self,
             "PlatformImages",
             repository_name=f"getaudits-{stage}-platform",
+            image_scan_on_push=True,
+            lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+        self.forms_repository = ecr.Repository(
+            self,
+            "FormsImages",
+            repository_name=f"getaudits-{stage}-forms",
             image_scan_on_push=True,
             lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
             removal_policy=RemovalPolicy.RETAIN,
@@ -122,7 +142,9 @@ class BaseStack(Stack):
             enforce_ssl=True,
             removal_policy=RemovalPolicy.RETAIN,
         )
-        self.distribution = self._distribution(platform_api_domain)
+        self.distribution = self._distribution(
+            {"platform": platform_api_domain, "forms": forms_api_domain}
+        )
 
         self.user_pool, self.user_pool_client = self._cognito()
 
@@ -132,8 +154,9 @@ class BaseStack(Stack):
         CfnOutput(self, "UserPoolId", value=self.user_pool.user_pool_id)
         CfnOutput(self, "UserPoolClientId", value=self.user_pool_client.user_pool_client_id)
         CfnOutput(self, "ImageRepository", value=self.platform_repository.repository_name)
+        CfnOutput(self, "FormsImageRepository", value=self.forms_repository.repository_name)
 
-    def _distribution(self, platform_api_domain: str | None) -> cloudfront.Distribution:
+    def _distribution(self, api_domains: dict[str, str | None]) -> cloudfront.Distribution:
         bucket_origin = origins.S3BucketOrigin.with_origin_access_control(self.web_bucket)
         spa = cloudfront.Function(
             self,
@@ -164,11 +187,13 @@ class BaseStack(Stack):
                 viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
             ),
         }
-        # The platform API lives in the platform stack, deployed after this one. Its domain is
-        # passed back as context for a second base deploy (runbook, T29).
-        if platform_api_domain:
-            behaviours["/api/platform/*"] = cloudfront.BehaviorOptions(
-                origin=origins.HttpOrigin(platform_api_domain),
+        # Each service API lives in its own stack, deployed after this one. Its domain is passed
+        # back as context for a later base deploy (runbook): `<service>_api_domain`.
+        for service, domain in api_domains.items():
+            if not domain:
+                continue
+            behaviours[f"/api/{service}/*"] = cloudfront.BehaviorOptions(
+                origin=origins.HttpOrigin(domain),
                 cache_policy=cloudfront.CachePolicy.CACHING_DISABLED,
                 origin_request_policy=cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
                 allowed_methods=cloudfront.AllowedMethods.ALLOW_ALL,
