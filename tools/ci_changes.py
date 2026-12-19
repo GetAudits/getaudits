@@ -78,6 +78,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
+    # the actions service (feature 006): ruff, pytest against Postgres, and its image
+    "actions": ["services/actions/", "services/shared/", *_PYTHON_ROOT],
+    "actions_image": [
+        "services/actions/Dockerfile",
+        "services/actions/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     # one pnpm install; lint, test and build of the affected workspace packages
     "web": [
         "web/",

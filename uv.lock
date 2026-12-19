@@ -10,6 +10,7 @@ resolution-markers = [
 [manifest]
 members = [
     "getaudits",
+    "getaudits-actions",
     "getaudits-audits",
     "getaudits-forms",
     "getaudits-infra",
@@ -382,6 +383,7 @@ source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
+    { name = "getaudits-actions" },
     { name = "getaudits-audits" },
     { name = "getaudits-forms" },
     { name = "getaudits-infra" },
@@ -397,6 +399,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "getaudits-actions", editable = "services/actions" },
     { name = "getaudits-audits", editable = "services/audits" },
     { name = "getaudits-forms", editable = "services/forms" },
     { name = "getaudits-infra", virtual = "infra" },
@@ -406,6 +409,41 @@ dev = [
     { name = "httpx2" },
     { name = "pytest" },
     { name = "ruff" },
+]
+
+[[package]]
+name = "getaudits-actions"
+version = "0.1.0"
+source = { editable = "services/actions" }
+dependencies = [
+    { name = "alembic" },
+    { name = "boto3" },
+    { name = "fastapi" },
+    { name = "getaudits-shared" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic" },
+    { name = "boto3", specifier = ">=1.45.3" },
+    { name = "fastapi" },
+    { name = "getaudits-shared", editable = "services/shared" },
+    { name = "psycopg", extras = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
 ]
 
 [[package]]
