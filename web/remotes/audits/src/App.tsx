@@ -7,6 +7,7 @@ import "./audits.css";
 
 // Each screen is its own chunk, loaded when first opened (005 plan A16).
 const AuditsPage = lazy(() => import("./list/AuditsPage").then((m) => ({ default: m.AuditsPage })));
+const StartPage = lazy(() => import("./start/StartPage").then((m) => ({ default: m.StartPage })));
 
 /**
  * The module's root path, for example "/audits/". The host mounts the module on a splat route,
@@ -26,6 +27,7 @@ function Lazy({ children }: { children: ReactNode }) {
 /** Exposed `./App`: the audits list, and starting, running and viewing audits, under `/audits/*`. */
 export default function App() {
   const canView = useCan(ACTIONS.view);
+  const canCreate = useCan(ACTIONS.create);
   const root = useModuleRoot();
   if (!canView) {
     return <EmptyState title="No access to audits" description="Ask an administrator for access to audits." />;
@@ -36,10 +38,20 @@ export default function App() {
         index
         element={
           <Lazy>
-            <AuditsPage root={root} />
+            <AuditsPage root={root} actions={canCreate ? <Link to={`${root}start`}>Start audit</Link> : null} />
           </Lazy>
         }
       />
+      {canCreate ? (
+        <Route
+          path="start"
+          element={
+            <Lazy>
+              <StartPage root={root} />
+            </Lazy>
+          }
+        />
+      ) : null}
       <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to audits</Link>} />} />
     </Routes>
   );

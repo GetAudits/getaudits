@@ -67,8 +67,34 @@ export const FILTERS = {
   departmentIds: [DEPT],
 };
 
-/** A fake of the audits service (and the platform lookups) behind the host's API client. */
-export function fakeAudits(initial: AuditRow[]) {
+export const OTHER_DEPT = hex(32);
+export const LOCKED = hex(23);
+export const SITE_FIELD = hex(51);
+export const SHIFT_FIELD = hex(52);
+
+export const STARTABLE = [
+  { id: SAFETY, name: "Fire Safety", departmentIds: [DEPT], tagIds: [], versionId: hex(71), versionNumber: 2 },
+  { id: FOOD, name: "Food Hygiene", departmentIds: [], tagIds: [], versionId: hex(72), versionNumber: 1 },
+  { id: LOCKED, name: "Kolkata only", departmentIds: [OTHER_DEPT], tagIds: [], versionId: hex(73), versionNumber: 3 },
+];
+
+export const PICKS = {
+  locations: [
+    { id: LONDON, name: "London site", code: "LON-1", timeZone: "Europe/London", companyId: CO_A, tags: [] },
+    { id: KOLKATA, name: "Kolkata site", code: "", timeZone: "Asia/Kolkata", companyId: CO_A, tags: [] },
+  ],
+  users: [{ id: ME, name: "Dev User", email: null, tags: [] }],
+  // "Kolkata only" is available at Kolkata alone (002 FR-002-43).
+  rules: [{ id: hex(81), checklistIds: [LOCKED], departmentIds: [], tagIds: [], companyId: null, locationIds: [KOLKATA] }],
+};
+
+export const SETUP_FIELDS = [
+  { id: SITE_FIELD, fieldName: "site_manager", displayName: "Site manager", fieldType: "text", options: [], defaultValue: null, mandatory: true },
+  { id: SHIFT_FIELD, fieldName: "shift", displayName: null, fieldType: "single_choice", options: ["Day", "Night"], defaultValue: "Day", mandatory: false },
+];
+
+/** A fake of the audits service (and the platform picks and lookups) behind the host's API client. */
+export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS } = {}) {
   const rows = structuredClone(initial);
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
@@ -81,6 +107,14 @@ export function fakeAudits(initial: AuditRow[]) {
       return json(200, { tags: [], departments: [{ id: DEPT, name: "Kitchen" }] });
     }
     if (method === "GET" && path === "/api/audits/audits/filters") return json(200, FILTERS);
+    if (method === "GET" && path === "/api/audits/checklists/startable") return json(200, STARTABLE);
+    if (method === "GET" && path === "/api/platform/audit-picks") {
+      return json(200, query.get("companyId") === CO_A ? (options.picks ?? PICKS) : { locations: [], users: [], rules: [] });
+    }
+    if (method === "GET" && path === "/api/platform/audit-setup") {
+      return json(200, { fields: query.get("checklistId") === SAFETY ? SETUP_FIELDS : [] });
+    }
+    if (method === "POST" && path === "/api/audits/audits") return json(201, { id: hex(2001) });
     if (method === "GET" && path === "/api/audits/audits") {
       const archived = query.get("archived") === "true";
       const status = query.get("status");

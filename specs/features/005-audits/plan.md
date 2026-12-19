@@ -113,7 +113,7 @@ Copied from the template. Host menu item "Audits" with `feat:audits`. Screens (l
 
 ### Schedules remote
 
-Occurrence panel: "Start audit" for startable occurrences assigned to the user (FR-005-06), linking to `/audits/start?occurrence=<id>`; "Open audit" when the occurrence has an audit.
+Occurrence panel: "Start audit" for startable occurrences assigned to the user (FR-005-06), linking to `/audits/start?occurrence=<id>&companyId=&locationId=&checklistId=&date=` (the audits module does not read schedules, so the link carries what the start screen fills in; T12); "Open audit" when the occurrence has an audit.
 
 ### Forms remote
 

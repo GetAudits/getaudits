@@ -1,4 +1,4 @@
-import { useCan } from "@getaudits/host-contract";
+import { useCan, useHost } from "@getaudits/host-contract";
 import {
   Button,
   DateTimeText,
@@ -19,6 +19,7 @@ import type { ActivityOut, OccurrenceOut, Person, ScheduleOut } from "../api/gen
 import { ACTIONS } from "../features";
 import { PickGroup } from "../wizard/PickGroup";
 import { getSchedule } from "../wizard/wizardApi";
+import { openAuditHref, startAuditHref } from "./auditLinks";
 import { loadPeople } from "./peopleApi";
 import {
   actionLabel,
@@ -44,6 +45,9 @@ export type OccurrencePanelProps = {
   /** After a change: the list reloads and the panel shows the saved occurrence. */
   onChanged: (next: OccurrenceOut) => void;
 };
+
+const AUDIT_CREATE = "audit:portal:create";
+const AUDIT_VIEW = "audit:portal:view";
 
 /** One occurrence's details and the actions the user holds (FR-004-14 to 17, FR-004-12). */
 export function OccurrencePanel({ occurrence, occurrenceId, root, onClose, onChanged }: OccurrencePanelProps) {
@@ -95,6 +99,12 @@ function OccurrenceDetails({
   const canSkip = useCan(ACTIONS.skip);
   const canLock = useCan(ACTIONS.lock);
   const canReassign = useCan(ACTIONS.reassign);
+  // Starting and opening audits belong to the audits module (005 FR-005-06).
+  const canStartAudit = useCan(AUDIT_CREATE);
+  const canViewAudit = useCan(AUDIT_VIEW);
+  const { session } = useHost();
+  const startHref = canStartAudit ? startAuditHref(o, session.userId) : null;
+  const openHref = canViewAudit ? openAuditHref(o) : null;
   const [dialog, setDialog] = useState<Dialogs>(null);
   const [busy, setBusy] = useState(false);
   const [activity, setActivity] = useState<ActivityOut[] | null>(null);
@@ -156,6 +166,8 @@ function OccurrenceDetails({
         ) : null}
       </dl>
       <div className="ga-schedules-toolbar">
+        {startHref ? <Link to={startHref}>Start audit</Link> : null}
+        {openHref ? <Link to={openHref}>Open audit</Link> : null}
         <Link to={`${root}${o.scheduleId}`}>View schedule</Link>
         {changeable && canEdit ? (
           <>
