@@ -16,6 +16,7 @@ from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.local_files import local_router
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
@@ -24,7 +25,7 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_actions.access import VIEW, actions_context
 from getaudits_actions.platform import Transport, transport_for
-from getaudits_actions.routes import actions, assignee_rules, configurations
+from getaudits_actions.routes import actions, assignee_rules, configurations, evidence, lifecycle
 from getaudits_actions.settings import ActionsSettings
 
 API_PREFIX = "/api/actions"
@@ -121,8 +122,12 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(actions.router)
+    router.include_router(lifecycle.router)
+    router.include_router(evidence.router)
     router.include_router(configurations.router)
     router.include_router(assignee_rules.router)
     router.include_router(saved_views.make_router("actions", ("actions",), actions_context, VIEW))
+    if isinstance(blob_store, LocalBlobStore):
+        router.include_router(local_router)
     app.include_router(router)
     return app

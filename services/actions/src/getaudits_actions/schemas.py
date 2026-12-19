@@ -117,6 +117,8 @@ class Settings(_In):
     mention_audiences: list[Audience] = Field(default_factory=lambda: ["assignees"])
     allow_reopen: bool = True
     reopen_permissions: list[Reopener] = Field(default_factory=lambda: ["granted"])
+    # FR-006-10: the person who raised an action may also close or reject it.
+    raisers_may_review: bool = False
     allow_extension_requests: bool = True
     # Empty: people granted `approve_extension` decide.
     extension_approvers: Annotated[list[Id], Field(max_length=50)] = Field(default_factory=list)
@@ -411,3 +413,101 @@ class ActionOut(_Camel):
     revision: int
     created_at: datetime
     updated_at: datetime
+    started_at: datetime | None = None
+    submitted_at: datetime | None = None
+    submitted_by: str | None = None
+    submitted_by_name: str | None = None
+    closed_at: datetime | None = None
+    closed_by: str | None = None
+    closed_by_name: str | None = None
+    rejected_reason: str | None = None
+    reopened_count: int = 0
+
+
+# Working and closing (006 T8).
+
+LongText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class ResolutionIn(_In):
+    """The resolution fields; empty ones are dropped (FR-006-09)."""
+
+    root_cause: LongText | None = None
+    resolution_summary: LongText | None = None
+    corrective_action: LongText | None = None
+    preventive_action: LongText | None = None
+    estimated_cost: Annotated[float, Field(ge=0, le=1_000_000_000)] | None = None
+
+    @field_validator(
+        "root_cause", "resolution_summary", "corrective_action", "preventive_action", mode="before"
+    )
+    @classmethod
+    def _blank_is_empty(cls, value: Any) -> Any:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    def stored(self) -> dict[str, Any]:
+        return self.model_dump(by_alias=False, exclude_none=True)
+
+
+class ReasonIn(_In):
+    reason: Reason
+
+
+class NoteIn(_In):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
+EvidenceKind = Literal["photo", "file", "note"]
+
+
+class EvidenceIn(_In):
+    """A note is kept at once; a photo or PDF file gets an upload form first."""
+
+    kind: EvidenceKind
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)] | None = None
+    file_name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)] | None = (
+        None
+    )
+    content_type: Annotated[str, StringConstraints(max_length=100)] | None = None
+    size: Annotated[int, Field(ge=1, le=10 * 1024 * 1024)] | None = None
+
+    @model_validator(mode="after")
+    def _complete(self) -> "EvidenceIn":
+        if self.kind == "note":
+            if not self.note:
+                raise ValueError("Write the note")
+        elif not (self.file_name and self.content_type and self.size):
+            raise ValueError("A photo or file needs its name, type and size")
+        return self
+
+
+class EvidenceOut(_Camel):
+    id: str
+    kind: EvidenceKind
+    note: str | None
+    file_name: str | None
+    content_type: str | None
+    size: int | None
+    state: Literal["pending", "stored", "removed"]
+    added_by: str | None
+    added_by_name: str
+    added_at: datetime
+
+
+class UploadForm(_Camel):
+    """Post the file as multipart form data to `url` with these fields, the file last."""
+
+    url: str
+    fields: dict[str, str]
+
+
+class EvidenceCreated(_Camel):
+    evidence: EvidenceOut
+    upload: UploadForm | None
+
+
+class LinkOut(_Camel):
+    """A short-lived link to the file (5 minutes)."""
+
+    url: str
