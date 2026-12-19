@@ -46,6 +46,7 @@ class BaseStack(Stack):
         forms_api_domain: str | None = None,
         schedules_api_domain: str | None = None,
         audits_api_domain: str | None = None,
+        actions_api_domain: str | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, termination_protection=True, **kwargs)
@@ -138,6 +139,17 @@ class BaseStack(Stack):
         self.database.connections.allow_default_port_from(
             self.audits_proxy_group, "audits proxy to database"
         )
+        # And for the actions service's proxy (006 T7).
+        self.actions_proxy_group = ec2.SecurityGroup(
+            self,
+            "ActionsProxyGroup",
+            vpc=self.vpc,
+            description="actions RDS Proxy",
+            allow_all_outbound=True,
+        )
+        self.database.connections.allow_default_port_from(
+            self.actions_proxy_group, "actions proxy to database"
+        )
 
         # The platform service's images. Here rather than in the platform stack, so the first
         # image can be pushed before the platform stack's functions are created (runbook).
@@ -173,6 +185,14 @@ class BaseStack(Stack):
             lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
             removal_policy=RemovalPolicy.RETAIN,
         )
+        self.actions_repository = ecr.Repository(
+            self,
+            "ActionsImages",
+            repository_name=f"getaudits-{stage}-actions",
+            image_scan_on_push=True,
+            lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
+            removal_policy=RemovalPolicy.RETAIN,
+        )
 
         self.web_bucket = s3.Bucket(
             self,
@@ -188,6 +208,7 @@ class BaseStack(Stack):
                 "forms": forms_api_domain,
                 "schedules": schedules_api_domain,
                 "audits": audits_api_domain,
+                "actions": actions_api_domain,
             }
         )
 
@@ -202,6 +223,7 @@ class BaseStack(Stack):
         CfnOutput(self, "FormsImageRepository", value=self.forms_repository.repository_name)
         CfnOutput(self, "SchedulesImageRepository", value=self.schedules_repository.repository_name)
         CfnOutput(self, "AuditsImageRepository", value=self.audits_repository.repository_name)
+        CfnOutput(self, "ActionsImageRepository", value=self.actions_repository.repository_name)
 
     def _distribution(self, api_domains: dict[str, str | None]) -> cloudfront.Distribution:
         bucket_origin = origins.S3BucketOrigin.with_origin_access_control(self.web_bucket)

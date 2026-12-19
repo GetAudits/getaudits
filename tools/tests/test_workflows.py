@@ -117,7 +117,13 @@ COMMANDS: dict[str, list[str]] = {
         "pnpm check:first-load",
         "upload-artifact",
     ],
-    "infra": ["uv run pytest infra", "synth", "-c forms_image_tag=ci", "-c audits_image_tag=ci"],
+    "infra": [
+        "uv run pytest infra",
+        "synth",
+        "-c forms_image_tag=ci",
+        "-c audits_image_tag=ci",
+        "-c actions_image_tag=ci",
+    ],
     "templates": ["uv run python tools/check_templates.py"],
     "e2e": ["postgres:16", "playwright install", "PW_CHANNEL: chromium", "pnpm e2e"],
     "gate": ["python3 tools/automerge.py"],
@@ -231,7 +237,7 @@ def test_image_builds_only_when_its_recipe_changed() -> None:
 
 def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None:
     block = JOBS["e2e"]
-    assert "needs: [changes, platform, forms, schedules, audits, web]" in block
+    assert "needs: [changes, platform, forms, schedules, audits, actions, web]" in block
     cond = condition(block)
     assert "needs.changes.outputs.e2e == 'true'" in cond
     assert "!contains(needs.*.result, 'failure')" in cond

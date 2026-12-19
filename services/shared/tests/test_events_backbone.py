@@ -8,7 +8,7 @@ import pytest
 from getaudits_shared import outbox
 from getaudits_shared.consumer import create_consumer_app, handle_records
 from getaudits_shared.db import tenant_transaction
-from getaudits_shared.events import ROUTES, Event, filter_policy, kinds_for
+from getaudits_shared.events import ROUTES, SERVICES, Event, filter_policy, kinds_for
 from getaudits_shared.ids import new_id
 from getaudits_shared.relay import HttpTransport, SnsTransport, relay_once
 from psycopg import sql
@@ -106,6 +106,12 @@ def test_006_kinds_are_known_before_their_consumers_exist():
         assert kind in ROUTES
         _event(kind)
     assert "audits" not in kinds_for("actions")
+
+
+def test_actions_takes_the_audit_events():
+    """006 T7 (plan A2): actions raises on failure and notes reopen and archive."""
+    assert set(kinds_for("actions")) == {"audit.submitted", "audit.reopened", "audit.archived"}
+    assert "actions" in SERVICES
 
 
 async def test_http_transport_skips_kinds_with_no_consumer_yet():

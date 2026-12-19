@@ -10,6 +10,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from getaudits_actions.access import ALL_ACTIONS, ALL_SETTINGS, FEATURE_OF
+from getaudits_shared.ids import new_id
 from getaudits_shared.testing import fixtures as shared_fixtures
 from psycopg import sql
 from sqlalchemy.engine import make_url
@@ -159,6 +160,82 @@ class Api:
         }
 
 
+class FakePlatform:
+    """The platform's internal function for tests (plan A3): places, people and custom fields
+    registered per tenant, answered as the real operations answer."""
+
+    def __init__(self) -> None:
+        self.places: dict[tuple[str, str], dict] = {}
+        self.people: dict[tuple[str, str], dict] = {}
+        self.fields: dict[tuple[str, str], dict] = {}
+        self.calls: list[str] = []
+        self.down = False
+
+    def add_place(self, tenant_id: str, *, active: bool = True, time_zone: str = "Europe/London"):
+        location, company = new_id(), new_id()
+        self.places[(tenant_id, location)] = {
+            "location_id": location,
+            "location_name": f"Site {location[:4]}",
+            "location_code": f"S-{location[:6]}",
+            "company_id": company,
+            "company_name": "Company One",
+            "time_zone": time_zone,
+            "active": active,
+        }
+        return self.places[(tenant_id, location)]
+
+    def add_person(self, tenant_id: str, name: str = "Bea Brown") -> str:
+        person = new_id()
+        self.people[(tenant_id, person)] = {
+            "id": person,
+            "name": name,
+            "email": f"{person[:6]}@example.test",
+        }
+        return person
+
+    def add_field(self, tenant_id: str, field_type: str, options=(), active: bool = True) -> str:
+        field = new_id()
+        self.fields[(tenant_id, field)] = {
+            "id": field,
+            "label": f"Field {field[:4]}",
+            "field_type": field_type,
+            "options": list(options),
+            "mandatory": False,
+            "active": active,
+        }
+        return field
+
+    async def call(self, op: str, tenant_id: str, **args):
+        from getaudits_shared.internal import InternalCallError, InternalRefusal
+
+        self.calls.append(op)
+        if self.down:
+            raise InternalCallError("down")
+        if op == "place":
+            found = self.places.get((tenant_id, args["location_id"]))
+            if found is None:
+                raise InternalRefusal("not_found", "No such location.")
+            return found
+        if op == "recipients":
+            return [
+                self.people[(tenant_id, u)] for u in args["users"] if (tenant_id, u) in self.people
+            ]
+        if op == "custom_fields":
+            return [
+                self.fields[(tenant_id, f)] for f in args["ids"] if (tenant_id, f) in self.fields
+            ]
+        raise InternalRefusal("unknown_op", op)
+
+
+PLATFORM = FakePlatform()
+
+
+@pytest.fixture
+def platform() -> FakePlatform:
+    PLATFORM.down = False
+    return PLATFORM
+
+
 @pytest.fixture(scope="session")
 def api(migrated_db, fake_issuer, tmp_path_factory):
     import asyncio
@@ -189,6 +266,7 @@ def api(migrated_db, fake_issuer, tmp_path_factory):
         pool=pool,
         clock=lambda: NOW,
         blob_store=blobs,
+        platform=PLATFORM,
     )
     with TestClient(
         app,

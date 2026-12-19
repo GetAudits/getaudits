@@ -1,13 +1,15 @@
-"""Platform internal function: people for notifications and reports (006 T2; plan A4, A20).
+"""Platform internal function: people for notifications and reports (006 T2; plan A4, A20),
+places and custom fields for actions (006 T7).
 
-Only the reports and notifications functions may invoke it (spec Q2); it is never part of the
-API. Operations run in the caller's tenant as `platform_app`, so row-level security keeps every
-lookup inside that tenant.
+Only the reports, notifications and actions functions may invoke it (spec Q2); it is never part
+of the API. Operations run in the caller's tenant as `platform_app`, so row-level security keeps
+every lookup inside that tenant.
 
 - `recipients`: `users`, `roles`, and `location_id` with `hierarchy_level` (a hierarchy type id:
   the people placed on the location's node, or on its ancestor, of that type). Returns active
   people with a current licence, each once, as `{id, name, email}` in name order.
 - `user`: one person, `{id, name, email, active}`; refused with `not_found` when not in the tenant.
+- `place`: a location with its company and time zone; `custom_fields`: definitions by id.
 
     uvicorn getaudits_platform.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -84,7 +86,55 @@ async def user(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
     return {"id": row["id"], "name": row["name"], "email": row["email"], "active": row["active"]}
 
 
-OPS = {"recipients": recipients, "user": user}
+async def place(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    """A location with its company and time zone (006 T7: names an action copies at raise)."""
+    location_id = _one_id(args, "location_id", required=True)
+    await cur.execute(
+        "SELECT l.id, l.name, l.code, l.time_zone, c.id AS company_id, c.name AS company_name,"
+        " (l.status = 1 AND c.status = 1) AS active FROM platform.locations l"
+        " JOIN platform.companies c ON c.id = l.company_id WHERE l.id = %s",
+        (location_id,),
+    )
+    row = await cur.fetchone()
+    if row is None:
+        raise InternalRefusal("not_found", "No such location.")
+    return {
+        "location_id": row["id"],
+        "location_name": row["name"],
+        "location_code": row["code"],
+        "company_id": row["company_id"],
+        "company_name": row["company_name"],
+        "time_zone": row["time_zone"],
+        "active": row["active"],
+    }
+
+
+async def custom_fields(cur: AsyncCursor, args: dict[str, Any]) -> list[dict[str, Any]]:
+    """Custom field definitions by id (006 T7: actions checks the values a raiser gives).
+
+    Ids that are not in the tenant are left out; archived fields come back with `active` false.
+    """
+    ids = _ids(args, "ids")
+    await cur.execute(
+        "SELECT id, field_name, coalesce(nullif(btrim(display_name), ''), field_name) AS label,"
+        " field_type, options, mandatory, status = 1 AS active FROM platform.custom_fields"
+        " WHERE id = ANY(%s) ORDER BY id",
+        (ids,),
+    )
+    return [
+        {
+            "id": r["id"],
+            "label": r["label"],
+            "field_type": r["field_type"],
+            "options": list(r["options"]),
+            "mandatory": r["mandatory"],
+            "active": r["active"],
+        }
+        for r in await cur.fetchall()
+    ]
+
+
+OPS = {"recipients": recipients, "user": user, "place": place, "custom_fields": custom_fields}
 
 
 def create_platform_internal_app(**kwargs: Any) -> FastAPI:

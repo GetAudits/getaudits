@@ -10,7 +10,11 @@
                                                   attachments in web/e2e/.stack/blobs
     uv run python tools/local-stack.py consumer <service>
                                                   a service's event consumer app on the port in
-                                                  CONSUMER_PORTS (audits 8714, schedules 8715)
+                                                  CONSUMER_PORTS (audits 8714, schedules 8715,
+                                                  actions 8716)
+    uv run python tools/local-stack.py internal platform
+                                                  the platform's internal app on 127.0.0.1:8722
+                                                  (places and people for actions, 006 plan A3)
     uv run python tools/local-stack.py relay      every second, sends each outbox's pending
                                                   events to the consumers (005 plan A3)
 
@@ -42,6 +46,7 @@ PLATFORM_DIR = ROOT / "services" / "platform"
 FORMS_DIR = ROOT / "services" / "forms"
 SCHEDULES_DIR = ROOT / "services" / "schedules"
 AUDITS_DIR = ROOT / "services" / "audits"
+ACTIONS_DIR = ROOT / "services" / "actions"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -53,6 +58,7 @@ APP_PASSWORD = "platform-app-local-test"  # noqa: S105 (local test cluster only)
 FORMS_PASSWORD = "forms-app-local-test"  # noqa: S105 (same value as the forms tests)
 SCHEDULES_PASSWORD = "schedules-app-local-test"  # noqa: S105 (same value as the schedules tests)
 AUDITS_PASSWORD = "audits-app-local-test"  # noqa: S105 (same value as the audits tests)
+ACTIONS_PASSWORD = "actions-app-local-test"  # noqa: S105 (same value as the actions tests)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 # Attachments of local runs (005 plan A10): a folder and an HMAC secret, both made on prepare.
@@ -64,9 +70,11 @@ FORMS_PORT = 8703
 SCHEDULES_PORT = 8704
 AUDITS_PORT = 8705
 # One consumer app per service that takes events (getaudits_shared.events.SERVICES).
-CONSUMER_PORTS = {"audits": 8714, "schedules": 8715}
+CONSUMER_PORTS = {"audits": 8714, "schedules": 8715, "actions": 8716}
+# Internal apps one service calls on another (006 plan A1, A3).
+PLATFORM_INTERNAL_PORT = 8722
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
-RELAY_SCHEMAS = ("forms", "schedules", "audits")
+RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions")
 CLIENT_ID = "e2e-client"
 SEED_PREFIX = "E2E"
 
@@ -98,7 +106,16 @@ def audits_url(url: str, name: str) -> str:
     return with_database(url, name, "audits_app", AUDITS_PASSWORD)
 
 
-SERVICE_URLS = {"forms": forms_url, "schedules": schedules_url, "audits": audits_url}
+def actions_url(url: str, name: str) -> str:
+    return with_database(url, name, "actions_app", ACTIONS_PASSWORD)
+
+
+SERVICE_URLS = {
+    "forms": forms_url,
+    "schedules": schedules_url,
+    "audits": audits_url,
+    "actions": actions_url,
+}
 
 
 def _upgrade(service_dir: Path, owner_url: str) -> None:
@@ -133,12 +150,14 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     _upgrade(FORMS_DIR, owner_url)
     _upgrade(SCHEDULES_DIR, owner_url)
     _upgrade(AUDITS_DIR, owner_url)
+    _upgrade(ACTIONS_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
         for role, password in (
             ("platform_app", APP_PASSWORD),
             ("forms_app", FORMS_PASSWORD),
             ("schedules_app", SCHEDULES_PASSWORD),
             ("audits_app", AUDITS_PASSWORD),
+            ("actions_app", ACTIONS_PASSWORD),
         ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(
@@ -203,7 +222,14 @@ def audits_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, st
 
 
 def consumer_env(url: str, name: str, service: str) -> dict[str, str]:
-    return {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
+    env = {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
+    if service == "actions":
+        env["GETAUDITS_PLATFORM_INVOKE_URL"] = f"http://127.0.0.1:{PLATFORM_INTERNAL_PORT}/invoke"
+    return env
+
+
+def platform_internal_env(url: str, name: str) -> dict[str, str]:
+    return {"GETAUDITS_DATABASE_URL": app_url(url, name)}
 
 
 def consumer_urls() -> dict[str, str]:
@@ -294,6 +320,12 @@ def main(argv: list[str]) -> int:
             f"getaudits_{service}.consumer_app:app",
             CONSUMER_PORTS[service],
             consumer_env(admin_url(), DATABASE, service),
+        )
+    if cmd == "internal" and argv[2:] == ["platform"]:
+        return serve(
+            "getaudits_platform.internal_app:app",
+            PLATFORM_INTERNAL_PORT,
+            platform_internal_env(admin_url(), DATABASE),
         )
     if cmd == "relay":
         import logging
