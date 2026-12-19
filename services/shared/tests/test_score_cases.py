@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 import pytest
-from getaudits_forms.content import Content, score, walk
+from getaudits_shared.checklist import Content, score, walk
 
 CASES = Path(__file__).parents[3] / "web" / "remotes" / "forms" / "tests" / "scoreCases.json"
 DATA = json.loads(CASES.read_text(encoding="utf-8"))

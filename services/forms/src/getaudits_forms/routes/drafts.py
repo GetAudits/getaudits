@@ -7,11 +7,11 @@ again (plan A7; the database trigger enforces it).
 
 from fastapi import APIRouter, Path
 from getaudits_shared.activity import write_activity
+from getaudits_shared.checklist import Content, Problem, move_problems, validate_for_publish
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 
 from getaudits_forms.access import ARCHIVE, EDIT, VIEW, Context, FormsContext, path_id
-from getaudits_forms.content import Content, Problem, move_problems, validate_for_publish
 from getaudits_forms.repo import checklists as repo
 from getaudits_forms.routes.checklists import checklist_out, locked_checklist
 from getaudits_forms.schemas import (

@@ -9,12 +9,12 @@ from typing import Annotated, Any
 import psycopg
 from fastapi import APIRouter, Query
 from getaudits_shared.activity import write_activity
+from getaudits_shared.checklist import starter
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 from getaudits_shared.pagination import Page
 
 from getaudits_forms.access import ARCHIVE, CREATE, EDIT, VIEW, Context, FormsContext, path_id
-from getaudits_forms.content import starter
 from getaudits_forms.repo import checklists as repo
 from getaudits_forms.schemas import ChecklistIn, ChecklistOut, ChecklistQuery
 

@@ -3,7 +3,7 @@
 from typing import Any
 
 import pytest
-from getaudits_forms.content import (
+from getaudits_shared.checklist import (
     Content,
     counts,
     max_score,
@@ -12,7 +12,7 @@ from getaudits_forms.content import (
     score,
     validate_for_publish,
 )
-from getaudits_forms.field_types import FIELD_TYPES, PRESETS
+from getaudits_shared.field_types import FIELD_TYPES, PRESETS
 from pydantic import ValidationError
 
 
@@ -268,7 +268,7 @@ def test_scoring_off_scores_nothing():
 
 
 def test_starter_has_one_page_one_section_and_fresh_ids():
-    from getaudits_forms.content import counts, starter
+    from getaudits_shared.checklist import counts, starter
 
     a, b = starter(), starter()
     assert counts(a) == (0, 1)

@@ -1,0 +1,69 @@
+"""Events between services (005 plan A1; ADR-002 rule 2).
+
+A service never calls another while changing data. It writes an event to its own outbox in the
+same transaction (`outbox.enqueue`); the relay publishes it (`relay`); each consuming service
+applies it once (`consumer`). `ROUTES` is the one list of which service consumes which kind; the
+SNS subscription filter policies and the local relay are both built from it.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Annotated, Any
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+
+Hex = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
+
+ROUTES: dict[str, tuple[str, ...]] = {
+    # forms: a checklist version was published; audits keeps a copy (005 FR-005-30).
+    "checklist.version_published": ("audits",),
+    # audits: an audit linked to an occurrence moved (004 FR-004-18, 005 FR-005-28).
+    "audit.started": ("schedules",),
+    "audit.submitted": ("schedules",),
+    "audit.reopened": ("schedules",),
+    # schedules: the occurrence refused the link; the audit carries on unlinked (005 FR-005-29).
+    "occurrence.link_refused": ("audits",),
+}
+SERVICES: tuple[str, ...] = tuple(sorted({s for targets in ROUTES.values() for s in targets}))
+
+
+class Event(BaseModel):
+    """The envelope every event travels in; `data` is the kind's own payload."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    id: Hex
+    kind: str
+    tenant_id: Hex
+    at: datetime
+    producer: Annotated[str, StringConstraints(pattern=r"^[a-z][a-z_]{0,30}$")]
+    data: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("kind")
+    @classmethod
+    def _known_kind(cls, value: str) -> str:
+        if value not in ROUTES:
+            raise ValueError(f"unknown event kind {value!r}")
+        return value
+
+    @field_validator("at")
+    @classmethod
+    def _aware(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            raise ValueError("event times carry a time zone")
+        return value
+
+
+def consumers_of(kind: str) -> tuple[str, ...]:
+    return ROUTES.get(kind, ())
+
+
+def kinds_for(service: str) -> list[str]:
+    """The kinds a service consumes, in name order."""
+    return sorted(kind for kind, targets in ROUTES.items() if service in targets)
+
+
+def filter_policy(service: str) -> dict[str, list[str]]:
+    """SNS subscription filter policy on the `kind` message attribute for one consumer."""
+    return {"kind": kinds_for(service)}

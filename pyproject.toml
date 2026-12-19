@@ -42,6 +42,8 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "N", "ASYNC"]
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106"]
 "tests/**" = ["S101", "S105", "S106"]
+# Outbox DDL and queries are built only from names checked by `_names` (005 T1).
+"services/shared/src/getaudits_shared/outbox.py" = ["S608"]
 # The guard hook runs uv and ruff on repository paths it builds itself.
 ".claude/hooks/**" = ["S603", "S607"]
 

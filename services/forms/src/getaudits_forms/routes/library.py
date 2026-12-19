@@ -6,7 +6,9 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Query
 from getaudits_shared.access_grant import grants_action
 from getaudits_shared.activity import write_activity
+from getaudits_shared.checklist import Question
 from getaudits_shared.errors import ApiError
+from getaudits_shared.field_types import COLOURS, FIELD_TYPES, PRESETS
 from getaudits_shared.ids import new_id
 from getaudits_shared.pagination import Page
 from pydantic import TypeAdapter, ValidationError
@@ -21,8 +23,6 @@ from getaudits_forms.access import (
     FormsContext,
     path_id,
 )
-from getaudits_forms.content import Question
-from getaudits_forms.field_types import COLOURS, FIELD_TYPES, PRESETS
 from getaudits_forms.repo import checklists as checklists_repo
 from getaudits_forms.repo import library as repo
 from getaudits_forms.routes.checklists import archive_checklist, locked_checklist

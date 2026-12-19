@@ -1,0 +1,268 @@
+"""Outbox, relay and consumer between services (005 T1; plan A1 to A4; ADR-002 rule 2)."""
+
+import json
+from datetime import UTC, datetime
+
+import psycopg
+import pytest
+from getaudits_shared import outbox
+from getaudits_shared.consumer import create_consumer_app, handle_records
+from getaudits_shared.db import tenant_transaction
+from getaudits_shared.events import ROUTES, Event, filter_policy, kinds_for
+from getaudits_shared.ids import new_id
+from getaudits_shared.relay import HttpTransport, SnsTransport, relay_once
+from psycopg import sql
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
+
+pytestmark = pytest.mark.anyio
+
+SCHEMA = "evt_test"
+OWNER, APP = "evt_test_owner", "evt_test_app"
+NOW = datetime(2027, 1, 11, 9, 0, tzinfo=UTC)
+
+
+def _db_url(pg_url: str, name: str) -> str:
+    base, _, _ = pg_url.rpartition("/")
+    return f"{base}/{name}"
+
+
+@pytest.fixture(scope="module")
+def database(pg_url):
+    name = "evt_" + new_id()[:12]
+    with psycopg.connect(pg_url, autocommit=True) as conn:
+        conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+        for role in (OWNER, APP):
+            exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,)).fetchone()
+            if exists is None:
+                conn.execute(
+                    sql.SQL("CREATE ROLE {} NOLOGIN NOBYPASSRLS").format(sql.Identifier(role))
+                )
+    url = _db_url(pg_url, name)
+    with psycopg.connect(url, autocommit=True) as conn:
+        conn.execute(f"GRANT {OWNER} TO current_user")
+        conn.execute(f"CREATE SCHEMA {SCHEMA} AUTHORIZATION {OWNER}")
+        conn.execute(f"GRANT USAGE ON SCHEMA {SCHEMA} TO {APP}")
+        with conn.transaction():
+            for statement in outbox.upgrade_sql(SCHEMA, OWNER, APP):
+                conn.execute(statement)
+    yield url
+    with psycopg.connect(url, autocommit=True) as conn, conn.transaction():
+        for statement in outbox.downgrade_sql(SCHEMA, OWNER, APP):
+            conn.execute(statement)
+    with psycopg.connect(pg_url, autocommit=True) as conn:
+        conn.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
+
+
+def app_pool(url: str) -> AsyncConnectionPool:
+    """A closed pool whose connections act as the app role, as the proxy user does in AWS."""
+
+    async def as_app(conn):
+        await conn.execute(f"SET ROLE {APP}")
+        await conn.commit()
+
+    return AsyncConnectionPool(
+        url,
+        min_size=1,
+        max_size=2,
+        open=False,
+        configure=as_app,
+        kwargs={"prepare_threshold": None, "row_factory": dict_row},
+    )
+
+
+@pytest.fixture
+async def pool(database):
+    p = app_pool(database)
+    with psycopg.connect(database, autocommit=True) as admin:
+        admin.execute(f"TRUNCATE {SCHEMA}.outbox, {SCHEMA}.inbox")
+    await p.open()
+    yield p
+    await p.close()
+
+
+def _event(kind: str = "audit.started", tenant: str | None = None) -> Event:
+    return Event(
+        id=new_id(),
+        kind=kind,
+        tenant_id=tenant or new_id(),
+        at=NOW,
+        producer="audits",
+        data={"audit_id": new_id()},
+    )
+
+
+def test_routes_name_each_consumer():
+    assert ROUTES["checklist.version_published"] == ("audits",)
+    assert set(kinds_for("schedules")) == {"audit.started", "audit.submitted", "audit.reopened"}
+    assert filter_policy("audits") == {
+        "kind": sorted(["checklist.version_published", "occurrence.link_refused"])
+    }
+
+
+def test_unknown_kind_is_refused():
+    with pytest.raises(ValueError, match="kind"):
+        _event("audit.exploded")
+
+
+async def test_enqueue_is_tenant_bound_and_relayed_in_order(pool):
+    a, b = new_id(), new_id()
+    async with tenant_transaction(pool, a) as cur:
+        first = await outbox.enqueue(cur, SCHEMA, "audit.started", {"n": 1}, producer="audits")
+        second = await outbox.enqueue(cur, SCHEMA, "audit.submitted", {"n": 2}, producer="audits")
+    async with tenant_transaction(pool, b) as cur:
+        await cur.execute("SELECT count(*) AS n FROM evt_test.outbox")
+        assert (await cur.fetchone())["n"] == 0  # another tenant sees nothing
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            await cur.execute(
+                "INSERT INTO evt_test.outbox (id, tenant_id, kind, data, created_at)"
+                " VALUES (%s, %s, 'audit.started', '{}', now())",
+                (new_id(), a),
+            )
+
+    sent: list[Event] = []
+
+    class Fake:
+        async def send(self, events):
+            sent.extend(events)
+
+    assert await relay_once(pool, SCHEMA, Fake()) == 2
+    assert [e.id for e in sent] == [first, second]
+    assert all(e.tenant_id == a for e in sent)
+    assert await relay_once(pool, SCHEMA, Fake()) == 0  # marked sent
+
+
+async def test_a_failed_send_leaves_events_pending(pool):
+    async with tenant_transaction(pool, new_id()) as cur:
+        await outbox.enqueue(cur, SCHEMA, "audit.started", {}, producer="audits")
+
+    class Broken:
+        async def send(self, events):
+            raise RuntimeError("queue down")
+
+    with pytest.raises(RuntimeError):
+        await relay_once(pool, SCHEMA, Broken())
+
+    class Fake:
+        sent = 0
+
+        async def send(self, events):
+            Fake.sent += len(events)
+
+    assert await relay_once(pool, SCHEMA, Fake()) == 1
+
+
+async def test_sns_transport_publishes_each_event_with_its_kind():
+    calls = []
+
+    class Client:
+        def publish(self, **kwargs):
+            calls.append(kwargs)
+            return {"MessageId": "x"}
+
+    event = _event()
+    await SnsTransport("arn:aws:sns:test-region:000000000000:events", client=Client()).send([event])
+    assert calls[0]["TopicArn"].endswith(":events")
+    assert calls[0]["MessageAttributes"]["kind"] == {
+        "DataType": "String",
+        "StringValue": "audit.started",
+    }
+    assert Event.model_validate_json(calls[0]["Message"]) == event
+
+
+async def test_http_transport_posts_sqs_shaped_batches_per_consumer():
+    posts = []
+
+    def post(url, body):
+        posts.append((url, json.loads(body)))
+
+    started, published = _event("audit.started"), _event("checklist.version_published")
+    transport = HttpTransport(
+        {"schedules": "http://127.0.0.1:8714/events", "audits": "http://127.0.0.1:8715/events"},
+        post=post,
+    )
+    await transport.send([started, published])
+    by_url = dict(posts)
+    assert by_url["http://127.0.0.1:8714/events"]["Records"][0]["messageId"] == started.id
+    record = by_url["http://127.0.0.1:8715/events"]["Records"][0]
+    assert Event.model_validate_json(record["body"]) == published
+
+
+async def test_consumer_applies_each_event_once(pool):
+    seen: list[str] = []
+
+    async def handler(cur, event):
+        seen.append(event.id)
+
+    event = _event("audit.started")
+    record = {"messageId": "m1", "body": event.model_dump_json()}
+    handlers = {"audit.started": handler}
+    assert await handle_records(pool, SCHEMA, handlers, [record]) == []
+    assert await handle_records(pool, SCHEMA, handlers, [record]) == []  # redelivered
+    assert seen == [event.id]
+
+
+async def test_consumer_reports_failures_and_rolls_back(pool):
+    async def broken(cur, event):
+        raise RuntimeError("bad")
+
+    good_seen: list[str] = []
+
+    async def fine(cur, event):
+        good_seen.append(event.id)
+
+    bad, good = _event("audit.started"), _event("audit.submitted")
+    records = [
+        {"messageId": "bad", "body": bad.model_dump_json()},
+        {"messageId": "junk", "body": "not json"},
+        {"messageId": "good", "body": good.model_dump_json()},
+    ]
+    failed = await handle_records(
+        pool, SCHEMA, {"audit.started": broken, "audit.submitted": fine}, records
+    )
+    assert failed == ["bad", "junk"]
+    assert good_seen == [good.id]
+    async with tenant_transaction(pool, bad.tenant_id) as cur:
+        await cur.execute("SELECT count(*) AS n FROM evt_test.inbox")
+        assert (await cur.fetchone())["n"] == 0  # retried later, not marked done
+
+
+async def test_consumer_reads_sns_envelopes_and_ignores_other_kinds(pool):
+    seen: list[str] = []
+
+    async def handler(cur, event):
+        seen.append(event.kind)
+
+    event = _event("audit.reopened")
+    envelope = {"Type": "Notification", "Message": event.model_dump_json()}
+    other = _event("checklist.version_published")
+    records = [
+        {"messageId": "a", "body": json.dumps(envelope)},
+        {"messageId": "b", "body": other.model_dump_json()},
+    ]
+    assert await handle_records(pool, SCHEMA, {"audit.reopened": handler}, records) == []
+    assert seen == ["audit.reopened"]
+
+
+def test_consumer_app_answers_partial_batch_failures(database):
+    import asyncio
+
+    from fastapi.testclient import TestClient
+
+    async def handler(cur, event):
+        raise RuntimeError("no")
+
+    app = create_consumer_app(
+        SCHEMA,
+        {"audit.started": handler},
+        database_url=database,
+        pool_factory=app_pool,
+        open_timeout=5,
+    )
+    event = _event("audit.started")
+    body = {"Records": [{"messageId": "m", "body": event.model_dump_json()}]}
+    with TestClient(app, backend_options={"loop_factory": asyncio.SelectorEventLoop}) as client:
+        assert client.get("/health").json() == {"status": "ok"}
+        answer = client.post("/events", json=body)
+    assert answer.status_code == 200
+    assert answer.json() == {"batchItemFailures": [{"itemIdentifier": "m"}]}

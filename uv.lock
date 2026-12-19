@@ -534,6 +534,7 @@ name = "getaudits-shared"
 version = "0.1.0"
 source = { editable = "services/shared" }
 dependencies = [
+    { name = "boto3" },
     { name = "fastapi" },
     { name = "psycopg", extra = ["binary"] },
     { name = "psycopg-pool" },
@@ -551,6 +552,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "boto3", specifier = ">=1.45.3" },
     { name = "fastapi" },
     { name = "psycopg", extras = ["binary"] },
     { name = "psycopg-pool" },
