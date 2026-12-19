@@ -18,4 +18,3 @@ Implement PR:
 - [ ] `uv run ruff check .` and `uv run ruff format --check .` clean; `pnpm -r lint` clean
 - [ ] Tests pass for each task; full suites pass
 - [ ] No secrets, no recorded account data, no em dashes
-- [ ] No `Co-authored-by:` or tool attribution lines in commits, this description, or the squash merge message
