@@ -16,7 +16,8 @@ SELECT c.id, c.name, c.description, c.tag_ids, c.department_ids, c.owner_user_id
        c.status, c.in_use, c.published_version_id, c.draft_version_id, c.created_at, c.updated_at,
        p.number AS published_number,
        coalesce(d.question_count, p.question_count, 0) AS question_count,
-       coalesce(d.section_count, p.section_count, 0) AS section_count
+       coalesce(d.section_count, p.section_count, 0) AS section_count,
+       coalesce(d.max_score, p.max_score, 0)::float AS max_score
 FROM forms.checklists c
 LEFT JOIN forms.checklist_versions p
        ON p.tenant_id = c.tenant_id AND p.id = c.published_version_id
@@ -126,7 +127,6 @@ async def insert_checklist(
     content: Content,
 ) -> None:
     """A new active checklist whose only version is a draft with `content`."""
-    questions, sections = counts(content)
     await cur.execute(
         "INSERT INTO forms.checklists (id, tenant_id, name, description, tag_ids, department_ids,"
         " owner_user_id, owner_name, draft_version_id, created_by, updated_by)"
@@ -145,19 +145,7 @@ async def insert_checklist(
             owner_id,
         ),
     )
-    await cur.execute(
-        "INSERT INTO forms.checklist_versions (id, tenant_id, checklist_id, content,"
-        " question_count, section_count, max_score) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-        (
-            version_id,
-            tenant_id,
-            checklist_id,
-            Jsonb(content.model_dump(mode="json", by_alias=True)),
-            questions,
-            sections,
-            max_score(content),
-        ),
-    )
+    await insert_draft(cur, tenant_id, checklist_id, version_id, content)
 
 
 async def update_details(
@@ -190,3 +178,93 @@ async def latest_content(cur: AsyncCursor, checklist: dict) -> Content:
     version_id = checklist["draft_version_id"] or checklist["published_version_id"]
     await cur.execute("SELECT content FROM forms.checklist_versions WHERE id = %s", (version_id,))
     return Content.model_validate((await cur.fetchone())["content"])
+
+
+_VERSION = (
+    "SELECT id, checklist_id, number, state, revision, content, question_count, section_count,"
+    " max_score::float AS max_score, published_at, published_by_name, updated_at"
+    " FROM forms.checklist_versions"
+)
+
+
+def _stored(content: Content) -> tuple[Jsonb, int, int, float]:
+    questions, sections = counts(content)
+    return (
+        Jsonb(content.model_dump(mode="json", by_alias=True)),
+        questions,
+        sections,
+        max_score(content),
+    )
+
+
+async def get_version(cur: AsyncCursor, version_id: str) -> dict | None:
+    await cur.execute(_VERSION + " WHERE id = %s", (version_id,))
+    return await cur.fetchone()
+
+
+async def version_by_number(cur: AsyncCursor, checklist_id: str, number: int) -> dict | None:
+    await cur.execute(_VERSION + " WHERE checklist_id = %s AND number = %s", (checklist_id, number))
+    return await cur.fetchone()
+
+
+async def published_versions(cur: AsyncCursor, checklist_id: str) -> list[dict]:
+    await cur.execute(
+        _VERSION + " WHERE checklist_id = %s AND state = %s ORDER BY number DESC",
+        (checklist_id, PUBLISHED),
+    )
+    return list(await cur.fetchall())
+
+
+async def insert_draft(
+    cur: AsyncCursor, tenant_id: str, checklist_id: str, version_id: str, content: Content
+) -> None:
+    await cur.execute(
+        "INSERT INTO forms.checklist_versions (id, tenant_id, checklist_id, content,"
+        " question_count, section_count, max_score) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+        (version_id, tenant_id, checklist_id, *_stored(content)),
+    )
+
+
+async def save_draft(cur: AsyncCursor, version_id: str, content: Content) -> None:
+    """Replace a draft's content and move it to the next revision."""
+    await cur.execute(
+        "UPDATE forms.checklist_versions SET content = %s, question_count = %s,"
+        " section_count = %s, max_score = %s, revision = revision + 1, updated_at = now()"
+        " WHERE id = %s AND state = %s",
+        (*_stored(content), version_id, DRAFT),
+    )
+
+
+async def next_number(cur: AsyncCursor, checklist_id: str) -> int:
+    await cur.execute(
+        "SELECT coalesce(max(number), 0) + 1 AS n FROM forms.checklist_versions"
+        " WHERE checklist_id = %s",
+        (checklist_id,),
+    )
+    return (await cur.fetchone())["n"]
+
+
+async def publish_version(
+    cur: AsyncCursor, version_id: str, number: int, user_id: str, user_name: str
+) -> None:
+    await cur.execute(
+        "UPDATE forms.checklist_versions SET state = %s, number = %s, published_at = now(),"
+        " published_by = %s, published_by_name = %s, updated_at = now() WHERE id = %s",
+        (PUBLISHED, number, user_id, user_name, version_id),
+    )
+
+
+async def set_versions(
+    cur: AsyncCursor,
+    checklist_id: str,
+    user_id: str,
+    *,
+    draft_version_id: str | None,
+    published_version_id: str | None,
+    in_use: bool,
+) -> None:
+    await cur.execute(
+        "UPDATE forms.checklists SET draft_version_id = %s, published_version_id = %s,"
+        " in_use = %s, updated_by = %s, updated_at = now() WHERE id = %s",
+        (draft_version_id, published_version_id, in_use, user_id, checklist_id),
+    )

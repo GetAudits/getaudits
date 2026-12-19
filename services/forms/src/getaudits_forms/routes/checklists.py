@@ -62,14 +62,14 @@ async def _log(ctx: FormsContext, action: str, before: dict | None, after: dict)
     )
 
 
-async def _locked(ctx: FormsContext, checklist_id: str) -> dict:
+async def locked_checklist(ctx: FormsContext, checklist_id: str) -> dict:
     row = await repo.lock_checklist(ctx.cur, checklist_id)
     if row is None:
         raise ApiError(404, "not_found", "Checklist not found")
     return row
 
 
-async def _out(ctx: FormsContext, checklist_id: str) -> ChecklistOut:
+async def checklist_out(ctx: FormsContext, checklist_id: str) -> ChecklistOut:
     row = await repo.get_checklist(ctx.cur, checklist_id)
     if row is None:
         raise ApiError(404, "not_found", "Checklist not found")
@@ -95,7 +95,7 @@ async def _insert(
         raise ApiError(409, "duplicate_name", DUPLICATE) from exc
     after = {"id": checklist_id, **details, "status": repo.ACTIVE, **(extra or {})}
     await _log(ctx, action, None, after)
-    return await _out(ctx, checklist_id)
+    return await checklist_out(ctx, checklist_id)
 
 
 @router.get("", response_model=Page[ChecklistOut], response_model_by_alias=True)
@@ -120,14 +120,14 @@ async def create_checklist(ctx: Context, body: ChecklistIn) -> ChecklistOut:
 async def get_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
     cid = path_id(checklist_id)
     ctx.require_checklist(VIEW, cid)
-    return await _out(ctx, cid)
+    return await checklist_out(ctx, cid)
 
 
 @router.put("/{checklist_id}", response_model=ChecklistOut, response_model_by_alias=True)
 async def update_checklist(ctx: Context, checklist_id: str, body: ChecklistIn) -> ChecklistOut:
     cid = path_id(checklist_id)
     ctx.require_checklist(EDIT, cid)
-    row = await _locked(ctx, cid)
+    row = await locked_checklist(ctx, cid)
     if row["status"] == repo.ARCHIVED:
         raise ApiError(409, "archived", "Restore the checklist before editing it")
     if await repo.name_taken(ctx.cur, body.name, except_id=cid):
@@ -135,7 +135,7 @@ async def update_checklist(ctx: Context, checklist_id: str, body: ChecklistIn) -
     details = body.model_dump()
     await repo.update_details(ctx.cur, cid, details, ctx.user_id)
     await _log(ctx, "update", _details(row), {**_details(row), **details})
-    return await _out(ctx, cid)
+    return await checklist_out(ctx, cid)
 
 
 @router.post("/{checklist_id}/archive", response_model=ChecklistOut, response_model_by_alias=True)
@@ -143,26 +143,26 @@ async def archive_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
     """Hides it from the active list and from starting audits; versions stay (FR-003-07)."""
     cid = path_id(checklist_id)
     ctx.require_checklist(ARCHIVE, cid)
-    row = await _locked(ctx, cid)
+    row = await locked_checklist(ctx, cid)
     if row["status"] == repo.ARCHIVED:
         raise ApiError(409, "already_archived", "Checklist is already archived")
     await repo.set_status(ctx.cur, cid, repo.ARCHIVED, ctx.user_id)
     await _log(ctx, "archive", _details(row), {**_details(row), "status": repo.ARCHIVED})
-    return await _out(ctx, cid)
+    return await checklist_out(ctx, cid)
 
 
 @router.post("/{checklist_id}/restore", response_model=ChecklistOut, response_model_by_alias=True)
 async def restore_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
     cid = path_id(checklist_id)
     ctx.require_checklist(ARCHIVE, cid)
-    row = await _locked(ctx, cid)
+    row = await locked_checklist(ctx, cid)
     if row["status"] == repo.ACTIVE:
         raise ApiError(409, "not_archived", "Checklist is not archived")
     if await repo.name_taken(ctx.cur, row["name"], except_id=cid):
         raise ApiError(409, "duplicate_name", "Rename the active checklist with this name first")
     await repo.set_status(ctx.cur, cid, repo.ACTIVE, ctx.user_id)
     await _log(ctx, "restore", _details(row), {**_details(row), "status": repo.ACTIVE})
-    return await _out(ctx, cid)
+    return await checklist_out(ctx, cid)
 
 
 def copy_name(name: str, taken: set[str]) -> str:
@@ -187,7 +187,7 @@ async def duplicate_checklist(ctx: Context, checklist_id: str) -> ChecklistOut:
     cid = path_id(checklist_id)
     ctx.require_checklist(VIEW, cid)
     ctx.require_unscoped(CREATE)
-    source = await _locked(ctx, cid)
+    source = await locked_checklist(ctx, cid)
     taken = await repo.active_names_like(ctx.cur, (COPY_PREFIX + source["name"])[: MAX_NAME - 8])
     details = {
         "name": copy_name(source["name"], taken),

@@ -19,7 +19,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from getaudits_forms.routes import checklists
+from getaudits_forms.routes import checklists, drafts, library
 from getaudits_forms.settings import FormsSettings
 
 API_PREFIX = "/api/forms"
@@ -93,5 +93,7 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(checklists.router)
+    router.include_router(drafts.router)
+    router.include_router(library.router)
     app.include_router(router)
     return app
