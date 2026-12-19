@@ -31,6 +31,11 @@ export type Draft = {
   flush: () => void;
   /** Throw away local state and load the draft again (after a stale save). */
   reload: () => void;
+  /**
+   * Save anything unsaved and wait for it. Resolves with the draft's revision once everything is
+   * saved, or null if a save failed or was refused (publish uses it, FR-003-30).
+   */
+  settle: () => Promise<number | null>;
 };
 
 /**
@@ -54,10 +59,11 @@ export function useDraft(
   const revision = useRef(0);
   const sentVersion = useRef(0);
   const editVersion = useRef(0);
-  const saving = useRef(false);
   const stopped = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
+  const inflight = useRef<Promise<void> | null>(null);
+  const failed = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,6 +77,7 @@ export function useDraft(
         editVersion.current = 0;
         sentVersion.current = 0;
         stopped.current = false;
+        failed.current = false;
         setStatus("saved");
         setError("");
         setSaved(0);
@@ -83,44 +90,49 @@ export function useDraft(
     return () => controller.abort();
   }, [client, checklistId, loads]);
 
-  const save = useCallback(async () => {
+  /** Send unsaved changes, one request at a time, until nothing is left or a save fails. */
+  const save = useCallback((): Promise<void> => {
     if (timer.current) {
       clearTimeout(timer.current);
       timer.current = null;
     }
-    if (!enabled || stopped.current || saving.current || !content.current) return;
-    if (editVersion.current === sentVersion.current) return;
-    saving.current = true;
-    const version = editVersion.current;
-    if (mounted.current) setStatus("saving");
-    try {
-      const out = await unwrap(
-        saveDraftApiFormsChecklistsChecklistIdDraftPut({
-          client,
-          path: { checklist_id: checklistId },
-          body: { revision: revision.current, content: content.current as ApiContent },
-        }),
-      );
-      revision.current = out.revision;
-      sentVersion.current = version;
-      if (mounted.current) {
-        setState((s) => (s.phase === "ready" ? { ...s, revision: out.revision, hasDraft: out.hasDraft } : s));
-        setStatus(editVersion.current === version ? "saved" : "dirty");
-        setSaved((n) => n + 1);
+    if (inflight.current) return inflight.current;
+    const run = (async () => {
+      while (enabled && !stopped.current && content.current && editVersion.current !== sentVersion.current) {
+        const version = editVersion.current;
+        if (mounted.current) setStatus("saving");
+        try {
+          const out = await unwrap(
+            saveDraftApiFormsChecklistsChecklistIdDraftPut({
+              client,
+              path: { checklist_id: checklistId },
+              body: { revision: revision.current, content: content.current as ApiContent },
+            }),
+          );
+          revision.current = out.revision;
+          sentVersion.current = version;
+          failed.current = false;
+          if (mounted.current) {
+            setState((s) => (s.phase === "ready" ? { ...s, revision: out.revision, hasDraft: out.hasDraft } : s));
+            setStatus(editVersion.current === version ? "saved" : "dirty");
+            setSaved((n) => n + 1);
+          }
+        } catch (err) {
+          const problem = problemOf(err);
+          if (problem.code === "stale_draft") stopped.current = true;
+          failed.current = true;
+          if (mounted.current) {
+            setStatus(problem.code === "stale_draft" ? "stale" : "error");
+            setError(problem.message);
+          }
+          return;
+        }
       }
-    } catch (err) {
-      const problem = problemOf(err);
-      if (problem.code === "stale_draft") stopped.current = true;
-      if (mounted.current) {
-        setStatus(problem.code === "stale_draft" ? "stale" : "error");
-        setError(problem.message);
-      }
-      return;
-    } finally {
-      saving.current = false;
-    }
-    // Changes made while the save ran go out next.
-    if (editVersion.current !== sentVersion.current) void save();
+    })().finally(() => {
+      inflight.current = null;
+    });
+    inflight.current = run;
+    return run;
   }, [client, checklistId, enabled]);
 
   const edit = useCallback(
@@ -167,5 +179,11 @@ export function useDraft(
     setLoads((n) => n + 1);
   }, []);
 
-  return { state, status, error, saved, edit, flush, reload };
+  const settle = useCallback(async (): Promise<number | null> => {
+    await save();
+    if (stopped.current || failed.current || editVersion.current !== sentVersion.current) return null;
+    return revision.current;
+  }, [save]);
+
+  return { state, status, error, saved, edit, flush, reload, settle };
 }

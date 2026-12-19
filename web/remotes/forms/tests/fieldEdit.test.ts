@@ -113,6 +113,28 @@ describe("finishEditing", () => {
   });
 });
 
+describe("conditions", () => {
+  it("needs at least one answer, or a number to compare with", () => {
+    const src = "a".repeat(32);
+    expect(errorsOf(editing("text", (x) => (x.q.condition = { questionId: src, anyOf: [] })))).toEqual([
+      "Choose at least one answer for the condition.",
+    ]);
+    const compare = editing("text", (x) => {
+      x.q.condition = { questionId: src, compare: { op: "gt", value: 0 } };
+      x.nums.compareValue = "";
+    });
+    expect(errorsOf(compare)).toEqual(["Enter a number to compare with."]);
+    compare.nums.compareValue = "8.5";
+    const out = finishEditing(compare, true) as { question: Question };
+    expect(out.question.condition).toEqual({ questionId: src, compare: { op: "gt", value: 8.5 } });
+  });
+
+  it("keeps no condition as null", () => {
+    const out = finishEditing(editing("text"), true) as { question: Question };
+    expect(out.question.condition).toBeNull();
+  });
+});
+
 describe("favourites", () => {
   it("stores a question without its id and condition, and makes a new question from it with new ids", () => {
     const e = editing("dropdown", (x) => applyPreset(x, preset("1 to 5")));

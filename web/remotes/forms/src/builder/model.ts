@@ -315,6 +315,26 @@ export function moveQuestion(content: Content, questionId: string, containerId: 
   return checked(content, next);
 }
 
+/**
+ * Move several questions to the end of one section, in reading order (FR-003-18). Questions already
+ * there keep their place. Refused as a whole if any condition would point at a later question.
+ */
+export function moveQuestionsTo(content: Content, ids: readonly string[], containerId: string): MoveResult {
+  const target = containerOf(content, containerId)?.container;
+  if (!target) return { content };
+  const already = new Set((target.questions ?? []).map((q) => q.id));
+  const chosen = new Set(ids.filter((id) => !already.has(id)));
+  const moving = allQuestions(content).filter((q) => chosen.has(q.id));
+  const next = editing(content, (c) => {
+    eachContainer(c, (box) => {
+      box.questions = (box.questions ?? []).filter((q) => !chosen.has(q.id));
+    });
+    const box = containerOf(c, containerId)!.container;
+    box.questions = [...(box.questions ?? []), ...structuredClone(moving)];
+  });
+  return checked(content, next);
+}
+
 /** A copy placed right after the question, with new ids for it and its options. */
 export function duplicateQuestion(content: Content, questionId: string): Content {
   return editing(content, (c) =>

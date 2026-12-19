@@ -41,6 +41,7 @@ AREAS: dict[str, list[str]] = {
         "services/forms/",
         "services/shared/",
         "web/remotes/forms/tests/fieldTypes.json",  # checked against the service
+        "web/remotes/forms/tests/scoreCases.json",  # shared with the preview
         *_PYTHON_ROOT,
     ],
     "forms_image": [

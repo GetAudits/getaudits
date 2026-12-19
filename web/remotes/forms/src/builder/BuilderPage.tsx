@@ -19,6 +19,7 @@ import { Link, useParams } from "react-router";
 import { useFormsClient } from "../api/client";
 import { problemOf, unwrap } from "../api/errors";
 import { getChecklistApiFormsChecklistsChecklistIdGet } from "../api/generated/forms/sdk.gen";
+import type { ProblemOut } from "../api/generated/forms/types.gen";
 import { ACTIONS } from "../features";
 import { ChecklistDetailsDialog } from "../library/ChecklistDetailsDialog";
 import { STATUS_LABEL, updateChecklist, type ChecklistIn, type ChecklistOut } from "../library/checklistsApi";
@@ -56,6 +57,8 @@ import { useFavourites, useFieldTypes, type FieldTypes } from "./fields/api";
 import { fromFavourite, newQuestion } from "./fields/edit";
 import { FieldDialog } from "./fields/FieldDialog";
 import { Palette } from "./fields/Palette";
+import { BulkBar } from "./BulkBar";
+import { Lifecycle } from "./Lifecycle";
 import { Outline } from "./Outline";
 import { SectionView, type SectionActions } from "./SectionView";
 import { AUTOSAVE_DELAY_MS, useDraft, type SaveStatus } from "./useDraft";
@@ -169,6 +172,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   const toast = useToast();
   const lookups = useLookups();
   const canEdit = useCan(ACTIONS.edit);
+  const canArchive = useCan(ACTIONS.archive);
   const [checklist, setChecklist] = useState<ChecklistOut | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -199,6 +203,16 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   const [fieldEdit, setFieldEdit] = useState<{ mode: "add" | "edit"; containerId: string; question: Question } | null>(null);
   const fieldTypes = useFieldTypes(client, editable);
   const favourites = useFavourites(client, editable);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [focusTarget, setFocusTarget] = useState<string | null>(null);
+
+  // After a dialog closes (and returns focus to its opener), move focus to the question shown.
+  useEffect(() => {
+    if (!focusTarget) return;
+    document.getElementById(`question-${focusTarget}`)?.focus();
+    setFocusTarget(null);
+  }, [focusTarget]);
 
   const page = content ? (content.pages.find((p) => p.id === pageId) ?? content.pages[0]) : undefined;
   const matches = useMemo(() => (content ? filterQuestions(content, filter) : null), [content, filter]);
@@ -237,6 +251,15 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           return q ? moveQuestion(c, q.id, containerId, to) : { content: c };
         }),
       addQuestion: (containerId, title) => setPaletteFor({ containerId, title }),
+      selecting,
+      isSelected: (id) => selected.has(id),
+      toggleSelected: (id) =>
+        setSelected((set) => {
+          const next = new Set(set);
+          if (next.has(id)) next.delete(id);
+          else next.add(id);
+          return next;
+        }),
       toggle: (id) =>
         setCollapsed((set) => {
           const next = new Set(set);
@@ -260,7 +283,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         },
       },
     }),
-    [draft, applyMove, content],
+    [draft, applyMove, content, selecting, selected],
   );
 
   if (loadError) {
@@ -291,6 +314,30 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
 
   const sectionOptions = containers(content).map((c) => ({ value: c.id, label: c.label }));
 
+  const showProblem = (p: ProblemOut) => {
+    setFilter({});
+    if (p.pageId) setPageId(p.pageId);
+    if (p.sectionId) {
+      const placed = containerOf(content, p.sectionId);
+      setCollapsed((set) => {
+        const next = new Set(set);
+        next.delete(p.sectionId!);
+        if (placed?.parent) next.delete(placed.parent.id);
+        return next;
+      });
+    }
+    if (p.questionId) setFocusTarget(p.questionId);
+  };
+
+  /** Questions before this one in reading order: the only ones its condition may use. */
+  const earlierThan = (containerId: string, question: Question, mode: "add" | "edit") => {
+    const all = allQuestions(mode === "add" ? addQuestion(content, containerId, question) : content);
+    const at = all.findIndex((q) => q.id === question.id);
+    return at < 0 ? [] : all.slice(0, at);
+  };
+  const existing = new Set(allQuestions(content).map((q) => q.id));
+  const selectedIds = [...selected].filter((id) => existing.has(id));
+
   return (
     <div className="ga-builder">
       <header className="ga-builder__header">
@@ -305,6 +352,17 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
             {editable ? SAVE_TEXT[draft.status] : ""}
           </p>
         </div>
+        <Lifecycle
+          client={client}
+          checklist={checklist}
+          onChecklist={setChecklist}
+          draft={draft}
+          content={content}
+          editable={editable}
+          canArchive={canArchive}
+          onShowProblem={showProblem}
+          onNotice={setNotice}
+        />
         {!canEdit && <p className="ga-builder__readonly">You can view this checklist but not change it.</p>}
         {canEdit && checklist.archived && <p className="ga-builder__readonly">This checklist is archived. Restore it to change it.</p>}
         {(draft.status === "stale" || draft.status === "error") && (
@@ -345,10 +403,28 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         <Button size="sm" onClick={() => setCollapsed(new Set())}>
           Expand all
         </Button>
+        {editable && !selecting && (
+          <Button size="sm" onClick={() => setSelecting(true)}>
+            Select questions
+          </Button>
+        )}
         <Button size="sm" onClick={() => setCollapsed(new Set(containers(content).map((c) => c.id)))}>
           Collapse all
         </Button>
       </div>
+      {editable && selecting && (
+        <BulkBar
+          content={content}
+          selected={selectedIds}
+          edit={draft.edit}
+          applyMove={applyMove}
+          onClear={() => setSelected(new Set())}
+          onDone={() => {
+            setSelecting(false);
+            setSelected(new Set());
+          }}
+        />
+      )}
       {filtering && (
         <p className="ga-forms-card__meta">
           {`Showing ${matches.size} of ${total} questions. Clear the search and filters to move questions.`}
@@ -494,6 +570,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           key={fieldEdit.question.id}
           mode={fieldEdit.mode}
           question={fieldEdit.question}
+          earlier={earlierThan(fieldEdit.containerId, fieldEdit.question, fieldEdit.mode)}
           scoring={content.scoring !== false}
           fieldTypes={fieldTypes.data ?? FALLBACK_TYPES}
           onClose={() => setFieldEdit(null)}

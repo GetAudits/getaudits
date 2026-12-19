@@ -51,6 +51,7 @@ export function startEditing(question: Question): Editing {
     const value = record[key];
     nums[key] = value === null || value === undefined ? "" : String(value);
   }
+  if (q.condition?.compare) nums.compareValue = String(q.condition.compare.value);
   const scores: Record<string, string> = {};
   if (isChoice(q)) for (const o of q.options ?? []) scores[o.id] = o.score === null || o.score === undefined ? "" : String(o.score);
   return { q, nums, scores };
@@ -158,6 +159,19 @@ export function finishEditing(e: Editing, scoring: boolean): { question: Questio
     }
     default:
       break;
+  }
+
+  const cond = q.condition;
+  if (cond?.anyOf) {
+    if (cond.anyOf.length === 0) errors.condition = "Choose at least one answer for the condition.";
+    q.condition = { questionId: cond.questionId, anyOf: cond.anyOf };
+  } else if (cond?.compare) {
+    const raw = (e.nums.compareValue ?? "").trim();
+    const value = Number(raw);
+    if (raw === "" || !Number.isFinite(value)) errors.compareValue = "Enter a number to compare with.";
+    q.condition = { questionId: cond.questionId, compare: { op: cond.compare.op, value: Number.isFinite(value) ? value : 0 } };
+  } else {
+    q.condition = null;
   }
 
   if (isChoice(q)) {

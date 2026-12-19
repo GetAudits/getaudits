@@ -5,6 +5,7 @@ import { TYPE_NAMES } from "../../shared/ChecklistContent";
 import { isChoice, type Question } from "../model";
 import { finishEditing, startEditing, toFavouriteSettings, type Editing } from "./edit";
 import type { FieldTypes } from "./api";
+import { ConditionEditor } from "./ConditionEditor";
 import { OptionsEditor } from "./OptionsEditor";
 import { TypeSettings } from "./TypeSettings";
 
@@ -14,6 +15,8 @@ const MAX_COMMENTS = 50;
 type Props = {
   mode: "add" | "edit";
   question: Question;
+  /** Questions before this one in reading order, for its condition. */
+  earlier: Question[];
   scoring: boolean;
   fieldTypes: FieldTypes;
   onSave: (question: Question) => void;
@@ -23,7 +26,7 @@ type Props = {
 };
 
 /** Settings for one question: text, help, mandatory, default comments, links, type settings, answers. */
-export function FieldDialog({ mode, question, scoring, fieldTypes, onSave, onClose, onSaveFavourite }: Props) {
+export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, onSave, onClose, onSaveFavourite }: Props) {
   const idPrefix = `field-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [editing, setEditing] = useState<Editing>(() => startEditing(question));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -158,6 +161,8 @@ export function FieldDialog({ mode, question, scoring, fieldTypes, onSave, onClo
             onChange={change}
           />
         )}
+
+        <ConditionEditor editing={editing} earlier={earlier} errors={errors} idPrefix={idPrefix} onChange={change} />
 
         <fieldset className="ga-builder__list-editor">
           <legend>Default comments</legend>

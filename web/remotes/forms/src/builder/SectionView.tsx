@@ -13,6 +13,10 @@ export type SectionActions = {
   moveQuestion: (containerId: string, from: number, to: number) => void;
   toggle: (containerId: string) => void;
   addQuestion: (containerId: string, title: string) => void;
+  /** Bulk edit: questions show a checkbox while selecting (FR-003-18). */
+  selecting: boolean;
+  isSelected: (questionId: string) => boolean;
+  toggleSelected: (questionId: string) => void;
   question: {
     edit: (questionId: string) => void;
     duplicate: (questionId: string) => void;
@@ -54,7 +58,16 @@ function QuestionCard({ content, q, editable, actions }: { content: Content; q: 
   const label = questionLabel(q);
   const condition = conditionText(content, q);
   return (
-    <div className="ga-builder__question">
+    <div className="ga-builder__question" id={`question-${q.id}`} tabIndex={-1}>
+      {editable && actions.selecting && (
+        <input
+          type="checkbox"
+          className="ga-builder__select"
+          aria-label={`Select ${label}`}
+          checked={actions.isSelected(q.id)}
+          onChange={() => actions.toggleSelected(q.id)}
+        />
+      )}
       <div className="ga-builder__question-main">
         <p className="ga-builder__question-text">{label}</p>
         <ul className="ga-forms-chips" aria-label="Details">

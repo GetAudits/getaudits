@@ -1,5 +1,5 @@
 import type { ApiClient } from "@getaudits/host-contract";
-import type { ChecklistOut, DraftOut, FavouriteOut } from "../src/api/generated/forms/types.gen";
+import type { ChecklistOut, DraftOut, FavouriteOut, VersionContentOut } from "../src/api/generated/forms/types.gen";
 import FIELD_TYPES from "./fieldTypes.json";
 
 export type Call = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> };
@@ -95,6 +95,27 @@ export function fakeForms(initial: ChecklistOut[]) {
   let next = 100;
   const drafts = new Map<string, DraftOut>();
   const favourites: FavouriteOut[] = [];
+  const versions = new Map<string, VersionContentOut[]>();
+  type Q = { id: string; type: string; text?: string; options?: unknown[] };
+  type S = { id: string; title?: string; questions?: Q[]; subsections?: S[] };
+  type C = { pages: { id: string; sections?: S[] }[] };
+  /** The fake's publish check: every question needs text and choice questions two answers. */
+  const problemsOf = (content: C) => {
+    const out: Record<string, unknown>[] = [];
+    for (const page of content.pages) {
+      const boxes = (page.sections ?? []).flatMap((s) => [s, ...(s.subsections ?? [])]);
+      for (const box of boxes) {
+        for (const q of box.questions ?? []) {
+          const at = { pageId: page.id, sectionId: box.id, questionId: q.id };
+          if (!q.text) out.push({ code: "no_text", message: "Enter the question", ...at });
+          if (["dropdown", "single-choice", "multiple-choice"].includes(q.type) && (q.options ?? []).length < 2) {
+            out.push({ code: "too_few_options", message: "Add at least two answers", ...at });
+          }
+        }
+      }
+    }
+    return out;
+  };
   const archivedFavourites = new Set<string>();
   const draftFor = (row: ChecklistOut): DraftOut => {
     if (!drafts.has(row.id)) drafts.set(row.id, draftOf(row));
@@ -171,6 +192,21 @@ export function fakeForms(initial: ChecklistOut[]) {
       });
       return json(200, { results });
     }
+    const v = path.match(/^\/api\/forms\/checklists\/([0-9a-f]{32})\/versions\/(\d+)(\/to-draft)?$/);
+    if (v) {
+      const row = find(v[1]!);
+      const version = row && (versions.get(row.id) ?? []).find((x) => x.number === Number(v[2]));
+      if (!row || !version) return problem(404, "not_found", "Version not found");
+      if (method === "GET" && !v[3]) return json(200, version);
+      if (method === "POST" && v[3]) {
+        const current = draftFor(row);
+        if (body.revision !== current.revision) return problem(409, "stale_draft", "Someone else saved this draft. Reload to see their changes.");
+        const next = { ...current, hasDraft: true, revision: current.revision + 1, content: version.content };
+        drafts.set(row.id, next);
+        row.status = "changes";
+        return json(200, next);
+      }
+    }
     const m = path.match(/^\/api\/forms\/checklists\/([0-9a-f]{32})(\/[a-z-]+)?$/);
     if (m) {
       const row = find(m[1]!);
@@ -188,6 +224,39 @@ export function fakeForms(initial: ChecklistOut[]) {
         if (row.status === "published") row.status = "changes";
         return json(200, saved);
       }
+      if (method === "POST" && m[2] === "/publish") {
+        const current = draftFor(row);
+        if (!current.hasDraft) {
+          if (row.publishedVersion === null || row.inUse) return problem(409, "no_draft", "There is no draft to publish");
+          return json(200, Object.assign(row, { inUse: true, status: "published" }));
+        }
+        if (typeof body.revision === "number" && body.revision !== current.revision) {
+          return problem(409, "stale_draft", "Someone else saved this draft. Reload to see their changes.");
+        }
+        const problems = problemsOf(current.content as unknown as C);
+        if (problems.length) return problem(422, "invalid_content", "Fix these before publishing", { problems });
+        const list = versions.get(row.id) ?? [];
+        const number = (row.publishedVersion ?? 0) + 1;
+        list.push({
+          id: hex(9000 + number), number, publishedAt: T0, publishedByName: "Dev User",
+          questionCount: 1, sectionCount: 1, maxScore: 1, content: current.content,
+        });
+        versions.set(row.id, list);
+        drafts.set(row.id, { ...current, hasDraft: false, revision: 0 });
+        return json(200, Object.assign(row, { status: "published", publishedVersion: number, inUse: true }));
+      }
+      if (method === "POST" && m[2] === "/unpublish") {
+        if (!row.inUse) return problem(409, "not_published", "The checklist is not in use");
+        return json(200, Object.assign(row, { inUse: false }));
+      }
+      if (method === "POST" && m[2] === "/discard-draft") {
+        if (row.publishedVersion === null) return problem(409, "never_published", "Archive a checklist that was never published");
+        const last = (versions.get(row.id) ?? []).at(-1);
+        const current = draftFor(row);
+        drafts.set(row.id, { ...current, hasDraft: false, revision: 0, content: last?.content ?? current.content });
+        return json(200, Object.assign(row, { status: "published" }));
+      }
+      if (method === "GET" && m[2] === "/versions") return json(200, (versions.get(row.id) ?? []).map((x) => { const v: Record<string, unknown> = { ...x }; delete v.content; return v; }));
       if (method === "POST" && m[2] === "/archive") return json(200, Object.assign(row, { archived: true }));
       if (method === "POST" && m[2] === "/restore") return json(200, Object.assign(row, { archived: false }));
       if (method === "POST" && m[2] === "/duplicate") {
@@ -215,6 +284,7 @@ export function fakeForms(initial: ChecklistOut[]) {
     rows,
     drafts,
     favourites,
+    versions,
     failNext: (method: string, prefix: string, response: () => Response) => failures.push({ method, prefix, response }),
   };
 }
