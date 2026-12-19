@@ -6,7 +6,15 @@ requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest", "ruff", "getaudits-shared", "getaudits-platform", "getaudits-infra", "httpx2"]
+dev = [
+  "pytest",
+  "ruff",
+  "getaudits-shared",
+  "getaudits-platform",
+  "getaudits-forms",
+  "getaudits-infra",
+  "httpx2",
+]
 
 [tool.uv]
 package = false
@@ -14,6 +22,7 @@ package = false
 [tool.uv.sources]
 getaudits-shared = { workspace = true }
 getaudits-platform = { workspace = true }
+getaudits-forms = { workspace = true }
 getaudits-infra = { workspace = true }
 
 [tool.uv.workspace]

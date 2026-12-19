@@ -83,22 +83,22 @@ Unique: active checklist name per tenant (lower(name)); version number per check
 
 | Endpoint | Action | Notes |
 |---|---|---|
-| `GET /checklists` | view | page, search, status (published, draft, changes), department, owner, archived, sort (updated, name); scope filtered |
-| `POST /checklists` | create | name unique (409 `duplicate_name`); creates draft with one page and one section |
+| `GET /checklists` | view | page, search (name and description), status (published: any published version; draft: never published; changes: published with a newer draft), department, owner, tag, archived, sort (updated, name, used = name until 005); scope filtered. Tag search: the screen turns typed tag names into ids from the platform lookups and passes `tag` (forms stores tag ids only; changed in T7) |
+| `POST /checklists` | create | name unique (409 `duplicate_name`); creates draft with one page and one section; refused with 403 `out_of_scope` for a user whose checklist access is limited to some checklists (they could not see the new one; T7) |
 | `GET/PUT /checklists/{id}` | view, edit | details only |
 | `POST /checklists/{id}/archive`, `/restore` | archive | restore checks name uniqueness |
-| `POST /checklists/{id}/duplicate` | create | "Copy of" naming |
-| `GET/PUT /checklists/{id}/draft` | view, edit | PUT with revision (409 `stale_draft`); PUT on a published checklist without draft creates one |
+| `POST /checklists/{id}/duplicate` | view on the source, create (unrestricted) | "Copy of" naming, then "(2)", "(3)"; copies details and the latest draft or published content |
+| `GET/PUT /checklists/{id}/draft` | view, edit | GET with no draft returns the published content at revision 0 (`hasDraft` false). PUT with revision (409 `stale_draft`); revision 0 on a published checklist without draft creates one; refuses a broken condition order (422 `condition_order`, AC-003-05) and over 2 MB (422 `too_large`) (T8) |
 | `POST /checklists/{id}/draft/validate` | view | publish problems, each with page, section and question ids |
-| `POST /checklists/{id}/publish` | edit | 422 `invalid_content` with problems; new version number |
+| `POST /checklists/{id}/publish` | edit | 422 `invalid_content` with problems; new version number; optional `revision` (409 `stale_draft`); with no draft, puts an unpublished checklist back in use with the same version, else 409 `no_draft` (FR-003-33; T8) |
 | `POST /checklists/{id}/unpublish` | archive | `in_use` false |
 | `POST /checklists/{id}/discard-draft` | edit | 409 `never_published` |
 | `GET /checklists/{id}/versions`, `/versions/{number}` | view | history and content |
 | `POST /checklists/{id}/versions/{number}/to-draft` | edit | replaces the draft with that version's content (asks first in the UI) |
-| `POST /checklists/bulk` | per action | archive, publish, unpublish, assign department; per-id results |
+| `POST /checklists/bulk` | per action | archive, publish, unpublish, assign department; up to 100 ids; each in its own savepoint; per-id results with the refusal code (T9) |
 | `GET/POST /favourites`, `PUT /favourites/{id}`, `/archive` | create or edit on checklists | own favourites only |
-| `GET /field-types` | view | types, settings defaults, presets |
-| `GET /published`, `GET /versions/{id}` | view | for other modules; scope filtered; archived and unpublished excluded |
+| `GET /field-types` | view | types with default settings, presets, colours |
+| `GET /published`, `GET /versions/{id}` | view | for other modules; scope filtered; `/published` lists active checklists in use (paged, search); `/versions/{id}` returns any published version, also of an archived or unpublished checklist, since audits keep pointing at it; drafts are never returned (T9) |
 
 `getaudits_forms.content`: models `Content`, `Page`, `Section` (sub-sections one level), `Question` (discriminated by `type`), per-type settings, `Option`, `Condition`; `validate_for_publish(content) -> list[Problem]`; `score_max(content)`; `counts(content)`; limits per BR-003-05 enforced on every save.
 

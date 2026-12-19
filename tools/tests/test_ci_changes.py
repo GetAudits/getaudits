@@ -26,6 +26,21 @@ def test_platform_change_runs_platform_and_e2e_only() -> None:
     assert on(["services/platform/src/getaudits_platform/routes/users.py"]) == {"platform", "e2e"}
 
 
+def test_forms_service_change_runs_forms_and_e2e_only() -> None:
+    """003 T4: the forms service is its own area."""
+    assert on(["services/forms/src/getaudits_forms/app.py"]) == {"forms", "e2e"}
+
+
+def test_forms_image_builds_only_when_its_recipe_changes() -> None:
+    assert "forms_image" in on(["services/forms/Dockerfile"])
+    assert "forms_image" not in on(["services/forms/src/getaudits_forms/app.py"])
+
+
+def test_shared_python_change_reaches_every_service() -> None:
+    got = on(["services/shared/src/getaudits_shared/access_grant.py"])
+    assert {"platform", "forms", "e2e"} <= got
+
+
 def test_remote_change_runs_web_configuration_and_e2e() -> None:
     assert on(["web/remotes/configuration/src/App.tsx"]) == {"web", "configuration", "e2e"}
 
