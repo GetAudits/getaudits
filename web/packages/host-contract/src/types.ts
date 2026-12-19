@@ -63,4 +63,13 @@ export interface HostApi {
   entitlement: Entitlement;
   apiClient: ApiClient;
   on<E extends HostEventName>(event: E, handler: (payload: HostEvents[E]) => void): Unsubscribe;
+  /**
+   * Loads another remote's exposed module, for example `loadModule("actions", "RaiseAction")`
+   * for `actions/RaiseAction` (006 T17). Only remotes listed in `remotes.json`, and only names
+   * other than `App`, which the host loads itself. Check the module's `default` before use.
+   */
+  loadModule(remote: string, exposed: string): Promise<ExposedModule>;
 }
+
+/** What `HostApi.loadModule` resolves to: the exposed module, its default export unchecked. */
+export type ExposedModule = { default: unknown };

@@ -75,6 +75,7 @@ export function makeFetch({ me = makeMe(), manifest = MANIFEST as unknown }: { m
 export function makeLoader() {
   return {
     register: vi.fn(),
+    loadExposed: vi.fn(async (name: string, exposed: string) => ({ default: `${name}/${exposed}` })),
     load: vi.fn(async (name: string) => ({
       default: function StubRemote() {
         return <h1>{`${name} remote`}</h1>;

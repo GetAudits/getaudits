@@ -108,6 +108,8 @@ def test_actions_contract_change_checks_the_actions_client() -> None:
 def test_forms_contract_change_checks_the_actions_client() -> None:
     """006 T15: the action settings screens read published checklist names."""
     assert "actions_remote" in on(["services/forms/openapi.json"])
+    # The audits remote shows actions per question (006 T17).
+    assert "audits_remote" in on(["services/actions/openapi.json"])
 
 
 def test_checklist_cases_reach_both_services_and_the_web() -> None:

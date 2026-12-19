@@ -4,6 +4,7 @@ import {
   type ApiClient,
   type CompanyRef,
   type Entitlement,
+  type ExposedModule,
   type HostApi,
   type LicenceType,
   type Session,
@@ -35,6 +36,8 @@ export type FakeHostOptions = {
   token?: string;
   /** Replaces the API client, for tests. */
   apiClient?: ApiClient;
+  /** What `loadModule` returns, keyed `<remote>/<exposed>`; anything else is refused. */
+  modules?: Record<string, ExposedModule>;
 };
 
 export function entitlementFor(features: Record<string, string[]>): Entitlement {
@@ -82,9 +85,16 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
     },
   };
 
+  const modules = options.modules ?? {};
+  async function loadModule(remote: string, exposed: string): Promise<ExposedModule> {
+    const mod = modules[`${remote}/${exposed}`];
+    if (!mod) throw new Error(`Module ${remote}/${exposed} is not available`);
+    return mod;
+  }
+
   let current: HostApi = build();
   function build(): HostApi {
-    return { session, company, companies, entitlement, apiClient, on: bus.on };
+    return { session, company, companies, entitlement, apiClient, on: bus.on, loadModule };
   }
 
   return {

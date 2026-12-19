@@ -3,6 +3,7 @@ export type {
   ActionScope,
   ApiClient,
   CompanyRef,
+  ExposedModule,
   Entitlement,
   FeaturePolicy,
   HostApi,
