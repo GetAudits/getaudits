@@ -210,3 +210,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 001 | [Foundation: host, UI kit, configuration pilot, platform service, AWS pipeline](specs/features/001-foundation/spec.md) | Implement | Plan approved | |
 | 002 | [Configuration: people, access and setup data](specs/features/002-configuration-access/spec.md) | Implement | Plan approved | 001, 003 (checklist parts) |
 | 003 | [Forms: checklists and the template builder](specs/features/003-forms/spec.md) | Implement | Approved by merge | 001, 002 |
+| 004 | [Schedules: recurring audits and their occurrences](specs/features/004-schedules/spec.md) | Implement | Approved by merge | 001, 002, 003 |
