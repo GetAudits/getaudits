@@ -42,8 +42,8 @@ def test_schedules_service_change_runs_schedules_and_e2e_only() -> None:
 
 
 def test_audits_service_change_runs_the_audits_job() -> None:
-    """005 T5: the audits service is its own area; the end to end task adds it to e2e."""
-    assert on(["services/audits/src/getaudits_audits/app.py"]) == {"audits"}
+    """005 T5: the audits service is its own area; T18 adds it to e2e."""
+    assert on(["services/audits/src/getaudits_audits/app.py"]) == {"audits", "e2e"}
     assert "audits_image" in on(["services/audits/Dockerfile"])
     assert "audits" in on(["services/shared/src/getaudits_shared/access_grant.py"])
 

@@ -56,6 +56,14 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
             assert conn.execute(
                 "SELECT count(*) FROM schedules.tenants_to_extend('2100-01-01')"
             ).fetchone() == (0,)
+        # 005 T18: and the audits schema, signed in as its own app role.
+        with psycopg.connect(stack.audits_url(ADMIN_URL, name)) as conn:
+            assert conn.execute("SELECT current_user").fetchone() == ("audits_app",)
+            assert conn.execute("SELECT count(*) FROM audits.audits").fetchone() == (0,)
+        # A fresh, empty attachments folder and a new signing secret on every prepare.
+        assert (tmp_path / stack.BLOBS).is_dir()
+        assert not any((tmp_path / stack.BLOBS).iterdir())
+        assert len((tmp_path / stack.BLOBS_SECRET).read_text(encoding="utf-8").strip()) >= 64
         from getaudits_shared.access_grant import LocalSigner
 
         assert LocalSigner.from_pem_file(tmp_path / stack.ACCESS_KEY).public_key() is not None
@@ -116,3 +124,39 @@ def test_schedules_environment_verifies_grants_from_the_platform() -> None:
         f"http://127.0.0.1:{stack.PLATFORM_PORT}/api/platform/access-keys.json"
     )
     assert stack.SCHEDULES_PORT == 8704
+
+
+def test_audits_environment_uses_a_local_folder_for_files(tmp_path: Path) -> None:
+    (tmp_path / stack.BLOBS_SECRET).write_text("ab" * 32, encoding="utf-8")
+    env = stack.audits_env(ADMIN_URL, "getaudits_e2e", tmp_path)
+    assert "audits_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_DATABASE_URL"].endswith("/getaudits_e2e")
+    assert env["GETAUDITS_ACCESS_JWKS_URL"] == (
+        f"http://127.0.0.1:{stack.PLATFORM_PORT}/api/platform/access-keys.json"
+    )
+    assert env["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / stack.BLOBS)
+    assert env["GETAUDITS_LOCAL_BLOBS_SECRET"] == "ab" * 32
+    # Never the bucket: local runs keep files on this machine.
+    assert "GETAUDITS_AUDIT_FILES_BUCKET" not in env
+    assert stack.AUDITS_PORT == 8705
+
+
+def test_every_consuming_service_has_a_local_consumer() -> None:
+    from getaudits_shared.events import SERVICES
+
+    assert set(stack.CONSUMER_PORTS) == set(SERVICES)
+    urls = stack.consumer_urls()
+    for service, port in stack.CONSUMER_PORTS.items():
+        assert urls[service] == f"http://127.0.0.1:{port}/events"
+    # Ports clear of the services' own (8701 to 8705).
+    assert all(port >= 8710 for port in stack.CONSUMER_PORTS.values())
+    env = stack.consumer_env(ADMIN_URL, "getaudits_e2e", "schedules")
+    assert "schedules_app" in env["GETAUDITS_DATABASE_URL"]
+
+
+def test_the_relay_reads_each_outbox_as_its_own_service() -> None:
+    targets = stack.relay_targets(ADMIN_URL, "getaudits_e2e")
+    assert [schema for schema, _ in targets] == ["forms", "schedules", "audits"]
+    for schema, url in targets:
+        assert f"{schema}_app" in url
+        assert url.endswith("/getaudits_e2e")

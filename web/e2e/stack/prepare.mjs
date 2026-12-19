@@ -1,12 +1,13 @@
 /* global process, console */
 // Prepares the end to end stack (T24): builds the host with the fake sign-in, builds the
-// configuration remote as two versions, the forms remote (003 T17) and the schedules remote
-// (004 T15) into a local remote store laid out like the web bucket, writes remotes.json, builds
+// configuration remote as two versions, the forms remote (003 T17), the schedules remote
+// (004 T15) and the audits remote (005 T18) into a local remote store laid out like the web bucket, writes remotes.json, builds
 // the manifest tool and recreates the seeded database with every service schema.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
+  AUDITS_VERSION,
   CDN_DIR,
   FORMS_VERSION,
   GATEWAY,
@@ -87,6 +88,19 @@ run(`build schedules ${SCHEDULES_VERSION}`, "pnpm", [
   env: { ...process.env, REMOTE_BASE_URL: remoteBase("schedules", SCHEDULES_VERSION) },
 });
 
+const auditsCwd = join(REPO, "web/remotes/audits");
+run(`build audits ${AUDITS_VERSION}`, "pnpm", [
+  "exec",
+  "vite",
+  "build",
+  "--outDir",
+  relative(auditsCwd, join(CDN_DIR, "remotes/audits", AUDITS_VERSION)),
+  "--emptyOutDir",
+], {
+  cwd: auditsCwd,
+  env: { ...process.env, REMOTE_BASE_URL: remoteBase("audits", AUDITS_VERSION) },
+});
+
 const manifest = {
   schema: 1,
   remotes: [
@@ -113,6 +127,14 @@ const manifest = {
       label: "Schedules",
       path: "schedules",
       requires: { anyFeature: ["feat:schedules"] },
+    },
+    {
+      name: "audits",
+      version: AUDITS_VERSION,
+      entry: remoteEntry("audits", AUDITS_VERSION),
+      label: "Audits",
+      path: "audits",
+      requires: { anyFeature: ["feat:audits"] },
     },
   ],
 };
