@@ -7,6 +7,7 @@ import type {
   ListAuditsApiAuditsAuditsGetData,
 } from "../api/generated/audits/types.gen";
 import {
+  exportAuditsApiAuditsAuditsExportGet,
   filterOptionsApiAuditsAuditsFiltersGet,
   listAuditsApiAuditsAuditsGet,
 } from "../api/generated/audits/sdk.gen";
@@ -178,4 +179,64 @@ export function loadFilterOptions(client: AuditsClient, signal: AbortSignal): Pr
 export function scoreText(row: Pick<AuditRow, "score" | "maxScore" | "percentage">): string {
   if (row.percentage === null || row.percentage === undefined) return "No score";
   return `${row.score} of ${row.maxScore} (${row.percentage}%)`;
+}
+
+/** A query without its page and page size: an export and a saved view hold every page. */
+function withoutPage<T extends { page?: unknown; size?: unknown }>(q: T): Omit<T, "page" | "size"> {
+  return Object.fromEntries(Object.entries(q).filter(([key]) => key !== "page" && key !== "size")) as Omit<T, "page" | "size">;
+}
+
+/**
+ * The service's export columns for each list column (FR-006-29): Score exports as score,
+ * maximum and percentage; Department has no export column and is left out.
+ */
+const EXPORT_KEYS: Record<string, string[]> = {
+  reportNo: ["reportNo"],
+  company: ["companyName"],
+  checklist: ["checklistName"],
+  version: ["versionNumber"],
+  location: ["locationName"],
+  date: ["auditDate"],
+  updated: ["updatedAt"],
+  auditor: ["auditorName"],
+  status: ["status"],
+  score: ["score", "maxScore", "percentage"],
+  rating: ["rating"],
+};
+
+export function exportColumns(visible: string[]): string[] {
+  return visible.flatMap((key) => EXPORT_KEYS[key] ?? []);
+}
+
+/** CSV of every row the filters choose (not just this page), in the list's order. */
+export async function exportCsv(client: AuditsClient, q: AuditQuery, visible: string[]): Promise<string> {
+  const filters = withoutPage(toServer(q));
+  const text = await unwrap(
+    exportAuditsApiAuditsAuditsExportGet({
+      client,
+      query: { ...filters, columns: exportColumns(visible).join(",") },
+      parseAs: "text",
+    }),
+  );
+  return String(text ?? "");
+}
+
+/** Saves text the service built (it already starts with a byte order mark) as a file. */
+export function saveFile(fileName: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** What a saved view keeps: the filters and sort, without the page (FR-006-29). */
+export type ViewFilters = Omit<AuditQuery, "page" | "size">;
+export type ViewQuery = ViewFilters & { columns: string[] };
+
+export function viewFilters(q: AuditQuery): ViewFilters {
+  return withoutPage(q);
 }

@@ -469,3 +469,11 @@
 .ga-audits-actions__notice {
   color: var(--ga-color-danger-text);
 }
+/* Saved views on the audits list (006 T17). */
+.ga-audits-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ga-space-2);
+  margin-bottom: var(--ga-space-3);
+}

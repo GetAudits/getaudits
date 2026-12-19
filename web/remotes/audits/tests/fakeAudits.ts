@@ -1,5 +1,5 @@
 import type { ApiClient } from "@getaudits/host-contract";
-import type { AuditRow } from "../src/api/generated/audits/types.gen";
+import type { AuditRow, ViewOut } from "../src/api/generated/audits/types.gen";
 
 export type Call = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> };
 
@@ -94,14 +94,33 @@ export const SETUP_FIELDS = [
 ];
 
 /** A fake of the audits service (and the platform picks and lookups) behind the host's API client. */
-export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS; audit?: Record<string, unknown> } = {}) {
+export function fakeAudits(
+  initial: AuditRow[],
+  options: { picks?: typeof PICKS; audit?: Record<string, unknown>; views?: ViewOut[] } = {},
+) {
   const rows = structuredClone(initial);
+  const views: ViewOut[] = structuredClone(options.views ?? []);
   /** One full audit for the run screen; saves follow the service's revision rule. */
   const audit = options.audit ? structuredClone(options.audit) : null;
   const activity: Record<string, unknown>[] = [];
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let networkUp = true;
+
+  /** The rows the list filters choose, as the service's filter does for the fields the tests use. */
+  function filtered(query: URLSearchParams): AuditRow[] {
+    const archived = query.get("archived") === "true";
+    const status = query.get("status");
+    const search = (query.get("search") ?? "").toLowerCase();
+    const company = query.getAll("companyId");
+    return rows.filter(
+      (r) =>
+        r.archived === archived &&
+        (!status || r.status === status) &&
+        (!company.length || company.includes(r.companyId)) &&
+        (!search || `${r.reportNo} ${r.companyName} ${r.checklistName}`.toLowerCase().includes(search)),
+    );
+  }
 
   function handle(call: Call): Response {
     const { method, path, query } = call;
@@ -190,18 +209,46 @@ export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS;
       return json(200, { fields: query.get("checklistId") === SAFETY ? SETUP_FIELDS : [] });
     }
     if (method === "POST" && path === "/api/audits/audits") return json(201, { id: hex(2001) });
+    if (method === "GET" && path === "/api/audits/audits/export") {
+      // The list's filters, every page, as the service's CSV (byte order mark, CRLF lines).
+      const columns = (query.get("columns") ?? "").split(",");
+      const lines = [columns.join(","), ...filtered(query).map((r) => columns.map((c) => String((r as Record<string, unknown>)[c] ?? "")).join(","))];
+      return new Response(`\ufeff${lines.join("\r\n")}\r\n`, { status: 200, headers: { "content-type": "text/csv; charset=utf-8" } });
+    }
+    if (method === "GET" && path === "/api/audits/views") {
+      return json(200, views.filter((v) => v.list === query.get("list")));
+    }
+    if (method === "POST" && path === "/api/audits/views") {
+      const body = call.body as { list: string; name: string; query: Record<string, unknown>; shared?: boolean };
+      if (views.some((v) => v.mine && v.name.toLowerCase() === body.name.toLowerCase())) {
+        return problem(409, "duplicate_name", "You already have a view with this name");
+      }
+      const view = {
+        id: hex(5000 + views.length + 1),
+        list: body.list,
+        name: body.name,
+        query: body.query,
+        shared: body.shared ?? false,
+        mine: true,
+        ownerName: "Dev User",
+        updatedAt: "2027-01-11T09:00:00Z",
+      } as ViewOut;
+      views.push(view);
+      return json(201, view);
+    }
+    const viewPath = /^\/api\/audits\/views\/([0-9a-f]{32})(\/archive)?$/.exec(path);
+    if (viewPath) {
+      const found = views.findIndex((v) => v.id === viewPath[1]);
+      if (found < 0) return problem(404, "not_found", "View not found");
+      if (viewPath[2]) {
+        views.splice(found, 1);
+        return json(200, {});
+      }
+      Object.assign(views[found]!, call.body);
+      return json(200, views[found]);
+    }
     if (method === "GET" && path === "/api/audits/audits") {
-      const archived = query.get("archived") === "true";
-      const status = query.get("status");
-      const search = (query.get("search") ?? "").toLowerCase();
-      const company = query.getAll("companyId");
-      const items = rows.filter(
-        (r) =>
-          r.archived === archived &&
-          (!status || r.status === status) &&
-          (!company.length || company.includes(r.companyId)) &&
-          (!search || `${r.reportNo} ${r.companyName} ${r.checklistName}`.toLowerCase().includes(search)),
-      );
+      const items = filtered(query);
       const page = Number(query.get("page") ?? 1);
       const size = Number(query.get("size") ?? 25);
       return json(200, { items: items.slice((page - 1) * size, page * size), total: items.length, page, size });
@@ -239,6 +286,12 @@ export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS;
     /** The bodies of answer saves, in order. */
     saves(): Record<string, unknown>[] {
       return calls.filter((c) => c.method === "PUT" && c.path.endsWith("/answers")).map((c) => c.body);
+    },
+    views,
+    /** The query of the last request to this path. */
+    last(path: string): URLSearchParams {
+      const found = calls.filter((c) => c.method === "GET" && c.path === path);
+      return found[found.length - 1]!.query;
     },
     /** The query of the last list request. */
     lastList(): URLSearchParams {
