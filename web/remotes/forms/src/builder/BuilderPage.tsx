@@ -1,0 +1,540 @@
+import { useCan } from "@getaudits/host-contract";
+import {
+  Button,
+  Checkbox,
+  ConfirmDialog,
+  Dialog,
+  EmptyState,
+  ErrorPanel,
+  ReorderList,
+  SearchBox,
+  SelectField,
+  SidePanel,
+  Spinner,
+  TextField,
+  useToast,
+} from "@getaudits/ui-kit";
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { Link, useParams } from "react-router";
+import { useFormsClient } from "../api/client";
+import { problemOf, unwrap } from "../api/errors";
+import { getChecklistApiFormsChecklistsChecklistIdGet } from "../api/generated/forms/sdk.gen";
+import { ACTIONS } from "../features";
+import { ChecklistDetailsDialog } from "../library/ChecklistDetailsDialog";
+import { STATUS_LABEL, updateChecklist, type ChecklistIn, type ChecklistOut } from "../library/checklistsApi";
+import { TYPE_NAMES } from "../shared/ChecklistContent";
+import { useLookups } from "../shared/useLookups";
+import {
+  addPage,
+  addSection,
+  addSubsection,
+  allQuestions,
+  containerOf,
+  containers,
+  dependentsOf,
+  duplicateQuestion,
+  filterQuestions,
+  findQuestion,
+  moveContainer,
+  movePage,
+  moveQuestion,
+  questionLabel,
+  removeContainer,
+  removePage,
+  removeQuestions,
+  updateContainer,
+  updatePage,
+  type Content,
+  type MoveResult,
+  type QuestionFilter,
+  type Section,
+} from "./model";
+import { Outline } from "./Outline";
+import { SectionView, type SectionActions } from "./SectionView";
+import { AUTOSAVE_DELAY_MS, useDraft, type SaveStatus } from "./useDraft";
+
+type Props = {
+  /** Where "Back" goes, for example "/forms/". */
+  libraryPath: string;
+  /** Milliseconds after the last change before saving; tests shorten it. */
+  autosaveDelay?: number;
+};
+
+const SAVE_TEXT: Record<SaveStatus, string> = {
+  saved: "Saved",
+  dirty: "Not saved yet",
+  saving: "Saving",
+  error: "Not saved",
+  stale: "Not saved",
+};
+
+type Removal = { kind: "question" | "section" | "sub-section" | "page"; id: string; name: string };
+
+function InlineName({ checklist, onSave }: { checklist: ChecklistOut; onSave: (name: string) => Promise<void> }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(checklist.name);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  if (!editing) {
+    return (
+      <Button size="sm" variant="ghost" onClick={() => (setName(checklist.name), setEditing(true))} aria-label="Rename checklist">
+        Rename
+      </Button>
+    );
+  }
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError("Enter a name");
+      return;
+    }
+    setBusy(true);
+    try {
+      await onSave(name.trim());
+      setEditing(false);
+      setError(undefined);
+    } catch (err) {
+      setError(problemOf(err).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="ga-builder__rename ga-builder__rename--inline" onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && setEditing(false)}>
+      <TextField label="Checklist name" value={name} maxLength={200} error={error} onChange={(e) => setName(e.target.value)} autoFocus />
+      <div className="ga-actions">
+        <Button type="submit" variant="primary" size="sm" loading={busy}>
+          Save name
+        </Button>
+        <Button size="sm" onClick={() => setEditing(false)}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function PageTitle({ title, editable, onSave }: { title: string; editable: boolean; onSave: (title: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(title);
+  if (editing) {
+    return (
+      <form
+        className="ga-builder__rename ga-builder__rename--inline"
+        onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSave(value.trim());
+          setEditing(false);
+        }}
+      >
+        <TextField label="Page title" value={value} maxLength={200} onChange={(e) => setValue(e.target.value)} autoFocus />
+        <div className="ga-actions">
+          <Button type="submit" variant="primary" size="sm">
+            Save page
+          </Button>
+          <Button size="sm" onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    );
+  }
+  return (
+    <div className="ga-builder__page-head">
+      <h2>{title || "Untitled page"}</h2>
+      {editable && (
+        <Button size="sm" variant="ghost" onClick={() => (setValue(title), setEditing(true))} aria-label="Rename page">
+          Rename
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** The template builder for one checklist's draft (003 T13 to T15). */
+export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: Props) {
+  const checklistId = useParams().id ?? "";
+  const client = useFormsClient();
+  const toast = useToast();
+  const lookups = useLookups();
+  const canEdit = useCan(ACTIONS.edit);
+  const [checklist, setChecklist] = useState<ChecklistOut | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadError(null);
+    unwrap(getChecklistApiFormsChecklistsChecklistIdGet({ client, signal: controller.signal, path: { checklist_id: checklistId } }))
+      .then(setChecklist)
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) setLoadError(problemOf(err).message);
+      });
+    return () => controller.abort();
+  }, [client, checklistId]);
+
+  const editable = canEdit && checklist !== null && !checklist.archived;
+  const draft = useDraft(client, checklistId, editable, autosaveDelay);
+  const content = draft.state.phase === "ready" ? draft.state.content : null;
+
+  const [pageId, setPageId] = useState("");
+  const [filter, setFilter] = useState<QuestionFilter>({});
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [notice, setNotice] = useState<string | null>(null);
+  const [removal, setRemoval] = useState<Removal | null>(null);
+  const [moving, setMoving] = useState<string | null>(null);
+  const [moveTarget, setMoveTarget] = useState("");
+  const [editingDetails, setEditingDetails] = useState(false);
+
+  const page = content ? (content.pages.find((p) => p.id === pageId) ?? content.pages[0]) : undefined;
+  const matches = useMemo(() => (content ? filterQuestions(content, filter) : null), [content, filter]);
+
+  /** Apply a move; a refused move leaves the content alone and says why. */
+  const applyMove = useCallback(
+    (move: (c: Content) => MoveResult) =>
+      draft.edit((c) => {
+        const result = move(c);
+        if ("error" in result) {
+          setNotice(result.error);
+          return c;
+        }
+        setNotice(null);
+        return result.content;
+      }),
+    [draft],
+  );
+
+  const actions: SectionActions = useMemo(
+    () => ({
+      rename: (id, change) => draft.edit((c) => updateContainer(c, id, change)),
+      addSubsection: (id) => draft.edit((c) => addSubsection(c, id)),
+      remove: (id) => {
+        if (!content) return;
+        const placed = containerOf(content, id);
+        if (!placed) return;
+        const kind = placed.parent ? "sub-section" : "section";
+        setRemoval({ kind, id, name: placed.container.title?.trim() || `Untitled ${kind}` });
+      },
+      moveSubsection: (sectionId, from, to) => applyMove((c) => moveContainer(c, sectionId, from, to)),
+      moveQuestion: (containerId, from, to) =>
+        applyMove((c) => {
+          const box = containerOf(c, containerId)?.container;
+          const q = box?.questions?.[from];
+          return q ? moveQuestion(c, q.id, containerId, to) : { content: c };
+        }),
+      toggle: (id) =>
+        setCollapsed((set) => {
+          const next = new Set(set);
+          if (next.has(id)) next.delete(id);
+          else next.add(id);
+          return next;
+        }),
+      question: {
+        duplicate: (id) => draft.edit((c) => duplicateQuestion(c, id)),
+        moveTo: (id) => {
+          setMoving(id);
+          setMoveTarget(content ? (findQuestion(content, id)?.containerId ?? "") : "");
+        },
+        remove: (id) => {
+          const q = content ? findQuestion(content, id)?.question : undefined;
+          if (q) setRemoval({ kind: "question", id, name: questionLabel(q) });
+        },
+      },
+    }),
+    [draft, applyMove, content],
+  );
+
+  if (loadError) {
+    return <EmptyState title="Checklist not available" description={loadError} action={<Link to={libraryPath}>Back to the template builder</Link>} />;
+  }
+  if (draft.state.phase === "failed") {
+    return <ErrorPanel title="The draft could not be loaded" message={draft.state.message} onRetry={draft.reload} />;
+  }
+  if (!checklist || !content || !page) return <Spinner label="Loading checklist" />;
+
+  const status = checklist.status === "published" && draft.saved > 0 ? "changes" : checklist.status;
+  const total = allQuestions(content).length;
+  const filtering = matches !== null;
+  const dependents = removal && content ? dependentsOf(content, [removal.id]) : [];
+
+  const saveDetails = async (body: ChecklistIn) => {
+    const out = await updateChecklist(client, checklist.id, body);
+    setChecklist(out);
+  };
+
+  const confirmRemoval = () => {
+    if (!removal) return;
+    if (removal.kind === "question") draft.edit((c) => removeQuestions(c, [removal.id]));
+    else if (removal.kind === "page") draft.edit((c) => removePage(c, removal.id));
+    else draft.edit((c) => removeContainer(c, removal.id));
+    setRemoval(null);
+  };
+
+  const sectionOptions = containers(content).map((c) => ({ value: c.id, label: c.label }));
+
+  return (
+    <div className="ga-builder">
+      <header className="ga-builder__header">
+        <p className="ga-builder__back">
+          <Link to={libraryPath}>Back to the template builder</Link>
+        </p>
+        <div className="ga-builder__title-row">
+          <h1>{checklist.name}</h1>
+          <span className={status === "draft" ? "ga-forms-badge" : "ga-forms-badge ga-forms-badge--published"}>{STATUS_LABEL[status]}</span>
+          {editable && <InlineName key={checklist.name} checklist={checklist} onSave={(name) => saveDetails({ name, description: checklist.description, tagIds: checklist.tagIds, departmentIds: checklist.departmentIds })} />}
+          <p className="ga-builder__save" role="status" aria-label="Save status">
+            {editable ? SAVE_TEXT[draft.status] : ""}
+          </p>
+        </div>
+        {!canEdit && <p className="ga-builder__readonly">You can view this checklist but not change it.</p>}
+        {canEdit && checklist.archived && <p className="ga-builder__readonly">This checklist is archived. Restore it to change it.</p>}
+        {(draft.status === "stale" || draft.status === "error") && (
+          <div role="alert" className="ga-builder__alert">
+            <span>Not saved. {draft.error}</span>
+            {draft.status === "stale" ? (
+              <Button size="sm" onClick={draft.reload}>
+                Reload
+              </Button>
+            ) : (
+              <Button size="sm" onClick={draft.flush}>
+                Try again
+              </Button>
+            )}
+          </div>
+        )}
+        {notice && (
+          <div role="alert" className="ga-builder__alert">
+            <span>{notice}</span>
+            <Button size="sm" variant="ghost" onClick={() => setNotice(null)}>
+              Dismiss
+            </Button>
+          </div>
+        )}
+      </header>
+
+      <div className="ga-builder__toolbar" role="group" aria-label="Find questions">
+        <SearchBox label="Search questions" onSearch={(search) => setFilter((f) => ({ ...f, search }))} />
+        <SelectField
+          label="Field type"
+          value={filter.type ?? ""}
+          placeholder="Any type"
+          options={Object.entries(TYPE_NAMES).map(([value, label]) => ({ value, label }))}
+          onChange={(e) => setFilter((f) => ({ ...f, type: e.target.value || undefined }))}
+        />
+        <Checkbox label="Mandatory only" checked={filter.mandatory ?? false} onChange={(e) => setFilter((f) => ({ ...f, mandatory: e.target.checked }))} />
+        <Checkbox label="Has failed answers" checked={filter.failed ?? false} onChange={(e) => setFilter((f) => ({ ...f, failed: e.target.checked }))} />
+        <Button size="sm" onClick={() => setCollapsed(new Set())}>
+          Expand all
+        </Button>
+        <Button size="sm" onClick={() => setCollapsed(new Set(containers(content).map((c) => c.id)))}>
+          Collapse all
+        </Button>
+      </div>
+      {filtering && (
+        <p className="ga-forms-card__meta">
+          {`Showing ${matches.size} of ${total} questions. Clear the search and filters to move questions.`}
+        </p>
+      )}
+
+      <div className="ga-builder__layout">
+        <Outline
+          pages={content.pages}
+          selectedId={page.id}
+          onSelect={setPageId}
+          matches={matches}
+          editable={editable}
+          onMove={(from, to) => applyMove((c) => movePage(c, from, to))}
+          onAdd={() => {
+            const next = addPage(content);
+            draft.edit(() => next);
+            setPageId(next.pages[next.pages.length - 1]!.id);
+          }}
+        />
+
+        <main className="ga-builder__main" aria-label="Page editor">
+          <PageTitle key={page.id} title={page.title ?? ""} editable={editable} onSave={(title) => draft.edit((c) => updatePage(c, page.id, { title }))} />
+          {editable && content.pages.length > 1 && (
+            <Button size="sm" variant="danger" onClick={() => setRemoval({ kind: "page", id: page.id, name: page.title?.trim() || "Untitled page" })}>
+              Remove page
+            </Button>
+          )}
+          {(page.sections ?? []).length === 0 ? (
+            <p className="ga-forms-card__meta">This page has no sections yet.</p>
+          ) : (
+            <SectionsList
+              content={content}
+              pageId={page.id}
+              pageTitle={page.title?.trim() || "Untitled page"}
+              editable={editable}
+              reorderable={!filtering}
+              collapsed={collapsed}
+              matches={matches}
+              actions={actions}
+              onMove={(from, to) => applyMove((c) => moveContainer(c, page.id, from, to))}
+            />
+          )}
+          {editable && (
+            <Button size="sm" onClick={() => draft.edit((c) => addSection(c, page.id))}>
+              Add section
+            </Button>
+          )}
+        </main>
+
+        <SidePanel title="Settings" className="ga-builder__settings">
+          <dl className="ga-details">
+            <dt>Description</dt>
+            <dd>{checklist.description || "No description"}</dd>
+            <dt>Tags</dt>
+            <dd>{checklist.tagIds.length ? checklist.tagIds.map(lookups.tagLabel).join(", ") : "None"}</dd>
+            <dt>Departments</dt>
+            <dd>{checklist.departmentIds.length ? checklist.departmentIds.map(lookups.departmentLabel).join(", ") : "None"}</dd>
+          </dl>
+          {editable && (
+            <Button size="sm" onClick={() => setEditingDetails(true)}>
+              Edit details
+            </Button>
+          )}
+          <Checkbox
+            label="Scoring"
+            hint="Answers carry scores and the audit shows a total."
+            checked={content.scoring !== false}
+            disabled={!editable}
+            onChange={(e) => {
+              const scoring = e.target.checked;
+              draft.edit((c) => ({ ...c, scoring }));
+            }}
+          />
+        </SidePanel>
+      </div>
+
+      <ConfirmDialog
+        open={removal !== null}
+        title={removal ? `Remove ${removal.kind}?` : ""}
+        tone="danger"
+        confirmLabel="Remove"
+        message={
+          removal ? (
+            <>
+              <p>{`"${removal.name}" and everything in it will be removed from the draft.`}</p>
+              {dependents.length > 0 && (
+                <p>
+                  {`These questions depend on it; their conditions will be cleared so they always show: ${dependents.map(questionLabel).join(", ")}.`}
+                </p>
+              )}
+            </>
+          ) : null
+        }
+        onCancel={() => setRemoval(null)}
+        onConfirm={confirmRemoval}
+      />
+
+      <Dialog
+        open={moving !== null}
+        title="Move question"
+        onClose={() => setMoving(null)}
+        footer={
+          <div className="ga-actions">
+            <Button
+              variant="primary"
+              onClick={() => {
+                const id = moving;
+                setMoving(null);
+                if (id && moveTarget) applyMove((c) => moveQuestion(c, id, moveTarget, Number.MAX_SAFE_INTEGER));
+              }}
+            >
+              Move
+            </Button>
+            <Button onClick={() => setMoving(null)}>Cancel</Button>
+          </div>
+        }
+      >
+        <SelectField label="Section" hint="The question goes to the end of the section." value={moveTarget} options={sectionOptions} onChange={(e) => setMoveTarget(e.target.value)} />
+      </Dialog>
+
+      {editingDetails && (
+        <ChecklistDetailsDialog
+          checklist={checklist}
+          lookups={lookups}
+          submitLabel="Save changes"
+          onClose={() => setEditingDetails(false)}
+          onSave={async (body) => {
+            await saveDetails(body);
+            setEditingDetails(false);
+            toast.show({ message: "Details saved", tone: "success" });
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function SectionsList({
+  content,
+  pageId,
+  pageTitle,
+  editable,
+  reorderable,
+  collapsed,
+  matches,
+  actions,
+  onMove,
+}: {
+  content: Content;
+  pageId: string;
+  pageTitle: string;
+  editable: boolean;
+  reorderable: boolean;
+  collapsed: Set<string>;
+  matches: Set<string> | null;
+  actions: SectionActions;
+  onMove: (from: number, to: number) => void;
+}) {
+  const page = content.pages.find((p) => p.id === pageId);
+  return (
+    <ReorderSections
+      label={`Sections on ${pageTitle}`}
+      sections={page?.sections ?? []}
+      editable={editable && reorderable}
+      onMove={onMove}
+      render={(s) => (
+        <SectionView
+          content={content}
+          container={s}
+          level="section"
+          editable={editable}
+          reorderable={reorderable}
+          collapsed={collapsed}
+          matches={matches}
+          actions={actions}
+        />
+      )}
+    />
+  );
+}
+
+function ReorderSections({
+  label,
+  sections,
+  editable,
+  onMove,
+  render,
+}: {
+  label: string;
+  sections: Section[];
+  editable: boolean;
+  onMove: (from: number, to: number) => void;
+  render: (s: Section) => ReactNode;
+}) {
+  return (
+    <ReorderList
+      className="ga-builder__sections"
+      label={label}
+      items={sections}
+      getKey={(s) => s.id}
+      getLabel={(s) => s.title?.trim() || "Untitled section"}
+      disabled={!editable}
+      onMove={onMove}
+      renderItem={render}
+    />
+  );
+}

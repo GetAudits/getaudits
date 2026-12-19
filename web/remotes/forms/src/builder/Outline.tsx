@@ -1,0 +1,63 @@
+import { Button, ReorderList, SidePanel } from "@getaudits/ui-kit";
+import { countQuestions, type Page } from "./model";
+
+type Props = {
+  pages: Page[];
+  selectedId: string;
+  onSelect: (pageId: string) => void;
+  /** Matching question ids while a search or filter is on. */
+  matches: Set<string> | null;
+  editable: boolean;
+  onMove: (from: number, to: number) => void;
+  onAdd: () => void;
+};
+
+function countMatches(page: Page, matches: Set<string>): number {
+  let n = 0;
+  for (const s of page.sections ?? []) {
+    for (const q of s.questions ?? []) if (matches.has(q.id)) n += 1;
+    for (const sub of s.subsections ?? []) for (const q of sub.questions ?? []) if (matches.has(q.id)) n += 1;
+  }
+  return n;
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Pages with their question counts (FR-003-10); while filtering, the matches on each page. */
+export function Outline({ pages, selectedId, onSelect, matches, editable, onMove, onAdd }: Props) {
+  return (
+    <SidePanel title="Outline" side="start" className="ga-builder__outline">
+      <ReorderList
+        label="Pages"
+        items={pages}
+        getKey={(p) => p.id}
+        getLabel={(p) => p.title?.trim() || "Untitled page"}
+        onMove={onMove}
+        disabled={!editable || matches !== null}
+        renderItem={(page) => {
+          const title = page.title?.trim() || "Untitled page";
+          const count = matches
+            ? plural(countMatches(page, matches), "match", "matches")
+            : plural(countQuestions(page), "question", "questions");
+          return (
+            <button
+              type="button"
+              className="ga-builder__page-link"
+              aria-current={page.id === selectedId ? "true" : undefined}
+              onClick={() => onSelect(page.id)}
+            >
+              {`${title}, ${count}`}
+            </button>
+          );
+        }}
+      />
+      {editable && (
+        <div className="ga-builder__panel-actions">
+          <Button size="sm" onClick={onAdd}>
+            Add page
+          </Button>
+        </div>
+      )}
+    </SidePanel>
+  );
+}

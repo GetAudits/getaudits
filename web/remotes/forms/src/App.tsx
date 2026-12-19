@@ -8,6 +8,7 @@ import "./forms.css";
 // Each screen is its own chunk, loaded when first opened (003 plan A10).
 const LibraryPage = lazy(() => import("./library/LibraryPage").then((m) => ({ default: m.LibraryPage })));
 const ChecklistsPage = lazy(() => import("./checklists/ChecklistsPage").then((m) => ({ default: m.ChecklistsPage })));
+const BuilderPage = lazy(() => import("./builder/BuilderPage").then((m) => ({ default: m.BuilderPage })));
 
 /**
  * The module's root path, for example "/forms/". The host mounts the module on a splat route,
@@ -56,6 +57,14 @@ export default function App() {
           element={
             <Lazy>
               <ChecklistsPage builderPath={builderPath} />
+            </Lazy>
+          }
+        />
+        <Route
+          path="builder/:id"
+          element={
+            <Lazy>
+              <BuilderPage key={root} libraryPath={root} />
             </Lazy>
           }
         />

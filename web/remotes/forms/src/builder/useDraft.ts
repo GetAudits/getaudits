@@ -1,0 +1,171 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormsClient } from "../api/client";
+import { problemOf, unwrap } from "../api/errors";
+import {
+  getDraftApiFormsChecklistsChecklistIdDraftGet,
+  saveDraftApiFormsChecklistsChecklistIdDraftPut,
+} from "../api/generated/forms/sdk.gen";
+import type { Content as ApiContent } from "../api/generated/forms/types.gen";
+import type { Content } from "./model";
+
+/** How long after the last change the draft is saved (FR-003-22). */
+export const AUTOSAVE_DELAY_MS = 2000;
+
+export type SaveStatus = "saved" | "dirty" | "saving" | "error" | "stale";
+
+export type DraftState =
+  | { phase: "loading" }
+  | { phase: "failed"; message: string }
+  | { phase: "ready"; content: Content; revision: number; hasDraft: boolean };
+
+export type Draft = {
+  state: DraftState;
+  status: SaveStatus;
+  /** Why the last save failed, when status is "error" or "stale". */
+  error: string;
+  /** Saves that succeeded since the draft was loaded. */
+  saved: number;
+  /** Apply a change; it is saved about two seconds later. */
+  edit: (change: (content: Content) => Content) => void;
+  /** Save now if there is anything unsaved. */
+  flush: () => void;
+  /** Throw away local state and load the draft again (after a stale save). */
+  reload: () => void;
+};
+
+/**
+ * Loads a checklist's draft and saves changes automatically with a revision check. Only one save
+ * runs at a time; changes made during a save are sent right after it. A save refused as out of
+ * date stops autosave, so nothing is overwritten, until the user reloads (AC-003-06).
+ */
+export function useDraft(
+  client: FormsClient,
+  checklistId: string,
+  enabled = true,
+  delay = AUTOSAVE_DELAY_MS,
+): Draft {
+  const [state, setState] = useState<DraftState>({ phase: "loading" });
+  const [status, setStatus] = useState<SaveStatus>("saved");
+  const [error, setError] = useState("");
+  const [loads, setLoads] = useState(0);
+  const [saved, setSaved] = useState(0);
+
+  const content = useRef<Content | null>(null);
+  const revision = useRef(0);
+  const sentVersion = useRef(0);
+  const editVersion = useRef(0);
+  const saving = useRef(false);
+  const stopped = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ phase: "loading" });
+    unwrap(getDraftApiFormsChecklistsChecklistIdDraftGet({ client, signal: controller.signal, path: { checklist_id: checklistId } }))
+      .then((out) => {
+        const raw = out.content as Partial<Content>;
+        const loaded: Content = { ...raw, scoring: raw.scoring ?? true, pages: raw.pages ?? [] };
+        content.current = loaded;
+        revision.current = out.revision;
+        editVersion.current = 0;
+        sentVersion.current = 0;
+        stopped.current = false;
+        setStatus("saved");
+        setError("");
+        setSaved(0);
+        setState({ phase: "ready", content: loaded, revision: out.revision, hasDraft: out.hasDraft });
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setState({ phase: "failed", message: problemOf(err).message });
+      });
+    return () => controller.abort();
+  }, [client, checklistId, loads]);
+
+  const save = useCallback(async () => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    if (!enabled || stopped.current || saving.current || !content.current) return;
+    if (editVersion.current === sentVersion.current) return;
+    saving.current = true;
+    const version = editVersion.current;
+    if (mounted.current) setStatus("saving");
+    try {
+      const out = await unwrap(
+        saveDraftApiFormsChecklistsChecklistIdDraftPut({
+          client,
+          path: { checklist_id: checklistId },
+          body: { revision: revision.current, content: content.current as ApiContent },
+        }),
+      );
+      revision.current = out.revision;
+      sentVersion.current = version;
+      if (mounted.current) {
+        setState((s) => (s.phase === "ready" ? { ...s, revision: out.revision, hasDraft: out.hasDraft } : s));
+        setStatus(editVersion.current === version ? "saved" : "dirty");
+        setSaved((n) => n + 1);
+      }
+    } catch (err) {
+      const problem = problemOf(err);
+      if (problem.code === "stale_draft") stopped.current = true;
+      if (mounted.current) {
+        setStatus(problem.code === "stale_draft" ? "stale" : "error");
+        setError(problem.message);
+      }
+      return;
+    } finally {
+      saving.current = false;
+    }
+    // Changes made while the save ran go out next.
+    if (editVersion.current !== sentVersion.current) void save();
+  }, [client, checklistId, enabled]);
+
+  const edit = useCallback(
+    (change: (c: Content) => Content) => {
+      if (!enabled || stopped.current || !content.current) return;
+      const next = change(content.current);
+      if (next === content.current) return;
+      content.current = next;
+      editVersion.current += 1;
+      setState((s) => (s.phase === "ready" ? { ...s, content: next } : s));
+      setStatus((s) => (s === "saving" ? s : "dirty"));
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => void save(), delay);
+    },
+    [enabled, save, delay],
+  );
+
+  const flush = useCallback(() => void save(), [save]);
+
+  // Save on leaving: a route change unmounts the builder, a tab close fires pagehide.
+  useEffect(() => {
+    const onHide = () => void save();
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (editVersion.current !== sentVersion.current && !stopped.current) event.preventDefault();
+    };
+    window.addEventListener("pagehide", onHide);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [save]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      void save();
+    };
+  }, [save]);
+
+  const reload = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    setLoads((n) => n + 1);
+  }, []);
+
+  return { state, status, error, saved, edit, flush, reload };
+}

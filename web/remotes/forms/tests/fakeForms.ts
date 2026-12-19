@@ -92,6 +92,11 @@ export function fakeForms(initial: ChecklistOut[]) {
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let next = 100;
+  const drafts = new Map<string, DraftOut>();
+  const draftFor = (row: ChecklistOut): DraftOut => {
+    if (!drafts.has(row.id)) drafts.set(row.id, draftOf(row));
+    return drafts.get(row.id)!;
+  };
 
   function find(id: string): ChecklistOut | undefined {
     return rows.find((r) => r.id === id);
@@ -150,7 +155,17 @@ export function fakeForms(initial: ChecklistOut[]) {
       if (!row) return problem(404, "not_found", "Checklist not found");
       if (method === "GET" && !m[2]) return json(200, row);
       if (method === "PUT" && !m[2]) return json(200, Object.assign(row, body));
-      if (method === "GET" && m[2] === "/draft") return json(200, draftOf(row));
+      if (method === "GET" && m[2] === "/draft") return json(200, draftFor(row));
+      if (method === "PUT" && m[2] === "/draft") {
+        const current = draftFor(row);
+        if (body.revision !== current.revision) {
+          return problem(409, "stale_draft", "Someone else saved this draft. Reload to see their changes.");
+        }
+        const saved = { ...current, revision: current.revision + 1, hasDraft: true, content: body.content as DraftOut["content"] };
+        drafts.set(row.id, saved);
+        if (row.status === "published") row.status = "changes";
+        return json(200, saved);
+      }
       if (method === "POST" && m[2] === "/archive") return json(200, Object.assign(row, { archived: true }));
       if (method === "POST" && m[2] === "/restore") return json(200, Object.assign(row, { archived: false }));
       if (method === "POST" && m[2] === "/duplicate") {
@@ -176,6 +191,7 @@ export function fakeForms(initial: ChecklistOut[]) {
     apiClient,
     calls,
     rows,
+    drafts,
     failNext: (method: string, prefix: string, response: () => Response) => failures.push({ method, prefix, response }),
   };
 }
