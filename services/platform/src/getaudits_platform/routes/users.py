@@ -20,6 +20,7 @@ from getaudits_platform.ceiling import Requested
 from getaudits_platform.context import RequestContext, request_context
 from getaudits_platform.grant_check import enforce_sets, requested_from_row
 from getaudits_platform.identity import IdentityError
+from getaudits_platform.repo import tags as tags_repo
 from getaudits_platform.repo import users as repo
 from getaudits_platform.schemas.users import (
     ActivityOut,
@@ -198,6 +199,7 @@ async def invite_user(
         await _check_seat(ctx, body.licence_type)
         if body.reports_to_user_id:
             await _check_reports_to(ctx, None, body.reports_to_user_id)
+        await tags_repo.check_labels(ctx.cur, ctx.tenant_id, body.tags)
         user_id = new_id()
         await repo.insert(
             ctx.cur,
@@ -311,6 +313,8 @@ async def update_user(
         for key in ("tags", "responsible_location_ids"):
             if key in sent and sent[key] is None:
                 sent[key] = []
+        if sent.get("tags"):
+            await tags_repo.check_labels(ctx.cur, ctx.tenant_id, sent["tags"], before["tags"])
         if "first_name" in sent or "last_name" in sent:
             first = sent.get("first_name", before["first_name"]) or ""
             last = sent.get("last_name", before["last_name"]) or ""

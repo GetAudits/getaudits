@@ -827,3 +827,39 @@
   margin: 0 0 var(--ga-space-2);
   padding: var(--ga-space-2);
 }
+
+.ga-cards {
+  display: grid;
+  gap: var(--ga-space-2);
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+}
+
+.ga-card {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-space-1);
+  padding: var(--ga-space-2);
+}
+
+.ga-card__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1);
+  justify-content: space-between;
+}
+
+.ga-card__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ga-card__item {
+  align-items: center;
+  border-top: 1px solid var(--ga-color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1);
+  justify-content: space-between;
+  padding: var(--ga-space-1) 0;
+}

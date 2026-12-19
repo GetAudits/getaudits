@@ -18,6 +18,7 @@ from getaudits_platform.access import (
 )
 from getaudits_platform.context import RequestContext, request_context
 from getaudits_platform.repo import locations as repo
+from getaudits_platform.repo import tags as tags_repo
 from getaudits_platform.repo.codes import next_code
 from getaudits_platform.schemas.locations import LocationIn, LocationOut
 
@@ -160,6 +161,7 @@ async def create_location(
             # A capsule limited to listed locations cannot cover a new one, so only a capsule
             # with no location limit that covers the company allows the create.
             require_location(ctx.access, FEATURE, "location:portal:create", company_id, location_id)
+            await tags_repo.check_labels(ctx.cur, ctx.tenant_id, body.tags)
             code = body.code or await next_code(ctx.cur, ctx.tenant_id, "location", "locations")
             row = await repo.insert(
                 ctx.cur,
@@ -203,6 +205,7 @@ async def update_location(
                 require_location(
                     ctx.access, FEATURE, "location:portal:edit", company_id, before["id"]
                 )
+            await tags_repo.check_labels(ctx.cur, ctx.tenant_id, body.tags, before["tags"])
             fields = _fields(body, company_id, node_id)
             if body.code:
                 fields["code"] = body.code
