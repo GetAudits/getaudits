@@ -19,7 +19,7 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from getaudits_audits.access import CREATE, EDIT, VIEW, AuditsContext, Context, path_id
-from getaudits_audits.answers import apply_changes, result
+from getaudits_audits.answers import apply_changes, rating, result
 from getaudits_audits.schemas import (
     AnswersIn,
     AuditOut,
@@ -130,6 +130,7 @@ def to_out(row: dict[str, Any]) -> AuditOut:
         score=float(row["score"]),
         max_score=float(row["max_score"]),
         percentage=None if row["percentage"] is None else float(row["percentage"]),
+        rating=rating(None if row["percentage"] is None else float(row["percentage"])),
         failed_count=row["failed_count"],
         setup=row["setup"],
         answers=row["answers"],

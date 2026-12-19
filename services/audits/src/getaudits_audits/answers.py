@@ -86,3 +86,14 @@ def apply_changes(
         entry["answeredBy"] = user_id
         out[change.question_id] = entry
     return out
+
+
+def rating(value: float | None) -> str:
+    """Band from the percentage (FR-005-25, spec Q6)."""
+    if value is None:
+        return "not_scored"
+    if value >= 90:
+        return "good"
+    if value >= 70:
+        return "needs_improvement"
+    return "poor"

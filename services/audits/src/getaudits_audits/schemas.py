@@ -118,6 +118,7 @@ class AuditOut(_Camel):
     score: float
     max_score: float
     percentage: float | None
+    rating: Literal["good", "needs_improvement", "poor", "not_scored"]
     failed_count: int
     setup: list[SetupAnswer]
     answers: dict[str, Answer]
@@ -127,3 +128,66 @@ class AuditOut(_Camel):
     reopened_count: int
     updated_at: datetime
     content: dict[str, Any]
+
+
+Rating = Literal["good", "needs_improvement", "poor", "not_scored"]
+Status = Literal["in_progress", "submitted"]
+
+
+class AuditRow(_Camel):
+    """One row of the audits list (FR-005-22)."""
+
+    id: str
+    report_no: str
+    company_id: str
+    company_name: str
+    checklist_id: str
+    checklist_name: str
+    version_number: int
+    department_ids: list[str]
+    location_id: str
+    location_name: str
+    time_zone: str
+    audit_date: date
+    updated_at: datetime
+    auditor_id: str
+    auditor_name: str
+    status: Status
+    archived: bool
+    score: float
+    max_score: float
+    percentage: float | None
+    rating: Rating
+    failed_count: int
+
+
+class AuditPage(_Camel):
+    items: list[AuditRow]
+    total: int
+    page: int
+    size: int
+
+
+class ReasonIn(_Strict):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class ArchiveIn(_Strict):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
+class ActivityOut(_Camel):
+    id: str
+    at: datetime
+    action: str
+    user_id: str | None = None
+    user_name: str | None = None
+    before: dict[str, Any] | None = None
+    after: dict[str, Any] | None = None
+
+
+class ActivityPage(_Camel):
+    items: list[ActivityOut]
+    total: int
+    page: int
+    size: int
