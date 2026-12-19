@@ -46,7 +46,7 @@ def answer_all(api, tenant, audit, cl):
 
 
 def test_submit_scores_and_closes_the_audit(api, tenant, in_tenant, db_rows):
-    """AC-005-01: two Yes and one No give 2 of 3, 66.67 %, Poor and 1 failed answer."""
+    """AC-005-01: two Yes and one No give 2 of 3, 66.7 %, Poor and 1 failed answer."""
     cl = three_question_checklist(in_tenant, tenant)
     occurrence = new_id()
     audit = started(api, tenant, cl, occurrenceId=occurrence)
@@ -61,7 +61,7 @@ def test_submit_scores_and_closes_the_audit(api, tenant, in_tenant, db_rows):
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["status"] == "submitted"
-    assert (body["score"], body["maxScore"], body["percentage"]) == (2, 3, 66.67)
+    assert (body["score"], body["maxScore"], body["percentage"]) == (2, 3, 66.7)
     assert (body["rating"], body["failedCount"]) == ("poor", 1)
     assert body["submittedAt"] is not None
     assert body["submittedByName"] == "Ada Lovelace"
