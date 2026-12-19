@@ -20,6 +20,12 @@ export const REQUIRED_FEATURES: Record<string, string[]> = {
     "custom_field:portal:edit",
     "custom_field:portal:archive",
   ],
+  "feat:hierarchy_nodes": [
+    "hierarchy_node:portal:view",
+    "hierarchy_node:portal:create",
+    "hierarchy_node:portal:edit",
+    "hierarchy_node:portal:archive",
+  ],
   "feat:departments": [
     "department:portal:view",
     "department:portal:create",
@@ -64,6 +70,12 @@ export const ACTIONS = {
     create: "custom_field:portal:create",
     edit: "custom_field:portal:edit",
     archive: "custom_field:portal:archive",
+  },
+  hierarchy: {
+    view: "hierarchy_node:portal:view",
+    create: "hierarchy_node:portal:create",
+    edit: "hierarchy_node:portal:edit",
+    archive: "hierarchy_node:portal:archive",
   },
   department: {
     view: "department:portal:view",

@@ -483,6 +483,50 @@ export type HierarchyNodeOut = {
 };
 
 /**
+ * HierarchyTypeIn
+ */
+export type HierarchyTypeIn = {
+    /**
+     * Isanalyticsspine
+     */
+    isAnalyticsSpine?: boolean;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * HierarchyTypeOut
+ */
+export type HierarchyTypeOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Isanalyticsspine
+     */
+    isAnalyticsSpine: boolean;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Type
+     *
+     * Stable key, made from the name when the type is created
+     */
+    type: string;
+};
+
+/**
  * LicenceSeatsOut
  */
 export type LicenceSeatsOut = {
@@ -707,6 +751,130 @@ export type MeUser = {
      * Tags
      */
     tags: Array<string>;
+};
+
+/**
+ * NodeCreate
+ */
+export type NodeCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Hierarchytypeid
+     */
+    hierarchyTypeId: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parentid
+     */
+    parentId: string;
+    /**
+     * Tags
+     */
+    tags?: Array<string>;
+};
+
+/**
+ * NodeMove
+ */
+export type NodeMove = {
+    /**
+     * Parentid
+     */
+    parentId: string;
+};
+
+/**
+ * NodeOut
+ */
+export type NodeOut = {
+    /**
+     * Childcount
+     *
+     * Active child nodes
+     */
+    childCount: number;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Hierarchytype
+     */
+    hierarchyType: string;
+    /**
+     * Hierarchytypeid
+     */
+    hierarchyTypeId: string;
+    /**
+     * Hierarchytypename
+     */
+    hierarchyTypeName: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Locationcount
+     *
+     * Active locations placed on this node
+     */
+    locationCount: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parentid
+     */
+    parentId: string | null;
+    /**
+     * Path
+     *
+     * Ancestor ids from the root, each followed by '/'
+     */
+    path: string;
+    /**
+     * Status
+     *
+     * 1 active, 2 archived
+     */
+    status: number;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
+ * NodeUpdate
+ */
+export type NodeUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tags
+     */
+    tags?: Array<string>;
 };
 
 /**
@@ -2296,6 +2464,40 @@ export type HealthApiPlatformHealthGetResponses = {
 
 export type HealthApiPlatformHealthGetResponse = HealthApiPlatformHealthGetResponses[keyof HealthApiPlatformHealthGetResponses];
 
+export type TreeApiPlatformHierarchyGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Status
+         *
+         * 1 active, 2 archived
+         */
+        status?: number;
+    };
+    url: '/api/platform/hierarchy';
+};
+
+export type TreeApiPlatformHierarchyGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TreeApiPlatformHierarchyGetError = TreeApiPlatformHierarchyGetErrors[keyof TreeApiPlatformHierarchyGetErrors];
+
+export type TreeApiPlatformHierarchyGetResponses = {
+    /**
+     * Response Tree Api Platform Hierarchy Get
+     *
+     * Successful Response
+     */
+    200: Array<NodeOut>;
+};
+
+export type TreeApiPlatformHierarchyGetResponse = TreeApiPlatformHierarchyGetResponses[keyof TreeApiPlatformHierarchyGetResponses];
+
 export type ListHierarchyNodesApiPlatformHierarchyNodesGetData = {
     body?: never;
     path?: never;
@@ -2327,6 +2529,266 @@ export type ListHierarchyNodesApiPlatformHierarchyNodesGetResponses = {
 };
 
 export type ListHierarchyNodesApiPlatformHierarchyNodesGetResponse = ListHierarchyNodesApiPlatformHierarchyNodesGetResponses[keyof ListHierarchyNodesApiPlatformHierarchyNodesGetResponses];
+
+export type CreateNodeApiPlatformHierarchyNodesPostData = {
+    body: NodeCreate;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/hierarchy-nodes';
+};
+
+export type CreateNodeApiPlatformHierarchyNodesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateNodeApiPlatformHierarchyNodesPostError = CreateNodeApiPlatformHierarchyNodesPostErrors[keyof CreateNodeApiPlatformHierarchyNodesPostErrors];
+
+export type CreateNodeApiPlatformHierarchyNodesPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: NodeOut;
+};
+
+export type CreateNodeApiPlatformHierarchyNodesPostResponse = CreateNodeApiPlatformHierarchyNodesPostResponses[keyof CreateNodeApiPlatformHierarchyNodesPostResponses];
+
+export type UpdateNodeApiPlatformHierarchyNodesNodeIdPutData = {
+    body: NodeUpdate;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Node Id
+         */
+        node_id: string;
+    };
+    query?: never;
+    url: '/api/platform/hierarchy-nodes/{node_id}';
+};
+
+export type UpdateNodeApiPlatformHierarchyNodesNodeIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateNodeApiPlatformHierarchyNodesNodeIdPutError = UpdateNodeApiPlatformHierarchyNodesNodeIdPutErrors[keyof UpdateNodeApiPlatformHierarchyNodesNodeIdPutErrors];
+
+export type UpdateNodeApiPlatformHierarchyNodesNodeIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: NodeOut;
+};
+
+export type UpdateNodeApiPlatformHierarchyNodesNodeIdPutResponse = UpdateNodeApiPlatformHierarchyNodesNodeIdPutResponses[keyof UpdateNodeApiPlatformHierarchyNodesNodeIdPutResponses];
+
+export type ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Node Id
+         */
+        node_id: string;
+    };
+    query?: never;
+    url: '/api/platform/hierarchy-nodes/{node_id}/archive';
+};
+
+export type ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostError = ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostErrors[keyof ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostErrors];
+
+export type ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: NodeOut;
+};
+
+export type ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostResponse = ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostResponses[keyof ArchiveNodeApiPlatformHierarchyNodesNodeIdArchivePostResponses];
+
+export type MoveNodeApiPlatformHierarchyNodesNodeIdMovePostData = {
+    body: NodeMove;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Node Id
+         */
+        node_id: string;
+    };
+    query?: never;
+    url: '/api/platform/hierarchy-nodes/{node_id}/move';
+};
+
+export type MoveNodeApiPlatformHierarchyNodesNodeIdMovePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MoveNodeApiPlatformHierarchyNodesNodeIdMovePostError = MoveNodeApiPlatformHierarchyNodesNodeIdMovePostErrors[keyof MoveNodeApiPlatformHierarchyNodesNodeIdMovePostErrors];
+
+export type MoveNodeApiPlatformHierarchyNodesNodeIdMovePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: NodeOut;
+};
+
+export type MoveNodeApiPlatformHierarchyNodesNodeIdMovePostResponse = MoveNodeApiPlatformHierarchyNodesNodeIdMovePostResponses[keyof MoveNodeApiPlatformHierarchyNodesNodeIdMovePostResponses];
+
+export type RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Node Id
+         */
+        node_id: string;
+    };
+    query?: never;
+    url: '/api/platform/hierarchy-nodes/{node_id}/restore';
+};
+
+export type RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostError = RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostErrors[keyof RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostErrors];
+
+export type RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: NodeOut;
+};
+
+export type RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostResponse = RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostResponses[keyof RestoreNodeApiPlatformHierarchyNodesNodeIdRestorePostResponses];
+
+export type ListTypesApiPlatformHierarchyTypesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/hierarchy-types';
+};
+
+export type ListTypesApiPlatformHierarchyTypesGetResponses = {
+    /**
+     * Response List Types Api Platform Hierarchy Types Get
+     *
+     * Successful Response
+     */
+    200: Array<HierarchyTypeOut>;
+};
+
+export type ListTypesApiPlatformHierarchyTypesGetResponse = ListTypesApiPlatformHierarchyTypesGetResponses[keyof ListTypesApiPlatformHierarchyTypesGetResponses];
+
+export type CreateTypeApiPlatformHierarchyTypesPostData = {
+    body: HierarchyTypeIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/hierarchy-types';
+};
+
+export type CreateTypeApiPlatformHierarchyTypesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateTypeApiPlatformHierarchyTypesPostError = CreateTypeApiPlatformHierarchyTypesPostErrors[keyof CreateTypeApiPlatformHierarchyTypesPostErrors];
+
+export type CreateTypeApiPlatformHierarchyTypesPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: HierarchyTypeOut;
+};
+
+export type CreateTypeApiPlatformHierarchyTypesPostResponse = CreateTypeApiPlatformHierarchyTypesPostResponses[keyof CreateTypeApiPlatformHierarchyTypesPostResponses];
+
+export type UpdateTypeApiPlatformHierarchyTypesTypeIdPutData = {
+    body: HierarchyTypeIn;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path: {
+        /**
+         * Type Id
+         */
+        type_id: string;
+    };
+    query?: never;
+    url: '/api/platform/hierarchy-types/{type_id}';
+};
+
+export type UpdateTypeApiPlatformHierarchyTypesTypeIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateTypeApiPlatformHierarchyTypesTypeIdPutError = UpdateTypeApiPlatformHierarchyTypesTypeIdPutErrors[keyof UpdateTypeApiPlatformHierarchyTypesTypeIdPutErrors];
+
+export type UpdateTypeApiPlatformHierarchyTypesTypeIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: HierarchyTypeOut;
+};
+
+export type UpdateTypeApiPlatformHierarchyTypesTypeIdPutResponse = UpdateTypeApiPlatformHierarchyTypesTypeIdPutResponses[keyof UpdateTypeApiPlatformHierarchyTypesTypeIdPutResponses];
 
 export type LicenceSeatsApiPlatformLicenceSeatsGetData = {
     body?: never;

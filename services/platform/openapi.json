@@ -776,6 +776,61 @@
         "title": "HierarchyNodeOut",
         "type": "object"
       },
+      "HierarchyTypeIn": {
+        "properties": {
+          "isAnalyticsSpine": {
+            "default": false,
+            "title": "Isanalyticsspine",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "HierarchyTypeIn",
+        "type": "object"
+      },
+      "HierarchyTypeOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isAnalyticsSpine": {
+            "title": "Isanalyticsspine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "description": "1 active, 2 archived",
+            "title": "Status",
+            "type": "integer"
+          },
+          "type": {
+            "description": "Stable key, made from the name when the type is created",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "isAnalyticsSpine",
+          "status"
+        ],
+        "title": "HierarchyTypeOut",
+        "type": "object"
+      },
       "LicenceSeatsOut": {
         "properties": {
           "noAccessCount": {
@@ -1231,6 +1286,193 @@
           "hierarchyNodeId"
         ],
         "title": "MeUser",
+        "type": "object"
+      },
+      "NodeCreate": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "hierarchyTypeId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Hierarchytypeid",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "parentId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Parentid",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hierarchyTypeId",
+          "parentId",
+          "name",
+          "code"
+        ],
+        "title": "NodeCreate",
+        "type": "object"
+      },
+      "NodeMove": {
+        "properties": {
+          "parentId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Parentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parentId"
+        ],
+        "title": "NodeMove",
+        "type": "object"
+      },
+      "NodeOut": {
+        "properties": {
+          "childCount": {
+            "description": "Active child nodes",
+            "title": "Childcount",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "hierarchyType": {
+            "title": "Hierarchytype",
+            "type": "string"
+          },
+          "hierarchyTypeId": {
+            "title": "Hierarchytypeid",
+            "type": "string"
+          },
+          "hierarchyTypeName": {
+            "title": "Hierarchytypename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "locationCount": {
+            "description": "Active locations placed on this node",
+            "title": "Locationcount",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentid"
+          },
+          "path": {
+            "description": "Ancestor ids from the root, each followed by '/'",
+            "title": "Path",
+            "type": "string"
+          },
+          "status": {
+            "description": "1 active, 2 archived",
+            "title": "Status",
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "hierarchyTypeId",
+          "hierarchyType",
+          "hierarchyTypeName",
+          "parentId",
+          "name",
+          "code",
+          "path",
+          "tags",
+          "status",
+          "childCount",
+          "locationCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "NodeOut",
+        "type": "object"
+      },
+      "NodeUpdate": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "code"
+        ],
+        "title": "NodeUpdate",
         "type": "object"
       },
       "Page_ActivityOut_": {
@@ -4046,6 +4288,57 @@
         "summary": "Liveness check, no auth and no database"
       }
     },
+    "/api/platform/hierarchy": {
+      "get": {
+        "operationId": "tree_api_platform_hierarchy_get",
+        "parameters": [
+          {
+            "description": "1 active, 2 archived",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1 active, 2 archived",
+              "maximum": 2,
+              "minimum": 1,
+              "title": "Status",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NodeOut"
+                  },
+                  "title": "Response Tree Api Platform Hierarchy Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The hierarchy tree with counts",
+        "tags": [
+          "hierarchy"
+        ]
+      }
+    },
     "/api/platform/hierarchy-nodes": {
       "get": {
         "operationId": "list_hierarchy_nodes_api_platform_hierarchy_nodes_get",
@@ -4094,6 +4387,466 @@
           }
         },
         "summary": "Active hierarchy nodes, optionally of one hierarchy type",
+        "tags": [
+          "hierarchy"
+        ]
+      },
+      "post": {
+        "operationId": "create_node_api_platform_hierarchy_nodes_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a node",
+        "tags": [
+          "hierarchy"
+        ]
+      }
+    },
+    "/api/platform/hierarchy-nodes/{node_id}": {
+      "put": {
+        "operationId": "update_node_api_platform_hierarchy_nodes__node_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit a node",
+        "tags": [
+          "hierarchy"
+        ]
+      }
+    },
+    "/api/platform/hierarchy-nodes/{node_id}/archive": {
+      "post": {
+        "description": "Refused while active locations or child nodes sit on it (AC-002-26).",
+        "operationId": "archive_node_api_platform_hierarchy_nodes__node_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive a node",
+        "tags": [
+          "hierarchy"
+        ]
+      }
+    },
+    "/api/platform/hierarchy-nodes/{node_id}/move": {
+      "post": {
+        "operationId": "move_node_api_platform_hierarchy_nodes__node_id__move_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Move a node and its subtree under another parent",
+        "tags": [
+          "hierarchy"
+        ]
+      }
+    },
+    "/api/platform/hierarchy-nodes/{node_id}/restore": {
+      "post": {
+        "operationId": "restore_node_api_platform_hierarchy_nodes__node_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore a node",
+        "tags": [
+          "hierarchy"
+        ]
+      }
+    },
+    "/api/platform/hierarchy-types": {
+      "get": {
+        "operationId": "list_types_api_platform_hierarchy_types_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HierarchyTypeOut"
+                  },
+                  "title": "Response List Types Api Platform Hierarchy Types Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Hierarchy types",
+        "tags": [
+          "hierarchy"
+        ]
+      },
+      "post": {
+        "operationId": "create_type_api_platform_hierarchy_types_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HierarchyTypeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HierarchyTypeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a hierarchy type",
+        "tags": [
+          "hierarchy"
+        ]
+      }
+    },
+    "/api/platform/hierarchy-types/{type_id}": {
+      "put": {
+        "operationId": "update_type_api_platform_hierarchy_types__type_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_id",
+            "required": true,
+            "schema": {
+              "title": "Type Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Company-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HierarchyTypeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HierarchyTypeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rename a hierarchy type or make it the analytics spine",
         "tags": [
           "hierarchy"
         ]

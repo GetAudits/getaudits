@@ -896,3 +896,61 @@
   justify-content: space-between;
   padding: var(--ga-space-1) 0;
 }
+
+/* Tabs (WAI-ARIA tabs pattern) and a two-pane layout: tree beside details (FR-002-44). */
+.ga-tabs {
+  display: flex;
+  gap: var(--ga-space-4);
+  margin-bottom: var(--ga-space-4);
+  border-bottom: 1px solid var(--ga-color-border);
+}
+
+.ga-tab {
+  padding: var(--ga-space-2) 0;
+  color: var(--ga-color-link);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.ga-tab[aria-selected="true"] {
+  color: var(--ga-color-text);
+  font-weight: 600;
+  border-bottom-color: var(--ga-color-primary);
+}
+
+.ga-split {
+  display: grid;
+  gap: var(--ga-space-4);
+  grid-template-columns: minmax(16rem, 1fr) minmax(18rem, 2fr);
+  align-items: start;
+}
+
+@media (max-width: 48rem) {
+  .ga-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ga-details {
+  margin: 0 0 var(--ga-space-3);
+  display: grid;
+  gap: var(--ga-space-1) var(--ga-space-3);
+  grid-template-columns: max-content 1fr;
+}
+
+.ga-details dt {
+  color: var(--ga-color-text-muted);
+}
+
+.ga-details dd {
+  margin: 0;
+}
+
+.ga-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+}
