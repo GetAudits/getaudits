@@ -18,8 +18,10 @@ from getaudits_shared.pagination import Page, PageParams
 from getaudits_platform.access import check_company_header, require_action
 from getaudits_platform.ceiling import Requested
 from getaudits_platform.context import RequestContext, request_context
+from getaudits_platform.entitlements import build_entitlement
 from getaudits_platform.grant_check import enforce_sets, requested_from_row
 from getaudits_platform.identity import IdentityError
+from getaudits_platform.policy_payload import with_dynamic
 from getaudits_platform.repo import tags as tags_repo
 from getaudits_platform.repo import users as repo
 from getaudits_platform.schemas.users import (
@@ -27,6 +29,9 @@ from getaudits_platform.schemas.users import (
     LicenceSeatsOut,
     PeopleTreeOut,
     PersonNode,
+    ResponsibleAtLocation,
+    ResponsibleOut,
+    ResponsibleUser,
     SeatsOut,
     UserInvite,
     UserOut,
@@ -244,6 +249,71 @@ async def people_tree(
         require_action(ctx.access, FEATURE, "user:portal:view")
         rows = await repo.people(ctx.cur)
     return PeopleTreeOut(items=[PersonNode.model_validate(r) for r in rows])
+
+
+SCHEDULES = "feat:schedules"
+RESPONSIBLE_CALLER_ACTIONS = ((FEATURE, "user:portal:view"), (SCHEDULES, "schedule:portal:create"))
+
+
+def _ids_param(values: list[str]) -> list[str]:
+    if not values or len(values) > 100:
+        raise ApiError(422, "invalid_locations", "Give between 1 and 100 location ids")
+    try:
+        return sorted({normalize_id(v) for v in values})
+    except ValueError as exc:
+        raise ApiError(422, "invalid_locations", "Location ids must be 32-character ids") from exc
+
+
+@router.get(
+    "/users/responsible",
+    response_model=ResponsibleOut,
+    summary="Users responsible for each location (schedules, FR-004-04)",
+)
+async def responsible_users(
+    request: Request,
+    claims: ClaimsDep,
+    location_ids: Annotated[list[str], Query(alias="locationIds")] = [],  # noqa: B006  (FastAPI reads list defaults per request)
+) -> ResponsibleOut:
+    """A user is responsible for a location when it is in their responsible locations and one
+    of their usable permission sets grants a schedules action and covers it (004 plan A6)."""
+    wanted = _ids_param(location_ids)
+    async with request_context(request, claims) as ctx:
+        capsules = [
+            c
+            for feature, action in RESPONSIBLE_CALLER_ACTIONS
+            for c in ctx.access.entitlement.capsules
+            if c.grants_action(feature, action)
+        ]
+        if not capsules:
+            raise ApiError(403, "forbidden", "Not allowed: user:portal:view")
+        companies = await repo.active_locations(ctx.cur, wanted)
+        unknown = [loc for loc in wanted if loc not in companies]
+        if unknown:
+            raise ApiError(
+                422, "unknown_location", "No active location has that id", {"locationIds": unknown}
+            )
+        if not all(any(c.covers_location(companies[loc], loc) for c in capsules) for loc in wanted):
+            raise ApiError(403, "out_of_scope", "Location is outside your entitlement")
+        candidates = await repo.responsible_candidates(ctx.cur, wanted)
+        rows = await repo.policies_of_users(ctx.cur, [u["id"] for u in candidates])
+        by_user: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:
+            by_user.setdefault(row["user_id"], []).append(await with_dynamic(ctx.cur, row))
+    found: dict[str, list[ResponsibleUser]] = {loc: [] for loc in wanted}
+    for user in candidates:
+        usable = [
+            c
+            for c in build_entitlement(
+                user["licence_type"], by_user.get(user["id"], [])
+            ).entitlement.capsules
+            if c.grants.get(SCHEDULES)
+        ]
+        for loc in user["responsible"]:
+            if loc in found and any(c.covers_location(companies[loc], loc) for c in usable):
+                found[loc].append(ResponsibleUser(id=user["id"], name=user["name"]))
+    return ResponsibleOut(
+        items=[ResponsibleAtLocation(location_id=loc, users=found[loc]) for loc in wanted]
+    )
 
 
 @router.get("/licence-seats", response_model=LicenceSeatsOut, summary="Seats per licence tier")

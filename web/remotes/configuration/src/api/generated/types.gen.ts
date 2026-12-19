@@ -177,6 +177,24 @@ export type AssociationRef = {
 };
 
 /**
+ * CatalogueExtraOut
+ */
+export type CatalogueExtraOut = {
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tiers
+     */
+    tiers: Array<string>;
+};
+
+/**
  * CatalogueOut
  */
 export type CatalogueOut = {
@@ -210,6 +228,10 @@ export type CatalogueRowOut = {
      * Comingsoon
      */
     comingSoon: boolean;
+    /**
+     * Extras
+     */
+    extras?: Array<CatalogueExtraOut>;
     /**
      * Feature
      */
@@ -1396,6 +1418,14 @@ export type PolicyIn = {
      */
     description?: string | null;
     /**
+     * Extras
+     *
+     * Feature key to extra capabilities (004 plan A5)
+     */
+    extras?: {
+        [key: string]: Array<string>;
+    };
+    /**
      * Hierarchynodeids
      *
      * Dynamic selection
@@ -1459,6 +1489,12 @@ export type PolicyOut = {
      * Description
      */
     description: string | null;
+    /**
+     * Extras
+     */
+    extras?: {
+        [key: string]: Array<string>;
+    };
     /**
      * Hierarchynodeids
      */
@@ -1593,6 +1629,46 @@ export type PreviewSubject = {
      * Licencetype
      */
     licenceType: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * ResponsibleAtLocation
+ */
+export type ResponsibleAtLocation = {
+    /**
+     * Locationid
+     */
+    locationId: string;
+    /**
+     * Users
+     */
+    users: Array<ResponsibleUser>;
+};
+
+/**
+ * ResponsibleOut
+ *
+ * 004 FR-004-04, plan A6: per location, the users responsible for it.
+ */
+export type ResponsibleOut = {
+    /**
+     * Items
+     */
+    items: Array<ResponsibleAtLocation>;
+};
+
+/**
+ * ResponsibleUser
+ */
+export type ResponsibleUser = {
+    /**
+     * Id
+     */
+    id: string;
     /**
      * Name
      */
@@ -4678,6 +4754,36 @@ export type PeopleTreeApiPlatformUsersPeopleTreeGetResponses = {
 };
 
 export type PeopleTreeApiPlatformUsersPeopleTreeGetResponse = PeopleTreeApiPlatformUsersPeopleTreeGetResponses[keyof PeopleTreeApiPlatformUsersPeopleTreeGetResponses];
+
+export type ResponsibleUsersApiPlatformUsersResponsibleGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Locationids
+         */
+        locationIds?: Array<string>;
+    };
+    url: '/api/platform/users/responsible';
+};
+
+export type ResponsibleUsersApiPlatformUsersResponsibleGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ResponsibleUsersApiPlatformUsersResponsibleGetError = ResponsibleUsersApiPlatformUsersResponsibleGetErrors[keyof ResponsibleUsersApiPlatformUsersResponsibleGetErrors];
+
+export type ResponsibleUsersApiPlatformUsersResponsibleGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResponsibleOut;
+};
+
+export type ResponsibleUsersApiPlatformUsersResponsibleGetResponse = ResponsibleUsersApiPlatformUsersResponsibleGetResponses[keyof ResponsibleUsersApiPlatformUsersResponsibleGetResponses];
 
 export type GetUserApiPlatformUsersUserIdGetData = {
     body?: never;

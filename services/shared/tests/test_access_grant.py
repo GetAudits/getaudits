@@ -214,6 +214,49 @@ def test_checklist_scope_survives_the_round_trip(signer, verifier):
     assert got.capsules[0].checklist_tag_ids == [T1]
 
 
+E1, E2, L1, L2 = "1" * 32, "2" * 32, "3" * 32, "4" * 32
+
+
+def test_location_scope_survives_the_round_trip(signer, verifier):
+    """004 plan A7: capsules carry company (e) and location (l) scope for schedules."""
+    capsule = GrantCapsule(
+        policy_id="p1",
+        grants={"feat:schedules": ["schedule:portal:view"]},
+        entity_ids=[E1],
+        location_ids=[L1],
+    )
+    token = issue_grant(signer, grant_claims(service="forms", capsules=[capsule]))
+    payload = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
+    assert payload["caps"][0]["e"] == [E1]
+    assert payload["caps"][0]["l"] == [L1]
+    got = verifier.verify(token, token_claims())
+    assert got.capsules[0].entity_ids == [E1]
+    assert got.capsules[0].location_ids == [L1]
+
+
+def test_empty_location_scope_is_left_out(signer):
+    token = issue_grant(signer, grant_claims())
+    payload = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
+    assert "e" not in payload["caps"][0]
+    assert "l" not in payload["caps"][0]
+
+
+def test_capsule_covers_location():
+    """Empty lists mean no restriction (plan A6); both parts must hold when both are set."""
+    open_capsule = GrantCapsule(policy_id="p1")
+    assert open_capsule.covers_location(E1, L1)
+    by_company = GrantCapsule(policy_id="p1", entity_ids=[E1])
+    assert by_company.covers_location(E1, L2)
+    assert not by_company.covers_location(E2, L1)
+    by_location = GrantCapsule(policy_id="p1", location_ids=[L1])
+    assert by_location.covers_location(E2, L1)
+    assert not by_location.covers_location(E1, L2)
+    both = GrantCapsule(policy_id="p1", entity_ids=[E1], location_ids=[L1])
+    assert both.covers_location(E1, L1)
+    assert not both.covers_location(E1, L2)
+    assert not both.covers_location(E2, L1)
+
+
 def test_dependency_reads_the_header(signer):
     issuer = FakeIssuer()
     app = FastAPI()

@@ -307,6 +307,32 @@
         "title": "AssociationRef",
         "type": "object"
       },
+      "CatalogueExtraOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tiers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "action",
+          "tiers"
+        ],
+        "title": "CatalogueExtraOut",
+        "type": "object"
+      },
       "CatalogueOut": {
         "properties": {
           "levels": {
@@ -353,6 +379,13 @@
           "comingSoon": {
             "title": "Comingsoon",
             "type": "boolean"
+          },
+          "extras": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogueExtraOut"
+            },
+            "title": "Extras",
+            "type": "array"
           },
           "feature": {
             "title": "Feature",
@@ -2244,6 +2277,18 @@
             ],
             "title": "Description"
           },
+          "extras": {
+            "additionalProperties": {
+              "items": {
+                "pattern": "^[a-z_]{1,40}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Feature key to extra capabilities (004 plan A5)",
+            "title": "Extras",
+            "type": "object"
+          },
           "hierarchyNodeIds": {
             "description": "Dynamic selection",
             "items": {
@@ -2354,6 +2399,16 @@
               }
             ],
             "title": "Description"
+          },
+          "extras": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Extras",
+            "type": "object"
           },
           "hierarchyNodeIds": {
             "items": {
@@ -2573,6 +2628,62 @@
           "companies"
         ],
         "title": "PreviewSubject",
+        "type": "object"
+      },
+      "ResponsibleAtLocation": {
+        "properties": {
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/ResponsibleUser"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locationId",
+          "users"
+        ],
+        "title": "ResponsibleAtLocation",
+        "type": "object"
+      },
+      "ResponsibleOut": {
+        "description": "004 FR-004-04, plan A6: per location, the users responsible for it.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResponsibleAtLocation"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ResponsibleOut",
+        "type": "object"
+      },
+      "ResponsibleUser": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ResponsibleUser",
         "type": "object"
       },
       "RoleIn": {
@@ -8305,6 +8416,53 @@
           }
         },
         "summary": "Reports-to tree",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/platform/users/responsible": {
+      "get": {
+        "description": "A user is responsible for a location when it is in their responsible locations and one\nof their usable permission sets grants a schedules action and covers it (004 plan A6).",
+        "operationId": "responsible_users_api_platform_users_responsible_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "locationIds",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Locationids",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsibleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Users responsible for each location (schedules, FR-004-04)",
         "tags": [
           "users"
         ]
