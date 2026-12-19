@@ -109,6 +109,27 @@ export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS;
     if (audit && path === `/api/audits/audits/${audit.id as string}`) {
       if (method === "GET") return json(200, audit);
     }
+    if (audit && method === "POST" && path === `/api/audits/audits/${audit.id as string}/attachments`) {
+      const body = call.body as { questionId: string; kind: "photo" | "file"; fileName: string; contentType: string; size: number };
+      const list = (audit.attachments ??= []) as Record<string, unknown>[];
+      if (list.filter((a) => a.questionId === body.questionId && a.state !== "removed").length >= 20) {
+        return problem(422, "too_many_attachments", "A question can hold at most 20 attachments.");
+      }
+      const id = hex(9000 + list.length + 1);
+      const row = { id, ...body, addedAt: "2026-12-18T10:00:00Z", state: "pending" };
+      list.push(row);
+      return json(201, { attachment: row, upload: { url: "https://files.example/upload", fields: { key: `k/${id}` } } });
+    }
+    const attachment = /^\/api\/audits\/attachments\/([0-9a-f]{32})\/(complete|link|remove)$/.exec(path);
+    if (audit && attachment) {
+      const list = (audit.attachments ?? []) as Record<string, unknown>[];
+      const row = list.find((a) => a.id === attachment[1]);
+      if (!row) return problem(404, "not_found", "No such attachment");
+      if (attachment[2] === "complete") row.state = "stored";
+      if (attachment[2] === "remove") row.state = "removed";
+      if (attachment[2] === "link") return json(200, { url: `https://files.example/${row.id as string}` });
+      return json(200, row);
+    }
     if (audit && method === "PUT" && path === `/api/audits/audits/${audit.id as string}/answers`) {
       const body = call.body as { baseRevision: number; changes: { questionId: string; value?: unknown; clear?: boolean; note?: string }[] };
       if (body.baseRevision !== audit.revision) {
