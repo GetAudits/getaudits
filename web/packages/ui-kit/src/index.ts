@@ -41,5 +41,13 @@ export type { SearchBoxProps } from "./data/SearchBox";
 export { DateTimeText, formatInZone } from "./data/DateTimeText";
 export type { DateTimeTextProps, FormattedTime } from "./data/DateTimeText";
 
+export { Stepper } from "./data/Stepper";
+export type { StepperProps } from "./data/Stepper";
+export { TreeView } from "./data/TreeView";
+export type { TreeNode, TreeViewProps } from "./data/TreeView";
+export { ColumnChooser } from "./data/ColumnChooser";
+export type { ChooserColumn, ColumnChooserProps } from "./data/ColumnChooser";
+export { downloadCsv, toCsv } from "./data/csv";
+
 export { EmptyState, ErrorPanel, Spinner } from "./states/states";
 export type { EmptyStateProps, ErrorPanelProps, SpinnerProps } from "./states/states";

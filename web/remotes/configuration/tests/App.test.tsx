@@ -25,14 +25,23 @@ function renderApp(features: Record<string, string[]>, path = "/configuration") 
 }
 
 describe("configuration remote shell", () => {
-  it("opens companies when the user may view them", () => {
-    renderApp(REQUIRED_FEATURES);
-    expect(screen.getByRole("heading", { name: "Companies" })).toBeTruthy();
+  it("opens users when only users are allowed, with links only to allowed screens", async () => {
+    renderApp({ "feat:users": ["user:portal:view"] });
+    expect(await screen.findByRole("heading", { name: "Users" })).toBeTruthy();
+    const nav = screen.getByRole("navigation", { name: "Configuration" });
+    expect(nav.textContent).toContain("Users");
+    expect(nav.textContent).not.toContain("Companies");
   });
 
-  it("opens locations when only locations are allowed", () => {
+  // Screens load lazily (plan A10 of feature 002), so the headings arrive after a moment.
+  it("opens companies when the user may view them", async () => {
+    renderApp(REQUIRED_FEATURES);
+    expect(await screen.findByRole("heading", { name: "Companies" })).toBeTruthy();
+  });
+
+  it("opens locations when only locations are allowed", async () => {
     renderApp({ "feat:locations": ["location:portal:view"] });
-    expect(screen.getByRole("heading", { name: "Locations" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Locations" })).toBeTruthy();
   });
 
   it("says so when nothing is allowed", () => {

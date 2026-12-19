@@ -18,6 +18,7 @@ from aws_cdk import aws_apigatewayv2 as apigw
 from aws_cdk import aws_apigatewayv2_integrations as integrations
 from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_ec2 as ec2
+from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_rds as rds
 from aws_cdk import aws_secretsmanager as secretsmanager
@@ -93,7 +94,21 @@ class PlatformStack(Stack):
                 "GETAUDITS_COGNITO_ISSUER": issuer,
                 "GETAUDITS_COGNITO_CLIENT_ID": base.user_pool_client.user_pool_client_id,
                 "GETAUDITS_JWKS_URL": f"{issuer}/.well-known/jwks.json",
+                # 002 T11: the users API invites, disables and enables people (plan A11).
+                "GETAUDITS_USER_POOL_ID": base.user_pool.user_pool_id,
+                "GETAUDITS_IDENTITY": "cognito",
             },
+        )
+        # Only the three admin calls the identity adapter makes, on this stage's pool only.
+        self.api_function.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=[
+                    "cognito-idp:AdminCreateUser",
+                    "cognito-idp:AdminDisableUser",
+                    "cognito-idp:AdminEnableUser",
+                ],
+                resources=[base.user_pool.user_pool_arn],
+            )
         )
         self._allow_into(
             base.platform_proxy_group, self.api_function.connections, "Api", "platform api"

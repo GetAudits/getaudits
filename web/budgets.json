@@ -2,5 +2,6 @@
   "unit": "KB gzip",
   "host": 180,
   "remote": 50,
+  "remoteLazyChunk": 30,
   "firstLoad": 220
 }

@@ -34,15 +34,19 @@ describe("measure", () => {
     expect(result.bytes).toBe(expected);
   });
 
-  it("remote: remoteEntry and its imports plus the exposed module's sync and async chunks", () => {
+  it("remote: first load is remoteEntry, its imports and the exposed module's sync chunks", () => {
     const dist = makeDist(cleanRemote());
-    expect(measureRemote(dist).files.map((f) => f.name).sort()).toEqual([
+    const result = measureRemote(dist);
+    expect(result.files.map((f) => f.name).sort()).toEqual([
       "assets/App-a.js",
       "assets/hostInit-a.js",
-      "assets/lazy-a.js",
       "assets/utils-a.js",
       "remoteEntry.js",
     ]);
+    // Plan A10 (002): each lazily loaded chunk is measured on its own, without what the first
+    // load already brought.
+    expect(result.lazy.map((l) => l.name)).toEqual(["assets/lazy-a.js"]);
+    expect(result.lazy[0].files.map((f) => f.name)).toEqual(["assets/lazy-a.js"]);
   });
 });
 
@@ -58,8 +62,12 @@ describe("check-size main", () => {
     expect(main(["first-load", host, remote], { budgets, log: out.log })).toBe(0);
     expect(out.lines.filter((l) => l.startsWith("check-size"))).toEqual([
       expect.stringMatching(/^check-size host: \d+\.\d KB gzip of 5 KB budget, ok \(4 files\)$/),
-      expect.stringMatching(/^check-size remote: \d+\.\d KB gzip of 5 KB budget, ok \(5 files\)$/),
-      expect.stringMatching(/^check-size first-load: \d+\.\d KB gzip of 9 KB budget, ok \(9 files\)$/),
+      expect.stringMatching(/^check-size remote: \d+\.\d KB gzip of 5 KB budget, ok \(4 files\)$/),
+      // Without a remoteLazyChunk budget, each lazy chunk gets the remote budget.
+      expect.stringMatching(
+        /^check-size remote lazy assets\/lazy-a\.js: \d+\.\d KB gzip of 5 KB budget, ok \(1 files\)$/,
+      ),
+      expect.stringMatching(/^check-size first-load: \d+\.\d KB gzip of 9 KB budget, ok \(8 files\)$/),
     ]);
   });
 
@@ -69,6 +77,15 @@ describe("check-size main", () => {
     expect(main(["host", dist], { budgets, log: out.log })).toBe(1);
     expect(out.text()).toMatch(/check-size host: \d+\.\d KB gzip of 5 KB budget, OVER by \d+\.\d KB/);
     expect(out.text()).toMatch(/\d+\.\d KB {2}assets\/shell-a\.js/);
+  });
+
+  it("fails when one lazy chunk is over its own budget, naming it", () => {
+    const out = capture();
+    const remote = makeDist(cleanRemote({ "assets/lazy-a.js": noise(20000) }));
+    const code = main(["remote", remote], { budgets: { ...budgets, remoteLazyChunk: 1 }, log: out.log });
+    expect(code).toBe(1);
+    expect(out.text()).toMatch(/check-size remote lazy assets\/lazy-a\.js: .* OVER by/);
+    expect(out.text()).toMatch(/check-size remote: .* ok/);
   });
 
   it("first load fails when host and remote together exceed it, even if each fits", () => {

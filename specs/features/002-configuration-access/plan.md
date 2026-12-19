@@ -106,7 +106,7 @@ Every new table: `tenant_id`, forced RLS, grants to `platform_app` only, trigger
 |---|---|---|
 | Users list | `/configuration/users` | Seat summary, "no access defined" count, column chooser, row menu (edit, preview access, activity log) |
 | Invite user | dialog | Licence filters roles; access preview of the chosen role |
-| Edit user | `/configuration/users/:id` | Owner fields read-only |
+| Edit user | dialog (changed in T9: same dialog as invite, like Companies and Locations) | Owner fields read-only; activity log in its own dialog from the row menu |
 | Roles list, role form | `/configuration/roles`, `/new`, `/:id` | System roles grouped on top; tier change confirmation lists affected users |
 | Permissions list | `/configuration/permissions` | System sets on top |
 | Permission set builder | `/configuration/permissions/new`, `/:id` | Four steps; live summary on steps 2 and 3; parts above the caller's ceiling read-only with a banner |

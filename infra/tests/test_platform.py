@@ -107,6 +107,36 @@ def test_api_function_knows_its_region_and_issuer(template: assertions.Template)
         assert key in env
 
 
+def test_api_function_reaches_the_user_pool(template: assertions.Template) -> None:
+    """002 T11 (FR-002-07, 10): the users API invites, disables and enables people in Cognito."""
+    env = functions(template)["getaudits-dev-platform-api"]["Environment"]["Variables"]
+    assert "GETAUDITS_USER_POOL_ID" in env
+    assert env["GETAUDITS_IDENTITY"] == "cognito"
+
+
+def test_api_may_call_only_three_cognito_admin_actions_on_the_pool(
+    template: assertions.Template,
+) -> None:
+    """002 T11: least privilege, no wildcard actions or resources for cognito-idp."""
+    cognito = []
+    for policy in template.find_resources("AWS::IAM::Policy").values():
+        for statement in policy["Properties"]["PolicyDocument"]["Statement"]:
+            actions = statement["Action"]
+            actions = actions if isinstance(actions, list) else [actions]
+            if any(str(a).startswith("cognito-idp:") for a in actions):
+                cognito.append(statement)
+    assert len(cognito) == 1
+    statement = cognito[0]
+    assert sorted(statement["Action"]) == [
+        "cognito-idp:AdminCreateUser",
+        "cognito-idp:AdminDisableUser",
+        "cognito-idp:AdminEnableUser",
+    ]
+    resource = json.dumps(statement["Resource"])
+    assert "*" not in resource
+    assert "UserPool" in resource
+
+
 def test_http_api_routes_the_platform_prefix(template: assertions.Template) -> None:
     template.resource_count_is("AWS::ApiGatewayV2::Api", 1)
     template.has_resource_properties(
