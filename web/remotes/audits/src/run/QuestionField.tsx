@@ -11,6 +11,8 @@ export type QuestionFieldProps = {
   /** Sets the answer; null clears it. Only answers that fit the question are passed on. */
   onValue: (value: unknown) => void;
   onNote: (note: string) => void;
+  /** Id of the question's element, so the submit problems list can move focus to it. */
+  anchorId?: string;
   /** Attachments for this question (T15), shown under the note. */
   attachments?: ReactNode;
 };
@@ -44,7 +46,7 @@ const RATING_WORD: Record<string, string> = {
 };
 
 /** One question with an accessible control for its type, its note and what it still needs. */
-export function QuestionField({ question: q, entry, photos, readOnly = false, onValue, onNote, attachments }: QuestionFieldProps) {
+export function QuestionField({ question: q, entry, photos, readOnly = false, onValue, onNote, anchorId, attachments }: QuestionFieldProps) {
   const id = useId();
   const value = entry?.value;
   // Text-like answers keep what the user typed, even when it does not fit yet.
@@ -316,7 +318,7 @@ export function QuestionField({ question: q, entry, photos, readOnly = false, on
 
   if (grouped) {
     return (
-      <fieldset className="ga-audits-question" aria-describedby={describedBy}>
+      <fieldset id={anchorId} tabIndex={-1} className="ga-audits-question" aria-describedby={describedBy}>
         <legend>{label}</legend>
         {q.help ? (
           <p id={helpId} className="ga-audits-question__hint">
@@ -329,7 +331,7 @@ export function QuestionField({ question: q, entry, photos, readOnly = false, on
     );
   }
   return (
-    <div className="ga-audits-question">
+    <div id={anchorId} tabIndex={-1} className="ga-audits-question">
       {control}
       {extras}
     </div>

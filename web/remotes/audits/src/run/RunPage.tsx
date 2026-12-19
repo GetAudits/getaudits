@@ -1,11 +1,14 @@
-import { Button, EmptyState, ErrorPanel, PageHeader, SearchBox, Spinner, useToast } from "@getaudits/ui-kit";
-import { visibleQuestions } from "@getaudits/checklist";
+import { useCan, useHost } from "@getaudits/host-contract";
+import { Button, ConfirmDialog, ErrorPanel, PageHeader, SearchBox, Spinner, useToast } from "@getaudits/ui-kit";
+import { problems as submitProblems, visibleQuestions, type Problem } from "@getaudits/checklist";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useAuditsClient } from "../api/client";
 import { ApiFailure, isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
 import {
   addAttachmentApiAuditsAuditsAuditIdAttachmentsPost,
+  cancelApiAuditsAuditsAuditIdCancelPost,
+  submitApiAuditsAuditsAuditIdSubmitPost,
   attachmentLinkApiAuditsAttachmentsAttachmentIdLinkGet,
   completeAttachmentApiAuditsAttachmentsAttachmentIdCompletePost,
   getAuditApiAuditsAuditsAuditIdGet,
@@ -13,7 +16,10 @@ import {
   saveAnswersApiAuditsAuditsAuditIdAnswersPut,
 } from "../api/generated/audits/sdk.gen";
 import type { AuditOut } from "../api/generated/audits/types.gen";
+import { ACTIONS } from "../features";
 import { RATING_LABEL } from "../list/auditsApi";
+import { PROBLEM_TEXT, pageOf, questionText } from "../view/viewModel";
+import { ViewPage } from "../view/ViewPage";
 import { SaveQueue, type Change, type PendingStore, type QueueState } from "./queue";
 import { QuestionField } from "./QuestionField";
 import {
@@ -87,6 +93,13 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
   const [durable, setDurable] = useState(true);
   const [pageIndex, setPageIndex] = useState(0);
   const [search, setSearch] = useState("");
+  const [submitIssues, setSubmitIssues] = useState<{ problems: Problem[]; message: string | null } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [cancelling, setCancelling] = useState<"ask" | "busy" | null>(null);
+  const [focusQuestion, setFocusQuestion] = useState<string | null>(null);
+  const issuesRef = useRef<HTMLDivElement | null>(null);
+  const session = useHost().session;
+  const canArchive = useCan(ACTIONS.archive);
   const queueRef = useRef<SaveQueue | null>(null);
   const [stores, setStores] = useState<{ changes: PendingStore; files: FileStore } | null>(
     store && files ? { changes: store, files } : null,
@@ -215,6 +228,16 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
   }, []);
 
   const content = useMemo(() => (audit ? contentOf(audit) : null), [audit]);
+
+  useEffect(() => {
+    if (!focusQuestion) return;
+    document.getElementById(`question-${focusQuestion}`)?.focus();
+    setFocusQuestion(null);
+  }, [focusQuestion, pageIndex]);
+
+  useEffect(() => {
+    if (submitIssues) issuesRef.current?.focus();
+  }, [submitIssues]);
   const shown = useMemo(
     () => new Set(content ? visibleQuestions(content, valuesOf(entries)).map((q) => q.id) : []),
     [content, entries],
@@ -230,15 +253,54 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
     );
   }
   if (!audit || !content) return <Spinner label="Loading audit" />;
-  if (audit.status !== "in_progress") {
-    return (
-      <EmptyState
-        title="This audit is submitted"
-        description="Submitted audits can be viewed but not changed."
-        action={<Link to={root}>Go to audits</Link>}
-      />
-    );
+  const shownAudit = (out: AuditOut) => {
+    setAudit(out);
+    setEntries(entriesOf(out));
+    setPageIndex(0);
+    setSubmitIssues(null);
+  };
+  if (audit.status !== "in_progress" || audit.archived) {
+    return <ViewPage audit={audit} root={root} attachments={attachments} onChanged={shownAudit} />;
   }
+
+  const submit = async () => {
+    const notes: Record<string, string | null | undefined> = {};
+    for (const [id, e] of Object.entries(entries)) notes[id] = e.note;
+    const photos: Record<string, number> = {};
+    const pending: Record<string, number> = {};
+    for (const a of attachments.stored) if (a.kind === "photo") photos[a.questionId] = (photos[a.questionId] ?? 0) + 1;
+    for (const w of attachments.waiting) {
+      pending[w.questionId] = (pending[w.questionId] ?? 0) + 1;
+      if (w.kind === "photo") photos[w.questionId] = (photos[w.questionId] ?? 0) + 1;
+    }
+    const local = submitProblems(content, valuesOf(entries), { notes, photos, pending });
+    if (local.length) return setSubmitIssues({ problems: local, message: null });
+    setSubmitting(true);
+    try {
+      const state = await (queueRef.current?.settle() ?? Promise.resolve(null));
+      if (state && state.status !== "saved") {
+        return setSubmitIssues({ problems: [], message: "Your latest answers are not saved yet. Submit once they are saved." });
+      }
+      const out = await unwrap(submitApiAuditsAuditsAuditIdSubmitPost({ client, path: { audit_id: audit.id } }));
+      toast.show({ message: "Audit submitted", tone: "success" });
+      shownAudit(out);
+    } catch (err) {
+      const p = problemOf(err);
+      const found = (p.details as { problems?: Problem[] } | undefined)?.problems;
+      setSubmitIssues(p.code === "incomplete" && Array.isArray(found) ? { problems: found, message: null } : { problems: [], message: p.message });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const goTo = (questionId: string) => {
+    const index = pageOf(content, questionId);
+    if (index >= 0) setPageIndex(index);
+    setSearch("");
+    setFocusQuestion(questionId);
+  };
+
+  const mayCancel = canArchive || audit.auditorId === session?.userId;
 
   const readOnly = queueState?.status === "conflict";
   const change = (c: Change) => {
@@ -267,6 +329,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
             question={q}
             entry={entries[q.id]}
             photos={attachments.photosFor(q.id)}
+            anchorId={`question-${q.id}`}
             readOnly={readOnly}
             onValue={(value) => change(value === null ? { questionId: q.id, clear: true } : { questionId: q.id, value })}
             onNote={(note) => change({ questionId: q.id, note })}
@@ -347,6 +410,56 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
             {pageIndex > 0 ? <Button onClick={() => setPageIndex(pageIndex - 1)}>Previous page</Button> : null}
             {pageIndex < content.pages.length - 1 ? <Button onClick={() => setPageIndex(pageIndex + 1)}>Next page</Button> : null}
           </div>
+          {submitIssues ? (
+            <div ref={issuesRef} tabIndex={-1} role="alert" className="ga-audits-run__issues">
+              <h2>Before you submit</h2>
+              {submitIssues.message ? <p>{submitIssues.message}</p> : null}
+              {submitIssues.problems.length ? (
+                <ul>
+                  {submitIssues.problems.map((p) => (
+                    <li key={`${p.questionId}-${p.code}`}>
+                      <button type="button" className="ga-audits-link" onClick={() => goTo(p.questionId)}>
+                        {`${questionText(content, p.questionId)}: ${PROBLEM_TEXT[p.code] ?? p.code}`}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="ga-audits-run__finish">
+            <Button loading={submitting} disabled={readOnly} onClick={() => void submit()}>
+              Submit audit
+            </Button>
+            {mayCancel ? (
+              <Button variant="secondary" disabled={readOnly} onClick={() => setCancelling("ask")}>
+                Cancel audit
+              </Button>
+            ) : null}
+          </div>
+          <ConfirmDialog
+            open={cancelling !== null}
+            title="Cancel audit"
+            message="The audit is archived with the reason cancelled. Its answers are kept and an administrator can restore it."
+            confirmLabel="Cancel audit"
+            cancelLabel="Keep working"
+            tone="danger"
+            busy={cancelling === "busy"}
+            onCancel={() => setCancelling(null)}
+            onConfirm={async () => {
+              setCancelling("busy");
+              try {
+                await queueRef.current?.settle();
+                const out = await unwrap(cancelApiAuditsAuditsAuditIdCancelPost({ client, path: { audit_id: audit.id } }));
+                toast.show({ message: "Audit cancelled", tone: "success" });
+                shownAudit(out);
+              } catch (err) {
+                toast.show({ message: problemOf(err).message, tone: "error" });
+              } finally {
+                setCancelling(null);
+              }
+            }}
+          />
         </div>
       </div>
     </div>

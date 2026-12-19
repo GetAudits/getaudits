@@ -98,6 +98,7 @@ export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS;
   const rows = structuredClone(initial);
   /** One full audit for the run screen; saves follow the service's revision rule. */
   const audit = options.audit ? structuredClone(options.audit) : null;
+  const activity: Record<string, unknown>[] = [];
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let networkUp = true;
@@ -129,6 +130,37 @@ export function fakeAudits(initial: AuditRow[], options: { picks?: typeof PICKS;
       if (attachment[2] === "remove") row.state = "removed";
       if (attachment[2] === "link") return json(200, { url: `https://files.example/${row.id as string}` });
       return json(200, row);
+    }
+    const lifecycle = audit ? new RegExp(`^/api/audits/audits/${audit.id as string}/(submit|reopen|archive|restore|cancel|activity)$`).exec(path) : null;
+    if (audit && lifecycle) {
+      const action = lifecycle[1]!;
+      const body = call.body as { reason?: string };
+      const note = (what: string, after: Record<string, unknown> | null = null) =>
+        activity.unshift({ id: hex(7700 + activity.length), at: "2026-12-18T12:00:00Z", action: what, userId: ME, userName: "Dev User", after, before: null });
+      if (action === "activity") {
+        const page = Number(query.get("page") ?? "1");
+        const size = Number(query.get("size") ?? "25");
+        return json(200, { items: activity.slice((page - 1) * size, page * size), total: activity.length, page, size });
+      }
+      if (action === "submit") {
+        audit.status = "submitted";
+        audit.submittedAt = "2026-12-18T11:30:00Z";
+        note("submit", { percentage: audit.percentage });
+      } else if (action === "reopen") {
+        audit.status = "in_progress";
+        audit.submittedAt = null;
+        audit.reopenedCount = (audit.reopenedCount as number) + 1;
+        note("reopen", { reason: body.reason });
+      } else if (action === "archive" || action === "cancel") {
+        audit.archived = true;
+        audit.archiveReason = action === "cancel" ? "cancelled" : (body.reason ?? null);
+        note(action, { archived: true, reason: audit.archiveReason });
+      } else {
+        audit.archived = false;
+        audit.archiveReason = null;
+        note("restore", { archived: false, reason: null });
+      }
+      return json(200, audit);
     }
     if (audit && method === "PUT" && path === `/api/audits/audits/${audit.id as string}/answers`) {
       const body = call.body as { baseRevision: number; changes: { questionId: string; value?: unknown; clear?: boolean; note?: string }[] };

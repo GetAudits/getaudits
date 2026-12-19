@@ -359,3 +359,96 @@
   padding-left: var(--ga-space-4);
   color: var(--ga-color-danger-text);
 }
+
+/* Submitting and the read-only view (005 T16). */
+.ga-audits-run__issues {
+  border: 1px solid var(--ga-color-danger);
+  padding: var(--ga-space-3);
+  margin: var(--ga-space-4) 0;
+}
+
+.ga-audits-run__issues:focus-visible {
+  outline: 2px solid var(--ga-color-focus);
+  outline-offset: 2px;
+}
+
+.ga-audits-run__issues ul {
+  margin: 0;
+  padding-left: var(--ga-space-4);
+}
+
+.ga-audits-run__finish,
+.ga-audits-view__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-3);
+  margin: var(--ga-space-4) 0;
+}
+
+.ga-audits-view__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-5);
+  margin: 0 0 var(--ga-space-3);
+}
+
+.ga-audits-view__summary dt {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-audits-view__summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ga-audits-view__section-score {
+  color: var(--ga-color-text-muted);
+  font-weight: 400;
+}
+
+.ga-audits-view__answers {
+  margin: 0;
+  display: grid;
+  gap: var(--ga-space-3);
+}
+
+.ga-audits-view__answer dt {
+  font-weight: 600;
+}
+
+.ga-audits-view__answer dd {
+  margin: 0;
+}
+
+.ga-audits-view__answer--failed {
+  border-left: 4px solid var(--ga-color-danger);
+  padding-left: var(--ga-space-3);
+}
+
+.ga-audits-view__failed {
+  color: var(--ga-color-danger-text);
+}
+
+.ga-audits-view__note {
+  margin: var(--ga-space-1) 0 0;
+  color: var(--ga-color-text-muted);
+}
+
+.ga-audits-activity__list {
+  margin: 0 0 var(--ga-space-3);
+  padding-left: var(--ga-space-4);
+  display: grid;
+  gap: var(--ga-space-2);
+}
+
+.ga-audits-activity__list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+}
+
+.ga-audits-activity__when,
+.ga-audits-activity__detail {
+  color: var(--ga-color-text-muted);
+}
