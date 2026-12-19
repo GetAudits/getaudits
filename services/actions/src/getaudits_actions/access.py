@@ -167,7 +167,8 @@ async def actions_context(
         yield ActionsContext(grant, cur, request_id_of(request), clock())
 
 
-Context = Annotated[ActionsContext, Depends(actions_context)]
+# `scope="function"`: the transaction commits before the response is sent (#236).
+Context = Annotated[ActionsContext, Depends(actions_context, scope="function")]
 
 
 def path_id(value: str, what: str = "Action") -> str:

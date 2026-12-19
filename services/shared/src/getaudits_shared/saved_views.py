@@ -145,7 +145,8 @@ def make_router(schema: str, lists: tuple[str, ...], context: Any, view_action: 
     _plain(schema)
     table = f"{schema}.saved_views"
     router = APIRouter(prefix="/views", tags=["saved views"])
-    Ctx = Annotated[Any, Depends(context)]  # noqa: N806  (a type alias)
+    # The service context commits before the response is sent (#236).
+    Ctx = Annotated[Any, Depends(context, scope="function")]  # noqa: N806  (a type alias)
 
     def _list(name: str) -> str:
         if name not in lists:

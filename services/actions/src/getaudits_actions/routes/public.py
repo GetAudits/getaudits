@@ -269,7 +269,8 @@ async def third_party_context(request: Request) -> AsyncIterator[ThirdPartyConte
         )
 
 
-ThirdParty = Annotated[ThirdPartyContext, Depends(third_party_context)]
+# `scope="function"`: the transaction commits before the response is sent (#236).
+ThirdParty = Annotated[ThirdPartyContext, Depends(third_party_context, scope="function")]
 
 
 @router.post("/sessions/end", status_code=204, response_class=Response, summary="Sign out")
