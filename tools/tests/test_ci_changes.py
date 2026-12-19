@@ -36,6 +36,20 @@ def test_forms_image_builds_only_when_its_recipe_changes() -> None:
     assert "forms_image" not in on(["services/forms/src/getaudits_forms/app.py"])
 
 
+def test_schedules_service_change_runs_schedules_only() -> None:
+    """004 T4: the schedules service is its own area (e2e joins in T15)."""
+    assert on(["services/schedules/src/getaudits_schedules/app.py"]) == {"schedules"}
+
+
+def test_schedules_image_builds_only_when_its_recipe_changes() -> None:
+    assert "schedules_image" in on(["services/schedules/Dockerfile"])
+    assert "schedules_image" not in on(["services/schedules/src/getaudits_schedules/app.py"])
+
+
+def test_shared_python_change_reaches_the_schedules_service() -> None:
+    assert "schedules" in on(["services/shared/src/getaudits_shared/access_grant.py"])
+
+
 def test_shared_python_change_reaches_every_service() -> None:
     got = on(["services/shared/src/getaudits_shared/access_grant.py"])
     assert {"platform", "forms", "e2e"} <= got

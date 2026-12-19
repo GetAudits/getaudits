@@ -13,6 +13,7 @@ members = [
     "getaudits-forms",
     "getaudits-infra",
     "getaudits-platform",
+    "getaudits-schedules",
     "getaudits-shared",
 ]
 
@@ -383,6 +384,7 @@ dev = [
     { name = "getaudits-forms" },
     { name = "getaudits-infra" },
     { name = "getaudits-platform" },
+    { name = "getaudits-schedules" },
     { name = "getaudits-shared" },
     { name = "httpx2" },
     { name = "pytest" },
@@ -396,6 +398,7 @@ dev = [
     { name = "getaudits-forms", editable = "services/forms" },
     { name = "getaudits-infra", virtual = "infra" },
     { name = "getaudits-platform", editable = "services/platform" },
+    { name = "getaudits-schedules", editable = "services/schedules" },
     { name = "getaudits-shared", editable = "services/shared" },
     { name = "httpx2" },
     { name = "pytest" },
@@ -481,6 +484,39 @@ dev = [
 requires-dist = [
     { name = "alembic" },
     { name = "boto3", specifier = ">=1.45.3" },
+    { name = "fastapi" },
+    { name = "getaudits-shared", editable = "services/shared" },
+    { name = "psycopg", extras = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[[package]]
+name = "getaudits-schedules"
+version = "0.1.0"
+source = { editable = "services/schedules" }
+dependencies = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "getaudits-shared" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic" },
     { name = "fastapi" },
     { name = "getaudits-shared", editable = "services/shared" },
     { name = "psycopg", extras = ["binary"] },
