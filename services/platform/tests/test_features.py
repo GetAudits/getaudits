@@ -6,6 +6,8 @@ from getaudits_platform.features import (
     CATALOGUE,
     CONFIGURATION_ROWS,
     LEVELS,
+    SERVICE_DIMENSIONS,
+    SERVICE_ROWS,
     actions_for,
     extra_actions,
     tier_violations,
@@ -76,9 +78,44 @@ def test_checklists_row_is_live_with_the_003_ceilings():
 
 def test_rows_of_modules_not_built_are_coming_soon_and_not_grantable():
     soon = [r for r in CATALOGUE if r.coming_soon]
-    assert {"feat:dashboards", "feat:reports", "feat:tasks"} <= {r.feature for r in soon}
-    violations = tier_violations("FULL", {"feat:reports": ["report:portal:view"]})
-    assert violations == [("feat:reports", "report:portal:view", "coming_soon")]
+    assert {"feat:dashboards", "feat:audit_types"} <= {r.feature for r in soon}
+    violations = tier_violations("FULL", {"feat:dashboards": ["dashboard:portal:view"]})
+    assert violations == [("feat:dashboards", "dashboard:portal:view", "coming_soon")]
+
+
+def test_006_rows_are_live_with_their_ceilings_and_extras():
+    """006 FR-006-44, plan A22."""
+    rows = {r.feature: r for r in CATALOGUE}
+    assert "feat:tasks" not in rows and "feat:distribution_list" not in rows
+    actions = rows["feat:actions"]
+    assert not actions.coming_soon
+    assert actions.ceiling == {"FULL": "full", "LITE": "edit", "GUEST": "read"}
+    assert dict(actions.extras) == {
+        "others": ("FULL", "LITE"),
+        "review": ("FULL",),
+        "reopen": ("FULL",),
+        "approve_extension": ("FULL",),
+    }
+    assert rows["feat:reports"].ceiling == {"FULL": "full", "LITE": "read", "GUEST": "read"}
+    for feature in ("feat:action_settings", "feat:distribution", "feat:notifications_admin"):
+        assert not rows[feature].coming_soon
+        assert rows[feature].ceiling == {"FULL": "full", "LITE": "off", "GUEST": "off"}
+    assert SYSTEM_GRANTS["LITE"]["feat:actions"] == (
+        "action:portal:create",
+        "action:portal:edit",
+        "action:portal:view",
+    )
+    assert SYSTEM_GRANTS["GUEST"]["feat:reports"] == ("report:portal:view",)
+    assert "feat:distribution" not in SYSTEM_GRANTS["LITE"]
+    assert "action:portal:approve_extension" in SYSTEM_GRANTS["FULL"]["feat:actions"]
+    assert tier_violations(
+        "LITE", {"feat:actions": ["action:portal:view", "action:portal:review"]}
+    ) == [("feat:actions", "action:portal:review", "above_licence")]
+    assert SERVICE_ROWS["actions"] == ("feat:actions", "feat:action_settings")
+    assert SERVICE_ROWS["reports"] == ("feat:reports", "feat:distribution")
+    assert SERVICE_ROWS["notifications"] == ("feat:notifications_admin",)
+    for service in ("actions", "reports", "notifications"):
+        assert SERVICE_DIMENSIONS[service] == SERVICE_DIMENSIONS["audits"]
 
 
 def test_tier_caps_refuse_configuration_for_lite_and_guest():

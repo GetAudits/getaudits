@@ -55,11 +55,17 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
     assert capsule["entityIds"] == capsule["locationIds"] == capsule["departmentIds"] == []
     # Feature 002: the system FULL policy grants every configuration row (plan A5); feature 003
     # adds the checklists row (003 plan A9), feature 004 the schedules row (004 plan A5) and
-    # feature 005 the audits row (005 plan A7).
+    # feature 005 the audits row (005 plan A7), feature 006 actions, reports and notification
+    # settings (006 FR-006-44).
     assert set(ent["policies"]) == {row.feature for row in CONFIGURATION_ROWS} | {
         "feat:checklists",
         "feat:schedules",
         "feat:audits",
+        "feat:actions",
+        "feat:action_settings",
+        "feat:reports",
+        "feat:distribution",
+        "feat:notifications_admin",
     }
     company_scopes = ent["policies"]["feat:companies"]["actionScopes"]
     assert set(company_scopes) == set(COMPANY_ACTIONS)
@@ -74,11 +80,14 @@ def test_auditor_has_no_configuration_actions(api, seeded):
     assert body["user"]["licenseType"] == "LITE"
     assert body["user"]["roleNames"] == ["Auditor"]
     # Lite reads checklists to run audits (003 plan A9) and its own scheduled occurrences (004
-    # plan A5), runs its own audits (005 plan A7), and nothing in configuration.
+    # plan A5), runs its own audits (005 plan A7), works actions and reads reports (006
+    # FR-006-44), and nothing in configuration.
     assert set(body["entitlement"]["policies"]) == {
         "feat:checklists",
         "feat:schedules",
         "feat:audits",
+        "feat:actions",
+        "feat:reports",
     }
     assert set(body["entitlement"]["policies"]["feat:audits"]["actionScopes"]) == {
         "audit:portal:view",

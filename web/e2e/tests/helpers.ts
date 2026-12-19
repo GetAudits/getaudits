@@ -79,7 +79,9 @@ export async function createChecklist(page: Page, name: string): Promise<void> {
   const dialog = page.getByRole("dialog", { name: "New checklist" });
   await dialog.getByRole("textbox", { name: /^Name/ }).fill(name);
   await dialog.getByRole("button", { name: "Create and open" }).click();
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  // The builder is a lazily loaded screen; on a busy CI runner its first load after a create has
+  // taken over 10 seconds (PR #222), so this one wait gets longer than the default.
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 25_000 });
 }
 
 /** Adds a Yes / No / N/A question to the first section of the open checklist. */

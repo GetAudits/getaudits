@@ -112,6 +112,37 @@ MODULE_ROWS: tuple[Row, ...] = (
         ceiling={"FULL": "full", "LITE": "edit", "GUEST": "read"},
         extras={"others": ("FULL", "LITE"), "reopen": ("FULL",)},
     ),
+    # 006 FR-006-44, plan A22: Full and Lite raise and work actions, Guest reads them; reviewing,
+    # reopening and approving due date changes are Full-only extras.
+    Row(
+        "feat:actions",
+        "action",
+        "Actions",
+        "actions",
+        ceiling={"FULL": "full", "LITE": "edit", "GUEST": "read"},
+        extras={
+            "others": ("FULL", "LITE"),
+            "review": ("FULL",),
+            "reopen": ("FULL",),
+            "approve_extension": ("FULL",),
+        },
+    ),
+    Row("feat:action_settings", "action_setting", "Action settings", "actions"),
+    # Everyone reads reports; report settings (the full level) are for Full users.
+    Row(
+        "feat:reports",
+        "report",
+        "Reports",
+        "reports",
+        ceiling={"FULL": "full", "LITE": "read", "GUEST": "read"},
+    ),
+    Row("feat:distribution", "distribution", "Report distribution", "reports"),
+    Row(
+        "feat:notifications_admin",
+        "notification_setting",
+        "Notification settings",
+        "notifications",
+    ),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -121,14 +152,8 @@ COMING_SOON_ROWS: tuple[Row, ...] = (
     _soon(
         "feat:message_templates", "message_template", "Message templates", "audits", "off", "off"
     ),
-    _soon(
-        "feat:distribution_list", "distribution_list", "Distribution list", "audits", "off", "off"
-    ),
     _soon("feat:report_styles", "report_style", "Report styles", "reports", "edit", "read"),
-    _soon("feat:reports", "report", "Reports", "reports", "edit", "read"),
     _soon("feat:dashboards", "dashboard", "Dashboards", "reports", "off", "off"),
-    _soon("feat:tasks", "task", "Tasks and actions", "tasks", "edit", "read"),
-    _soon("feat:action_settings", "action_setting", "Action settings", "tasks", "off", "off"),
     _soon("feat:settings", "setting", "Settings", "configuration", "off", "off"),
 )
 
@@ -160,6 +185,9 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "forms": ("feat:checklists",),
     "schedules": ("feat:schedules",),  # 004 plan A7
     "audits": ("feat:audits",),  # 005 plan A7
+    "actions": ("feat:actions", "feat:action_settings"),  # 006 plan A22
+    "reports": ("feat:reports", "feat:distribution"),
+    "notifications": ("feat:notifications_admin",),
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
@@ -172,6 +200,8 @@ SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     ),
 }
 SERVICE_DIMENSIONS["audits"] = SERVICE_DIMENSIONS["schedules"]  # 005 plan A7
+for _service in ("actions", "reports", "notifications"):  # 006 plan A22
+    SERVICE_DIMENSIONS[_service] = SERVICE_DIMENSIONS["audits"]
 # Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.
 CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})
 
