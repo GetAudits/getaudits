@@ -828,6 +828,39 @@
   padding: var(--ga-space-2);
 }
 
+.ga-icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.ga-icon-choices {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1);
+  margin: 0 0 var(--ga-space-2);
+  padding: 0;
+}
+
+.ga-icon-choice {
+  align-items: center;
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-space-1);
+  cursor: pointer;
+  display: inline-flex;
+  padding: var(--ga-space-1);
+}
+
+.ga-icon-choice:has(input:checked) {
+  border-color: var(--ga-color-primary);
+  outline: 2px solid var(--ga-color-primary);
+}
+
+.ga-icon-choice:has(input:focus-visible) {
+  outline: 2px solid var(--ga-color-focus);
+  outline-offset: 2px;
+}
+
 .ga-cards {
   display: grid;
   gap: var(--ga-space-2);

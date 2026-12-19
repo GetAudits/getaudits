@@ -212,6 +212,13 @@ def test_a_limited_admin_cannot_save_above_their_access(api, migrated_db, world,
 def test_a_tag_scoped_set_reaches_new_tagged_locations(api, migrated_db, world):
     """AC-002-13: dynamic selections are resolved when access is loaded, not when saved."""
     headers = _admin(api, world)
+    # Tags come from the catalogue (FR-002-35): add the label before choosing it.
+    cats = api.client.get(f"{BASE}/tag-categories", headers=headers).json()
+    uncategorised = next(c["id"] for c in cats if c["name"] == "Uncategorised")
+    added = api.client.post(
+        f"{BASE}/tags", json={"categoryId": uncategorised, "name": "coastal"}, headers=headers
+    )
+    assert added.status_code in (201, 409), added.text
     policy = _policy(api, headers, levels={"feat:locations": "read"}, locationTags=["coastal"])
     role = _role(api, headers, [policy.json()["id"]])
     _, sub = _person(api, world, role.json()["id"], "FULL")

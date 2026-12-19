@@ -13,6 +13,8 @@ import {
   type FormError,
 } from "@getaudits/ui-kit";
 import { useEffect, useId, useMemo, useState } from "react";
+import { listDepartments, DEFAULT_DEPARTMENT_QUERY, type DepartmentOut } from "../departments/departmentsApi";
+import { ACTIONS } from "../features";
 import { useTagOptions } from "../shared/useTagOptions";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
@@ -68,6 +70,9 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
   const [specific, setSpecific] = useState(Boolean(policy?.companyIds.length));
   const [companyIds, setCompanyIds] = useState<string[]>(policy?.companyIds ?? []);
   const [locationTags, setLocationTags] = useState<string[]>(policy?.locationTags ?? []);
+  const [departmentIds, setDepartmentIds] = useState<string[]>(policy?.departmentIds ?? []);
+  const [departments, setDepartments] = useState<DepartmentOut[] | null>(null);
+  const canSeeDepartments = can(entitlement, ACTIONS.department.view);
   const [rows, setRows] = useState<CatalogueRowOut[] | null>(null);
   const [companies, setCompanies] = useState<CompanyOut[] | null>(null);
   const [errors, setErrors] = useState<FormError[]>([]);
@@ -81,8 +86,14 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
     };
     catalogue(client, controller.signal).then((c) => setRows(c.rows), fail);
     activeCompanies(client, controller.signal).then(setCompanies, fail);
+    if (canSeeDepartments) {
+      listDepartments(client, { ...DEFAULT_DEPARTMENT_QUERY, size: 100 }, controller.signal).then(
+        (page) => setDepartments(page.items),
+        fail,
+      );
+    }
     return () => controller.abort();
-  }, [client]);
+  }, [client, canSeeDepartments]);
 
   /** Levels the caller may grant for a row: within the tier ceiling and their own access. */
   const allowed = useMemo(() => {
@@ -127,7 +138,7 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
         locationTags,
         locationIds: policy?.locationIds ?? [],
         hierarchyNodeIds: policy?.hierarchyNodeIds ?? [],
-        departmentIds: policy?.departmentIds ?? [],
+        departmentIds,
       });
     } catch (err) {
       const problem = problemOf(err);
@@ -300,6 +311,38 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
             value={locationTags}
             onChange={setLocationTags}
           />
+          {canSeeDepartments ? (
+            <fieldset className="ga-fieldset">
+              <legend>Departments</legend>
+              <p className="ga-hint">None chosen means all departments. Archived departments cannot be newly chosen.</p>
+              {departments === null ? (
+                <Spinner label="Loading departments" />
+              ) : (
+                <>
+                  {departments.map((d) => (
+                    <Checkbox
+                      key={d.id}
+                      label={d.name}
+                      checked={departmentIds.includes(d.id)}
+                      onChange={(e) =>
+                        setDepartmentIds((ids) => (e.target.checked ? [...ids, d.id] : ids.filter((id) => id !== d.id)))
+                      }
+                    />
+                  ))}
+                  {departmentIds
+                    .filter((id) => !departments.some((d) => d.id === id))
+                    .map((id) => (
+                      <Checkbox
+                        key={id}
+                        label="Archived or unavailable department (kept until removed)"
+                        checked
+                        onChange={() => setDepartmentIds((ids) => ids.filter((x) => x !== id))}
+                      />
+                    ))}
+                </>
+              )}
+            </fieldset>
+          ) : null}
           {summary}
         </>
       ) : null}

@@ -100,6 +100,14 @@ export function createFakeAccess(roles: RoleOut[], policies: PolicyOut[]): FakeA
     const base = "/api/platform";
     if (method === "GET" && path === "/api/platform/tag-labels") return json(200, TAG_LABELS);
     if (method === "GET" && path === `${base}/permission-catalogue`) return json(200, CATALOGUE);
+    if (method === "GET" && path === `${base}/departments`) {
+      // The list endpoint returns active departments only unless status=2 is asked for.
+      const all = [
+        { id: "0".repeat(29) + "d01", name: "Bakery", icon: "store", tags: [], status: 1, createdAt: T0, updatedAt: T0 },
+        { id: "0".repeat(29) + "d02", name: "Closed site", icon: "store", tags: [], status: 2, createdAt: T0, updatedAt: T0 },
+      ];
+      return page(all.filter((d) => d.status === Number(query.get("status") ?? 1)));
+    }
     if (method === "GET" && path === `${base}/companies`) {
       return page([
         { id: hex(1), name: "Company One", code: "C1", description: null, status: 1, createdAt: T0, updatedAt: T0 },

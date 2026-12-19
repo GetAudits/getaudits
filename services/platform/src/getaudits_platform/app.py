@@ -14,6 +14,7 @@ from getaudits_platform.identity import IdentityProvider
 from getaudits_platform.routes import (
     catalogue,
     companies,
+    departments,
     hierarchy,
     locations,
     me,
@@ -83,5 +84,6 @@ def create_app(
     router.include_router(policies.router)
     router.include_router(preview.router)
     router.include_router(tags.router)
+    router.include_router(departments.router)
     app.include_router(router)
     return app
