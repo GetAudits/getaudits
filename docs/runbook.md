@@ -69,7 +69,7 @@ Each service's functions need an image in its repository before they can be crea
    - [ ] Cognito's built-in email has a low daily sending limit (check the current quota in the AWS documentation). Before inviting many people, connect the user pool to Amazon SES in the same region; this is a separate decision for you.
    - [ ] Licence seats: a tier with no limit is not limited. To set one, run `uv run python -m getaudits_platform.support seats --tenant <tenant id> --tier FULL --seats <n>` with `GETAUDITS_SUPPORT_DATABASE_URL` set to the database owner url (the master secret `DatabaseMasterSecret` in the base stack), from a machine that can reach the database inside the VPC. To move the Owner, use `support transfer-owner --tenant <tenant id> --to <email>`.
 
-Later service stack deploys must pass the tags that are live (`-c platform_image_tag=<tag> -c forms_image_tag=<tag> -c schedules_image_tag=<tag> -c audits_image_tag=<tag> -c actions_image_tag=<tag>`), or CloudFormation moves the functions back to the tags in the template; the pipeline moves them to each new image (plan A26).
+Later service stack deploys must pass the tags that are live (`-c platform_image_tag=<tag> -c forms_image_tag=<tag> -c schedules_image_tag=<tag> -c audits_image_tag=<tag> -c actions_image_tag=<tag> -c reports_image_tag=<tag>`), or CloudFormation moves the functions back to the tags in the template; the pipeline moves them to each new image (plan A26).
 
 ## 4. Checks that need a real account
 

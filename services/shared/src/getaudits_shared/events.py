@@ -22,16 +22,17 @@ ROUTES: dict[str, tuple[str, ...]] = {
     # audits: an audit linked to an occurrence moved (004 FR-004-18, 005 FR-005-28).
     "audit.started": ("schedules",),
     # actions (006 T7): raise on failure, keep a copy, note reopen and archive on actions.
-    "audit.submitted": ("schedules", "actions"),
-    "audit.reopened": ("schedules", "actions"),
+    # reports (006 T18): keep a copy for reports and summaries; withdraw it on reopen.
+    "audit.submitted": ("schedules", "actions", "reports"),
+    "audit.reopened": ("schedules", "actions", "reports"),
     # schedules: the occurrence refused the link; the audit carries on unlinked (005 FR-005-29).
     "occurrence.link_refused": ("audits",),
     # 006 (plan A2). Each kind is known now so producers can send it; its consumers (actions,
     # reports, notifications) join here when their consumer apps exist, so the local relay never
     # posts to a service that is not running yet. A kind with no consumer is published and dropped.
-    "audit.archived": ("actions",),
+    "audit.archived": ("actions", "reports"),
     "occurrence.changed": (),
-    "action.changed": (),
+    "action.changed": ("reports",),
     "report.ready": (),
 }
 SERVICES: tuple[str, ...] = tuple(sorted({s for targets in ROUTES.values() for s in targets}))

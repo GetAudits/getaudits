@@ -3,10 +3,11 @@
     cdk synth -c stage=dev -c region=<region>        (or stage=pilot)
 
 The region comes only from context, never a literal (plan A5). Optional context:
-`platform_api_domain`, `forms_api_domain`, `schedules_api_domain`, `audits_api_domain` and
-`actions_api_domain` add the CloudFront behaviours for /api/<service>/* once those stacks exist
-(runbook). Each service stack needs the image tag that is live: `platform_image_tag`,
-`forms_image_tag`, `schedules_image_tag`, `audits_image_tag`, `actions_image_tag`.
+`platform_api_domain`, `forms_api_domain`, `schedules_api_domain`, `audits_api_domain`,
+`actions_api_domain` and `reports_api_domain` add the CloudFront behaviours for
+/api/<service>/* once those stacks exist (runbook). Each service stack needs the image tag that
+is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`, `audits_image_tag`,
+`actions_image_tag`, `reports_image_tag`.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from stacks.base import BaseStack
 from stacks.events import EventsStack
 from stacks.forms import FormsStack
 from stacks.platform import PlatformStack
+from stacks.reports import ReportsStack
 from stacks.schedules import SchedulesStack
 
 STAGES = ("dev", "pilot")
@@ -35,7 +37,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
     if not region:
         raise ValueError("context region is required (cdk synth -c region=<region>)")
     tags = {}
-    for service in ("platform", "forms", "schedules", "audits", "actions"):
+    for service in ("platform", "forms", "schedules", "audits", "actions", "reports"):
         tag = app.node.try_get_context(f"{service}_image_tag")
         if not tag:
             raise ValueError(
@@ -53,6 +55,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         schedules_api_domain=app.node.try_get_context("schedules_api_domain"),
         audits_api_domain=app.node.try_get_context("audits_api_domain"),
         actions_api_domain=app.node.try_get_context("actions_api_domain"),
+        reports_api_domain=app.node.try_get_context("reports_api_domain"),
         env=env,
     )
     platform = PlatformStack(
@@ -102,6 +105,16 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         events=events,
         stage=stage,
         image_tag=tags["actions"],
+        env=env,
+    )
+    ReportsStack(
+        app,
+        f"getaudits-{stage}-reports",
+        base=base,
+        platform=platform,
+        events=events,
+        stage=stage,
+        image_tag=tags["reports"],
         env=env,
     )
     cdk.Tags.of(app).add("project", "getaudits")

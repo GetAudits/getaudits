@@ -181,3 +181,11 @@ def test_unknown_base_runs_everything() -> None:
 def test_output_is_github_output_lines() -> None:
     lines = cc.output_lines({"web": True, "infra": False})
     assert lines == ["web=true", "infra=false"]
+
+
+def test_reports_changes_run_the_reports_job_and_e2e() -> None:
+    """006 T18: the reports service has its own job; its consumer runs in the local stack."""
+    found = on(["services/reports/src/getaudits_reports/consumer_app.py"])
+    assert {"reports", "e2e"} <= found
+    assert "reports_image" not in found
+    assert "reports_image" in on(["services/reports/Dockerfile"])

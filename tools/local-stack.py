@@ -11,7 +11,7 @@
     uv run python tools/local-stack.py consumer <service>
                                                   a service's event consumer app on the port in
                                                   CONSUMER_PORTS (audits 8714, schedules 8715,
-                                                  actions 8716)
+                                                  actions 8716, reports 8717)
     uv run python tools/local-stack.py internal platform
                                                   the platform's internal app on 127.0.0.1:8722
                                                   (places and people for actions, 006 plan A3)
@@ -47,6 +47,7 @@ FORMS_DIR = ROOT / "services" / "forms"
 SCHEDULES_DIR = ROOT / "services" / "schedules"
 AUDITS_DIR = ROOT / "services" / "audits"
 ACTIONS_DIR = ROOT / "services" / "actions"
+REPORTS_DIR = ROOT / "services" / "reports"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -59,6 +60,7 @@ FORMS_PASSWORD = "forms-app-local-test"  # noqa: S105 (same value as the forms t
 SCHEDULES_PASSWORD = "schedules-app-local-test"  # noqa: S105 (same value as the schedules tests)
 AUDITS_PASSWORD = "audits-app-local-test"  # noqa: S105 (same value as the audits tests)
 ACTIONS_PASSWORD = "actions-app-local-test"  # noqa: S105 (same value as the actions tests)
+REPORTS_PASSWORD = "reports-app-local-test"  # noqa: S105 (same value as the reports tests)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 # Attachments of local runs (005 plan A10): a folder and an HMAC secret, both made on prepare.
@@ -70,11 +72,11 @@ FORMS_PORT = 8703
 SCHEDULES_PORT = 8704
 AUDITS_PORT = 8705
 # One consumer app per service that takes events (getaudits_shared.events.SERVICES).
-CONSUMER_PORTS = {"audits": 8714, "schedules": 8715, "actions": 8716}
+CONSUMER_PORTS = {"audits": 8714, "schedules": 8715, "actions": 8716, "reports": 8717}
 # Internal apps one service calls on another (006 plan A1, A3).
 PLATFORM_INTERNAL_PORT = 8722
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
-RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions")
+RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions", "reports")
 CLIENT_ID = "e2e-client"
 SEED_PREFIX = "E2E"
 
@@ -110,11 +112,16 @@ def actions_url(url: str, name: str) -> str:
     return with_database(url, name, "actions_app", ACTIONS_PASSWORD)
 
 
+def reports_url(url: str, name: str) -> str:
+    return with_database(url, name, "reports_app", REPORTS_PASSWORD)
+
+
 SERVICE_URLS = {
     "forms": forms_url,
     "schedules": schedules_url,
     "audits": audits_url,
     "actions": actions_url,
+    "reports": reports_url,
 }
 
 
@@ -151,6 +158,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     _upgrade(SCHEDULES_DIR, owner_url)
     _upgrade(AUDITS_DIR, owner_url)
     _upgrade(ACTIONS_DIR, owner_url)
+    _upgrade(REPORTS_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
         for role, password in (
             ("platform_app", APP_PASSWORD),
@@ -158,6 +166,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
             ("schedules_app", SCHEDULES_PASSWORD),
             ("audits_app", AUDITS_PASSWORD),
             ("actions_app", ACTIONS_PASSWORD),
+            ("reports_app", REPORTS_PASSWORD),
         ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(

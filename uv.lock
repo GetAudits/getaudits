@@ -15,6 +15,7 @@ members = [
     "getaudits-forms",
     "getaudits-infra",
     "getaudits-platform",
+    "getaudits-reports",
     "getaudits-schedules",
     "getaudits-shared",
 ]
@@ -562,6 +563,39 @@ dev = [
 requires-dist = [
     { name = "alembic" },
     { name = "boto3", specifier = ">=1.45.3" },
+    { name = "fastapi" },
+    { name = "getaudits-shared", editable = "services/shared" },
+    { name = "psycopg", extras = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[[package]]
+name = "getaudits-reports"
+version = "0.1.0"
+source = { editable = "services/reports" }
+dependencies = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "getaudits-shared" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic" },
     { name = "fastapi" },
     { name = "getaudits-shared", editable = "services/shared" },
     { name = "psycopg", extras = ["binary"] },
