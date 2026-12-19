@@ -202,6 +202,17 @@ class BaseStack(Stack):
             feature_plan=cognito.FeaturePlan.ESSENTIALS,
             custom_attributes={"tenant_id": cognito.StringAttribute(mutable=False)},
             account_recovery=cognito.AccountRecovery.EMAIL_ONLY,
+            # 002 T11 (FR-002-07): administrators invite people; the temporary password in the
+            # invitation lasts 7 days, after which the invite is resent from the Users screen.
+            password_policy=cognito.PasswordPolicy(temp_password_validity=Duration.days(7)),
+            user_invitation=cognito.UserInvitationConfig(
+                email_subject="You are invited to GetAudits",
+                email_body=(
+                    "You have been invited to GetAudits. Sign in with the email address "
+                    "{username} and the temporary password {####}, then choose your own "
+                    "password. The temporary password works for 7 days."
+                ),
+            ),
             removal_policy=RemovalPolicy.RETAIN,
         )
         pre_token = lambda_.Function(

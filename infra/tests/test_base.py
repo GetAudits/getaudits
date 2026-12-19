@@ -84,6 +84,19 @@ def test_cognito_client_uses_code_flow_with_pkce_and_no_secret(
     )
 
 
+def test_invitation_email_and_seven_day_temporary_password(template: assertions.Template) -> None:
+    """002 T11 (FR-002-07): invited people get a GetAudits email; the password lasts 7 days."""
+    pool = next(iter(template.find_resources("AWS::Cognito::UserPool").values()))["Properties"]
+    assert pool["Policies"]["PasswordPolicy"]["TemporaryPasswordValidityDays"] == 7
+    invite = pool["AdminCreateUserConfig"]
+    assert invite["AllowAdminCreateUserOnly"] is True
+    template_text = invite["InviteMessageTemplate"]
+    assert "GetAudits" in template_text["EmailSubject"]
+    assert "{username}" in template_text["EmailMessage"]
+    assert "{####}" in template_text["EmailMessage"]
+    assert "7 days" in template_text["EmailMessage"]
+
+
 def test_pre_token_trigger_adds_the_tenant_claim(template: assertions.Template) -> None:
     template.has_resource_properties(
         "AWS::Cognito::UserPool",
