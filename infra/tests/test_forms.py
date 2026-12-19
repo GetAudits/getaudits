@@ -15,6 +15,7 @@ CONTEXT = {
     "platform_image_tag": "platform-tag",
     "forms_image_tag": "forms-tag",
     "schedules_image_tag": "schedules-tag",
+    "audits_image_tag": "audits-tag",
 }
 
 
@@ -46,7 +47,11 @@ def test_forms_image_tag_is_required() -> None:
 
 def test_api_and_migration_functions_run_the_forms_image(template: assertions.Template) -> None:
     found = functions(template)
-    assert set(found) == {"getaudits-dev-forms-api", "getaudits-dev-forms-migrate"}
+    assert set(found) == {
+        "getaudits-dev-forms-api",
+        "getaudits-dev-forms-migrate",
+        "getaudits-dev-forms-relay",  # 005 T17
+    }
     for props in found.values():
         assert props["PackageType"] == "Image"
         assert props["VpcConfig"]["SubnetIds"]

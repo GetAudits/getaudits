@@ -20,12 +20,19 @@ from aws_cdk import aws_apigatewayv2_integrations as integrations
 from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_ec2 as ec2
 from aws_cdk import aws_ecr as ecr
+from aws_cdk import aws_events as events
+from aws_cdk import aws_events_targets as targets
 from aws_cdk import aws_lambda as lambda_
+from aws_cdk import aws_lambda_event_sources as event_sources
+from aws_cdk import aws_logs as logs
 from aws_cdk import aws_rds as rds
 from aws_cdk import aws_secretsmanager as secretsmanager
+from aws_cdk import aws_sns as sns
+from aws_cdk import aws_sqs as sqs
 from constructs import Construct
 
 from stacks.base import BaseStack
+from stacks.events import CONSUMER_TIMEOUT
 
 
 class ServiceStack(Stack):
@@ -49,6 +56,11 @@ class ServiceStack(Stack):
         role = f"{service}_app"
         package = f"getaudits_{service}"
         private = ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS)
+        self._base = base
+        self._name = name
+        self._package = package
+        self._image_tag = image_tag
+        self._proxy_group = proxy_group
 
         # In the base stack, so the first image can be pushed before this stack is created.
         self.repository = repository
@@ -175,6 +187,95 @@ class ServiceStack(Stack):
         CfnOutput(self, "ApiDomain", value=api_domain)
         CfnOutput(self, "ApiFunctionName", value=self.api_function.function_name)
         CfnOutput(self, "MigrateFunctionName", value=self.migrate_function.function_name)
+
+    def _app_database_url(self) -> str:
+        password = self.app_secret.secret_value_from_json("password").unsafe_unwrap()
+        return (
+            f"postgresql://{self.service}_app:{password}@{self.proxy.endpoint}:5432/"
+            "getaudits?sslmode=require"
+        )
+
+    def _event_function(
+        self, construct_id: str, suffix: str, module: str, environment: dict[str, str]
+    ) -> lambda_.DockerImageFunction:
+        """A function from the service image running one of its event apps behind the Web
+        Adapter; non-HTTP invocations (EventBridge, SQS) are posted to `/events` (plan A3, A4)."""
+        log_group = logs.LogGroup(
+            self,
+            f"{construct_id}Logs",
+            log_group_name=f"/aws/lambda/{self._name}-{suffix}",
+            retention=logs.RetentionDays.THREE_MONTHS,
+        )
+        function = lambda_.DockerImageFunction(
+            self,
+            f"{construct_id}Function",
+            function_name=f"{self._name}-{suffix}",
+            code=lambda_.DockerImageCode.from_ecr(
+                self.repository,
+                tag_or_digest=self._image_tag,
+                cmd=[
+                    "uvicorn",
+                    f"{self._package}.{module}:app",
+                    "--host",
+                    "0.0.0.0",  # noqa: S104 (inside the Lambda sandbox, for the Web Adapter)
+                    "--port",
+                    "8080",
+                ],
+            ),
+            memory_size=512,
+            timeout=CONSUMER_TIMEOUT,
+            vpc=self._base.vpc,
+            vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS),
+            log_group=log_group,
+            environment={
+                "GETAUDITS_DATABASE_URL": self._app_database_url(),
+                "AWS_LWA_READINESS_CHECK_PATH": "/health",
+                "AWS_LWA_PASS_THROUGH_PATH": "/events",
+                **environment,
+            },
+        )
+        self._allow_into(
+            self._proxy_group, function.connections, construct_id, f"{self.service} {suffix}"
+        )
+        cloudwatch.Alarm(
+            self,
+            f"{construct_id}Errors",
+            alarm_description=(
+                f"The {self.service} {suffix} function failed; see its log. Events wait in the "
+                "outbox or the queue meanwhile, so none are lost."
+            ),
+            metric=function.metric_errors(period=Duration.minutes(15), statistic="Sum"),
+            threshold=0,
+            evaluation_periods=1,
+            comparison_operator=cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+            treat_missing_data=cloudwatch.TreatMissingData.NOT_BREACHING,
+        )
+        CfnOutput(self, f"{construct_id}FunctionName", value=function.function_name)
+        return function
+
+    def add_relay(self, topic: sns.ITopic) -> lambda_.DockerImageFunction:
+        """Publishes the service's outbox to the events topic every minute (plan A3)."""
+        self.relay_function = self._event_function(
+            "Relay", "relay", "relay_app", {"GETAUDITS_EVENTS_TOPIC_ARN": topic.topic_arn}
+        )
+        topic.grant_publish(self.relay_function)
+        events.Rule(
+            self,
+            "RelaySchedule",
+            description=f"Publish {self.service} outbox events (005 plan A3)",
+            schedule=events.Schedule.rate(Duration.minutes(1)),
+            targets=[targets.LambdaFunction(self.relay_function, retry_attempts=0)],
+        )
+        return self.relay_function
+
+    def add_consumer(self, queue: sqs.IQueue) -> lambda_.DockerImageFunction:
+        """Applies the events routed to this service, ten at a time; a failed one is retried
+        alone and moves to the dead-letter queue after five tries (plan A4)."""
+        self.consumer_function = self._event_function("Consumer", "consumer", "consumer_app", {})
+        self.consumer_function.add_event_source(
+            event_sources.SqsEventSource(queue, batch_size=10, report_batch_item_failures=True)
+        )
+        return self.consumer_function
 
     def _allow_into(
         self, target: ec2.ISecurityGroup, source: ec2.Connections, construct_id: str, who: str

@@ -15,6 +15,7 @@ CONTEXT = {
     "platform_image_tag": "platform-tag",
     "forms_image_tag": "forms-tag",
     "schedules_image_tag": "schedules-tag",
+    "audits_image_tag": "audits-tag",
 }
 
 
@@ -52,6 +53,8 @@ def test_api_migration_and_extend_functions_run_the_schedules_image(
         "getaudits-dev-schedules-api",
         "getaudits-dev-schedules-migrate",
         "getaudits-dev-schedules-extend",
+        "getaudits-dev-schedules-relay",  # 005 T17
+        "getaudits-dev-schedules-consumer",
     }
     for props in found.values():
         assert props["PackageType"] == "Image"
@@ -86,8 +89,9 @@ def test_api_verifies_platform_grants(template: assertions.Template) -> None:
 
 def test_daily_rule_runs_the_extend_function_at_two_utc(template: assertions.Template) -> None:
     rules = template.find_resources("AWS::Events::Rule")
-    assert len(rules) == 1
-    props = next(iter(rules.values()))["Properties"]
+    daily = [r for r in rules.values() if "Extend" in json.dumps(r["Properties"]["Targets"])]
+    assert len(daily) == 1
+    props = daily[0]["Properties"]
     assert props["ScheduleExpression"] == "cron(0 2 * * ? *)"
     assert props["State"] == "ENABLED"
     assert "ExtendFunction" in json.dumps(props["Targets"])
