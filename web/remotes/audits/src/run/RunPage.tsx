@@ -1,10 +1,17 @@
-import { Button, EmptyState, ErrorPanel, PageHeader, SearchBox, Spinner } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, PageHeader, SearchBox, Spinner, useToast } from "@getaudits/ui-kit";
 import { visibleQuestions } from "@getaudits/checklist";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useAuditsClient } from "../api/client";
 import { ApiFailure, isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
-import { getAuditApiAuditsAuditsAuditIdGet, saveAnswersApiAuditsAuditsAuditIdAnswersPut } from "../api/generated/audits/sdk.gen";
+import {
+  addAttachmentApiAuditsAuditsAuditIdAttachmentsPost,
+  attachmentLinkApiAuditsAttachmentsAttachmentIdLinkGet,
+  completeAttachmentApiAuditsAttachmentsAttachmentIdCompletePost,
+  getAuditApiAuditsAuditsAuditIdGet,
+  removeAttachmentApiAuditsAttachmentsAttachmentIdRemovePost,
+  saveAnswersApiAuditsAuditsAuditIdAnswersPut,
+} from "../api/generated/audits/sdk.gen";
 import type { AuditOut } from "../api/generated/audits/types.gen";
 import { RATING_LABEL } from "../list/auditsApi";
 import { SaveQueue, type Change, type PendingStore, type QueueState } from "./queue";
@@ -22,7 +29,10 @@ import {
   type Entries,
   type RunBox,
 } from "./runModel";
-import { deviceStores } from "./store";
+import { Attachments } from "./attachments/Attachments";
+import { OFFLINE, postForm, type UploadDeps } from "./attachments/uploader";
+import { useAttachments } from "./attachments/useAttachments";
+import { deviceStores, type FileStore } from "./store";
 
 const STATUS_TEXT: Record<QueueState["status"], string> = {
   saved: "All changes saved",
@@ -37,6 +47,10 @@ export type RunPageProps = {
   root: string;
   /** Where waiting changes are kept; IndexedDB unless a test passes one. */
   store?: PendingStore;
+  /** Where files wait to upload; IndexedDB unless a test passes one. */
+  files?: FileStore;
+  /** Posts an upload form to the file store; the browser's fetch unless a test passes one. */
+  post?: UploadDeps["post"];
   /** Queue timing, for tests. */
   debounceMs?: number;
 };
@@ -51,7 +65,18 @@ function applyChange(entries: Entries, c: Change): Entries {
 }
 
 /** Run an in-progress audit: answer, note, save as you go, work offline (005 T13, T14). */
-export function RunPage({ root, store, debounceMs }: RunPageProps) {
+/** Runs an SDK call for an attachment, marking a lost connection so the file waits. */
+async function call<T>(promise: Parameters<typeof unwrap<T>>[0]): Promise<T> {
+  try {
+    return await unwrap(promise);
+  } catch (err) {
+    const p = problemOf(err);
+    if (err instanceof ApiFailure && p.status === 0) throw OFFLINE;
+    throw { kind: "refused", message: p.message };
+  }
+}
+
+export function RunPage({ root, store, files, post = postForm, debounceMs }: RunPageProps) {
   const { auditId = "" } = useParams();
   const client = useAuditsClient();
   const [audit, setAudit] = useState<AuditOut | null>(null);
@@ -63,6 +88,45 @@ export function RunPage({ root, store, debounceMs }: RunPageProps) {
   const [pageIndex, setPageIndex] = useState(0);
   const [search, setSearch] = useState("");
   const queueRef = useRef<SaveQueue | null>(null);
+  const [stores, setStores] = useState<{ changes: PendingStore; files: FileStore } | null>(
+    store && files ? { changes: store, files } : null,
+  );
+  const toast = useToast();
+  const waitingFiles = useRef(0);
+
+  useEffect(() => {
+    if (store && files) return;
+    let live = true;
+    void deviceStores().then((s) => {
+      if (!live) return;
+      setDurable(s.durable);
+      setStores({ changes: store ?? s.changes, files: files ?? s.files });
+    });
+    return () => {
+      live = false;
+    };
+  }, [store, files]);
+
+  const uploadDeps = useMemo(
+    () => ({
+      add: (id: string, body: Parameters<UploadDeps["add"]>[1]) =>
+        call(addAttachmentApiAuditsAuditsAuditIdAttachmentsPost({ client, path: { audit_id: id }, body })),
+      post,
+      complete: (id: string) => call(completeAttachmentApiAuditsAttachmentsAttachmentIdCompletePost({ client, path: { attachment_id: id } })),
+      remove: (id: string) => call(removeAttachmentApiAuditsAttachmentsAttachmentIdRemovePost({ client, path: { attachment_id: id } })),
+      link: async (id: string) => (await call(attachmentLinkApiAuditsAttachmentsAttachmentIdLinkGet({ client, path: { attachment_id: id } }))).url,
+    }),
+    [client, post],
+  );
+  const initialAttachments = useMemo(() => audit?.attachments ?? [], [audit]);
+  const attachments = useAttachments(
+    auditId,
+    initialAttachments,
+    audit?.status === "in_progress" ? (stores?.files ?? null) : null,
+    uploadDeps,
+    (message) => toast.show({ message, tone: "error" }),
+  );
+  waitingFiles.current = attachments.waiting.length;
 
   useEffect(() => {
     const abort = new AbortController();
@@ -114,20 +178,12 @@ export function RunPage({ root, store, debounceMs }: RunPageProps) {
 
   // One queue per loaded audit revision; a reload starts a fresh one.
   useEffect(() => {
-    if (!audit || audit.status !== "in_progress") return;
+    if (!audit || audit.status !== "in_progress" || !stores) return;
     let queue: SaveQueue | null = null;
     let unsubscribe = () => {};
     let cancelled = false;
     (async () => {
-      let pending: PendingStore;
-      if (store) pending = store;
-      else {
-        const stores = await deviceStores();
-        pending = stores.changes;
-        if (!cancelled) setDurable(stores.durable);
-      }
-      if (cancelled) return;
-      queue = new SaveQueue(audit.id, audit.revision, send, pending, debounceMs === undefined ? {} : { debounceMs });
+      queue = new SaveQueue(audit.id, audit.revision, send, stores.changes, debounceMs === undefined ? {} : { debounceMs });
       queueRef.current = queue;
       unsubscribe = queue.subscribe(setQueueState);
       setQueueState(queue.current);
@@ -140,12 +196,12 @@ export function RunPage({ root, store, debounceMs }: RunPageProps) {
       queue?.dispose();
       queueRef.current = null;
     };
-  }, [audit, send, store, debounceMs]);
+  }, [audit, send, stores, debounceMs]);
 
   useEffect(() => {
     const online = () => queueRef.current?.flush();
     const leave = (e: BeforeUnloadEvent) => {
-      if (queueRef.current?.current.waiting) {
+      if (queueRef.current?.current.waiting || waitingFiles.current) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -190,8 +246,6 @@ export function RunPage({ root, store, debounceMs }: RunPageProps) {
     setEntries((e) => applyChange(e, c));
     queueRef.current?.add(c);
   };
-  const photosOn = (questionId: string) =>
-    (audit.attachments ?? []).filter((a) => a.questionId === questionId && a.kind === "photo").length;
 
   const done = progress(content, entries);
   const live = content.scoring ? runningScore(content, entries) : null;
@@ -212,10 +266,11 @@ export function RunPage({ root, store, debounceMs }: RunPageProps) {
             key={q.id}
             question={q}
             entry={entries[q.id]}
-            photos={photosOn(q.id)}
+            photos={attachments.photosFor(q.id)}
             readOnly={readOnly}
             onValue={(value) => change(value === null ? { questionId: q.id, clear: true } : { questionId: q.id, value })}
             onNote={(note) => change({ questionId: q.id, note })}
+            attachments={<Attachments questionId={q.id} label={q.text?.trim() || "Untitled question"} api={attachments} readOnly={readOnly} />}
           />
         ))}
       </section>

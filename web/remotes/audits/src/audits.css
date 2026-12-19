@@ -285,3 +285,77 @@
   cursor: pointer;
   justify-self: start;
 }
+
+/* Attachments on the run screen (005 T15). */
+.ga-audits-attachments {
+  display: grid;
+  gap: var(--ga-space-2);
+}
+
+.ga-audits-attachments__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ga-space-2);
+}
+
+.ga-audits-attachment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ga-space-2);
+}
+
+.ga-audits-attachment__open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ga-color-link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ga-audits-attachment__thumb {
+  width: 4rem;
+  height: 4rem;
+  object-fit: cover;
+  border: 1px solid var(--ga-color-border);
+}
+
+.ga-audits-attachment__large {
+  max-width: 100%;
+  max-height: 70vh;
+}
+
+.ga-audits-attachment__state {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-audits-attachments__add {
+  display: flex;
+  gap: var(--ga-space-2);
+}
+
+.ga-audits-attachments__pick {
+  padding: var(--ga-space-2) var(--ga-space-3);
+  border: 1px solid var(--ga-color-border);
+  color: var(--ga-color-text);
+  cursor: pointer;
+}
+
+.ga-visually-hidden:focus-visible + .ga-audits-attachments__pick,
+.ga-audits-attachment__open:focus-visible {
+  outline: 2px solid var(--ga-color-focus);
+  outline-offset: 2px;
+}
+
+.ga-audits-attachments__problems {
+  margin: 0;
+  padding-left: var(--ga-space-4);
+  color: var(--ga-color-danger-text);
+}
