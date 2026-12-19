@@ -17,5 +17,6 @@ ENV AWS_LWA_PORT=8080 AWS_LWA_READINESS_CHECK_PATH=/api/forms/health \
     PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
+COPY services/forms/migrations /app/migrations
 EXPOSE 8080
 CMD ["uvicorn", "getaudits_forms.main:app", "--host", "0.0.0.0", "--port", "8080"]

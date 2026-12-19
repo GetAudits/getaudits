@@ -142,6 +142,56 @@ export async function setVersion(
   return { name, from, to: version, entry, written: true, ...(historyWarning ? { historyWarning } : {}) };
 }
 
+/** What a remote's own `remote.json` holds: its entry without the version fields. */
+export type RemoteDefinition = Omit<RemoteEntry, "version" | "entry">;
+
+/**
+ * Adds a remote that is not yet in the manifest (its first release), pointing at an uploaded
+ * version under `siteUrl`. Creates the manifest when there is none. A remote already listed is
+ * left as it is, at any version, so a pipeline can run this on every deploy and then
+ * `setVersion`. The write is conditional, like every other change.
+ */
+export async function addRemote(
+  store: ObjectStore,
+  remote: RemoteDefinition,
+  version: string,
+  siteUrl: string,
+  now: () => Date = () => new Date(),
+): Promise<Change> {
+  if (!SEMVER.test(version)) throw new ReleaseError(`"${version}" is not a version like 1.2.0.`);
+  let site: URL;
+  try {
+    site = new URL(siteUrl);
+  } catch {
+    throw new ReleaseError(`"${siteUrl}" is not a site address like https://example.com.`);
+  }
+  const existing = await store.get(MANIFEST_KEY);
+  const { manifest, etag } = existing
+    ? await readManifest(store)
+    : { manifest: { schema: 1, remotes: [] } as RemotesManifest, etag: null };
+  const current = manifest.remotes.find((r) => r.name === remote.name);
+  if (current) {
+    // Already listed: nothing to add. Pipelines run add-remote on every deploy, then set-version.
+    return { name: remote.name, from: current.version, to: current.version, entry: current.entry, written: false };
+  }
+  if (!(await store.exists(assetKey(remote.name, version)))) {
+    throw new ReleaseError(
+      `${remote.name} ${version} has no assets at ${assetKey(remote.name, version)} in ${store.description}; upload it first. Nothing was changed.`,
+    );
+  }
+  const base = site.toString().replace(/\/+$/, "");
+  const entry = `${base}/${assetKey(remote.name, version)}`;
+  const updated: RemotesManifest = {
+    ...manifest,
+    remotes: [...manifest.remotes, { ...remote, version, entry }],
+  };
+  const check = validateRemotesManifest(updated);
+  if (!check.ok) throw new ReleaseError(`The change would make ${MANIFEST_KEY} invalid: ${check.errors.join("; ")}`);
+  await store.put(MANIFEST_KEY, serialise(updated), { ...MANIFEST_PUT, ifMatch: etag });
+  const historyWarning = await appendHistory(store, { name: remote.name, from: "none", to: version, at: now().toISOString() });
+  return { name: remote.name, from: "none", to: version, entry, written: true, ...(historyWarning ? { historyWarning } : {}) };
+}
+
 /**
  * Rolls a remote back. With a version this is `setVersion`; without one it goes back to the
  * version the history file records before the current one.

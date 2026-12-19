@@ -27,35 +27,40 @@ Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the 
 | `PLATFORM_ECR_REPOSITORY` | `getaudits-dev-platform` | base stack output `ImageRepository` |
 | `PLATFORM_API_FUNCTION` | `getaudits-dev-platform-api` | platform stack output `ApiFunctionName` |
 | `PLATFORM_MIGRATE_FUNCTION` | `getaudits-dev-platform-migrate` | platform stack output `MigrateFunctionName` |
+| `FORMS_ECR_REPOSITORY` | `getaudits-dev-forms` | base stack output `FormsImageRepository` |
+| `FORMS_API_FUNCTION` | `getaudits-dev-forms-api` | forms stack output `ApiFunctionName` |
+| `FORMS_MIGRATE_FUNCTION` | `getaudits-dev-forms-migrate` | forms stack output `MigrateFunctionName` |
 | `REVIEW_BOT` | `on` to start the review bot (optional; it spends Actions minutes on every pull request) | your decision, with the secret `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` |
 
 Once `AWS_DEPLOY_ROLE_ARN` is set, a push to `main` also runs the checks the deploys depend on in `ci.yml`; before that, a push to `main` runs nothing (the pull request already ran every check).
 
 ## 3. First deploy, in order
 
-The platform functions need an image in the repository before they can be created (the repository is in the base stack for that reason), and the base stack needs the platform API's domain for its `/api/platform/*` route. So the order is:
+Each service's functions need an image in its repository before they can be created (the repositories are in the base stack for that reason), the forms stack needs the platform API (it verifies the platform's access grants), and the base stack needs each API's domain for its `/api/platform/*` and `/api/forms/*` routes. Every `cdk` command takes both image tags (`-c platform_image_tag=<tag> -c forms_image_tag=<tag>`). So the order is:
 
 1. [ ] `cdk bootstrap` the account and region (once per account and region).
-2. [ ] Deploy **`getaudits-<stage>-base`**: `cd infra && npx --yes aws-cdk@2.1151.0 deploy getaudits-dev-base -c stage=dev -c region=<region> -c platform_image_tag=first`. Termination protection is on. Note the outputs, including `ImageRepository`.
-3. [ ] Push the **first image** to that repository: `aws ecr get-login-password | docker login --username AWS --password-stdin <registry>`, then `docker build -f services/platform/Dockerfile -t <registry>/getaudits-dev-platform:first .` and `docker push <registry>/getaudits-dev-platform:first`.
-4. [ ] Deploy **`getaudits-<stage>-platform`** with `-c platform_image_tag=first`. Note the output `ApiDomain`.
+2. [ ] Deploy **`getaudits-<stage>-base`**: `cd infra && npx --yes aws-cdk@2.1151.0 deploy getaudits-dev-base -c stage=dev -c region=<region> -c platform_image_tag=first -c forms_image_tag=first`. Termination protection is on. Note the outputs, including `ImageRepository` and `FormsImageRepository`.
+3. [ ] Push the **first image** to that repository: `aws ecr get-login-password | docker login --username AWS --password-stdin <registry>`, then `docker build -f services/platform/Dockerfile -t <registry>/getaudits-dev-platform:first .` and `docker push <registry>/getaudits-dev-platform:first`. Do the same for the forms image: `docker build -f services/forms/Dockerfile -t <registry>/getaudits-dev-forms:first .` and push it.
+4. [ ] Deploy **`getaudits-<stage>-platform`**. Note the outputs `ApiDomain` and `AccessGrantKeyId` (the KMS key that signs access grants, ES256; it is kept if the stack is deleted).
 5. [ ] Invoke the migration function once: `aws lambda invoke --function-name getaudits-dev-platform-migrate --payload '{}' --cli-binary-format raw-in-base64-out out.json`; `out.json` must say `"status":"ok"`.
-6. [ ] Deploy **base again** with `-c platform_api_domain=<ApiDomain>`, which adds the CloudFront route to the API.
-7. [ ] Set the repository variables (section 2), then merge to `main` (or re-run the workflows) and approve the deploy jobs: host first, then the configuration remote. The first remote deploy writes `remotes.json` from `web/remotes/configuration/remote.json`.
-8. [ ] Create a tenant and the first users: seed the tenant in the database (see `getaudits_platform.seed` for the shape; do not use the demo seed in a shared stage), create each Cognito user with the custom attribute `tenant_id` set to the tenant's id, and add the matching user row with `auth_subject` equal to the Cognito `sub`.
+6. [ ] Deploy **`getaudits-<stage>-forms`** (feature 003). Note its `ApiDomain`. Invoke its migration function the same way (`getaudits-dev-forms-migrate`); `out.json` must say `"status":"ok"`.
+7. [ ] Deploy **base again** with `-c platform_api_domain=<platform ApiDomain> -c forms_api_domain=<forms ApiDomain>`, which adds the CloudFront routes to both APIs.
+8. [ ] Set the repository variables (section 2), then merge to `main` (or re-run the workflows) and approve the deploy jobs: host first, then the configuration and forms remotes. A remote's first deploy adds its entry to `remotes.json` from its `remote.json` (`manifest.mjs add-remote`, a conditional write; it creates `remotes.json` when there is none); later deploys leave the entry and move it with `set-version`.
+9. [ ] Create a tenant and the first users: seed the tenant in the database (see `getaudits_platform.seed` for the shape; do not use the demo seed in a shared stage), create each Cognito user with the custom attribute `tenant_id` set to the tenant's id, and add the matching user row with `auth_subject` equal to the Cognito `sub`.
 
-9. [ ] **Inviting people (feature 002).** The platform stack sets `GETAUDITS_IDENTITY=cognito` and `GETAUDITS_USER_POOL_ID`, and lets the API function call `AdminCreateUser`, `AdminDisableUser` and `AdminEnableUser` on that user pool only. After the first admin exists (step 8, with the Owner role), invite the rest from Configuration, Users: Cognito creates each person with `custom:tenant_id` set and sends the invite email. Archiving a person disables them in Cognito; restoring enables them.
+10. [ ] **Inviting people (feature 002).** The platform stack sets `GETAUDITS_IDENTITY=cognito` and `GETAUDITS_USER_POOL_ID`, and lets the API function call `AdminCreateUser`, `AdminDisableUser` and `AdminEnableUser` on that user pool only. After the first admin exists (step 8, with the Owner role), invite the rest from Configuration, Users: Cognito creates each person with `custom:tenant_id` set and sends the invite email. Archiving a person disables them in Cognito; restoring enables them.
    - [ ] Invite a test address you can read and confirm the invite email arrives, the temporary password works, and the first sign-in asks for a new password.
    - [ ] Cognito's built-in email has a low daily sending limit (check the current quota in the AWS documentation). Before inviting many people, connect the user pool to Amazon SES in the same region; this is a separate decision for you.
    - [ ] Licence seats: a tier with no limit is not limited. To set one, run `uv run python -m getaudits_platform.support seats --tenant <tenant id> --tier FULL --seats <n>` with `GETAUDITS_SUPPORT_DATABASE_URL` set to the database owner url (the master secret `DatabaseMasterSecret` in the base stack), from a machine that can reach the database inside the VPC. To move the Owner, use `support transfer-owner --tenant <tenant id> --to <email>`.
 
-Later platform stack deploys must pass the tag that is live (`-c platform_image_tag=<tag>`), or CloudFormation moves the functions back to the tag in the template; the pipeline moves them to each new image (plan A26).
+Later service stack deploys must pass the tags that are live (`-c platform_image_tag=<tag> -c forms_image_tag=<tag>`), or CloudFormation moves the functions back to the tags in the template; the pipeline moves them to each new image (plan A26).
 
 ## 4. Checks that need a real account
 
 - [ ] **Cognito and `tenant_id`.** Sign in through the hosted UI and confirm the access token carries `tenant_id` (pre token trigger, event version 2). Access token customisation needs the Essentials plan, which the base stack selects; tier availability was not verified (plan risk R7). If the claim is missing, the fallback in the plan is the ID token.
 - [ ] **CloudFront caching.** `/remotes.json` is fetched fresh after a release (cache policy with minimum and default TTL 0); `/remotes/<name>/<version>/` files cache long; an app route such as `/configuration/locations` returns the page shell, and a missing remote file returns 404.
-- [ ] **RDS Proxy pinning.** Use the app for a few minutes, then check the CloudWatch metric `DatabaseConnectionsCurrentlySessionPinned` for the platform proxy: it should stay at 0. The alarm `PinnedConnections` fires above 0 (plan R3).
+- [ ] **RDS Proxy pinning.** Use the app for a few minutes, then check the CloudWatch metric `DatabaseConnectionsCurrentlySessionPinned` for the platform and forms proxies: it should stay at 0. The alarm `PinnedConnections` fires above 0 (plan R3).
+- [ ] **Access grants (feature 003).** Sign in, open Forms, and confirm the forms calls succeed: the host asks the platform for a grant (`GET /api/platform/me/access-grant`), the platform signs it with the KMS key, and the forms service checks it against `/api/platform/access-keys.json`. A user without checklist access gets 403 from the forms API. Signing happens once per user and service every 5 minutes; note the grant request time (003 plan R3).
 - [ ] **Migration on deploy.** Approve a platform deploy and confirm the job stops, and the API keeps its image, when the migration answers anything but ok.
 - [ ] **Rollback.** `manifest.mjs rollback configuration --store s3://<web bucket>`, invalidate `/remotes.json`, reload: the earlier version loads and the host files are unchanged.
 - [ ] **Size on a real phone.** The budgets (host 180 KB, remote 50 KB, first page load 220 KB, compressed) are checked in CI; load the site on a mid-range phone over a field-grade connection and note the time to the first screen (plan, Field first).
@@ -64,5 +69,5 @@ Later platform stack deploys must pass the tag that is live (`-c platform_image_
 ## 5. Rolling back
 
 - A remote: section "Release and rollback of a remote" in the README.
-- The platform service: point both functions at the previous image tag (`aws lambda update-function-code --image-uri <registry>/getaudits-dev-platform:<previous tag>`). Migrations are not rolled back by this; a migration that must be undone needs a new migration.
+- A service (platform or forms): point both of its functions at the previous image tag (`aws lambda update-function-code --image-uri <registry>/getaudits-dev-platform:<previous tag>`). Migrations are not rolled back by this; a migration that must be undone needs a new migration.
 - The host: re-run the host workflow on the previous commit and approve its deploy.

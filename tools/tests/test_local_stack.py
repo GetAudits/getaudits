@@ -44,6 +44,15 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
         # Invitations from the fake identity start empty on every prepare (T17).
         assert (tmp_path / "invites.jsonl").read_text(encoding="utf-8") == ""
 
+        # 003 T17: the forms schema is migrated in the same database, and an ES256 key file
+        # exists for the platform's local grant signer.
+        with psycopg.connect(stack.forms_url(ADMIN_URL, name)) as conn:
+            assert conn.execute("SELECT current_user").fetchone() == ("forms_app",)
+            assert conn.execute("SELECT count(*) FROM forms.checklists").fetchone() == (0,)
+        from getaudits_shared.access_grant import LocalSigner
+
+        assert LocalSigner.from_pem_file(tmp_path / stack.ACCESS_KEY).public_key() is not None
+
         # The platform role can sign in with the stack's url and sees rows only with a tenant set.
         app_url = stack.app_url(ADMIN_URL, name)
         with psycopg.connect(app_url) as conn:
@@ -74,3 +83,18 @@ def test_platform_environment_points_at_the_issuer_and_database() -> None:
     # Invitations go to the fake identity, whose log the issuer reads (002 T17).
     assert env["GETAUDITS_IDENTITY"] == "fake"
     assert env["GETAUDITS_FAKE_IDENTITY_LOG"].endswith("invites.jsonl")
+
+    # 003 T17: the platform signs access grants with the stack's local key.
+    assert env["GETAUDITS_ACCESS_SIGNER"] == "local"
+    assert env["GETAUDITS_ACCESS_KEY_FILE"].endswith(stack.ACCESS_KEY)
+
+
+def test_forms_environment_verifies_grants_from_the_platform() -> None:
+    env = stack.forms_env(ADMIN_URL, "getaudits_e2e")
+    assert "forms_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_DATABASE_URL"].endswith("/getaudits_e2e")
+    assert env["GETAUDITS_COGNITO_ISSUER"] == f"http://127.0.0.1:{stack.ISSUER_PORT}"
+    assert env["GETAUDITS_ACCESS_JWKS_URL"] == (
+        f"http://127.0.0.1:{stack.PLATFORM_PORT}/api/platform/access-keys.json"
+    )
+    assert stack.FORMS_PORT == 8703

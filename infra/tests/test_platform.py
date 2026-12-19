@@ -9,7 +9,12 @@ from app import build_app
 from aws_cdk import assertions
 
 REGION = "test-region-1"
-CONTEXT = {"stage": "dev", "region": REGION, "platform_image_tag": "test-tag"}
+CONTEXT = {
+    "stage": "dev",
+    "region": REGION,
+    "platform_image_tag": "test-tag",
+    "forms_image_tag": "forms-tag",
+}
 
 
 @pytest.fixture(scope="module")
@@ -176,3 +181,31 @@ def test_master_password_is_url_safe() -> None:
     secret = next(iter(base.find_resources("AWS::SecretsManager::Secret").values()))
     generate = secret["Properties"]["GenerateSecretString"]
     assert generate.get("ExcludePunctuation") is True
+
+
+def test_access_grant_signing_key_is_an_ec_p256_sign_key(template: assertions.Template) -> None:
+    """003 T16 (plan A4): grants are signed with ES256 by a KMS key in this stack."""
+    template.resource_count_is("AWS::KMS::Key", 1)
+    template.has_resource_properties(
+        "AWS::KMS::Key", {"KeySpec": "ECC_NIST_P256", "KeyUsage": "SIGN_VERIFY"}
+    )
+    env = functions(template)["getaudits-dev-platform-api"]["Environment"]["Variables"]
+    assert env["GETAUDITS_ACCESS_SIGNER"] == "kms"
+    assert "GETAUDITS_ACCESS_KMS_KEY_ID" in env
+
+
+def test_api_may_only_sign_and_read_the_public_key_of_its_own_key(
+    template: assertions.Template,
+) -> None:
+    kms = []
+    for policy in template.find_resources("AWS::IAM::Policy").values():
+        for statement in policy["Properties"]["PolicyDocument"]["Statement"]:
+            actions = statement["Action"]
+            actions = actions if isinstance(actions, list) else [actions]
+            if any(str(a).startswith("kms:") for a in actions):
+                kms.append(statement)
+    assert len(kms) == 1
+    assert sorted(kms[0]["Action"]) == ["kms:GetPublicKey", "kms:Sign"]
+    resource = json.dumps(kms[0]["Resource"])
+    assert "*" not in resource
+    assert "AccessGrantKey" in resource

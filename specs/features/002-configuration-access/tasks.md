@@ -39,7 +39,7 @@ RPI phase 2 output, phase 3 input. Each task is small enough to finish and verif
 | # | Task | FR / AC | Files | Done when | Status |
 |---|---|---|---|---|---|
 | T19 | Migration 0009 and API: associations (scope, checklists static or dynamic, company, locations, custom fields, name defaults and numbering), department checklists, checklist tag counts, via the form service's checklist API | FR-002-31, 40 to 43; AC-002-21, 22 | `migrations/versions/0009_*.py`, `routes/associations.py`, tests | AC-002-21 and 22 pass | blocked (003) |
-| T20 | Screens: associations list and form, department checklist picker, checklist data access in the permission builder | FR-002-25, 40 to 43; AC-002-23 | `web/remotes/configuration/src/associations/*`, `departments/*`, `permissions/*` | remote tests pass | blocked (003) |
+| T20 | Screens: associations list and form, department checklist picker, checklist data access in the permission builder | FR-002-25, 40 to 43; AC-002-23 | `web/remotes/configuration/src/associations/*`, `departments/*`, `permissions/*`, `web/e2e/tests/forms.spec.ts` | remote tests pass; end to end: a set limited to one checklist shows only that checklist in the Template builder (003 AC-003-07, moved here by 003 T17) | blocked (003) |
 
 ## Implementation log
 

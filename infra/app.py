@@ -3,8 +3,9 @@
     cdk synth -c stage=dev -c region=<region>        (or stage=pilot)
 
 The region comes only from context, never a literal (plan A5). Optional context:
-`platform_api_domain` adds the CloudFront behaviour for /api/platform/* once the platform
-stack exists (runbook, T29).
+`platform_api_domain` and `forms_api_domain` add the CloudFront behaviours for /api/platform/*
+and /api/forms/* once those stacks exist (runbook). Each service stack needs the image tag that
+is live: `platform_image_tag`, `forms_image_tag`.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from collections.abc import Mapping
 
 import aws_cdk as cdk
 from stacks.base import BaseStack
+from stacks.forms import FormsStack
 from stacks.platform import PlatformStack
 
 STAGES = ("dev", "pilot")
@@ -27,26 +29,39 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         raise ValueError(f"context stage must be one of {', '.join(STAGES)}, got {stage!r}")
     if not region:
         raise ValueError("context region is required (cdk synth -c region=<region>)")
-    image_tag = app.node.try_get_context("platform_image_tag")
-    if not image_tag:
-        raise ValueError(
-            "context platform_image_tag is required: the platform image tag that is live "
-            "(cdk synth -c platform_image_tag=<tag>)"
-        )
+    tags = {}
+    for service in ("platform", "forms"):
+        tag = app.node.try_get_context(f"{service}_image_tag")
+        if not tag:
+            raise ValueError(
+                f"context {service}_image_tag is required: the {service} image tag that is live "
+                f"(cdk synth -c {service}_image_tag=<tag>)"
+            )
+        tags[service] = tag
     env = cdk.Environment(region=region)
     base = BaseStack(
         app,
         f"getaudits-{stage}-base",
         stage=stage,
         platform_api_domain=app.node.try_get_context("platform_api_domain"),
+        forms_api_domain=app.node.try_get_context("forms_api_domain"),
         env=env,
     )
-    PlatformStack(
+    platform = PlatformStack(
         app,
         f"getaudits-{stage}-platform",
         base=base,
         stage=stage,
-        image_tag=image_tag,
+        image_tag=tags["platform"],
+        env=env,
+    )
+    FormsStack(
+        app,
+        f"getaudits-{stage}-forms",
+        base=base,
+        platform=platform,
+        stage=stage,
+        image_tag=tags["forms"],
         env=env,
     )
     cdk.Tags.of(app).add("project", "getaudits")

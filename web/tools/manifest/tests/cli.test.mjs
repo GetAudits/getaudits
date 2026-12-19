@@ -66,6 +66,25 @@ describe("getaudits-manifest CLI", () => {
     expect(err.join("\n")).toMatch(/S3 store needs an S3 client/);
   });
 
+  it("add-remote adds a new remote from its remote.json (003 T16)", async () => {
+    await upload("forms", "1.0.0");
+    const file = join(root, "forms-remote.json");
+    await writeFile(
+      file,
+      JSON.stringify({ name: "forms", label: "Forms", path: "forms", requires: { anyFeature: ["feat:checklists"] } }),
+      "utf8",
+    );
+    const args = ["add-remote", file, "1.0.0", "--site", "https://site.example", "--store", root];
+    expect(await run(args, deps())).toBe(0);
+    expect(out).toContain("forms: none -> 1.0.0");
+    const written = JSON.parse(await readFile(join(root, "remotes.json"), "utf8"));
+    expect(written.remotes.map((r) => r.name)).toEqual(["configuration", "forms"]);
+    // Without --site, or with an unreadable remote.json, it refuses.
+    expect(await run(["add-remote", file, "1.0.0", "--store", root], deps())).toBe(1);
+    expect(await run(["add-remote", join(root, "missing.json"), "1.0.0", "--site", "https://site.example", "--store", root], deps())).toBe(1);
+    expect(err.join("\n")).toMatch(/--site/);
+  });
+
   it("prints usage for help", async () => {
     expect(await run(["--help"], deps())).toBe(0);
     expect(out[0]).toMatch(/^Usage: getaudits-manifest/);

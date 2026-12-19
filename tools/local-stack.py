@@ -4,6 +4,7 @@
                                                   seeded; writes web/e2e/.stack/{seed,users}.json
     uv run python tools/local-stack.py issuer     fake token issuer on 127.0.0.1:8701
     uv run python tools/local-stack.py platform   platform service (uvicorn) on 127.0.0.1:8702
+    uv run python tools/local-stack.py forms      forms service (uvicorn) on 127.0.0.1:8703
 
 Postgres comes from docker compose (`docker compose up -d`, port 5433) or
 GETAUDITS_TEST_DATABASE_URL. Local only: throwaway passwords, nothing leaves this machine.
@@ -27,6 +28,7 @@ from sqlalchemy.engine import make_url
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM_DIR = ROOT / "services" / "platform"
+FORMS_DIR = ROOT / "services" / "forms"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -35,8 +37,12 @@ INVITES = "invites.jsonl"
 DATABASE_PATTERN = re.compile(r"(getaudits_e2e|ga_e2e_test_[0-9a-f]{8})")
 # Same throwaway value as the platform tests: the role is cluster-wide, so both must agree.
 APP_PASSWORD = "platform-app-local-test"  # noqa: S105 (local test cluster only)
+FORMS_PASSWORD = "forms-app-local-test"  # noqa: S105 (same value as the forms tests)
+# The platform's local access grant signer (003 plan A4); written fresh on every prepare.
+ACCESS_KEY = "access-grant-key.pem"
 ISSUER_PORT = 8701
 PLATFORM_PORT = 8702
+FORMS_PORT = 8703
 CLIENT_ID = "e2e-client"
 SEED_PREFIX = "E2E"
 
@@ -54,6 +60,17 @@ def with_database(url: str, name: str, user: str | None = None, password: str | 
 
 def app_url(url: str, name: str) -> str:
     return with_database(url, name, "platform_app", APP_PASSWORD)
+
+
+def forms_url(url: str, name: str) -> str:
+    return with_database(url, name, "forms_app", FORMS_PASSWORD)
+
+
+def _upgrade(service_dir: Path, owner_url: str) -> None:
+    cfg = Config(str(service_dir / "alembic.ini"))
+    cfg.set_main_option("script_location", str(service_dir / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", owner_url.replace("%", "%%"))
+    command.upgrade(cfg, "head")
 
 
 def _check_name(name: str) -> None:
@@ -76,14 +93,16 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
     owner_url = with_database(url, name)
-    cfg = Config(str(PLATFORM_DIR / "alembic.ini"))
-    cfg.set_main_option("script_location", str(PLATFORM_DIR / "migrations"))
-    cfg.set_main_option("sqlalchemy.url", owner_url.replace("%", "%%"))
-    command.upgrade(cfg, "head")
+    # Each service migrates its own schema in the one database, as in AWS (003 T17).
+    _upgrade(PLATFORM_DIR, owner_url)
+    _upgrade(FORMS_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
-        conn.execute(
-            sql.SQL("ALTER ROLE platform_app PASSWORD {}").format(sql.Literal(APP_PASSWORD))
-        )
+        for role, password in (("platform_app", APP_PASSWORD), ("forms_app", FORMS_PASSWORD)):
+            conn.execute(
+                sql.SQL("ALTER ROLE {} PASSWORD {}").format(
+                    sql.Identifier(role), sql.Literal(password)
+                )
+            )
 
     from getaudits_platform.seed import seed_demo
 
@@ -97,6 +116,9 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     (out_dir / "seed.json").write_text(json.dumps(seed, indent=2), encoding="utf-8")
     (out_dir / "users.json").write_text(json.dumps(users, indent=2), encoding="utf-8")
     (out_dir / INVITES).write_text("", encoding="utf-8")
+    from getaudits_shared.access_grant import LocalSigner
+
+    LocalSigner.write_new_key(out_dir / ACCESS_KEY)
     return seed
 
 
@@ -110,6 +132,22 @@ def platform_env(url: str, name: str) -> dict[str, str]:
         "GETAUDITS_JWKS_URL": f"{issuer}/.well-known/jwks.json",
         "GETAUDITS_IDENTITY": "fake",
         "GETAUDITS_FAKE_IDENTITY_LOG": str(STACK_DIR / INVITES),
+        "GETAUDITS_ACCESS_SIGNER": "local",
+        "GETAUDITS_ACCESS_KEY_FILE": str(STACK_DIR / ACCESS_KEY),
+    }
+
+
+def forms_env(url: str, name: str) -> dict[str, str]:
+    issuer = f"http://127.0.0.1:{ISSUER_PORT}"
+    return {
+        "GETAUDITS_DATABASE_URL": forms_url(url, name),
+        "GETAUDITS_REGION": "local",
+        "GETAUDITS_COGNITO_ISSUER": issuer,
+        "GETAUDITS_COGNITO_CLIENT_ID": CLIENT_ID,
+        "GETAUDITS_JWKS_URL": f"{issuer}/.well-known/jwks.json",
+        "GETAUDITS_ACCESS_JWKS_URL": (
+            f"http://127.0.0.1:{PLATFORM_PORT}/api/platform/access-keys.json"
+        ),
     }
 
 
@@ -149,13 +187,17 @@ def main(argv: list[str]) -> int:
             ]
         )
     if cmd == "platform":
-        return serve_platform()
+        return serve(
+            "getaudits_platform.main:app", PLATFORM_PORT, platform_env(admin_url(), DATABASE)
+        )
+    if cmd == "forms":
+        return serve("getaudits_forms.main:app", FORMS_PORT, forms_env(admin_url(), DATABASE))
     print(__doc__)
     return 2
 
 
-def serve_platform() -> int:
-    """Runs the platform service on a selector event loop.
+def serve(app: str, port: int, env: dict[str, str]) -> int:
+    """Runs a service on a selector event loop.
 
     psycopg's async mode cannot use the Proactor loop that uvicorn picks on Windows, so the
     server is started here with an explicit selector loop. Lambda runs on Linux and is not
@@ -165,8 +207,8 @@ def serve_platform() -> int:
 
     import uvicorn
 
-    os.environ.update(platform_env(admin_url(), DATABASE))
-    config = uvicorn.Config("getaudits_platform.main:app", host="127.0.0.1", port=PLATFORM_PORT)
+    os.environ.update(env)
+    config = uvicorn.Config(app, host="127.0.0.1", port=port)
     try:
         asyncio.run(uvicorn.Server(config).serve(), loop_factory=asyncio.SelectorEventLoop)
     except KeyboardInterrupt:
