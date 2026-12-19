@@ -15,6 +15,9 @@
     uv run python tools/local-stack.py internal platform
                                                   the platform's internal app on 127.0.0.1:8722
                                                   (places and people for actions, 006 plan A3)
+    uv run python tools/local-stack.py internal audits
+                                                  the audits internal app on 127.0.0.1:8721
+                                                  (submitted audits for reports, 006 plan A4)
     uv run python tools/local-stack.py relay      every second, sends each outbox's pending
                                                   events to the consumers (005 plan A3)
 
@@ -75,6 +78,10 @@ AUDITS_PORT = 8705
 CONSUMER_PORTS = {"audits": 8714, "schedules": 8715, "actions": 8716, "reports": 8717}
 # Internal apps one service calls on another (006 plan A1, A3).
 PLATFORM_INTERNAL_PORT = 8722
+# The audits internal app, which the reports consumer calls (006 plan A4, A16).
+AUDITS_INTERNAL_PORT = 8721
+# Signs report links in the local stack only; AWS reads its own key (006 plan A16).
+REPORT_LINK_KEY = "report-link-key-local-test"
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
 RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions", "reports")
 CLIENT_ID = "e2e-client"
@@ -230,11 +237,31 @@ def audits_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, st
     }
 
 
-def consumer_env(url: str, name: str, service: str) -> dict[str, str]:
+def _blobs_env(stack_dir: Path) -> dict[str, str]:
+    return {
+        "GETAUDITS_LOCAL_BLOBS_DIR": str(stack_dir / BLOBS),
+        "GETAUDITS_LOCAL_BLOBS_SECRET": (stack_dir / BLOBS_SECRET)
+        .read_text(encoding="utf-8")
+        .strip(),
+    }
+
+
+def consumer_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
     env = {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
-    if service == "actions":
+    if service in ("actions", "reports"):
         env["GETAUDITS_PLATFORM_INVOKE_URL"] = f"http://127.0.0.1:{PLATFORM_INTERNAL_PORT}/invoke"
+    if service == "reports":
+        # Reports reads the submitted audit, keeps PDFs in the stack's folder and fetches
+        # photos from the audits API's local file route (006 T20).
+        env.update(_blobs_env(stack_dir))
+        env["GETAUDITS_AUDITS_INVOKE_URL"] = f"http://127.0.0.1:{AUDITS_INTERNAL_PORT}/invoke"
+        env["GETAUDITS_REPORT_LINK_KEY"] = REPORT_LINK_KEY
+        env["GETAUDITS_LOCAL_FILES_ORIGIN"] = f"http://127.0.0.1:{AUDITS_PORT}"
     return env
+
+
+def audits_internal_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    return {"GETAUDITS_DATABASE_URL": audits_url(url, name), **_blobs_env(stack_dir)}
 
 
 def platform_internal_env(url: str, name: str) -> dict[str, str]:
@@ -335,6 +362,12 @@ def main(argv: list[str]) -> int:
             "getaudits_platform.internal_app:app",
             PLATFORM_INTERNAL_PORT,
             platform_internal_env(admin_url(), DATABASE),
+        )
+    if cmd == "internal" and argv[2:] == ["audits"]:
+        return serve(
+            "getaudits_audits.internal_app:app",
+            AUDITS_INTERNAL_PORT,
+            audits_internal_env(admin_url(), DATABASE),
         )
     if cmd == "relay":
         import logging

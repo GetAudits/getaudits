@@ -173,6 +173,7 @@ class FakeInternal:
 
 AUDITS = FakeInternal("audit_id")
 PLATFORM = FakeInternal("location_id")
+LINK_KEY = b"report-link-test-key"
 
 
 @pytest.fixture
@@ -182,7 +183,32 @@ def internal():
 
 
 @pytest.fixture(scope="session")
-def api(migrated_db, fake_issuer):
+def blobs(tmp_path_factory):
+    """The report store the API and the test reporter share (a local folder)."""
+    from getaudits_shared.blobs import LocalBlobStore
+
+    return LocalBlobStore(
+        tmp_path_factory.mktemp("report-files"), b"reports-test-secret", prefix="/api/reports"
+    )
+
+
+@pytest.fixture
+def reporter(blobs, internal):
+    """The consumer's report maker with the fakes, uncompressed so tests can read the PDF."""
+    from getaudits_reports.make import Reporter
+
+    return Reporter(
+        audits=AUDITS,
+        platform=PLATFORM,
+        store=blobs,
+        link_key=LINK_KEY,
+        fetch=lambda url: None,
+        compress=False,
+    )
+
+
+@pytest.fixture(scope="session")
+def api(migrated_db, fake_issuer, blobs):
     import asyncio
 
     from fastapi.testclient import TestClient
@@ -207,6 +233,8 @@ def api(migrated_db, fake_issuer):
         clock=lambda: NOW,
         audits=AUDITS,
         platform=PLATFORM,
+        blob_store=blobs,
+        link_key=LINK_KEY,
     )
     with TestClient(
         app,

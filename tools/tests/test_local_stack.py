@@ -185,3 +185,20 @@ def test_reports_consumer_and_relay_use_the_reports_role() -> None:
     env = stack.consumer_env(ADMIN_URL, "getaudits_e2e", "reports")
     assert "reports_app" in env["GETAUDITS_DATABASE_URL"]
     assert "reports" in stack.RELAY_SCHEMAS
+
+
+def test_reports_consumer_makes_reports_locally(tmp_path: Path) -> None:
+    """006 T20 (plan A16): the reports consumer reads audits and places from the internal apps,
+    keeps PDFs in the stack's folder, signs links and fetches photos from the audits API."""
+    (tmp_path / stack.BLOBS_SECRET).write_text("s3cret\n", encoding="utf-8")
+    env = stack.consumer_env(ADMIN_URL, "getaudits_e2e", "reports", tmp_path)
+    assert env["GETAUDITS_AUDITS_INVOKE_URL"] == "http://127.0.0.1:8721/invoke"
+    assert env["GETAUDITS_PLATFORM_INVOKE_URL"] == "http://127.0.0.1:8722/invoke"
+    assert env["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / stack.BLOBS)
+    assert env["GETAUDITS_LOCAL_BLOBS_SECRET"] == "s3cret"
+    assert env["GETAUDITS_REPORT_LINK_KEY"]
+    assert env["GETAUDITS_LOCAL_FILES_ORIGIN"] == "http://127.0.0.1:8705"
+    internal = stack.audits_internal_env(ADMIN_URL, "getaudits_e2e", tmp_path)
+    assert "audits_app" in internal["GETAUDITS_DATABASE_URL"]
+    assert internal["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / stack.BLOBS)
+    assert stack.AUDITS_INTERNAL_PORT == 8721

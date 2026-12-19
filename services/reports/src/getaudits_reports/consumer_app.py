@@ -5,13 +5,16 @@ the event's tenant transaction. Every copy records the time of the last applied 
 older event never undoes a newer one.
 
 - `audit.submitted`: keep a copy of the submission (scores, place, auditor); a resubmission
-  after a reopen makes the copy current again. T20 adds the report PDF and `report.ready`.
+  after a reopen makes the copy current again. Then make the report PDF, store it and enqueue
+  `report.ready` (T20, `make.Reporter`).
 - `audit.reopened`: the copy and every report of the audit are withdrawn (BR-006-05); a report
   made again after the next submission is a new version.
 - `audit.archived`: the copy is withdrawn, or put back on restore (`archived` false).
 - `action.changed`: keep the latest state of the action for summaries and report actions.
 
-    uvicorn getaudits_reports.consumer_app:app     GETAUDITS_DATABASE_URL from the environment
+    uvicorn getaudits_reports.consumer_app:app     GETAUDITS_DATABASE_URL from the environment,
+                                                  GETAUDITS_AUDITS_FUNCTION or _INVOKE_URL, the
+                                                  report store and link key (make.FilesSettings)
 """
 
 from __future__ import annotations
@@ -24,6 +27,8 @@ from getaudits_shared.consumer import Handler, create_consumer_app
 from getaudits_shared.events import Event
 from psycopg import AsyncCursor
 from psycopg.types.json import Jsonb
+
+from getaudits_reports.make import Reporter
 
 CLOSED = "closed"
 
@@ -125,16 +130,25 @@ async def action_changed(cur: AsyncCursor, event: Event) -> None:
     )
 
 
-HANDLERS: dict[str, Handler] = {
-    "audit.submitted": submitted,
-    "audit.reopened": reopened,
-    "audit.archived": archived,
-    "action.changed": action_changed,
-}
+def make_handlers(reporter: Reporter | None) -> dict[str, Handler]:
+    """The handlers; without a reporter only the copies are kept (tests of the copies)."""
+
+    async def submitted_and_report(cur: AsyncCursor, event: Event) -> None:
+        await submitted(cur, event)
+        if reporter is not None:
+            await reporter.make(cur, event.tenant_id, event.data["audit_id"], event.at)
+
+    return {
+        "audit.submitted": submitted_and_report,
+        "audit.reopened": reopened,
+        "audit.archived": archived,
+        "action.changed": action_changed,
+    }
 
 
-def create_reports_consumer_app(**kwargs: Any) -> FastAPI:
-    return create_consumer_app("reports", HANDLERS, **kwargs)
+def create_reports_consumer_app(reporter: Reporter | None, **kwargs: Any) -> FastAPI:
+    return create_consumer_app("reports", make_handlers(reporter), **kwargs)
 
 
-app = create_reports_consumer_app()
+HANDLERS = make_handlers(None)
+app = create_reports_consumer_app(Reporter.from_settings())

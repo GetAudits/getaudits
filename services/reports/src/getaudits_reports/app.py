@@ -13,8 +13,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
 from getaudits_shared.auth import TokenVerifier
+from getaudits_shared.blobs import BlobStore, LocalBlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.local_files import local_router
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
@@ -22,6 +24,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_reports.internal import Transport, transport_for
+from getaudits_reports.make import FilesSettings, store_for
 from getaudits_reports.routes import reports
 from getaudits_reports.settings import ReportsSettings
 
@@ -48,6 +51,8 @@ def create_app(
     clock: Callable[[], datetime] = utc_now,
     audits: Transport | None = None,
     platform: Transport | None = None,
+    blob_store: BlobStore | None = None,
+    link_key: bytes | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -83,6 +88,15 @@ def create_app(
     # The audits read (answers, version, files) and the platform's place (address), plan A3, A4.
     app.state.audits = audits
     app.state.platform = platform
+    # Report PDFs and logos, and the key that signs 7-day report links (plan A16, A17).
+    if isinstance(settings, ReportsSettings):
+        files = FilesSettings()
+        if blob_store is None:
+            blob_store = store_for(files)
+        if link_key is None and files.report_link_key:
+            link_key = files.report_link_key.encode()
+    app.state.blobs = blob_store
+    app.state.link_key = link_key
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -108,5 +122,8 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(reports.router)
+    router.include_router(reports.public)
+    if isinstance(blob_store, LocalBlobStore):
+        router.include_router(local_router)
     app.include_router(router)
     return app

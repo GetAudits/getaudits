@@ -68,7 +68,12 @@ class FakeS3:
             def read(self):
                 return self.data
 
-        return {"Body": Body(self.objects[kw["Key"]][:32])}
+        data = self.objects[kw["Key"]]
+        return {"Body": Body(data[:32] if "Range" in kw else data)}
+
+    def put_object(self, **kw):
+        self.calls.append(("put", kw))
+        self.objects[kw["Key"]] = kw["Body"]
 
     def delete_object(self, **kw):
         self.calls.append(("delete", kw))
@@ -154,3 +159,22 @@ def test_local_store_needs_the_owning_service_prefix(tmp_path):
         LocalBlobStore(tmp_path, b"secret")  # type: ignore[call-arg]
     store = LocalBlobStore(tmp_path, b"secret", prefix="/api/actions")
     assert store.link("t/a/x", "x.pdf", "application/pdf").startswith("/api/actions/local-files/")
+
+
+def test_s3_put_and_get_whole_files():
+    """006 T20: a service writes its own files (report PDFs) and reads them back (logos)."""
+    s3 = FakeS3()
+    store = S3BlobStore("b", client=s3)
+    store.put("t/a/v1", b"%PDF-1.4 body", "application/pdf")
+    name, kw = s3.calls[-1]
+    assert name == "put"
+    assert (kw["Bucket"], kw["Key"], kw["ContentType"]) == ("b", "t/a/v1", "application/pdf")
+    assert store.get("t/a/v1") == b"%PDF-1.4 body"
+    assert store.get("t/a/missing") is None
+
+
+def test_local_store_put_and_get(tmp_path):
+    store = LocalBlobStore(tmp_path, b"secret", prefix="/api/reports")
+    store.put("t/a/v1", b"%PDF-1.4", "application/pdf")
+    assert store.get("t/a/v1") == b"%PDF-1.4"
+    assert store.get("t/a/v2") is None
