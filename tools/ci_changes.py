@@ -36,6 +36,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
+    # the forms service (feature 003): ruff, pytest against Postgres, and its image
+    "forms": ["services/forms/", "services/shared/", *_PYTHON_ROOT],
+    "forms_image": [
+        "services/forms/Dockerfile",
+        "services/forms/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     # one pnpm install; lint, test and build of the affected workspace packages
     "web": ["web/", *_WEB_ROOT, "services/platform/openapi.json"],
     # a root setting every web package reads: run every package, not only the affected ones
@@ -66,6 +74,7 @@ AREAS: dict[str, list[str]] = {
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/",
+        "services/forms/",
         "services/shared/",
         "tools/local-stack.py",
         "pnpm-lock.yaml",

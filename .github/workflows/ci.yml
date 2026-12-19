@@ -46,6 +46,8 @@ jobs:
     outputs:
       platform: ${{ steps.areas.outputs.platform }}
       image: ${{ steps.areas.outputs.image }}
+      forms: ${{ steps.areas.outputs.forms }}
+      forms_image: ${{ steps.areas.outputs.forms_image }}
       web: ${{ steps.areas.outputs.web }}
       web_all: ${{ steps.areas.outputs.web_all }}
       host: ${{ steps.areas.outputs.host }}
@@ -133,6 +135,37 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.image == 'true'
         run: docker build -f services/platform/Dockerfile -t getaudits-platform:ci .
+
+  forms:
+    needs: changes
+    if: needs.changes.outputs.forms == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: getaudits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GETAUDITS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/getaudits
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check services/forms
+      - run: uv run ruff format --check services/forms
+      - run: uv run pytest services/forms
+      - name: Build the image
+        if: needs.changes.outputs.forms_image == 'true'
+        run: docker build -f services/forms/Dockerfile -t getaudits-forms:ci .
 
   web:
     needs: changes
@@ -276,7 +309,7 @@ jobs:
     # Last node for pull requests: the one result to watch, then the automatic merge (no
     # approval needed, product owner 19-12-2026). It starts only when every job above has
     # finished, so it never polls for long; the short wait covers the review bot, if on.
-    needs: [changes, repo, platform, web, infra, templates, e2e]
+    needs: [changes, repo, platform, forms, web, infra, templates, e2e]
     if: >-
       always() && github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false

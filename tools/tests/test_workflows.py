@@ -17,7 +17,7 @@ import pytest
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 CI = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
 
-CHECK_JOBS = ["repo", "platform", "web", "infra", "templates", "e2e"]
+CHECK_JOBS = ["repo", "platform", "forms", "web", "infra", "templates", "e2e"]
 DEPLOY_JOBS = {
     "deploy-platform": "platform",
     "deploy-host": "host",
@@ -41,6 +41,14 @@ COMMANDS: dict[str, list[str]] = {
         "export_openapi --check",
         "export_openapi --against",
         "docker build",
+    ],
+    "forms": [
+        "postgres:16",
+        "GETAUDITS_TEST_DATABASE_URL",
+        "uv run ruff check services/forms",
+        "uv run ruff format --check services/forms",
+        "uv run pytest services/forms",
+        "docker build -f services/forms/Dockerfile",
     ],
     "web": [
         "pnpm install --frozen-lockfile",
@@ -111,7 +119,7 @@ def test_drafts_and_main_spend_no_minutes_until_deploys_exist() -> None:
     assert "github.event_name == 'pull_request'" in condition(JOBS["repo"])
 
 
-@pytest.mark.parametrize("job", ["platform", "web", "infra", "templates"])
+@pytest.mark.parametrize("job", ["platform", "forms", "web", "infra", "templates"])
 def test_each_area_job_runs_only_when_its_area_changed(job: str) -> None:
     block = JOBS[job]
     assert "needs: changes" in block
@@ -120,6 +128,7 @@ def test_each_area_job_runs_only_when_its_area_changed(job: str) -> None:
 
 def test_image_builds_only_when_its_recipe_changed() -> None:
     assert "if: needs.changes.outputs.image == 'true'" in JOBS["platform"]
+    assert "if: needs.changes.outputs.forms_image == 'true'" in JOBS["forms"]
 
 
 def test_e2e_waits_for_platform_and_web_and_stops_on_their_failure() -> None:
