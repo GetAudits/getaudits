@@ -3,6 +3,7 @@ import { Button, EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import {
   Link,
+  Navigate,
   NavLink,
   Route,
   Routes,
@@ -11,7 +12,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router";
-import { ACTIONS } from "./features";
+import { ACTIONS, SETTINGS } from "./features";
 import "./actions.css";
 
 // Each screen is its own chunk, loaded when first opened (006 plan A25).
@@ -27,6 +28,9 @@ const MyActionsPage = lazy(() =>
 const ExtensionsPage = lazy(() =>
   import("./extensions/ExtensionsPage").then((m) => ({ default: m.ExtensionsPage })),
 );
+const SettingsPage = lazy(() => import("./settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const ConfigurationEditor = lazy(() => import("./settings/ConfigurationEditor").then((m) => ({ default: m.ConfigurationEditor })));
+const AssigneeRulesPage = lazy(() => import("./assignees/AssigneeRulesPage").then((m) => ({ default: m.AssigneeRulesPage })));
 const RaiseDialog = lazy(() =>
   import("./raise/RaiseDialog").then((m) => ({ default: m.RaiseDialog })),
 );
@@ -72,63 +76,61 @@ function ListRoute({ root }: { root: string }) {
   );
 }
 
-/** Exposed `./App`: Manage actions and the screens for one action, under `/actions/*`. */
+/** Exposed `./App`: actions, extension requests, action settings and assignee rules, under `/actions/*`. */
 export default function App() {
   const canView = useCan(ACTIONS.view);
+  const canSettings = useCan(SETTINGS.view);
   const root = useModuleRoot();
-  if (!canView) {
-    return (
-      <EmptyState
-        title="No access to actions"
-        description="Ask an administrator for access to actions."
-      />
-    );
+  if (!canView && !canSettings) {
+    return <EmptyState title="No access to actions" description="Ask an administrator for access to actions." />;
   }
+  const wrap = (node: ReactNode) => <Lazy>{node}</Lazy>;
   return (
     <>
       <nav aria-label="Actions" className="ga-subnav">
-        <NavLink end to={root} className="ga-subnav__link">
-          Manage actions
-        </NavLink>
-        <NavLink to={`${root}mine`} className="ga-subnav__link">
-          My actions
-        </NavLink>
-        <NavLink to={`${root}extensions`} className="ga-subnav__link">
-          Extension requests
-        </NavLink>
+        {canView ? (
+          <>
+            <NavLink end to={root} className="ga-subnav__link">
+              Manage actions
+            </NavLink>
+            <NavLink to={`${root}mine`} className="ga-subnav__link">
+              My actions
+            </NavLink>
+            <NavLink to={`${root}extensions`} className="ga-subnav__link">
+              Extension requests
+            </NavLink>
+          </>
+        ) : null}
+        {canSettings ? (
+          <>
+            <NavLink to={`${root}settings`} className="ga-subnav__link">
+              Action settings
+            </NavLink>
+            <NavLink to={`${root}assignees`} className="ga-subnav__link">
+              Assignee rules
+            </NavLink>
+          </>
+        ) : null}
       </nav>
       <Routes>
-        <Route index element={<ListRoute root={root} />} />
-        <Route
-          path="mine"
-          element={
-            <Lazy>
-              <MyActionsPage root={root} />
-            </Lazy>
-          }
-        />
-        <Route
-          path="extensions"
-          element={
-            <Lazy>
-              <ExtensionsPage root={root} />
-            </Lazy>
-          }
-        />
-        <Route
-          path=":actionId"
-          element={
-            <Lazy>
-              <ActionPage root={root} />
-            </Lazy>
-          }
-        />
-        <Route
-          path="*"
-          element={
-            <EmptyState title="Page not found" action={<Link to={root}>Go to actions</Link>} />
-          }
-        />
+        {canSettings ? (
+          <>
+            <Route path="settings" element={wrap(<SettingsPage root={root} />)} />
+            <Route path="settings/:configurationId" element={wrap(<ConfigurationEditor root={root} />)} />
+            <Route path="assignees" element={wrap(<AssigneeRulesPage />)} />
+          </>
+        ) : null}
+        {canView ? (
+          <>
+            <Route index element={<ListRoute root={root} />} />
+            <Route path="mine" element={wrap(<MyActionsPage root={root} />)} />
+            <Route path="extensions" element={wrap(<ExtensionsPage root={root} />)} />
+            <Route path=":actionId" element={wrap(<ActionPage root={root} />)} />
+          </>
+        ) : (
+          <Route index element={<Navigate to="settings" replace />} />
+        )}
+        <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to actions</Link>} />} />
       </Routes>
     </>
   );

@@ -43,6 +43,7 @@ Add three module services and remotes: `services/actions` and `web/remotes/actio
 | A25 | Size budgets as other remotes: remote 50 KB, lazy screens 30 KB each. | Decided |
 | A26 | Added in T13 (20-12-2026): platform `GET /api/platform/action-picks` (create-gated pick lists and custom field definitions) and actions `GET /actions/{id}/abilities` (allowed moves and requirements per caller). Photos at raise time are not offered; they are added as evidence after raising. | Decided |
 | A27 | Added in T14 (20-12-2026): extension review rows carry optional `canDecide` and `timeZone`, so the screen offers decisions only where the service allows them and shows dates in the location's zone. | Decided |
+| A28 | Added in T15 (20-12-2026): platform `GET /api/platform/action-setting-picks` (settings-gated locations across companies, people and active custom fields) and a forms client in the actions remote for published checklist names; without checklist view the settings screens say so. | Decided |
 
 ## Constitution check
 

@@ -130,3 +130,49 @@ def test_field_ids_return_the_active_definitions_asked_for(api, migrated_db, wor
     )
     assert bad.status_code == 422
     assert _picks(api, api.as_user(tenant, "admin"), tenant["companies"][0]).json()["fields"] == []
+
+
+# Action settings (006 T15; FR-006-23, 24): the configuration editor and the assignee rules
+# screen pick locations across companies, people and custom fields. Gated on settings view.
+
+SETTINGS_VIEW = "action_setting:portal:view"
+
+
+def _setting_picks(api, headers):
+    return api.client.get(f"{BASE}/action-setting-picks", headers=headers)
+
+
+def test_settings_admin_gets_locations_of_every_company_people_and_fields(api, world):
+    tenant = world["a"]
+    res = _setting_picks(api, api.as_user(tenant, "admin"))
+    assert res.status_code == 200, res.text
+    body = res.json()
+    companies = {p["companyId"] for p in body["locations"]}
+    assert {tenant["companies"][0], tenant["companies"][1]} <= companies
+    assert {"id", "name", "code", "timeZone", "companyId", "companyName", "tags"} <= set(
+        body["locations"][0]
+    )
+    assert tenant["users"]["admin"]["id"] in {p["id"] for p in body["users"]}
+    assert isinstance(body["fields"], list)
+
+
+def test_settings_scope_limits_locations(api, world, schedules_user):
+    tenant = world["a"]
+    person = schedules_user(
+        tenant,
+        (SETTINGS_VIEW,),
+        entity_ids=[tenant["companies"][1]],
+        location_ids=[tenant["locations"][1]],
+        feature="feat:action_settings",
+    )
+    res = _setting_picks(api, api.headers(person["sub"], tenant["tenant_id"]))
+    assert res.status_code == 200, res.text
+    assert [p["id"] for p in res.json()["locations"]] == [tenant["locations"][1]]
+
+
+def test_setting_picks_refused_without_settings_view(api, world, actions_user):
+    tenant = world["a"]
+    raiser = actions_user(tenant, (CREATE,))
+    res = _setting_picks(api, api.headers(raiser["sub"], tenant["tenant_id"]))
+    assert res.status_code == 403
+    assert res.json()["error"]["code"] == "forbidden"
