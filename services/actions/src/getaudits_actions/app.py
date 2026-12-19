@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_actions.access import VIEW, actions_context
+from getaudits_actions.routes import assignee_rules, configurations
 from getaudits_actions.settings import ActionsSettings
 
 API_PREFIX = "/api/actions"
@@ -113,6 +114,8 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
+    router.include_router(configurations.router)
+    router.include_router(assignee_rules.router)
     router.include_router(saved_views.make_router("actions", ("actions",), actions_context, VIEW))
     app.include_router(router)
     return app

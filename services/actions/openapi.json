@@ -1,6 +1,490 @@
 {
   "components": {
     "schemas": {
+      "ActivityOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "entityId": {
+            "title": "Entityid",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          },
+          "userName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "action",
+          "entityId",
+          "userId",
+          "before",
+          "after"
+        ],
+        "title": "ActivityOut",
+        "type": "object"
+      },
+      "Assignee": {
+        "additionalProperties": false,
+        "description": "A person in GetAudits, or a third party by email (FR-006-20).",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "Assignee",
+        "type": "object"
+      },
+      "AssignmentRules": {
+        "additionalProperties": false,
+        "properties": {
+          "allowCreatingWithoutAssignee": {
+            "default": false,
+            "title": "Allowcreatingwithoutassignee",
+            "type": "boolean"
+          },
+          "allowIndependentActions": {
+            "default": false,
+            "title": "Allowindependentactions",
+            "type": "boolean"
+          },
+          "allowMultipleAssignees": {
+            "default": true,
+            "title": "Allowmultipleassignees",
+            "type": "boolean"
+          },
+          "createAssigneesWhileRaising": {
+            "default": true,
+            "title": "Createassigneeswhileraising",
+            "type": "boolean"
+          }
+        },
+        "title": "AssignmentRules",
+        "type": "object"
+      },
+      "ConfigurationChange": {
+        "additionalProperties": false,
+        "description": "An edit names the version it was made from, so two editors cannot overwrite each other.",
+        "properties": {
+          "actionType": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Actiontype",
+            "type": "string"
+          },
+          "applyMode": {
+            "default": "manual",
+            "enum": [
+              "manual",
+              "on_failure"
+            ],
+            "title": "Applymode",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "scope": {
+            "default": "all",
+            "enum": [
+              "all",
+              "departments",
+              "checklists"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "scopeChecklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Scopechecklistids",
+            "type": "array"
+          },
+          "scopeDepartmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Scopedepartmentids",
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "actionType",
+          "settings",
+          "version"
+        ],
+        "title": "ConfigurationChange",
+        "type": "object"
+      },
+      "ConfigurationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "actionType": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Actiontype",
+            "type": "string"
+          },
+          "applyMode": {
+            "default": "manual",
+            "enum": [
+              "manual",
+              "on_failure"
+            ],
+            "title": "Applymode",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "scope": {
+            "default": "all",
+            "enum": [
+              "all",
+              "departments",
+              "checklists"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "scopeChecklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Scopechecklistids",
+            "type": "array"
+          },
+          "scopeDepartmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Scopedepartmentids",
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          }
+        },
+        "required": [
+          "name",
+          "actionType",
+          "settings"
+        ],
+        "title": "ConfigurationIn",
+        "type": "object"
+      },
+      "ConfigurationOut": {
+        "properties": {
+          "actionType": {
+            "title": "Actiontype",
+            "type": "string"
+          },
+          "applyMode": {
+            "title": "Applymode",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdbyname"
+          },
+          "customFieldCount": {
+            "title": "Customfieldcount",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isDefault": {
+            "title": "Isdefault",
+            "type": "boolean"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastusedat"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "priorityLevels": {
+            "title": "Prioritylevels",
+            "type": "integer"
+          },
+          "scope": {
+            "enum": [
+              "all",
+              "departments",
+              "checklists"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "scopeChecklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopechecklistids",
+            "type": "array"
+          },
+          "scopeDepartmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopedepartmentids",
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "updatedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedbyname"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "actionType",
+          "description",
+          "applyMode",
+          "scope",
+          "scopeChecklistIds",
+          "scopeDepartmentIds",
+          "isDefault",
+          "version",
+          "status",
+          "settings",
+          "priorityLevels",
+          "customFieldCount",
+          "createdByName",
+          "updatedByName",
+          "lastUsedAt",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "ConfigurationOut",
+        "type": "object"
+      },
+      "ConfigurationVersionOut": {
+        "properties": {
+          "configurationId": {
+            "title": "Configurationid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "configurationId",
+          "version",
+          "name",
+          "settings",
+          "createdAt"
+        ],
+        "title": "ConfigurationVersionOut",
+        "type": "object"
+      },
+      "DuplicateRules": {
+        "additionalProperties": false,
+        "properties": {
+          "allowVerificationByReinspection": {
+            "default": false,
+            "title": "Allowverificationbyreinspection",
+            "type": "boolean"
+          },
+          "modeOnExistingAction": {
+            "default": "skip",
+            "enum": [
+              "skip",
+              "link"
+            ],
+            "title": "Modeonexistingaction",
+            "type": "string"
+          }
+        },
+        "title": "DuplicateRules",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -36,6 +520,503 @@
           "tenantId"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "Page_ActivityOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[ActivityOut]",
+        "type": "object"
+      },
+      "Page_ConfigurationOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConfigurationOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[ConfigurationOut]",
+        "type": "object"
+      },
+      "Page_RuleOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[RuleOut]",
+        "type": "object"
+      },
+      "PriorityChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Color",
+            "type": "string"
+          },
+          "dueInUnit": {
+            "enum": [
+              "hours",
+              "days",
+              "weeks"
+            ],
+            "title": "Dueinunit",
+            "type": "string"
+          },
+          "dueInValue": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Dueinvalue",
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "isDefault": {
+            "default": false,
+            "title": "Isdefault",
+            "type": "boolean"
+          },
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "color",
+          "dueInValue",
+          "dueInUnit"
+        ],
+        "title": "PriorityChoice",
+        "type": "object"
+      },
+      "RepeatDetection": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "raisePriorityOnRepeat": {
+            "default": false,
+            "title": "Raisepriorityonrepeat",
+            "type": "boolean"
+          },
+          "windowAudits": {
+            "default": 3,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Windowaudits",
+            "type": "integer"
+          },
+          "windowDays": {
+            "default": 30,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Windowdays",
+            "type": "integer"
+          },
+          "windowMode": {
+            "default": "days",
+            "enum": [
+              "days",
+              "audits"
+            ],
+            "title": "Windowmode",
+            "type": "string"
+          }
+        },
+        "title": "RepeatDetection",
+        "type": "object"
+      },
+      "RuleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/Assignee"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Assignees",
+            "type": "array"
+          },
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "locationIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "ruleType": {
+            "enum": [
+              "location",
+              "checklist",
+              "checklist_location",
+              "ad_hoc"
+            ],
+            "title": "Ruletype",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "ruleType",
+          "assignees"
+        ],
+        "title": "RuleIn",
+        "type": "object"
+      },
+      "RuleOut": {
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/Assignee"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdbyname"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isDefault": {
+            "title": "Isdefault",
+            "type": "boolean"
+          },
+          "locationIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ruleType": {
+            "enum": [
+              "location",
+              "checklist",
+              "checklist_location",
+              "ad_hoc"
+            ],
+            "title": "Ruletype",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "updatedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedbyname"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "ruleType",
+          "locationIds",
+          "checklistIds",
+          "assignees",
+          "isDefault",
+          "status",
+          "createdByName",
+          "updatedByName",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "RuleOut",
+        "type": "object"
+      },
+      "Settings": {
+        "additionalProperties": false,
+        "description": "Everything a configuration decides beyond its name and scope (research R2).",
+        "properties": {
+          "allowExtensionRequests": {
+            "default": true,
+            "title": "Allowextensionrequests",
+            "type": "boolean"
+          },
+          "allowReopen": {
+            "default": true,
+            "title": "Allowreopen",
+            "type": "boolean"
+          },
+          "allowThirdPartyExtensions": {
+            "default": false,
+            "title": "Allowthirdpartyextensions",
+            "type": "boolean"
+          },
+          "assignmentRules": {
+            "$ref": "#/components/schemas/AssignmentRules"
+          },
+          "customFields": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Customfields",
+            "type": "array"
+          },
+          "duplicateRules": {
+            "$ref": "#/components/schemas/DuplicateRules"
+          },
+          "evidenceRequirements": {
+            "items": {
+              "enum": [
+                "photo",
+                "file",
+                "note"
+              ],
+              "type": "string"
+            },
+            "title": "Evidencerequirements",
+            "type": "array"
+          },
+          "extensionApprovers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Extensionapprovers",
+            "type": "array"
+          },
+          "includeDueDate": {
+            "default": true,
+            "title": "Includeduedate",
+            "type": "boolean"
+          },
+          "mandatoryFields": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Mandatoryfields",
+            "type": "array"
+          },
+          "mentionAudiences": {
+            "items": {
+              "enum": [
+                "raiser",
+                "assignees",
+                "approvers"
+              ],
+              "type": "string"
+            },
+            "title": "Mentionaudiences",
+            "type": "array"
+          },
+          "priorityChoices": {
+            "items": {
+              "$ref": "#/components/schemas/PriorityChoice"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Prioritychoices",
+            "type": "array"
+          },
+          "reopenPermissions": {
+            "items": {
+              "enum": [
+                "granted",
+                "raiser"
+              ],
+              "type": "string"
+            },
+            "title": "Reopenpermissions",
+            "type": "array"
+          },
+          "repeatDetectionRules": {
+            "$ref": "#/components/schemas/RepeatDetection"
+          },
+          "resolutionRequirements": {
+            "items": {
+              "enum": [
+                "root_cause",
+                "resolution_summary",
+                "corrective_action",
+                "preventive_action",
+                "estimated_cost"
+              ],
+              "type": "string"
+            },
+            "title": "Resolutionrequirements",
+            "type": "array"
+          },
+          "systemFields": {
+            "items": {
+              "enum": [
+                "description",
+                "priority",
+                "due_date",
+                "assignees",
+                "location",
+                "checklist",
+                "question"
+              ],
+              "type": "string"
+            },
+            "title": "Systemfields",
+            "type": "array"
+          },
+          "usePriority": {
+            "default": true,
+            "title": "Usepriority",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "priorityChoices"
+        ],
+        "title": "Settings",
         "type": "object"
       },
       "ValidationError": {
@@ -194,6 +1175,1155 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/actions/assignee-rules": {
+      "get": {
+        "operationId": "list_rules_api_actions_assignee_rules_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ruleType",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "location",
+                    "checklist",
+                    "checklist_location",
+                    "ad_hoc"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ruletype"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RuleOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List assignee rules",
+        "tags": [
+          "assignee rules"
+        ]
+      },
+      "post": {
+        "operationId": "create_rule_api_actions_assignee_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add an assignee rule",
+        "tags": [
+          "assignee rules"
+        ]
+      }
+    },
+    "/api/actions/assignee-rules/activity": {
+      "get": {
+        "operationId": "all_activity_api_actions_assignee_rules_activity_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActivityOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change log of every assignee rule",
+        "tags": [
+          "assignee rules"
+        ]
+      }
+    },
+    "/api/actions/assignee-rules/match": {
+      "get": {
+        "operationId": "match_rule_api_actions_assignee_rules_match_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "locationId",
+            "required": true,
+            "schema": {
+              "title": "Locationid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "checklistId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Checklistid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuleOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Match Rule Api Actions Assignee Rules Match Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The assignee rule that applies at a location (FR-006-24)",
+        "tags": [
+          "assignee rules"
+        ]
+      }
+    },
+    "/api/actions/assignee-rules/{rule_id}": {
+      "get": {
+        "operationId": "get_rule_api_actions_assignee_rules__rule_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One assignee rule",
+        "tags": [
+          "assignee rules"
+        ]
+      },
+      "put": {
+        "operationId": "update_rule_api_actions_assignee_rules__rule_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change an assignee rule",
+        "tags": [
+          "assignee rules"
+        ]
+      }
+    },
+    "/api/actions/assignee-rules/{rule_id}/activity": {
+      "get": {
+        "operationId": "rule_activity_api_actions_assignee_rules__rule_id__activity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActivityOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change log of one rule",
+        "tags": [
+          "assignee rules"
+        ]
+      }
+    },
+    "/api/actions/assignee-rules/{rule_id}/archive": {
+      "post": {
+        "operationId": "archive_rule_api_actions_assignee_rules__rule_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive an assignee rule",
+        "tags": [
+          "assignee rules"
+        ]
+      }
+    },
+    "/api/actions/assignee-rules/{rule_id}/make-default": {
+      "post": {
+        "operationId": "make_default_api_actions_assignee_rules__rule_id__make_default_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make this the default rule",
+        "tags": [
+          "assignee rules"
+        ]
+      }
+    },
+    "/api/actions/assignee-rules/{rule_id}/restore": {
+      "post": {
+        "operationId": "restore_rule_api_actions_assignee_rules__rule_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore an assignee rule",
+        "tags": [
+          "assignee rules"
+        ]
+      }
+    },
+    "/api/actions/configurations": {
+      "get": {
+        "operationId": "list_configurations_api_actions_configurations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ConfigurationOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List action configurations",
+        "tags": [
+          "configurations"
+        ]
+      },
+      "post": {
+        "operationId": "create_configuration_api_actions_configurations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigurationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add an action configuration",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/activity": {
+      "get": {
+        "operationId": "all_activity_api_actions_configurations_activity_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActivityOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change log of every configuration",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/ensure-default": {
+      "post": {
+        "operationId": "ensure_default_configuration_api_actions_configurations_ensure_default_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The default configuration, created on first use",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/match": {
+      "get": {
+        "operationId": "match_configuration_api_actions_configurations_match_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "checklistId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Checklistid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "departmentIds",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 200,
+              "title": "Departmentids",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ConfigurationOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Match Configuration Api Actions Configurations Match Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The configuration that applies to a checklist (FR-006-04)",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/{configuration_id}": {
+      "get": {
+        "operationId": "get_configuration_api_actions_configurations__configuration_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "configuration_id",
+            "required": true,
+            "schema": {
+              "title": "Configuration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One configuration",
+        "tags": [
+          "configurations"
+        ]
+      },
+      "put": {
+        "operationId": "update_configuration_api_actions_configurations__configuration_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "configuration_id",
+            "required": true,
+            "schema": {
+              "title": "Configuration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigurationChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save a configuration as a new version",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/{configuration_id}/activity": {
+      "get": {
+        "operationId": "configuration_activity_api_actions_configurations__configuration_id__activity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "configuration_id",
+            "required": true,
+            "schema": {
+              "title": "Configuration Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActivityOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change log of one configuration",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/{configuration_id}/archive": {
+      "post": {
+        "operationId": "archive_configuration_api_actions_configurations__configuration_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "configuration_id",
+            "required": true,
+            "schema": {
+              "title": "Configuration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/{configuration_id}/make-default": {
+      "post": {
+        "operationId": "make_default_api_actions_configurations__configuration_id__make_default_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "configuration_id",
+            "required": true,
+            "schema": {
+              "title": "Configuration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make this the default configuration",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/{configuration_id}/restore": {
+      "post": {
+        "operationId": "restore_configuration_api_actions_configurations__configuration_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "configuration_id",
+            "required": true,
+            "schema": {
+              "title": "Configuration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
+    "/api/actions/configurations/{configuration_id}/versions/{version}": {
+      "get": {
+        "operationId": "get_version_api_actions_configurations__configuration_id__versions__version__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "configuration_id",
+            "required": true,
+            "schema": {
+              "title": "Configuration Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A configuration as it was at one version",
+        "tags": [
+          "configurations"
+        ]
+      }
+    },
     "/api/actions/health": {
       "get": {
         "operationId": "health_api_actions_health_get",
