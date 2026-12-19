@@ -154,9 +154,9 @@ def test_image_builds_only_when_its_recipe_changed() -> None:
     assert "if: needs.changes.outputs.forms_image == 'true'" in JOBS["forms"]
 
 
-def test_e2e_waits_for_platform_and_web_and_stops_on_their_failure() -> None:
+def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None:
     block = JOBS["e2e"]
-    assert "needs: [changes, platform, web]" in block
+    assert "needs: [changes, platform, forms, web]" in block
     cond = condition(block)
     assert "needs.changes.outputs.e2e == 'true'" in cond
     assert "!contains(needs.*.result, 'failure')" in cond

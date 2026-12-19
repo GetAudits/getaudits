@@ -279,8 +279,8 @@ jobs:
       - run: uv run python tools/check_templates.py
 
   e2e:
-    needs: [changes, platform, web]
-    # After platform and web: skipped ones are fine, failed or cancelled ones stop it.
+    needs: [changes, platform, forms, web]
+    # After the services and web: skipped ones are fine, failed or cancelled ones stop it.
     if: >-
       always() && needs.changes.outputs.e2e == 'true' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')

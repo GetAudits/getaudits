@@ -29,8 +29,13 @@ export type Draft = {
   edit: (change: (content: Content) => Content) => void;
   /** Save now if there is anything unsaved. */
   flush: () => void;
-  /** Throw away local state and load the draft again (after a stale save). */
+  /**
+   * Throw away local state and load the draft again (after a stale save, publish or discard).
+   * The loaded content stays on screen meanwhile; edits are ignored until the reload is back.
+   */
   reload: () => void;
+  /** True while a reload is on its way: the content shown is the one from before it. */
+  refreshing: boolean;
   /**
    * Save anything unsaved and wait for it. Resolves with the draft's revision once everything is
    * saved, or null if a save failed or was refused (publish uses it, FR-003-30).
@@ -54,6 +59,7 @@ export function useDraft(
   const [error, setError] = useState("");
   const [loads, setLoads] = useState(0);
   const [saved, setSaved] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   const content = useRef<Content | null>(null);
   const revision = useRef(0);
@@ -64,10 +70,15 @@ export function useDraft(
   const mounted = useRef(true);
   const inflight = useRef<Promise<void> | null>(null);
   const failed = useRef(false);
+  const loading = useRef(true);
 
   useEffect(() => {
     const controller = new AbortController();
-    setState({ phase: "loading" });
+    loading.current = true;
+    // Only the first load shows a spinner; a reload keeps the builder (and its notes, focus and
+    // scroll position) on screen until the new draft arrives.
+    setState((s) => (s.phase === "ready" ? s : { phase: "loading" }));
+    setRefreshing(true);
     unwrap(getDraftApiFormsChecklistsChecklistIdDraftGet({ client, signal: controller.signal, path: { checklist_id: checklistId } }))
       .then((out) => {
         const raw = out.content as Partial<Content>;
@@ -82,9 +93,13 @@ export function useDraft(
         setError("");
         setSaved(0);
         setState({ phase: "ready", content: loaded, revision: out.revision, hasDraft: out.hasDraft });
+        loading.current = false;
+        setRefreshing(false);
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
+        loading.current = false;
+        setRefreshing(false);
         setState({ phase: "failed", message: problemOf(err).message });
       });
     return () => controller.abort();
@@ -137,7 +152,7 @@ export function useDraft(
 
   const edit = useCallback(
     (change: (c: Content) => Content) => {
-      if (!enabled || stopped.current || !content.current) return;
+      if (!enabled || stopped.current || loading.current || !content.current) return;
       const next = change(content.current);
       if (next === content.current) return;
       content.current = next;
@@ -185,5 +200,5 @@ export function useDraft(
     return revision.current;
   }, [save]);
 
-  return { state, status, error, saved, edit, flush, reload, settle };
+  return { state, status, error, saved, edit, flush, reload, settle, refreshing };
 }

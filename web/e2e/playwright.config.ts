@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { GATEWAY, ISSUER_PORT, PLATFORM_PORT, REPO } from "./stack/config.mjs";
+import { FORMS_PORT, GATEWAY, ISSUER_PORT, PLATFORM_PORT, REPO } from "./stack/config.mjs";
 
 // Headless Edge by default (installed on Windows, no browser download); CI sets
 // PW_CHANNEL=chromium after `playwright install chromium` (T26).
@@ -34,6 +34,13 @@ export default defineConfig({
       command: "uv run python tools/local-stack.py platform",
       cwd: REPO,
       url: `http://127.0.0.1:${PLATFORM_PORT}/api/platform/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run python tools/local-stack.py forms",
+      cwd: REPO,
+      url: `http://127.0.0.1:${FORMS_PORT}/api/forms/health`,
       reuseExistingServer: false,
       timeout: 60_000,
     },

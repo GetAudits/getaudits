@@ -1,11 +1,12 @@
 /* global process, console */
 // Prepares the end to end stack (T24): builds the host with the fake sign-in, builds the
-// configuration remote as two versions into a local remote store laid out like the web bucket,
-// writes remotes.json, builds the manifest tool and recreates the seeded database.
+// configuration remote as two versions and the forms remote (003 T17) into a local remote store
+// laid out like the web bucket, writes remotes.json, builds the manifest tool and recreates the
+// seeded database with both service schemas.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { CDN_DIR, GATEWAY, HOST_DIR, REPO, STACK_DIR, VERSIONS, remoteBase, remoteEntry } from "./config.mjs";
+import { CDN_DIR, FORMS_VERSION, GATEWAY, HOST_DIR, REPO, STACK_DIR, VERSIONS, remoteBase, remoteEntry } from "./config.mjs";
 
 function run(label, command, args, options = {}) {
   console.log(`\n> ${label}`);
@@ -49,6 +50,19 @@ for (const version of VERSIONS) {
   });
 }
 
+const formsCwd = join(REPO, "web/remotes/forms");
+run(`build forms ${FORMS_VERSION}`, "pnpm", [
+  "exec",
+  "vite",
+  "build",
+  "--outDir",
+  relative(formsCwd, join(CDN_DIR, "remotes/forms", FORMS_VERSION)),
+  "--emptyOutDir",
+], {
+  cwd: formsCwd,
+  env: { ...process.env, REMOTE_BASE_URL: remoteBase("forms", FORMS_VERSION) },
+});
+
 const manifest = {
   schema: 1,
   remotes: [
@@ -59,6 +73,14 @@ const manifest = {
       label: "Configuration",
       path: "configuration",
       requires: { anyFeature: ["feat:companies", "feat:locations"], licences: ["FULL"] },
+    },
+    {
+      name: "forms",
+      version: FORMS_VERSION,
+      entry: remoteEntry("forms", FORMS_VERSION),
+      label: "Forms",
+      path: "forms",
+      requires: { anyFeature: ["feat:checklists"] },
     },
   ],
 };
