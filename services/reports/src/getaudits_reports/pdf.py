@@ -1,0 +1,342 @@
+"""The report PDF (006 T20; FR-006-26; AC-006-07, 14; plan A16; research R4; BR-006-06).
+
+`render` draws a `ReportModel` with `reportlab`: A4 portrait, the parts in the model's order (the
+same order the screen uses), score by section as a bar chart with its table, photos scaled to at
+most 8 cm wide. A photo Pillow cannot open (HEIC, a damaged file) is shown by its name. Every
+value is escaped before it is drawn, so a note or a name can never change the layout.
+"""
+
+from __future__ import annotations
+
+import io
+from collections.abc import Callable, Mapping
+from datetime import datetime
+from xml.sax.saxutils import escape
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from PIL import Image as PILImage
+from reportlab.graphics.charts.barcharts import VerticalBarChart
+from reportlab.graphics.shapes import Drawing
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.platypus import (
+    Image,
+    KeepTogether,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+from reportlab.platypus.flowables import Flowable
+
+from getaudits_reports.model import AnswerItem, FileOut, Logo, ReportModel
+
+PHOTO_WIDTH = 8 * cm
+LOGO_HEIGHT = 1.6 * cm
+MARGIN = 1.8 * cm
+GRID = colors.HexColor("#c8ccd2")
+HEAD_FILL = colors.HexColor("#eef0f3")
+FAILED = colors.HexColor("#b3261e")
+
+_styles = getSampleStyleSheet()
+TITLE = ParagraphStyle("ga-title", parent=_styles["Title"], fontSize=18, spaceAfter=6)
+H2 = ParagraphStyle("ga-h2", parent=_styles["Heading2"], spaceBefore=10, spaceAfter=4)
+H3 = ParagraphStyle("ga-h3", parent=_styles["Heading3"], spaceBefore=6, spaceAfter=2)
+BODY = ParagraphStyle("ga-body", parent=_styles["BodyText"], fontSize=9.5, leading=12)
+SMALL = ParagraphStyle("ga-small", parent=BODY, fontSize=8.5, textColor=colors.HexColor("#4a4f57"))
+BAD = ParagraphStyle("ga-bad", parent=BODY, textColor=FAILED)
+
+Images = Callable[[FileOut], bytes | None]
+
+
+def _p(text: object, style: ParagraphStyle = BODY) -> Paragraph:
+    return Paragraph(escape(str(text)), style)
+
+
+def _local(value: datetime | None, zone: str) -> str:
+    if value is None:
+        return ""
+    try:
+        tz = ZoneInfo(zone)
+    except (ZoneInfoNotFoundError, ValueError):
+        tz = ZoneInfo("UTC")
+    return value.astimezone(tz).strftime("%d %b %Y %H:%M")
+
+
+def _pct(value: float | None) -> str:
+    return "Not scored" if value is None else f"{value:g}%"
+
+
+def _table(rows: list[list[object]], widths: list[float] | None = None) -> Table:
+    data = [[c if isinstance(c, Flowable) else _p(c) for c in row] for row in rows]
+    table = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT")
+    table.setStyle(
+        TableStyle(
+            [
+                ("GRID", (0, 0), (-1, -1), 0.5, GRID),
+                ("BACKGROUND", (0, 0), (-1, 0), HEAD_FILL),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
+    return table
+
+
+def _picture(data: bytes | None, max_width: float, max_height: float | None = None) -> Image | None:
+    """A scaled image, or None when Pillow cannot open the bytes."""
+    if not data:
+        return None
+    try:
+        with PILImage.open(io.BytesIO(data)) as probe:
+            probe.verify()
+        with PILImage.open(io.BytesIO(data)) as opened:
+            width, height = opened.size
+    except Exception:
+        return None
+    if not width or not height:
+        return None
+    scale = min(1.0, max_width / width)
+    if max_height is not None:
+        scale = min(scale, max_height / height)
+    return Image(io.BytesIO(data), width=width * scale, height=height * scale)
+
+
+class _Builder:
+    def __init__(self, model: ReportModel, images: Images, logos: Mapping[str, bytes]) -> None:
+        self.m = model
+        self.images = images
+        self.logos = logos
+        self.zone = model.header.time_zone
+        self.width = A4[0] - 2 * MARGIN
+
+    # Parts -------------------------------------------------------------------------------------
+
+    def header(self) -> list[Flowable]:
+        m, h = self.m, self.m.header
+        out: list[Flowable] = []
+        logo_row = self._logos()
+        if logo_row is not None:
+            out.append(logo_row)
+        out.append(_p(m.title, TITLE))
+        if m.description:
+            out.append(_p(m.description))
+        address = ""
+        if h.address is not None:
+            parts = [h.address.street, h.address.city, h.address.state, h.address.postcode]
+            address = ", ".join(p for p in [*parts, h.address.country] if p)
+        location = f"{h.location_name} ({h.location_code})" if h.location_code else h.location_name
+        s = m.score
+        rows = [
+            ["Report", m.report_no],
+            ["Checklist", f"{h.checklist_name} (version {h.version_number})"],
+            ["Company", h.company_name],
+            ["Location", location],
+            ["Address", address or "Not recorded"],
+            ["Audit date", f"{h.audit_date.day} {h.audit_date:%B %Y}"],
+            ["Submitted", f"{_local(h.submitted_local, self.zone)} ({self.zone})"],
+            ["Auditor", h.auditor_name],
+            [
+                "Score",
+                f"{s.score:g} of {s.max_score:g} ({_pct(s.percentage)}), {s.rating_label}",
+            ],
+            ["Failed", str(s.failed_count)],
+        ]
+        table = Table(
+            [[_p(k, SMALL), _p(v)] for k, v in rows],
+            colWidths=[3.5 * cm, self.width - 3.5 * cm],
+            hAlign="LEFT",
+        )
+        table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        out.append(table)
+        return out
+
+    def history(self) -> list[Flowable]:
+        rows: list[list[object]] = [["Report", "Audit date", "Score", "Rating"]]
+        for point in self.m.history:
+            label = f"{point.report_no} (this audit)" if point.current else point.report_no
+            rows.append(
+                [
+                    label,
+                    f"{point.audit_date.day} {point.audit_date:%b %Y}",
+                    _pct(point.percentage),
+                    (point.rating or "").replace("_", " ").capitalize(),
+                ]
+            )
+        return [_p("History", H2), _table(rows)]
+
+    def summary(self) -> list[Flowable]:
+        return [_p("Summary", H2), _p(self.m.summary)]
+
+    def sections(self) -> list[Flowable]:
+        out: list[Flowable] = [_p("Score by section", H2)]
+        if not self.m.sections:
+            out.append(_p("This checklist is not scored."))
+            return out
+        chart = Drawing(self.width, 5 * cm)
+        bars = VerticalBarChart()
+        bars.x, bars.y = 1.2 * cm, 0.8 * cm
+        bars.width, bars.height = self.width - 1.6 * cm, 3.8 * cm
+        bars.data = [[s.percentage or 0 for s in self.m.sections]]
+        bars.valueAxis.valueMin, bars.valueAxis.valueMax, bars.valueAxis.valueStep = 0, 100, 25
+        bars.categoryAxis.categoryNames = [s.title[:18] or "Section" for s in self.m.sections]
+        bars.categoryAxis.labels.fontSize = 7
+        bars.bars[0].fillColor = colors.HexColor("#3b6fb6")
+        chart.add(bars)
+        out.append(chart)
+        rows: list[list[object]] = [["Section", "Actual", "Target", "Percentage"]]
+        for s in self.m.sections:
+            rows.append(
+                [s.title or "Section", f"{s.score:g}", f"{s.max_score:g}", _pct(s.percentage)]
+            )
+        out.append(_table(rows))
+        return out
+
+    def failed(self) -> list[Flowable]:
+        out: list[Flowable] = [_p("Failed answers", H2)]
+        if not self.m.failed:
+            out.append(_p("No failed answers."))
+        for item in self.m.failed:
+            out.extend(self._answer(item))
+        return out
+
+    def answers(self) -> list[Flowable]:
+        out: list[Flowable] = [_p("Answers", H2)]
+        for group in self.m.answers:
+            out.append(_p(group.section_title or group.page_title or "Section", H3))
+            for item in group.items:
+                out.extend(self._answer(item))
+        return out
+
+    def actions(self) -> list[Flowable]:
+        out: list[Flowable] = [_p("Actions", H2)]
+        if not self.m.actions:
+            out.append(_p("No actions were raised."))
+            return out
+        rows: list[list[object]] = [["Number", "Title", "Status", "Priority", "Due", "Assigned to"]]
+        for a in self.m.actions:
+            rows.append(
+                [
+                    a.number,
+                    a.title,
+                    a.status.replace("_", " ").capitalize(),
+                    a.priority or "",
+                    _local(a.due_at, self.zone),
+                    ", ".join(n for n in a.assignees if n),
+                ]
+            )
+        widths = [2.3 * cm, 5.4 * cm, 2.2 * cm, 1.9 * cm, 2.8 * cm]
+        out.append(_table(rows, [*widths, self.width - sum(widths)]))
+        return out
+
+    def setup(self) -> list[Flowable]:
+        out: list[Flowable] = [_p("Setup", H2)]
+        if not self.m.setup:
+            out.append(_p("No setup answers."))
+            return out
+        rows: list[list[object]] = [["Field", "Answer"]]
+        rows.extend([s.name, s.value] for s in self.m.setup)
+        out.append(_table(rows, [5 * cm, self.width - 5 * cm]))
+        return out
+
+    def confidentiality(self) -> list[Flowable]:
+        if not self.m.confidentiality:
+            return []
+        return [_p("Confidentiality", H2), _p(self.m.confidentiality, SMALL)]
+
+    # Pieces ------------------------------------------------------------------------------------
+
+    def _answer(self, item: AnswerItem) -> list[Flowable]:
+        rows: list[Flowable] = [
+            _p(item.text, ParagraphStyle("ga-q", parent=BODY, fontName="Helvetica-Bold")),
+            _p(item.answer, BAD if item.failed else BODY),
+        ]
+        if item.note:
+            rows.append(_p(f"Note: {item.note}", SMALL))
+        for f in item.files:
+            picture = _picture(self.images(f), PHOTO_WIDTH) if f.kind == "photo" else None
+            if picture is not None:
+                rows.append(picture)
+            elif f.kind == "photo":
+                rows.append(_p(f"Photo: {f.file_name} (cannot be shown)", SMALL))
+            else:
+                rows.append(_p(f"File: {f.file_name}", SMALL))
+        return [KeepTogether(rows), Spacer(1, 4)]
+
+    def _logo(self, logo: Logo | None) -> Image | None:
+        if logo is None:
+            return None
+        return _picture(self.logos.get(logo.logo_id), self.width / 3, LOGO_HEIGHT)
+
+    def _logos(self) -> Table | None:
+        """Up to two logos in a row of three cells: left, centre, right (FR-006-27)."""
+        cells: list[object] = ["", "", ""]
+        slot = {"left": 0, "centre": 1, "right": 2}
+        drawn = False
+        for logo in (self.m.logos.primary, self.m.logos.secondary):
+            picture = self._logo(logo)
+            if picture is None or logo is None:
+                continue
+            index = slot[logo.placement]
+            if cells[index] != "":
+                index = next((i for i, c in enumerate(cells) if c == ""), index)
+            cells[index] = picture
+            drawn = True
+        if not drawn:
+            return None
+        row = Table([cells], colWidths=[self.width / 3] * 3, hAlign="LEFT")
+        row.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (0, 0), "LEFT"),
+                    ("ALIGN", (1, 0), (1, 0), "CENTER"),
+                    ("ALIGN", (2, 0), (2, 0), "RIGHT"),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ]
+            )
+        )
+        return row
+
+    def story(self) -> list[Flowable]:
+        out: list[Flowable] = []
+        for part in self.m.parts:
+            out.extend(getattr(self, part)())
+        return out
+
+
+def render(
+    model: ReportModel,
+    *,
+    images: Images,
+    logos: Mapping[str, bytes],
+    compress: bool = True,
+) -> bytes:
+    """The PDF bytes. `images` gives a photo's bytes (None when it cannot be fetched); `logos`
+    maps logo ids to their bytes. `compress=False` is for tests, which read the text."""
+    out = io.BytesIO()
+    footer = f"{model.report_no}  |  {model.header.checklist_name}  |  {model.header.location_name}"
+
+    def page(canvas, doc) -> None:
+        canvas.saveState()
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(colors.HexColor("#4a4f57"))
+        canvas.drawString(MARGIN, 1.0 * cm, footer)
+        canvas.drawRightString(A4[0] - MARGIN, 1.0 * cm, f"Page {doc.page}")
+        canvas.restoreState()
+
+    doc = SimpleDocTemplate(
+        out,
+        pagesize=A4,
+        leftMargin=MARGIN,
+        rightMargin=MARGIN,
+        topMargin=MARGIN,
+        bottomMargin=MARGIN,
+        title=f"{model.title} {model.report_no}",
+        author="GetAudits",
+        pageCompression=1 if compress else 0,
+        invariant=1,
+    )
+    doc.build(_Builder(model, images, logos).story(), onFirstPage=page, onLaterPages=page)
+    return out.getvalue()

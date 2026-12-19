@@ -1,0 +1,117 @@
+"""The report PDF (006 T20; FR-006-26; AC-006-07, 14; plan A16; BR-006-06).
+
+PDFs are built with page compression off, so headings and texts can be read from the bytes."""
+
+import io
+import re
+
+from getaudits_reports.model import FileOut, Logo, ReportModel
+from getaudits_reports.pdf import render
+from PIL import Image
+
+from .test_reports import get, seed
+
+HEADINGS = {
+    "history": b"History",
+    "summary": b"Summary",
+    "sections": b"Score by section",
+    "failed": b"Failed answers",
+    "answers": b"Answers",
+    "actions": b"Actions",
+    "setup": b"Setup",
+    "confidentiality": b"Confidentiality",
+}
+
+
+def png(width: int = 40, height: int = 20) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), (200, 30, 30)).save(out, "PNG")
+    return out.getvalue()
+
+
+def model_of(api, tenant, in_tenant, internal) -> ReportModel:
+    audit_id = seed(in_tenant, internal, tenant)
+    r = get(api, tenant, audit_id)
+    assert r.status_code == 200, r.text
+    return ReportModel.model_validate(r.json())
+
+
+def images_in(pdf: bytes) -> int:
+    """Images drawn on the pages (the same picture is stored once and drawn each time)."""
+    return len(re.findall(rb"/FormXob\.\w+ Do", pdf))
+
+
+def no_images(_: FileOut) -> bytes | None:
+    return None
+
+
+def test_ac_006_07_the_pdf_has_the_screen_parts_in_the_same_order(api, tenant, in_tenant, internal):
+    model = model_of(api, tenant, in_tenant, internal)
+    model.confidentiality = "For internal use only."
+    pdf = render(model, images=lambda f: png(), logos={}, compress=False)
+    assert pdf.startswith(b"%PDF")
+    # Score, rating, failed answer and the photo, as on the screen.
+    assert b"66.7%" in pdf
+    assert b"Poor" in pdf
+    assert b"Is the fire door shut?" in pdf
+    assert b"Wedged open" in pdf
+    assert images_in(pdf) == 2  # the photo, once under failed answers and once under answers
+    found = [pdf.index(HEADINGS[p]) for p in model.parts if p in HEADINGS]
+    assert found == sorted(found)
+    assert b"Page 1" in pdf
+
+
+def test_ac_006_14_confidentiality_shows_and_the_secondary_logo_does_not(
+    api, tenant, in_tenant, internal
+):
+    model = model_of(api, tenant, in_tenant, internal)
+    model.confidentiality = "Confidential: do not share."
+    model.logos.primary = Logo(logo_id="1" * 32, placement="left")
+    model.logos.secondary = None
+    logos = {"1" * 32: png(), "2" * 32: png()}
+    pdf = render(model, images=no_images, logos=logos, compress=False)
+    assert b"Confidential: do not share." in pdf
+    assert images_in(pdf) == 1
+    model.logos.secondary = Logo(logo_id="2" * 32, placement="right")
+    assert images_in(render(model, images=no_images, logos=logos, compress=False)) == 2
+
+
+def test_parts_left_out_by_the_settings_are_not_drawn(api, tenant, in_tenant, internal):
+    model = model_of(api, tenant, in_tenant, internal)
+    model.parts = ["header", "summary"]
+    pdf = render(model, images=no_images, logos={}, compress=False)
+    assert HEADINGS["summary"] in pdf
+    for part in ("history", "sections", "failed", "actions", "setup"):
+        assert HEADINGS[part] not in pdf, part
+
+
+def test_texts_are_drawn_as_written_never_as_markup(api, tenant, in_tenant, internal):
+    """BR-006-06: values are escaped, so a note cannot change the layout."""
+    model = model_of(api, tenant, in_tenant, internal)
+    model.failed[0].note = "Fish & chips <b>hot</b>"
+    pdf = render(model, images=no_images, logos={}, compress=False)
+    # reportlab writes one line as several strings; joined, the markup is there as plain text.
+    assert b"Fish & chips <b>hot</b>" in re.sub(rb"\) Tj \(", b"", pdf)
+
+
+def test_a_photo_that_cannot_be_opened_is_named(api, tenant, in_tenant, internal):
+    """Research R4: HEIC and damaged files show by name."""
+    model = model_of(api, tenant, in_tenant, internal)
+    pdf = render(model, images=lambda f: b"not an image", logos={}, compress=False)
+    assert images_in(pdf) == 0
+    assert b"door.jpg \\(cannot be shown\\)" in pdf
+
+
+def test_compressed_pdf_is_smaller(api, tenant, in_tenant, internal):
+    model = model_of(api, tenant, in_tenant, internal)
+    plain = render(model, images=no_images, logos={}, compress=False)
+    packed = render(model, images=no_images, logos={})
+    assert packed.startswith(b"%PDF") and len(packed) < len(plain)
+
+
+def test_no_report_text_claims_compliance(api, tenant, in_tenant, internal):
+    """BR-006-06: the service's own words never claim compliance or certification."""
+    model = model_of(api, tenant, in_tenant, internal)
+    pdf = render(model, images=no_images, logos={}, compress=False).lower()
+    for word in (b"compliant", b"certified", b"certification", b"compliance"):
+        assert word not in pdf

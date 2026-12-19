@@ -20,6 +20,8 @@ export const AUDITS_PORT = 8705;
 export const CONSUMER_PORTS = { audits: 8714, schedules: 8715, actions: 8716, reports: 8717 };
 /** The platform's internal app (tools/local-stack.py PLATFORM_INTERNAL_PORT; 006 plan A3). */
 export const PLATFORM_INTERNAL_PORT = 8722;
+/** The audits internal app, which the reports consumer calls (006 plan A4). */
+export const AUDITS_INTERNAL_PORT = 8721;
 export const GATEWAY = `http://127.0.0.1:${GATEWAY_PORT}`;
 
 /** Two builds of the configuration remote, for the rollback spec. */

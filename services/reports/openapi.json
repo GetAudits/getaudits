@@ -418,6 +418,26 @@
         "title": "HistoryPoint",
         "type": "object"
       },
+      "LinkOut": {
+        "description": "A link to the PDF and when it stops working.",
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
       "Logo": {
         "properties": {
           "logoId": {
@@ -782,6 +802,41 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/reports/files/{token}": {
+      "get": {
+        "operationId": "open_link_api_reports_files__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open a shared report link: a redirect to a 5-minute link to the PDF (plan A17)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/reports/health": {
       "get": {
         "operationId": "health_api_reports_health_get",
@@ -859,6 +914,90 @@
           }
         },
         "summary": "The report of a submitted audit (FR-006-25)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/reports/reports/{audit_id}/link": {
+      "post": {
+        "operationId": "share_link_api_reports_reports__audit_id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A link to the report PDF valid 7 days, to share (plan A17)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/reports/reports/{audit_id}/pdf": {
+      "get": {
+        "operationId": "pdf_link_api_reports_reports__audit_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A 5-minute link to the report PDF (FR-006-26)",
         "tags": [
           "reports"
         ]

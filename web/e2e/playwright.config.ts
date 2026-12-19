@@ -6,6 +6,7 @@ import {
   GATEWAY,
   ISSUER_PORT,
   PLATFORM_INTERNAL_PORT,
+  AUDITS_INTERNAL_PORT,
   PLATFORM_PORT,
   REPO,
   SCHEDULES_PORT,
@@ -73,6 +74,14 @@ export default defineConfig({
       command: "uv run python tools/local-stack.py internal platform",
       cwd: REPO,
       url: `http://127.0.0.1:${PLATFORM_INTERNAL_PORT}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    // The audits internal app, which the reports consumer calls (006 plan A4).
+    {
+      command: "uv run python tools/local-stack.py internal audits",
+      cwd: REPO,
+      url: `http://127.0.0.1:${AUDITS_INTERNAL_PORT}/health`,
       reuseExistingServer: false,
       timeout: 60_000,
     },

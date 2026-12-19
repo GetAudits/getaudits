@@ -65,6 +65,9 @@ class BlobStore(Protocol):
     def delete(self, key: str) -> None: ...
     def mark_removed(self, key: str) -> None: ...
     def link(self, key: str, file_name: str, content_type: str) -> str: ...
+    # A service's own files (006 T20: report PDFs and logos), written and read by the service.
+    def put(self, key: str, data: bytes, content_type: str) -> None: ...
+    def get(self, key: str) -> bytes | None: ...
 
 
 class S3BlobStore:
@@ -101,6 +104,20 @@ class S3BlobStore:
 
     def delete(self, key: str) -> None:
         self.client.delete_object(Bucket=self.bucket, Key=key)
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
+
+    def get(self, key: str) -> bytes | None:
+        from botocore.exceptions import ClientError
+
+        try:
+            got = self.client.get_object(Bucket=self.bucket, Key=key)
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") in ("NoSuchKey", "404", "NotFound"):
+                return None
+            raise
+        return got["Body"].read()
 
     def mark_removed(self, key: str) -> None:
         self.client.put_object_tagging(
@@ -193,6 +210,12 @@ class LocalBlobStore:
     def head(self, key: str) -> bytes | None:
         data = self.read(key)
         return None if data is None else data[:HEAD_BYTES]
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        self.write(key, data)
+
+    def get(self, key: str) -> bytes | None:
+        return self.read(key)
 
     def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
