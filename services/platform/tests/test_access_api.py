@@ -110,7 +110,8 @@ def test_system_policies_show_their_levels(api, migrated_db, world):
     assert got["levels"]["feat:users"] == "full"
     assert got["levels"]["feat:companies"] == "full"
     assert got["levels"]["feat:checklists"] == "full"  # shipped in 003 (plan A9)
-    assert got["levels"]["feat:reports"] == "off"  # coming soon: never granted
+    assert got["levels"]["feat:reports"] == "full"  # shipped in 006 (FR-006-44)
+    assert got["levels"]["feat:dashboards"] == "off"  # coming soon: never granted
 
 
 def test_lite_sets_cannot_get_configuration_access(api, world):
