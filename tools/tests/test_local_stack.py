@@ -49,11 +49,9 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
         with psycopg.connect(stack.forms_url(ADMIN_URL, name)) as conn:
             assert conn.execute("SELECT current_user").fetchone() == ("forms_app",)
             assert conn.execute("SELECT count(*) FROM forms.checklists").fetchone() == (0,)
-        assert (
-            (tmp_path / stack.ACCESS_KEY)
-            .read_text(encoding="utf-8")
-            .startswith("-----BEGIN PRIVATE KEY-----")
-        )
+        from getaudits_shared.access_grant import LocalSigner
+
+        assert LocalSigner.from_pem_file(tmp_path / stack.ACCESS_KEY).public_key() is not None
 
         # The platform role can sign in with the stack's url and sees rows only with a tenant set.
         app_url = stack.app_url(ADMIN_URL, name)
