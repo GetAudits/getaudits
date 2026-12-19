@@ -30,11 +30,11 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 |---|---|---|---|
 | Checklists list, add, edit | live, admin (Forms/Checklists) | 003 | Built (003 T7, T11) |
 | Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Built (003 T6 to T15: library, builder, field dialogs, favourites, conditions, bulk edit, publish, versions, preview; end to end in `web/e2e/tests/forms.spec.ts`); Create with AI and Convert document deferred to their own feature, template library to 008 |
-| Audits settings | live ("Coming soon"), demo (message templates, distribution list, report templates) | 006 | Planned (moved from 005: the demo's settings are report and notification settings) |
+| Audits settings | live ("Coming soon"), demo (message templates, distribution list, report templates) | 006 | In progress (moved from 005: the demo's settings are report and notification settings) |
 | Start a new audit (start with location or with checklist, setup fields, from an occurrence) | live, demo | 005 T12 | Built |
 | Run and submit an audit (pages, sections, field types, photos and documents, offline, score) | live, demo (audit pages after Start) | 005 T13 to T16 | Built (offline answers and files, photos and PDF files, submit checks, read-only view with reopen, archive and activity) |
 | Manage reports list (columns, filters, archived, start audit) | live, demo, admin | 005 T11 | Built (the list; export, saved views and the report document stay in 006) |
-| Group audit, person seen | admin | 006 | Planned (moved from 005: group audits email a combined report; person seen belongs to action plan settings) |
+| Group audit, person seen | admin | 009 | Planned (006 Decisions Q9: only in the older admin recording) |
 | Audit trail (tenant-wide user actions log) | admin | 009 (governance) | Planned (moved from 005; each audit's own activity log is 005) |
 | Audit workflow | admin | 009 (workflows) | Planned |
 
@@ -46,20 +46,21 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Calendar and summary views | live, demo | 004 T13 | Built |
 | Row actions: view, activity, edit this event, edit this and following, clone, reassign, skip, lock, archive; archived schedules | demo | 004 T12 | Built: occurrence side panel (edit this event, edit this and following, reassign, skip, lock), View schedule with activity, clone, archive and restore |
 | Import schedules (template download and import) | admin | 004 T14 | Built |
-| Action plan schedules ("Tasks and actions > Schedules", coming soon) | demo | 006 | Planned |
+| Action plan schedules ("Tasks and actions > Schedules", coming soon) | demo | 009 | Planned (006 Decisions Q8: a coming-soon concept page) |
 
 ## Reports, actions and notifications (006)
 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
-| Manage reports (export, saved views, report document), configure report settings | live, demo, admin | 006 | Planned (the list itself is 005 T11) |
-| Summary reports (audits and actions) | demo, admin | 006 | Planned |
-| Report styles | admin | 006 | Planned |
-| Email templates, distribution rules | live, admin | 006 | Planned |
-| Manage actions, assignee, assigned actions, action settings | live, demo, admin (action plan) | 006 | Planned |
-| Action plan extension review | live | 006 | Planned |
-| System notifications, custom notifications, delivery log | demo, admin | 006 | Planned |
-| Broadcast, channels, automations | demo, admin | 006 | Planned |
+| Manage reports (export, saved views, report document), configure report settings | live, demo, admin | 006 | In progress (the list itself is 005 T11) |
+| Summary reports (audits and actions) | demo, admin | 006 | In progress |
+| Report styles | admin | 006 | In progress |
+| Email templates, distribution rules | live, admin | 006 | In progress |
+| Manage actions, assignee, assigned actions, action settings | live, demo, admin (action plan) | 006 | In progress |
+| Action plan extension review | live | 006 | In progress |
+| System notifications, custom notifications, delivery log | demo, admin | 006 | In progress |
+| Broadcast, channels | demo, admin | 006 T25, T26 | In progress (email and in-app channels; 006 Decisions Q6) |
+| Automations (coming soon) | demo | 009 | Planned (006 Decisions Q8) |
 
 ## Analytics (007)
 
@@ -97,8 +98,8 @@ These screens are recorded but had no feature before this check. Each is placed 
 | Screen | Recording | Placed in |
 |---|---|---|
 | Copilot (AI assistant) | live | 007 (labelled as a draft per the constitution); [NEEDS CLARIFICATION: confirm scope] |
-| Verify it's you | demo | 001 follow-up or 002 T18 |
-| Group audit, person seen | admin | 006 |
+| Verify it's you | demo | 006 T11, T16 (the third-party assignee code) |
+| Group audit, person seen | admin | 009 |
 | Audit trail (tenant-wide) | admin | 009 |
 | Configuration health, API and webhooks | demo | 009 |
 
