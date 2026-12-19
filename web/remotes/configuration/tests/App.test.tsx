@@ -52,5 +52,15 @@ describe("configuration remote shell", () => {
   it("unknown paths inside the module show not found", () => {
     renderApp(REQUIRED_FEATURES, "/configuration/nope");
     expect(screen.getByText("Page not found")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Go to/ }).getAttribute("href")).toBe("/configuration/companies");
+  });
+
+  it("links to sibling screens from the module root, whatever screen is open", async () => {
+    renderApp(REQUIRED_FEATURES, "/configuration/permissions");
+    const nav = screen.getByRole("navigation", { name: "Configuration" });
+    const hrefs = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain("/configuration/locations");
+    expect(hrefs.every((h) => /^\/configuration\/[a-z-]+$/.test(h ?? ""))).toBe(true);
+    expect(await screen.findByRole("heading", { name: "Permission sets" })).toBeTruthy();
   });
 });

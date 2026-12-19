@@ -19,7 +19,9 @@ def test_fake_invite_returns_a_subject_and_records_the_invitation(tmp_path):
     assert sub
     assert ident.users["p@example.test"] == {"sub": sub, "enabled": True, "tenant_id": TENANT}
     lines = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
-    assert lines == [{"event": "invite", "email": "p@example.test", "sub": sub}]
+    assert lines == [
+        {"event": "invite", "email": "p@example.test", "sub": sub, "tenant_id": TENANT}
+    ]
 
 
 def test_fake_refuses_a_second_invite_for_the_same_email():

@@ -30,6 +30,8 @@ PLATFORM_DIR = ROOT / "services" / "platform"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
+# The fake identity appends invitations here; the issuer reads it to sign invited people in.
+INVITES = "invites.jsonl"
 DATABASE_PATTERN = re.compile(r"(getaudits_e2e|ga_e2e_test_[0-9a-f]{8})")
 # Same throwaway value as the platform tests: the role is cluster-wide, so both must agree.
 APP_PASSWORD = "platform-app-local-test"  # noqa: S105 (local test cluster only)
@@ -94,6 +96,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "seed.json").write_text(json.dumps(seed, indent=2), encoding="utf-8")
     (out_dir / "users.json").write_text(json.dumps(users, indent=2), encoding="utf-8")
+    (out_dir / INVITES).write_text("", encoding="utf-8")
     return seed
 
 
@@ -105,6 +108,8 @@ def platform_env(url: str, name: str) -> dict[str, str]:
         "GETAUDITS_COGNITO_ISSUER": issuer,
         "GETAUDITS_COGNITO_CLIENT_ID": CLIENT_ID,
         "GETAUDITS_JWKS_URL": f"{issuer}/.well-known/jwks.json",
+        "GETAUDITS_IDENTITY": "fake",
+        "GETAUDITS_FAKE_IDENTITY_LOG": str(STACK_DIR / INVITES),
     }
 
 
@@ -139,6 +144,8 @@ def main(argv: list[str]) -> int:
                 str(users),
                 "--client-id",
                 CLIENT_ID,
+                "--invites",
+                str(STACK_DIR / INVITES),
             ]
         )
     if cmd == "platform":

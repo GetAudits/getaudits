@@ -57,7 +57,7 @@ class FakeIdentity:
                 raise IdentityError("identity_exists", "A sign-in account exists for this email")
             sub = f"fake-{uuid.uuid4().hex}"
             self.users[email] = {"sub": sub, "enabled": True, "tenant_id": tenant_id}
-            self._log({"event": "invite", "email": email, "sub": sub})
+            self._log({"event": "invite", "email": email, "sub": sub, "tenant_id": tenant_id})
             return sub
 
     def resend(self, *, email: str) -> None:

@@ -71,10 +71,26 @@ TOKEN_LIFETIME = 3600
 class IssuerServer(ThreadingHTTPServer):
     """HTTP front for a FakeIssuer; `users` maps subject to tenant id."""
 
-    def __init__(self, port: int, users: dict[str, str], client_id: str) -> None:
+    def __init__(
+        self, port: int, users: dict[str, str], client_id: str, invites: Path | None = None
+    ) -> None:
         super().__init__(("127.0.0.1", port), _Handler)
         self.users = users
+        self.invites = invites
         self.issuer = FakeIssuer(f"http://127.0.0.1:{self.server_address[1]}", client_id)
+
+    def invited_tenant(self, sub: str) -> str | None:
+        """Tenant of a subject the fake identity invited after start (local stack only)."""
+        if self.invites is None or not self.invites.exists():
+            return None
+        for line in self.invites.read_text(encoding="utf-8").splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if event.get("event") == "invite" and event.get("sub") == sub:
+                return event.get("tenant_id")
+        return None
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -107,7 +123,7 @@ class _Handler(BaseHTTPRequestHandler):
         if not isinstance(sub, str) or not sub:
             self._send(400, {"error": "bad_request", "message": 'send {"sub": "<subject>"}'})
             return
-        tenant_id = self.server.users.get(sub)
+        tenant_id = self.server.users.get(sub) or self.server.invited_tenant(sub)
         if tenant_id is None:
             self._send(404, {"error": "unknown_subject", "message": f"no test user {sub!r}"})
             return
@@ -120,8 +136,10 @@ class _Handler(BaseHTTPRequestHandler):
         sys.stderr.write(f"fake issuer: {format % args}\n")
 
 
-def make_server(port: int, users: dict[str, str], client_id: str = "fake-client") -> IssuerServer:
-    return IssuerServer(port, users, client_id)
+def make_server(
+    port: int, users: dict[str, str], client_id: str = "fake-client", invites: Path | None = None
+) -> IssuerServer:
+    return IssuerServer(port, users, client_id, invites)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -129,9 +147,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=8701)
     parser.add_argument("--users", type=Path, required=True, help="JSON: subject -> tenant id")
     parser.add_argument("--client-id", default="fake-client")
+    parser.add_argument("--invites", type=Path, help="JSON lines from the fake identity")
     args = parser.parse_args(argv)
     users = json.loads(args.users.read_text(encoding="utf-8"))
-    server = make_server(args.port, users, args.client_id)
+    server = make_server(args.port, users, args.client_id, args.invites)
     print(f"fake issuer on {server.issuer.issuer} with {len(users)} users", flush=True)
     try:
         server.serve_forever()

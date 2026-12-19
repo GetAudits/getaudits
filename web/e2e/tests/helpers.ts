@@ -1,4 +1,7 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ISSUER_PORT, STACK_DIR } from "../stack/config.mjs";
 
 /** Seeded test users (services/platform/src/getaudits_platform/seed.py, prefix E2E). */
 export const USERS = {
@@ -20,4 +23,51 @@ export async function selectCompany(page: Page, name: string): Promise<void> {
   const value = await switcher.locator("option", { hasText: name }).getAttribute("value");
   if (!value) throw new Error(`No company option containing "${name}"`);
   await switcher.selectOption(value);
+}
+
+/** Seed written by `local-stack.py prepare` (tenant "a" is the one the specs use). */
+export type Seed = { a: { tenant_id: string; companies: string[]; locations: string[]; roles: Record<string, string> } };
+export function seed(): Seed {
+  return JSON.parse(readFileSync(join(STACK_DIR, "seed.json"), "utf-8")) as Seed;
+}
+
+/** The subject the fake identity gave an invited email (web/e2e/.stack/invites.jsonl). */
+export function invitedSubject(email: string): string {
+  const lines = readFileSync(join(STACK_DIR, "invites.jsonl"), "utf-8").split("\n").filter(Boolean);
+  const found = lines.map((l) => JSON.parse(l) as { event: string; email: string; sub: string }).find(
+    (e) => e.event === "invite" && e.email === email,
+  );
+  if (!found) throw new Error(`No invitation recorded for ${email}`);
+  return found.sub;
+}
+
+/** A unique, clearly fake email for one test run. */
+export const testEmail = (label: string) => `${label}-${Date.now().toString(36)}@example.test`;
+
+/** Calls the platform API through the gateway as a test user (setup steps only). */
+export async function apiAs(request: APIRequestContext, subject: string) {
+  const issued = await request.post(`http://127.0.0.1:${ISSUER_PORT}/token`, { data: { sub: subject } });
+  expect(issued.ok()).toBe(true);
+  const token = ((await issued.json()) as { access_token: string }).access_token;
+  return async (method: string, path: string, body?: unknown, companyId?: string) => {
+    const res = await request.fetch(`/api/platform${path}`, {
+      method,
+      data: body,
+      headers: { Authorization: `Bearer ${token}`, ...(companyId ? { "X-Company-Id": companyId } : {}) },
+    });
+    return { status: res.status(), body: (await res.json()) as Record<string, unknown> & { id: string } };
+  };
+}
+
+/** Invites a person with a role through the API and returns their test subject. */
+export async function invite(
+  call: Awaited<ReturnType<typeof apiAs>>,
+  roleId: string,
+  licenceType: "FULL" | "LITE" | "GUEST",
+  label: string,
+): Promise<string> {
+  const email = testEmail(label);
+  const res = await call("POST", "/users/invite", { firstName: "Test", lastName: label, email, licenceType, roleId });
+  expect(res.status, JSON.stringify(res.body)).toBe(201);
+  return invitedSubject(email);
 }
