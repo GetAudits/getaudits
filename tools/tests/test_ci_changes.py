@@ -97,6 +97,14 @@ def test_audits_contract_change_checks_the_audits_client() -> None:
     assert {"audits", "web", "audits_remote"} <= on(["services/audits/openapi.json"])
 
 
+def test_actions_remote_change_runs_web() -> None:
+    assert on(["web/remotes/actions/src/App.tsx"]) == {"web", "actions_remote"}
+
+
+def test_actions_contract_change_checks_the_actions_client() -> None:
+    assert {"actions", "web", "actions_remote"} <= on(["services/actions/openapi.json"])
+
+
 def test_checklist_cases_reach_both_services_and_the_web() -> None:
     assert {"forms", "audits", "web"} <= on(["web/packages/checklist/tests/scoreCases.json"])
 
@@ -123,6 +131,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "forms_remote",
         "schedules_remote",
         "audits_remote",
+        "actions_remote",
         "templates",
         "e2e",
     }

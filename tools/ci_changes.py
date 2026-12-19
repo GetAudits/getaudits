@@ -94,6 +94,7 @@ AREAS: dict[str, list[str]] = {
         "services/forms/openapi.json",
         "services/schedules/openapi.json",
         "services/audits/openapi.json",
+        "services/actions/openapi.json",
     ],
     # a root setting every web package reads: run every package, not only the affected ones
     "web_all": _WEB_ROOT,
@@ -130,6 +131,15 @@ AREAS: dict[str, list[str]] = {
         "web/packages/",
         "web/tools/manifest/",
         "services/audits/openapi.json",
+        "services/platform/openapi.json",
+        *_WEB_ROOT,
+    ],
+    # the actions remote (feature 006); its deploy job comes with T28, its e2e with T29
+    "actions_remote": [
+        "web/remotes/actions/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/actions/openapi.json",
         "services/platform/openapi.json",
         *_WEB_ROOT,
     ],

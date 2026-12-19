@@ -66,6 +66,7 @@ jobs:
       forms_remote: ${{ steps.areas.outputs.forms_remote }}
       schedules_remote: ${{ steps.areas.outputs.schedules_remote }}
       audits_remote: ${{ steps.areas.outputs.audits_remote }}
+      actions_remote: ${{ steps.areas.outputs.actions_remote }}
       infra: ${{ steps.areas.outputs.infra }}
       templates: ${{ steps.areas.outputs.templates }}
       e2e: ${{ steps.areas.outputs.e2e }}
@@ -330,6 +331,7 @@ jobs:
       FORMS_REMOTE: ${{ needs.changes.outputs.forms_remote }}
       SCHEDULES_REMOTE: ${{ needs.changes.outputs.schedules_remote }}
       AUDITS_REMOTE: ${{ needs.changes.outputs.audits_remote }}
+      ACTIONS_REMOTE: ${{ needs.changes.outputs.actions_remote }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -353,6 +355,7 @@ jobs:
           if [ "$FORMS_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-forms"; fi
           if [ "$SCHEDULES_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-schedules"; fi
           if [ "$AUDITS_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-audits"; fi
+          if [ "$ACTIONS_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-actions"; fi
           echo "EXTRA=$extra" >> "$GITHUB_ENV"
       - run: pnpm $SELECT $EXTRA run lint
       - run: pnpm $SELECT $EXTRA run test
@@ -376,6 +379,11 @@ jobs:
         run: |
           pnpm --filter @getaudits/remote-audits generate:api
           git diff --exit-code -- web/remotes/audits/src/api/generated
+      - name: API clients match the actions and platform OpenAPI files
+        if: needs.changes.outputs.actions_remote == 'true'
+        run: |
+          pnpm --filter @getaudits/remote-actions generate:api
+          git diff --exit-code -- web/remotes/actions/src/api/generated
       # Each package builds once, in dependency order; the host and the configuration remote
       # always build so the first-load budget is checked and their deploys have a build.
       - run: pnpm $SELECT $EXTRA --filter=@getaudits/host --filter=@getaudits/remote-configuration run build
