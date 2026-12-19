@@ -68,7 +68,7 @@ End to end, with Postgres running (`docker compose up -d`):
 pnpm e2e                       # builds the stack, starts it, runs the Playwright specs
 ```
 
-`pnpm e2e` builds the host with the fake sign-in, two versions of the configuration remote and the forms remote into `web/e2e/.stack`, recreates a seeded database with the platform and forms schemas and a local grant signing key, then starts the fake issuer (port 8701), the platform service (8702), the forms service (8703) and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand, run `pnpm --filter @getaudits/e2e prepare-stack` once, then `uv run python tools/local-stack.py issuer`, `uv run python tools/local-stack.py platform`, `uv run python tools/local-stack.py forms` and `node web/e2e/stack/gateway.mjs`, and sign in with a subject such as `e2e-a-admin`.
+`pnpm e2e` builds the host with the fake sign-in, two versions of the configuration remote, the forms remote and the schedules remote into `web/e2e/.stack`, recreates a seeded database with the platform, forms and schedules schemas and a local grant signing key, then starts the fake issuer (port 8701), the platform service (8702), the forms service (8703), the schedules service (8704) and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand, run `pnpm --filter @getaudits/e2e prepare-stack` once, then `uv run python tools/local-stack.py issuer`, `uv run python tools/local-stack.py platform`, `uv run python tools/local-stack.py forms`, `uv run python tools/local-stack.py schedules` and `node web/e2e/stack/gateway.mjs`, and sign in with a subject such as `e2e-a-admin`.
 
 ## Start a new module
 
@@ -130,11 +130,11 @@ The CDK app in `infra/` has two stages, `dev` and `pilot`, and takes the region 
 
 ```
 cd infra
-npx --yes aws-cdk@2.1151.0 synth -c stage=dev -c region=<region> -c platform_image_tag=<tag> -c forms_image_tag=<tag>
+npx --yes aws-cdk@2.1151.0 synth -c stage=dev -c region=<region> -c platform_image_tag=<tag> -c forms_image_tag=<tag> -c schedules_image_tag=<tag>
 uv run pytest infra             # template assertions, from the repository root
 ```
 
-`platform_image_tag` and `forms_image_tag` are the image tags that are live; for synth alone any value will do. Stacks are `getaudits-<stage>-base` (VPC, Aurora, Cognito, web bucket, CloudFront, image repositories), `getaudits-<stage>-platform` and `getaudits-<stage>-forms`. Both service stacks come from `infra/stacks/service.py` (API and migration functions, HTTP API, RDS Proxy, alarm); the platform stack adds the KMS key that signs access grants. Optional context `platform_api_domain` and `forms_api_domain` add the CloudFront routes to those APIs. Deploying is for the product owner: see [docs/runbook.md](docs/runbook.md).
+`platform_image_tag`, `forms_image_tag` and `schedules_image_tag` are the image tags that are live; for synth alone any value will do. Stacks are `getaudits-<stage>-base` (VPC, Aurora, Cognito, web bucket, CloudFront, image repositories), `getaudits-<stage>-platform`, `getaudits-<stage>-forms` and `getaudits-<stage>-schedules`. The service stacks come from `infra/stacks/service.py` (API and migration functions, HTTP API, RDS Proxy, alarm); the platform stack adds the KMS key that signs access grants, and the schedules stack adds the daily extension function, its 02:00 UTC rule and two alarms. Optional context `platform_api_domain`, `forms_api_domain` and `schedules_api_domain` add the CloudFront routes to those APIs. Deploying is for the product owner: see [docs/runbook.md](docs/runbook.md).
 
 ## Forms module
 

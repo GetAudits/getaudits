@@ -36,9 +36,9 @@ def test_forms_image_builds_only_when_its_recipe_changes() -> None:
     assert "forms_image" not in on(["services/forms/src/getaudits_forms/app.py"])
 
 
-def test_schedules_service_change_runs_schedules_only() -> None:
-    """004 T4: the schedules service is its own area (e2e joins in T15)."""
-    assert on(["services/schedules/src/getaudits_schedules/app.py"]) == {"schedules"}
+def test_schedules_service_change_runs_schedules_and_e2e_only() -> None:
+    """004 T4: the schedules service is its own area; T15 adds it to the end to end tests."""
+    assert on(["services/schedules/src/getaudits_schedules/app.py"]) == {"schedules", "e2e"}
 
 
 def test_schedules_image_builds_only_when_its_recipe_changes() -> None:
@@ -67,8 +67,8 @@ def test_forms_contract_change_checks_the_forms_client() -> None:
     assert {"forms", "web", "forms_remote"} <= on(["services/forms/openapi.json"])
 
 
-def test_schedules_remote_change_runs_web() -> None:
-    assert on(["web/remotes/schedules/src/App.tsx"]) == {"web", "schedules_remote"}
+def test_schedules_remote_change_runs_web_and_e2e() -> None:
+    assert on(["web/remotes/schedules/src/App.tsx"]) == {"web", "schedules_remote", "e2e"}
 
 
 def test_schedules_contract_change_checks_the_schedules_client() -> None:

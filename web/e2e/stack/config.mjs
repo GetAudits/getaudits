@@ -14,12 +14,15 @@ export const GATEWAY_PORT = 4300;
 export const ISSUER_PORT = 8701;
 export const PLATFORM_PORT = 8702;
 export const FORMS_PORT = 8703;
+export const SCHEDULES_PORT = 8704;
 export const GATEWAY = `http://127.0.0.1:${GATEWAY_PORT}`;
 
 /** Two builds of the configuration remote, for the rollback spec. */
 export const VERSIONS = ["1.0.0", "2.0.0"];
 /** One build of the forms remote (feature 003). */
 export const FORMS_VERSION = "1.0.0";
+/** One build of the schedules remote (feature 004). */
+export const SCHEDULES_VERSION = "1.0.0";
 
 export const remoteBase = (name, version) => `${GATEWAY}/remotes/${name}/${version}/`;
 export const remoteEntry = (name, version) => `${remoteBase(name, version)}mf-manifest.json`;

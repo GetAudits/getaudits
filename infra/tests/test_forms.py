@@ -14,6 +14,7 @@ CONTEXT = {
     "region": REGION,
     "platform_image_tag": "platform-tag",
     "forms_image_tag": "forms-tag",
+    "schedules_image_tag": "schedules-tag",
 }
 
 

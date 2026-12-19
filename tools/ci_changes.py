@@ -85,7 +85,7 @@ AREAS: dict[str, list[str]] = {
         "services/platform/openapi.json",
         *_WEB_ROOT,
     ],
-    # the schedules remote (feature 004); its deploy and e2e area come with 004 T15
+    # the schedules remote (feature 004); deployed by deploy-schedules-remote
     "schedules_remote": [
         "web/remotes/schedules/",
         "web/packages/",
@@ -110,10 +110,12 @@ AREAS: dict[str, list[str]] = {
         "web/host/",
         "web/remotes/configuration/",
         "web/remotes/forms/",
+        "web/remotes/schedules/",
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/",
         "services/forms/",
+        "services/schedules/",
         "services/shared/",
         "tools/local-stack.py",
         "pnpm-lock.yaml",

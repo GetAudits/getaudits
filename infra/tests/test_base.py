@@ -23,6 +23,7 @@ def base_template(stage: str = "dev", **context: str) -> assertions.Template:
             "region": REGION,
             "platform_image_tag": "test-tag",
             "forms_image_tag": "forms-tag",
+            "schedules_image_tag": "schedules-tag",
             **context,
         }
     )
@@ -42,6 +43,7 @@ def test_both_stages_synthesise() -> None:
                 "region": REGION,
                 "platform_image_tag": "test-tag",
                 "forms_image_tag": "forms-tag",
+                "schedules_image_tag": "schedules-tag",
             }
         ).synth()
         assert assembly.get_stack_by_name(f"getaudits-{stage}-base").template
@@ -50,7 +52,12 @@ def test_both_stages_synthesise() -> None:
 def test_region_comes_only_from_context() -> None:
     with pytest.raises(ValueError, match="region"):
         build_app(
-            {"stage": "dev", "platform_image_tag": "test-tag", "forms_image_tag": "forms-tag"}
+            {
+                "stage": "dev",
+                "platform_image_tag": "test-tag",
+                "forms_image_tag": "forms-tag",
+                "schedules_image_tag": "schedules-tag",
+            }
         )
 
 
@@ -62,6 +69,7 @@ def test_unknown_stage_is_refused() -> None:
                 "region": REGION,
                 "platform_image_tag": "test-tag",
                 "forms_image_tag": "forms-tag",
+                "schedules_image_tag": "schedules-tag",
             }
         )
 
@@ -73,6 +81,7 @@ def test_base_stack_has_termination_protection() -> None:
             "region": REGION,
             "platform_image_tag": "test-tag",
             "forms_image_tag": "forms-tag",
+            "schedules_image_tag": "schedules-tag",
         }
     )
     stack = app.node.find_child("getaudits-dev-base")
