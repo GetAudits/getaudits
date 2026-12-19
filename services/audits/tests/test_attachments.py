@@ -6,8 +6,12 @@ from getaudits_shared.ids import new_id
 
 from .helpers import OTHER, checklist, content
 from .test_audits_api import URL, save, started
-from .test_blobs import JPEG, PDF, PNG
 from .test_lifecycle import post
+
+# File heads the type sniffer accepts (same as services/shared/tests/test_blobs.py).
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 28
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
+PDF = b"%PDF-1.7\n" + b"\x00" * 23
 
 
 def photo_checklist(in_tenant, tenant) -> dict:

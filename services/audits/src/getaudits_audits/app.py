@@ -13,6 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
 from getaudits_shared.auth import TokenVerifier
+from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
@@ -21,7 +22,6 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from getaudits_audits.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_audits.routes import attachments as attachment_routes
 from getaudits_audits.routes import audits as audits_routes
 from getaudits_audits.routes import lifecycle as lifecycle_routes

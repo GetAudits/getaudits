@@ -12,12 +12,12 @@ from typing import Any
 
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
+from getaudits_shared.blobs import MAX_SIZE, BlobStore, LocalBlobStore, allowed, sniff
 from getaudits_shared.errors import ApiError, error_body
 from getaudits_shared.ids import new_id
 from psycopg import sql
 
 from getaudits_audits.access import EDIT, VIEW, AuditsContext, Context, path_id
-from getaudits_audits.blobs import MAX_SIZE, BlobStore, LocalBlobStore, allowed, sniff
 from getaudits_audits.routes.audits import (
     ATTACHMENT_COLUMNS,
     IN_PROGRESS,
