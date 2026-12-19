@@ -110,7 +110,7 @@ Unique: active checklist name per tenant (lower(name)); version number per check
 
 ### Forms remote (`web/remotes/forms`)
 
-Copied from the template. Screens (lazy chunks): Template builder library (`/forms`), Checklists (`/forms/checklists`, add and edit), Builder (`/forms/builder/:id`), Version history (dialog). Menu entries "Template builder" and "Checklists" under Audits and inspections, shown with `checklist:portal:view`.
+Copied from the template. Screens (lazy chunks): Template builder library (`/forms`), Checklists (`/forms/checklists`, add and edit), Builder (`/forms/builder/:id`), Version history (dialog). One host menu item "Forms" (the host shows one item per remote), shown with `feat:checklists`; inside it a subnav with "Template builder" and "Checklists", shown with `checklist:portal:view` (changed in T10). Module styles ship with the remote in `forms.css`, kit tokens only (T10). Library filters: search (name and description), status, department, tag, "Created by me", sort (T11).
 
 Builder state: a reducer over the content document (pure functions, unit tested), autosave hook (debounce 2 s, flush on unload, revision), selection and bulk edit, conditions resolver shared with Preview. Settings dialogs per field type; options editor with presets, colours (fixed accessible palette), scores, failed flag, photo and comment flags; default comments; hyperlinks; favourites.
 

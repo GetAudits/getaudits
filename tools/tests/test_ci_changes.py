@@ -45,11 +45,20 @@ def test_remote_change_runs_web_configuration_and_e2e() -> None:
     assert on(["web/remotes/configuration/src/App.tsx"]) == {"web", "configuration", "e2e"}
 
 
+def test_forms_remote_change_runs_web_and_e2e() -> None:
+    assert on(["web/remotes/forms/src/App.tsx"]) == {"web", "forms_remote", "e2e"}
+
+
+def test_forms_contract_change_checks_the_forms_client() -> None:
+    assert {"forms", "web", "forms_remote"} <= on(["services/forms/openapi.json"])
+
+
 def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
     assert on(["web/packages/ui-kit/src/kit.css"]) == {
         "web",
         "host",
         "configuration",
+        "forms_remote",
         "templates",
         "e2e",
     }

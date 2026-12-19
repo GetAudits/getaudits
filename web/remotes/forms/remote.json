@@ -1,0 +1,6 @@
+{
+  "name": "forms",
+  "label": "Forms",
+  "path": "forms",
+  "requires": { "anyFeature": ["feat:checklists"] }
+}

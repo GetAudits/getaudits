@@ -1,0 +1,181 @@
+import type { ApiClient } from "@getaudits/host-contract";
+import type { ChecklistOut, DraftOut } from "../src/api/generated/forms/types.gen";
+
+export type Call = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> };
+
+export const T0 = "2026-12-01T09:00:00Z";
+export const hex = (n: number) => n.toString(16).padStart(32, "0");
+export const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+export const problem = (status: number, code: string, message: string, details: unknown = null) =>
+  json(status, { error: { code, message, details, requestId: "req-test" } });
+
+export const DEPT_KITCHEN = hex(901);
+export const DEPT_POOL = hex(902);
+export const TAG_DAILY = hex(911);
+export const ME = "00000000000000000000000000000d01"; // the fake host's user
+
+export const LOOKUPS = {
+  tags: [{ id: TAG_DAILY, name: "Daily", categoryId: hex(920), categoryName: "Frequency" }],
+  departments: [
+    { id: DEPT_KITCHEN, name: "Kitchen" },
+    { id: DEPT_POOL, name: "Pool" },
+  ],
+};
+
+export function checklist(n: number, over: Partial<ChecklistOut> = {}): ChecklistOut {
+  return {
+    id: hex(n),
+    name: `Checklist ${n}`,
+    description: "",
+    tagIds: [],
+    departmentIds: [],
+    ownerUserId: ME,
+    ownerName: "Dev User",
+    status: "draft",
+    archived: false,
+    inUse: false,
+    publishedVersion: null,
+    questionCount: 0,
+    sectionCount: 1,
+    maxScore: 0,
+    createdAt: T0,
+    updatedAt: T0,
+    ...over,
+  };
+}
+
+export function draftOf(c: ChecklistOut): DraftOut {
+  const qid = hex(5000 + Number.parseInt(c.id, 16));
+  return {
+    checklistId: c.id,
+    versionId: hex(6000),
+    hasDraft: true,
+    revision: 3,
+    updatedAt: T0,
+    content: {
+      scoring: true,
+      pages: [
+        {
+          id: hex(7001),
+          title: "Page 1",
+          sections: [
+            {
+              id: hex(7002),
+              title: "Floors",
+              help: "",
+              subsections: [],
+              questions: [
+                {
+                  id: qid,
+                  type: "single-choice",
+                  text: "Is the floor clean?",
+                  help: "",
+                  required: true,
+                  options: [
+                    { id: hex(7010), label: "Yes", colour: "green", score: 1, na: false, failed: false },
+                    { id: hex(7011), label: "No", colour: "red", score: 0, na: false, failed: true },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+/** A fake forms service plus the platform lookups, behind the host's API client. */
+export function fakeForms(initial: ChecklistOut[]) {
+  const rows = [...initial];
+  const calls: Call[] = [];
+  const failures: { method: string; prefix: string; response: () => Response }[] = [];
+  let next = 100;
+
+  function find(id: string): ChecklistOut | undefined {
+    return rows.find((r) => r.id === id);
+  }
+
+  function handle(call: Call): Response {
+    const { method, path, query, body } = call;
+    const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
+    if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
+    if (method === "GET" && path === "/api/platform/lookups") return json(200, LOOKUPS);
+    const base = "/api/forms/checklists";
+    if (method === "GET" && path === base) {
+      const archived = query.get("archived") === "true";
+      const search = (query.get("search") ?? "").toLowerCase();
+      const status = query.get("status");
+      const items = rows.filter(
+        (r) =>
+          r.archived === archived &&
+          r.name.toLowerCase().includes(search) &&
+          (!status || (status === "published" ? r.status !== "draft" : r.status === status)) &&
+          (!query.get("department") || r.departmentIds.includes(query.get("department")!)) &&
+          (!query.get("tag") || r.tagIds.includes(query.get("tag")!)) &&
+          (!query.get("owner") || r.ownerUserId === query.get("owner")),
+      );
+      return json(200, { items, total: items.length, totalPages: 1, page: 1, size: 24 });
+    }
+    if (method === "POST" && path === base) {
+      if (rows.some((r) => !r.archived && r.name.toLowerCase() === String(body.name).toLowerCase())) {
+        return problem(409, "duplicate_name", "An active checklist with this name already exists");
+      }
+      const made = checklist(next++, body as Partial<ChecklistOut>);
+      rows.push(made);
+      return json(201, made);
+    }
+    if (method === "POST" && path === `${base}/bulk`) {
+      const results = (body.ids as string[]).map((id) => {
+        const row = find(id);
+        if (!row) return { id, ok: false, code: "not_found", message: "Checklist not found" };
+        if (body.action === "archive") {
+          if (row.archived) return { id, ok: false, code: "already_archived", message: "Checklist is already archived" };
+          row.archived = true;
+        }
+        if (body.action === "publish") {
+          if (row.questionCount === 0) return { id, ok: false, code: "invalid_content", message: "Fix these before publishing" };
+          Object.assign(row, { status: "published", publishedVersion: 1, inUse: true });
+        }
+        if (body.action === "unpublish") row.inUse = false;
+        if (body.action === "assign_department") row.departmentIds = [...row.departmentIds, String(body.departmentId)];
+        return { id, ok: true, code: null, message: null };
+      });
+      return json(200, { results });
+    }
+    const m = path.match(/^\/api\/forms\/checklists\/([0-9a-f]{32})(\/[a-z-]+)?$/);
+    if (m) {
+      const row = find(m[1]!);
+      if (!row) return problem(404, "not_found", "Checklist not found");
+      if (method === "GET" && !m[2]) return json(200, row);
+      if (method === "PUT" && !m[2]) return json(200, Object.assign(row, body));
+      if (method === "GET" && m[2] === "/draft") return json(200, draftOf(row));
+      if (method === "POST" && m[2] === "/archive") return json(200, Object.assign(row, { archived: true }));
+      if (method === "POST" && m[2] === "/restore") return json(200, Object.assign(row, { archived: false }));
+      if (method === "POST" && m[2] === "/duplicate") {
+        const copy = checklist(next++, { name: `Copy of ${row.name}`, departmentIds: row.departmentIds });
+        rows.push(copy);
+        return json(201, copy);
+      }
+    }
+    return problem(404, "not_found", `No fake route for ${method} ${path}`);
+  }
+
+  const apiClient: ApiClient = {
+    async fetch(path, init = {}) {
+      const url = new URL(path, "http://fake.invalid");
+      const method = (init.method ?? "GET").toUpperCase();
+      const body = typeof init.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
+      const call = { method, path: url.pathname, query: url.searchParams, body };
+      calls.push(call);
+      return handle(call);
+    },
+  };
+  return {
+    apiClient,
+    calls,
+    rows,
+    failNext: (method: string, prefix: string, response: () => Response) => failures.push({ method, prefix, response }),
+  };
+}

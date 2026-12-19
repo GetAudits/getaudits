@@ -52,6 +52,7 @@ jobs:
       web_all: ${{ steps.areas.outputs.web_all }}
       host: ${{ steps.areas.outputs.host }}
       configuration: ${{ steps.areas.outputs.configuration }}
+      forms_remote: ${{ steps.areas.outputs.forms_remote }}
       infra: ${{ steps.areas.outputs.infra }}
       templates: ${{ steps.areas.outputs.templates }}
       e2e: ${{ steps.areas.outputs.e2e }}
@@ -187,6 +188,7 @@ jobs:
       BASE: ${{ needs.changes.outputs.base }}
       ALL: ${{ needs.changes.outputs.web_all }}
       CONFIGURATION: ${{ needs.changes.outputs.configuration }}
+      FORMS_REMOTE: ${{ needs.changes.outputs.forms_remote }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -205,9 +207,10 @@ jobs:
             # Changed packages and every package that depends on them.
             echo "SELECT=--filter=...[$BASE]" >> "$GITHUB_ENV"
           fi
-          if [ "$CONFIGURATION" = "true" ]; then
-            echo "EXTRA=--filter=@getaudits/remote-configuration" >> "$GITHUB_ENV"
-          fi
+          extra=""
+          if [ "$CONFIGURATION" = "true" ]; then extra="$extra --filter=@getaudits/remote-configuration"; fi
+          if [ "$FORMS_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-forms"; fi
+          echo "EXTRA=$extra" >> "$GITHUB_ENV"
       - run: pnpm $SELECT $EXTRA run lint
       - run: pnpm $SELECT $EXTRA run test
       - name: API client matches the platform OpenAPI file
@@ -215,6 +218,11 @@ jobs:
         run: |
           pnpm --filter @getaudits/remote-configuration generate:api
           git diff --exit-code -- web/remotes/configuration/src/api/generated
+      - name: API clients match the forms and platform OpenAPI files
+        if: needs.changes.outputs.forms_remote == 'true'
+        run: |
+          pnpm --filter @getaudits/remote-forms generate:api
+          git diff --exit-code -- web/remotes/forms/src/api/generated
       # Each package builds once, in dependency order; the host and the configuration remote
       # always build so the first-load budget is checked and their deploys have a build.
       - run: pnpm $SELECT $EXTRA --filter=@getaudits/host --filter=@getaudits/remote-configuration run build
