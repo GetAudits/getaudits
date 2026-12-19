@@ -184,3 +184,49 @@ def api(migrated_db, fake_issuer):
         raise_server_exceptions=False,
     ) as client:
         yield Api(client, fake_issuer, identity, signer)
+
+
+@pytest.fixture(scope="session")
+def schedules_user(migrated_db):
+    """Factory: a LITE user whose one permission set grants the schedules actions given,
+    limited to the companies and locations given (004 tests)."""
+    from psycopg.types.json import Jsonb
+
+    def make(tenant, grants, *, entity_ids=(), location_ids=()):
+        tid = tenant["tenant_id"]
+        policy, role, user = new_id(), new_id(), new_id()
+        payload = {
+            "entityIds": list(entity_ids),
+            "locationIds": list(location_ids),
+            "policies": {"feat:schedules": {"actionScopes": {a: {} for a in grants}}},
+        }
+        sub = f"sched-{user[:8]}"
+        with migrated_db.admin() as conn, conn.transaction():
+            conn.execute(sql.SQL("SET LOCAL app.tenant_id = {}").format(sql.Literal(tid)))
+            conn.execute(
+                "INSERT INTO platform.policies (id, tenant_id, name, licence_type, policy_payload)"
+                " VALUES (%s, %s, %s, 'LITE', %s)",
+                (policy, tid, f"Sched {policy[:6]}", Jsonb(payload)),
+            )
+            conn.execute(
+                "INSERT INTO platform.roles (id, tenant_id, name, licence_type)"
+                " VALUES (%s, %s, %s, 'LITE')",
+                (role, tid, f"Sched {role[:6]}"),
+            )
+            conn.execute(
+                "INSERT INTO platform.role_policies (tenant_id, role_id, policy_id)"
+                " VALUES (%s, %s, %s)",
+                (tid, role, policy),
+            )
+            conn.execute(
+                "INSERT INTO platform.users (id, tenant_id, auth_subject, name, licence_type)"
+                " VALUES (%s, %s, %s, %s, 'LITE')",
+                (user, tid, sub, f"Person {user[:6]}"),
+            )
+            conn.execute(
+                "INSERT INTO platform.user_roles (tenant_id, user_id, role_id) VALUES (%s, %s, %s)",
+                (tid, user, role),
+            )
+        return {"id": user, "sub": sub}
+
+    return make

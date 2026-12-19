@@ -1350,6 +1350,50 @@ export type PersonNode = {
 };
 
 /**
+ * PickLocation
+ */
+export type PickLocation = {
+    /**
+     * Companyid
+     */
+    companyId: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Timezone
+     */
+    timeZone: string;
+};
+
+/**
+ * PickPerson
+ */
+export type PickPerson = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+};
+
+/**
  * PolicyCapsuleOut
  */
 export type PolicyCapsuleOut = {
@@ -1761,6 +1805,23 @@ export type RolePolicy = {
      * Name
      */
     name: string;
+};
+
+/**
+ * SchedulePicksOut
+ *
+ * Active locations of one company in the caller's schedules scope, and the people the
+ * caller may assign: everyone active with `schedule:portal:others`, otherwise themselves.
+ */
+export type SchedulePicksOut = {
+    /**
+     * Locations
+     */
+    locations: Array<PickLocation>;
+    /**
+     * Users
+     */
+    users: Array<PickPerson>;
 };
 
 /**
@@ -4229,6 +4290,36 @@ export type RestoreRoleApiPlatformRolesRoleIdRestorePostResponses = {
 };
 
 export type RestoreRoleApiPlatformRolesRoleIdRestorePostResponse = RestoreRoleApiPlatformRolesRoleIdRestorePostResponses[keyof RestoreRoleApiPlatformRolesRoleIdRestorePostResponses];
+
+export type SchedulePicksApiPlatformSchedulePicksGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Companyid
+         */
+        companyId: string;
+    };
+    url: '/api/platform/schedule-picks';
+};
+
+export type SchedulePicksApiPlatformSchedulePicksGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SchedulePicksApiPlatformSchedulePicksGetError = SchedulePicksApiPlatformSchedulePicksGetErrors[keyof SchedulePicksApiPlatformSchedulePicksGetErrors];
+
+export type SchedulePicksApiPlatformSchedulePicksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: SchedulePicksOut;
+};
+
+export type SchedulePicksApiPlatformSchedulePicksGetResponse = SchedulePicksApiPlatformSchedulePicksGetResponses[keyof SchedulePicksApiPlatformSchedulePicksGetResponses];
 
 export type ListCategoriesApiPlatformTagCategoriesGetData = {
     body?: never;

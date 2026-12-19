@@ -2171,6 +2171,68 @@
         "title": "PersonNode",
         "type": "object"
       },
+      "PickLocation": {
+        "properties": {
+          "companyId": {
+            "title": "Companyid",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "timeZone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "timeZone",
+          "companyId",
+          "tags"
+        ],
+        "title": "PickLocation",
+        "type": "object"
+      },
+      "PickPerson": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tags"
+        ],
+        "title": "PickPerson",
+        "type": "object"
+      },
       "PolicyCapsuleOut": {
         "properties": {
           "checklistIds": {
@@ -2817,6 +2879,31 @@
           "licenceType"
         ],
         "title": "RolePolicy",
+        "type": "object"
+      },
+      "SchedulePicksOut": {
+        "description": "Active locations of one company in the caller's schedules scope, and the people the\ncaller may assign: everyone active with `schedule:portal:others`, otherwise themselves.",
+        "properties": {
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/PickLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/PickPerson"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locations",
+          "users"
+        ],
+        "title": "SchedulePicksOut",
         "type": "object"
       },
       "SeatsOut": {
@@ -7436,6 +7523,48 @@
         "summary": "Restore a role",
         "tags": [
           "roles"
+        ]
+      }
+    },
+    "/api/platform/schedule-picks": {
+      "get": {
+        "operationId": "schedule_picks_api_platform_schedule_picks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "companyId",
+            "required": true,
+            "schema": {
+              "title": "Companyid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePicksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Locations and people a schedule's author may pick (FR-004-03)",
+        "tags": [
+          "schedules"
         ]
       }
     },
