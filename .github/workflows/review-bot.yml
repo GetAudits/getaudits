@@ -2,12 +2,13 @@ name: Review bot
 
 # Task T31: Claude reviews every non-draft pull request against the project rules and posts
 # comments, then returns a verdict. The review itself can only read and comment.
-# When the verdict is pass, the merge job squash merges the pull request once every other check
-# is green (tools/automerge.py). It never merges spec, research or plan pull requests (product
-# owner gates), drafts, or pull requests labelled no-automerge.
-# Secrets: ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN for the review; AUTOMERGE_TOKEN (a
-# fine-grained token with contents and pull requests write on this repository) for the merge, so
-# the workflows on main run after it. Without a secret its step reports that and passes.
+# The merge job squash merges every non-draft pull request once every other check is green
+# (tools/automerge.py). No approval is needed (product owner, 19-12-2026); only a "changes"
+# verdict from the review, a draft or the no-automerge label holds a pull request back.
+# Secrets: ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN for the review (skipped without one).
+# AUTOMERGE_TOKEN (a fine-grained token with contents and pull requests write on this
+# repository) is optional: with it the workflows on main run after the merge; without it the
+# merge uses the workflow token, and GitHub does not start push workflows for that merge.
 
 on:
   pull_request:
@@ -100,33 +101,25 @@ jobs:
 
   merge:
     needs: review
-    if: needs.review.outputs.verdict == 'pass'
+    # No approval needed: a skipped review (no key) or a pass both merge; "changes" holds.
+    if: >-
+      github.event.pull_request.draft == false &&
+      needs.review.result == 'success' &&
+      needs.review.outputs.verdict != 'changes'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
+      checks: read
     steps:
-      - name: Check for the merge token
-        id: token
-        env:
-          TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
-        run: |
-          if [ -n "$TOKEN" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Review passed; not merged automatically: set the repository secret AUTOMERGE_TOKEN."
-          fi
-
       - uses: actions/checkout@v4
-        if: steps.token.outputs.present == 'true'
         with:
           fetch-depth: 1
 
       - name: Merge when every other check is green
-        if: steps.token.outputs.present == 'true'
         env:
-          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN || github.token }}
         run: >
           python3 tools/automerge.py
           --repo "${{ github.repository }}"

@@ -1,4 +1,6 @@
-"""Task T31: the review bot merges only clean, green, non-gate pull requests."""
+"""Task T31: green pull requests merge automatically (no approval gate; product owner,
+19-12-2026). Only an explicit "changes" verdict from the review bot, a draft, the opt-out label
+or a check that is not green holds a pull request back."""
 
 from __future__ import annotations
 
@@ -33,15 +35,21 @@ def decide(**overrides: object) -> tuple[bool, str]:
     )
 
 
-@pytest.mark.parametrize("branch", ["feature/001-x", "fix/x", "chore/x", "docs/x", "spike/x"])
+@pytest.mark.parametrize(
+    "branch",
+    [
+        "feature/001-x",
+        "fix/x",
+        "chore/x",
+        "docs/x",
+        "spike/x",
+        "spec/003-x",
+        "research/003-x",
+        "plan/003-x",
+    ],
+)
 def test_clean_green_pull_request_merges(branch: str) -> None:
     assert decide(branch=branch) == (True, "ready")
-
-
-@pytest.mark.parametrize("branch", ["spec/002-x", "research/002-x", "plan/002-x"])
-def test_gate_branches_never_merge(branch: str) -> None:
-    ok, reason = decide(branch=branch)
-    assert not ok and "product owner gate" in reason
 
 
 def test_other_branch_names_never_merge() -> None:
@@ -49,9 +57,13 @@ def test_other_branch_names_never_merge() -> None:
     assert not ok and "branch" in reason
 
 
-@pytest.mark.parametrize("verdict", ["changes", "", "unknown"])
-def test_bot_must_pass(verdict: str) -> None:
-    ok, reason = decide(verdict=verdict)
+@pytest.mark.parametrize("verdict", ["pass", "", "skipped"])
+def test_no_approval_needed_when_the_bot_did_not_object(verdict: str) -> None:
+    assert decide(verdict=verdict) == (True, "ready")
+
+
+def test_bot_findings_hold_the_merge() -> None:
+    ok, reason = decide(verdict="changes")
     assert not ok and "review" in reason
 
 

@@ -1,11 +1,13 @@
-"""Merge a pull request the review bot passed (task T31).
+"""Merge a green pull request automatically (task T31).
 
-Run by the review-bot workflow after the review. It merges only when every rule holds:
+No approval is needed (product owner, 19-12-2026: approval gates removed to deliver by
+25-12-2026). Run by the review-bot workflow after the review job. It merges when every rule
+holds:
 
-- the branch type is feature, fix, chore, docs or spike; spec, research and plan pull
-  requests are product owner gates and are never merged here;
+- the branch type is one of the repository's types (feature, fix, chore, docs, spike, spec,
+  research, plan);
 - the pull request is not a draft and has no ``no-automerge`` label;
-- the review bot's verdict is ``pass``;
+- the review bot did not return ``changes`` (a missing or skipped review does not block);
 - every other check on the reviewed commit finished green (success, skipped or neutral).
 
 It waits for the other checks, then squash merges with ``--match-head-commit`` so a commit
@@ -22,8 +24,7 @@ import subprocess
 import sys
 import time
 
-MERGEABLE = ("feature/", "fix/", "chore/", "docs/", "spike/")
-GATES = ("spec/", "research/", "plan/")
+MERGEABLE = ("feature/", "fix/", "chore/", "docs/", "spike/", "spec/", "research/", "plan/")
 OWN_JOBS = {"review", "merge"}  # this workflow's jobs, never waited on
 GREEN = {"success", "skipped", "neutral"}
 _ATTRIBUTION = re.compile(r"^\s*co-authored-by\s*:|generated with \[?claude", re.IGNORECASE)
@@ -32,16 +33,14 @@ _ATTRIBUTION = re.compile(r"^\s*co-authored-by\s*:|generated with \[?claude", re
 def decide(
     branch: str, labels: list[str], draft: bool, verdict: str, checks: list[dict[str, object]]
 ) -> tuple[bool, str]:
-    if branch.startswith(GATES):
-        return False, "spec, research and plan pull requests are a product owner gate"
     if not branch.startswith(MERGEABLE):
         return False, f"branch '{branch}' is not a type the bot merges"
     if draft:
         return False, "draft pull request"
     if "no-automerge" in labels:
         return False, "labelled no-automerge"
-    if verdict != "pass":
-        return False, f"review verdict is '{verdict or 'missing'}'"
+    if verdict == "changes":
+        return False, "the review bot asked for changes"
     others = [c for c in checks if c.get("name") not in OWN_JOBS]
     if not others:
         return False, "no checks ran on this commit"
@@ -132,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         "--body",
         merge_body(messages),
     )
-    print(f"Merged #{args.pr}: review passed and every check is green.")
+    print(f"Merged #{args.pr}: every check is green.")
     return 0
 
 
