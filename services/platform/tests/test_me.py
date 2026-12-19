@@ -54,8 +54,11 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
     assert capsule["policyName"] == "Admin"
     assert capsule["entityIds"] == capsule["locationIds"] == capsule["departmentIds"] == []
     # Feature 002: the system FULL policy grants every configuration row (plan A5); feature 003
-    # adds the checklists row (003 plan A9).
-    assert set(ent["policies"]) == {row.feature for row in CONFIGURATION_ROWS} | {"feat:checklists"}
+    # adds the checklists row (003 plan A9) and feature 004 the schedules row (004 plan A5).
+    assert set(ent["policies"]) == {row.feature for row in CONFIGURATION_ROWS} | {
+        "feat:checklists",
+        "feat:schedules",
+    }
     company_scopes = ent["policies"]["feat:companies"]["actionScopes"]
     assert set(company_scopes) == set(COMPANY_ACTIONS)
     assert set(ent["policies"]["feat:locations"]["actionScopes"]) == set(LOCATION_ACTIONS)
@@ -68,8 +71,12 @@ def test_auditor_has_no_configuration_actions(api, seeded):
     body = me(api, seeded["a"], "auditor")
     assert body["user"]["licenseType"] == "LITE"
     assert body["user"]["roleNames"] == ["Auditor"]
-    # Lite reads checklists to run audits (003 plan A9) and nothing in configuration.
-    assert set(body["entitlement"]["policies"]) == {"feat:checklists"}
+    # Lite reads checklists to run audits (003 plan A9) and its own scheduled occurrences (004
+    # plan A5), and nothing in configuration.
+    assert set(body["entitlement"]["policies"]) == {"feat:checklists", "feat:schedules"}
+    assert set(body["entitlement"]["policies"]["feat:schedules"]["actionScopes"]) == {
+        "schedule:portal:view"
+    }
     assert set(body["entitlement"]["policies"]["feat:checklists"]["actionScopes"]) == {
         "checklist:portal:view"
     }

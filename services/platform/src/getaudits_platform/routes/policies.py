@@ -19,7 +19,12 @@ from getaudits_platform.context import RequestContext, request_context
 from getaudits_platform.entitlements import policy_view
 from getaudits_platform.features import tier_violations
 from getaudits_platform.grant_check import enforce_set, requested_from_row
-from getaudits_platform.policy_payload import build_payload, grants_for, levels_from_grants
+from getaudits_platform.policy_payload import (
+    build_payload,
+    extras_from_grants,
+    grants_for,
+    levels_from_grants,
+)
 from getaudits_platform.repo import access as repo
 from getaudits_platform.repo import departments as departments_repo
 from getaudits_platform.repo import tags as tags_repo
@@ -38,11 +43,13 @@ def _levels_of(row: dict[str, Any]) -> dict[str, str]:
 
 def _out(row: dict[str, Any]) -> PolicyOut:
     payload = row.get("policy_payload") or {}
-    levels = levels_from_grants(policy_view(row).capsule.grants)
+    grants = policy_view(row).capsule.grants
+    levels = levels_from_grants(grants)
     return PolicyOut.model_validate(
         {
             **row,
             "levels": levels,
+            "extras": extras_from_grants(grants),
             "company_ids": payload.get("entityIds") or [],
             "location_ids": payload.get("locationIds") or [],
             "location_tags": payload.get("locationTags") or [],
@@ -91,7 +98,7 @@ def _not_system(row: dict[str, Any]) -> None:
 
 
 def _payload(body: PolicyIn) -> dict[str, Any]:
-    violations = tier_violations(body.licence_type, grants_for(body.levels))
+    violations = tier_violations(body.licence_type, grants_for(body.levels, body.extras))
     if violations:
         raise ApiError(
             422,
@@ -108,6 +115,7 @@ def _payload(body: PolicyIn) -> dict[str, Any]:
         department_ids=body.department_ids,
         checklist_ids=body.checklist_ids,
         checklist_tag_ids=body.checklist_tag_ids,
+        extras=body.extras,
     )
 
 

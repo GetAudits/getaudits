@@ -13,23 +13,54 @@ from typing import Any
 
 from psycopg import AsyncCursor
 
-from getaudits_platform.features import CATALOGUE, LEVELS, actions_for
+from getaudits_platform.features import (
+    CATALOGUE,
+    LEVELS,
+    actions_for,
+    extra_action,
+    extra_actions,
+)
 
 # Stands for "a dynamic selection that matches no location today". An empty location list
 # means "no restriction", so an empty match must not be stored as empty.
 NO_MATCH = "0" * 32
 
 
-def grants_for(levels: Mapping[str, str]) -> dict[str, tuple[str, ...]]:
+def grants_for(
+    levels: Mapping[str, str], extras: Mapping[str, Iterable[str]] | None = None
+) -> dict[str, tuple[str, ...]]:
+    """Actions per feature for the levels, plus each row's extra capabilities (004 plan A5).
+
+    An extra name the row does not offer still becomes an action, so the tier check reports it
+    as unknown rather than dropping it silently.
+    """
     by_feature = {row.feature: row for row in CATALOGUE}
-    out: dict[str, tuple[str, ...]] = {}
+    out: dict[str, set[str]] = {}
     for feature, level in levels.items():
         row = by_feature.get(feature)
-        actions = actions_for(row, level) if row is not None else frozenset()
+        actions = set(actions_for(row, level)) if row is not None else set()
         if row is None and level != "off":
-            actions = frozenset({f"{feature}:unknown"})
+            actions = {f"{feature}:unknown"}
         if actions:
-            out[feature] = tuple(sorted(actions))
+            out.setdefault(feature, set()).update(actions)
+    for feature, names in (extras or {}).items():
+        row = by_feature.get(feature)
+        entity = row.entity if row is not None else feature
+        for name in names:
+            out.setdefault(feature, set()).add(
+                extra_action(row, name) if row is not None else f"{entity}:{name}"
+            )
+    return {feature: tuple(sorted(actions)) for feature, actions in out.items()}
+
+
+def extras_from_grants(grants: Mapping[str, Iterable[str]]) -> dict[str, list[str]]:
+    """Extra capability names per row, for rows that hold any."""
+    out: dict[str, list[str]] = {}
+    for row in CATALOGUE:
+        offered = extra_actions(row)
+        held = sorted(offered[a] for a in grants.get(row.feature, ()) if a in offered)
+        if held:
+            out[row.feature] = held
     return out
 
 
@@ -56,8 +87,9 @@ def build_payload(
     department_ids: Iterable[str],
     checklist_ids: Iterable[str] = (),
     checklist_tag_ids: Iterable[str] = (),
+    extras: Mapping[str, Iterable[str]] | None = None,
 ) -> dict[str, Any]:
-    grants = grants_for(levels)
+    grants = grants_for(levels, extras)
     return {
         "entityIds": sorted(set(company_ids)),
         "locationIds": sorted(set(location_ids)),
