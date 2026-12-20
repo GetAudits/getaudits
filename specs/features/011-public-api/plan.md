@@ -26,7 +26,7 @@ One public address, `/v1`, served by a new API Gateway REST API. A platform Lamb
 | A8 | Cursor = URL-safe base64 of (sort value, id), signed with nothing (it carries no secret); invalid cursors return 400 `invalid_cursor`. | Decided |
 | A9 | Public models are separate pydantic models with camel case aliases, so internal model changes never break v1. Request bodies refuse unknown fields (422), so a misspelt field is reported (T3). | Decided |
 | A10 | `external_id` columns (up to 100 visible characters other than "/", so an id is one path segment; unique per tenant where not null) on platform locations, users and departments; batch upserts run each row in its own savepoint inside one transaction and report per row; a write takes a transaction lock on the external id, so two puts at once cannot both create. Key changes write `activity_log.user_name` "API key: <name>" (migration 0013, T4). | Decided (changed in T4) |
-| A11 | Reporting `updatedSince` uses each row's `updated_at`; audits gain an index on (tenant_id, updated_at). | Decided |
+| A11 | Reporting `updatedSince` uses each row's `updated_at`; the existing `audits_updated` and `actions_updated` indexes on (tenant_id, updated_at DESC) serve it (audits 0003 added a duplicate; 0004 drops it). | Decided |
 | A12 | The merged public OpenAPI document is built by `tools/public_openapi.py` from each service's public app and committed as `docs/public-api/openapi.json`; a contract test (oasdiff style, existing `tools/check_openapi.py`) refuses removals and renames against `main`. | Decided |
 | A13 | Local stack: the e2e gateway gains `/v1/*` routing through an in-process authorizer equivalent, so e2e covers keys end to end without AWS. | Decided |
 | A14 | No new packages. | Decided |

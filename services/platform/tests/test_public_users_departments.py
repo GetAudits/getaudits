@@ -175,6 +175,10 @@ def test_the_owner_is_locked(world, make_key):
     }
     res = key("PUT", "/v1/users/OWN", json=body)
     assert (res.status_code, res.json()["error"]["code"]) == (403, "owner_locked")
+    # Keeping the Owner role, the Owner's own details can still change (CodeAnt on #400).
+    kept = key("PUT", "/v1/users/OWN", json={**body, "roleName": "Owner", "phone": "5550100"})
+    assert kept.status_code == 200, kept.text
+    assert (kept.json()["phone"], kept.json()["roleName"]) == ("5550100", "Owner")
 
 
 def test_seat_limit_reached(migrated_db, world, make_key):
