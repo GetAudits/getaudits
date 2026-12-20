@@ -79,7 +79,11 @@ def test_api_and_migration_functions_run_the_image_in_private_subnets(
     template: assertions.Template,
 ) -> None:
     found = functions(template)
-    assert set(found) == {"getaudits-dev-platform-api", "getaudits-dev-platform-migrate"}
+    assert set(found) == {
+        "getaudits-dev-platform-api",
+        "getaudits-dev-platform-migrate",
+        "getaudits-dev-platform-internal",  # 006 T28
+    }
     for props in found.values():
         assert props["PackageType"] == "Image"
         assert props["VpcConfig"]["SubnetIds"]

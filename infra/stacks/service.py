@@ -22,6 +22,7 @@ from aws_cdk import aws_ec2 as ec2
 from aws_cdk import aws_ecr as ecr
 from aws_cdk import aws_events as events
 from aws_cdk import aws_events_targets as targets
+from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_lambda_event_sources as event_sources
 from aws_cdk import aws_logs as logs
@@ -32,6 +33,7 @@ from aws_cdk import aws_sqs as sqs
 from constructs import Construct
 
 from stacks.base import BaseStack
+from stacks.email import EmailStack
 from stacks.events import CONSUMER_TIMEOUT
 
 
@@ -196,7 +198,13 @@ class ServiceStack(Stack):
         )
 
     def _event_function(
-        self, construct_id: str, suffix: str, module: str, environment: dict[str, str]
+        self,
+        construct_id: str,
+        suffix: str,
+        module: str,
+        environment: dict[str, str],
+        *,
+        alarm: str | None = None,
     ) -> lambda_.DockerImageFunction:
         """A function from the service image running one of its event apps behind the Web
         Adapter; non-HTTP invocations (EventBridge, SQS) are posted to `/events` (plan A3, A4)."""
@@ -241,8 +249,8 @@ class ServiceStack(Stack):
             self,
             f"{construct_id}Errors",
             alarm_description=(
-                f"The {self.service} {suffix} function failed; see its log. Events wait in the "
-                "outbox or the queue meanwhile, so none are lost."
+                f"The {self.service} {suffix} function failed; see its log. "
+                + (alarm or "Events wait in the outbox or the queue meanwhile, so none are lost.")
             ),
             metric=function.metric_errors(period=Duration.minutes(15), statistic="Sum"),
             threshold=0,
@@ -276,6 +284,64 @@ class ServiceStack(Stack):
             event_sources.SqsEventSource(queue, batch_size=10, report_batch_item_failures=True)
         )
         return self.consumer_function
+
+    def add_internal(self) -> lambda_.DockerImageFunction:
+        """The service's internal function: other services invoke it with the Lambda API, never
+        over HTTP, and only those granted `lambda:InvokeFunction` (006 plan A3, A4)."""
+        self.internal_function = self._event_function(
+            "Internal",
+            "internal",
+            "internal_app",
+            {"AWS_LWA_PASS_THROUGH_PATH": "/invoke"},
+            alarm="Callers get an error and retry, or report the failure.",
+        )
+        return self.internal_function
+
+    def add_sweeper(
+        self, suffix: str, module: str, environment: dict[str, str] | None = None
+    ) -> lambda_.DockerImageFunction:
+        """A function from the service image that EventBridge starts every 15 minutes (006 plan
+        A13); a missed run is caught up by the next, so there are no retries."""
+        construct_id = suffix.capitalize()
+        function = self._event_function(
+            construct_id,
+            suffix,
+            module,
+            environment or {},
+            alarm="The next run, 15 minutes later, picks up what this one missed.",
+        )
+        events.Rule(
+            self,
+            f"{construct_id}Schedule",
+            description=f"Run the {self.service} {suffix} every 15 minutes (006 plan A13)",
+            schedule=events.Schedule.rate(Duration.minutes(15)),
+            targets=[targets.LambdaFunction(function, retry_attempts=0)],
+        )
+        return function
+
+    @staticmethod
+    def use_internal(
+        owner: lambda_.IFunction, setting: str, callers: list[lambda_.Function]
+    ) -> None:
+        """Let `callers` invoke another service's internal function, named by `setting`."""
+        for caller in callers:
+            caller.add_environment(setting, owner.function_name)
+            owner.grant_invoke(caller)
+
+    def use_email(self, email: EmailStack, senders: list[lambda_.Function]) -> None:
+        """Email settings and `ses:SendEmail` from the one sender only (006 plan A19). Without a
+        sender (context `email_sender` unset) the services run with email not configured."""
+        if not email.sender:
+            return
+        statement = iam.PolicyStatement(
+            actions=["ses:SendEmail"],
+            resources=[email.identity_arn, email.configuration_set_arn],
+            conditions={"StringEquals": {"ses:FromAddress": email.sender}},
+        )
+        for sender in senders:
+            sender.add_environment("GETAUDITS_SES_SENDER", email.sender)
+            sender.add_environment("GETAUDITS_SES_CONFIGURATION_SET", email.configuration_set_name)
+            sender.add_to_role_policy(statement)
 
     def _allow_into(
         self, target: ec2.ISecurityGroup, source: ec2.Connections, construct_id: str, who: str

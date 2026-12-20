@@ -41,6 +41,13 @@ DEPLOY_JOBS = {
     "deploy-schedules-remote": "schedules_remote",
     "deploy-audits": "audits",
     "deploy-audits-remote": "audits_remote",
+    # 006 T28: the actions, reports and notifications services and remotes.
+    "deploy-actions": "actions",
+    "deploy-actions-remote": "actions_remote",
+    "deploy-reports": "reports",
+    "deploy-reports-remote": "reports_remote",
+    "deploy-notifications": "notifications",
+    "deploy-notifications-remote": "notifications_remote",
 }
 
 # job -> commands that must appear in it
@@ -93,7 +100,7 @@ COMMANDS: dict[str, list[str]] = {
         "services/audits/openapi.json",
         "docker build -f services/audits/Dockerfile",
     ],
-    # 006 T5: the actions service is checked the same way; deploys come with T28.
+    # 006 T5: the actions service is checked the same way; T28 adds its deploy.
     "actions": [
         "postgres:16",
         "GETAUDITS_TEST_DATABASE_URL",
@@ -104,7 +111,7 @@ COMMANDS: dict[str, list[str]] = {
         "services/actions/openapi.json",
         "docker build -f services/actions/Dockerfile",
     ],
-    # 006 T18: the reports service, the same way; deploys come with T28.
+    # 006 T18: the reports service, the same way; T28 adds its deploy.
     "reports": [
         "postgres:16",
         "GETAUDITS_TEST_DATABASE_URL",
@@ -115,7 +122,7 @@ COMMANDS: dict[str, list[str]] = {
         "services/reports/openapi.json",
         "docker build -f services/reports/Dockerfile",
     ],
-    # 006 T23: the notifications service, the same way; deploys come with T28.
+    # 006 T23: the notifications service, the same way; T28 adds its deploy.
     "notifications": [
         "postgres:16",
         "GETAUDITS_TEST_DATABASE_URL",
@@ -151,7 +158,7 @@ COMMANDS: dict[str, list[str]] = {
     "templates": ["uv run python tools/check_templates.py"],
     "e2e": ["postgres:16", "playwright install", "PW_CHANNEL: chromium", "pnpm e2e"],
     "gate": ["python3 tools/automerge.py"],
-    "deploy-platform": ["docker build", "aws lambda invoke"],
+    "deploy-platform": ["docker build", "aws lambda invoke", "PLATFORM_INTERNAL_FUNCTION"],
     "deploy-host": ["download-artifact", "aws s3 sync", "aws cloudfront create-invalidation"],
     "deploy-configuration": [
         "REMOTE_BASE_URL",
@@ -180,6 +187,7 @@ COMMANDS: dict[str, list[str]] = {
         "AUDITS_API_FUNCTION",
         "AUDITS_RELAY_FUNCTION",
         "AUDITS_CONSUMER_FUNCTION",
+        "AUDITS_INTERNAL_FUNCTION",  # 006 T28
     ],
     "deploy-audits-remote": [
         "REMOTE_BASE_URL",
@@ -195,6 +203,59 @@ COMMANDS: dict[str, list[str]] = {
         "manifest.mjs add-remote web/remotes/forms/remote.json",
         "manifest.mjs verify",
         "manifest.mjs set-version forms",
+        "/remotes.json",
+    ],
+    "deploy-actions": [
+        "docker build -f services/actions/Dockerfile",
+        "ACTIONS_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "ACTIONS_API_FUNCTION",
+        "ACTIONS_RELAY_FUNCTION",
+        "ACTIONS_CONSUMER_FUNCTION",
+        "ACTIONS_REMINDERS_FUNCTION",
+    ],
+    "deploy-actions-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/actions/",
+        "manifest.mjs add-remote web/remotes/actions/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version actions",
+        "/remotes.json",
+    ],
+    "deploy-reports": [
+        "docker build -f services/reports/Dockerfile",
+        "REPORTS_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "REPORTS_API_FUNCTION",
+        "REPORTS_RELAY_FUNCTION",
+        "REPORTS_CONSUMER_FUNCTION",
+    ],
+    "deploy-reports-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/reports/",
+        "manifest.mjs add-remote web/remotes/reports/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version reports",
+        "/remotes.json",
+    ],
+    "deploy-notifications": [
+        "docker build -f services/notifications/Dockerfile",
+        "NOTIFICATIONS_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "NOTIFICATIONS_API_FUNCTION",
+        "NOTIFICATIONS_CONSUMER_FUNCTION",
+        "NOTIFICATIONS_SWEEPER_FUNCTION",
+        "NOTIFICATIONS_SES_FUNCTION",
+    ],
+    "deploy-notifications-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/notifications/",
+        "manifest.mjs add-remote web/remotes/notifications/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version notifications",
         "/remotes.json",
     ],
 }
@@ -330,7 +391,15 @@ def test_only_deploy_jobs_on_main_get_aws_tokens() -> None:
 
 
 def test_service_deploys_migrate_before_the_api_moves() -> None:
-    for job in ("deploy-platform", "deploy-forms", "deploy-schedules", "deploy-audits"):
+    for job in (
+        "deploy-platform",
+        "deploy-forms",
+        "deploy-schedules",
+        "deploy-audits",
+        "deploy-actions",
+        "deploy-reports",
+        "deploy-notifications",
+    ):
         block = JOBS[job]
         assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job
 
@@ -342,5 +411,8 @@ def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
         "deploy-forms-remote",
         "deploy-schedules-remote",
         "deploy-audits-remote",
+        "deploy-actions-remote",
+        "deploy-reports-remote",
+        "deploy-notifications-remote",
     ):
         assert "writeFileSync" not in JOBS[job], job
