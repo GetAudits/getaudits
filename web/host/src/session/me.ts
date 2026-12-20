@@ -16,6 +16,8 @@ export type MeResponse = {
   tenant: { id: string; name: string; code: string };
   companies: CompanyRef[];
   entitlement: Entitlement;
+  /** 008 A7: `required` while the tenant's get started is not done and the user has full checklist access. */
+  getStarted?: { required: boolean; industry: string | null };
 };
 
 const LICENCES: LicenceType[] = ["FULL", "LITE", "GUEST"];

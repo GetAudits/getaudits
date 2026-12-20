@@ -1,96 +1,10 @@
-import {
-  Button,
-  EmptyState,
-  ErrorPanel,
-  PageHeader,
-  Spinner,
-  TextField,
-} from "@getaudits/ui-kit";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
-import { safeReturnTo } from "../auth/types";
+import { Button, EmptyState, ErrorPanel, PageHeader, Spinner } from "@getaudits/ui-kit";
+import { useEffect } from "react";
+import { Link, Navigate, useLocation } from "react-router";
 import { Centered } from "./Centered";
 import { CompanyProvider } from "../session/CompanyProvider";
 import { useSession } from "../session/SessionProvider";
 import { HostShell, useMenu } from "./HostShell";
-
-export function LoginPage() {
-  const { state, auth, signIn } = useSession();
-  const [params] = useSearchParams();
-  const returnTo = safeReturnTo(params.get("returnTo"));
-  const [subject, setSubject] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  if (state.status === "ready") return <Navigate to={returnTo} replace />;
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await signIn({ returnTo, subject });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-in failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Centered>
-      <h1>Sign in to GetAudits</h1>
-      {error ? <ErrorPanel title="Sign-in failed" message={error} /> : null}
-      <form onSubmit={submit}>
-        {auth.kind === "fake" ? (
-          <TextField
-            label="Test user subject"
-            hint="Local and test builds only"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            required
-          />
-        ) : null}
-        <Button type="submit" variant="primary" loading={busy}>
-          Sign in
-        </Button>
-      </form>
-    </Centered>
-  );
-}
-
-export function CallbackPage() {
-  const { auth, reload } = useSession();
-  const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
-  const started = useRef(false);
-
-  useEffect(() => {
-    // The sign-in code can be used once; StrictMode runs effects twice in development.
-    if (started.current) return;
-    started.current = true;
-    auth
-      .completeSignIn(window.location.href)
-      .then(async (returnTo) => {
-        await reload();
-        navigate(returnTo, { replace: true });
-      })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Sign-in failed"));
-  }, [auth, reload, navigate]);
-
-  return (
-    <Centered>
-      {error ? (
-        <>
-          <ErrorPanel title="Sign-in failed" message={error} />
-          <Link to="/login">Back to sign in</Link>
-        </>
-      ) : (
-        <Spinner label="Signing in" />
-      )}
-    </Centered>
-  );
-}
 
 const ERROR_TEXT: Record<string, string> = {
   unknown_user: "Your sign-in worked, but there is no GetAudits user for it. Ask an administrator to add you.",
@@ -145,8 +59,19 @@ export function RequireSession() {
 }
 
 /** Landing: opens the first module the user may use; otherwise says there is none. */
+/** Session key: get started has been shown in this browser session (008 plan A8). */
+export const GET_STARTED_SHOWN = "ga.getStarted";
+
 export function HomePage() {
   const { items } = useMenu();
+  const { state } = useSession();
+  // A user who must get started lands there once per session; the forms remote does the rest.
+  const getStarted =
+    state.status === "ready" && state.me.getStarted?.required && !sessionStorage.getItem(GET_STARTED_SHOWN);
+  useEffect(() => {
+    if (getStarted) sessionStorage.setItem(GET_STARTED_SHOWN, "1");
+  });
+  if (getStarted) return <Navigate to="/forms/get-started" replace />;
   if (items[0]) return <Navigate to={items[0].href} replace />;
   return (
     <>

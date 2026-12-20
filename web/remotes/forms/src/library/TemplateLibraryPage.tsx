@@ -18,6 +18,10 @@ import {
 type Props = {
   /** Where one template opens, for example `/forms/templates/<id>`. */
   templatePath: (id: string) => string;
+  /** Industry shown when the URL names none, for example the tenant's own (FR-008-04). */
+  defaultIndustry?: string;
+  /** Inside another page (get started): no page header of its own. */
+  embedded?: boolean;
 };
 
 /**
@@ -25,10 +29,10 @@ type Props = {
  * paging (FR-008-09, 10; AC-008-02). The industry comes from `?industry=`, so the get started
  * industry step can link straight to its templates and All industries clears it.
  */
-export function TemplateLibraryPage({ templatePath }: Props) {
+export function TemplateLibraryPage({ templatePath, defaultIndustry = "", embedded = false }: Props) {
   const client = useFormsClient();
   const [params, setParams] = useSearchParams();
-  const industry = params.get("industry") ?? "";
+  const industry = params.get("industry") ?? defaultIndustry;
   const [industries, setIndustries] = useState<IndustryOut[]>([]);
   const [filterKey, setFilterKey] = useState(0);
 
@@ -52,7 +56,8 @@ export function TemplateLibraryPage({ templatePath }: Props) {
 
   function chooseIndustry(next: string): void {
     const p = new URLSearchParams(params);
-    if (next) p.set("industry", next);
+    // With a default industry, All industries is said in the URL as an empty value.
+    if (next || defaultIndustry) p.set("industry", next);
     else p.delete("industry");
     setParams(p, { replace: true });
   }
@@ -61,7 +66,9 @@ export function TemplateLibraryPage({ templatePath }: Props) {
   const active = (query.search ? 1 : 0) + (query.industry ? 1 : 0);
   return (
     <>
-      <PageHeader title="Start from template" description="Pick a ready made checklist for your industry, preview it, and make it your own." />
+      {embedded ? null : (
+        <PageHeader title="Start from template" description="Pick a ready made checklist for your industry, preview it, and make it your own." />
+      )}
       <FilterBar
         activeCount={active}
         onClear={() => {

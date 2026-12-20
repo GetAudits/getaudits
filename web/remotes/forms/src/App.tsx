@@ -12,6 +12,9 @@ const TemplateLibraryPage = lazy(() =>
   import("./library/TemplateLibraryPage").then((m) => ({ default: m.TemplateLibraryPage })),
 );
 const TemplatePage = lazy(() => import("./library/TemplatePage").then((m) => ({ default: m.TemplatePage })));
+const GetStartedPage = lazy(() => import("./get-started/GetStartedPage").then((m) => ({ default: m.GetStartedPage })));
+const MyRequestsPage = lazy(() => import("./get-started/MyRequestsPage").then((m) => ({ default: m.MyRequestsPage })));
+const GuidePage = lazy(() => import("./get-started/learn").then((m) => ({ default: m.GuidePage })));
 const BuilderPage = lazy(() => import("./builder/BuilderPage").then((m) => ({ default: m.BuilderPage })));
 
 /**
@@ -32,6 +35,7 @@ function Lazy({ children }: { children: ReactNode }) {
 /** Exposed `./App`: Template builder, Checklists, the template library and the builder, under `/forms/*`. */
 export default function App() {
   const canView = useCan(ACTIONS.view);
+  const canEdit = useCan(ACTIONS.edit);
   const root = useModuleRoot();
   if (!canView) {
     return <EmptyState title="No access to checklists" description="Ask an administrator for access to checklists." />;
@@ -50,6 +54,11 @@ export default function App() {
         <NavLink to={`${root}templates`} className="ga-subnav__link">
           Template library
         </NavLink>
+        {canEdit ? (
+          <NavLink to={`${root}get-started`} className="ga-subnav__link">
+            Get started
+          </NavLink>
+        ) : null}
       </nav>
       <Routes>
         <Route
@@ -81,6 +90,30 @@ export default function App() {
           element={
             <Lazy>
               <TemplatePage libraryPath={`${root}templates`} builderPath={builderPath} />
+            </Lazy>
+          }
+        />
+        <Route
+          path="get-started"
+          element={
+            <Lazy>
+              <GetStartedPage root={root} builderPath={builderPath} />
+            </Lazy>
+          }
+        />
+        <Route
+          path="get-started/requests"
+          element={
+            <Lazy>
+              <MyRequestsPage getStartedPath={`${root}get-started`} />
+            </Lazy>
+          }
+        />
+        <Route
+          path="get-started/learn/:guide"
+          element={
+            <Lazy>
+              <GuidePage backPath={`${root}get-started?tab=learn`} />
             </Lazy>
           }
         />
