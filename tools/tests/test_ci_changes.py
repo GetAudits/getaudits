@@ -262,3 +262,9 @@ def test_workflows_service_change_runs_its_job() -> None:
     # 009 T2: the workflows service has its own job; T6 added its image and e2e
     assert on(["services/workflows/src/getaudits_workflows/app.py"]) == {"workflows", "e2e"}
     assert "workflows" in on(["services/shared/src/getaudits_shared/outbox.py"])
+
+
+def test_media_service_change_runs_its_job() -> None:
+    # 009 T8: the media service has its own job; T10 adds its image, deploys and e2e
+    assert on(["services/media/src/getaudits_media/app.py"]) == {"media"}
+    assert "media" in on(["services/shared/src/getaudits_shared/consumer.py"])

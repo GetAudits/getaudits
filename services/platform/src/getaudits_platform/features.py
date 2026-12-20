@@ -166,6 +166,16 @@ MODULE_ROWS: tuple[Row, ...] = (
         "workflows",
         ceiling={"FULL": "full", "LITE": "edit", "GUEST": "off"},
     ),
+    # 009 T8: the media gallery (view) and media reports (create, T9) follow the person's scope
+    # (BR-009-03). Full users browse and make reports; Lite users browse; Guests, who only read
+    # records shared with them, do not see the gallery of evidence.
+    Row(
+        "feat:media",
+        "media",
+        "Media gallery",
+        "media",
+        ceiling={"FULL": "full", "LITE": "read", "GUEST": "off"},
+    ),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -215,6 +225,8 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "analytics": ("feat:analytics", "feat:actions", "feat:schedules"),
     # 009 T1: the workflows service checks workflow set up and approval decisions; scope as audits.
     "workflows": ("feat:workflows", "feat:approvals"),
+    # 009 T8: the media service checks the gallery row; scope as audits.
+    "media": ("feat:media",),
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
@@ -227,7 +239,7 @@ SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     ),
 }
 SERVICE_DIMENSIONS["audits"] = SERVICE_DIMENSIONS["schedules"]  # 005 plan A7
-for _service in ("actions", "reports", "notifications", "analytics", "workflows"):
+for _service in ("actions", "reports", "notifications", "analytics", "workflows", "media"):
     SERVICE_DIMENSIONS[_service] = SERVICE_DIMENSIONS["audits"]
 # Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.
 CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})

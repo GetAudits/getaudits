@@ -235,3 +235,15 @@ def test_009_workflow_rows_are_live_with_their_ceilings():
     ]
     assert SERVICE_ROWS["workflows"] == ("feat:workflows", "feat:approvals")
     assert SERVICE_DIMENSIONS["workflows"] == SERVICE_DIMENSIONS["audits"]
+
+
+def test_009_media_row_is_live_with_its_ceilings():
+    """009 T8: Full browse and make media reports, Lite browse, Guests do not see the gallery."""
+    media = {r.feature: r for r in CATALOGUE}["feat:media"]
+    assert not media.coming_soon
+    assert media.ceiling == {"FULL": "full", "LITE": "read", "GUEST": "off"}
+    assert "media:portal:create" in SYSTEM_GRANTS["FULL"]["feat:media"]
+    assert SYSTEM_GRANTS["LITE"]["feat:media"] == ("media:portal:view",)
+    assert "feat:media" not in SYSTEM_GRANTS["GUEST"]
+    assert SERVICE_ROWS["media"] == ("feat:media",)
+    assert SERVICE_DIMENSIONS["media"] == SERVICE_DIMENSIONS["audits"]
