@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { BrandMark, Copyright } from "./Brand";
 
 export type AppShellProps = { header: ReactNode; sidebar: ReactNode; children: ReactNode };
 
-/** Page frame: skip link, header, sidebar and the main area (id `ga-main`). */
+/** Page frame: skip link, header, sidebar, the main area (id `ga-main`) and the copyright footer. */
 export function AppShell({ header, sidebar, children }: AppShellProps) {
   return (
     <div className="ga-shell">
@@ -16,13 +17,17 @@ export function AppShell({ header, sidebar, children }: AppShellProps) {
           {children}
         </main>
       </div>
+      <footer className="ga-footer">
+        <Copyright />
+      </footer>
     </div>
   );
 }
 
-export type HeaderProps = { title: string; children?: ReactNode };
+export type HeaderProps = { title?: ReactNode; children?: ReactNode };
 
-export function Header({ title, children }: HeaderProps) {
+/** Top bar; the title defaults to the brand mark (shield then GetAudits). */
+export function Header({ title = <BrandMark />, children }: HeaderProps) {
   return (
     <header className="ga-header">
       <span className="ga-header__title">{title}</span>

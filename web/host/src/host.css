@@ -64,3 +64,14 @@ body,
 .ga-broadcast__message {
   margin: 0;
 }
+
+/* Public pages outside sign-in: brand header, the page, copyright footer. */
+.ga-public {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.ga-public > :nth-child(2) {
+  flex: 1;
+}

@@ -9,13 +9,10 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { safeReturnTo } from "../auth/types";
+import { Centered } from "./Centered";
 import { CompanyProvider } from "../session/CompanyProvider";
 import { useSession } from "../session/SessionProvider";
 import { HostShell, useMenu } from "./HostShell";
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return <main className="ga-centered">{children}</main>;
-}
 
 export function LoginPage() {
   const { state, auth, signIn } = useSession();
