@@ -80,6 +80,12 @@ const SCREENS: Screen[] = [
     action: ACTIONS.apiKey.view,
     Page: lazy(() => import("./api-keys/ApiKeysPage").then((m) => ({ default: m.ApiKeysPage }))),
   },
+  {
+    path: "api-reference",
+    label: "API reference",
+    action: ACTIONS.apiKey.view,
+    Page: lazy(() => import("./api-keys/ApiReferencePage").then((m) => ({ default: m.ApiReferencePage }))),
+  },
 ];
 
 /** The screens this user may open, in menu order. */

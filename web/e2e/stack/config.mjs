@@ -39,6 +39,8 @@ export const PLATFORM_INTERNAL_PORT = 8722;
 export const AUDITS_INTERNAL_PORT = 8721;
 /** The schedules and actions internal apps, which the analytics API reads (007 plan A4). */
 export const INTERNAL_PORTS = { schedules: 8723, actions: 8724 };
+/** The public API: key authorizer at /events and every public app under /v1 (011 plan A13). */
+export const PUBLIC_PORT = 8740;
 export const GATEWAY = `http://127.0.0.1:${GATEWAY_PORT}`;
 
 /** Two builds of the configuration remote, for the rollback spec. */

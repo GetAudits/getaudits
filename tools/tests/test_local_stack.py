@@ -347,3 +347,53 @@ def test_forms_keeps_request_files_locally_mails_to_a_file_and_names_support(
     assert env["GETAUDITS_PLATFORM_INVOKE_URL"] == "http://127.0.0.1:8722/invoke"
     assert "GETAUDITS_TEMPLATE_REQUESTS_BUCKET" not in env
     assert "GETAUDITS_SES_SENDER" not in env
+
+
+def test_public_api_apps_use_their_services_settings(tmp_path: Path) -> None:
+    """011 T12 (plan A13): each public app runs as its own service's role; schedules resolves
+    picks through the platform and audits internal apps (plan A15)."""
+    (tmp_path / stack.BLOBS_SECRET).write_text("s", encoding="utf-8")
+    envs = stack.public_envs("postgresql://u:p@127.0.0.1:5433/postgres", "getaudits_e2e", tmp_path)
+    assert set(envs) == {"platform", "audits", "actions", "schedules", "analytics"}
+    for service in ("audits", "actions", "schedules", "analytics"):
+        assert f"{service}_app" in envs[service]["GETAUDITS_DATABASE_URL"]
+    assert envs["platform"]["GETAUDITS_ACCESS_KEY_FILE"] == str(tmp_path / stack.ACCESS_KEY)
+    schedules = envs["schedules"]
+    assert schedules["GETAUDITS_PLATFORM_INVOKE_URL"].endswith(
+        f":{stack.PLATFORM_INTERNAL_PORT}/invoke"
+    )
+    assert schedules["GETAUDITS_AUDITS_INVOKE_URL"].endswith(
+        f":{stack.AUDITS_INTERNAL_PORT}/invoke"
+    )
+    assert stack.PUBLIC_PORT == 8740
+
+
+def test_public_stack_sends_each_path_to_its_service(tmp_path: Path) -> None:
+    from fastapi.testclient import TestClient
+    from getaudits_shared.access_grant import LocalSigner
+
+    (tmp_path / stack.BLOBS_SECRET).write_text("s", encoding="utf-8")
+    (tmp_path / stack.INVITES).write_text("", encoding="utf-8")
+    LocalSigner.write_new_key(tmp_path / stack.ACCESS_KEY)
+    before = dict(os.environ)
+    app = stack.public_stack("postgresql://u:p@127.0.0.1:5433/postgres", "getaudits_e2e", tmp_path)
+    assert dict(os.environ) == before  # settings were read without changing the environment
+    client = TestClient(app)  # no lifespan: nothing here opens a pool
+    reference = client.get("/v1/openapi.json")
+    assert reference.status_code == 200
+    assert reference.json()["openapi"] == "3.1.0"
+    assert client.get("/health").json() == {"status": "ok"}
+    missing = client.get("/v1/nothing")
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "not_found"
+    # Without the gateway's grant, every service refuses.
+    for path in (
+        "/v1/locations",
+        "/v1/audits",
+        "/v1/actions",
+        "/v1/schedules",
+        "/v1/reporting/actions",
+    ):
+        res = client.get(path)
+        assert res.status_code == 401, path
+        assert res.json()["error"]["code"] == "missing_grant"

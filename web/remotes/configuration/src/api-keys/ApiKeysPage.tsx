@@ -11,6 +11,7 @@ import {
   type Column,
 } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useState } from "react";
+import { Link, useLocation } from "react-router";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
@@ -18,6 +19,8 @@ import { VIEWER_ZONE } from "../users/ActivityDialog";
 import { ApiKeyFormDialog } from "./ApiKeyFormDialog";
 import {
   createApiKey,
+  downloadReference,
+  getReference,
   listApiKeys,
   PERMISSION_LABEL,
   revokeApiKey,
@@ -108,6 +111,20 @@ export function ApiKeysPage() {
   const [revoking, setRevoking] = useState<ApiKeyOut | null>(null);
   const [busy, setBusy] = useState(false);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  const { pathname } = useLocation();
+  const referencePath = pathname.replace(/api-keys(\/.*)?$/, "api-reference");
+  const [downloading, setDownloading] = useState(false);
+
+  async function download() {
+    setDownloading(true);
+    try {
+      downloadReference(await getReference(client));
+    } catch (err) {
+      toast.show({ message: problemOf(err).message, tone: "error" });
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   useEffect(() => {
     const abort = new AbortController();
@@ -159,6 +176,12 @@ export function ApiKeysPage() {
       <p>
         Keys let your other systems use the GetAudits public API. A key acts as itself, not as a person, and the
         activity log names it.
+      </p>
+      <p>
+        <Link to={referencePath}>Read the API reference</Link>{" "}
+        <Button size="sm" onClick={() => void download()} disabled={downloading}>
+          Download OpenAPI document
+        </Button>
       </p>
       {limits ? (
         <p>

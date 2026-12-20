@@ -122,6 +122,7 @@ AREAS: dict[str, list[str]] = {
         "services/reports/openapi.json",
         "services/notifications/openapi.json",
         "services/analytics/openapi.json",
+        "docs/public-api/openapi.json",  # the configuration remote's reference page tests
     ],
     # a root setting every web package reads: run every package, not only the affected ones
     "web_all": _WEB_ROOT,
@@ -132,6 +133,7 @@ AREAS: dict[str, list[str]] = {
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/openapi.json",
+        "docs/public-api/openapi.json",
         *_WEB_ROOT,
     ],
     "forms_remote": [

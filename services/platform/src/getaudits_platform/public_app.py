@@ -23,7 +23,7 @@ from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
 
 from getaudits_platform.identity import IdentityProvider
-from getaudits_platform.routes.public import departments, locations, users
+from getaudits_platform.routes.public import departments, locations, reference, users
 from getaudits_platform.settings import grant_signer_from, identity_from
 
 SERVICE = "platform"
@@ -55,7 +55,7 @@ def create_platform_public_app(
         signer = grant_signer_from(settings)
     return create_public_app(
         SERVICE,
-        [locations.router, users.router, departments.router],
+        [locations.router, users.router, departments.router, reference.router],
         grant_verifier=verifier_for(signer),
         pool=pool,
         clock=clock,

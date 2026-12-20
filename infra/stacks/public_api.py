@@ -205,6 +205,13 @@ class PublicApiStack(Stack):
                 if service != "analytics":  # `/v1/reporting` itself is not a route
                     resource.add_method("ANY", integration, **method)
                 resource.add_resource("{proxy+}").add_method("ANY", integration, **method)
+        # The reference is public: developers read it before they have a key (FR-011-11).
+        v1.add_resource("openapi.json").add_method(
+            "GET",
+            apigateway.LambdaIntegration(self.functions["platform"]),
+            authorization_type=apigateway.AuthorizationType.NONE,
+            api_key_required=False,
+        )
 
         for name, kind, status, code, message in GATEWAY_RESPONSES:
             self.api.add_gateway_response(

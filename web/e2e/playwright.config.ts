@@ -14,6 +14,7 @@ import {
   PLATFORM_INTERNAL_PORT,
   AUDITS_INTERNAL_PORT,
   PLATFORM_PORT,
+  PUBLIC_PORT,
   REPO,
   SCHEDULES_PORT,
 } from "./stack/config.mjs";
@@ -98,6 +99,13 @@ export default defineConfig({
       timeout: 60_000,
     })),
     // The platform's internal app, which the actions consumer calls (006 plan A3).
+    {
+      command: "uv run python tools/local-stack.py public",
+      cwd: REPO,
+      url: `http://127.0.0.1:${PUBLIC_PORT}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
     {
       command: "uv run python tools/local-stack.py internal platform",
       cwd: REPO,

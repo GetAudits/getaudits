@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 import psycopg
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from getaudits_shared.activity import write_activity
 from getaudits_shared.auth import Claims, current_claims
 from getaudits_shared.errors import ApiError
@@ -29,6 +29,7 @@ from getaudits_platform.api_keys import (
     new_key,
 )
 from getaudits_platform.context import RequestContext, request_context
+from getaudits_platform.public_reference import reference_bytes
 from getaudits_platform.schemas.api_keys import (
     ApiKeyIn,
     ApiKeyLimits,
@@ -166,6 +167,19 @@ async def list_api_keys(request: Request, claims: ClaimsDep) -> ApiKeyList:
         rows = await ctx.cur.fetchall()
     now = datetime.now(UTC)
     return ApiKeyList(items=[_out(r, now) for r in rows], limits=_limits())
+
+
+@router.get(
+    "/api-keys/reference",
+    response_class=Response,
+    responses={200: {"content": {"application/json": {"schema": {"type": "object"}}}}},
+    summary="The public API reference (OpenAPI 3.1)",
+)
+async def api_reference(request: Request, claims: ClaimsDep) -> Response:
+    """The reference page and its download on the keys page (FR-011-11)."""
+    async with request_context(request, claims) as ctx:
+        require_action(ctx.access, FEATURE, "api_key:portal:view")
+    return Response(reference_bytes(), media_type="application/json")
 
 
 @router.post(

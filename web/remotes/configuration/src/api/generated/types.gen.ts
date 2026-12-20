@@ -2796,6 +2796,24 @@ export type CreateApiKeyApiPlatformApiKeysPostResponses = {
 
 export type CreateApiKeyApiPlatformApiKeysPostResponse = CreateApiKeyApiPlatformApiKeysPostResponses[keyof CreateApiKeyApiPlatformApiKeysPostResponses];
 
+export type ApiReferenceApiPlatformApiKeysReferenceGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/api-keys/reference';
+};
+
+export type ApiReferenceApiPlatformApiKeysReferenceGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ApiReferenceApiPlatformApiKeysReferenceGetResponse = ApiReferenceApiPlatformApiKeysReferenceGetResponses[keyof ApiReferenceApiPlatformApiKeysReferenceGetResponses];
+
 export type RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostData = {
     body?: never;
     path: {

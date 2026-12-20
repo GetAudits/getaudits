@@ -6,7 +6,9 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
+import REFERENCE from "../../../../docs/public-api/openapi.json";
 import { ApiKeysPage } from "../src/api-keys/ApiKeysPage";
+import { ApiReferencePage, typeOf } from "../src/api-keys/ApiReferencePage";
 import type { ApiKeyOut } from "../src/api/generated/types.gen";
 import { REQUIRED_FEATURES } from "../src/features";
 import { problem, type Call } from "./fakeAccess";
@@ -46,6 +48,7 @@ function fakeKeys(rows: ApiKeyOut[]) {
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
     const base = "/api/platform";
     if (method === "GET" && path === `${base}/api-keys`) return json(200, { items: rows, limits: LIMITS });
+    if (method === "GET" && path === `${base}/api-keys/reference`) return json(200, REFERENCE);
     if (method === "GET" && path === `${base}/companies`) {
       const items = [{ id: hex(0xc1), name: "North Ltd", code: "N" }];
       return json(200, { items, total: 1, totalPages: 1, page: 1, size: 100 });
@@ -87,15 +90,19 @@ function fakeKeys(rows: ApiKeyOut[]) {
   };
 }
 
-function setup(rows: ApiKeyOut[] = [key(1), key(2, { status: "revoked", name: "Old" })], features = REQUIRED_FEATURES) {
+function setup(
+  rows: ApiKeyOut[] = [key(1), key(2, { status: "revoked", name: "Old" })],
+  features = REQUIRED_FEATURES,
+  Page = ApiKeysPage,
+) {
   const platform = fakeKeys(rows);
   const host = createFakeHost({ features, apiClient: platform.apiClient }).host();
   const user = userEvent.setup();
   const view = render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/configuration/api-keys"]}>
       <HostProvider value={host}>
         <ToastProvider>
-          <ApiKeysPage />
+          <Page />
         </ToastProvider>
       </HostProvider>
     </MemoryRouter>,
@@ -205,5 +212,46 @@ describe("API keys", () => {
     await screen.findByRole("table", { name: "API keys" });
     expect(screen.getByRole("button", { name: "New API key" })).toHaveProperty("disabled", true);
     expect(screen.getByText(/revoke one to make another/)).toBeTruthy();
+  });
+
+  it("downloads the OpenAPI document from the keys page (FR-011-11)", async () => {
+    const { user } = setup();
+    const createObjectURL = vi.fn().mockReturnValue("blob:reference");
+    const revokeObjectURL = vi.fn();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    expect(screen.getByRole("link", { name: "Read the API reference" }).getAttribute("href")).toBe(
+      "/configuration/api-reference",
+    );
+    await user.click(await screen.findByRole("button", { name: "Download OpenAPI document" }));
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+    const blob = createObjectURL.mock.calls[0]![0] as Blob;
+    expect(JSON.parse(await blob.text())).toEqual(REFERENCE);
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("getaudits-public-api-v1.0.0.json");
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:reference");
+    click.mockRestore();
+  });
+});
+
+describe("API reference", () => {
+  it("shows every operation of the published document and passes the accessibility check", async () => {
+    const { container } = setup(undefined, undefined, ApiReferencePage);
+    expect(await screen.findByRole("heading", { name: "GET /v1/locations" })).toBeTruthy();
+    const count = Object.values(REFERENCE.paths).reduce((n, ops) => n + Object.keys(ops).length, 0);
+    expect(container.querySelectorAll(".ga-reference__operation")).toHaveLength(count);
+    expect(screen.getByRole("heading", { name: "POST /v1/actions" })).toBeTruthy();
+    expect(screen.getByRole("table", { name: "Error" })).toBeTruthy();
+    expect(screen.getByText(/best-effort basis/)).toBeTruthy();
+    expect(screen.getByText(/429: Over the key's limits/)).toBeTruthy();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("describes types in plain words", () => {
+    expect(typeOf({ type: "array", items: { $ref: "#/components/schemas/PublicLocation" } })).toBe(
+      "list of PublicLocation",
+    );
+    expect(typeOf({ anyOf: [{ type: "string", format: "date-time" }, { type: "null" }] })).toBe("date-time or null");
+    expect(typeOf({ enum: ["open", "closed"] })).toBe('one of "open", "closed"');
+    expect(typeOf(undefined)).toBe("any");
   });
 });
