@@ -27,6 +27,7 @@ CHECK_JOBS = [
     "reports",
     "notifications",
     "analytics",
+    "workflows",
     "web",
     "infra",
     "templates",
@@ -114,6 +115,16 @@ COMMANDS: dict[str, list[str]] = {
         "getaudits_actions.export_openapi --check",
         "services/actions/openapi.json",
         "docker build -f services/actions/Dockerfile",
+    ],
+    # 009 T2: the workflows service, the same way; T6 adds its image and deploy.
+    "workflows": [
+        "postgres:16",
+        "GETAUDITS_TEST_DATABASE_URL",
+        "uv run ruff check services/workflows",
+        "uv run ruff format --check services/workflows",
+        "uv run pytest services/workflows",
+        "getaudits_workflows.export_openapi --check",
+        "services/workflows/openapi.json",
     ],
     # 007 T7: the analytics service, the same way; T23 adds its deploy.
     "analytics": [
