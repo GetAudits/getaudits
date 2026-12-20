@@ -46,9 +46,12 @@ function Table<T>({
   rows,
   rowKey,
   cells,
+  textColumns = [],
 }: {
   caption: string;
   head: string[];
+  /** Columns after the first that hold words, not numbers, so they keep the start alignment. */
+  textColumns?: number[];
   rows: T[];
   rowKey: (row: T, i: number) => string;
   cells: (row: T) => ReactNode[];
@@ -61,7 +64,7 @@ function Table<T>({
         <thead>
           <tr>
             {head.map((h, i) => (
-              <th key={h} scope="col" className={i === 0 ? undefined : "an-num"}>
+              <th key={h} scope="col" className={i === 0 || textColumns.includes(i) ? undefined : "an-num"}>
                 {h}
               </th>
             ))}
@@ -75,7 +78,7 @@ function Table<T>({
                 <th scope="row">{first}</th>
                 {rest.map((c, j) => (
                   // Cells are positional and fixed for the table.
-                  <td key={head[j + 1]} className="an-num">
+                  <td key={head[j + 1]} className={textColumns.includes(j + 1) ? undefined : "an-num"}>
                     {c}
                   </td>
                 ))}
@@ -211,6 +214,7 @@ function LocationsView({ d }: { d: LocationInsights }) {
         head={["Location", "Audited", "Audits completed", "Average score", "Last audit", "Open actions", "Missed occurrences"]}
         rows={d.items}
         rowKey={(l) => l.locationId}
+        textColumns={[1, 4]}
         cells={(l) => [
           l.name ?? "Unnamed",
           l.audited ? "Yes" : "No",
@@ -234,7 +238,8 @@ function Loaded<T>({ kind, render }: { kind: Kind; render: (d: T) => ReactNode }
     return <ErrorPanel title="These insights could not be loaded" message={result.message} onRetry={result.reload} />;
   }
   if (!result.data) return <Spinner label="Loading the insights" />;
-  return <>{render(result.data)}</>;
+  // Figures from the last load stay while new ones load, marked busy (CodeAnt, PR #369).
+  return <div aria-busy={result.status === "loading" || undefined}>{render(result.data)}</div>;
 }
 
 /** Audit, action, schedule and location insights for the filters (FR-007-25 to 28). */

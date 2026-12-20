@@ -39,10 +39,11 @@ describe("smart search (FR-007-21)", () => {
     const { user, view, fake } = setup("/analytics/search");
     await user.click(await screen.findByRole("button", { name: "Add filter" }));
     await user.click(screen.getByRole("button", { name: "Search" }));
-    expect(await screen.findByText("Condition 1: Enter a value.")).toBeTruthy();
+    expect(await screen.findByText("Enter a value.")).toBeTruthy();
+    expect(screen.getByLabelText("Value 1").getAttribute("aria-invalid")).toBe("true");
     expect(last(fake, "/api/analytics/search/audits")).toBeUndefined();
 
-    await user.type(screen.getByLabelText("Value"), "60");
+    await user.type(screen.getByLabelText("Value 1"), "60");
     await user.click(screen.getByRole("button", { name: "Search" }));
     await waitFor(() => expect(last(fake, "/api/analytics/search/audits")).toBeDefined());
     expect(last(fake, "/api/analytics/search/audits")?.body).toEqual({ conditions: [{ field: "score", op: "lt", value: 60 }] });
@@ -57,8 +58,8 @@ describe("smart search (FR-007-21)", () => {
   it("offers the conditions that suit each field and asks for both values of Between", async () => {
     const { user } = setup("/analytics/search");
     await user.click(await screen.findByRole("button", { name: "Add filter" }));
-    await user.selectOptions(screen.getByLabelText("Field"), "checklist");
-    const ops = within(screen.getByLabelText("Condition")).getAllByRole("option").map((o) => o.textContent);
+    await user.selectOptions(screen.getByLabelText("Field 1"), "checklist");
+    const ops = within(screen.getByLabelText("Condition 1")).getAllByRole("option").map((o) => o.textContent);
     expect(ops).toEqual(["Equals", "Not equal", "Contains", "Is empty"]);
     expect(draftProblem({ id: 1, field: "score", op: "between", value: "10", value2: "" })).toBe("Enter both values.");
     expect(draftProblem({ id: 1, field: "score", op: "gt", value: "ten", value2: "" })).toBe("Enter a number.");
@@ -152,6 +153,15 @@ describe("insights (FR-007-25 to 28)", () => {
     const row = await screen.findByRole("rowheader", { name: "South" });
     expect(within(row.closest("tr") as HTMLElement).getByText("Never")).toBeTruthy();
     expect(screen.getByRole("status").textContent).toContain("Not available right now: Actions.");
+  });
+
+  it("shows action insights by week, by priority and the locations with most open actions", async () => {
+    const { view } = setup("/analytics/insights/actions");
+    expect((await screen.findByText("Repeat actions", { selector: "dt" })).nextElementSibling?.textContent).toBe("1");
+    const priority = screen.getByRole("rowheader", { name: "High" }).closest("tr") as HTMLElement;
+    expect(within(priority).getByText("3.5")).toBeTruthy();
+    expect(screen.getByRole("table", { name: "Locations with the most open actions" })).toBeTruthy();
+    await expectNoAxeViolations(view.container);
   });
 
   it("opens audit insights from the Insights menu entry", async () => {

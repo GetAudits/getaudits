@@ -344,6 +344,8 @@ export function duplicateQuestion(content: Content, questionId: string): Content
       if (i < 0) return;
       const copy = clone(list[i]!);
       copy.id = newId();
+      // A role belongs to one question (FR-007-34), so a copy starts without it.
+      if ("incidentRole" in copy) delete copy.incidentRole;
       if (isChoice(copy)) copy.options = (copy.options ?? []).map((o) => ({ ...o, id: newId() }));
       list.splice(i + 1, 0, copy);
     }),
@@ -404,3 +406,40 @@ export function filterQuestions(content: Content, f: QuestionFilter): Set<string
       .map((q) => q.id),
   );
 }
+
+/** Incident roles a single choice or dropdown question can carry (007 FR-007-34). */
+export type IncidentRole = "category" | "severity" | "classification";
+export const INCIDENT_ROLES: { value: IncidentRole; label: string }[] = [
+  { value: "category", label: "Category" },
+  { value: "severity", label: "Severity" },
+  { value: "classification", label: "Initial classification" },
+];
+
+/** Whether a question type can carry an incident role. */
+export const takesIncidentRole = (type: string): boolean => type === "single-choice" || type === "dropdown";
+
+/** The role of each question that has one, by role, leaving out `exceptId`. */
+export function takenRoles(content: Content, exceptId?: string): Map<IncidentRole, Question> {
+  const taken = new Map<IncidentRole, Question>();
+  for (const q of allQuestions(content)) {
+    const role = (q as { incidentRole?: IncidentRole | null }).incidentRole;
+    if (role && q.id !== exceptId) taken.set(role, q);
+  }
+  return taken;
+}
+
+/**
+ * Sets the checklist kind. An audit checklist cannot carry incident roles (the service refuses
+ * them), so changing to Audit removes every role.
+ */
+export function setKind(content: Content, kind: "audit" | "incident"): Content {
+  return editing(content, (c) => {
+    c.kind = kind;
+    if (kind === "audit") {
+      eachContainer(c, (box) => {
+        for (const q of box.questions ?? []) if ("incidentRole" in q) delete (q as { incidentRole?: unknown }).incidentRole;
+      });
+    }
+  });
+}
+

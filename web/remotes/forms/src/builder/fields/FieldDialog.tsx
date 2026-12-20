@@ -1,8 +1,8 @@
-import { Button, Checkbox, Dialog, FormErrors, TextArea, TextField } from "@getaudits/ui-kit";
+import { Button, Checkbox, Dialog, FormErrors, SelectField, TextArea, TextField } from "@getaudits/ui-kit";
 import { useId, useState } from "react";
 import { problemOf } from "../../api/errors";
 import { TYPE_NAMES } from "../../shared/ChecklistContent";
-import { isChoice, type Question } from "../model";
+import { INCIDENT_ROLES, isChoice, questionLabel, takesIncidentRole, type IncidentRole, type Question } from "../model";
 import { finishEditing, startEditing, toFavouriteSettings, type Editing } from "./edit";
 import type { FieldTypes } from "./api";
 import { ConditionEditor } from "./ConditionEditor";
@@ -21,12 +21,17 @@ type Props = {
   fieldTypes: FieldTypes;
   onSave: (question: Question) => void;
   onClose: () => void;
+  /**
+   * For an incident checklist, the roles other questions already carry (007 FR-007-34); absent
+   * for an audit checklist, where questions carry no role.
+   */
+  incidentRolesTaken?: Map<IncidentRole, Question>;
   /** Saves the field under a name for this user; resolves when stored. */
   onSaveFavourite: (name: string, fieldType: string, settings: Record<string, unknown>) => Promise<void>;
 };
 
 /** Settings for one question: text, help, mandatory, default comments, links, type settings, answers. */
-export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, onSave, onClose, onSaveFavourite }: Props) {
+export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, incidentRolesTaken, onSave, onClose, onSaveFavourite }: Props) {
   const idPrefix = `field-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [editing, setEditing] = useState<Editing>(() => startEditing(question));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -149,6 +154,28 @@ export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, onSa
           }}
         />
 
+        {incidentRolesTaken && takesIncidentRole(q.type) ? (
+          <SelectField
+            label="Incident role"
+            hint="Incident analytics count incidents by these questions. Each role goes on one question."
+            value={(q as { incidentRole?: IncidentRole | null }).incidentRole ?? ""}
+            options={[
+              { value: "", label: "None" },
+              ...INCIDENT_ROLES.map((r) => {
+                const other = incidentRolesTaken.get(r.value);
+                return other
+                  ? { value: r.value, label: `${r.label} (used by ${questionLabel(other)})`, disabled: true }
+                  : { value: r.value, label: r.label };
+              }),
+            ]}
+            onChange={(e) => {
+              const role = (e.target.value || null) as IncidentRole | null;
+              change((x) => {
+                (x.q as { incidentRole?: IncidentRole | null }).incidentRole = role;
+              });
+            }}
+          />
+        ) : null}
         <TypeSettings editing={editing} errors={errors} idPrefix={idPrefix} onChange={change} />
         {isChoice(q) && (
           <OptionsEditor

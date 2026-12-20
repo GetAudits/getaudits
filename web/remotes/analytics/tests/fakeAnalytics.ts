@@ -228,6 +228,12 @@ export const AUDIT_INSIGHTS = {
   failedShare: 33.3,
   inProgress: null,
 };
+export const ACTION_INSIGHTS = {
+  weekly: [{ week: "2027-01-04", raised: 4, closed: 2 }],
+  byPriority: [{ priority: "High", open: 2, overdue: 1, averageDaysToClose: 3.5 }],
+  repeat: 1,
+  topLocations: [{ locationId: hex(40), name: "North", open: 2 }],
+};
 export const LOCATION_INSIGHTS = {
   items: [{ locationId: hex(42), name: "South", audited: false, completed: 0, averageScore: null, lastAuditDate: null, openActions: null, missedOccurrences: 1 }],
   unavailable: ["actions"],
@@ -289,6 +295,7 @@ export function fakeAnalytics(options: { home?: () => Response; options?: Record
     }
     if (c.method === "GET" && c.path === "/api/analytics/insights/schedules") return json(200, SCHEDULE_INSIGHTS);
     if (c.method === "GET" && c.path === "/api/analytics/insights/audits") return json(200, AUDIT_INSIGHTS);
+    if (c.method === "GET" && c.path === "/api/analytics/insights/actions") return json(200, ACTION_INSIGHTS);
     if (c.method === "GET" && c.path === "/api/analytics/insights/locations") return json(200, LOCATION_INSIGHTS);
     if (c.method === "GET" && c.path === "/api/analytics/settings") return json(200, settings);
     if (c.method === "PUT" && c.path === "/api/analytics/settings") {

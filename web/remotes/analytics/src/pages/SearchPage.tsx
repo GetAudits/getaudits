@@ -70,12 +70,13 @@ function toCondition(d: Draft): Condition {
     : { field: d.field, op: d.op, value: read(d.value) };
 }
 
-function ValueInput({ draft, which, onChange }: { draft: Draft; which: "value" | "value2"; onChange: (v: string) => void }) {
+/** A value input; its label carries the condition number, so each condition's controls are told apart (CodeAnt, PR #369). */
+function ValueInput({ draft, which, n, error, onChange }: { draft: Draft; which: "value" | "value2"; n: number; error?: string; onChange: (v: string) => void }) {
   const kind = kindOf(draft.field);
-  const label = which === "value2" ? "And" : "Value";
+  const label = which === "value2" ? `Second value ${n}` : `Value ${n}`;
   const value = draft[which];
   if (kind === "status") {
-    return <SelectField label={label} value={value} options={STATUSES} onChange={(e) => onChange(e.target.value)} />;
+    return <SelectField label={label} value={value} options={STATUSES} error={error} onChange={(e) => onChange(e.target.value)} />;
   }
   return (
     <TextField
@@ -84,6 +85,7 @@ function ValueInput({ draft, which, onChange }: { draft: Draft; which: "value" |
       inputMode={kind === "number" ? "decimal" : undefined}
       maxLength={kind === "text" ? 200 : undefined}
       value={value}
+      error={error}
       onChange={(e) => onChange(e.target.value)}
     />
   );
@@ -162,27 +164,24 @@ export function SearchPage({ root }: { root: string }) {
               <fieldset>
                 <legend className="ga-visually-hidden">Condition {i + 1}</legend>
                 <SelectField
-                  label="Field"
+                  label={`Field ${i + 1}`}
                   value={x.field}
                   options={FIELDS.map((f) => ({ value: f.key, label: f.label }))}
                   onChange={(e) => change(x.id, { field: e.target.value })}
                 />
                 <SelectField
-                  label="Condition"
+                  label={`Condition ${i + 1}`}
                   value={x.op}
                   options={OPS[kindOf(x.field)].map((o) => ({ value: o, label: OP_LABELS[o] }))}
                   onChange={(e) => change(x.id, { op: e.target.value as Op })}
                 />
-                {x.op === "empty" ? null : <ValueInput draft={x} which="value" onChange={(v) => change(x.id, { value: v })} />}
-                {x.op === "between" ? <ValueInput draft={x} which="value2" onChange={(v) => change(x.id, { value2: v })} /> : null}
+                {x.op === "empty" ? null : (
+                  <ValueInput draft={x} which="value" n={i + 1} error={checked ? (problems[i] ?? undefined) : undefined} onChange={(v) => change(x.id, { value: v })} />
+                )}
+                {x.op === "between" ? <ValueInput draft={x} which="value2" n={i + 1} onChange={(v) => change(x.id, { value2: v })} /> : null}
                 <Button variant="ghost" size="sm" onClick={() => setDrafts((all) => all.filter((y) => y.id !== x.id))} aria-label={`Remove condition ${i + 1}`}>
                   Remove
                 </Button>
-                {checked && problems[i] ? (
-                  <p className="ga-field__error" role="alert">
-                    Condition {i + 1}: {problems[i]}
-                  </p>
-                ) : null}
               </fieldset>
             </li>
           ))}
