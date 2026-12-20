@@ -35,6 +35,7 @@ Add one module service and remote: `services/analytics` (schema `analytics`) and
 | A17 | Charts: SVG components in `web/packages/ui-kit` (`BarChart`, `LineChart`, `Sparkline`) each rendering a visually hidden or visible table of the same data; no chart package. | Decided |
 | A18 | Budgets: analytics remote first load under 50 KB gzip (shared budget rule), page chunks loaded on demand under 30 KB each; the host gains no more than 1 KB for loading `./Home`. If the host would exceed its 180 KB budget, the home page shows the remote through the existing remote loader without new host code. | Decided |
 | A19 | Settings: one row per tenant, `include_in_progress` (default false). Analytics always consumes `audit.started` and keeps in progress audits as `audit_facts` rows with status `in_progress` and no score or answers; queries include them in volume figures only when the setting is on, never in scores. If the `audit.started` payload lacks a field the row needs, T4 adds it (added fields only). | Decided |
+| A20 | Trends choice pattern (T11): the answer copies keep pass, fail and not applicable per answer, not per choice. A choice counts as Failed when the answer it was picked in failed, Passed when that answer neither failed nor was not applicable, Not applicable when the answer was marked so (a not applicable answer with no choice counts as "Not applicable"). For a multiple choice answer that mixes a failing and a passing choice, both count as Failed. Choices are grouped by label across checklists. | Decided |
 
 ## Constitution check
 
