@@ -86,4 +86,10 @@ class AuditsStack(ServiceStack):
         self.add_consumer(events.queues["audits"])
         # The submitted audit a report is built from (006 plan A3, A4); reports may invoke it.
         self.add_internal()
+        # Its links to stored files (reports' photos, the media gallery's `media_link`, 009 T7)
+        # are signed with its own role, so it reads the bucket too.
+        self.internal_function.add_environment(
+            "GETAUDITS_AUDIT_FILES_BUCKET", self.files_bucket.bucket_name
+        )
+        self.files_bucket.grant_read(self.internal_function)
         CfnOutput(self, "AttachmentsBucketName", value=self.files_bucket.bucket_name)

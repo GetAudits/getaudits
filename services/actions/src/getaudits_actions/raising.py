@@ -23,7 +23,7 @@ from getaudits_shared.ids import new_id
 from psycopg import AsyncCursor
 from psycopg.types.json import Jsonb
 
-from getaudits_actions import matching
+from getaudits_actions import matching, media
 from getaudits_actions.platform import Platform
 from getaudits_actions.schemas import Assignee, PriorityChoice, Settings
 
@@ -503,3 +503,6 @@ async def send_changed(
         },
         producer=PRODUCER,
     )
+    # 009 T7: the action's files follow it in the media gallery (status, archive).
+    if change not in media.QUIET:
+        await media.send_action(cur, row)

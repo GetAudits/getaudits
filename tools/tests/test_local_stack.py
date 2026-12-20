@@ -329,11 +329,16 @@ def test_007_processes_have_their_own_ports() -> None:
     assert not taken & set(ports)
 
 
-def test_schedules_and_actions_internal_apps_use_their_own_roles() -> None:
+def test_schedules_and_actions_internal_apps_use_their_own_roles(tmp_path: Path) -> None:
+    (tmp_path / "blobs-secret.txt").write_text("s", encoding="utf-8")
     url = "postgresql://u:p@127.0.0.1:5433/postgres"
     for service in ("schedules", "actions"):
-        env = stack.internal_env(url, "getaudits_e2e", service)
+        env = stack.internal_env(url, "getaudits_e2e", service, tmp_path)
         assert f"{service}_app" in env["GETAUDITS_DATABASE_URL"]
+    # 009 T7: the actions one signs links to evidence for the media gallery.
+    actions = stack.internal_env(url, "getaudits_e2e", "actions", tmp_path)
+    assert actions["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / "blobs")
+    assert "GETAUDITS_LOCAL_BLOBS_DIR" not in stack.internal_env(url, "getaudits_e2e", "schedules")
 
 
 def test_forms_keeps_request_files_locally_mails_to_a_file_and_names_support(

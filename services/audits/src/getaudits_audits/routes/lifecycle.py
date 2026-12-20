@@ -13,6 +13,7 @@ from getaudits_shared.csvexport import MAX_ROWS, csv_text
 from getaudits_shared.errors import ApiError
 from psycopg import sql
 
+from getaudits_audits import media
 from getaudits_audits.access import ARCHIVE, EDIT, REOPEN, VIEW, AuditsContext, Context
 from getaudits_audits.answers import rating, result, values_of
 from getaudits_audits.routes.audits import (
@@ -448,6 +449,8 @@ async def submit(audit_id: str, ctx: Context) -> AuditOut:
         },
     )
     await event(ctx, "audit.submitted", row, submitted_data(row, content, score, ctx.now))
+    # 009 T7: its stored files go to the media gallery with the submitted facets.
+    await media.send_added(ctx.cur, [row["id"]])
     return await _reload(ctx, row["id"])
 
 
@@ -533,6 +536,11 @@ async def _set_archived(
     )
     # 006 plan A2: reports withdraws (or restores) the audit's report; actions follows it.
     await event(ctx, "audit.archived", row, {"archived": archived, "reason": reason})
+    # 009 T7 (FR-009-13): archived audits leave the gallery; a restored submitted one returns.
+    if archived:
+        await media.send_removed(ctx.cur, row["id"])
+    else:
+        await media.send_added(ctx.cur, [row["id"]])
     return await _reload(ctx, row["id"])
 
 

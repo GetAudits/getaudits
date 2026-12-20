@@ -116,3 +116,23 @@ def test_base_routes_audits_api_once_its_domain_is_known() -> None:
     assert "abc.execute-api.test-region-1.amazonaws.com" in dist
     repos = base.find_resources("AWS::ECR::Repository")
     assert "getaudits-dev-audits" in {r["Properties"]["RepositoryName"] for r in repos.values()}
+
+
+def reads_files(template: assertions.Template, function_name: str) -> bool:
+    """009 T7: the function's own role may read the files bucket (it signs links to them)."""
+    found = template.find_resources("AWS::Lambda::Function")
+    [props] = [
+        r["Properties"] for r in found.values() if r["Properties"]["FunctionName"] == function_name
+    ]
+    role = props["Role"]["Fn::GetAtt"][0]
+    policies = template.find_resources("AWS::IAM::Policy").values()
+    return any(
+        {"Ref": role} in p["Properties"]["Roles"] and "s3:GetObject*" in json.dumps(p)
+        for p in policies
+    )
+
+
+def test_internal_function_signs_links_to_the_files_for_the_gallery(template) -> None:
+    internal = functions(template)["getaudits-dev-audits-internal"]
+    assert "GETAUDITS_AUDIT_FILES_BUCKET" in internal["Environment"]["Variables"]
+    assert reads_files(template, "getaudits-dev-audits-internal")

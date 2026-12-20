@@ -414,9 +414,13 @@ def platform_internal_env(url: str, name: str) -> dict[str, str]:
     return {"GETAUDITS_DATABASE_URL": app_url(url, name)}
 
 
-def internal_env(url: str, name: str, service: str) -> dict[str, str]:
-    """The schedules or actions internal app, as its own service's app role (007 T24)."""
-    return {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
+def internal_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """The schedules or actions internal app, as its own service's app role (007 T24). The
+    actions one signs links to evidence for the media gallery (009 T7)."""
+    env = {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
+    if service == "actions":
+        env.update(_blobs_env(stack_dir))
+    return env
 
 
 def analytics_env(url: str, name: str) -> dict[str, str]:

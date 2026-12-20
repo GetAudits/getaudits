@@ -112,6 +112,12 @@ class ActionsStack(ServiceStack):
         self.files_bucket.grant_put(self.api_function)
         self.files_bucket.grant_read(self.api_function)
         self.files_bucket.grant_delete(self.api_function)
+        # The media gallery's links to evidence (`media_link`, 009 T7) are signed by the internal
+        # function's own role.
+        self.internal_function.add_environment(
+            "GETAUDITS_ACTION_FILES_BUCKET", self.files_bucket.bucket_name
+        )
+        self.files_bucket.grant_read(self.internal_function)
 
         _, third_party = generated_key(
             self,
