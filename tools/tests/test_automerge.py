@@ -32,6 +32,7 @@ def decide(**overrides: object) -> tuple[bool, str]:
         draft=bool(pr["draft"]),
         verdict=str(pr["verdict"]),
         checks=list(pr.get("checks", GREEN)),  # type: ignore[arg-type]
+        changes_requested=list(pr.get("changes_requested", [])),  # type: ignore[arg-type]
     )
 
 
@@ -138,3 +139,28 @@ def test_gate_job_may_close_issues() -> None:
     gate = ci[ci.index("tools/automerge.py") - 2500 : ci.index("tools/automerge.py")]
     assert "issues: write" in gate
     assert "closingIssuesReferences" in TOOL.read_text(encoding="utf-8")
+
+
+def test_a_reviewer_asking_for_changes_holds_the_merge() -> None:
+    ok, reason = decide(changes_requested=["codeant-ai[bot]"])
+    assert ok is False
+    assert reason == "changes requested by codeant-ai[bot]"
+
+
+def test_requested_changes_counts_only_each_reviewers_latest_review() -> None:
+    reviews = [
+        {"author": {"login": "codeant-ai[bot]"}, "state": "CHANGES_REQUESTED"},
+        {"author": {"login": "someone"}, "state": "COMMENTED"},
+        {"author": {"login": "codeant-ai[bot]"}, "state": "APPROVED"},
+        {"author": {"login": "person"}, "state": "CHANGES_REQUESTED"},
+        {"author": {"login": "person"}, "state": "COMMENTED"},
+    ]
+    assert am.changes_requested(reviews) == ["person"]
+
+
+def test_dismissed_review_no_longer_holds_the_merge() -> None:
+    reviews = [
+        {"author": {"login": "codeant-ai[bot]"}, "state": "CHANGES_REQUESTED"},
+        {"author": {"login": "codeant-ai[bot]"}, "state": "DISMISSED"},
+    ]
+    assert am.changes_requested(reviews) == []
