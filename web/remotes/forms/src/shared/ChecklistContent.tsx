@@ -1,5 +1,19 @@
 /** A checklist's content as stored: pages, sections, sub-sections and questions (003 T6). */
-export type Option = { id: string; label: string; na?: boolean; score?: number | null; failed?: boolean };
+export type Option = {
+  id: string;
+  label: string;
+  na?: boolean;
+  score?: number | null;
+  failed?: boolean;
+  requirePhoto?: boolean;
+  requireComment?: boolean;
+};
+
+/** What an auditor is asked for when they pick this answer, for example "photo and comment required". */
+function promptOf(o: Option): string {
+  const asks = [o.requirePhoto ? "photo" : "", o.requireComment ? "comment" : ""].filter(Boolean);
+  return asks.length > 0 ? `${asks.join(" and ")} required` : "";
+}
 export type Question = { id: string; type: string; text: string; help?: string; required?: boolean; options?: Option[] };
 export type Subsection = { id: string; title: string; help?: string; questions: Question[] };
 export type Section = Subsection & { subsections?: Subsection[] };
@@ -27,9 +41,15 @@ function QuestionView({ q }: { q: Question }) {
       <span className="ga-forms-card__meta"> {TYPE_NAMES[q.type] ?? q.type}</span>
       {q.options && q.options.length > 0 ? (
         <ul className="ga-forms-preview__options">
-          {q.options.map((o) => (
-            <li key={o.id}>{o.label}</li>
-          ))}
+          {q.options.map((o) => {
+            const prompt = promptOf(o);
+            return (
+              <li key={o.id}>
+                {o.label}
+                {prompt ? <span className="ga-forms-card__meta">{` (${prompt})`}</span> : null}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </li>

@@ -8,6 +8,10 @@ import "./forms.css";
 // Each screen is its own chunk, loaded when first opened (003 plan A10).
 const LibraryPage = lazy(() => import("./library/LibraryPage").then((m) => ({ default: m.LibraryPage })));
 const ChecklistsPage = lazy(() => import("./checklists/ChecklistsPage").then((m) => ({ default: m.ChecklistsPage })));
+const TemplateLibraryPage = lazy(() =>
+  import("./library/TemplateLibraryPage").then((m) => ({ default: m.TemplateLibraryPage })),
+);
+const TemplatePage = lazy(() => import("./library/TemplatePage").then((m) => ({ default: m.TemplatePage })));
 const BuilderPage = lazy(() => import("./builder/BuilderPage").then((m) => ({ default: m.BuilderPage })));
 
 /**
@@ -25,7 +29,7 @@ function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Spinner label="Loading" />}>{children}</Suspense>;
 }
 
-/** Exposed `./App`: Template builder library, Checklists and the builder, under `/forms/*`. */
+/** Exposed `./App`: Template builder, Checklists, the template library and the builder, under `/forms/*`. */
 export default function App() {
   const canView = useCan(ACTIONS.view);
   const root = useModuleRoot();
@@ -33,6 +37,7 @@ export default function App() {
     return <EmptyState title="No access to checklists" description="Ask an administrator for access to checklists." />;
   }
   const builderPath = (id: string) => `${root}builder/${id}`;
+  const templatePath = (id: string) => `${root}templates/${id}`;
   return (
     <>
       <nav aria-label="Forms" className="ga-subnav">
@@ -41,6 +46,9 @@ export default function App() {
         </NavLink>
         <NavLink to={`${root}checklists`} className="ga-subnav__link">
           Checklists
+        </NavLink>
+        <NavLink to={`${root}templates`} className="ga-subnav__link">
+          Template library
         </NavLink>
       </nav>
       <Routes>
@@ -57,6 +65,22 @@ export default function App() {
           element={
             <Lazy>
               <ChecklistsPage builderPath={builderPath} />
+            </Lazy>
+          }
+        />
+        <Route
+          path="templates"
+          element={
+            <Lazy>
+              <TemplateLibraryPage templatePath={templatePath} />
+            </Lazy>
+          }
+        />
+        <Route
+          path="templates/:id"
+          element={
+            <Lazy>
+              <TemplatePage libraryPath={`${root}templates`} builderPath={builderPath} />
             </Lazy>
           }
         />
