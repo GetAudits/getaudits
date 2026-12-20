@@ -392,11 +392,20 @@ async def get_schedule(ctx: Context, schedule_id: str) -> ScheduleOut:
     return await schedule_out(ctx, await _load(ctx, schedule_id, VIEW))
 
 
-@router.put("/{schedule_id}", response_model=ScheduleOut, summary="Edit the series (plan A9)")
-async def edit_schedule(ctx: Context, schedule_id: str, body: ScheduleIn) -> ScheduleOut:
-    before = await _load(ctx, schedule_id, EDIT, lock=True)
+async def check_editable(
+    ctx: SchedulesContext, schedule_id: str, *, lock: bool = False
+) -> dict[str, Any]:
+    """The schedule if the caller may edit it now: 404, 403 or 409 `schedule_archived` first,
+    so these answers come before any check of the new series."""
+    before = await _load(ctx, schedule_id, EDIT, lock=lock)
     if before["status"] != repo.ACTIVE:
         raise ApiError(409, "schedule_archived", "Restore the schedule before editing it")
+    return before
+
+
+@router.put("/{schedule_id}", response_model=ScheduleOut, summary="Edit the series (plan A9)")
+async def edit_schedule(ctx: Context, schedule_id: str, body: ScheduleIn) -> ScheduleOut:
+    before = await check_editable(ctx, schedule_id, lock=True)
     series = _check(ctx, body, EDIT)
     occurrences = _planned(series, ctx)
     fields = _fields(body)
