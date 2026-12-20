@@ -51,37 +51,49 @@ export function typeOf(node: SchemaNode | undefined): string {
   );
 }
 
-function Fields({ schema, reference }: { schema: SchemaNode; reference: Reference }) {
+type Row = { name: string; field: SchemaNode; required: boolean };
+
+/** A body's fields, with the members of a nested object as `parent.member` rows. */
+function rowsOf(body: SchemaNode, prefix = ""): Row[] {
+  const required = new Set(body.required ?? []);
+  return Object.entries(body.properties ?? {}).flatMap(([name, field]) => {
+    const row = { name: `${prefix}${name}`, field, required: required.has(name) };
+    return field.properties ? [row, ...rowsOf(field, `${prefix}${name}.`)] : [row];
+  });
+}
+
+function Fields({ schema, reference, caption }: { schema: SchemaNode; reference: Reference; caption: string }) {
   const body = schema.$ref ? reference.components.schemas[refName(schema.$ref)] : schema;
   if (!body?.properties) return <p>{typeOf(schema)}</p>;
-  const required = new Set(body.required ?? []);
   return (
-    <table className="ga-table">
-      <caption>{schema.$ref ? refName(schema.$ref) : "Body"}</caption>
-      <thead>
-        <tr>
-          <th scope="col">Field</th>
-          <th scope="col">Type</th>
-          <th scope="col">Required</th>
-          <th scope="col">Notes</th>
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(body.properties).map(([name, field]) => (
-          <tr key={name}>
-            <th scope="row">
-              <code>{name}</code>
-            </th>
-            <td>{typeOf(field)}</td>
-            <td>{required.has(name) ? "Yes" : "No"}</td>
-            <td>
-              {field.description ?? ""}
-              {field.maxLength ? ` At most ${field.maxLength} characters.` : ""}
-            </td>
+    <div className="ga-data-table__scroll">
+      <table className="ga-table">
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Field</th>
+            <th scope="col">Type</th>
+            <th scope="col">Required</th>
+            <th scope="col">Notes</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rowsOf(body).map(({ name, field, required }) => (
+            <tr key={name}>
+              <th scope="row">
+                <code>{name}</code>
+              </th>
+              <td>{typeOf(field)}</td>
+              <td>{required ? "Yes" : "No"}</td>
+              <td>
+                {field.description ?? ""}
+                {field.maxLength ? ` At most ${field.maxLength} characters.` : ""}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -99,6 +111,7 @@ function OperationView({
   const body = op.requestBody?.content?.["application/json"]?.schema;
   const ok = Object.entries(op.responses).filter(([status]) => status.startsWith("2"));
   const errors = Object.keys(op.responses).filter((status) => !status.startsWith("2"));
+  const name = `${method.toUpperCase()} ${path}`;
   return (
     <section aria-labelledby={op.operationId} className="ga-reference__operation">
       <h3 id={op.operationId}>
@@ -109,8 +122,9 @@ function OperationView({
       {op.summary ? <p>{op.summary}</p> : null}
       <Paragraphs value={op.description} />
       {op.parameters?.length ? (
+        <div className="ga-data-table__scroll">
         <table className="ga-table">
-          <caption>Parameters</caption>
+          <caption>Parameters of {name}</caption>
           <thead>
             <tr>
               <th scope="col">Name</th>
@@ -132,8 +146,15 @@ function OperationView({
             ))}
           </tbody>
         </table>
+        </div>
       ) : null}
-      {body ? <Fields schema={body} reference={reference} /> : null}
+      {body ? (
+        <Fields
+          schema={body}
+          reference={reference}
+          caption={`Request body of ${name}${body.$ref ? ` (${refName(body.$ref)})` : ""}`}
+        />
+      ) : null}
       {ok.map(([status, response]) => (
         <p key={status}>
           Answers {status}
@@ -204,7 +225,9 @@ export function ApiReferencePage() {
           </ul>
         </nav>
         <h2>Errors</h2>
-        {errorSchema ? <Fields schema={{ $ref: "#/components/schemas/Error" }} reference={reference} /> : null}
+        {errorSchema ? (
+          <Fields schema={{ $ref: "#/components/schemas/Error" }} reference={reference} caption="Error" />
+        ) : null}
         <ul>
           {Object.entries(reference.components.responses ?? {}).map(([name, response]) => (
             <li key={name}>

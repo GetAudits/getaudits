@@ -368,6 +368,19 @@ def test_public_api_apps_use_their_services_settings(tmp_path: Path) -> None:
     assert stack.PUBLIC_PORT == 8740
 
 
+def test_settings_under_ignores_the_parent_shells_getaudits_variables(monkeypatch) -> None:
+    """CodeAnt on #403: a GETAUDITS_* variable of the shell never reaches a public app."""
+    monkeypatch.setenv("GETAUDITS_STRAY", "from the shell")
+    monkeypatch.setenv("PATH_KEPT", "yes")
+    seen = stack._settings_under(
+        {"GETAUDITS_OWN": "given"},
+        lambda: {k: v for k, v in os.environ.items() if k.startswith(("GETAUDITS_", "PATH_KEPT"))},
+    )
+    assert seen == {"GETAUDITS_OWN": "given", "PATH_KEPT": "yes"}
+    assert os.environ["GETAUDITS_STRAY"] == "from the shell"
+    assert "GETAUDITS_OWN" not in os.environ
+
+
 def test_public_stack_sends_each_path_to_its_service(tmp_path: Path) -> None:
     from fastapi.testclient import TestClient
     from getaudits_shared.access_grant import LocalSigner

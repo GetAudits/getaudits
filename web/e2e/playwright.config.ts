@@ -98,7 +98,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 60_000,
     })),
-    // The platform's internal app, which the actions consumer calls (006 plan A3).
+    // The public API apps behind one local server (011 T12).
     {
       command: "uv run python tools/local-stack.py public",
       cwd: REPO,
@@ -106,6 +106,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 60_000,
     },
+    // The platform's internal app, which the actions consumer calls (006 plan A3).
     {
       command: "uv run python tools/local-stack.py internal platform",
       cwd: REPO,

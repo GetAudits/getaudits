@@ -433,6 +433,10 @@ def public_envs(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, d
 def _settings_under(env: dict[str, str], make: Any) -> Any:
     """Settings read from `env` alone, leaving the process environment as it was."""
     saved = dict(os.environ)
+    # Drop the parent shell's GETAUDITS_* first, so only `env` configures the app (CodeAnt on
+    # #403).
+    for name in [n for n in os.environ if n.startswith("GETAUDITS_")]:
+        del os.environ[name]
     os.environ.update(env)
     try:
         return make()

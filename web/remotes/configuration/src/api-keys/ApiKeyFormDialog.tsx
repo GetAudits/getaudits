@@ -37,21 +37,25 @@ export function ApiKeyFormDialog({ onClose, onSave }: Props) {
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; permissions?: string; expires?: string }>({});
   const [errors, setErrors] = useState<{ message: string }[]>([]);
   const [saving, setSaving] = useState(false);
+  // A failed load keeps the limits unknown: Create stays off, so a key meant to be limited is
+  // never made for every company and location (CodeAnt on #403).
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const today = useMemo(() => new Date(), []);
   const minDate = isoDate(new Date(today.getTime() + DAY));
   const maxDate = isoDate(new Date(today.getTime() + 729 * DAY));
 
   useEffect(() => {
     const abort = new AbortController();
+    setLoadError(null);
     scopeChoices(client, abort.signal)
       .then((found) => setChoices({ companies: byLabel(found.companies), locations: byLabel(found.locations) }))
       .catch((err: unknown) => {
         if (abort.signal.aborted) return;
-        setChoices({ companies: new Map(), locations: new Map() });
-        setErrors([{ message: `Companies and locations could not be loaded: ${problemOf(err).message}` }]);
+        setLoadError(`Companies and locations could not be loaded: ${problemOf(err).message}`);
       });
     return () => abort.abort();
-  }, [client]);
+  }, [client, attempt]);
 
   function toggle(value: Permission, on: boolean) {
     setPermissions((current) => (on ? [...current, value] : current.filter((p) => p !== value)));
@@ -66,15 +70,15 @@ export function ApiKeyFormDialog({ onClose, onSave }: Props) {
       problems.expires = "Choose a date from tomorrow to 2 years from today";
     }
     setFieldErrors(problems);
-    if (Object.keys(problems).length > 0) return;
+    if (Object.keys(problems).length > 0 || choices === null) return;
     setErrors([]);
     setSaving(true);
     try {
       await onSave({
         name: name.trim(),
         permissions: PERMISSIONS.map((p) => p.value).filter((p) => permissions.includes(p)),
-        companyIds: companies.map((label) => choices!.companies.get(label)!).filter(Boolean),
-        locationIds: locations.map((label) => choices!.locations.get(label)!).filter(Boolean),
+        companyIds: companies.map((label) => choices.companies.get(label)!).filter(Boolean),
+        locationIds: locations.map((label) => choices.locations.get(label)!).filter(Boolean),
         // The end of the chosen day, UTC.
         expiresAt: expires ? `${expires}T23:59:59Z` : null,
       });
@@ -120,7 +124,10 @@ export function ApiKeyFormDialog({ onClose, onSave }: Props) {
           error={fieldErrors.name}
           onChange={(e) => setName(e.target.value)}
         />
-        <fieldset aria-describedby={fieldErrors.permissions ? `${formId}-permissions-error` : undefined}>
+        <fieldset
+          className="ga-fieldset"
+          aria-describedby={fieldErrors.permissions ? `${formId}-permissions-error` : undefined}
+        >
           <legend>Permissions</legend>
           {PERMISSIONS.map((p) => (
             <Checkbox
@@ -132,12 +139,17 @@ export function ApiKeyFormDialog({ onClose, onSave }: Props) {
             />
           ))}
           {fieldErrors.permissions ? (
-            <p id={`${formId}-permissions-error`} className="ga-field__error">
+            <p id={`${formId}-permissions-error`} className="ga-field__error" role="alert">
               {fieldErrors.permissions}
             </p>
           ) : null}
         </fieldset>
-        {choices === null ? (
+        {choices === null && loadError ? (
+          <div className="ga-form-errors" role="alert">
+            <p className="ga-form-errors__title">{loadError}</p>
+            <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+          </div>
+        ) : choices === null ? (
           <Spinner label="Loading companies and locations" />
         ) : (
           <>
