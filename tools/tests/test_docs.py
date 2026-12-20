@@ -264,3 +264,38 @@ def test_screen_coverage_marks_the_get_started_screens_built() -> None:
     assert len(screens) >= 2
     for row in screens:
         assert "| Built" in row, row
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## Public API",
+        "docs/public-api/openapi.json",
+        "/v1/openapi.json",
+        "Authorization: Bearer <key>",
+        "Retry-After",
+        "best-effort",
+        "24 hours",
+        "Idempotency-Key",
+        "uv run python tools/public_openapi.py",
+        "tools/local-stack.py public",
+    ],
+)
+def test_readme_has_the_public_api_section(text: str) -> None:
+    """011 T13 (FR-011-06): keys, limits, rotation and the reference."""
+    assert text in README
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "**`getaudits-<stage>-public-api`**",
+        "`ApiUrl`",
+        "**Public API keys (feature 011).**",
+        "`gateway_unavailable`",
+        "`key_revoked`",
+        "429 with `Retry-After`",
+    ],
+)
+def test_runbook_has_the_public_api_steps(text: str) -> None:
+    assert text in RUNBOOK

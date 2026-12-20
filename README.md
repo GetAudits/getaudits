@@ -257,6 +257,27 @@ pnpm --filter @getaudits/remote-analytics generate:api
 
 Copilot and AI insights are not part of 007; they come with feature 010 on Amazon Bedrock, with AI output labelled as a draft.
 
+## Public API
+
+Feature 011 adds a public REST API under `/v1` for a customer's other systems: reporting (`/v1/reporting/actions`, `/v1/reporting/schedule-completion`), audits, actions (raise, list, comment), schedules and occurrences, and locations, users and departments (create, update and batch upsert by external id). The reference is `docs/public-api/openapi.json` (OpenAPI 3.1); the API also serves it without a key at `/v1/openapi.json`, and Configuration, API reference shows it in the product.
+
+**Keys.** Configuration, API keys (feature `feat:api_keys`; Configuration full access) makes a key with a name, permissions (Read reporting, Write locations, Write users, Write departments, Read actions, Write actions, Read schedules, Write schedules), optional company and location limits, and an optional expiry up to 2 years. The whole key (`ga_<prefix>_<secret>`) is shown once; only its hash is stored. A caller sends it as `Authorization: Bearer <key>`. A key acts as itself, never as a person: the activity log names it as `API key: <name>`. A tenant has at most 20 active keys.
+
+**Limits.** Each key may make 10 requests a second with bursts of 20, and 100,000 requests a day (one API Gateway usage plan, `getaudits-<stage>-public`). Above that the API answers 429 with `Retry-After` (1 second for the rate, 3600 for the daily quota). API Gateway applies these on a best-effort basis, and the keys page says so.
+
+**Rotation.** Rotate gives the key a new secret and keeps the old one working for 24 hours, so an integration can switch without downtime. Revoke stops the key on its next request. Expired, revoked and unknown keys get 401 with a code (`key_expired`, `key_revoked`, `invalid_key`, `missing_key`); a key without the permission, or asking outside its companies and locations, gets 403; another tenant's id is 404.
+
+**Conventions.** Errors use one shape, `{"error": {"code", "message", "details", "requestId"}}`. Lists are cursor pages: pass `nextCursor` back as `cursor`; `limit` is at most 200. Creates accept an `Idempotency-Key` header; a repeat within 24 hours with the same body returns the first answer, and the same key with a different body is 409 `idempotency_key_reused`.
+
+After changing a public route, rebuild the reference and its served copy; CI refuses a removed or renamed field, path or operation unless the major version in `info.version` goes up:
+
+```
+uv run python tools/public_openapi.py
+uv run python tools/public_openapi.py --against <old openapi.json>
+```
+
+On the local stack, `uv run python tools/local-stack.py public` runs the key authorizer and every public app on port 8740, and the e2e gateway sends `/v1` through them as API Gateway does (without the usage plan limits).
+
 ## Release and rollback of a remote
 
 A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job in the remote's workflow uploads the folder, then points `remotes.json` at it. Rollback rewrites only that remote's entry, and the host files stay as they are:
