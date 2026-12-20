@@ -6,8 +6,10 @@ Archived occurrences are left out.
 
 - `occurrence_counts` (`from`, `to`: local dates, at most 366 days apart; `group_by`: location,
   checklist or none; `bucket`: day, week (from Monday), month or none; optional `location_ids`,
-  `checklist_ids`): rows of planned, completed on time (completed before the occurrence's end),
-  completed late, missed (worked out from the clock as the list does) and skipped.
+  `checklist_ids`; optional `scope`, the caller's grant capsules, applied with the same rule as
+  the schedules API, 007 T10): rows of planned, completed on time (completed before the
+  occurrence's end), completed late, missed (worked out from the clock as the list does) and
+  skipped.
 - `upcoming` (`user_id`, `days` 1 to 14, `limit` 1 to 50, default 10): the user's to-do and in
   progress occurrences that have not ended and start within `days`, soonest first.
 
@@ -22,9 +24,11 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from fastapi import FastAPI
+from getaudits_shared.access_grant import GrantCapsule
 from getaudits_shared.internal import InternalRefusal, create_internal_app
 from psycopg import AsyncCursor, sql
 
+from getaudits_schedules.access import occurrence_capsule_sql
 from getaudits_schedules.status import derive, status_sql
 
 _ID = re.compile(r"^[0-9a-f]{32}$")
@@ -65,6 +69,32 @@ def _ids(args: dict[str, Any], key: str) -> list[str] | None:
     return value
 
 
+SCOPE_KEYS = ("entity_ids", "location_ids", "checklist_ids", "department_ids", "checklist_tag_ids")
+MAX_CAPSULES = 50
+
+
+def _scope(args: dict[str, Any]) -> sql.Composable | None:
+    """The caller's access scope (007 T10, FR-007-03): a list of capsules, each with the grant's
+    dimension lists. Occurrences count when any capsule covers them; an empty list covers none.
+    Absent means the caller applies no scope."""
+    value = args.get("scope")
+    if value is None:
+        return None
+    if not isinstance(value, list) or len(value) > MAX_CAPSULES:
+        raise _refuse(f"scope must be a list of up to {MAX_CAPSULES} capsules.")
+    capsules = []
+    for raw in value:
+        if not isinstance(raw, dict) or set(raw) - set(SCOPE_KEYS):
+            raise _refuse(f"each scope capsule may only have {', '.join(SCOPE_KEYS)}.")
+        dims = {key: _ids(raw, key) or [] for key in SCOPE_KEYS}
+        capsules.append(GrantCapsule(policy_id="0" * 32, grants={}, **dims))
+    if not capsules:
+        return sql.SQL("FALSE")
+    return sql.SQL("({})").format(
+        sql.SQL(" OR ").join(occurrence_capsule_sql(c, "o", "s") for c in capsules)
+    )
+
+
 def _int(args: dict[str, Any], key: str, default: int, top: int) -> int:
     value = args.get(key, default)
     if not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= top:
@@ -91,6 +121,9 @@ def counts_op(clock: Callable[[], datetime]):
                     sql.SQL("o.{} = ANY(%({})s)").format(sql.Identifier(column), sql.SQL(key))
                 )
                 params[key] = ids
+        scope = _scope(args)
+        if scope is not None:
+            filters.append(scope)
         group_id, group_name = GROUPS[group_by]
         bucket_sql = (
             sql.SQL("NULL::date")

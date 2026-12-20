@@ -97,6 +97,27 @@ def test_counts_group_by_location_and_bucket_by_week(api, tenant, db_rows, inter
     assert none == []
 
 
+def test_counts_keep_to_the_callers_scope(api, tenant, db_rows, internal):
+    """007 T10 (FR-007-03): analytics passes the grant's capsules; any capsule that covers an
+    occurrence counts it, and an empty scope counts nothing."""
+    row = daily(api, tenant, db_rows)[0]
+    period = {"from": "2027-01-07", "to": "2027-01-16"}
+
+    def planned(scope):
+        out = invoke(internal, tenant, "occurrence_counts", **period, scope=scope)
+        assert out["ok"], out
+        return sum(r["planned"] for r in out["result"]["rows"])
+
+    assert planned([{}]) == 10
+    assert planned([{"location_ids": [row["location_id"].strip()]}]) == 10
+    assert planned([{"entity_ids": ["a" * 32]}]) == 0
+    assert planned([{"entity_ids": ["a" * 32]}, {"checklist_ids": [row["checklist_id"]]}]) == 10
+    assert planned([{"checklist_ids": ["b" * 32]}]) == 0
+    assert planned([]) == 0
+    bad = invoke(internal, tenant, "occurrence_counts", **period, scope=[{"policy_id": "x"}])
+    assert bad["error"]["code"] == "invalid_request"
+
+
 def test_counts_refuse_bad_arguments_and_stay_in_the_tenant(api, tenant, db_rows, internal):
     daily(api, tenant, db_rows)
     bad = [

@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_analytics.internal import Transport, transport_for
+from getaudits_analytics.routes import home, layout
 from getaudits_analytics.settings import AnalyticsSettings
 
 API_PREFIX = "/api/analytics"
@@ -113,5 +114,7 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
+    router.include_router(home.router)
+    router.include_router(layout.router)
     app.include_router(router)
     return app
