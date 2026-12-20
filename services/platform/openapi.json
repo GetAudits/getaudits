@@ -180,6 +180,261 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "ApiKeyIn": {
+        "properties": {
+          "companyIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Companyids",
+            "type": "array"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "locationIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "enum": [
+                "reporting:read",
+                "locations:write",
+                "users:write",
+                "departments:write",
+                "actions:read",
+                "actions:write",
+                "schedules:read",
+                "schedules:write"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Permissions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "permissions"
+        ],
+        "title": "ApiKeyIn",
+        "type": "object"
+      },
+      "ApiKeyLimits": {
+        "properties": {
+          "bestEffort": {
+            "title": "Besteffort",
+            "type": "boolean"
+          },
+          "burst": {
+            "title": "Burst",
+            "type": "integer"
+          },
+          "maxActiveKeys": {
+            "title": "Maxactivekeys",
+            "type": "integer"
+          },
+          "perDay": {
+            "title": "Perday",
+            "type": "integer"
+          },
+          "perSecond": {
+            "title": "Persecond",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "perSecond",
+          "burst",
+          "perDay",
+          "maxActiveKeys",
+          "bestEffort"
+        ],
+        "title": "ApiKeyLimits",
+        "type": "object"
+      },
+      "ApiKeyList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApiKeyOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ApiKeyLimits"
+          }
+        },
+        "required": [
+          "items",
+          "limits"
+        ],
+        "title": "ApiKeyList",
+        "type": "object"
+      },
+      "ApiKeyOut": {
+        "properties": {
+          "companyIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Companyids",
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdByName": {
+            "title": "Createdbyname",
+            "type": "string"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastusedat"
+          },
+          "locationIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "previousSecretUntil": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previoussecretuntil"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revokedat"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "permissions",
+          "companyIds",
+          "locationIds",
+          "status",
+          "createdAt",
+          "createdByName",
+          "lastUsedAt",
+          "expiresAt",
+          "revokedAt",
+          "previousSecretUntil"
+        ],
+        "title": "ApiKeyOut",
+        "type": "object"
+      },
+      "ApiKeySecretOut": {
+        "description": "Returned once, by create and rotate: the whole key, which is never shown again.",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ApiKeyOut"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "secret"
+        ],
+        "title": "ApiKeySecretOut",
+        "type": "object"
+      },
       "AssociationIn": {
         "properties": {
           "appliesTo": {
@@ -4345,6 +4600,150 @@
         "summary": "Locations, people and custom fields for action settings (FR-006-23, 24)",
         "tags": [
           "actions"
+        ]
+      }
+    },
+    "/api/platform/api-keys": {
+      "get": {
+        "operationId": "list_api_keys_api_platform_api_keys_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List API keys",
+        "tags": [
+          "api keys"
+        ]
+      },
+      "post": {
+        "operationId": "create_api_key_api_platform_api_keys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeySecretOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create an API key",
+        "tags": [
+          "api keys"
+        ]
+      }
+    },
+    "/api/platform/api-keys/{key_id}/revoke": {
+      "post": {
+        "operationId": "revoke_api_key_api_platform_api_keys__key_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "title": "Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke a key now",
+        "tags": [
+          "api keys"
+        ]
+      }
+    },
+    "/api/platform/api-keys/{key_id}/rotate": {
+      "post": {
+        "operationId": "rotate_api_key_api_platform_api_keys__key_id__rotate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "title": "Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeySecretOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make a new secret; the old one works for 24 hours",
+        "tags": [
+          "api keys"
         ]
       }
     },

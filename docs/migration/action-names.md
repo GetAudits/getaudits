@@ -55,6 +55,7 @@ When migrating a recorded grant, pick the lowest level that holds every migrated
 | Notification settings | the notification settings keys | `feat:notifications_admin` | `notification_setting:portal:view`, `notification_setting:portal:create`, `notification_setting:portal:edit`, `notification_setting:portal:archive` | Built (feature 006; Full only) |
 | Schedules | `schedules`, `schedules_others`, `schedules_calendar` and the `schedules_*` action keys | `feat:schedules` | `schedule:portal:view`, `schedule:portal:create`, `schedule:portal:edit`, `schedule:portal:archive` | Built (feature 004; extras `schedule:portal:skip`, `lock`, `reassign`, `others`) |
 | Audits | the recorded `audit:portal:*` actions (`read` maps to view; `execute` and `submit` map to edit) | `feat:audits` | `audit:portal:view`, `audit:portal:create`, `audit:portal:edit`, `audit:portal:archive` | Built (feature 005; extras `audit:portal:others` and `audit:portal:reopen`) |
+| API keys | none (new in GetAudits) | `feat:api_keys` | `api_key:portal:view`, `api_key:portal:create`, `api_key:portal:edit`, `api_key:portal:archive` | Built (feature 011; Full only: view lists keys, create makes one, edit rotates, archive revokes) |
 | Settings | `settings` | `feat:settings` | `setting:portal:view`, `setting:portal:create`, `setting:portal:edit`, `setting:portal:archive` | Coming soon |
 
 The recorded `assets` key has no row in the live New Permission screen and no GetAudits row yet (research R1, not verified).

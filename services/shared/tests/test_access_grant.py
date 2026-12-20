@@ -277,3 +277,48 @@ def test_dependency_reads_the_header(signer):
         "/who", headers={**auth, "X-Access-Grant": issue_grant(signer, grant_claims())}
     )
     assert res.json() == {"name": "Ada Lovelace"}
+
+
+# Public API keys (011 T2; plan A3): a key's grant names its actor kind, is checked without a
+# sign-in token, and is never accepted where a person's grant is expected.
+
+
+def key_claims(**over) -> GrantClaims:
+    return grant_claims(
+        sub=A,
+        user_id=A,
+        user_name="API key: BI export",
+        licence="API",
+        actor_kind="api_key",
+        **over,
+    )
+
+
+def test_a_person_grant_has_no_actor_kind_on_the_wire(signer):
+    body = issue_grant(signer, grant_claims()).split(".")[1]
+    payload = json.loads(base64.urlsafe_b64decode(body + "=="))
+    assert "ak" not in payload
+
+
+def test_a_key_grant_round_trips_without_a_sign_in(signer, verifier):
+    got = verifier.verify_api_key(issue_grant(signer, key_claims()))
+    assert got.actor_kind == "api_key"
+    assert (got.sub, got.tenant_id, got.user_name) == (A, TENANT, "API key: BI export")
+
+
+def test_a_person_grant_is_refused_as_a_key_grant(signer, verifier):
+    err = error_of(lambda: verifier.verify_api_key(issue_grant(signer, grant_claims())))
+    assert (err.status, err.code) == (401, "grant_invalid")
+
+
+def test_a_key_grant_is_refused_where_a_person_is_expected(signer, verifier):
+    token = issue_grant(signer, key_claims())
+    err = error_of(lambda: verifier.verify(token, token_claims(sub=A)))
+    assert (err.status, err.code) == (403, "grant_mismatch")
+
+
+def test_a_key_grant_checks_expiry_and_audience(signer, verifier):
+    old = issue_grant(signer, key_claims(), now=int(time.time()) - 600)
+    assert error_of(lambda: verifier.verify_api_key(old)).code == "grant_expired"
+    other = issue_grant(signer, key_claims(service="audits"))
+    assert error_of(lambda: verifier.verify_api_key(other)).code == "grant_invalid"

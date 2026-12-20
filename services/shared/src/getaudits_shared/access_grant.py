@@ -71,6 +71,9 @@ class GrantClaims(BaseModel):
     service: str
     capsules: list[GrantCapsule] = Field(default_factory=list)
     exp: int = 0
+    # 011 plan A3: "user" for a person, "api_key" for a public API key. A key's grant has the key
+    # id as `sub` and `user_id` and "API key: <name>" as `user_name`, for the activity log.
+    actor_kind: str = "user"
 
 
 class Signer(Protocol):
@@ -212,6 +215,8 @@ def issue_grant(
         "iat": issued,
         "exp": issued + ttl,
         "jti": secrets.token_hex(8),
+        # Left out for people, so their grants are unchanged on the wire.
+        **({"ak": claims.actor_kind} if claims.actor_kind != "user" else {}),
     }
     signing_input = ".".join(
         _b64(json.dumps(part, separators=(",", ":"), sort_keys=True).encode())
@@ -247,8 +252,25 @@ class GrantVerifier:
         raise PyJWTError("grant key not found")
 
     def verify(self, token: str, claims: Claims) -> GrantClaims:
+        """A person's grant, which must belong to the same sign-in as the token."""
+        payload = self._decode(token)
+        if payload.get("ak", "user") != "user":
+            raise ApiError(403, "grant_mismatch", "Access grant belongs to another sign-in")
+        if payload["sub"] != claims.sub or payload.get("tid") != claims.tenant_id:
+            raise ApiError(403, "grant_mismatch", "Access grant belongs to another sign-in")
+        return self._claims(payload)
+
+    def verify_api_key(self, token: str) -> GrantClaims:
+        """A public API key's grant (011 plan A3), minted by the platform authorizer. There is no
+        sign-in token: the gateway passes only this grant, so it must say it is for a key."""
+        payload = self._decode(token)
+        if payload.get("ak") != "api_key":
+            raise ApiError(401, "grant_invalid", "Access grant is not valid")
+        return self._claims(payload)
+
+    def _decode(self, token: str) -> dict[str, Any]:
         try:
-            payload = jwt.decode(
+            return jwt.decode(
                 token,
                 self._key_for(token),
                 algorithms=[ALGORITHM],
@@ -260,8 +282,9 @@ class GrantVerifier:
             raise ApiError(401, "grant_expired", "Access grant has expired") from exc
         except (PyJWTError, ValueError) as exc:
             raise ApiError(401, "grant_invalid", "Access grant is not valid") from exc
-        if payload["sub"] != claims.sub or payload.get("tid") != claims.tenant_id:
-            raise ApiError(403, "grant_mismatch", "Access grant belongs to another sign-in")
+
+    @staticmethod
+    def _claims(payload: dict[str, Any]) -> GrantClaims:
         try:
             return GrantClaims(
                 sub=payload["sub"],
@@ -284,6 +307,7 @@ class GrantVerifier:
                     for c in payload.get("caps", [])
                 ],
                 exp=int(payload["exp"]),
+                actor_kind=str(payload.get("ak", "user")),
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise ApiError(401, "grant_invalid", "Access grant is not valid") from exc

@@ -11,9 +11,11 @@ from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
 from psycopg_pool import AsyncConnectionPool
 
+from getaudits_platform.api_keys import GatewayKeys
 from getaudits_platform.identity import IdentityProvider
 from getaudits_platform.routes import (
     action_picks,
+    api_keys,
     associations,
     audit_picks,
     catalogue,
@@ -33,7 +35,7 @@ from getaudits_platform.routes import (
     tags,
     users,
 )
-from getaudits_platform.settings import grant_signer_from, identity_from
+from getaudits_platform.settings import gateway_keys_from, grant_signer_from, identity_from
 
 API_PREFIX = "/api/platform"
 
@@ -45,6 +47,7 @@ def create_app(
     pool: AsyncConnectionPool | None = None,
     identity: IdentityProvider | None = None,
     grant_signer: Signer | None = None,
+    gateway_keys: GatewayKeys | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -75,6 +78,9 @@ def create_app(
     app.state.grant_signer = (
         grant_signer if grant_signer is not None else grant_signer_from(settings)
     )
+    app.state.gateway_keys = (
+        gateway_keys if gateway_keys is not None else gateway_keys_from(settings)
+    )
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -101,6 +107,7 @@ def create_app(
     router.include_router(departments.router)
     router.include_router(custom_fields.router)
     router.include_router(associations.router)
+    router.include_router(api_keys.router)
     router.include_router(grants.router)
     router.include_router(schedule_picks.router)
     router.include_router(action_picks.router)

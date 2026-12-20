@@ -5,6 +5,7 @@ from pathlib import Path
 from getaudits_shared.access_grant import KmsSigner, LocalSigner, Signer
 from getaudits_shared.settings import BaseServiceSettings
 
+from getaudits_platform.api_keys import ApiGatewayKeys, GatewayKeys, NoGatewayKeys
 from getaudits_platform.identity import CognitoIdentity, FakeIdentity, IdentityProvider
 
 
@@ -16,6 +17,8 @@ class PlatformSettings(BaseServiceSettings):
     access_signer: str = ""
     access_key_file: str = ""
     access_kms_key_id: str = ""
+    # 011 plan A6: the public API usage plan new keys join; empty on the local stack and in tests.
+    public_api_usage_plan_id: str = ""
 
 
 def identity_from(settings: BaseServiceSettings | None) -> IdentityProvider | None:
@@ -46,3 +49,13 @@ def grant_signer_from(settings: BaseServiceSettings | None) -> Signer | None:
         client = boto3.client("kms", region_name=settings.region)
         return KmsSigner(client, settings.access_kms_key_id)
     return None
+
+
+def gateway_keys_from(settings: BaseServiceSettings | None) -> GatewayKeys:
+    """API Gateway key registration when a usage plan is configured (011 plan A6), else none."""
+    if isinstance(settings, PlatformSettings) and settings.public_api_usage_plan_id:
+        import boto3
+
+        client = boto3.client("apigateway", region_name=settings.region)
+        return ApiGatewayKeys(client, settings.public_api_usage_plan_id)
+    return NoGatewayKeys()
