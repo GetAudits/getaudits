@@ -1,0 +1,324 @@
+{
+  "id": "resuscitation-trolley-check",
+  "industry": "healthcare",
+  "name": "Resuscitation trolley check",
+  "description": "A check of an emergency trolley so every item is present, in date and ready to use.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "a86b1459aa1287b7437f0459f02750e4",
+        "title": "Resuscitation trolley check",
+        "sections": [
+          {
+            "id": "fccac0a986a4818ac32381959c03476b",
+            "title": "Trolley",
+            "questions": [
+              {
+                "id": "06f6e8468269b18da4b04b1f9cf6861b",
+                "type": "single-choice",
+                "text": "Is the trolley sealed with the seal number recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e4551dc415493227af7556e32281d0b4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3748de59b278b90027c64c1e859d32b3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "64b4c67c3e0ba1d0c72d5a26c00351f5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3a62808b494c514da5b5031d378f4752",
+                "type": "single-choice",
+                "text": "Is the trolley clean and free of clutter?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "71f3dcbfbdbbfe016387f7ad1df5d481",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6c62830e4e0738d81f01027a102c7a69",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b821882fdc566b64eac90fd9995f7f65",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "233a309af84223e8cbc3519444c41cf0",
+                "type": "single-choice",
+                "text": "Is the checklist from the last check complete?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "acca965560dc745b7e67fc7de8b2a000",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3112925446900414d5e8023e78a7fbee",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b3f8c0c19fadbc8bb163ec4998fc98cf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "36e4ae5d1061763f848ba7df2e8c35b5",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "91b009ac68ed4714f5ce9491113ac287",
+                "type": "single-choice",
+                "text": "Is the defibrillator charged with a self test passed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2caa6e66517caa2fc3c880eefef08dfe",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8f70608b376c58e8355a627bf843d1be",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bf44fdd06b1fd4cd89ca6a0cb8e1bf68",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "105b28980b6df621e641bc7208792fbf",
+                "type": "single-choice",
+                "text": "Are airway items present and in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2c00eecef7dcc3d81928e99ce7a20db5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "47c91add8dcc7f05a2f1d4d096a8cd09",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a7608b90d85da49bdd0e9edeb3052247",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d4d8556457b4b392c07921a546e7adc8",
+                "type": "single-choice",
+                "text": "Is oxygen full enough with tubing and masks present?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0aaaf184cda5504ca08035874db16f1f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "beea0a97b4dbc12aceb35c7504fe86cd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ebf7ed2d3f21735d1d3c7915adc3f2c6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9ff81c9adc21f1eae88fa03a91ed20b9",
+                "type": "single-choice",
+                "text": "Does the suction work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "335e1e2ac65acf4050b586b51d3b49b8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8f69f0ea410e544bdb532f6615244095",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "40ec4a02ac4cb1f41a24d8a797c75cb1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c1008d539d0f04103bc99e03fd95b5c3",
+            "title": "Medicines",
+            "questions": [
+              {
+                "id": "d7b16ab59400028efa813aeeaa1a16fa",
+                "type": "single-choice",
+                "text": "Are emergency medicines present and in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "98acaa68be92f848a403c187d6691040",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "97ab6c1320351b041405ac0984d6fbd6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "1b731330e51ce89249d925025c5877ce",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "27aa908f6f52b9ea55ea14b4ee77d6d4",
+                "type": "single-choice",
+                "text": "Are fluids and giving sets present and in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "65e955edf20275edc9a5fe0bc1dc2226",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fd91984563f601aa3a11df3fef564cd4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8a60d92594089f9639f1b288ff256c56",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6353151ba5151186b4969fae6b1c1dbf",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "431eeefdff847198353801492ee4efbf",
+                "type": "text",
+                "format": "long",
+                "text": "Items replaced"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "06f6e8468269b18da4b04b1f9cf6861b": [
+      "e4551dc415493227af7556e32281d0b4"
+    ],
+    "3a62808b494c514da5b5031d378f4752": [
+      "71f3dcbfbdbbfe016387f7ad1df5d481"
+    ],
+    "233a309af84223e8cbc3519444c41cf0": [
+      "acca965560dc745b7e67fc7de8b2a000"
+    ],
+    "91b009ac68ed4714f5ce9491113ac287": [
+      "2caa6e66517caa2fc3c880eefef08dfe"
+    ],
+    "105b28980b6df621e641bc7208792fbf": [
+      "2c00eecef7dcc3d81928e99ce7a20db5"
+    ],
+    "d4d8556457b4b392c07921a546e7adc8": [
+      "0aaaf184cda5504ca08035874db16f1f"
+    ],
+    "9ff81c9adc21f1eae88fa03a91ed20b9": [
+      "335e1e2ac65acf4050b586b51d3b49b8"
+    ],
+    "d7b16ab59400028efa813aeeaa1a16fa": [
+      "97ab6c1320351b041405ac0984d6fbd6"
+    ],
+    "27aa908f6f52b9ea55ea14b4ee77d6d4": [
+      "65e955edf20275edc9a5fe0bc1dc2226"
+    ],
+    "431eeefdff847198353801492ee4efbf": "One adrenaline pack expires this week; pharmacy replacement ordered."
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "id": "group-exercise-studio-check",
+  "industry": "fitness-spa",
+  "name": "Group exercise studio check",
+  "description": "A check of a studio before classes: floor, equipment, sound and the instructor's checks.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "cb882e3efe8dfcf4e4c5a240d89968b9",
+        "title": "Group exercise studio check",
+        "sections": [
+          {
+            "id": "610f4ab382d0e568d000a5f3bdd27468",
+            "title": "Studio",
+            "questions": [
+              {
+                "id": "bf80c48580510e72bd27fc1360593897",
+                "type": "single-choice",
+                "text": "Is the floor clean, dry and free of damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b8b834aec3c3cfcb8a2c465bbcdf0190",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "18793ed47bd980c5a86d9917683d1c30",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "3fd57b82b5d0b0a4d25b8fe6cbc2941a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d3b94a6267da1cfc401de1808435b1b8",
+                "type": "single-choice",
+                "text": "Is ventilation or air conditioning working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "eb4d9d89641f103ce11bc85bcdd0a759",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7565a3bc7a014199f378d5e0f206386a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "64a60237479f4b9097bf6b3e2bc2d81e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1e7a01ea13c5b7955e417dfe395dca23",
+                "type": "single-choice",
+                "text": "Are exits clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "27288ce68e65ea5bff1332c8eb4c685d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6a5d7e56021fa950c135d46c6be94997",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f786a71027d86ab274c4f78e3f567a77",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b25278512f031ff19ef546389910380b",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "7f85fa332a3a409a01b4af0af250f617",
+                "type": "single-choice",
+                "text": "Are mats, steps and weights clean and in good repair?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5faf778a6a3863263ebe07e9159c0572",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2064d2e861b314e71ceffede46e0eb92",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2cb50af4db896ddb3b6af951b8eacae8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b28c8eb3b808f0494db62812a6a3fd11",
+                "type": "single-choice",
+                "text": "Is equipment stored safely when not in use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "200038671d5ea4e31a64638afaba3b2a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7055a4f9327279464ab32a9666c8cdf0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "629ccd903f328c8d929aacb55b8f6829",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "443547be44528dfa7fc76cc2cba47a11",
+                "type": "single-choice",
+                "text": "Are bikes set up and checked before a cycling class?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "dde0dfea9c663d1fe3bf633b19472e17",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b5e994d0079b747e6e127ddd662f38d1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "0456e06a1ce88b019a7d6fb35159aee0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "907374e9bf82688ffd30484c7750cb62",
+            "title": "Instructor",
+            "questions": [
+              {
+                "id": "61d1a75fa8073affa00e34bb52c8118b",
+                "type": "single-choice",
+                "text": "Did the instructor ask about injuries before starting?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c8f6277a17d053d7df0d9ae4ed2f641c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a4e8eab2ef2fdf698da0e03c53c6a2c6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dd1294062021f5a445a43e30ee3a0f5e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b400d4ba893fce4cc6b64e079ccb9d2d",
+                "type": "single-choice",
+                "text": "Is the sound level comfortable?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1765d00903803bbcf8596278f74f6f86",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f1a062265cfd417a9309280754b51439",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a0ec611848bd0f6e011018ea09d80651",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fd226eea3039d63c1fdcc0c17969d6cf",
+                "type": "single-choice",
+                "text": "Does the instructor hold a current qualification on file?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "93e6447d331a252ceaf34d38ca5a4c04",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "653bcb2aac5dacfbbde30d4de8801aa8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "95b1b0ca1ff42b34111c2a569bd11b8c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4117ba56b1be983d2d9f64b88c02fe4c",
+                "type": "single-choice",
+                "text": "Class atmosphere",
+                "required": true,
+                "options": [
+                  {
+                    "id": "af826362c7bdecd4572ec3042e3a53ea",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "6dba09cfbf0da9908a6ec12f4a2c5996",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "43f947b579ab6629a13c03d5d7b756f8",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "53275c08d964dd6c13ce5a0c69eb08d1",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "6dcd8f50bc13b7c881c40a0ecd6da04c",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "bf80c48580510e72bd27fc1360593897": [
+      "b8b834aec3c3cfcb8a2c465bbcdf0190"
+    ],
+    "d3b94a6267da1cfc401de1808435b1b8": [
+      "eb4d9d89641f103ce11bc85bcdd0a759"
+    ],
+    "1e7a01ea13c5b7955e417dfe395dca23": [
+      "27288ce68e65ea5bff1332c8eb4c685d"
+    ],
+    "7f85fa332a3a409a01b4af0af250f617": [
+      "5faf778a6a3863263ebe07e9159c0572"
+    ],
+    "b28c8eb3b808f0494db62812a6a3fd11": [
+      "200038671d5ea4e31a64638afaba3b2a"
+    ],
+    "443547be44528dfa7fc76cc2cba47a11": [
+      "b5e994d0079b747e6e127ddd662f38d1"
+    ],
+    "61d1a75fa8073affa00e34bb52c8118b": [
+      "c8f6277a17d053d7df0d9ae4ed2f641c"
+    ],
+    "b400d4ba893fce4cc6b64e079ccb9d2d": [
+      "1765d00903803bbcf8596278f74f6f86"
+    ],
+    "fd226eea3039d63c1fdcc0c17969d6cf": [
+      "93e6447d331a252ceaf34d38ca5a4c04"
+    ],
+    "4117ba56b1be983d2d9f64b88c02fe4c": [
+      "af826362c7bdecd4572ec3042e3a53ea"
+    ],
+    "6dcd8f50bc13b7c881c40a0ecd6da04c": "Two bikes with loose seat posts; fixed before the 6pm class."
+  }
+}

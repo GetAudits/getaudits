@@ -1,0 +1,355 @@
+{
+  "id": "food-delivery-and-storage-check",
+  "industry": "food-hospitality",
+  "name": "Food delivery and storage check",
+  "description": "A check of deliveries as they arrive and of fridges, freezers and dry stores afterwards.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "61ee45d0e21ff07fd620b45309333318",
+        "title": "Food delivery and storage check",
+        "sections": [
+          {
+            "id": "6fe5df07734526f4f44c84fab51d2895",
+            "title": "Deliveries",
+            "questions": [
+              {
+                "id": "7ba6a85e70fca4695a2cdfe6d04b81ff",
+                "type": "single-choice",
+                "text": "Were chilled and frozen deliveries probed and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6ad45423c9639d3f842ed54bd1e6d88c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "af2f5dcd6eccd6c9ff40dd53f8d256aa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "487141330818e099da5814049d51b880",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e2e8cfaaaad310f43e930eaa67fe09d6",
+                "type": "single-choice",
+                "text": "Is packaging intact and labelled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "38ee5e4f9be60d72e865ed4f5076c3aa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7458261c5ade96e4eda659290075dd41",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7d14477285d1fb18ceddc5745cbf4a8a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ac4da4160ea929cf41c6068f7b27ef87",
+                "type": "single-choice",
+                "text": "Were rejected items recorded and returned?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cd476950f8f713969f61a0dd52876af6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5f35364c8ce6bf122015f196e2c69742",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "87b11adc4ed4ae5a81cadd609a26d9e4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "860f9558c7f0000a0820635f2aeaf914",
+            "title": "Fridges and freezers",
+            "questions": [
+              {
+                "id": "ff44b41af45c8fa9a4eea44f768351fc",
+                "type": "single-choice",
+                "text": "Are temperatures recorded twice today and within range?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1ac9a692323b8c82ec952ceb950822ac",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5fa2d7362e3e8ca7e446b24e97f21f4e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "833c518025346fc5088ffc8fa95183b6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "18a0bddba53dde80048eca3296f58d26",
+                "type": "single-choice",
+                "text": "Is food covered, labelled and dated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "35a4835cfedc8de2f5ac1c66eba8a15a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b66bd7ec3650d19e1c29c71f4ff06bf8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "093f4aecba6fcd1eb1bb38b6c87a1d60",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4164d5b53525f09dd4c9d2339a6babee",
+                "type": "single-choice",
+                "text": "Is raw food stored below ready to eat food?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "586d7ab3e22d81a7764c9a0740bf0de7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "24a4c0988c6953ebb40f29ada23bef7f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b1e25ee5c14f2da984737dfadab2add2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ab9b343c7807b6350425442424660614",
+                "type": "single-choice",
+                "text": "Is out of date food removed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4e3445b7eb680d819ccd5f5e02abdaf3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b770e723d031f91315e1e47197aa86bd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b9935cee0fc8c03c47fe3744dbada74e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d65e85eebe58d93cacef0954ce182dc6",
+            "title": "Dry store",
+            "questions": [
+              {
+                "id": "e27df6f729d7319c97073bd669e51a8a",
+                "type": "single-choice",
+                "text": "Is food stored off the floor?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "80b9f536ffd52fe8de997a89bbc81f6c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3976498cc9e1d21a32cd8727b27449df",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1bb04b1827598808b624dbbb9b0110f6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a568a742a3a9cfa8dc6a409d51c63098",
+                "type": "single-choice",
+                "text": "Are open packs sealed in labelled containers?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9a72b44ba72bdc3c321b30969ce52e3a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "264bd2549c68b9907ec65fe0f9ce0837",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d6afbb6eca2f5b7dc315001c98f44281",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "60118480e00faeb3dabab711bf3ec53e",
+                "type": "single-choice",
+                "text": "Is the store free of signs of pests?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5aa32f2f6df252b0eb9e7c482951c194",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d9c63ec55d0c0782848aeea350a9c20e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "8b3d1d60d1e22aa49d85778641064a4c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cfd6ad4a2dfee6cd5dd15bd0df09a5de",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "a358e31f080b8822700cb4384227c09d",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "7ba6a85e70fca4695a2cdfe6d04b81ff": [
+      "6ad45423c9639d3f842ed54bd1e6d88c"
+    ],
+    "e2e8cfaaaad310f43e930eaa67fe09d6": [
+      "38ee5e4f9be60d72e865ed4f5076c3aa"
+    ],
+    "ac4da4160ea929cf41c6068f7b27ef87": [
+      "cd476950f8f713969f61a0dd52876af6"
+    ],
+    "ff44b41af45c8fa9a4eea44f768351fc": [
+      "1ac9a692323b8c82ec952ceb950822ac"
+    ],
+    "18a0bddba53dde80048eca3296f58d26": [
+      "b66bd7ec3650d19e1c29c71f4ff06bf8"
+    ],
+    "4164d5b53525f09dd4c9d2339a6babee": [
+      "586d7ab3e22d81a7764c9a0740bf0de7"
+    ],
+    "ab9b343c7807b6350425442424660614": [
+      "4e3445b7eb680d819ccd5f5e02abdaf3"
+    ],
+    "e27df6f729d7319c97073bd669e51a8a": [
+      "80b9f536ffd52fe8de997a89bbc81f6c"
+    ],
+    "a568a742a3a9cfa8dc6a409d51c63098": [
+      "9a72b44ba72bdc3c321b30969ce52e3a"
+    ],
+    "60118480e00faeb3dabab711bf3ec53e": [
+      "5aa32f2f6df252b0eb9e7c482951c194"
+    ],
+    "a358e31f080b8822700cb4384227c09d": "Three trays in the walk-in without labels; labelled and staff reminded."
+  }
+}

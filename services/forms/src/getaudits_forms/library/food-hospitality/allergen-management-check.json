@@ -1,0 +1,354 @@
+{
+  "id": "allergen-management-check",
+  "industry": "food-hospitality",
+  "name": "Allergen management check",
+  "description": "A check that a kitchen knows the allergens in every dish and keeps them apart during preparation.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "322b18321dfc60259a7fb4f115aabcc6",
+        "title": "Allergen management check",
+        "sections": [
+          {
+            "id": "8663684c46ee8740c45bdd1e9c11d244",
+            "title": "Information",
+            "questions": [
+              {
+                "id": "48f535741238da7f1a719af953ebefb5",
+                "type": "single-choice",
+                "text": "Is there allergen information for every dish on the menu?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f43ec3bef3d10babf4084a2de993299b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9fbb77b9aea52ddefee01a3c056a3765",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c86163f3132da79dc91b2d1fd7a38083",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "076a180e1830db21d556193c402acb65",
+                "type": "single-choice",
+                "text": "Has it been updated after the last menu or supplier change?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5355e93a9a3d8a16ec84b5d3eb751322",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cb6dca6ac52d95a4a4dc0469f440c9dc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "51893f98298c54579ebcd7165a209a07",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "14b56a8e633d08c69766bab2635f97c0",
+                "type": "single-choice",
+                "text": "Can staff on shift show where to find it?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f33d657bee0f23bfc3890fa65a947e1e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "212a83a8297b62f8cb319ad832a67731",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aeba5e59beb85a468fd42e4f5adc4255",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b57a95fcaae80e230ee7006f401672ef",
+            "title": "Preparation",
+            "questions": [
+              {
+                "id": "6f2a8d28b6eea7b7a577abe246911c43",
+                "type": "single-choice",
+                "text": "Are allergen orders flagged on the ticket?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "16289539a1b3872567c5f02c15a68b6a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ae2e9c6ba9ead1070604d96b7dec673f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "31a66010a9c1fb1e35229559bebbbe9b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f8f3bb9893895854f3cc73398a37279a",
+                "type": "single-choice",
+                "text": "Are separate utensils and boards used for allergen orders?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0b17fc344a3f9dc2584d84a28d7b3ccd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "21b5408989615b1819d359cffb0e9c3f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "665c9adc956f88fa27ac6309b4167746",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "90a5b375fa2b1aa95c8deffbfc5f1ea8",
+                "type": "single-choice",
+                "text": "Are ingredients stored in labelled, sealed containers?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "04e78cab72b2b6ee5adad763e5ba2267",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8bbf67ad26d99c904a1f6eac5aaff38d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "367aa6fb4f71afc2b5e5820dadc47642",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "378907e5ab2e6fdcedfb15ec6d1afdb3",
+                "type": "single-choice",
+                "text": "Are labels on bought in products kept until used up?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b647039e75e851d11c319d5722b43cde",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "95a6489f659936165fbce6d034171ca8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6a47598140ddc042acac9db5be60ce14",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bb462c9e763689a68902869b2c75d12a",
+            "title": "Service",
+            "questions": [
+              {
+                "id": "1274fe00c11e6521d42fab3e18232485",
+                "type": "single-choice",
+                "text": "Do staff ask guests about allergies when they order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1bb81f4b97031656697c90768e512117",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9a1ccacb110b4aa45076fc350c2a4aef",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f28f9a9f7f797b0a99159c5cd1bc9b76",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bc80e84f146ce08bc9d91160b34d35e2",
+                "type": "single-choice",
+                "text": "Are allergen dishes taken to the table separately?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7515df73c797dd5a9f1234c754d3e92d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b1358cedbf8ccc55d151a7172bca1a62",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ee972780a838d7117d38cf86ba0b79ef",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ac22da4d243194fa545e5d40e31258b3",
+                "type": "single-choice",
+                "text": "Has every staff member had allergen training?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8cda33f183e187bc955a7bcab1470e7c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a2ca10324606f49e337b21a19cbe0086",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8d6fb393ad5b07b990db6488460ae49e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5f08ac45e6d571253e4035861327b631",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "68783eb8d749ae47baa14123b7486b0a",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "48f535741238da7f1a719af953ebefb5": [
+      "f43ec3bef3d10babf4084a2de993299b"
+    ],
+    "076a180e1830db21d556193c402acb65": [
+      "5355e93a9a3d8a16ec84b5d3eb751322"
+    ],
+    "14b56a8e633d08c69766bab2635f97c0": [
+      "f33d657bee0f23bfc3890fa65a947e1e"
+    ],
+    "6f2a8d28b6eea7b7a577abe246911c43": [
+      "16289539a1b3872567c5f02c15a68b6a"
+    ],
+    "f8f3bb9893895854f3cc73398a37279a": [
+      "21b5408989615b1819d359cffb0e9c3f"
+    ],
+    "90a5b375fa2b1aa95c8deffbfc5f1ea8": [
+      "04e78cab72b2b6ee5adad763e5ba2267"
+    ],
+    "378907e5ab2e6fdcedfb15ec6d1afdb3": [
+      "b647039e75e851d11c319d5722b43cde"
+    ],
+    "1274fe00c11e6521d42fab3e18232485": [
+      "1bb81f4b97031656697c90768e512117"
+    ],
+    "bc80e84f146ce08bc9d91160b34d35e2": [
+      "7515df73c797dd5a9f1234c754d3e92d"
+    ],
+    "ac22da4d243194fa545e5d40e31258b3": [
+      "8cda33f183e187bc955a7bcab1470e7c"
+    ],
+    "68783eb8d749ae47baa14123b7486b0a": "Shared tongs on the grill for a nut free order; separate set put out."
+  }
+}

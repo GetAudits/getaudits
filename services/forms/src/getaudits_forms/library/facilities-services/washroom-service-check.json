@@ -1,0 +1,357 @@
+{
+  "id": "washroom-service-check",
+  "industry": "facilities-services",
+  "name": "Washroom service check",
+  "description": "A quick check of a washroom during the day so supplies, cleanliness and faults are dealt with.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "0d705637cbaea85051083e0c4ba99674",
+        "title": "Washroom service check",
+        "sections": [
+          {
+            "id": "861041947050dd4d7a5508451a28b17c",
+            "title": "Cleanliness",
+            "questions": [
+              {
+                "id": "dd53efaa62850ad04b8e9b6fe9700d75",
+                "type": "single-choice",
+                "text": "Toilets and urinals",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ab155caa1169433aa13e3ef6cc343d76",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "5e8446eb8d178fc4937f8901607ca079",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c5151a381c55acf8f84d312523b912db",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "fb0e1a77a0e7b2d60b5842e0a5af0b13",
+                "type": "single-choice",
+                "text": "Basins and mirrors",
+                "required": true,
+                "options": [
+                  {
+                    "id": "15364e14258120ed4777493518b31aee",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "d5078064a0614071e6d69929fc7f395f",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "f0d11e6fbaa96d7869db6e2d234ec301",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "eb04f7308c17a34169ad4007fe6eb628",
+                "type": "single-choice",
+                "text": "Floors",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1b0962479a5308ab2cec78c95186cee1",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "07ad3924fbfed51f26b0c8c609177860",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "a1e75ba39422bce553d0024a46eedadb",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "c58cd6cacea2050fada9f6e6d9907b25",
+                "type": "single-choice",
+                "text": "Is the washroom free of unpleasant smells?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "535b1d921d80755acbd2ea06ed4e8c71",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4fc40842f60de82785272676ca09020d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "646dbdeeb08a6e5f3095bc76ef0a74ea",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a816b299845a4383a0238fa627002119",
+            "title": "Supplies",
+            "questions": [
+              {
+                "id": "c319704521d18aa037d704e01f23a82e",
+                "type": "single-choice",
+                "text": "Is toilet paper stocked in every cubicle?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2d77a031f1a22ef45764d40746cb1caa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b8af8921086489a270b8077a21206552",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d04097b14c38974bf3ba18e4c359d82b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "479c86f58871a4a90fe6b474973595e8",
+                "type": "single-choice",
+                "text": "Are soap dispensers full?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "384f9e73c3fd9b118c56008b15db252e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bb56081132b69d032f07a64ebd567e3e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d6ad82b007f0dcd255592c2565fa731a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "eb93aeaffb94a823a2bc7f50c1c3c54d",
+                "type": "single-choice",
+                "text": "Are hand towels or dryers working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6328d25f4a54871e6d42416e873fc451",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bbcb6795c376171821160c5a958fb336",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e3d0d028813d050e0da08fd21dd4dd4c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "75c4e6342da1c06d0c12be794ab505a5",
+                "type": "single-choice",
+                "text": "Are sanitary bins in place and not over full?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c16ff2348357911e92b7ffb612fb7447",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1ab90e96fded64448187f13d60e5cb0c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1770e9397bec8f5aee90c661a8b2bea8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4e2d6ceffd0af4f8164d36eca53b5b6a",
+            "title": "Faults",
+            "questions": [
+              {
+                "id": "c91ec99a24242b853292acce121b02e9",
+                "type": "single-choice",
+                "text": "Are taps, flushes and locks working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a782c3dabb727e74198a71b23984578b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4b7e8926cc1c4a4eededf6b574f191f9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "7359593402876e8e88247a692301f7ed",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ccd541cf1b9ce4e1ed765fafc08cdd62",
+                "type": "single-choice",
+                "text": "Is the lighting working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "00ea42ebaa79b5b50e82e8cc866572f7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7da4c8582f555ff3dc98145c1333f675",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ecbd73507b6f92d54e0e768bfc335025",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "26ef8f1e9854ad85d033be3ef0abd2a0",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "8c178c749da17907e82c6b8052e1ad28",
+                "type": "text",
+                "format": "long",
+                "text": "Faults reported"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "dd53efaa62850ad04b8e9b6fe9700d75": [
+      "ab155caa1169433aa13e3ef6cc343d76"
+    ],
+    "fb0e1a77a0e7b2d60b5842e0a5af0b13": [
+      "15364e14258120ed4777493518b31aee"
+    ],
+    "eb04f7308c17a34169ad4007fe6eb628": [
+      "1b0962479a5308ab2cec78c95186cee1"
+    ],
+    "c58cd6cacea2050fada9f6e6d9907b25": [
+      "535b1d921d80755acbd2ea06ed4e8c71"
+    ],
+    "c319704521d18aa037d704e01f23a82e": [
+      "b8af8921086489a270b8077a21206552"
+    ],
+    "479c86f58871a4a90fe6b474973595e8": [
+      "384f9e73c3fd9b118c56008b15db252e"
+    ],
+    "eb93aeaffb94a823a2bc7f50c1c3c54d": [
+      "6328d25f4a54871e6d42416e873fc451"
+    ],
+    "75c4e6342da1c06d0c12be794ab505a5": [
+      "c16ff2348357911e92b7ffb612fb7447"
+    ],
+    "c91ec99a24242b853292acce121b02e9": [
+      "a782c3dabb727e74198a71b23984578b"
+    ],
+    "ccd541cf1b9ce4e1ed765fafc08cdd62": [
+      "00ea42ebaa79b5b50e82e8cc866572f7"
+    ],
+    "8c178c749da17907e82c6b8052e1ad28": "Cubicle three out of paper; restocked."
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "id": "front-of-house-service-check",
+  "industry": "food-hospitality",
+  "name": "Front of house service check",
+  "description": "A check of the guest experience in a restaurant or bar: welcome, tables, service and the bill.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "2fea5df0560de39f129cca5dd46b2d47",
+        "title": "Front of house service check",
+        "sections": [
+          {
+            "id": "1b6ffb6999ad2fe33d194a0c472fbb59",
+            "title": "Welcome",
+            "questions": [
+              {
+                "id": "5a1c75ef7b22b93abf396847fd90483e",
+                "type": "single-choice",
+                "text": "Were guests greeted within a minute of arriving?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f2de1bb555cea6bd87989f59bb02c1e3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "39c256e778e87c9508267cb2546948c3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4488fdf8dc003c50b74a4602ccdee201",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "abe656c3b681640982cbc76a30834692",
+                "type": "single-choice",
+                "text": "Were guests seated or told the wait time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4fbc050b2a352099a3acb619b064cabb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3455b81b411de5ea250aa2342ba57ab2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1f44572a467b1fddc57b6c78c0e55a9a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7ef5a2cfe2a5d305eb0821a04a960284",
+            "title": "Tables",
+            "questions": [
+              {
+                "id": "482b9c0e6530263a65dbe9ecdd2c27d0",
+                "type": "single-choice",
+                "text": "Cleanliness and setting of tables",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ba4cf5ffb4832a573e73e80ab76addd2",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "be1e15dff0da25931e10a8a58e98721c",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c6bf70182d0950d58f9c353a9adeab46",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "8fe18e5fd4b1997450b02b0b9747f0d1",
+                "type": "single-choice",
+                "text": "Are menus clean and up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "36dad3682d08f65d14d938f26c5e6f21",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c9d9b4197325e88e2c621c220986f515",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7d4e0bad1c16d102fba46d5e3cfb41c5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a40d580ee1117e27f80f80d9a322ac3e",
+                "type": "single-choice",
+                "text": "Are allergen details available and staff able to explain them?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4fd6268172c3d324f6ab125a7dd216d8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "898206393fff0eb6876e5c8f74047aec",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f1d175b88002d416a6f15413f1e47994",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cc5c3c77984d0bc7fad287fc0c2de1ad",
+            "title": "Service",
+            "questions": [
+              {
+                "id": "1c1a03cc754159c080f51f7dcb51b189",
+                "type": "single-choice",
+                "text": "Were drinks served within five minutes of ordering?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "eb5d17e105bf1aa3a3f24be550f48e18",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7a0c715362ea066dce40653dee1ec5d3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a02ccaa3974b3b5564f19ebdb8655127",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dd61f91e3b0d99169bfdbe8ed212a214",
+                "type": "single-choice",
+                "text": "Did food arrive within the target time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ecd47dc5945813a3fdb5394acba12ad5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5e78ec774811474157df4ca67fe353e5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "04eb31f2c79f40d5743a4bd4e5450b07",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4093beb5913d3af73eb130eacc3e8c3a",
+                "type": "single-choice",
+                "text": "Did staff check back after food was served?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "60c4eca57f6966e31cde328379587dca",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a077d1d51f0e1333148518f44d48280f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f72f99d3e032030e88b32a27c91405df",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e9211ba4b0c89376e4557c1f1bed3d3b",
+                "type": "single-choice",
+                "text": "Staff manner",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6872aa63ba2bad09aa4c6e0030dafec9",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "0d942982b622cdaae4140f49ad8230b4",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d99b11369ca9e7d1b5c0bd7075722b51",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4028aa8b65dc6c05927542e1e2eff811",
+            "title": "The bill",
+            "questions": [
+              {
+                "id": "964f290e44ae57a62409f5d5aa776e09",
+                "type": "single-choice",
+                "text": "Was the bill correct?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ae219a6e2c9cca6f132961edd5c0cf7a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1aaa8016c44a25febb87f0c95ee0ed15",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "38d103a58de73503934f3bc945b52823",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "94080dfa99b0e89c606f4a19a377f4a6",
+                "type": "single-choice",
+                "text": "Were guests thanked as they left?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7dec30e3a72646a7f4715362fa632398",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2fe13d2eae7089f1bb168fac714aa31a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "58eb295019267c1949c93e256d603c32",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6ecfb20aef0fdba1699082ecae997b00",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "b1dbb27db30669f61386e7e6ba4c41c4",
+                "type": "text",
+                "format": "long",
+                "text": "Feedback for the team"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "5a1c75ef7b22b93abf396847fd90483e": [
+      "f2de1bb555cea6bd87989f59bb02c1e3"
+    ],
+    "abe656c3b681640982cbc76a30834692": [
+      "4fbc050b2a352099a3acb619b064cabb"
+    ],
+    "482b9c0e6530263a65dbe9ecdd2c27d0": [
+      "ba4cf5ffb4832a573e73e80ab76addd2"
+    ],
+    "8fe18e5fd4b1997450b02b0b9747f0d1": [
+      "36dad3682d08f65d14d938f26c5e6f21"
+    ],
+    "a40d580ee1117e27f80f80d9a322ac3e": [
+      "4fd6268172c3d324f6ab125a7dd216d8"
+    ],
+    "1c1a03cc754159c080f51f7dcb51b189": [
+      "eb5d17e105bf1aa3a3f24be550f48e18"
+    ],
+    "dd61f91e3b0d99169bfdbe8ed212a214": [
+      "5e78ec774811474157df4ca67fe353e5"
+    ],
+    "4093beb5913d3af73eb130eacc3e8c3a": [
+      "60c4eca57f6966e31cde328379587dca"
+    ],
+    "e9211ba4b0c89376e4557c1f1bed3d3b": [
+      "6872aa63ba2bad09aa4c6e0030dafec9"
+    ],
+    "964f290e44ae57a62409f5d5aa776e09": [
+      "ae219a6e2c9cca6f132961edd5c0cf7a"
+    ],
+    "94080dfa99b0e89c606f4a19a377f4a6": [
+      "7dec30e3a72646a7f4715362fa632398"
+    ],
+    "b1dbb27db30669f61386e7e6ba4c41c4": "Mains took 35 minutes on a busy table; kitchen and floor to review the ticket flow."
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "id": "display-screen-workstation-check",
+  "industry": "health-safety",
+  "name": "Display screen workstation check",
+  "description": "A check of a computer workstation and how it is used, for people who use screens for much of their day.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "09054f66c895acce5ea7be2ffc4fe3d5",
+        "title": "Display screen workstation check",
+        "sections": [
+          {
+            "id": "dba64b8cb945d395b54e038449729cad",
+            "title": "Screen",
+            "questions": [
+              {
+                "id": "067b7091b7844365964f8164e025f458",
+                "type": "single-choice",
+                "text": "Is the top of the screen at or slightly below eye level?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "108b8c1631c604251578dd88c4278800",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "31c939407a1befad829e9d642e778837",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ac43fc2a3a29af521d529e9c1f9d59a9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d7555239148ecda6d9194aa5f1456c70",
+                "type": "single-choice",
+                "text": "Is the screen free of glare and reflections?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4bfd3d8f0a0c139bcc2093966a1ed43a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8fe0ba67ffd8c35ec9c9dfa8b1d90edf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7c91846d6e34553fdb6b6e6855829545",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "068aa0e173bfa4ecf33e07953e450db7",
+                "type": "single-choice",
+                "text": "Can brightness and contrast be adjusted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4dd2e48f185377c2f9ae561758169cb5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4cfcc24450e8da7fd83e063b15037eb8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2b7bf587baafda59bab927d589b9a802",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7f33ee9946a40e726e244ca32f5bbd33",
+            "title": "Chair and desk",
+            "questions": [
+              {
+                "id": "73cf04c5a8f5b1297a12eed213f9bc88",
+                "type": "single-choice",
+                "text": "Is the chair adjustable with lower back support?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b5bb1bb5b2e779a9e53572fd7277b070",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "23179acac12cf26dece0fa3b51c2c199",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "71ba0d9367b45ee95730ecb1020d6acd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3fe34ab930dc1b1e546eebbb6a6a6b51",
+                "type": "single-choice",
+                "text": "Are feet flat on the floor or on a footrest?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5f1a6c77c58c856086652d655baa3413",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "22fe36dd35305360cc8ffbb3ee5acb8f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8f2aeacaafbfbe541c52af52a819606d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "42416e8a8e3fad8f49f466df62a711b5",
+                "type": "single-choice",
+                "text": "Is there enough space for the keyboard, mouse and papers?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ee9b5d36b9edead28ab136520ec1557d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6a4d56698fb4a024bf0259c0e10c8787",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "9c9e65d6de783c9b218310278ecd848d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0692214879073ab95aef89c1a6fd7df5",
+            "title": "Keyboard and mouse",
+            "questions": [
+              {
+                "id": "228923903262f22610ecf82c277888ec",
+                "type": "single-choice",
+                "text": "Are wrists straight when typing?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "29cea66147a91ffa8b0a98897762f11d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3cfd44476953589c27263df214db152f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5aefa2972da68e4b3df8ed35cdb8bca0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ad20e134a4278b2cefd53c84b0159554",
+                "type": "single-choice",
+                "text": "Is the mouse close to the keyboard?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d33ff89e2317c01df7a54b044fca35c5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f805e8624a4e316e6370801ef723c563",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b904b6a7d8040f6163708a5c7758d559",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3934a3489c2d806b124b13a1aaa5c799",
+            "title": "Work pattern",
+            "questions": [
+              {
+                "id": "c4d340450c56ae42a97a014d13cdc4b7",
+                "type": "single-choice",
+                "text": "Does the person take regular breaks from the screen?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "17ce4b25d55ca49334b23c477b2ed11d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "226092a573434191dbe7fceb3cf04f46",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d0e110e43011e87b416d2f2c68104c6a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "84165aca11789cb7259d8dc4aa942877",
+                "type": "single-choice",
+                "text": "Does the person know they can ask for an eye test?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d339100016a860591c5cec770e07ddec",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b99781a56b03903bb8dee958c70cfd55",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fc6d2822434a0e23389ea2b5d1d0f7ed",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9ba768d67f48a6b19cbb909c2a58d5cf",
+                "type": "single-choice",
+                "text": "Lighting and temperature",
+                "required": true,
+                "options": [
+                  {
+                    "id": "368c024b74b4c54eb4dc6ba76554592e",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "021ce538f84e86b9b375955757fb286d",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "9e8dd1eb5f419c96f02abec3d8c0cbbc",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a469761865032912ffb5e577f7781e39",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "290d41f9690ba6768181f45ed793f85e",
+                "type": "text",
+                "format": "long",
+                "text": "Equipment needed and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "067b7091b7844365964f8164e025f458": [
+      "108b8c1631c604251578dd88c4278800"
+    ],
+    "d7555239148ecda6d9194aa5f1456c70": [
+      "4bfd3d8f0a0c139bcc2093966a1ed43a"
+    ],
+    "068aa0e173bfa4ecf33e07953e450db7": [
+      "4dd2e48f185377c2f9ae561758169cb5"
+    ],
+    "73cf04c5a8f5b1297a12eed213f9bc88": [
+      "b5bb1bb5b2e779a9e53572fd7277b070"
+    ],
+    "3fe34ab930dc1b1e546eebbb6a6a6b51": [
+      "5f1a6c77c58c856086652d655baa3413"
+    ],
+    "42416e8a8e3fad8f49f466df62a711b5": [
+      "6a4d56698fb4a024bf0259c0e10c8787"
+    ],
+    "228923903262f22610ecf82c277888ec": [
+      "29cea66147a91ffa8b0a98897762f11d"
+    ],
+    "ad20e134a4278b2cefd53c84b0159554": [
+      "d33ff89e2317c01df7a54b044fca35c5"
+    ],
+    "c4d340450c56ae42a97a014d13cdc4b7": [
+      "17ce4b25d55ca49334b23c477b2ed11d"
+    ],
+    "84165aca11789cb7259d8dc4aa942877": [
+      "d339100016a860591c5cec770e07ddec"
+    ],
+    "9ba768d67f48a6b19cbb909c2a58d5cf": [
+      "368c024b74b4c54eb4dc6ba76554592e"
+    ],
+    "290d41f9690ba6768181f45ed793f85e": "Desk too small for a second screen; larger desk ordered."
+  }
+}

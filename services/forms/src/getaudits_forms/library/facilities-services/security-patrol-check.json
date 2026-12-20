@@ -1,0 +1,355 @@
+{
+  "id": "security-patrol-check",
+  "industry": "facilities-services",
+  "name": "Security patrol check",
+  "description": "A patrol of a site's perimeter, entrances and inside areas, recording what was found and done.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "a6c0ace2a28a8ea5adc27ef2b643ac72",
+        "title": "Security patrol check",
+        "sections": [
+          {
+            "id": "6fb65e2f5d2c42896a2ccc075322f2f0",
+            "title": "Perimeter",
+            "questions": [
+              {
+                "id": "3c2252fd7882cbbb8be64f8d01e2a01c",
+                "type": "single-choice",
+                "text": "Are fences, gates and barriers intact?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ab39d2b083e56344c685fdf41a7b4079",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4fa8772383de83c14334c5165e79a447",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "a77b3e1406bab5b71ed3322e04c3c831",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6cbf96570ab79eb971d8ce5c7c29df26",
+                "type": "single-choice",
+                "text": "Is external lighting working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bf68cc545574836f53b3fae9ec5df256",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3e69d095d1a29634c7fd78989da45809",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "177c3a27fd1e2ddb0927aa6bb01ecd07",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7b618038e66e192dffe4b09049d76c5d",
+                "type": "single-choice",
+                "text": "Is the perimeter free of signs of forced entry?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1934f7be1a8a3f9cd3b02c29230c462d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "21c06c611c8f7a0cda67e3f9e44478bd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3d6689782f88eebc2084ae5207eb0fe4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9f15f0cbeda10726f8026ce5999dee57",
+            "title": "Entrances",
+            "questions": [
+              {
+                "id": "0b027d56c951141849bd6a3fa2cdaa87",
+                "type": "single-choice",
+                "text": "Are doors locked or staffed as they should be?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bcb2a9698abdbf77a9f419448f5f5bc6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4693478976fe4a587ba688449244bf8d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e88a04281098945c4c5897fcd4e5a332",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c90ae9a7f7c6ece2b8158240fd2ee2de",
+                "type": "single-choice",
+                "text": "Do access control readers work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8b3006dfe86abcc63f4849f7ab1eb3c7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4548d66933561562c7ccf7e99c4fe80a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "91e4639691008cc4567992c709a4da2e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6fd6de9bc76c9edd8c26a01e29ef3ef5",
+                "type": "single-choice",
+                "text": "Are visitors signed in and wearing passes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5144127bbfa4e7a03f8e5dda775ab084",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9a77567ef2e30b136f8270ca7ec5b6d9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "0283565d2390ac5e4949b8643b3165a4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "86da34f24f20e4dc334645511a339ff5",
+            "title": "Inside",
+            "questions": [
+              {
+                "id": "50daed6995b489d37db3e0b691c6d95c",
+                "type": "single-choice",
+                "text": "Are cameras working and recording?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f55d38cbbee33f359139f481d59fdf1c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "23e2f67beaefc93eb851a7ff4ab3f7e0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "93e7afd563b867d8117f0016cbe9917f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2211af18027a92ee6c5e1cd770b82b3c",
+                "type": "single-choice",
+                "text": "Are fire exits clear and closed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8dbf09e761a9b64ca9ac16522a77a062",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "de0ff933489d11caad3ca976c1fa42a5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c91014e24b7b1681b09a1e96a4e14bfd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "526ad6636f024040a4b27688d6ffc847",
+                "type": "single-choice",
+                "text": "Are unattended items reported?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2a14b3188bb1fa5cc73ae4a9695216af",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4b302a8ff11172d79053c98822722064",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d2ba0e97958e63f8026ed4f8ac0decde",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cdbf90307c00e51472cd8d28e7af8ee1",
+                "type": "single-choice",
+                "text": "Are alarm panels free of faults?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c7a4a5a822edd4133d39f1714c3000df",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bfb1136defeaba644d010848189f69e6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7afbe3c4ee59d9fa7771add6675a8241",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4212488aa29964c75a0a2a6110e949ec",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "e30cfa95c58caf84d7cefcfaf1ab9af0",
+                "type": "text",
+                "format": "long",
+                "text": "Incidents and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "3c2252fd7882cbbb8be64f8d01e2a01c": [
+      "ab39d2b083e56344c685fdf41a7b4079"
+    ],
+    "6cbf96570ab79eb971d8ce5c7c29df26": [
+      "bf68cc545574836f53b3fae9ec5df256"
+    ],
+    "7b618038e66e192dffe4b09049d76c5d": [
+      "1934f7be1a8a3f9cd3b02c29230c462d"
+    ],
+    "0b027d56c951141849bd6a3fa2cdaa87": [
+      "bcb2a9698abdbf77a9f419448f5f5bc6"
+    ],
+    "c90ae9a7f7c6ece2b8158240fd2ee2de": [
+      "8b3006dfe86abcc63f4849f7ab1eb3c7"
+    ],
+    "6fd6de9bc76c9edd8c26a01e29ef3ef5": [
+      "9a77567ef2e30b136f8270ca7ec5b6d9"
+    ],
+    "50daed6995b489d37db3e0b691c6d95c": [
+      "f55d38cbbee33f359139f481d59fdf1c"
+    ],
+    "2211af18027a92ee6c5e1cd770b82b3c": [
+      "8dbf09e761a9b64ca9ac16522a77a062"
+    ],
+    "526ad6636f024040a4b27688d6ffc847": [
+      "2a14b3188bb1fa5cc73ae4a9695216af"
+    ],
+    "cdbf90307c00e51472cd8d28e7af8ee1": [
+      "c7a4a5a822edd4133d39f1714c3000df"
+    ],
+    "e30cfa95c58caf84d7cefcfaf1ab9af0": "Contractor on level 1 without a pass; escorted to reception."
+  }
+}

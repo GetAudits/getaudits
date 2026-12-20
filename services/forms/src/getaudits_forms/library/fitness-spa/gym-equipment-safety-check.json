@@ -1,0 +1,356 @@
+{
+  "id": "gym-equipment-safety-check",
+  "industry": "fitness-spa",
+  "name": "Gym equipment safety check",
+  "description": "A daily check of gym equipment so faults are found and machines taken out of use before anyone is hurt.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "e5ef2934bb24944ba7e0c2a638782753",
+        "title": "Gym equipment safety check",
+        "sections": [
+          {
+            "id": "2df3f8f305eb69f011581e3d24737a4b",
+            "title": "Cardio machines",
+            "questions": [
+              {
+                "id": "26c414bc40a876b3708a708ef43edcfb",
+                "type": "single-choice",
+                "text": "Are treadmill belts, emergency stops and safety keys working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b34695aaac4db1e12f325a048549e3df",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3520ceabc4b0d8503eccee62abe47161",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "ff435df43ebc19951ab1e9981f3ef383",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c75ea36de8f56bf3d8b88f02ba6f4778",
+                "type": "single-choice",
+                "text": "Are bikes and rowers free of loose or damaged parts?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "83bee5cadd50fb19859bf48432ed044a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7b5b7bbc5bdc160744bc3d5d71958183",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "afbe8f6610e5fa5c03ecdb6e92cfd091",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "18894171462f70c6f726926474c7491b",
+                "type": "single-choice",
+                "text": "Are display screens and heart rate sensors working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "58a08eb949ec4c80cb34be841dd5d16a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3c18d1087afc4e5f197691400437eda0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9db769b77ca182c7614e99c4d2062e35",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "de9f6a71398045140bd3b635906bbfdd",
+            "title": "Weights",
+            "questions": [
+              {
+                "id": "8ffbb3dc573ff34710fa9280aad2ed93",
+                "type": "single-choice",
+                "text": "Are cables, pulleys and pins free of wear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3dc5b0229950b2f6037c44e47dc29e8c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d777800e156680a26d128920c2d6b2c1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "29f966dd4021a64c998e9b63f2281160",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "164c6b03ab5514d05a10345d8572a9e8",
+                "type": "single-choice",
+                "text": "Are benches stable with no torn padding?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0e7333e99da0e6570a686d1b4b9eaffa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4e5e48c55c388aab8490abf7befe4ff9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7e746010dd6fa363db0a6ecad875d593",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8e669eb8545c18dbf987d6255f8d2610",
+                "type": "single-choice",
+                "text": "Are free weights racked and the floor clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5cb32dd4cb05ad47dc771deca176031d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c06cd9c9aee03ce210895ecf170c05ee",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d6fc5f301ef1b67d130c6904091e326a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "f74a73ee54ef138463e5f6d94541cb00",
+            "title": "The floor",
+            "questions": [
+              {
+                "id": "d774e92dbaa1e15041a0d0e674dca643",
+                "type": "single-choice",
+                "text": "Is there safe space around each machine?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0b75bd84454fc4ee3255c842ad39b6a5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "617f909a25f24ccb0f68954759c85593",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f4d6c5bef85f336093896b8638bb77e9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b24b3dba6684f3051ee8a77891b48aca",
+                "type": "single-choice",
+                "text": "Is out of order equipment signed and isolated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "99dac5635616e01c74bf52128d0f3002",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f453e5706f53ab55bf3e0b36a90a5ab6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8cc1fa8ff892c32021c9a8b922188081",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f542e831ad763d75a994b470a54f234b",
+                "type": "single-choice",
+                "text": "Are cleaning wipes and spray available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8b8803089cdc9326f786df2a079dbc53",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6b9e3238547929c46ed822e3eee9b2e1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "118e061ff991df7bfa8b230c6592dfa2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a477a2a1797df961eef448e8f097f890",
+                "type": "single-choice",
+                "text": "Cleanliness of equipment",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2cb714afdecac1dcfce81f980238768d",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "a40e83ab924800a3bc863a0748eb286c",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "562a49f133c94b35bc4bd14d0d31cf8a",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0bba8eb16d69eefefadb5c29c53cfb0d",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "39552c6b3f2296f9cdc68ed04eb6e8db",
+                "type": "text",
+                "format": "long",
+                "text": "Machines taken out of use"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "26c414bc40a876b3708a708ef43edcfb": [
+      "b34695aaac4db1e12f325a048549e3df"
+    ],
+    "c75ea36de8f56bf3d8b88f02ba6f4778": [
+      "83bee5cadd50fb19859bf48432ed044a"
+    ],
+    "18894171462f70c6f726926474c7491b": [
+      "58a08eb949ec4c80cb34be841dd5d16a"
+    ],
+    "8ffbb3dc573ff34710fa9280aad2ed93": [
+      "d777800e156680a26d128920c2d6b2c1"
+    ],
+    "164c6b03ab5514d05a10345d8572a9e8": [
+      "0e7333e99da0e6570a686d1b4b9eaffa"
+    ],
+    "8e669eb8545c18dbf987d6255f8d2610": [
+      "5cb32dd4cb05ad47dc771deca176031d"
+    ],
+    "d774e92dbaa1e15041a0d0e674dca643": [
+      "0b75bd84454fc4ee3255c842ad39b6a5"
+    ],
+    "b24b3dba6684f3051ee8a77891b48aca": [
+      "99dac5635616e01c74bf52128d0f3002"
+    ],
+    "f542e831ad763d75a994b470a54f234b": [
+      "8b8803089cdc9326f786df2a079dbc53"
+    ],
+    "a477a2a1797df961eef448e8f097f890": [
+      "2cb714afdecac1dcfce81f980238768d"
+    ],
+    "39552c6b3f2296f9cdc68ed04eb6e8db": "Lat pulldown cable fraying; taken out of use and the supplier called."
+  }
+}

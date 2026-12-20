@@ -1,0 +1,355 @@
+{
+  "id": "sauna-steam-room-check",
+  "industry": "fitness-spa",
+  "name": "Sauna and steam room check",
+  "description": "A check of saunas and steam rooms during the day: temperature, cleanliness, safety and signs.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "d5bffdf4070df8128158d0db3637ad00",
+        "title": "Sauna and steam room check",
+        "sections": [
+          {
+            "id": "9d79058fb02fa5a6ea699ae1c5500627",
+            "title": "Sauna",
+            "questions": [
+              {
+                "id": "0aa989c68ed8c66003c16b28f1c3cdc5",
+                "type": "single-choice",
+                "text": "Is the temperature within the set range?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b08b17e0dab993a322eb03c55e33d8cd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4115893bfe038e84e283238dd7d1edaa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "318fb88e579253b0a58e93d0c5f51469",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "09afdf23fc5b2bf3f26da7661643d334",
+                "type": "single-choice",
+                "text": "Is the heater guard in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "32b5199b8448e67295941f379f7ba0ed",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4ea1e90c0475b0cdf22e01175fb1d7f2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "be12fa8c717f770ff498841ce420e809",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "75636235b5820b86adb47dd50ff5e57e",
+                "type": "single-choice",
+                "text": "Are benches free of splinters and damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ba94a7ca5a4da4e4c82a2c6a7bdaaa60",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dd297ffc3a1c5dd7763a1be97493c258",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3a8a4ff75e94aae6df3a2b2dd634bf47",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bf329c4aad2bed6b9db0dfe363ec6663",
+            "title": "Steam room",
+            "questions": [
+              {
+                "id": "4f4e74f8ed7696bebbcd690c473c7209",
+                "type": "single-choice",
+                "text": "Is the steam outlet guarded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0529266ece331e7ac92174e992d289c4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3822013c1d59b66aee762ca33a8c2a79",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "072ab066d06a0a619946a37bbb85f31a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "af4adb5f6938e231efc00ff834ce4ec1",
+                "type": "single-choice",
+                "text": "Are floors free of slip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0b329037cc9e59e4ba0cf6fcb381100b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "87a8003cac7ec178ac8a3b5388cdcf72",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "6f5f4b065de4cc63d10d19f9bfb0040e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "916021b5b85314b4ddeeae452bb601e1",
+                "type": "single-choice",
+                "text": "Cleanliness of walls, benches and drains",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cee438b522a24d04f3c26fc70f33ca8f",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "9c8344370e27fe2873761985d24e36fb",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "1863a9f980259d261e3f948a0253724a",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2fdb7dda27519e59114385f2b0bc62cf",
+            "title": "Safety",
+            "questions": [
+              {
+                "id": "cb71904fccc21308bd62cc47993d2335",
+                "type": "single-choice",
+                "text": "Do emergency call buttons work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2180509467b1a2bcf682d086b8887761",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "20fded917470a3f35a5418102ce4c522",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3ec21ab227b88b779a1af8fd25d41b92",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f06954db5d3598c66f8643b92490ed53",
+                "type": "single-choice",
+                "text": "Are doors free to open from inside?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "eeac65ccd1751675cc498208866729aa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7e7b4197b922a7acf0feb2f6c4d88c77",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0d3de9d32861ec95fcc86fbbcb71a175",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "db0baed0766755c586b967df8cdfe1ad",
+                "type": "single-choice",
+                "text": "Are safety signs and time limits displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d40864469fcbbd2dc335385c909359ec",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "abe752ca5dc5f6316296f9d8c58eb20f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8ab4a29cad4f05e5f6e5c61c9c33d988",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "095c2a713258523c4c5aef6630ab6e45",
+                "type": "single-choice",
+                "text": "Is drinking water available nearby?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "dd53feafb6767e768417536e9fb9478f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5ae76afdffd2538502d57d0796542a32",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "28956eb10c1383eeac4e4b82b4f58211",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9834de876584b7ec11505004c3d63916",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "5f0f79e8a6d152b2aec55a6620173eba",
+                "type": "text",
+                "format": "long",
+                "text": "Readings and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "0aa989c68ed8c66003c16b28f1c3cdc5": [
+      "b08b17e0dab993a322eb03c55e33d8cd"
+    ],
+    "09afdf23fc5b2bf3f26da7661643d334": [
+      "32b5199b8448e67295941f379f7ba0ed"
+    ],
+    "75636235b5820b86adb47dd50ff5e57e": [
+      "ba94a7ca5a4da4e4c82a2c6a7bdaaa60"
+    ],
+    "4f4e74f8ed7696bebbcd690c473c7209": [
+      "0529266ece331e7ac92174e992d289c4"
+    ],
+    "af4adb5f6938e231efc00ff834ce4ec1": [
+      "0b329037cc9e59e4ba0cf6fcb381100b"
+    ],
+    "916021b5b85314b4ddeeae452bb601e1": [
+      "1863a9f980259d261e3f948a0253724a"
+    ],
+    "cb71904fccc21308bd62cc47993d2335": [
+      "2180509467b1a2bcf682d086b8887761"
+    ],
+    "f06954db5d3598c66f8643b92490ed53": [
+      "eeac65ccd1751675cc498208866729aa"
+    ],
+    "db0baed0766755c586b967df8cdfe1ad": [
+      "d40864469fcbbd2dc335385c909359ec"
+    ],
+    "095c2a713258523c4c5aef6630ab6e45": [
+      "dd53feafb6767e768417536e9fb9478f"
+    ],
+    "5f0f79e8a6d152b2aec55a6620173eba": "Mould in the steam room corner; deep clean booked tonight."
+  }
+}

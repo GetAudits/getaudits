@@ -1,0 +1,423 @@
+{
+  "id": "cleaning-quality-audit",
+  "industry": "facilities-services",
+  "name": "Cleaning quality audit",
+  "description": "A check of cleaning standards across offices, washrooms and kitchens against the agreed cleaning schedule.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "e684736c671212675c589d0b5932ae8c",
+        "title": "Cleaning quality audit",
+        "sections": [
+          {
+            "id": "93b05a319b74846f5c64e47aba585eb7",
+            "title": "Offices",
+            "questions": [
+              {
+                "id": "5c8e41e11b3b55a0dc679823a2be35f4",
+                "type": "single-choice",
+                "text": "Desks and work surfaces",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bd181bbb82574d3423002d0d9c491f19",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "d24d97c6366de8a135fc1aba455d6337",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "b0cd03fd0558314e242550243023d022",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "865891b064085927ccc314293de68cbf",
+                "type": "single-choice",
+                "text": "Floors and carpets",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6f073118e5c7706f35a7910aa6295011",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "74b1326dd13de7505e508adddd21111f",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d3443c8cc8df13361c02bdfd34b03582",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "d00dfe0fe87db252ab279ec7194b0398",
+                "type": "single-choice",
+                "text": "Are bins emptied and liners replaced?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d0bcf481e8014bd8e5b839bcab4658db",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0d5a15ade0b58fdfe02e94855a932789",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "abc04d725a26e68550f9c4a956488947",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0b4b7b21ca68a864e1a8a0f162f5c7d9",
+                "type": "single-choice",
+                "text": "Are high and low surfaces free of dust?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6b3156f356c7a23f5510e51ccbcb8fe6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9ef49ffc114af93ebd52c658410088e5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "08426f03488240ca1c62570cc53e81eb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "77db279a1e41b0cf5e495fe201c6c93a",
+            "title": "Washrooms",
+            "questions": [
+              {
+                "id": "9db840c4a3e9f9ecabbe8d6a7085ff64",
+                "type": "single-choice",
+                "text": "Toilets, basins and urinals",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ae4e1a39e4738a5ba94f6e1cf7fa4749",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "7c37f86aec0e30a942134d2c118a5254",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "7a54e4ff53fe932463b8a1c24f5fef9a",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "eb4bc266850b735aea8e7b70c84e23e7",
+                "type": "single-choice",
+                "text": "Are soap, paper and hand towels stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e08130781f20dd24623ec0f666eb8f87",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c45d320272ce96a45363adfd732eb6ea",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2659cb3d380f0b20d7397e76c3ec89c4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5e316be33090e466925394bed78f7485",
+                "type": "single-choice",
+                "text": "Is the cleaning log signed for today?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "88b22e006d61a199de697682640e3ffc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "44eb978a7d78710ee34df988b9eb6689",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "84f2221ead076cc333333b72cb02c924",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "36a8d94b72eb06f4e8329259ad8cf355",
+            "title": "Kitchens",
+            "questions": [
+              {
+                "id": "7345b282f7c3abdce4693dcae2b368be",
+                "type": "single-choice",
+                "text": "Worktops, sinks and appliances",
+                "required": true,
+                "options": [
+                  {
+                    "id": "13185dcbbf31bb21154cc3ca0559db7f",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "fa50bdf842210d28355d046092359a68",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "9935c67abc1194903e36055eb4336ed9",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "799128705baebfcc9b25ca98e4ed2f1b",
+                "type": "single-choice",
+                "text": "Is the fridge clean and free of out of date food?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "936a6f8327dd04f602744c002d95bd7a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1b5633c4e555620ea1c9e28cfa5c0a5a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cc675769863b5479b0bc9cf85140212c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dfdf12c9c478bea5263c06141955bcca",
+                "type": "single-choice",
+                "text": "Are cloths and mops colour coded and in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "13a9b974c1d7a39fb8f583b2d5c011a4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e75bfb1969d740017d9e237fef373992",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ad29b33d53c220c619fce88fabfc843a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d2ba3c62490eafbf384061b72488865e",
+            "title": "Cleaning store",
+            "questions": [
+              {
+                "id": "c80f1832580eb95d7641eb33c4585701",
+                "type": "single-choice",
+                "text": "Are chemicals labelled and stored safely?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cfa4fdfa31a21f9bfddc96ebb3b57da2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6927db6b9f49df4570e45e26eef75bef",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "51b94db02335a03806edb966dc1c0833",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "632102f6064d5b04239c1683819bd021",
+                "type": "single-choice",
+                "text": "Are product safety sheets available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ca343ff79b489f43831afba95e026c81",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8221acd9d4455f813fe2811a4e1fac36",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "357c0217d3462e6f253aa243a3ab2b86",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2533bb10f6854f1133314164a4a6557e",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "eebfd6a4c4b967828131a97b0356d764",
+                "type": "text",
+                "format": "long",
+                "text": "Areas to recheck"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "5c8e41e11b3b55a0dc679823a2be35f4": [
+      "bd181bbb82574d3423002d0d9c491f19"
+    ],
+    "865891b064085927ccc314293de68cbf": [
+      "6f073118e5c7706f35a7910aa6295011"
+    ],
+    "d00dfe0fe87db252ab279ec7194b0398": [
+      "d0bcf481e8014bd8e5b839bcab4658db"
+    ],
+    "0b4b7b21ca68a864e1a8a0f162f5c7d9": [
+      "6b3156f356c7a23f5510e51ccbcb8fe6"
+    ],
+    "9db840c4a3e9f9ecabbe8d6a7085ff64": [
+      "7a54e4ff53fe932463b8a1c24f5fef9a"
+    ],
+    "eb4bc266850b735aea8e7b70c84e23e7": [
+      "e08130781f20dd24623ec0f666eb8f87"
+    ],
+    "5e316be33090e466925394bed78f7485": [
+      "88b22e006d61a199de697682640e3ffc"
+    ],
+    "7345b282f7c3abdce4693dcae2b368be": [
+      "13185dcbbf31bb21154cc3ca0559db7f"
+    ],
+    "799128705baebfcc9b25ca98e4ed2f1b": [
+      "936a6f8327dd04f602744c002d95bd7a"
+    ],
+    "dfdf12c9c478bea5263c06141955bcca": [
+      "13a9b974c1d7a39fb8f583b2d5c011a4"
+    ],
+    "c80f1832580eb95d7641eb33c4585701": [
+      "cfa4fdfa31a21f9bfddc96ebb3b57da2"
+    ],
+    "632102f6064d5b04239c1683819bd021": [
+      "ca343ff79b489f43831afba95e026c81"
+    ],
+    "eebfd6a4c4b967828131a97b0356d764": "Second floor gents not cleaned to standard; supervisor to recheck at 2pm."
+  }
+}

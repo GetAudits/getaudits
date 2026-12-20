@@ -1,0 +1,421 @@
+{
+  "id": "fire-safety-check",
+  "industry": "health-safety",
+  "name": "Fire safety check",
+  "description": "A monthly check of escape routes, fire doors, alarms, extinguishers and the fire log.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "34855c404bfbaf17c30a18672f0d6f1f",
+        "title": "Fire safety check",
+        "sections": [
+          {
+            "id": "ead8a9b7ec1773edddfff04947e877c0",
+            "title": "Escape routes",
+            "questions": [
+              {
+                "id": "3b297166b4c1375998c7fd1a54b0b96d",
+                "type": "single-choice",
+                "text": "Are escape routes and exits clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "95cb6d025137bb6f7663361f53d7f7ba",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ce2e558c4fca819a78591737a5f83bba",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "d6703901508d4880b78ab36431fb3a33",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1159c2117c8b74c086361d5a522f3e6b",
+                "type": "single-choice",
+                "text": "Are exit signs lit and visible?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0e216f4d48d05b0a92ae674f3cddc7df",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "722892b1bec110a06334439337626eb0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8340586a11237dde389256c682b24cf0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7fe8cd2b815b2bbda67a5a1e2a3cbe5d",
+                "type": "single-choice",
+                "text": "Do final exit doors open easily?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1a682fa4b45bb0a5825a125cd7eae106",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f13d6b978375539ff9bd5caa1a3ef359",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "49dde9a14fc595e754ffdb7c5fa1892f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "320a46f51f6a035a56149eda9edd1af9",
+            "title": "Fire doors",
+            "questions": [
+              {
+                "id": "ec4069cc180d33c670c75322badb102c",
+                "type": "single-choice",
+                "text": "Do fire doors close fully on their own?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4698e0c8fae41ea85614693a6178cbcf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dfab53b80a0d754b44659dc0a08bb0fb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "3e67a34f27d7cffefbf2a95ca7865bc6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ad99fec8a6182ca520f34411a021d062",
+                "type": "single-choice",
+                "text": "Are fire doors free of wedges?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e97883bd5d36fe2d2f60d9f1b42c21ce",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f8bef33dc6bc360836f457a291485d30",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a6768472c61d0a95553a64dd98177ea4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f4019f31c4218e0c498d20fc5755e6c0",
+                "type": "single-choice",
+                "text": "Are seals and hinges in good order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2a6e053e1ecee38bc4c485f423d3bc62",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4d734ddc53907c43474aa317cd193b53",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9f11c0612ead57ac47892320d581c763",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "23fb0f2778ddf8bcdedbdc7efd940dff",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "84e8d33417e176ddadae87d57c580d4c",
+                "type": "single-choice",
+                "text": "Are extinguishers in place, in date and unobstructed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "984630d7aed41da38bb5d704d5f3abab",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0edd97567dc63ada6d9fd6c739f4ea2e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f84e1c15a8d97a20936c1d9cd37d33f4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1c2c3cf356020f705835e74ce1165e2b",
+                "type": "single-choice",
+                "text": "Was the fire alarm tested and logged each week?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5c43d2e3fb331f28ede8913a1626fca5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2b4242a6282b84bad33ff2adee6b4d99",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "95ec1547d34c98fbdbb240774f237101",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f272ef921d1d01bdfae504ff21f46cef",
+                "type": "single-choice",
+                "text": "Was emergency lighting tested this month?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c6b51738ab3217e50ffc8c8b3d193d47",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1e81803955f221f31530653049a3cbe0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dee38696d06fca5f768f53a9a98b879c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "aebaf85a0869d197e5d489305d758815",
+            "title": "People",
+            "questions": [
+              {
+                "id": "e41e8d285e3d7084d557c59ab65b0288",
+                "type": "single-choice",
+                "text": "Are fire marshals named for each area and shift?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d519c304eb0552c348a72766d7abca02",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b041acff586b0d87b771b84e2e628a9d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "affdd1780d0de679469c87a55daa2c28",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "178ea34e1d59acd814c00072c2c159e0",
+                "type": "single-choice",
+                "text": "Was a fire drill held in the last six months?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "820bf304b3a2ba4caf859aeaf804ce17",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "610d7aedf9c2c4415b179a89b44f49ed",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "67ce1a77a60bad4df4395781f288abe9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "203c8bc1843f83791a8b62ea17303b20",
+                "type": "single-choice",
+                "text": "Is the fire risk assessment reviewed in the last year?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8ec3a3a89ed397cf1ec9b9c20e9546dc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6553c49e437b179469976c13fa3d06f9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bd25ba25c2e0f0e9a5b8d7ce44c943fd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c7d3dbc4b537e3742b6146b2f89aacf3",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "2620cde7a8dd86a83db9b749878b69e4",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "3b297166b4c1375998c7fd1a54b0b96d": [
+      "95cb6d025137bb6f7663361f53d7f7ba"
+    ],
+    "1159c2117c8b74c086361d5a522f3e6b": [
+      "0e216f4d48d05b0a92ae674f3cddc7df"
+    ],
+    "7fe8cd2b815b2bbda67a5a1e2a3cbe5d": [
+      "1a682fa4b45bb0a5825a125cd7eae106"
+    ],
+    "ec4069cc180d33c670c75322badb102c": [
+      "dfab53b80a0d754b44659dc0a08bb0fb"
+    ],
+    "ad99fec8a6182ca520f34411a021d062": [
+      "e97883bd5d36fe2d2f60d9f1b42c21ce"
+    ],
+    "f4019f31c4218e0c498d20fc5755e6c0": [
+      "2a6e053e1ecee38bc4c485f423d3bc62"
+    ],
+    "84e8d33417e176ddadae87d57c580d4c": [
+      "984630d7aed41da38bb5d704d5f3abab"
+    ],
+    "1c2c3cf356020f705835e74ce1165e2b": [
+      "5c43d2e3fb331f28ede8913a1626fca5"
+    ],
+    "f272ef921d1d01bdfae504ff21f46cef": [
+      "c6b51738ab3217e50ffc8c8b3d193d47"
+    ],
+    "e41e8d285e3d7084d557c59ab65b0288": [
+      "d519c304eb0552c348a72766d7abca02"
+    ],
+    "178ea34e1d59acd814c00072c2c159e0": [
+      "820bf304b3a2ba4caf859aeaf804ce17"
+    ],
+    "203c8bc1843f83791a8b62ea17303b20": [
+      "8ec3a3a89ed397cf1ec9b9c20e9546dc"
+    ],
+    "2620cde7a8dd86a83db9b749878b69e4": "Stores corridor door wedged open; wedge removed and team briefed."
+  }
+}

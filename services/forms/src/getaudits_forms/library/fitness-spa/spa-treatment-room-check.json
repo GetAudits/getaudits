@@ -1,0 +1,391 @@
+{
+  "id": "spa-treatment-room-check",
+  "industry": "fitness-spa",
+  "name": "Spa treatment room check",
+  "description": "A check of a treatment room between clients: hygiene, linen, products and equipment.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "e7f437f3907cc4cb3ac6e6000ff6396b",
+        "title": "Spa treatment room check",
+        "sections": [
+          {
+            "id": "bfbfba209b613172eb6328efc7f44b74",
+            "title": "Hygiene",
+            "questions": [
+              {
+                "id": "f71718178d8fbca1291ddc39a5d15d75",
+                "type": "single-choice",
+                "text": "Has the couch been cleaned and fresh linen used?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1c4abaa473ba05de3fe90eac774538aa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "223b58a4e3742bf342b5301a85900a5f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2711e1dff491c45a6428c729cdc1543d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0f0eaa57a2bffbd7d328423721d8dd5e",
+                "type": "single-choice",
+                "text": "Are tools cleaned or single use items replaced?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f70c87c695f7571c4d72ff6b2173db3f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9b53df813dc3c5964892a63ef581ebe3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "abe93086c37dee287ef15c5b9de4e3c5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4aa3da0671cc5ecca7d50c3ee1352812",
+                "type": "single-choice",
+                "text": "Is hand wash available in the room?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bd39b981615773b7f5420655c0747be4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "875ad2dc9b60e1435c373d382df715d4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5867638d4157f1fbd3005d34781066f0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "f7fee72ac3ae58331af2f24daa2e4981",
+            "title": "Products",
+            "questions": [
+              {
+                "id": "6786e5de528ad77ff5954b2be04ef8dd",
+                "type": "single-choice",
+                "text": "Are products in date and labelled when opened?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "870a2926dd883edbc363d68ce66e804d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1db7561d19123e56ef494cc595e0d4b1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "41ad234509b361b08297c990d3179976",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7b0b197d0a0f2ff265cafe110e95e56e",
+                "type": "single-choice",
+                "text": "Are products stored at the right temperature?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1de661c91834b9068ca816c91d9f0aef",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e425a72f48f8e0d3ce5de1931e9155d2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "84f3d198e5ef49ef9bddc353d4c79eab",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9684a1c5777d01375119485f6fea819b",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "665e12c08b11affd50e326bff6b8cdc4",
+                "type": "single-choice",
+                "text": "Is electrical equipment free of damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "51fc773c5100bf0227c90c69b0960c6f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0344299ce9ba253c436a35c82110e62c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1642e8c84fe8fd3d3bf8e2757c5d6c8e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6411cf7fe95667b98e7a62d1a81e8137",
+                "type": "single-choice",
+                "text": "Are heated couches and towel warmers working safely?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "dfe2a47033c5b864fa9eb7c6cd4817ae",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b4c8cfa3ffb8495c6e3a486df8437483",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "eb092759b6ddf0323e0534f85f0953e8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "afad71b1808884697374756297926d26",
+                "type": "single-choice",
+                "text": "Is the room temperature comfortable?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ed7a27d3ff00930c5b2946a873472b4f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "97df047c8cbb2307248aced8c6854835",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "75ae7ca3146294fcde22d2936ec028ff",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4ed380c72fa1ddc6492569e3d3f15823",
+            "title": "The client",
+            "questions": [
+              {
+                "id": "ba30e005293dd2a60c6c1cb99506c5de",
+                "type": "single-choice",
+                "text": "Was a consultation form completed before treatment?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6815c075003a7c47e512cfbd805fff92",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "25b7dd7c82d080320df548d916201806",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "23c67cbb0e7a9abdc76da12074b3e3f4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7d4ed0112c1264b8da20a0e0bf504310",
+                "type": "single-choice",
+                "text": "Were allergies and contraindications checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4f872307f7860e5ccd5d0923226d6b86",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f29c452dd134610f7ec86afc1e13c429",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "705d38cdd05de6681fd8f48d8900c56b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bf3eb2e8bd65cb34f4dda8c30262ddb4",
+                "type": "single-choice",
+                "text": "Room presentation",
+                "required": true,
+                "options": [
+                  {
+                    "id": "58ee460b3d85ee2b1a179db9d20aaf9c",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "0d2ad711646070d617a3d708d7cba68a",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "b6f8cb1b7412f4d4c18235f633ced2c2",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "158846a2aabfccee594324b40862c8d2",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "65c802b9086eca57ee2acae7b4992b2b",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "f71718178d8fbca1291ddc39a5d15d75": [
+      "1c4abaa473ba05de3fe90eac774538aa"
+    ],
+    "0f0eaa57a2bffbd7d328423721d8dd5e": [
+      "f70c87c695f7571c4d72ff6b2173db3f"
+    ],
+    "4aa3da0671cc5ecca7d50c3ee1352812": [
+      "bd39b981615773b7f5420655c0747be4"
+    ],
+    "6786e5de528ad77ff5954b2be04ef8dd": [
+      "1db7561d19123e56ef494cc595e0d4b1"
+    ],
+    "7b0b197d0a0f2ff265cafe110e95e56e": [
+      "1de661c91834b9068ca816c91d9f0aef"
+    ],
+    "665e12c08b11affd50e326bff6b8cdc4": [
+      "51fc773c5100bf0227c90c69b0960c6f"
+    ],
+    "6411cf7fe95667b98e7a62d1a81e8137": [
+      "dfe2a47033c5b864fa9eb7c6cd4817ae"
+    ],
+    "afad71b1808884697374756297926d26": [
+      "ed7a27d3ff00930c5b2946a873472b4f"
+    ],
+    "ba30e005293dd2a60c6c1cb99506c5de": [
+      "6815c075003a7c47e512cfbd805fff92"
+    ],
+    "7d4ed0112c1264b8da20a0e0bf504310": [
+      "4f872307f7860e5ccd5d0923226d6b86"
+    ],
+    "bf3eb2e8bd65cb34f4dda8c30262ddb4": [
+      "58ee460b3d85ee2b1a179db9d20aaf9c"
+    ],
+    "65c802b9086eca57ee2acae7b4992b2b": "Opened oil not dated; therapist reminded to label on opening."
+  }
+}
