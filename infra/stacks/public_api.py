@@ -54,6 +54,11 @@ GATEWAY_RESPONSES = (
     ("ServerError", "DEFAULT_5_XX", "502", "unavailable", "The API could not answer; retry later"),
 )
 
+# Seconds a client waits after a 429 (FR-011-05, AC-011-06). API Gateway cannot compute the time
+# to the next quota period, so a used-up daily quota says one hour; the rate limit refills within
+# a second.
+RETRY_AFTER = {"THROTTLED": "1", "QUOTA_EXCEEDED": "3600"}
+
 
 def usage_plan_name(stage: str) -> str:
     return f"getaudits-{stage}-public"
@@ -207,6 +212,9 @@ class PublicApiStack(Stack):
                 type=getattr(apigateway.ResponseType, kind),
                 status_code=status,
                 templates=_error(code, message),
+                response_headers=(
+                    {"Retry-After": f"'{RETRY_AFTER[kind]}'"} if kind in RETRY_AFTER else None
+                ),
             )
 
         self.usage_plan = self.api.add_usage_plan(

@@ -103,6 +103,11 @@ def test_refusals_use_the_getaudits_error_shape(template) -> None:
         "QUOTA_EXCEEDED": "429",
         "DEFAULT_5XX": "502",
     }
+    assert {
+        k: v.get("ResponseParameters", {}).get("gatewayresponse.header.Retry-After")
+        for k, v in responses.items()
+        if v["StatusCode"] == "429"
+    } == {"THROTTLED": "'1'", "QUOTA_EXCEEDED": "'3600'"}
     denied = responses["ACCESS_DENIED"]["ResponseTemplates"]["application/json"]
     assert json.loads(denied.replace("$context.", "context."))["error"]["code"] == (
         "context.authorizer.reason"
