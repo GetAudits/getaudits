@@ -66,8 +66,8 @@ Customers run other systems: BI tools, HR and ERP systems, helpdesks, maintenanc
 
 ### Actions
 
-- **FR-011-20** `POST /v1/actions`: raise an ad hoc action (title, description, location, priority, due date, assignees by user id or email, action configuration, optional reference text from the source system); the 006 routing and notifications apply.
-- **FR-011-21** `GET /v1/actions` and `GET /v1/actions/{id}`: status, history and comments; `POST /v1/actions/{id}/comments` adds a comment. Closing, reviewing and approving stay in the product, where 006 and 009 rules apply.
+- **FR-011-20** `POST /v1/actions`: raise an ad hoc action (title, description, location, priority, due date, assignees by user id or email, action configuration, optional reference text from the source system); the 006 routing and notifications apply. A person is named by user id; an email names a third party (FR-006-20). The priority is given by a configuration priority's id or label.
+- **FR-011-21** `GET /v1/actions` and `GET /v1/actions/{id}`: status, history and comments; `POST /v1/actions/{id}/comments` adds a comment, kept in the action's activity log so the product shows it there. A key sees every action in its companies and locations; archived actions are listed with `archived: true`. Closing, reviewing and approving stay in the product, where 006 and 009 rules apply.
 
 ### Schedules
 
