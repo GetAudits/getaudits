@@ -22,6 +22,9 @@ FEATURE = "feat:analytics"
 VIEW = "analytics:portal:view"
 EDIT = "analytics:portal:edit"
 EXPORT = "analytics:portal:export"
+# Only the full level carries `archive` (platform LEVEL_VERBS); analytics settings need full
+# access (FR-007-29), so this verb is the settings permission.
+FULL = "analytics:portal:archive"
 ACTIONS_FEATURE = "feat:actions"
 ACTIONS_VIEW = "action:portal:view"
 SCHEDULES_FEATURE = "feat:schedules"

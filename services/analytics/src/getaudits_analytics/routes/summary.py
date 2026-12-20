@@ -19,7 +19,14 @@ from pydantic import Field
 
 from getaudits_analytics.access import EXPORT, VIEW, AnalyticsContext, Context
 from getaudits_analytics.filters import FilterQuery, Filters
-from getaudits_analytics.routes.common import Camel, one_of, rounded, scored_where
+from getaudits_analytics.routes.common import (
+    Camel,
+    any_status_where,
+    one_of,
+    rounded,
+    scored_where,
+)
+from getaudits_analytics.scope import include_in_progress
 
 router = APIRouter(tags=["summary"])
 
@@ -42,6 +49,9 @@ class SummaryFigures(Camel):
     above_90: int = Field(alias="above90")
     from_70_to_89: int = Field(alias="from70To89")
     below_70: int = Field(alias="below70")
+    # Audits in progress, shown only when the tenant's setting includes them (AC-007-12); never
+    # part of the scores.
+    in_progress: int | None = None
 
 
 class SummaryRow(SummaryFigures):
@@ -78,6 +88,18 @@ def _figures(row: dict) -> dict:
     }
 
 
+_EMPTY = {
+    "completed": 0,
+    "average_score": None,
+    "lowest_score": None,
+    "highest_score": None,
+    "failed_answers": 0,
+    "above_90": 0,
+    "from_70_to_89": 0,
+    "below_70": 0,
+}
+
+
 async def build_summary(
     ctx: AnalyticsContext, request: Request, capsules: list, filters: Filters, group_by: str
 ) -> SummaryOut:
@@ -107,11 +129,36 @@ async def build_summary(
         )
     )
     total = await ctx.cur.fetchone()
-    return SummaryOut(
-        group_by=group_by,
-        items=[SummaryRow(id=r["id"], name=r["name"], **_figures(r)) for r in rows],
-        total=SummaryFigures(**_figures(total)),
-    )
+    items = {r["id"]: SummaryRow(id=r["id"], name=r["name"], **_figures(r)) for r in rows}
+    totals = SummaryFigures(**_figures(total))
+    if await include_in_progress(ctx.cur):
+        progress = sql.SQL("{} AND a.status = 'in_progress'").format(
+            await any_status_where(ctx, request, capsules, filters)
+        )
+        await ctx.cur.execute(
+            sql.SQL(
+                "SELECT a.{col} AS id,"
+                " (array_agg(a.{name} ORDER BY a.audit_date DESC, a.audit_id))[1] AS name,"
+                " count(*) AS n FROM analytics.audit_facts a WHERE {where} GROUP BY a.{col}"
+                " LIMIT {limit}"
+            ).format(
+                col=sql.Identifier(column),
+                name=sql.Identifier(name),
+                where=progress,
+                limit=sql.Literal(MAX_GROUPS + 1),
+            )
+        )
+        for item in items.values():
+            item.in_progress = 0
+        for r in await ctx.cur.fetchall():
+            if r["id"] not in items:
+                items[r["id"]] = SummaryRow(id=r["id"], name=r["name"], **_EMPTY)
+            items[r["id"]].in_progress = r["n"]
+        if len(items) > MAX_GROUPS:
+            raise ApiError(422, "too_many_rows", str(TooManyRows(MAX_GROUPS)))
+        totals.in_progress = sum(i.in_progress or 0 for i in items.values())
+    ordered = sorted(items.values(), key=lambda i: (i.name is None, i.name or "", i.id))
+    return SummaryOut(group_by=group_by, items=ordered, total=totals)
 
 
 @router.get(
@@ -152,6 +199,8 @@ async def summary_csv(
         ("from_70_to_89", "70 to 89"),
         ("below_70", "Below 70"),
     ]
+    if out.total.in_progress is not None:
+        columns.insert(2, ("in_progress", "In progress"))
     rows = [row.model_dump() for row in out.items]
     rows.append({"name": "Total", **out.total.model_dump()})
     lines = csv_text(columns, rows, limit=MAX_GROUPS + 1)

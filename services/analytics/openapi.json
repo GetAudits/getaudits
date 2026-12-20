@@ -51,6 +51,43 @@
         "title": "ActionCounts",
         "type": "object"
       },
+      "ActionInsights": {
+        "properties": {
+          "byPriority": {
+            "items": {
+              "$ref": "#/components/schemas/PriorityFigures"
+            },
+            "title": "Bypriority",
+            "type": "array"
+          },
+          "repeat": {
+            "title": "Repeat",
+            "type": "integer"
+          },
+          "topLocations": {
+            "items": {
+              "$ref": "#/components/schemas/LocationOpen"
+            },
+            "title": "Toplocations",
+            "type": "array"
+          },
+          "weekly": {
+            "items": {
+              "$ref": "#/components/schemas/ActionWeek"
+            },
+            "title": "Weekly",
+            "type": "array"
+          }
+        },
+        "required": [
+          "weekly",
+          "byPriority",
+          "repeat",
+          "topLocations"
+        ],
+        "title": "ActionInsights",
+        "type": "object"
+      },
       "ActionPlanOut": {
         "properties": {
           "counts": {
@@ -243,6 +280,30 @@
           "requestedDueAt"
         ],
         "title": "ActionRow",
+        "type": "object"
+      },
+      "ActionWeek": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "raised": {
+            "title": "Raised",
+            "type": "integer"
+          },
+          "week": {
+            "format": "date",
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week",
+          "raised",
+          "closed"
+        ],
+        "title": "ActionWeek",
         "type": "object"
       },
       "AnswerHit": {
@@ -451,6 +512,90 @@
         "title": "AuditHit",
         "type": "object"
       },
+      "AuditInsights": {
+        "properties": {
+          "bands": {
+            "$ref": "#/components/schemas/Bands"
+          },
+          "byChecklist": {
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "title": "Bychecklist",
+            "type": "array"
+          },
+          "byCompany": {
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "title": "Bycompany",
+            "type": "array"
+          },
+          "failedShare": {
+            "title": "Failedshare",
+            "type": "number"
+          },
+          "inProgress": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inprogress"
+          },
+          "weekly": {
+            "items": {
+              "$ref": "#/components/schemas/AuditWeek"
+            },
+            "title": "Weekly",
+            "type": "array"
+          }
+        },
+        "required": [
+          "weekly",
+          "byCompany",
+          "byChecklist",
+          "bands",
+          "failedShare",
+          "inProgress"
+        ],
+        "title": "AuditInsights",
+        "type": "object"
+      },
+      "AuditWeek": {
+        "properties": {
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "week": {
+            "format": "date",
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week",
+          "completed",
+          "averageScore"
+        ],
+        "title": "AuditWeek",
+        "type": "object"
+      },
       "AuditorRow": {
         "properties": {
           "auditorId": {
@@ -571,6 +716,29 @@
           "completedChange"
         ],
         "title": "AuditsSummary",
+        "type": "object"
+      },
+      "Bands": {
+        "properties": {
+          "above90": {
+            "title": "Above90",
+            "type": "integer"
+          },
+          "below70": {
+            "title": "Below70",
+            "type": "integer"
+          },
+          "from70To89": {
+            "title": "From70To89",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "above90",
+          "from70To89",
+          "below70"
+        ],
+        "title": "Bands",
         "type": "object"
       },
       "ChecklistScore": {
@@ -845,6 +1013,48 @@
           "failureRate"
         ],
         "title": "Failure",
+        "type": "object"
+      },
+      "Group": {
+        "properties": {
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "completed",
+          "averageScore"
+        ],
+        "title": "Group",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1204,6 +1414,151 @@
         "title": "LayoutOut",
         "type": "object"
       },
+      "LocationFigures": {
+        "properties": {
+          "audited": {
+            "title": "Audited",
+            "type": "boolean"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "lastAuditDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastauditdate"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "missedOccurrences": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missedoccurrences"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "openActions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Openactions"
+          }
+        },
+        "required": [
+          "locationId",
+          "name",
+          "audited",
+          "completed",
+          "averageScore",
+          "lastAuditDate",
+          "openActions",
+          "missedOccurrences"
+        ],
+        "title": "LocationFigures",
+        "type": "object"
+      },
+      "LocationInsights": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LocationFigures"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "unavailable": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unavailable",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "unavailable"
+        ],
+        "title": "LocationInsights",
+        "type": "object"
+      },
+      "LocationOpen": {
+        "properties": {
+          "locationId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationid"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "locationId",
+          "name",
+          "open"
+        ],
+        "title": "LocationOpen",
+        "type": "object"
+      },
       "LocationScore": {
         "properties": {
           "audits": {
@@ -1345,6 +1700,106 @@
           "locationName"
         ],
         "title": "MyAction",
+        "type": "object"
+      },
+      "OccurrenceFigures": {
+        "properties": {
+          "completedLate": {
+            "title": "Completedlate",
+            "type": "integer"
+          },
+          "completedOnTime": {
+            "title": "Completedontime",
+            "type": "integer"
+          },
+          "completionRate": {
+            "title": "Completionrate",
+            "type": "number"
+          },
+          "missed": {
+            "title": "Missed",
+            "type": "integer"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "planned",
+          "completedOnTime",
+          "completedLate",
+          "missed",
+          "skipped",
+          "completionRate"
+        ],
+        "title": "OccurrenceFigures",
+        "type": "object"
+      },
+      "OccurrenceGroup": {
+        "properties": {
+          "completedLate": {
+            "title": "Completedlate",
+            "type": "integer"
+          },
+          "completedOnTime": {
+            "title": "Completedontime",
+            "type": "integer"
+          },
+          "completionRate": {
+            "title": "Completionrate",
+            "type": "number"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "missed": {
+            "title": "Missed",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "planned",
+          "completedOnTime",
+          "completedLate",
+          "missed",
+          "skipped",
+          "completionRate",
+          "id",
+          "name"
+        ],
+        "title": "OccurrenceGroup",
         "type": "object"
       },
       "Page_AnswerHit_": {
@@ -1637,6 +2092,48 @@
         "title": "PeriodFigures",
         "type": "object"
       },
+      "PriorityFigures": {
+        "properties": {
+          "averageDaysToClose": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagedaystoclose"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          }
+        },
+        "required": [
+          "priority",
+          "open",
+          "overdue",
+          "averageDaysToClose"
+        ],
+        "title": "PriorityFigures",
+        "type": "object"
+      },
       "QuestionComment": {
         "properties": {
           "auditDate": {
@@ -1903,6 +2400,42 @@
         "title": "QuestionRow",
         "type": "object"
       },
+      "ScheduleInsights": {
+        "properties": {
+          "byChecklist": {
+            "items": {
+              "$ref": "#/components/schemas/OccurrenceGroup"
+            },
+            "title": "Bychecklist",
+            "type": "array"
+          },
+          "byLocation": {
+            "items": {
+              "$ref": "#/components/schemas/OccurrenceGroup"
+            },
+            "title": "Bylocation",
+            "type": "array"
+          },
+          "mostMissed": {
+            "items": {
+              "$ref": "#/components/schemas/OccurrenceGroup"
+            },
+            "title": "Mostmissed",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/OccurrenceFigures"
+          }
+        },
+        "required": [
+          "totals",
+          "byLocation",
+          "byChecklist",
+          "mostMissed"
+        ],
+        "title": "ScheduleInsights",
+        "type": "object"
+      },
       "ScoreSummary": {
         "properties": {
           "above90": {
@@ -2047,6 +2580,58 @@
         "title": "Series",
         "type": "object"
       },
+      "SettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "includeInProgress": {
+            "title": "Includeinprogress",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "includeInProgress"
+        ],
+        "title": "SettingsIn",
+        "type": "object"
+      },
+      "SettingsOut": {
+        "properties": {
+          "includeInProgress": {
+            "title": "Includeinprogress",
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "updatedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedby"
+          }
+        },
+        "required": [
+          "includeInProgress",
+          "updatedAt",
+          "updatedBy"
+        ],
+        "title": "SettingsOut",
+        "type": "object"
+      },
       "SummaryFigures": {
         "properties": {
           "above90": {
@@ -2090,6 +2675,17 @@
               }
             ],
             "title": "Highestscore"
+          },
+          "inProgress": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inprogress"
           },
           "lowestScore": {
             "anyOf": [
@@ -2241,6 +2837,17 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "inProgress": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inprogress"
           },
           "lowestScore": {
             "anyOf": [
@@ -3118,6 +3725,90 @@
         ]
       }
     },
+    "/api/analytics/insights/actions": {
+      "get": {
+        "operationId": "action_insights_api_analytics_insights_actions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Action insights: weekly raised and closed, by priority, repeats, top locations (FR-007-26)",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/analytics/insights/audits": {
+      "get": {
+        "operationId": "audit_insights_api_analytics_insights_audits_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Audit insights: weekly, by company and checklist, bands, failed share (FR-007-25)",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/analytics/insights/locations": {
+      "get": {
+        "operationId": "location_insights_api_analytics_insights_locations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Every location in scope with its figures, not audited first (FR-007-28)",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/analytics/insights/schedules": {
+      "get": {
+        "operationId": "schedule_insights_api_analytics_insights_schedules_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Schedule insights: planned, on time, late, missed, skipped, completion rates (FR-007-27)",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
     "/api/analytics/layout": {
       "get": {
         "operationId": "get_layout_api_analytics_layout_get",
@@ -3562,6 +4253,66 @@
         "summary": "Audits matching every condition, newest first (FR-007-21)",
         "tags": [
           "search"
+        ]
+      }
+    },
+    "/api/analytics/settings": {
+      "get": {
+        "operationId": "get_settings_api_analytics_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The tenant's analytics settings (FR-007-29)",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_settings_api_analytics_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change the analytics settings (FR-007-29; full access)",
+        "tags": [
+          "settings"
         ]
       }
     },

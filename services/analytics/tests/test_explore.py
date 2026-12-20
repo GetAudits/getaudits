@@ -212,6 +212,7 @@ def test_summary_by_location_with_total(api, db_rows, tenant, services):
         "above90": 1,
         "from70To89": 0,
         "below70": 1,
+        "inProgress": None,  # only counted when the tenant setting includes them (T14)
     }
     # South: 0, 80, 90.
     assert (
