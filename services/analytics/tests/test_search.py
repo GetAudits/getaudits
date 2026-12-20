@@ -175,6 +175,7 @@ def test_dynamic_search_picks_and_matches(api, db_rows, tenant, services):
     assert by_value["items"] == [
         {
             "auditId": ids["AUD-2"],
+            "questionId": "q1",
             "reportNo": "AUD-2",
             "locationName": "North",
             "auditDate": "2027-01-04",

@@ -39,6 +39,15 @@ function setup(path: string, fake = fakeAnalytics()) {
 const last = (fake: ReturnType<typeof fakeAnalytics>, path: string) => fake.calls.filter((c) => c.path === path).at(-1);
 
 describe("action plan, incidents and incident summary", () => {
+  it("starts a new selection when the rows change, so Resend email counts only rows on screen", async () => {
+    const { user } = setup("/analytics/actions");
+    await user.click(await screen.findByRole("checkbox", { name: "Select ACT-1" }));
+    expect(screen.getByRole("button", { name: "Resend email (1)" })).toBeTruthy();
+    await user.selectOptions(screen.getByLabelText("Show only"), "overdue");
+    const button = await screen.findByRole("button", { name: "Resend email" });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("shows Delayed by and the counts, and Resend email sends once then skips within the hour (AC-007-04)", async () => {
     const { view, user, fake } = setup("/analytics/actions?show=overdue");
     const row = (await screen.findByRole("link", { name: "ACT-1" })).closest("tr") as HTMLElement;

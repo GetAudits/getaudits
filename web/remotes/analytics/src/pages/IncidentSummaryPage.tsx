@@ -29,6 +29,9 @@ export function IncidentSummaryPage({ root }: { root: string }) {
   const q = `?${extra.toString()}`;
   const result = useResource((signal) => analyticsFetch<IncidentSummaryOut>(apiClient, "/incidents/summary", { query: q, signal }), q);
   const d = result.data;
+  // Head the rows with the grouping they were counted by, so rows still shown while a new
+  // grouping loads are never labelled wrongly (CodeAnt review, PR #368).
+  const shownGroup: (typeof GROUPS)[number] = d?.groupBy === "locationTag" ? "locationTag" : "company";
   const resetPage = () =>
     setParams((current) => {
       const out = new URLSearchParams(current);
@@ -65,10 +68,10 @@ export function IncidentSummaryPage({ root }: { root: string }) {
       ) : (
         <div className="an-table-wrap">
           <table className="ga-table" aria-busy={result.status === "loading" || undefined}>
-            <caption className="ga-visually-hidden">Incidents by {GROUP_LABELS[groupBy].toLowerCase()}</caption>
+            <caption className="ga-visually-hidden">Incidents by {GROUP_LABELS[shownGroup].toLowerCase()}</caption>
             <thead>
               <tr>
-                <th scope="col">{GROUP_LABELS[groupBy]}</th>
+                <th scope="col">{GROUP_LABELS[shownGroup]}</th>
                 <th scope="col" className="an-num">Incidents</th>
                 <th scope="col">By category</th>
                 <th scope="col">By severity</th>
@@ -77,7 +80,7 @@ export function IncidentSummaryPage({ root }: { root: string }) {
             <tbody>
               {d.items.map((g) => (
                 <tr key={g.id ?? "none"}>
-                  <th scope="row">{g.name ?? (groupBy === "locationTag" ? "No tag" : "Unnamed")}</th>
+                  <th scope="row">{g.name ?? (shownGroup === "locationTag" ? "No tag" : "Unnamed")}</th>
                   <td className="an-num">{g.total}</td>
                   <td>{listOf(g.byCategory)}</td>
                   <td>{listOf(g.bySeverity)}</td>

@@ -192,6 +192,10 @@ export type AnswerHit = {
      */
     locationName: string | null;
     /**
+     * Questionid
+     */
+    questionId?: string | null;
+    /**
      * Questiontext
      */
     questionText: string | null;

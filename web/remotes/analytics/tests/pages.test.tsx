@@ -113,8 +113,9 @@ describe("analytics pages", () => {
     expect(last(fake, "/api/analytics/trends")?.query.get("pattern")).toBe("failed");
   });
 
-  it("explains the Other line when more than 10 choices were picked", async () => {
-    const many = Array.from({ length: 12 }, (_, i) => ({ label: `Choice ${i + 1}`, counts: [12 - i, 1] }));
+  it("explains the Other line when more than 10 choices were picked, even with 11", async () => {
+    // 11 choices: 10 drawn plus Other, so the series and chart are both 11 long (CodeAnt, PR #368).
+    const many = Array.from({ length: 11 }, (_, i) => ({ label: `Choice ${i + 1}`, counts: [11 - i, 1] }));
     const fake = fakeAnalytics();
     const base = fake.apiClient.fetch.bind(fake.apiClient);
     fake.apiClient.fetch = async (path: string, init?: RequestInit) => {

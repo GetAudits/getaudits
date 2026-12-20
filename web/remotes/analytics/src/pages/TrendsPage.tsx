@@ -20,6 +20,8 @@ const PATTERN_LABELS: Record<(typeof PATTERNS)[number], string> = {
 };
 
 /** How often answer choices were picked per week or month, as a chart or a table (FR-007-12). */
+const CHART_LINES = 10;
+
 export function TrendsPage({ root }: { root: string }) {
   const { apiClient } = useHost();
   const { query } = useFilters();
@@ -36,7 +38,9 @@ export function TrendsPage({ root }: { root: string }) {
   // response still loading is never shown under the wrong periods (CodeAnt review, PR #366).
   const shown: "month" | "week" = d?.interval === "week" ? "week" : "month";
   const labels = d ? d.periods.map((p) => periodLabel(p, shown)) : [];
-  const grouped = d ? d.series.length > d.chart.length : false;
+  // The service draws the 10 most picked choices and adds Other only when more exist, so an
+  // 11th line means the rest were grouped (CodeAnt review, PR #368).
+  const grouped = d ? d.chart.length > CHART_LINES : false;
 
   const submitText = (e: FormEvent) => {
     e.preventDefault();

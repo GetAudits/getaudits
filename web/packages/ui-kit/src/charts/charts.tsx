@@ -68,7 +68,7 @@ export function BarChart({
           return (
             <tr key={key}>
               <th scope="row" className="ga-bar__label">
-                {onSelect ? (
+                {onSelect && d.id !== undefined ? (
                   <button
                     type="button"
                     className="ga-bar__button"

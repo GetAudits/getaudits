@@ -1,6 +1,6 @@
 import { useHost } from "@getaudits/host-contract";
 import { Button, DataTable, DateTimeText, EmptyState, ErrorPanel, SelectField, useToast, type Column } from "@getaudits/ui-kit";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
 import type { ActionPlanOut, ActionRow } from "../api/generated/analytics/types.gen";
@@ -71,6 +71,9 @@ export function ActionPlanPage({ root }: { root: string }) {
   const result = useResource((signal) => analyticsFetch<ActionPlanOut>(apiClient, "/actions", { query: q, signal }), q);
   const d = result.data;
   const rows = d?.items ?? [];
+  // A selection belongs to the rows on screen: a new page or filter starts empty, so the count
+  // on Resend email is always what will be sent (CodeAnt review, PR #368).
+  useEffect(() => setSelected([]), [q]);
 
   async function resend() {
     const chosen = rows.filter((r) => selected.includes(r.actionId));

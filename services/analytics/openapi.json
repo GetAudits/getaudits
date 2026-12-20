@@ -350,6 +350,17 @@
             ],
             "title": "Locationname"
           },
+          "questionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionid"
+          },
           "questionText": {
             "anyOf": [
               {
