@@ -17,7 +17,7 @@ One public address, `/v1`, served by a new API Gateway REST API. A platform Lamb
 | # | Assumption | Status |
 |---|---|---|
 | A1 | Key format `ga_<8 char prefix>_<43 char secret>` (32 random bytes, URL-safe base64); stored as prefix plus SHA-256 of the whole key; constant-time compare. | Decided |
-| A2 | Permissions map to grant actions: `reporting:read` gives `audit:api:read`, `action:api:read`, `analytics:api:read`; `locations:write` gives `location:api:write`; `users:write` gives `user:api:write`; `departments:write` gives `department:api:write`; `actions:read` and `actions:write` give `action:api:read` and `action:api:write`; `schedules:read` and `schedules:write` the same for `schedule`. New catalogue rows `feat:public_api` and these actions, licence tier Full. | Decided |
+| A2 | Permissions map to grant actions: `reporting:read` gives `audit:api:read`, `action:api:read`, `analytics:api:read`; `locations:write` gives `location:api:write`; `users:write` gives `user:api:write`; `departments:write` gives `department:api:write`; `actions:read` and `actions:write` give `action:api:read` and `action:api:write`; `schedules:read` and `schedules:write` the same for `schedule`. The actions sit on each entity's existing feature row (`feat:audits`, `feat:actions`, `feat:analytics`, `feat:locations`, `feat:users`, `feat:departments`, `feat:schedules`; `ENTITY_FEATURES` in `authorizer.py`), so services check a key's grant the way they check a person's; the keys page itself is the catalogue row `feat:api_keys`, licence tier Full (changed in T1; there is no `feat:public_api` row). | Decided |
 | A3 | The grant for a key carries `sub` = the key id, `actor_kind` = `api_key` and `actor_name`; activity logs write "API key: <name>". Shared `Grant` gains `actor_kind` (default `user`) so existing grants are unchanged. | Decided |
 | A4 | Public routers live in each service under `routes/public/` and are mounted by `public_app.py` (`create_public_app`); the host-facing app never mounts them. Same container image, a new Lambda handler per service. | Decided |
 | A5 | The authorizer runs as a platform function (`authorizer_main:app`, factory in `authorizer_app.py`, logic in `authorizer.py`), a REQUEST authorizer that answers a Deny with a reason for every refused key; the gateway's access denied response is set to 401 with the GetAudits error shape (T10), since a Deny would otherwise reach the client as 403. Gateway authorizer result caching is off (TTL 0), so a revoked key is refused on its next request (FR-011-01 "Revoke stops it at once"; changed in T1 from a 60 second cache, which would have let a revoked key work for up to a minute). It records `last_used_at` at most once a minute per key. | Decided (changed in T1) |
@@ -45,7 +45,7 @@ One public address, `/v1`, served by a new API Gateway REST API. A platform Lamb
 
 ## AWS resources
 
-New stack `public-api`: REST API (regional) with a Lambda token authorizer (platform image, `authorizer_app.handler`), a default usage plan, and one Lambda integration per service public handler; access logs and 5xx and throttle alarms. Synth and template tests only.
+New stack `public-api`: REST API (regional) with a Lambda REQUEST authorizer (platform image, `authorizer_main:app` behind the Lambda Web Adapter, result caching off; plan A5), a default usage plan, and one Lambda integration per service public handler; access logs and 5xx and throttle alarms. Synth and template tests only.
 
 ## Test plan
 
