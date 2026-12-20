@@ -116,6 +116,15 @@ def test_reports_remote_change_runs_web() -> None:
     assert on(["web/remotes/reports/src/App.tsx"]) == {"web", "reports_remote"}
 
 
+def test_workflows_remote_change_runs_web() -> None:
+    """009 T5: the workflows remote is its own area; its e2e comes with T6."""
+    assert on(["web/remotes/workflows/src/App.tsx"]) == {"web", "workflows_remote"}
+
+
+def test_workflows_contract_change_checks_the_workflows_client() -> None:
+    assert {"workflows", "web", "workflows_remote"} <= on(["services/workflows/openapi.json"])
+
+
 def test_analytics_remote_change_runs_web() -> None:
     assert on(["web/remotes/analytics/src/App.tsx"]) == {"web", "analytics_remote"}
 
@@ -174,6 +183,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "reports_remote",
         "notifications_remote",
         "analytics_remote",
+        "workflows_remote",
         "templates",
         "e2e",
     }

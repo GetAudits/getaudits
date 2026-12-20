@@ -213,6 +213,14 @@ describe("submitted audit", () => {
     await expectNoAxeViolations(view.container);
   });
 
+  it("says it is pending approval and links to the approval (009 T5; FR-009-04)", async () => {
+    const { view } = setup(audit({ ...SUBMITTED, approvalStatus: "pending" }));
+    const link = await screen.findByRole("link", { name: "open the approval" });
+    expect(link.getAttribute("href")).toBe(`/workflows/approvals/record/audit/${ID}`);
+    expect(link.closest("dd")?.textContent).toBe("Pending approval (open the approval)");
+    await expectNoAxeViolations(view.container);
+  });
+
   it("reopens with a reason and opens the audit for answering", async () => {
     const { user, fake } = setup(audit(SUBMITTED));
     await user.click(await screen.findByRole("button", { name: "Reopen" }));

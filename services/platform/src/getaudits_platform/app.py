@@ -34,6 +34,7 @@ from getaudits_platform.routes import (
     schedule_picks,
     tags,
     users,
+    workflow_picks,
 )
 from getaudits_platform.settings import gateway_keys_from, grant_signer_from, identity_from
 
@@ -113,5 +114,6 @@ def create_app(
     router.include_router(action_picks.router)
     router.include_router(audit_picks.router)
     router.include_router(notification_picks.router)
+    router.include_router(workflow_picks.router)
     app.include_router(router)
     return app

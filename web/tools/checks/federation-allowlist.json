@@ -24,6 +24,9 @@
     "schedules": {
       "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; about 20 KB gzip, accepted while the remote fits 50 KB"
     },
+    "workflows": {
+      "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; about 20 KB gzip, accepted while the remote fits 50 KB"
+    },
     "template": {
       "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; the template is copied to start new remotes"
     }

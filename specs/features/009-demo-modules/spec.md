@@ -48,7 +48,7 @@ These modules were shown in the demo and the older admin portal and the product 
 - **FR-009-02** A workflow has: name, kind (audit or action), scope (companies, locations, checklists, departments; empty means all), conditions (any of: score below a value, any failed answer, action priority in a set, action type in a set; all must hold), and an approver chain of 1 to 5 levels. Each level names approvers (users, roles, or the submitter's manager from the 002 people hierarchy), how many must approve (one or all), a due time in hours, and whether a signature is required.
 - **FR-009-03** When an audit is submitted (005) or an action is submitted for review (006) and an active workflow of that kind matches, an approval starts at level 1. The most specific matching workflow wins (checklist and location, then checklist, then location, then all); ties go to the most recently updated.
 - **FR-009-04** While an approval is pending, the audit shows "Pending approval" and does not count in analytics scores (007 settings decide whether it counts as in progress); the action stays submitted and its normal reviewer cannot close it.
-- **FR-009-05** Pending approvals list (tabs All, Audits, Actions with counts; filter Approver: me, none, any; columns per the recording, "Waiting" as time since the level started, overdue when past the level's due time) opens the audit or action with an approval panel.
+- **FR-009-05** Pending approvals list (tabs All, Audits, Actions with counts; filter Approver: me, none, any; columns per the recording, "Waiting" as time since the level started, overdue when past the level's due time) opens the approval: the audit or action it is about, its chain, its history with signatures, and the decision (plan A21).
 - **FR-009-06** Approve or Reject needs a comment for a rejection; a signature (drawn on screen, saved as an image) when the level requires it. Approving completes the level; the next level starts or, after the last, the approval is approved. Rejecting ends it: the audit is reopened with the comment as the reason (005 reopen), the action is rejected with the comment (006).
 - **FR-009-07** Each step writes the activity log of the audit or action and notifies (006 system notifications `approval_waiting`, `approval_decided`); an overdue level notifies its approvers once.
 - **FR-009-08** Analytics settings (007) offer Approved and Rejected once this group ships.
@@ -125,7 +125,7 @@ These modules were shown in the demo and the older admin portal and the product 
 
 ## Outputs
 
-- Remotes: workflows (Workflows, Pending approvals, approval panel exposed to the audits and actions remotes through the host), media (Gallery, Media reports), analytics (Management view, Configuration health), configuration (Governance, Audit trail, Billing, People seen, Group audits), audits (person seen and group audit start), actions (Action schedules), notifications (Webhooks).
+- Remotes: workflows (Workflows, Pending approvals, approval page, linked from the audits and actions remotes, which show the approval state; plan A21), media (Gallery, Media reports), analytics (Management view, Configuration health), configuration (Governance, Audit trail, Billing, People seen, Group audits), audits (person seen and group audit start), actions (Action schedules), notifications (Webhooks).
 - PDFs: media reports.
 
 ## Acceptance criteria

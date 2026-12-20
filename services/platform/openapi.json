@@ -4432,6 +4432,54 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WorkflowPicksOut": {
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/PickCompany"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/PickPerson"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies",
+          "locations",
+          "users",
+          "roles",
+          "departments"
+        ],
+        "title": "WorkflowPicksOut",
+        "type": "object"
       }
     }
   },
@@ -10235,6 +10283,27 @@
         "summary": "Restore a user",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/platform/workflow-picks": {
+      "get": {
+        "operationId": "workflow_picks_api_platform_workflow_picks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowPicksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Companies, locations, people, roles and departments for workflows and approvals",
+        "tags": [
+          "workflows"
         ]
       }
     }

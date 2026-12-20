@@ -417,7 +417,9 @@ async def submit(ctx: ThirdParty, action_id: str) -> PublicActionOut:
             ctx,
             row,
             "status = %(status)s, submitted_at = %(now)s, submitted_by = NULL,"
-            " submitted_by_email = %(email)s, submitted_by_name = %(email)s",
+            " submitted_by_email = %(email)s, submitted_by_name = %(email)s,"
+            # A new submission starts with no approval, as the portal submit does (009 T4).
+            " approval_status = 'none', approval_id = NULL",
             {"status": SUBMITTED, "email": ctx.email},
             activity="submit",
             event="submitted",

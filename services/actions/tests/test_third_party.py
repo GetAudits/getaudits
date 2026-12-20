@@ -133,8 +133,10 @@ def test_answers_are_the_same_whoever_asks_and_sending_is_limited(api, tenant, p
     assert len(mail.to("sam@example.com")) == 3
 
 
-def test_third_party_works_and_submits_their_action(api, tenant, platform, mail, db_rows):
-    """FR-006-22."""
+def test_third_party_works_and_submits_their_action(
+    api, tenant, platform, mail, db_rows, in_tenant
+):
+    """FR-006-22; a new submission starts with no approval (009 T4, CodeAnt on #405)."""
     action = email_action(api, tenant, platform, "sam@example.com")
     h = session(api, tenant, mail, "sam@example.com")
     base = f"{PUBLIC}/actions/{action['id']}"
@@ -151,10 +153,20 @@ def test_third_party_works_and_submits_their_action(api, tenant, platform, mail,
         headers=h,
     )
     assert r.status_code == 200, r.text
+    # As after an approval of an earlier submission rejected it.
+    in_tenant(
+        tenant,
+        lambda cur: cur.execute(
+            "UPDATE actions.actions SET approval_status = 'rejected', approval_id = %s"
+            " WHERE id = %s",
+            ("8" * 32, action["id"]),
+        ),
+    )
     r = api.client.post(f"{base}/submit", json={}, headers=h)
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "submitted"
     seen = api.client.get(f"{ACTIONS}/{action['id']}", headers=api.as_user(tenant)).json()
+    assert seen["approvalStatus"] == "none"
     assert seen["submittedByName"] == "sam@example.com"
     assert seen["submittedBy"] is None
     names = db_rows(

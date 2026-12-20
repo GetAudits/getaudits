@@ -14,6 +14,7 @@ import { Link, useParams } from "react-router";
 import { useActionsClient } from "../api/client";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
 import { SOURCE_LABEL, STATUS_LABEL } from "../list/actionsApi";
+import { ApprovalState } from "../shared/approval";
 import { fromZoneInput, toZoneInput } from "../shared/zoneTime";
 import {
   decideExtension,
@@ -322,6 +323,14 @@ export function ActionPage({ root }: ActionPageProps) {
               {action.overdue ? <strong className="ga-actions-overdue"> (Overdue)</strong> : null}
             </dd>
           </div>
+          {action.approvalStatus && action.approvalStatus !== "none" ? (
+            <div>
+              <dt>Approval</dt>
+              <dd>
+                <ApprovalState status={action.approvalStatus} recordId={action.id} />
+              </dd>
+            </div>
+          ) : null}
           <div>
             <dt>Priority</dt>
             <dd>{action.priority?.label ?? "None"}</dd>

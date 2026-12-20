@@ -23,6 +23,7 @@ import { isAbort, problemOf, unwrap } from "../api/errors";
 import { restoreApiActionsActionsActionIdRestorePost } from "../api/generated/actions/sdk.gen";
 import { ACTIONS } from "../features";
 import { SavedViews } from "../shared/SavedViews";
+import { APPROVAL_LABEL } from "../shared/approval";
 import { useDepartments } from "../shared/useDepartments";
 import { usePagedList } from "../shared/usePagedList";
 import {
@@ -186,6 +187,7 @@ export function ActionsPage({ root, actions, questionId = "" }: ActionsPageProps
         render: (a) => (
           <span className={`ga-actions-status ga-actions-status--${a.status}`}>
             {STATUS_LABEL[a.status]}
+            {a.approvalStatus === "pending" ? `, ${APPROVAL_LABEL.pending.toLowerCase()}` : null}
             {a.overdue ? <strong className="ga-actions-overdue"> (Overdue)</strong> : null}
           </span>
         ),

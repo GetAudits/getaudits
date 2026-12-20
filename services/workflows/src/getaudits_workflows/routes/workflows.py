@@ -104,7 +104,7 @@ class LevelOut(_Model):
     approver_user_ids: list[str]
     approver_role_ids: list[str]
     submitter_manager: bool
-    mode: str
+    mode: Literal["one", "all"]
     due_hours: int
     require_signature: bool
 

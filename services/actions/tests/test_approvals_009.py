@@ -1,5 +1,7 @@
 """Approval state on actions (009 T4; FR-009-04, 06, 07; plan A3)."""
 
+from datetime import timedelta
+
 from getaudits_actions.consumer_app import make_handlers
 from getaudits_shared.events import Event
 from getaudits_shared.ids import new_id
@@ -10,7 +12,7 @@ from .test_lifecycle import post, reviewer, submitted
 APPROVER = "9" * 32
 
 
-def started(tenant, action_id, approval, change="started", kind="action") -> Event:
+def started(tenant, action_id, approval, change="started", kind="action", started_at=None) -> Event:
     return Event(
         id=new_id(),
         kind="approval.started",
@@ -19,6 +21,7 @@ def started(tenant, action_id, approval, change="started", kind="action") -> Eve
         producer="workflows",
         data={
             "approval_id": approval,
+            **({"started_at": started_at.isoformat()} if started_at else {}),
             "kind": kind,
             "record_id": action_id,
             "workflow_name": "High priority",
@@ -30,7 +33,7 @@ def started(tenant, action_id, approval, change="started", kind="action") -> Eve
     )
 
 
-def decided(tenant, action_id, approval, outcome, comment=None) -> Event:
+def decided(tenant, action_id, approval, outcome, comment=None, started_at=None) -> Event:
     return Event(
         id=new_id(),
         kind="approval.decided",
@@ -39,6 +42,7 @@ def decided(tenant, action_id, approval, outcome, comment=None) -> Event:
         producer="workflows",
         data={
             "approval_id": approval,
+            **({"started_at": started_at.isoformat()} if started_at else {}),
             "kind": "action",
             "record_id": action_id,
             "workflow_name": "High priority",
@@ -126,3 +130,24 @@ def test_cancelled_and_foreign_events_change_nothing_more(
     handle(in_tenant, platform, started(tenant, action["id"], approval, change="level"))
     [row] = db_rows(tenant, "SELECT status, approval_status FROM actions.actions")
     assert (row["status"], row["approval_status"]) == (3, "none")
+
+
+def test_late_events_of_an_older_approval_never_take_over(
+    api, tenant, platform, in_tenant, db_rows
+):
+    """CodeAnt on #405: an approval that started before the latest submission is stale."""
+    action, _ = submitted(api, tenant, platform)
+    [row] = db_rows(tenant, "SELECT submitted_at FROM actions.actions")
+    at = row["submitted_at"]
+    older, newer = new_id(), new_id()
+    before = at - timedelta(hours=1)
+    aid = action["id"]
+    handle(in_tenant, platform, started(tenant, aid, older, started_at=before))
+    handle(in_tenant, platform, started(tenant, aid, newer, started_at=at))
+    handle(in_tenant, platform, started(tenant, aid, older, change="level", started_at=before))
+    handle(in_tenant, platform, decided(tenant, aid, older, "rejected", "Old", started_at=before))
+    [row] = db_rows(tenant, "SELECT status, approval_status, approval_id FROM actions.actions")
+    assert (row["status"], row["approval_status"], row["approval_id"]) == (3, "pending", newer)
+    handle(in_tenant, platform, decided(tenant, aid, newer, "approved", started_at=at))
+    [row] = db_rows(tenant, "SELECT approval_status FROM actions.actions")
+    assert row["approval_status"] == "approved"

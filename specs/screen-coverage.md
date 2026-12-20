@@ -36,7 +36,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Manage reports list (columns, filters, archived, start audit) | live, demo, admin | 005 T11 | Built (the list; export, saved views and the report document stay in 006) |
 | Group audit, person seen | admin | 009 | Planned (006 Decisions Q9: only in the older admin recording) |
 | Audit trail (tenant-wide user actions log) | admin | 009 (governance) | Planned (moved from 005; each audit's own activity log is 005) |
-| Audit workflow | admin | 009 (workflows) | Planned |
+| Audit workflow | admin | 009 (workflows) | Built (009 T5: list, editor with scope, conditions and levels, archive and restore) |
 
 ## Schedules (004)
 
@@ -83,7 +83,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
-| Pending approvals, workflows | demo, admin (audit workflow) | 009 | Planned |
+| Pending approvals, workflows | demo, admin (audit workflow) | 009 | Built (009 T5: Pending approvals, the approval page with signatures; deploy and e2e in T6) |
 | Media gallery | demo, admin (gallery) | 009 | Planned |
 | Billing and subscriptions, payments and plans | demo, admin | 009 | Planned |
 | Governance | demo | 009 | Planned |

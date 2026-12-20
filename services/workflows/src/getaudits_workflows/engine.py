@@ -199,6 +199,9 @@ def _base(row: dict[str, Any]) -> dict[str, Any]:
         "submitted_by": row["submitted_by"],
         "submitted_by_name": row["submitted_by_name"],
         "levels": len(row["chain"]),
+        # The record's consumers drop events of an approval that started before the record's
+        # latest submission: a late event of an older approval (CodeAnt on #405).
+        "started_at": row["started_at"].isoformat(),
     }
 
 

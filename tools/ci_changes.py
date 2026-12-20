@@ -124,6 +124,7 @@ AREAS: dict[str, list[str]] = {
         "services/reports/openapi.json",
         "services/notifications/openapi.json",
         "services/analytics/openapi.json",
+        "services/workflows/openapi.json",
         "docs/public-api/openapi.json",  # the configuration remote's reference page tests
     ],
     # a root setting every web package reads: run every package, not only the affected ones
@@ -202,6 +203,16 @@ AREAS: dict[str, list[str]] = {
         "web/packages/",
         "web/tools/manifest/",
         "services/analytics/openapi.json",
+        *_WEB_ROOT,
+    ],
+    # the workflows remote (feature 009 T5); its deploy job and e2e come with T6
+    "workflows_remote": [
+        "web/remotes/workflows/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/workflows/openapi.json",
+        "services/platform/openapi.json",
+        "services/forms/openapi.json",
         *_WEB_ROOT,
     ],
     "infra": [

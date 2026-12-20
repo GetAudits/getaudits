@@ -1,0 +1,276 @@
+import { Button, Checkbox, ErrorPanel, FormErrors, PageHeader, SelectField, Spinner, TagField, TextField, useToast, type FormError } from "@getaudits/ui-kit";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useWorkflowsClient } from "../api/client";
+import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
+import {
+  createWorkflowApiWorkflowsWorkflowsPost,
+  editWorkflowApiWorkflowsWorkflowsWorkflowIdPut,
+  getWorkflowApiWorkflowsWorkflowsWorkflowIdGet,
+} from "../api/generated/workflows/sdk.gen";
+import type { WorkflowOut } from "../api/generated/workflows/types.gen";
+import { PickList } from "../shared/PickList";
+import { asOptions, usePicks, type Picks } from "../shared/picks";
+import { bodyOf, draftOf, emptyLevel, MAX_DUE_HOURS, MAX_LEVELS, newDraft, problemsOf, type Kind, type LevelDraft, type Problems, type WorkflowDraft } from "./model";
+
+export type WorkflowEditorProps = { root: string; workflowId?: string; kind?: Kind };
+
+function LevelFields({ n, level, picks, problems, onChange, onRemove, onMove, count }: {
+  n: number;
+  level: LevelDraft;
+  picks: Picks;
+  problems: Problems;
+  onChange: (next: LevelDraft) => void;
+  onRemove: () => void;
+  onMove: (by: -1 | 1) => void;
+  count: number;
+}) {
+  return (
+    <fieldset className="ga-fieldset ga-workflows-level" aria-describedby={problems[`level-${n}`] ? `level-${n}-error` : undefined}>
+      <legend>Level {n}</legend>
+      <PickList
+        legend={`Level ${n} approvers: people`}
+        options={picks.users.map((u) => ({ id: u.id, label: u.name, hint: u.email ?? undefined }))}
+        value={level.userIds}
+        onChange={(userIds) => onChange({ ...level, userIds })}
+        emptyText="No active people."
+      />
+      <PickList legend={`Level ${n} approvers: roles`} options={asOptions(picks.roles)} value={level.roleIds} onChange={(roleIds) => onChange({ ...level, roleIds })} emptyText="No active roles." />
+      <Checkbox
+        label="The submitter's manager"
+        hint="From the people hierarchy. Skipped when the submitter has no manager."
+        checked={level.submitterManager}
+        onChange={(e) => onChange({ ...level, submitterManager: e.target.checked })}
+      />
+      {problems[`level-${n}`] ? (
+        <p id={`level-${n}-error`} className="ga-field__error" role="alert">
+          {problems[`level-${n}`]}
+        </p>
+      ) : null}
+      <SelectField
+        id={`level-${n}-mode`}
+        label="Who must approve"
+        options={[
+          { value: "one", label: "Any one approver" },
+          { value: "all", label: "Every approver" },
+        ]}
+        value={level.mode}
+        onChange={(e) => onChange({ ...level, mode: e.target.value === "all" ? "all" : "one" })}
+      />
+      <TextField
+        id={`level-${n}-due`}
+        label="Due within (hours)"
+        hint={`Whole hours, 1 to ${MAX_DUE_HOURS}. Past this the approval shows as overdue.`}
+        inputMode="numeric"
+        required
+        value={level.dueHours}
+        error={problems[`due-${n}`]}
+        onChange={(e) => onChange({ ...level, dueHours: e.target.value })}
+      />
+      <Checkbox label="Approvers must sign" checked={level.requireSignature} onChange={(e) => onChange({ ...level, requireSignature: e.target.checked })} />
+      <div className="ga-workflows-level__buttons">
+        <Button size="sm" variant="ghost" disabled={n === 1} onClick={() => onMove(-1)}>
+          Move level {n} up
+        </Button>
+        <Button size="sm" variant="ghost" disabled={n === count} onClick={() => onMove(1)}>
+          Move level {n} down
+        </Button>
+        <Button size="sm" variant="ghost" disabled={count === 1} onClick={onRemove}>
+          Remove level {n}
+        </Button>
+      </div>
+    </fieldset>
+  );
+}
+
+const SERVER_FIELD: Record<string, string> = { kind_fixed: "levels" };
+
+function Editor({ root, existing, kind, picks }: { root: string; existing: WorkflowOut | null; kind: Kind; picks: Picks }) {
+  const client = useWorkflowsClient();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [d, setD] = useState<WorkflowDraft>(() => (existing ? draftOf(existing) : newDraft(kind)));
+  const [problems, setProblems] = useState<Problems>({});
+  const [topError, setTopError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  function setLevel(i: number, next: LevelDraft) {
+    setD({ ...d, levels: d.levels.map((l, j) => (j === i ? next : l)) });
+  }
+  function moveLevel(i: number, by: -1 | 1) {
+    const levels = [...d.levels];
+    const [item] = levels.splice(i, 1);
+    levels.splice(i + by, 0, item!);
+    setD({ ...d, levels });
+  }
+
+  async function save() {
+    const found = problemsOf(d);
+    setProblems(found);
+    setTopError(null);
+    if (Object.keys(found).length) return;
+    setSaving(true);
+    try {
+      const body = bodyOf(d, existing?.version);
+      if (existing) await unwrap(editWorkflowApiWorkflowsWorkflowsWorkflowIdPut({ client, path: { workflow_id: existing.id }, body }));
+      else await unwrap(createWorkflowApiWorkflowsWorkflowsPost({ client, body }));
+      toast.show({ tone: "success", message: `${body.name} ${existing ? "saved" : "added"}` });
+      navigate(root);
+    } catch (err) {
+      const p = problemOf(err);
+      const field = SERVER_FIELD[p.code];
+      if (field) setProblems({ [field]: p.message });
+      else if (p.code === "version_conflict") setTopError("Someone saved this workflow after you opened it. Go back and open it again to see their changes.");
+      else setTopError(p.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const errors: FormError[] = [
+    topError ? { message: topError } : null,
+    problems.name ? { message: problems.name, field: "workflow-name" } : null,
+    problems.scoreBelow ? { message: problems.scoreBelow, field: "workflow-score" } : null,
+    problems.levels ? { message: problems.levels } : null,
+    ...d.levels.flatMap((_, i) => [
+      problems[`level-${i + 1}`] ? { message: problems[`level-${i + 1}`]! } : null,
+      problems[`due-${i + 1}`] ? { message: problems[`due-${i + 1}`]!, field: `level-${i + 1}-due` } : null,
+    ]),
+  ].filter((e): e is FormError => e !== null);
+
+  const audit = d.kind === "audit";
+  return (
+    <section className="ga-workflows ga-workflows-editor">
+      <PageHeader
+        title={existing ? `Change ${existing.name}` : audit ? "Add audit workflow" : "Add action workflow"}
+        description={
+          existing
+            ? "Changes apply to submissions from now on. Approvals already running keep the chain they started with."
+            : audit
+              ? "Holds a submitted audit until its approvers sign it off."
+              : "Holds an action submitted for review until its approvers sign it off."
+        }
+        actions={<Link to={root}>Back to workflows</Link>}
+      />
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <FormErrors errors={errors} />
+        <TextField id="workflow-name" label="Name" required value={d.name} error={problems.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
+
+        <h2 className="ga-workflows-editor__heading">Applies to</h2>
+        <p className="ga-picklist__hint">Choose nothing in a list to apply to all of them.</p>
+        <PickList legend="Companies" options={asOptions(picks.companies)} value={d.companyIds} onChange={(companyIds) => setD({ ...d, companyIds })} emptyText="No companies in your access." />
+        <PickList
+          legend="Locations"
+          options={picks.locations.filter((l) => !d.companyIds.length || d.companyIds.includes(l.companyId)).map((l) => ({ id: l.id, label: l.name, hint: `${l.code}, ${l.companyName}` }))}
+          value={d.locationIds}
+          onChange={(locationIds) => setD({ ...d, locationIds })}
+          emptyText="No locations in your access."
+        />
+        {picks.checklists ? (
+          <PickList legend="Checklists" options={asOptions(picks.checklists)} value={d.checklistIds} onChange={(checklistIds) => setD({ ...d, checklistIds })} emptyText="No published checklists." />
+        ) : (
+          <p className="ga-picklist__hint">You cannot read checklists, so this workflow keeps the checklists it has ({d.checklistIds.length || "all"}).</p>
+        )}
+        <PickList legend="Departments" options={asOptions(picks.departments)} value={d.departmentIds} onChange={(departmentIds) => setD({ ...d, departmentIds })} emptyText="No departments." />
+        <PickList legend="Submitted by people in roles" options={asOptions(picks.roles)} value={d.submitterRoleIds} onChange={(submitterRoleIds) => setD({ ...d, submitterRoleIds })} emptyText="No roles." />
+
+        <h2 className="ga-workflows-editor__heading">Conditions</h2>
+        <p className="ga-picklist__hint">Every condition you set must hold. With none set, every submission in scope needs approval.</p>
+        {audit ? (
+          <>
+            <TextField
+              id="workflow-score"
+              label="Score below (%)"
+              hint="Leave empty for any score."
+              inputMode="decimal"
+              value={d.scoreBelow}
+              error={problems.scoreBelow}
+              onChange={(e) => setD({ ...d, scoreBelow: e.target.value })}
+            />
+            <Checkbox label="Any failed answer" checked={d.anyFailed} onChange={(e) => setD({ ...d, anyFailed: e.target.checked })} />
+          </>
+        ) : (
+          <>
+            <TagField id="workflow-priorities" label="Priority is one of" hint="Type a priority as your actions name it, then press Enter." value={d.priorities} maxTags={50} onChange={(priorities) => setD({ ...d, priorities })} />
+            <TagField id="workflow-types" label="Action type is one of" hint="Type an action type, then press Enter." value={d.actionTypes} maxTags={50} onChange={(actionTypes) => setD({ ...d, actionTypes })} />
+          </>
+        )}
+
+        <h2 className="ga-workflows-editor__heading">Approval levels</h2>
+        <p className="ga-picklist__hint">Levels run in order. Nobody approves their own submission.</p>
+        {d.levels.map((level, i) => (
+          <LevelFields
+            key={i}
+            n={i + 1}
+            count={d.levels.length}
+            level={level}
+            picks={picks}
+            problems={problems}
+            onChange={(next) => setLevel(i, next)}
+            onRemove={() => setD({ ...d, levels: d.levels.filter((_, j) => j !== i) })}
+            onMove={(by) => moveLevel(i, by)}
+          />
+        ))}
+        {problems.levels ? (
+          <p className="ga-field__error" role="alert">
+            {problems.levels}
+          </p>
+        ) : null}
+        <Button disabled={d.levels.length >= MAX_LEVELS} onClick={() => setD({ ...d, levels: [...d.levels, emptyLevel()] })}>
+          Add level
+        </Button>
+        <div className="ga-workflows-editor__save">
+          <Button type="submit" variant="primary" loading={saving}>
+            Save workflow
+          </Button>
+          <Link to={root}>Cancel</Link>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+/** Add or change a workflow (FR-009-02). The kind of a saved workflow cannot change. */
+export function WorkflowEditor({ root, workflowId, kind = "audit" }: WorkflowEditorProps) {
+  const client = useWorkflowsClient();
+  const { picks, error: picksError, retry } = usePicks(true);
+  const [existing, setExisting] = useState<WorkflowOut | null>(null);
+  const [error, setError] = useState<ApiProblem | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!workflowId) return;
+    const controller = new AbortController();
+    setError(null);
+    unwrap(getWorkflowApiWorkflowsWorkflowsWorkflowIdGet({ client, signal: controller.signal, path: { workflow_id: workflowId } })).then(setExisting, (err: unknown) => {
+      if (!isAbort(err)) setError(problemOf(err));
+    });
+    return () => controller.abort();
+  }, [client, workflowId, attempt]);
+
+  const failure = error ?? picksError;
+  if (failure) {
+    return (
+      <ErrorPanel
+        title={error ? "Could not open this workflow" : "Could not load the lists to choose from"}
+        message={failure.message}
+        code={failure.code}
+        onRetry={() => {
+          setAttempt((n) => n + 1);
+          retry();
+        }}
+      />
+    );
+  }
+  if (!picks || (workflowId && !existing)) return <Spinner label="Loading" />;
+  if (existing?.status === "archived") {
+    return <ErrorPanel title="This workflow is archived" message="Restore it from Archived workflows before changing it." />;
+  }
+  return <Editor root={root} existing={existing} kind={existing?.kind ?? kind} picks={picks} />;
+}

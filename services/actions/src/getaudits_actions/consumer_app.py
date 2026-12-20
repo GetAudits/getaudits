@@ -103,13 +103,17 @@ async def approval_started(cur: AsyncCursor, event: Event) -> None:
     data = event.data
     if data.get("kind") != "action":
         return
-    approval = data["approval_id"]
+    approval, started = data["approval_id"], data.get("started_at")
+    # Only the approval of the latest submission: one that started before it is an older
+    # approval's late event, and must not take over (CodeAnt on #405). Submit clears approval_id,
+    # so a different id still stored is an older approval too.
     await cur.execute(
         "UPDATE actions.actions SET approval_status = 'pending', approval_id = %s"
         " WHERE id = %s AND status = %s AND NOT archived"
-        " AND (approval_id IS NULL OR approval_id <> %s OR approval_status = 'pending')"
+        " AND (approval_id IS NULL OR (approval_id = %s AND approval_status = 'pending'))"
+        " AND (%s::timestamptz IS NULL OR submitted_at <= %s::timestamptz)"
         " RETURNING id",
-        (approval, data["record_id"], SUBMITTED, approval),
+        (approval, data["record_id"], SUBMITTED, approval, started, started),
     )
     if await cur.fetchone() is None or data.get("change") == "overdue":
         return
@@ -133,11 +137,16 @@ async def approval_decided(cur: AsyncCursor, event: Event) -> None:
         return
     outcome, approval, action_id = data["outcome"], data["approval_id"], data["record_id"]
     status = {"approved": "approved", "rejected": "rejected", "cancelled": "none"}[outcome]
+    started = data.get("started_at")
+    # Not an older approval's late outcome: the action was submitted again after it started
+    # (CodeAnt on #405).
     await cur.execute(
         "UPDATE actions.actions SET approval_status = %s, approval_id = %s"
         " WHERE id = %s AND (approval_id IS NULL OR approval_id = %s)"
-        " AND approval_status IN ('none', 'pending') RETURNING status, archived",
-        (status, approval, action_id, approval),
+        " AND approval_status IN ('none', 'pending')"
+        " AND (%s::timestamptz IS NULL OR submitted_at IS NULL OR submitted_at <= %s::timestamptz)"
+        " RETURNING status, archived",
+        (status, approval, action_id, approval, started, started),
     )
     row = await cur.fetchone()
     if row is None:
