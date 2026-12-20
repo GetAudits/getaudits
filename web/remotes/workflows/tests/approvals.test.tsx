@@ -1,7 +1,9 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { waited } from "../src/approvals/time";
+import { Tabs } from "../src/shared/Tabs";
 import { expectNoAxeViolations } from "./a11y";
 import { approval, hex, level } from "./fakeWorkflows";
 import { setup } from "./render";
@@ -56,6 +58,23 @@ describe("Pending approvals (FR-009-05)", () => {
     expect(fake.calls.at(-1)!.query.get("tab")).toBe("action");
   });
 
+  it("never shows approvers as gone when their names could not load, and offers a retry", async () => {
+    const { user, fake } = setup(<App />, {
+      path: "/workflows/approvals",
+      approvals: [approval(1, { youApprove: false, approverIds: [hex(4)] })],
+      fail: { "GET /api/platform/workflow-picks": { status: 503, code: "unavailable", message: "Try later" } },
+    });
+    await user.selectOptions(await screen.findByLabelText("Approver"), "any");
+    const row = await screen.findByRole("row", { name: /A-1/ });
+    expect(row.textContent).not.toContain("No longer available");
+    expect(row.textContent).toContain("1 (names not loaded)");
+    const notice = await screen.findByRole("alert");
+    expect(notice.textContent).toContain("Could not load the names of people and roles");
+    const before = fake.calls.filter((c) => c.path === "/api/platform/workflow-picks").length;
+    await user.click(within(notice).getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(fake.calls.filter((c) => c.path === "/api/platform/workflow-picks").length).toBe(before + 1));
+  });
+
   it("says when nothing waits for you", async () => {
     setup(<App />, { path: "/workflows/approvals", approvals: [] });
     expect(await screen.findByText("Nothing is waiting for you.")).toBeTruthy();
@@ -77,6 +96,20 @@ describe("approval page (FR-009-06)", () => {
     expect(within(chain).getAllByRole("listitem")[1]!.textContent).toContain("Level 2: Current level. Any one approver of role Area manager, within 24 hours, with a signature.");
     expect(screen.getByRole("img", { name: "Signature of Grace Hopper" }).getAttribute("src")).toBe("https://files.test/s.png");
     await expectNoAxeViolations(view.container);
+  });
+
+  it("shows the chain without wrong names when names could not load", async () => {
+    const a = approval(1, { chain: [level({ approverUserIds: [hex(4)], approverRoleIds: [] })], levels: 1 });
+    setup(<App />, {
+      path: `/workflows/approvals/${a.id}`,
+      approvals: [a],
+      fail: { "GET /api/platform/workflow-picks": { status: 503, code: "unavailable", message: "Try later" } },
+    });
+    await screen.findByRole("heading", { name: "Audit A-1" });
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not load the names");
+    const item = within(screen.getByRole("list", { name: "Approval levels" })).getAllByRole("listitem")[0]!;
+    expect(item.textContent).not.toContain("No longer available");
+    expect(item.textContent).toContain("1 (names not loaded)");
   });
 
   it("needs a reason to reject, then sends it", async () => {
@@ -135,6 +168,20 @@ describe("approval page (FR-009-06)", () => {
     setup(<App />, { path: `/workflows/approvals/${a.id}`, approvals: [a] });
     await screen.findByRole("heading", { name: "Audit A-1" });
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+});
+
+describe("tabs", () => {
+  it("do nothing when the tab already shown is chosen again (a signature pad keeps its ink)", async () => {
+    const onChange = vi.fn();
+    render(<Tabs label="How to sign" idPrefix="t" tabs={[{ key: "draw", label: "Draw" }, { key: "type", label: "Type your name" }]} value="draw" onChange={onChange} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("tab", { name: "Draw" }));
+    screen.getByRole("tab", { name: "Draw" }).focus();
+    await user.keyboard("{Home}");
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard("{End}");
+    expect(onChange).toHaveBeenCalledWith("type");
   });
 });
 

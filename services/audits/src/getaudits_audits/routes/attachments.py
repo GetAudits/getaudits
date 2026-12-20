@@ -15,6 +15,7 @@ from getaudits_shared.errors import ApiError, error_body
 from getaudits_shared.ids import new_id
 from psycopg import sql
 
+from getaudits_audits import media
 from getaudits_audits.access import EDIT, VIEW, AuditsContext, Context, path_id
 from getaudits_audits.routes.audits import (
     ATTACHMENT_COLUMNS,
@@ -230,6 +231,7 @@ async def remove_attachment(attachment_id: str, ctx: Context, request: Request) 
     _in_progress(audit)
     if row["state"] == "removed":
         return attachment_out(row)
+    was_stored = row["state"] == "stored"
     store.mark_removed(row["storage_key"])
     await ctx.cur.execute(
         sql.SQL(
@@ -243,4 +245,7 @@ async def remove_attachment(attachment_id: str, ctx: Context, request: Request) 
         "UPDATE audits.audits SET updated_at = %s WHERE id = %s", (ctx.now, audit["id"])
     )
     await log(ctx, "attachment_remove", audit["id"], None, _details(removed))
+    if was_stored:
+        # 009 T7 (FR-009-13): a removed file leaves the media gallery.
+        await media.send_removed(ctx.cur, audit["id"], [removed["id"]])
     return attachment_out(removed)

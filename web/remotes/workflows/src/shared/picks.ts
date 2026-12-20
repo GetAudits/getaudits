@@ -77,13 +77,16 @@ export function usePicks(withChecklists: boolean): { picks: Picks | null; error:
 
 export const asOptions = (items: Named[]): PickOption[] => items.map((i) => ({ id: i.id, label: i.name }));
 
-/** Up to three names, then "and N more"; unknown ids read "No longer available". */
-export function names(ids: string[] | undefined, known: Map<string, string>, none: string): string {
+/** Up to three names, then "and N more"; unknown ids read "No longer available". Without the
+ * names (`known` null: still loading or failed) only the count shows, never a wrong
+ * "No longer available" (CodeAnt on #406). */
+export function names(ids: string[] | undefined, known: Map<string, string> | null, none: string): string {
   if (!ids || ids.length === 0) return none;
+  if (!known) return `${ids.length} (names not loaded)`;
   const shown = ids.slice(0, 3).map((id) => known.get(id) ?? "No longer available");
   return ids.length > 3 ? `${shown.join(", ")} and ${ids.length - 3} more` : shown.join(", ");
 }
 
-export function nameMap(items: Named[] | null | undefined): Map<string, string> {
-  return new Map((items ?? []).map((i) => [i.id, i.name]));
+export function nameMap(items: Named[] | null | undefined): Map<string, string> | null {
+  return items ? new Map(items.map((i) => [i.id, i.name])) : null;
 }

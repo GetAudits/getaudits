@@ -17,6 +17,7 @@ from getaudits_shared.errors import ApiError, error_body
 from getaudits_shared.ids import new_id
 from psycopg import sql
 
+from getaudits_actions import media
 from getaudits_actions.access import REVIEW, VIEW, ActionsContext, Context, path_id
 from getaudits_actions.routes.actions import load
 from getaudits_actions.routes.common import log
@@ -210,6 +211,8 @@ async def complete_on(
         )
     await ctx.cur.execute(STORED, (row["id"],))
     kept = await ctx.cur.fetchone()
+    # 009 T7: a stored file goes to the media gallery.
+    await media.send_action(ctx.cur, action, [kept["id"]])
     await _touch(ctx, action["id"])
     await log(ctx, "evidence_add", "action", action["id"], _details(kept))
     return evidence_out(kept)
@@ -255,6 +258,9 @@ async def remove_on(
         return evidence_out(row)
     if row["storage_key"] is not None:
         _store(request).mark_removed(row["storage_key"])
+    if row["state"] == "stored" and row["kind"] != "note":
+        # 009 T7 (FR-009-13): a removed file leaves the media gallery.
+        await media.send_removed(ctx.cur, action["id"], row["id"])
     await ctx.cur.execute(MARK_REMOVED, (ctx.user_id, ctx.now, row["id"]))
     removed = await ctx.cur.fetchone()
     await _touch(ctx, action["id"])

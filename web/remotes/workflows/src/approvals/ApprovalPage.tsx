@@ -10,6 +10,7 @@ import {
 } from "../api/generated/workflows/sdk.gen";
 import type { ApprovalOut, GetauditsWorkflowsRoutesApprovalsLevelOut as LevelOut } from "../api/generated/workflows/types.gen";
 import { nameMap, names, usePicks, type Picks } from "../shared/picks";
+import { PicksProblem } from "../shared/PicksProblem";
 import { When } from "../shared/When";
 import { SignaturePad, type SignatureMaker } from "./SignaturePad";
 import { KIND_LABEL, recordHref, STATUS_LABEL, waited } from "./time";
@@ -95,6 +96,7 @@ function Decide({ approval, onDone }: { approval: ApprovalOut; onDone: () => voi
         label="Comment"
         hint="Needed when you reject: the submitter sees it as the reason."
         maxLength={2000}
+        disabled={busy !== null}
         value={comment}
         error={problems.comment}
         onChange={(e) => setComment(e.target.value)}
@@ -115,7 +117,7 @@ function Decide({ approval, onDone }: { approval: ApprovalOut; onDone: () => voi
 /** One approval: what it is about, its chain, its history with signatures, and the decision. */
 export function ApprovalPage({ root, approvalId }: ApprovalPageProps) {
   const client = useWorkflowsClient();
-  const { picks } = usePicks(false);
+  const { picks, error: picksError, retry: retryPicks } = usePicks(false);
   const [approval, setApproval] = useState<ApprovalOut | null>(null);
   const [error, setError] = useState<ApiProblem | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -142,7 +144,7 @@ export function ApprovalPage({ root, approvalId }: ApprovalPageProps) {
         description={`${approval.workflowName}: ${STATUS_LABEL[approval.status] ?? approval.status}`}
         actions={
           <>
-            <a href={recordHref(approval.kind, approval.recordId)}>Open the {kind.toLowerCase()}</a>
+            <Link to={recordHref(approval.kind, approval.recordId)}>Open the {kind.toLowerCase()}</Link>
             <Link to={`${root}approvals`}>Back to pending approvals</Link>
           </>
         }
@@ -183,6 +185,7 @@ export function ApprovalPage({ root, approvalId }: ApprovalPageProps) {
       </dl>
 
       <h2 id="chain-heading">Approval levels</h2>
+      {picksError ? <PicksProblem error={picksError} onRetry={retryPicks} /> : null}
       <ol className="ga-workflows-chain" aria-labelledby="chain-heading">
         {approval.chain.map((l) => (
           <li key={l.position} aria-current={pending && l.position === approval.level ? "step" : undefined}>

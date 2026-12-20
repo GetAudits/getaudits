@@ -25,7 +25,8 @@ export function Tabs<K extends string>({ label, idPrefix, tabs, value, onChange 
     if (next < 0) return;
     e.preventDefault();
     const key = tabs[next]!.key;
-    onChange(key);
+    // Choosing the tab already shown changes nothing (CodeAnt on #406: a pad must not reset).
+    if (key !== value) onChange(key);
     document.getElementById(`${idPrefix}-tab-${key}`)?.focus();
   }
   return (
@@ -40,7 +41,9 @@ export function Tabs<K extends string>({ label, idPrefix, tabs, value, onChange 
           aria-selected={value === t.key}
           aria-controls={`${idPrefix}-panel`}
           tabIndex={value === t.key ? 0 : -1}
-          onClick={() => onChange(t.key)}
+          onClick={() => {
+            if (t.key !== value) onChange(t.key);
+          }}
         >
           {t.count === undefined ? t.label : `${t.label} (${t.count})`}
         </button>
