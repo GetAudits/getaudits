@@ -1,0 +1,324 @@
+{
+  "id": "first-aid-provision-check",
+  "industry": "health-safety",
+  "name": "First aid provision check",
+  "description": "A check that first aid kits, first aiders and records are in place for everyone on site.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "d763b010b273b0f33bc23365675ba5e2",
+        "title": "First aid provision check",
+        "sections": [
+          {
+            "id": "59f76566407622b2636d927ec8bbf77f",
+            "title": "Kits",
+            "questions": [
+              {
+                "id": "778df7806d82662ee33d5fd1a39dfeb6",
+                "type": "single-choice",
+                "text": "Is there a kit in each area named in the first aid plan?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "455521fc7289395cdf213424e111fbe5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7ef8ee41ecce9f2066ea99d5f0516c69",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8e179937b345e83e11503f3f13f35936",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ae14672d3f94d9a0a4215c8dcc457f94",
+                "type": "single-choice",
+                "text": "Are kits fully stocked with nothing out of date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fe90950da3d1aaacd57df3bf3ba1eed9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bfaa3b4a5a86e646f46128417d4dcd6a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "38ac8ac351b862c9f88e383201cc98f1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9e7ec1d509e26ea1c881cfd25722bd95",
+                "type": "single-choice",
+                "text": "Are eye wash stations in date where needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ffb5c3f58faa6e0e5bd125b165c7dc0b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "17116dc68c9ce81220963588cb6877a3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1977f0f8ab6884950d823834adece526",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b895571a900f598996c3fd50c71e4583",
+                "type": "single-choice",
+                "text": "Is the defibrillator ready with pads in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c4e3b0e36c41d8787dab2186bf27d3ca",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5f760254865ab864e34be202829e55fa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2617afb51d5c23f39e247712648f735d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "edec37e5f16475267be1f4d73694c6f4",
+            "title": "First aiders",
+            "questions": [
+              {
+                "id": "cb21959e5b337e7cff1455afc6d08ef7",
+                "type": "single-choice",
+                "text": "Are enough first aiders on every shift?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0a91d9f491b1bec165a4c90c03725ae9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "114a36e46a540a70f76f5972aa429105",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9f39ee3496074af1767afd01f1d99753",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9839de014a720548e25f62db3b007aae",
+                "type": "single-choice",
+                "text": "Is first aider training in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b180efe216944c08167d36e5f7282e7e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "09dde8d1fea00a0096346e0bd7b4b5de",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b799c0f6ef79da0b189c800ad8833cf3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6fd0852fb3012dffd878bd911d87638d",
+                "type": "single-choice",
+                "text": "Are first aiders' names and locations displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2921152bf07a010cb09ca6b84db077dd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "db248f2be77bc0aa7c865684339dabc1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9ee1bc56ed15e39e526cc310a206405f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "f0f67ab03c2a516efd4ae0b472a1e810",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "d46db52ff845f200da3a375b7589c7e1",
+                "type": "single-choice",
+                "text": "Is every treatment recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "68bf200d2cedaa2e109dfec2d704ec14",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c3d9e3170c77d6a0601239fee19f6b54",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5d627c1d85db1c28577de55760b42ab7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "51c93e5b3b6ca62260a2637ec3946504",
+                "type": "single-choice",
+                "text": "Are reportable injuries reported on time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ce701c5a45c7e65a70e9ba68d810717a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bc8f6c18b862422477858ff051a893e4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6f1afe9b2cb2b54432add64f289cc4c9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "90fa7d5a5667776a6568053f4dcd48f0",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "90f85e29243672f84e7d1fef724c396d",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "778df7806d82662ee33d5fd1a39dfeb6": [
+      "455521fc7289395cdf213424e111fbe5"
+    ],
+    "ae14672d3f94d9a0a4215c8dcc457f94": [
+      "bfaa3b4a5a86e646f46128417d4dcd6a"
+    ],
+    "9e7ec1d509e26ea1c881cfd25722bd95": [
+      "ffb5c3f58faa6e0e5bd125b165c7dc0b"
+    ],
+    "b895571a900f598996c3fd50c71e4583": [
+      "c4e3b0e36c41d8787dab2186bf27d3ca"
+    ],
+    "cb21959e5b337e7cff1455afc6d08ef7": [
+      "0a91d9f491b1bec165a4c90c03725ae9"
+    ],
+    "9839de014a720548e25f62db3b007aae": [
+      "b180efe216944c08167d36e5f7282e7e"
+    ],
+    "6fd0852fb3012dffd878bd911d87638d": [
+      "2921152bf07a010cb09ca6b84db077dd"
+    ],
+    "d46db52ff845f200da3a375b7589c7e1": [
+      "68bf200d2cedaa2e109dfec2d704ec14"
+    ],
+    "51c93e5b3b6ca62260a2637ec3946504": [
+      "ce701c5a45c7e65a70e9ba68d810717a"
+    ],
+    "90f85e29243672f84e7d1fef724c396d": "Kit in the workshop missing burns dressings; restocked."
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "id": "dental-surgery-decontamination-check",
+  "industry": "healthcare",
+  "name": "Dental surgery decontamination check",
+  "description": "A check of how a dental practice cleans, sterilises and stores instruments and keeps surgeries clean.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "6d0eabd10efa7fc244ef5d470329cb53",
+        "title": "Dental surgery decontamination check",
+        "sections": [
+          {
+            "id": "77ef8defd1c2a9c1e40d6f7d8b9ecf8c",
+            "title": "Decontamination room",
+            "questions": [
+              {
+                "id": "8eca181293e532d377a28a1764a3d68a",
+                "type": "single-choice",
+                "text": "Are dirty and clean areas kept apart?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cfc175389d330b8dd69afd769863ba18",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "56195dd5e140fe10583f310784a72831",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d0e77479954b359ebd1fac725c1c047d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "194cb822751c60a8ae8481c9bd22d5f8",
+                "type": "single-choice",
+                "text": "Are instruments cleaned before sterilising?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2a02a7a7fd66bfc420dd843e5d454972",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4a6a174f0f55067d493f298698ea1401",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7ed0819a6d4ceaf35a6c3dfe078781b7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "43e6bf409a18fc273bd4e4df4557f3ea",
+                "type": "single-choice",
+                "text": "Are daily autoclave tests done and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3093f1047698c9dcd05302e0856f7122",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "20496ce6e9fcd7db04bbe8d8b79cd044",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "cf4612c0273ca0bd7db473287c0f3e39",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b617bfba4416985124bf888b068d198c",
+                "type": "single-choice",
+                "text": "Are sterilised instruments packed and dated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4cd7aa1132e760f21e9d89ad021fbc3c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8747e2a19a5186e6c772859e26dd83bf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f2f836f1f318b8e82e87a6c9fabd55b8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "90d27d59bf3bda2146191577376f9e3d",
+            "title": "Surgery",
+            "questions": [
+              {
+                "id": "3314c02fd9e108be14b37cdec699d630",
+                "type": "single-choice",
+                "text": "Are work surfaces cleaned between patients?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "36ba015ec6f573e506fb138347fda4b0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fec3e2d0390590906738df3560d4d57c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "103b3dbf6952558fa807c94454ce47ed",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7fdcdf8b4fdd593a02f3712eb85413c4",
+                "type": "single-choice",
+                "text": "Are waterlines flushed at the start of each session?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "145a3c7dfe54e114f1b4b375817a4e61",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "46eef8234db54e8c43c1ba1b88fd355f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "44c162fe92f46ed1e148b91f2f04a029",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "df2efbe59015aec80a7b2b0ca83fcb7a",
+                "type": "single-choice",
+                "text": "Is single use equipment used once only?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "857d89ee1df3098e9c77e9f913b2612a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "66e40450a7852cf3361e9df755671f31",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2225cd200a063891c73b33ae05789122",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e22c652fddbfda462f9652a8ffa2b98e",
+                "type": "single-choice",
+                "text": "Clutter on surfaces",
+                "required": true,
+                "options": [
+                  {
+                    "id": "25e5fcbf157d667860971e5270e31025",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "4d5f5e83a5fd515ffbeb415061f67bd1",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "45eed6e23a395adfe776af3c7273d613",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "83467e3ecbbcfafd8df0c440c5b700d5",
+            "title": "Waste and protection",
+            "questions": [
+              {
+                "id": "d649dd37b0d270f122bb6a954965c966",
+                "type": "single-choice",
+                "text": "Is clinical waste bagged and stored securely?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7e11db3dac55d07fe639a4fd21bb6d71",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a563f70293fdc2c279e2ef620ea4560c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "09ead0c7d9bc7792f677d4a67ea8ea45",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9a866376b33550acf96c5cff0d1cc3fd",
+                "type": "single-choice",
+                "text": "Are gloves, masks and eye protection used?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "004f04e7fe09b89d41a71c26b44af351",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "90a4b4f4887ec3b122dc9cdf453b7c13",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e29ed00de3dc21ac6b8af694e8ff0c7c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c8e92f36be1bc9ef8a011c171c5bc6c9",
+                "type": "single-choice",
+                "text": "Do staff know what to do after a sharps injury?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "165be86e9e2a905b18697a237a9146a2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7022fd192b376684ec4bca8b452f126a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f457ca11b3c2b2c3181fa602b5eb0852",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c55065dea2d76775a08aa5633b88e1d0",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "6168cbfb89911926d2e0224cf3f22dba",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "8eca181293e532d377a28a1764a3d68a": [
+      "cfc175389d330b8dd69afd769863ba18"
+    ],
+    "194cb822751c60a8ae8481c9bd22d5f8": [
+      "2a02a7a7fd66bfc420dd843e5d454972"
+    ],
+    "43e6bf409a18fc273bd4e4df4557f3ea": [
+      "20496ce6e9fcd7db04bbe8d8b79cd044"
+    ],
+    "b617bfba4416985124bf888b068d198c": [
+      "4cd7aa1132e760f21e9d89ad021fbc3c"
+    ],
+    "3314c02fd9e108be14b37cdec699d630": [
+      "36ba015ec6f573e506fb138347fda4b0"
+    ],
+    "7fdcdf8b4fdd593a02f3712eb85413c4": [
+      "145a3c7dfe54e114f1b4b375817a4e61"
+    ],
+    "df2efbe59015aec80a7b2b0ca83fcb7a": [
+      "857d89ee1df3098e9c77e9f913b2612a"
+    ],
+    "e22c652fddbfda462f9652a8ffa2b98e": [
+      "25e5fcbf157d667860971e5270e31025"
+    ],
+    "d649dd37b0d270f122bb6a954965c966": [
+      "7e11db3dac55d07fe639a4fd21bb6d71"
+    ],
+    "9a866376b33550acf96c5cff0d1cc3fd": [
+      "004f04e7fe09b89d41a71c26b44af351"
+    ],
+    "c8e92f36be1bc9ef8a011c171c5bc6c9": [
+      "165be86e9e2a905b18697a237a9146a2"
+    ],
+    "6168cbfb89911926d2e0224cf3f22dba": "Autoclave test not recorded on Tuesday; nurse to add a daily reminder."
+  }
+}

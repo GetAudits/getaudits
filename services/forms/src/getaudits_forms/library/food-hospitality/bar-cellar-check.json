@@ -1,0 +1,386 @@
+{
+  "id": "bar-cellar-check",
+  "industry": "food-hospitality",
+  "name": "Bar and cellar check",
+  "description": "A check of a bar and its cellar before service: lines, gas, glasses, stock and safety.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "c2b29a29fc1a096478872e92f7365cf5",
+        "title": "Bar and cellar check",
+        "sections": [
+          {
+            "id": "2defec5650ebbf8fc0c4edadc5861c28",
+            "title": "Cellar",
+            "questions": [
+              {
+                "id": "4fd033049ce2a65434ac426d29afa2f5",
+                "type": "single-choice",
+                "text": "Is the cellar temperature within range?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a5a8f4dac4e796990bcb3cc5379ece29",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "79b4ac904482e0006f17a68ffda71c01",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cc2417da70fef9073cb967980c0cfe73",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "544dbd8e83982e5684d21711cacf2a78",
+                "type": "single-choice",
+                "text": "Are gas cylinders chained upright?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b56a3e1977790c93569117bb31feb504",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "89114c30fbea706fb27a37915867b8d9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "81344f1485b588bb0ec6ad5fb640d936",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d02b15bb3328e910b7b4a28fb88c1845",
+                "type": "single-choice",
+                "text": "Is the gas alarm working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8a0b54f1e4869732cf1d42a79b3ca18a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3038dd8a53a263c18a03f6098ac9bb33",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "90d05b6883db125a83fba13272f4a08d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5b191c6bc22237a338f058a1ceaee764",
+                "type": "single-choice",
+                "text": "Are kegs and casks rotated by date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "42cf2d2a3011e3c14a842340f8b116ec",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "10c17a6ec03bf907ff75b78dc19e7a9c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "903f05a333b0cae9e8a0b0f799ce59ac",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c21cfeccda327851f94add14640e0d77",
+            "title": "Bar",
+            "questions": [
+              {
+                "id": "5e139d1720876510274642ee0bc1c81d",
+                "type": "single-choice",
+                "text": "Were beer lines cleaned on schedule?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9cc491174cad3d9f40185f53d5e2ffc0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b80326f18892bac72761b1d62ddb0757",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "4a774b12ffdcacac74a9a23c5eeed268",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "04530b895c047ca1d1d2cc6d197a63a5",
+                "type": "single-choice",
+                "text": "Is the glass washer clean and at the right temperature?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "184d7779666b298d69f92a5b5f0cfc92",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9cc6f8bb78c6cb669d0644eeb7bde85d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "46b0272f750607abe36de156c6871365",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b93515f2958f22a18d5179ec3835e1be",
+                "type": "single-choice",
+                "text": "Are glasses free of chips and cracks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "65663c76fe645405498d3c05c1e5ca73",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f697fe8b4e5cd5b9dc040ad6e9f941db",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b92999e6267828fc47a89c13c534e108",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3ceab33f1b68acf7e85f7550df757e0d",
+                "type": "single-choice",
+                "text": "Cleanliness of the bar top and back bar",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e7dc6139c88bfb159f6068143aab8c86",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "bae27ae21693c8ee5280cb27562eda68",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d4c2f9e59bf89230c1866575a611f834",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6a827467d34b10fa09935effb45f042f",
+            "title": "Responsible service",
+            "questions": [
+              {
+                "id": "1a5391b3d48828c756887b52afa0d91e",
+                "type": "single-choice",
+                "text": "Are age check signs displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f0652fa7fb85a05f2004e06665240892",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c931695d83e36729d0d154e71197ec6b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f49e259efe1e4f6fcfb63be0e1e9406d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a9e0926d44515b24d0df0d53a3920acd",
+                "type": "single-choice",
+                "text": "Is the refusals log kept up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5ab3851e34bbddebe463df09e7f8262c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5578e67bb00ee8594dc47ac87d9cfc76",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9c43437f5afbc67498d19c0586947e9e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "706594fdd232c8dbf802b25d4ffaa256",
+                "type": "single-choice",
+                "text": "Are free drinking water and soft drinks offered?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "955109213196a13ee94152e9f7d219c1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1ecf35eb97ddf2f70b2bb20a28ae305d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "236257ab639cfbbab2446e96717ee1cb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9bb8c9520202d7f848ec389730ed8685",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "377b53d131fd1bf38be1611a9b6d05ba",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "4fd033049ce2a65434ac426d29afa2f5": [
+      "a5a8f4dac4e796990bcb3cc5379ece29"
+    ],
+    "544dbd8e83982e5684d21711cacf2a78": [
+      "b56a3e1977790c93569117bb31feb504"
+    ],
+    "d02b15bb3328e910b7b4a28fb88c1845": [
+      "8a0b54f1e4869732cf1d42a79b3ca18a"
+    ],
+    "5b191c6bc22237a338f058a1ceaee764": [
+      "42cf2d2a3011e3c14a842340f8b116ec"
+    ],
+    "5e139d1720876510274642ee0bc1c81d": [
+      "b80326f18892bac72761b1d62ddb0757"
+    ],
+    "04530b895c047ca1d1d2cc6d197a63a5": [
+      "184d7779666b298d69f92a5b5f0cfc92"
+    ],
+    "b93515f2958f22a18d5179ec3835e1be": [
+      "65663c76fe645405498d3c05c1e5ca73"
+    ],
+    "3ceab33f1b68acf7e85f7550df757e0d": [
+      "e7dc6139c88bfb159f6068143aab8c86"
+    ],
+    "1a5391b3d48828c756887b52afa0d91e": [
+      "f0652fa7fb85a05f2004e06665240892"
+    ],
+    "a9e0926d44515b24d0df0d53a3920acd": [
+      "5ab3851e34bbddebe463df09e7f8262c"
+    ],
+    "706594fdd232c8dbf802b25d4ffaa256": [
+      "955109213196a13ee94152e9f7d219c1"
+    ],
+    "377b53d131fd1bf38be1611a9b6d05ba": "Line clean overdue by three days; booked for Monday."
+  }
+}

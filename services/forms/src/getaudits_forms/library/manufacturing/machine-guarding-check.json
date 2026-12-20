@@ -1,0 +1,356 @@
+{
+  "id": "machine-guarding-check",
+  "industry": "manufacturing",
+  "name": "Machine guarding check",
+  "description": "A check of guards, interlocks and emergency stops on machines in a work area.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "cb1fbc426d149c5e4e0badbd9e144bbd",
+        "title": "Machine guarding check",
+        "sections": [
+          {
+            "id": "412b0a5a167f4a6703b4ee673bd3e479",
+            "title": "Guards",
+            "questions": [
+              {
+                "id": "63b80880d4a5bb4c72c20f38c72234a1",
+                "type": "single-choice",
+                "text": "Are fixed guards in place and secured?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1021b8037d187ebee5152a9258ab1852",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6d3f6c0fa8a38d89ee138423ddc81203",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "e128a66fc042007f53e4c59093820c67",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f28c82abdf224c7df9292a40a36a62cd",
+                "type": "single-choice",
+                "text": "Are guards free of damage and gaps?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "39c6c0fbd10cdd81d09c97ce32df25df",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d21b3e26e5bea55cbcea5460e9796d55",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5075fd105c38a3f8b64e9a6150053078",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dcdf7a4ad6bc2432a383978bef36dc3e",
+                "type": "single-choice",
+                "text": "Do interlocked guards stop the machine when opened?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e0ce7d1832443aa8a39806a13a870642",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b7f092a5c2b239e716ac8e01f03400a8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9ff8a40bf78673db60136da785118dfb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6ed2b8203a4693c3332bc840f6e53538",
+            "title": "Controls",
+            "questions": [
+              {
+                "id": "3c0b2a59a206b68a856a96544b73e7ea",
+                "type": "single-choice",
+                "text": "Do emergency stops work when tested?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8b05f5894af2892514c78cdf0464d53d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "07e0a741a04fcbc3a7c09b3b68e4c0fc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "d466d410dbd7c9507878a185996b707a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "df942aca896ffb4e8b27c208eeeb891e",
+                "type": "single-choice",
+                "text": "Are controls labelled clearly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8f528b137807fd355468d7cd555c097e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ead76d626cb6ad61dc90d1b287f3dd22",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9b624b6fffc02f074adf7d19a365e025",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9cca70dcd1ddef4b6f341afb40aa4a43",
+                "type": "single-choice",
+                "text": "Are two hand controls and light curtains working where fitted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4d80a9da12d74b07834dbab915997598",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bfde574fe4a95ddf7fd7a613b2670704",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "21d699383e64801f003f54dd8d161f73",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "feed21da90f5299b27b24f749661813f",
+            "title": "Use",
+            "questions": [
+              {
+                "id": "ea7e1fbd4d23af458fbace6c7c2b849c",
+                "type": "single-choice",
+                "text": "Are operators trained for the machine?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "48913c6b156029dd6533b100f6c082e1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0f9d50676e665a4b15ce4f81a5cb14b7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bc00c0e71ac8bd4ab7038d669036ca66",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3312ed9f7c0afe0d94f9d45e23b8a93c",
+                "type": "single-choice",
+                "text": "Are lock off procedures followed for cleaning and clearing jams?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7ef6f79ec72abb1854074a17f41214b6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5784f406b409ae71893e85d321b31c58",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a8c12c70b9c99118c38830918842f01e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c5e361e79256fe4dc2c6a2e7a1f7ca50",
+                "type": "single-choice",
+                "text": "Is the area around the machine marked and clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5c2f8a16d44b9802a873ae0889150ec0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "96d8be264aa79ea7dc41fa25389614e5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dc0623a4ec9df8ce22803e884d6d178d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f8c9a8997ef039f486b51afc8cddc25e",
+                "type": "single-choice",
+                "text": "Housekeeping around machines",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8f46ccf6c0ac24d1aab88c414a80941b",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "2834392b5ea0a578ef52c43810807d93",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "e36f624f2c7a295abf3f6ad958850d90",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "89db92f5957a7dc5e821c7d007156c97",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "76bfb1f55b8d259e48b78810d0618f50",
+                "type": "text",
+                "format": "long",
+                "text": "Machines stopped and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "63b80880d4a5bb4c72c20f38c72234a1": [
+      "1021b8037d187ebee5152a9258ab1852"
+    ],
+    "f28c82abdf224c7df9292a40a36a62cd": [
+      "39c6c0fbd10cdd81d09c97ce32df25df"
+    ],
+    "dcdf7a4ad6bc2432a383978bef36dc3e": [
+      "e0ce7d1832443aa8a39806a13a870642"
+    ],
+    "3c0b2a59a206b68a856a96544b73e7ea": [
+      "07e0a741a04fcbc3a7c09b3b68e4c0fc"
+    ],
+    "df942aca896ffb4e8b27c208eeeb891e": [
+      "8f528b137807fd355468d7cd555c097e"
+    ],
+    "9cca70dcd1ddef4b6f341afb40aa4a43": [
+      "4d80a9da12d74b07834dbab915997598"
+    ],
+    "ea7e1fbd4d23af458fbace6c7c2b849c": [
+      "48913c6b156029dd6533b100f6c082e1"
+    ],
+    "3312ed9f7c0afe0d94f9d45e23b8a93c": [
+      "7ef6f79ec72abb1854074a17f41214b6"
+    ],
+    "c5e361e79256fe4dc2c6a2e7a1f7ca50": [
+      "5c2f8a16d44b9802a873ae0889150ec0"
+    ],
+    "f8c9a8997ef039f486b51afc8cddc25e": [
+      "8f46ccf6c0ac24d1aab88c414a80941b"
+    ],
+    "76bfb1f55b8d259e48b78810d0618f50": "E-stop on press 4 slow to latch; maintenance replaced it before restart."
+  }
+}

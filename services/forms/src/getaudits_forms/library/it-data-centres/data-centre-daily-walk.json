@@ -1,0 +1,422 @@
+{
+  "id": "data-centre-daily-walk",
+  "industry": "it-data-centres",
+  "name": "Data centre daily walk",
+  "description": "A daily walk of a data hall checking power, cooling, fire protection, security and housekeeping.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "482f0f365a304c6c03efd9ddce83cbaf",
+        "title": "Data centre daily walk",
+        "sections": [
+          {
+            "id": "b8f7bf7abf211b502b1e96b89b12d59a",
+            "title": "Power",
+            "questions": [
+              {
+                "id": "c40df06dfeabf3fe2d7f9d7ffab80f00",
+                "type": "single-choice",
+                "text": "Are UPS units online with no alarms?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c0da2a7ded29dd10591130c9acbab939",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d872337cbe05cbf2190d993d7d95be5e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0d9ce87630a468b6eb3037c553eca41b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "287c9328a8752e5b78b936f5bf9638bc",
+                "type": "single-choice",
+                "text": "Are generators on standby with fuel levels recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "068aa75efafcb46e4cdc7b511564660a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e4cc37ca0d2e98694815a5a9dfc5cd39",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ae361be68ff65b90238bd6e6cb55e10f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "34a4a104595898d7d3a87e22f18ff665",
+                "type": "single-choice",
+                "text": "Are rack power loads within limits?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1be4a8af19601a9ff0795c541fb2632e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "34a7b7ce053f082a14067e65bc64ff70",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ceeba278216db1e06f56d2dd626a5cda",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ec95bc3fdaeed7ded8d06490983d1058",
+            "title": "Cooling",
+            "questions": [
+              {
+                "id": "2b0afdfebbd46ad99dedd10e7a00c29a",
+                "type": "single-choice",
+                "text": "Are cooling units running with no alarms?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c5ba93601687011bde6c17fef22ee89b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "804176448aa830772463ed355f00c4b3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7edaa804b7e296d5203a5c42f7f8bfd3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "89e932487d70e2be5cff65312e78524a",
+                "type": "single-choice",
+                "text": "Are hot spots within the agreed temperature range?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "410c43527ce6eddc8a32da7a264a5426",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b0e753d791dd3d6d9d5bf5aa8a5475ab",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "256a4c91dee7dc7d32a5d051ec578fa1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c55b22b03dac14e26505e31e141c98d2",
+                "type": "single-choice",
+                "text": "Is humidity within range?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d5451ee4e36e6a68488385c82de408f6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3a35fc922184c1fe04a4ebfed6675c8d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1108f4b5f812cd6405748c047820a30c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9a7403d9f516f9626cae0ef36a3d5039",
+                "type": "single-choice",
+                "text": "Are blanking panels fitted in empty rack spaces?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3600dc2968c1cdbe5ecd6d0b528fa880",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e4a721f554a28c43f773a8f511e9a177",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4e2a18b65ccf1e7f70296548f754c6a4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bcc8252accf1edef3f36aebaa43e28e1",
+            "title": "Fire and security",
+            "questions": [
+              {
+                "id": "56b2182262aa3934298b23be25c8ec61",
+                "type": "single-choice",
+                "text": "Is the fire suppression system armed with no faults?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7afecbe31b895a17b0c9a122066ae38e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f46df8e56030d440ce0fbe660c06f83d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "873e3feeedb6328aa5dc7111fc06af8a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "78e4960e98e7e2167acf600e0a369c7c",
+                "type": "single-choice",
+                "text": "Are doors closed and access logs reviewed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c5da917a2aa323eab7316d7955bfb885",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "17a19892595c35a8330a5a540e87130e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ec80a4090320edcb9ef7ed4762dfa6ed",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c25802645020d43d901d8fa1f8f47368",
+                "type": "single-choice",
+                "text": "Are visitors escorted and signed in?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "75e0be70a0dbbf16bdb6ac4e7ddeb685",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3a903a53114c92c1e2e2ba37da7363cb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f959add6069bc74ffa649ee36e4c4282",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4b4dd2198d59ed98ca393954a29f907a",
+            "title": "Housekeeping",
+            "questions": [
+              {
+                "id": "f2d0c56ee065d2b24bb23182755a77eb",
+                "type": "single-choice",
+                "text": "Is the floor free of boxes, packaging and cables?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "986e1be267150144264f9cc8ea77d634",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "578b0b32230c2434bdc5f91241d2fe7e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "64549e6e8a5b918cc27c71458cdbfbca",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4e949eebc6153e98b3a67892adcfbc24",
+                "type": "single-choice",
+                "text": "Cable management",
+                "required": true,
+                "options": [
+                  {
+                    "id": "321c1b50da50688644dcafa3a44d9ab0",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "972f0a5459a5c918ed7835674015e9cd",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "934a30cd9492284c6a1c69b8455b8235",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c36c704a804711afecded40841354299",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "e16bfe3de4a072b7b990a036e2d4d933",
+                "type": "text",
+                "format": "long",
+                "text": "Alarms and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "c40df06dfeabf3fe2d7f9d7ffab80f00": [
+      "c0da2a7ded29dd10591130c9acbab939"
+    ],
+    "287c9328a8752e5b78b936f5bf9638bc": [
+      "068aa75efafcb46e4cdc7b511564660a"
+    ],
+    "34a4a104595898d7d3a87e22f18ff665": [
+      "1be4a8af19601a9ff0795c541fb2632e"
+    ],
+    "2b0afdfebbd46ad99dedd10e7a00c29a": [
+      "c5ba93601687011bde6c17fef22ee89b"
+    ],
+    "89e932487d70e2be5cff65312e78524a": [
+      "b0e753d791dd3d6d9d5bf5aa8a5475ab"
+    ],
+    "c55b22b03dac14e26505e31e141c98d2": [
+      "d5451ee4e36e6a68488385c82de408f6"
+    ],
+    "9a7403d9f516f9626cae0ef36a3d5039": [
+      "3600dc2968c1cdbe5ecd6d0b528fa880"
+    ],
+    "56b2182262aa3934298b23be25c8ec61": [
+      "7afecbe31b895a17b0c9a122066ae38e"
+    ],
+    "78e4960e98e7e2167acf600e0a369c7c": [
+      "c5da917a2aa323eab7316d7955bfb885"
+    ],
+    "c25802645020d43d901d8fa1f8f47368": [
+      "75e0be70a0dbbf16bdb6ac4e7ddeb685"
+    ],
+    "f2d0c56ee065d2b24bb23182755a77eb": [
+      "986e1be267150144264f9cc8ea77d634"
+    ],
+    "4e949eebc6153e98b3a67892adcfbc24": [
+      "321c1b50da50688644dcafa3a44d9ab0"
+    ],
+    "e16bfe3de4a072b7b990a036e2d4d933": "Row C cold aisle reading high; cooling engineer called."
+  }
+}

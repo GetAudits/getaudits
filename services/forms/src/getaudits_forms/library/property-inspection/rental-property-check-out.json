@@ -1,0 +1,357 @@
+{
+  "id": "rental-property-check-out",
+  "industry": "property-inspection",
+  "name": "Rental property check out",
+  "description": "A room by room check at the end of a tenancy, compared with the check in, with meter readings and keys.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "2d95e4821ffde1f1598e682747556707",
+        "title": "Rental property check out",
+        "sections": [
+          {
+            "id": "00c5eb0f9b804ee95bb9a9e600df5334",
+            "title": "Rooms",
+            "questions": [
+              {
+                "id": "4dd11dbfac718446e779ba3fcc0ea1b8",
+                "type": "single-choice",
+                "text": "Walls, ceilings and floors",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4f82cd92227fdcc8e72cc60bd3c7a630",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "176ec9777e81f6c283305296740eb9e7",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "06f4b0093927a89b37900eea9464199b",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "3ded6b81dedc563d32bc53d7aa25ad4d",
+                "type": "single-choice",
+                "text": "Kitchen and appliances",
+                "required": true,
+                "options": [
+                  {
+                    "id": "547d1d7da34b6c0bea690d92f50441af",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "98aa86276e3bd3e492741e25b5f4883b",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "2ad9b9c5109d70d49e56a277becbe8f3",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "f67c9402d2d024663d29a5b1f5d47c44",
+                "type": "single-choice",
+                "text": "Bathrooms",
+                "required": true,
+                "options": [
+                  {
+                    "id": "14226688d54c65af35ad2396b49a3d3d",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "edbfeea041c9468b8e4f82f6e64f68ef",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "7d5af708be22ecd5590f5a8dfbaa60d4",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "135fa42d3c01be6afe3fca867782fe01",
+                "type": "single-choice",
+                "text": "Is the property free of damage beyond fair wear and tear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "214236e2a845449317afd6445d6f3b95",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "17d92140b108ec1eb3483d16776a293e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "1e95ab08d0390759d3c2563847b3a756",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "42a2a222472b7dc2999186e919cd9ccc",
+            "title": "Contents",
+            "questions": [
+              {
+                "id": "f7b24b7b5082549377328e1669782b4e",
+                "type": "single-choice",
+                "text": "Are all listed furniture and items present?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d6bba1b7165b984577d36eb07d2a1c50",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3b482f01f74e5142c72cde7f519164de",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8f586c6b6a22cd64461bf036ab1d25b2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "046b467ca6fdbadd662ad4715c96caa4",
+                "type": "single-choice",
+                "text": "Has the tenant's own property been removed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5cd100df7c73c5332f182bcf7dea1657",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6cede967d74e29dbe671cd05eaefb3a3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "65acb30df7cd544de901d98107828d5d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "710c623a6c65facf5b6667461eb67959",
+                "type": "single-choice",
+                "text": "Is the property clean to the standard at check in?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a7d59c0a8c0efe4dc28c8c9f22917952",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "91483f5529e4624dbad8670b472d4fae",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "80f812fca9d7914a036d80a6625dc4ab",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "12d4eab32166b5f54ad5de3fd19e1d28",
+            "title": "Handover",
+            "questions": [
+              {
+                "id": "8917645124046d3a78bda89451c3a531",
+                "type": "single-choice",
+                "text": "Have all keys and fobs been returned?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e20788cad6b069608d3fa8f53317a863",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b28da6903da708129a66b9df5c8d4ef7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "74bba7a04fc9f256b07679f2e57148b4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ef6b545c71cf788435fde3a121bc5b84",
+                "type": "single-choice",
+                "text": "Have meter readings been recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "31aefa6f5e62ba2b139572db851a467c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1f04a298b339f3cd4ff492b2ea200407",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aaf63491f94e5d834af02af748a0de5f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "223253209b23f3434c24c6a1a6a7718b",
+                "type": "single-choice",
+                "text": "Are smoke and carbon monoxide alarms working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d130f6c0853e2cb4a5b906d317e5ddac",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cc2a25811f9cb5b3a604f17fb2271988",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3058634dc1561c656c66336056f2b021",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e417d342903bd0a21a1434b0c5fbdaf9",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "958fcfa662d8117e266496dd5adbc93d",
+                "type": "text",
+                "format": "long",
+                "text": "Differences from the check in"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "4dd11dbfac718446e779ba3fcc0ea1b8": [
+      "4f82cd92227fdcc8e72cc60bd3c7a630"
+    ],
+    "3ded6b81dedc563d32bc53d7aa25ad4d": [
+      "2ad9b9c5109d70d49e56a277becbe8f3"
+    ],
+    "f67c9402d2d024663d29a5b1f5d47c44": [
+      "14226688d54c65af35ad2396b49a3d3d"
+    ],
+    "135fa42d3c01be6afe3fca867782fe01": [
+      "214236e2a845449317afd6445d6f3b95"
+    ],
+    "f7b24b7b5082549377328e1669782b4e": [
+      "d6bba1b7165b984577d36eb07d2a1c50"
+    ],
+    "046b467ca6fdbadd662ad4715c96caa4": [
+      "5cd100df7c73c5332f182bcf7dea1657"
+    ],
+    "710c623a6c65facf5b6667461eb67959": [
+      "a7d59c0a8c0efe4dc28c8c9f22917952"
+    ],
+    "8917645124046d3a78bda89451c3a531": [
+      "e20788cad6b069608d3fa8f53317a863"
+    ],
+    "ef6b545c71cf788435fde3a121bc5b84": [
+      "31aefa6f5e62ba2b139572db851a467c"
+    ],
+    "223253209b23f3434c24c6a1a6a7718b": [
+      "d130f6c0853e2cb4a5b906d317e5ddac"
+    ],
+    "958fcfa662d8117e266496dd5adbc93d": "Oven not cleaned; cost of cleaning to be discussed with the tenant."
+  }
+}

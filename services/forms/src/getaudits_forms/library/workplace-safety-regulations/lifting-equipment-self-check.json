@@ -1,0 +1,355 @@
+{
+  "id": "lifting-equipment-self-check",
+  "industry": "workplace-safety-regulations",
+  "name": "Lifting equipment self check (LOLER themes)",
+  "description": "A self check of cranes, hoists, lifts and lifting accessories, based on the main themes of the LOLER regulations.",
+  "version": 1,
+  "standardNamed": true,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "5c5017ce1e7b86edd59967a2fb9bb05c",
+        "title": "Lifting equipment self check (LOLER themes)",
+        "sections": [
+          {
+            "id": "672fab7a4f9692569da9eb101e16a7ed",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "5724f3c444e20a1883716654cfc67c7d",
+                "type": "single-choice",
+                "text": "Is each item marked with its safe working load?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "956fbae29e468fb5ce89ce3b63c84e11",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7fecc049caba401a94e888c9e48dc346",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0fbfbffb207bb48845697ee46eb3a996",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ad1165dd306ad41f50c4f68095c4d164",
+                "type": "single-choice",
+                "text": "Is there a register of all lifting equipment and accessories?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ca035925bdea59caf97a3821bf2d6ded",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ee81cf6da4e3477c2eda50674524db3f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "65ca241da19b41dc0890e73ead8ed534",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7f18413ac3acb5a26c87c1df76e108c6",
+                "type": "single-choice",
+                "text": "Is each item's thorough examination report current?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3952961ed7318cceab9fcf8dd655f62e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dd37052f7b00585667f4187566fa44d0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "7a5f518c86b205bb0835ce697d6fed80",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "408967a1ada20fe8a7faf4850e2d3246",
+                "type": "single-choice",
+                "text": "Are defects from the last examination put right?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4399a3bc1a695cd13c6c9865ed307bf3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "365ba239c0240d7e7bb0259d0d18fb28",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d90f1b0b863ec069a723a9b47e5fb9c2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2b7a7dd60cfb3025b715039b6d5acffe",
+            "title": "Planning lifts",
+            "questions": [
+              {
+                "id": "22f1237602d0837863b6940ab6d22ea9",
+                "type": "single-choice",
+                "text": "Are lifts planned by a competent person?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9a3e6ec4804288c50bf339da65a756a7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c210b7b9db10fd1d3b4bb16327d57881",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "83f8020eb9de5ca0b4d9b972ed496896",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9157fd3f8611acd69d537a6286c6953e",
+                "type": "single-choice",
+                "text": "Are lifting plans available for complex lifts?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "db12d69b8ae4a23c45f5d2f5174ab6f6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "718553c23b7f5e6cb05cc830c994515d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "390c9580b6277e8a68f1b8f9f9e436be",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c44d7140372e59f314dfa418d1a117df",
+            "title": "Use",
+            "questions": [
+              {
+                "id": "a87298db38f609223ca6ddee90f73dad",
+                "type": "single-choice",
+                "text": "Are slings, shackles and hooks checked before use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "54729016d5779dfe1f901effa69a1435",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c98647551cf97627903ce9f6f02390e8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "b090e902cece02dc6b3deca5b9579682",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5bccb59750f7da481a97944868dd45ce",
+                "type": "single-choice",
+                "text": "Are operators trained for the equipment?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1036583c69067c12b73fc3bc41b2db71",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "39660c5bcf2145905a68a049a380397b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9310f63b8a99e201d854d4eeab1f3337",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "584200fc9dc6f881d6d34a70ce8f5fbe",
+                "type": "single-choice",
+                "text": "Is the area below a lift kept clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fdf3fb141febba1ea908d4d1898c49e0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f6ca2405ae699229b38489c906a8f6b7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2a289dd8dc0a80173b6b9fe3e3b5b98b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7b7bad11d0bf3d5b7bd4ddd7d9690657",
+                "type": "single-choice",
+                "text": "Is damaged equipment quarantined?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "051c787ab8b3a919c90cc46417e41fa6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4e8681a7584936327d7603d928157770",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ed1f46bd2c9197013cbd7f09bdd27c21",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1da3a2394f24427e0c06e26eb6918393",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "189b9fd5d9d23dd4ab155eb120182fdf",
+                "type": "text",
+                "format": "long",
+                "text": "Strengths and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "5724f3c444e20a1883716654cfc67c7d": [
+      "956fbae29e468fb5ce89ce3b63c84e11"
+    ],
+    "ad1165dd306ad41f50c4f68095c4d164": [
+      "ca035925bdea59caf97a3821bf2d6ded"
+    ],
+    "7f18413ac3acb5a26c87c1df76e108c6": [
+      "dd37052f7b00585667f4187566fa44d0"
+    ],
+    "408967a1ada20fe8a7faf4850e2d3246": [
+      "4399a3bc1a695cd13c6c9865ed307bf3"
+    ],
+    "22f1237602d0837863b6940ab6d22ea9": [
+      "9a3e6ec4804288c50bf339da65a756a7"
+    ],
+    "9157fd3f8611acd69d537a6286c6953e": [
+      "db12d69b8ae4a23c45f5d2f5174ab6f6"
+    ],
+    "a87298db38f609223ca6ddee90f73dad": [
+      "54729016d5779dfe1f901effa69a1435"
+    ],
+    "5bccb59750f7da481a97944868dd45ce": [
+      "1036583c69067c12b73fc3bc41b2db71"
+    ],
+    "584200fc9dc6f881d6d34a70ce8f5fbe": [
+      "fdf3fb141febba1ea908d4d1898c49e0"
+    ],
+    "7b7bad11d0bf3d5b7bd4ddd7d9690657": [
+      "051c787ab8b3a919c90cc46417e41fa6"
+    ],
+    "189b9fd5d9d23dd4ab155eb120182fdf": "Two chain slings past their examination date; quarantined until examined."
+  }
+}

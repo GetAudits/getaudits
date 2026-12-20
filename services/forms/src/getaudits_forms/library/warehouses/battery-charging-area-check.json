@@ -1,0 +1,355 @@
+{
+  "id": "battery-charging-area-check",
+  "industry": "warehouses",
+  "name": "Battery charging area check",
+  "description": "A check of the area where forklift and equipment batteries are charged.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "d20805b82c03354068c51457b92fde82",
+        "title": "Battery charging area check",
+        "sections": [
+          {
+            "id": "3396d03293250c3bd1fa20e8d105ae06",
+            "title": "Area",
+            "questions": [
+              {
+                "id": "7718dc27452d82663e2e657822461b37",
+                "type": "single-choice",
+                "text": "Is the area ventilated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d842753b3c54bc379065d8e08fa2c379",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "47f207672873f1208d7c83725e38b1e6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "772cfa6ed6698360b89d3cc5e8202b27",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ad4f92ca0687ba086a2affb8e0f94516",
+                "type": "single-choice",
+                "text": "Are no smoking and hazard signs displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5c0655a48a61d4a0092c10d5462f9e18",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "464ec6e3f0f595d32ae556d1b790c735",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1e4759376be7d1e6a8d07e408e948743",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "394ae89d1ef4991b624b95634c03cda4",
+                "type": "single-choice",
+                "text": "Is the area free of stored materials?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b6b6cae033527b70947a001977415258",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e35fb0ce943464b47b4dce273e120fc8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bc3e11d7f8e8c436df0ad9ed2c9b63f0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4b0b1fba76ee25eb8c573675d0b918f4",
+            "title": "Charging",
+            "questions": [
+              {
+                "id": "3753e25a2129e2bb0189fe29a86a29aa",
+                "type": "single-choice",
+                "text": "Are chargers and leads in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5e4dfcb3e31f707f87b46653ad05d7c5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1905c70d43f625e209498a21055d6544",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "675418cf4b34c41bbf81ce3054d159c2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "203b540947a5738751a5de3497040eb0",
+                "type": "single-choice",
+                "text": "Are batteries topped up and checked as scheduled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "66e1d13996b13a9594cc820d14ef2796",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e060d9f9367e2ef6ddaef6bb4fb329b9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "e27bd81b6b3ebdf0bfe82c3dd6a7f449",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7a7f6faad8ec9aeec56e7530069a2679",
+                "type": "single-choice",
+                "text": "Are battery changing aids in good order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3df9c9631679b813c0818e7c0739b678",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c967c69b641322b3fc1dd9c8d8ceff4f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "308428278432d339b18578a6290a889b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5886caa4d9ffb7897f3c5d341571e384",
+            "title": "Emergency",
+            "questions": [
+              {
+                "id": "8c3a5fa7ef28cc60ba31a11c5eaac797",
+                "type": "single-choice",
+                "text": "Is eye wash available and in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "260993c0ff84f9e61f382cba4f279163",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6e991d6fa5236b5718bde94e90797555",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2dd6c8e706d450e2cfe0817f62d86abc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fc0947f6727cfd4f651c91f020b2a23e",
+                "type": "single-choice",
+                "text": "Is a spill kit for battery acid nearby?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6a5cf95436e6ee638c5ae2a0f5bfa119",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fc4e2305142a9a67c3683bed23acd4d6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "32e6fef840159a966b44539080edf01a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "21b8b0ec62377db2553ad3ebbabf3991",
+                "type": "single-choice",
+                "text": "Is a suitable extinguisher nearby?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c03bd0a6c6058c9265986d3d55aaf07c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f8cc097af07face1373ce913f5ff4a05",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "03d766693cedb8619c01e3dbabafaa7b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f216a7a9fa90918db362c38b9cff17d9",
+                "type": "single-choice",
+                "text": "Are protective gloves and goggles available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3b6426c6cc56220f69c0162f2f238841",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9668fb145857aa17bb0f0c05a4d038a7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6baed3a7d3185bb77986be1e7aa10824",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9995d0ec6c0705555eb9294635131ebf",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "d699805374b12f9004eb2f80a283cf44",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "7718dc27452d82663e2e657822461b37": [
+      "d842753b3c54bc379065d8e08fa2c379"
+    ],
+    "ad4f92ca0687ba086a2affb8e0f94516": [
+      "5c0655a48a61d4a0092c10d5462f9e18"
+    ],
+    "394ae89d1ef4991b624b95634c03cda4": [
+      "b6b6cae033527b70947a001977415258"
+    ],
+    "3753e25a2129e2bb0189fe29a86a29aa": [
+      "5e4dfcb3e31f707f87b46653ad05d7c5"
+    ],
+    "203b540947a5738751a5de3497040eb0": [
+      "e060d9f9367e2ef6ddaef6bb4fb329b9"
+    ],
+    "7a7f6faad8ec9aeec56e7530069a2679": [
+      "3df9c9631679b813c0818e7c0739b678"
+    ],
+    "8c3a5fa7ef28cc60ba31a11c5eaac797": [
+      "260993c0ff84f9e61f382cba4f279163"
+    ],
+    "fc0947f6727cfd4f651c91f020b2a23e": [
+      "6a5cf95436e6ee638c5ae2a0f5bfa119"
+    ],
+    "21b8b0ec62377db2553ad3ebbabf3991": [
+      "c03bd0a6c6058c9265986d3d55aaf07c"
+    ],
+    "f216a7a9fa90918db362c38b9cff17d9": [
+      "3b6426c6cc56220f69c0162f2f238841"
+    ],
+    "d699805374b12f9004eb2f80a283cf44": "Watering log not filled for two weeks; added to the shift checklist."
+  }
+}

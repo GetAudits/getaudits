@@ -1,0 +1,391 @@
+{
+  "id": "forklift-pre-use-check",
+  "industry": "manufacturing",
+  "name": "Forklift pre-use check",
+  "description": "An operator's check of a forklift truck at the start of each shift.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "9d834d02899efd26dfb088f789f578d6",
+        "title": "Forklift pre-use check",
+        "sections": [
+          {
+            "id": "234ba55fa0fc3afdd03444610128edab",
+            "title": "Walk round",
+            "questions": [
+              {
+                "id": "3096e3530cbbce3161ae340fd4100331",
+                "type": "single-choice",
+                "text": "Are forks, chains and mast free of damage and wear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "776bbfa8bc06b88a576c881a2cdccbab",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3f262abdb1a7d5c453bac3410b39f81f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "c332ce2ca5d54b4a16c44b3d269fd01e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e18c183709e486a2427db0332d7d14f2",
+                "type": "single-choice",
+                "text": "Are tyres in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fc49d147eaf106b40aeaefadb371d9a8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9735fd5f61e451a43d11cc8f06181347",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fe3a36616d12249e8f0a862ef38cadf6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "92c624533769b8d41aee961569c967e4",
+                "type": "single-choice",
+                "text": "Is the truck free of leaks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ed89080bb30e16f42fb529632205c9cd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9fb120084cba282409ad73352745d526",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a90bdbb970ab6ee37ebbbd45923d1f21",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "155e1cdfa38eaeb22e8f60f81db40f1a",
+                "type": "single-choice",
+                "text": "Is the load plate readable?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b0b1d1c1fe349b26ffd95c4379deace0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3253bbd59f9e6f0f8f7ef9addde0cf30",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f0396031146240d7220231b2eb2516b9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7ee86d114dd11c7641da6ad1f9f73f9b",
+            "title": "Controls",
+            "questions": [
+              {
+                "id": "d2994cf5beaaabc1014be5b990a26079",
+                "type": "single-choice",
+                "text": "Do the brakes and parking brake work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8f21c0673a8f38d2650cbaaa51c0fe2d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8cc19e467b30b2e95a405b206fc42eba",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6579a7b970827dfa2189442b0f7cfe31",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6df2d8e34ea22047f864f55211a7e337",
+                "type": "single-choice",
+                "text": "Do the steering and hydraulic controls work smoothly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d1bf8811ae270d71d178252728d25e49",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e7a0c7173c6f33eeee39bbc5091704ae",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e99dcb9ff9853d1a07ebe3359f95b74d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0e80d09d88b953fbbb81031b233e3a06",
+                "type": "single-choice",
+                "text": "Do the horn, lights and reversing alarm work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "80dea77453c22e0c5fde3d2e200ffa31",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "358310e074a1f5933534637c242bad5d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "bf498edc4eb2810cc682f96f32b2f617",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "df063ee400e90c5ba51c6c1d543fe588",
+                "type": "single-choice",
+                "text": "Is the seat belt working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "033f436d9f264ec7939a94a3896e49ae",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5a0f46f1eb757386161bba55a810c5c8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "de6c35ad6f36acc1c77c955c7f609413",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9b4d848790b5b18181a1cbf5b3220418",
+            "title": "Power",
+            "questions": [
+              {
+                "id": "d77f2f3d82155a273d4767d0abae8927",
+                "type": "single-choice",
+                "text": "Is the battery charged or fuel level enough for the shift?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5c15ff61ae9dfddfeeb9993bade59746",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2b8b8211dd6f067bc0b4fba7db7d11b3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "26ead2012716c92f6268febaec5f6a8c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dc1ab62a1bbe914e984b7417b51b1e45",
+                "type": "single-choice",
+                "text": "Are battery leads and gas fittings in good order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2d84881cc7624373a0ecf34117b5ba81",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "35fdaa30d3db24acc1699acff7e2582c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "78e80c2b9c57f2eaeef7914282738dc4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1930f789f00ac28286c2ff6701965462",
+            "title": "Operator",
+            "questions": [
+              {
+                "id": "db62fe773c017e8ccc18bd303089d47a",
+                "type": "single-choice",
+                "text": "Is the operator authorised for this truck?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "59e4be4765bc7ea867e0a81a7e57a0c6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6117aa90e205edf2900fdaea6964226e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "703dd0724d0e3b734f77191dd363cc3d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c12331e16ad44b0f1333694994d0d2db",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "bb4fe2dd5cffda0bed287cf651793887",
+                "type": "text",
+                "format": "long",
+                "text": "Defects and who was told"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "3096e3530cbbce3161ae340fd4100331": [
+      "776bbfa8bc06b88a576c881a2cdccbab"
+    ],
+    "e18c183709e486a2427db0332d7d14f2": [
+      "fc49d147eaf106b40aeaefadb371d9a8"
+    ],
+    "92c624533769b8d41aee961569c967e4": [
+      "ed89080bb30e16f42fb529632205c9cd"
+    ],
+    "155e1cdfa38eaeb22e8f60f81db40f1a": [
+      "b0b1d1c1fe349b26ffd95c4379deace0"
+    ],
+    "d2994cf5beaaabc1014be5b990a26079": [
+      "8f21c0673a8f38d2650cbaaa51c0fe2d"
+    ],
+    "6df2d8e34ea22047f864f55211a7e337": [
+      "d1bf8811ae270d71d178252728d25e49"
+    ],
+    "0e80d09d88b953fbbb81031b233e3a06": [
+      "358310e074a1f5933534637c242bad5d"
+    ],
+    "df063ee400e90c5ba51c6c1d543fe588": [
+      "033f436d9f264ec7939a94a3896e49ae"
+    ],
+    "d77f2f3d82155a273d4767d0abae8927": [
+      "5c15ff61ae9dfddfeeb9993bade59746"
+    ],
+    "dc1ab62a1bbe914e984b7417b51b1e45": [
+      "2d84881cc7624373a0ecf34117b5ba81"
+    ],
+    "db62fe773c017e8ccc18bd303089d47a": [
+      "59e4be4765bc7ea867e0a81a7e57a0c6"
+    ],
+    "bb4fe2dd5cffda0bed287cf651793887": "Reversing alarm not working; truck tagged out and reported."
+  }
+}

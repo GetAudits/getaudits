@@ -1,0 +1,362 @@
+{
+  "id": "warehouse-housekeeping-walk",
+  "industry": "warehouses",
+  "name": "Warehouse housekeeping walk",
+  "description": "A walk of a warehouse looking at aisles, floors, waste and storage.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "19ba1377cbf5fa44f8b1f116d68caaef",
+        "title": "Warehouse housekeeping walk",
+        "sections": [
+          {
+            "id": "6c4e63dcad1ecf5eeeef38b662a72056",
+            "title": "Aisles and floors",
+            "questions": [
+              {
+                "id": "4347e2601093bb4c08cb90aa3128f9ec",
+                "type": "single-choice",
+                "text": "Are aisles clear of pallets and waste?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4e080fad153911118e9103348c407759",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9438a8a8ef22f56ef791aff0a3ac5e79",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "e9b12e2043453ae0dfb329f6dc82d369",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3532c2b426fcbedae64afa91ae271a6d",
+                "type": "single-choice",
+                "text": "Is the floor clean and free of spills?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cba9e2a8cac5cf80238a7ce715a3126c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ff6e9bb5b49a2ad2211f44f540829434",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "de7946c98f620dce8e4128c38be22369",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ae2ce56a3dbabe2d6d4c9a718c0ed198",
+                "type": "single-choice",
+                "text": "Are floor markings visible?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f041d5ead847f6883496c82f29d91877",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6efade26a4147e838c9bf46798174f75",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "242fa00efdcbf1a37c96b576fc6d9e77",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "47d5d349b2e2b9a4130710f82f24d8d2",
+            "title": "Storage",
+            "questions": [
+              {
+                "id": "5e4bdba04724a9dbf8f826480ea9cedd",
+                "type": "single-choice",
+                "text": "Are pallets stored inside marked areas?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a52c9dd93f0dde4470ab41ea0c4628ca",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6c91ec2415889f024e4b1004510c50c0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a654d140779fb9c862f72d13a6c6a1b1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5d34bce531772eef67ff8b8a8ca63542",
+                "type": "single-choice",
+                "text": "Are damaged pallets removed from use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a289671820a16c17578e64c8d3be6781",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "61d0903522bf26cc7d0f24adae30f576",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "90f6ee1cced5fe7a8a48af7252ebf658",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "76f8f05f973be0ac57450cf4bfb7847a",
+                "type": "single-choice",
+                "text": "Is stock stored square and stable?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3e6cd4b8eb566ebae1118e94fc4f7053",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a06496fff9c7e21dbd923b2d61b438ea",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c79d626930d25d623b6a21dde092ba92",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3397e9eaa6155bad2cca71db1b049c80",
+            "title": "Waste",
+            "questions": [
+              {
+                "id": "7239fd30699bfe0af173619333a73415",
+                "type": "single-choice",
+                "text": "Are waste bins and balers emptied?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a175af5373ed84d4de27f56fee51cac1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f448928230c283f10bdabade1108f3d8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9336578cc0fe08c271980df0229b4253",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ae43c1c880c83cb1042a80f902af2f91",
+                "type": "single-choice",
+                "text": "Is waste separated for recycling?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4b19b0cb0329c1e62b71d9a9eb554807",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ec23c6f9a4ffb23032159f8c73103acc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ff24e131f1982947d28924b4efbef14b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3b866507c1d9966fbe7773b34d2c3007",
+            "title": "General",
+            "questions": [
+              {
+                "id": "6ea6d1eda6a102ec7cb8197316f3c422",
+                "type": "single-choice",
+                "text": "Overall tidiness",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ed0c0f0000481fadece97142492d60f3",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "d13cb96aa0377c48b37feac68e574691",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d38f10f72da19c4373f199a4ad769267",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "c74e4a6adc33ef47847b547aa3812ebb",
+                "type": "single-choice",
+                "text": "Are fire exits and extinguishers clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d899c2abfebf2c860746128b285c515c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ec677b2fc555c88c175fe6630f6d80a2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "97e4e08c564c6c1cb63747ebaa6583a6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a5869d178821949f3fdb2ef6e18b88eb",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "9ecae3f27d5d96b00c9d16d9f594563a",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "4347e2601093bb4c08cb90aa3128f9ec": [
+      "4e080fad153911118e9103348c407759"
+    ],
+    "3532c2b426fcbedae64afa91ae271a6d": [
+      "cba9e2a8cac5cf80238a7ce715a3126c"
+    ],
+    "ae2ce56a3dbabe2d6d4c9a718c0ed198": [
+      "f041d5ead847f6883496c82f29d91877"
+    ],
+    "5e4bdba04724a9dbf8f826480ea9cedd": [
+      "a52c9dd93f0dde4470ab41ea0c4628ca"
+    ],
+    "5d34bce531772eef67ff8b8a8ca63542": [
+      "61d0903522bf26cc7d0f24adae30f576"
+    ],
+    "76f8f05f973be0ac57450cf4bfb7847a": [
+      "3e6cd4b8eb566ebae1118e94fc4f7053"
+    ],
+    "7239fd30699bfe0af173619333a73415": [
+      "a175af5373ed84d4de27f56fee51cac1"
+    ],
+    "ae43c1c880c83cb1042a80f902af2f91": [
+      "4b19b0cb0329c1e62b71d9a9eb554807"
+    ],
+    "6ea6d1eda6a102ec7cb8197316f3c422": [
+      "ed0c0f0000481fadece97142492d60f3"
+    ],
+    "c74e4a6adc33ef47847b547aa3812ebb": [
+      "d899c2abfebf2c860746128b285c515c"
+    ],
+    "9ecae3f27d5d96b00c9d16d9f594563a": "Broken pallets in aisle 12; removed to the scrap bay."
+  }
+}

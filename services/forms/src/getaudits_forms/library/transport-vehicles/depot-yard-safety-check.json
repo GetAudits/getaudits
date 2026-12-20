@@ -1,0 +1,391 @@
+{
+  "id": "depot-yard-safety-check",
+  "industry": "transport-vehicles",
+  "name": "Depot yard safety check",
+  "description": "A check of a vehicle depot's yard: traffic routes, parking, fuelling and pedestrian safety.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "b2586a32482539071a51df8b1bed112b",
+        "title": "Depot yard safety check",
+        "sections": [
+          {
+            "id": "8340e5c76f674bd6c90905acfbacfc15",
+            "title": "Traffic",
+            "questions": [
+              {
+                "id": "07f51b3879fd1dbbd5cf7d58038c7e67",
+                "type": "single-choice",
+                "text": "Are traffic routes marked and signed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4c47c76050dc7ea650b249fe25f64504",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "100fb3366d5917eeef29b6d7c66a1518",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a8857e7ae340398e3a631bee704c9d51",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "84767b7074bc516026e1ec970ef4f25b",
+                "type": "single-choice",
+                "text": "Is a speed limit set and shown?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "db2c242d13dce65cf3fdf4f10fd5e047",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0d0d59ab51710ba6b76389f93ca31588",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "220a2d3157f4fabe6f5e3970240ce742",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "eb014595939318e4b6a9282cf0881a6d",
+                "type": "single-choice",
+                "text": "Are reversing areas controlled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "10b4c8ce3ed249c2c3e74dfa2567de85",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "29514fd167e87bebd93c0d1ace945307",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "da9c3f83eeb86b3118f57e482eab0255",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d642a2c7af05a693b7d4347b7147d153",
+            "title": "Pedestrians",
+            "questions": [
+              {
+                "id": "6cd0a62e1d1afc2522bd91f28d44418f",
+                "type": "single-choice",
+                "text": "Are walkways marked and kept apart from vehicles?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f4946c60edba309cfb62b632a80489cb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "64d40dfb9108cd0aedd2655292179dce",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "7b9d7c7bcc829e428c61fdb606e38652",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "57a308c30e0368351ab4d60bdc80b699",
+                "type": "single-choice",
+                "text": "Are high visibility clothes worn in the yard?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0c14880519aabc09af09c5ba7862e80e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1c5bae8036e3fd6e8784dc917d70cb2e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7b74561a47459d60191c94e9027a18fc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "14cc8086a1e5f8ff277a324a376fb957",
+                "type": "single-choice",
+                "text": "Is lighting adequate across the yard?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b69dd19083a9eac3988fb9647f16598b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "78125b944c2031e493136269cbf96076",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2cfcf470a4f2fa003eeae33b5a966f14",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "f45d9b0d5f003822901401ee958deef7",
+            "title": "Fuelling and washing",
+            "questions": [
+              {
+                "id": "1a27c80b7a9a5f6222f30b3a6095ab36",
+                "type": "single-choice",
+                "text": "Is the fuel area free of spills with a spill kit nearby?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ce11b7b9529341c51adb3580402404b0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f7641be5d01005cb135b5784506fe72b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ea1bb139b8c27985e8db36bab5cda42a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cd9717e48f7ac697406c874ef3b6cbc2",
+                "type": "single-choice",
+                "text": "Are fuel tanks bunded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "75e0b308b7a6e1be98b0178f84478e64",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "189f525c01b2aef7745c6cc7cedfe991",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "29358fc0158569f305f275679262d49a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "71d92cbf2dddafab098f0088440990ad",
+                "type": "single-choice",
+                "text": "Does the wash bay drain properly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1b250dbbdc55167a9762ca84879ff11a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5a81a248214638c430e68e9d17bd980a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "10a0b66fc9c5b2e6c532f6a5e57e9f65",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "077a50555adc644e421301c7044236d1",
+            "title": "General",
+            "questions": [
+              {
+                "id": "c95a3510a68becae520d9ee7d629a644",
+                "type": "single-choice",
+                "text": "Housekeeping",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8ff1f3716ffb4bb230187f6ff188b37f",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "948fe91214fcedfd7678890af224d46a",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "44f768f81c4e10af077174115071898b",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "e82937d0d9152b5ef6eb0ad3d766b0e0",
+                "type": "single-choice",
+                "text": "Is the yard surface free of potholes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b2f4bdaf4671034767a069deb6df3315",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4bcf81dada483d5e257c36331bafffdb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5ab4ff4b6a8b8a30abc877717a8d2cfd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "abbf2a3c971bdeb6bc114694dd89de4a",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "e8307025d253b307c6aedea85e803a01",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "07f51b3879fd1dbbd5cf7d58038c7e67": [
+      "4c47c76050dc7ea650b249fe25f64504"
+    ],
+    "84767b7074bc516026e1ec970ef4f25b": [
+      "db2c242d13dce65cf3fdf4f10fd5e047"
+    ],
+    "eb014595939318e4b6a9282cf0881a6d": [
+      "10b4c8ce3ed249c2c3e74dfa2567de85"
+    ],
+    "6cd0a62e1d1afc2522bd91f28d44418f": [
+      "64d40dfb9108cd0aedd2655292179dce"
+    ],
+    "57a308c30e0368351ab4d60bdc80b699": [
+      "0c14880519aabc09af09c5ba7862e80e"
+    ],
+    "14cc8086a1e5f8ff277a324a376fb957": [
+      "b69dd19083a9eac3988fb9647f16598b"
+    ],
+    "1a27c80b7a9a5f6222f30b3a6095ab36": [
+      "ce11b7b9529341c51adb3580402404b0"
+    ],
+    "cd9717e48f7ac697406c874ef3b6cbc2": [
+      "75e0b308b7a6e1be98b0178f84478e64"
+    ],
+    "71d92cbf2dddafab098f0088440990ad": [
+      "1b250dbbdc55167a9762ca84879ff11a"
+    ],
+    "c95a3510a68becae520d9ee7d629a644": [
+      "8ff1f3716ffb4bb230187f6ff188b37f"
+    ],
+    "e82937d0d9152b5ef6eb0ad3d766b0e0": [
+      "b2f4bdaf4671034767a069deb6df3315"
+    ],
+    "e8307025d253b307c6aedea85e803a01": "Walkway paint worn at the gatehouse; repaint booked."
+  }
+}

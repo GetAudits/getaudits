@@ -1,0 +1,392 @@
+{
+  "id": "patient-environment-check",
+  "industry": "healthcare",
+  "name": "Patient environment check",
+  "description": "A walk of a ward or clinic looking at cleanliness, privacy, safety and information for patients.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "45dca204ae7dc612b8ab9382ef98ec6f",
+        "title": "Patient environment check",
+        "sections": [
+          {
+            "id": "aa6776807b42a3be1a91e25450328972",
+            "title": "Cleanliness",
+            "questions": [
+              {
+                "id": "63f2ae954790e120d5c19187d55d06c9",
+                "type": "single-choice",
+                "text": "Bed spaces and chairs",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d92869071b52b10696220486939602b9",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "9ed4bbaf4e80d6e22cfbef1571b1a4cb",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "65a980fab8c82f9f8ade16ff25d1b88c",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "ea047d11f335d73ba0f88da46ff26135",
+                "type": "single-choice",
+                "text": "Bathrooms and toilets",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4fd2560938aae03065286c0bfcc0528f",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "298e9bf3afedecd7c2c4d2774b3b00d2",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c03a5766c4fdab7979219f2a1681c0cb",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "2eb226911a70e6f621844f4193023016",
+                "type": "single-choice",
+                "text": "Is equipment labelled as cleaned?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bb4f0d3bb4d36fad470303f2f9428288",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b5e51bb64e27154b5ea03ce37d9c7ef9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9b0b75d187d7d87d838cfd0febd3eab4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b132c87c7125f8ab29d52d96cca7027e",
+            "title": "Privacy and dignity",
+            "questions": [
+              {
+                "id": "66b19dc8c69c4909a6d04081d8ef564d",
+                "type": "single-choice",
+                "text": "Do curtains and screens close fully?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "17e3d11aeb1aa3d2ed93259e8f4ed6c4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "33708089f697a47226b9164207685738",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dc0731bc8a171b9bd693176ad1d622de",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4fe4ea7d5fc718d1328d12efbfc7423f",
+                "type": "single-choice",
+                "text": "Are patient details kept out of public view?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "31ca516ef6e0a93305a5c8b03945f187",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f78f3375b7462b2f56988dc97f397728",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dee3febcb0010241ef9c7f465246a33a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4524b7ae77cf1bdd36ccc3dd8a127603",
+                "type": "single-choice",
+                "text": "Are single sex areas kept?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c37b6ba68f2cd5215d4bc231d61601be",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f362d5eee7108942f615303987b92380",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4dddf56b55a1ee2d5d4dc948e0697fb8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "11c4339d4d81de356a0d0fff0b0f8709",
+            "title": "Safety",
+            "questions": [
+              {
+                "id": "0b92c5de3b7698a608e2587618f75f8f",
+                "type": "single-choice",
+                "text": "Are call bells within reach of each patient?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9f0515fa2d777f8835aea796b8e00969",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4df3095caf0874864fd268261690103e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "85000831f96efa3c3badbb49a04f347a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "08656f53325e81f07a7b056976ab838f",
+                "type": "single-choice",
+                "text": "Are floors and walkways clear of hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "00070c69763187b87c1445d6f0b413f1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "06ddff6e9ea2bab08c2259b652ae345e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "10eaab7e0b4e45cf3b052083a0221ac9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1433a555a65dc2f9eceddd0d2940b536",
+                "type": "single-choice",
+                "text": "Are sharps bins safe and not over full?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b0669847d07175a66e587505fce8a88b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0ffb599e0d87267caa0553a3aed57191",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4cfb110dd2f2dd49943184b77289d5ba",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a5b711fc1662788608479a5bf3ba85b9",
+            "title": "Information",
+            "questions": [
+              {
+                "id": "9f67938655894831b5294b3a3bd25cba",
+                "type": "single-choice",
+                "text": "Are visiting times and contact details displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "37852995b2104393ec8407970ab4588e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d3a9c520e3a07942af6919f5dae17fde",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3c6fd515ade0fee4e0097844f7e4da82",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "efa559d08dfdfdcc319e5609c5367306",
+                "type": "single-choice",
+                "text": "Is information on how to raise a concern displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "38f2da0d0a6466e531e5f271e712fcf0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cdc3a4e024c728908b1c404cb09b4665",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "73470faf1becee600135d05c0ffd8b92",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3276f74dd599fa55a635e5cbd8fb15a8",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "81531eba1866acafca0bb3ff076f52cd",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "63f2ae954790e120d5c19187d55d06c9": [
+      "d92869071b52b10696220486939602b9"
+    ],
+    "ea047d11f335d73ba0f88da46ff26135": [
+      "c03a5766c4fdab7979219f2a1681c0cb"
+    ],
+    "2eb226911a70e6f621844f4193023016": [
+      "bb4f0d3bb4d36fad470303f2f9428288"
+    ],
+    "66b19dc8c69c4909a6d04081d8ef564d": [
+      "17e3d11aeb1aa3d2ed93259e8f4ed6c4"
+    ],
+    "4fe4ea7d5fc718d1328d12efbfc7423f": [
+      "31ca516ef6e0a93305a5c8b03945f187"
+    ],
+    "4524b7ae77cf1bdd36ccc3dd8a127603": [
+      "c37b6ba68f2cd5215d4bc231d61601be"
+    ],
+    "0b92c5de3b7698a608e2587618f75f8f": [
+      "9f0515fa2d777f8835aea796b8e00969"
+    ],
+    "08656f53325e81f07a7b056976ab838f": [
+      "00070c69763187b87c1445d6f0b413f1"
+    ],
+    "1433a555a65dc2f9eceddd0d2940b536": [
+      "b0669847d07175a66e587505fce8a88b"
+    ],
+    "9f67938655894831b5294b3a3bd25cba": [
+      "37852995b2104393ec8407970ab4588e"
+    ],
+    "efa559d08dfdfdcc319e5609c5367306": [
+      "38f2da0d0a6466e531e5f271e712fcf0"
+    ],
+    "81531eba1866acafca0bb3ff076f52cd": "Bay B toilet needed cleaning; domestic team called."
+  }
+}

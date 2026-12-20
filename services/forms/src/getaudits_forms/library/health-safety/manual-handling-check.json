@@ -1,0 +1,355 @@
+{
+  "id": "manual-handling-check",
+  "industry": "health-safety",
+  "name": "Manual handling check",
+  "description": "A check of lifting, carrying, pushing and pulling tasks and the aids people use for them.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "c1d9d70dfd3adfd0118e9f70f662dd1c",
+        "title": "Manual handling check",
+        "sections": [
+          {
+            "id": "c4ed434c308422e2281e85f17a9eb2dc",
+            "title": "Tasks",
+            "questions": [
+              {
+                "id": "a05ea619f54ba5e117490aa0e1bdb9c9",
+                "type": "single-choice",
+                "text": "Have tasks with heavy or awkward loads been assessed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8daf010359af2a20a15ad5b9c0ecb5dd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "73879d7a2c762d44113384480e5add16",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e1b6eedc5297d1331ec5b66d45a0b39e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "57afc1985ea24d94517ce93048271b16",
+                "type": "single-choice",
+                "text": "Are loads marked with their weight where it helps?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "116cb6cd6c5cd93420ca246b5414eb95",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9a235a551dfe1963b27482bde4843170",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "eccb8993593ca17875635b33c5c9480e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a3ffbe1c3630f26e45b17920dea6589c",
+                "type": "single-choice",
+                "text": "Are heavy items stored between knee and shoulder height?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "60771897e251a171f6207951e6f6bd25",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e98c4d259621193c88dc535bcf8e57bf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ec3111b5934fb6becc46ce91a4dc5884",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ffbac18434f813ecd99c73821f34e1a3",
+            "title": "Aids",
+            "questions": [
+              {
+                "id": "b92f1d7d19f4643c096e1fa6df824ecc",
+                "type": "single-choice",
+                "text": "Are trolleys, lifts and hoists available where needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "329b17092ed74fd540185e4c7fd02aa0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4cac70a9d93874996fab26a263ce0b91",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c96dce553cecc729147348f8dddd006d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3625ee2b37ac81a90acc2d480837f501",
+                "type": "single-choice",
+                "text": "Are handling aids in good repair?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "dc3272a6ebd96516b286a2722c9e574d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "019ae7638a8737529adde4e43dc24828",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "36264ca9db177a3c97b0ca52d435105a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cd2a508618a547519c907d3057f99e06",
+                "type": "single-choice",
+                "text": "Are people using the aids provided?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2861988eee121f7f9dd85d05abc04e8d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b2154f3b4949dc4b9bac70f63265e029",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "baac7d8f72e981ab76b4598262848fda",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "32e2dc68004ed950eeeb78d0e598d74f",
+            "title": "People",
+            "questions": [
+              {
+                "id": "36ebeed5c317d62d58d5d783b5c8228c",
+                "type": "single-choice",
+                "text": "Have people had manual handling training?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "77fe6971f80f8c5c973cb114fbd5827f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5443731183fd89ed0dc4d459ef8ea7c5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "52cc9a3748f9665511b405ee55778466",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d2e85d4c361f7890097e5dfbbc8f60ed",
+                "type": "single-choice",
+                "text": "Are people seen using good technique?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a5dec81c9e39cb2db2f1ebe03b3a26dd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "784266e4c526a989d2120c348a88122c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ef4669ef01649daba7e5a3fdc995a0e4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dbb8786e7e6a3be04f1c339665803d87",
+                "type": "single-choice",
+                "text": "Are aches and injuries reported and followed up?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e73821e1523f9167757eb16cee597a0f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4aaa339df5424af78f4ecc9228fff4a5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fdcc963eb2d400ba4b03dec69e8e6b5e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5c5b40b8cdc6256a1ec9b0b4921e87ef",
+                "type": "single-choice",
+                "text": "Housekeeping of floors and routes",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ddef3dac2885295f1716fcebc90ab639",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "ae0d60baa8b580027bad91c0272c89c2",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "9e3ba60521a54be0e9f1329e30b77802",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ecad871089d8c759f9c720ffe7d16136",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "3404aa625dc32a7d0b6380711f8faacd",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "a05ea619f54ba5e117490aa0e1bdb9c9": [
+      "8daf010359af2a20a15ad5b9c0ecb5dd"
+    ],
+    "57afc1985ea24d94517ce93048271b16": [
+      "116cb6cd6c5cd93420ca246b5414eb95"
+    ],
+    "a3ffbe1c3630f26e45b17920dea6589c": [
+      "60771897e251a171f6207951e6f6bd25"
+    ],
+    "b92f1d7d19f4643c096e1fa6df824ecc": [
+      "329b17092ed74fd540185e4c7fd02aa0"
+    ],
+    "3625ee2b37ac81a90acc2d480837f501": [
+      "019ae7638a8737529adde4e43dc24828"
+    ],
+    "cd2a508618a547519c907d3057f99e06": [
+      "2861988eee121f7f9dd85d05abc04e8d"
+    ],
+    "36ebeed5c317d62d58d5d783b5c8228c": [
+      "77fe6971f80f8c5c973cb114fbd5827f"
+    ],
+    "d2e85d4c361f7890097e5dfbbc8f60ed": [
+      "a5dec81c9e39cb2db2f1ebe03b3a26dd"
+    ],
+    "dbb8786e7e6a3be04f1c339665803d87": [
+      "e73821e1523f9167757eb16cee597a0f"
+    ],
+    "5c5b40b8cdc6256a1ec9b0b4921e87ef": [
+      "ddef3dac2885295f1716fcebc90ab639"
+    ],
+    "3404aa625dc32a7d0b6380711f8faacd": "Pallet truck wheel damaged; taken out of use and repair ordered."
+  }
+}

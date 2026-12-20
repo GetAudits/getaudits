@@ -1,0 +1,386 @@
+{
+  "id": "planned-maintenance-check",
+  "industry": "facilities-services",
+  "name": "Planned maintenance check",
+  "description": "A monthly check that building services are maintained on schedule and faults are closed.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "b07066a5fd370bef972875c60ee013d9",
+        "title": "Planned maintenance check",
+        "sections": [
+          {
+            "id": "b76ac1c96c1bc3734dd163896f35467c",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "65e6bf398f65176ef8f9eb67ea75a0bd",
+                "type": "single-choice",
+                "text": "Is the planned maintenance schedule up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2d048ee285e54e613b55718ba68d64c3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6d5c4aae0ff7ac39c16db96b9deb4345",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dfd14bdee483daebb432bccc8301a954",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fa7e601a63e6601d1ee5fef546c02678",
+                "type": "single-choice",
+                "text": "Were all tasks due this month completed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ccce7da12b3ce892071733a2c0a0151c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "05e73516a50c6b3b0bbcb251b88e0158",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "191e62cf11d2a218d1351d1b93cd68be",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0df64b647cecab94de7708486d7d2609",
+                "type": "single-choice",
+                "text": "Are overdue reactive jobs followed up?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "79926095b4e482251e048294c6b4c879",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "61f9958ad2f026cb155bd6da6a78fa6a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "298217b404e655b9a4c5ceabc5e28465",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b56136fe743f8bb5323b098a955b523c",
+            "title": "Building services",
+            "questions": [
+              {
+                "id": "daf1ffac822b608fccccb7fd616dd9b2",
+                "type": "single-choice",
+                "text": "Was emergency lighting tested this month?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cf3fa15eb815e42ad2609afd1afaf524",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ca6a46184aaaf482d6e8f17611ec1b1f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2ef0c991595fb776d8c4b50a6f9f4141",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3cb0f1beea991e3e21b5e9b676417342",
+                "type": "single-choice",
+                "text": "Was the fire alarm tested each week?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "681f9be13dadaaa9c7416ca86370967f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "02b7f2138e9d30f52bb6d47ba71dc87a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "30681eb30dd94a8b5b35de45449c4426",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1d33306281f4d7a99805801867b9619a",
+                "type": "single-choice",
+                "text": "Are water temperatures checked and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5cc7dc3337d0b25f8f6c5350ef4df675",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9e13e2381888aa761b1d38763987b2d8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3fe749f074281882699bfcad821af128",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "25ec413b233ffa1b59fda6f6bf0d6ccd",
+                "type": "single-choice",
+                "text": "Are lifts serviced and their last check on file?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1e9cc0544b32e2cb293f77dba03e738b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c0abbfb8bbb2f531e3fcb44459f5680c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "98d4b8f643e8710265eb94e523ef0c4e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a2b1469f836e5794e4e9550e8e51daae",
+                "type": "single-choice",
+                "text": "Are air handling filters changed on schedule?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "34d7e153aaa580ea7c627d942c15c6a3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "eaa226f58c70d59cb099497d8e580e5d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aa59c5dc5a02ad1b49dbdfbff51fa04c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "caab270c7bdad1a17376e1ef93868efb",
+            "title": "Plant rooms",
+            "questions": [
+              {
+                "id": "7d684f644305669097b4695a79f84e55",
+                "type": "single-choice",
+                "text": "Are plant rooms locked, clean and free of storage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3c75bf82b3f8eeb58023783551e2735a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "460ebbca699bfa4992319d0d231dac70",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "721833c1015faa2ae7d067f572fe3544",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e85ce8800714a71bf721b3f7ae33f585",
+                "type": "single-choice",
+                "text": "Are leaks and unusual noises reported?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4646db455f903fcf584f9a0f711d07a7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c5be5207993b795295482a7e00dd68d8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e4c9003ca7070cc482bd543e58d2cedf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e297ddbd81ded31f6e909375c89b0317",
+                "type": "single-choice",
+                "text": "General condition of plant",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9063ed9574e689a8914547bac21a299c",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "7be7d3c2e500b4309f3295d0bd7e3bd3",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "f6725870d37d2f9ab1df2c0af956af49",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2b123f1779404a3afd7408b71a5e652f",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "b966f369d7f7cbc57c6933e97af4da7b",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "65e6bf398f65176ef8f9eb67ea75a0bd": [
+      "2d048ee285e54e613b55718ba68d64c3"
+    ],
+    "fa7e601a63e6601d1ee5fef546c02678": [
+      "05e73516a50c6b3b0bbcb251b88e0158"
+    ],
+    "0df64b647cecab94de7708486d7d2609": [
+      "79926095b4e482251e048294c6b4c879"
+    ],
+    "daf1ffac822b608fccccb7fd616dd9b2": [
+      "cf3fa15eb815e42ad2609afd1afaf524"
+    ],
+    "3cb0f1beea991e3e21b5e9b676417342": [
+      "681f9be13dadaaa9c7416ca86370967f"
+    ],
+    "1d33306281f4d7a99805801867b9619a": [
+      "5cc7dc3337d0b25f8f6c5350ef4df675"
+    ],
+    "25ec413b233ffa1b59fda6f6bf0d6ccd": [
+      "1e9cc0544b32e2cb293f77dba03e738b"
+    ],
+    "a2b1469f836e5794e4e9550e8e51daae": [
+      "34d7e153aaa580ea7c627d942c15c6a3"
+    ],
+    "7d684f644305669097b4695a79f84e55": [
+      "3c75bf82b3f8eeb58023783551e2735a"
+    ],
+    "e85ce8800714a71bf721b3f7ae33f585": [
+      "4646db455f903fcf584f9a0f711d07a7"
+    ],
+    "e297ddbd81ded31f6e909375c89b0317": [
+      "9063ed9574e689a8914547bac21a299c"
+    ],
+    "b966f369d7f7cbc57c6933e97af4da7b": "Two filter changes slipped; contractor booked for next week."
+  }
+}

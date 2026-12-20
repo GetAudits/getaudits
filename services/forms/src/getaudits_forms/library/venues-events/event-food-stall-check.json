@@ -1,0 +1,391 @@
+{
+  "id": "event-food-stall-check",
+  "industry": "venues-events",
+  "name": "Event food stall check",
+  "description": "A check of a food or drink stall at an event: hygiene, temperatures, gas and fire safety.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "bf4700c9d22de8083449cce0d9946c89",
+        "title": "Event food stall check",
+        "sections": [
+          {
+            "id": "5dde508192f39bd58d72b4f2f516bc9c",
+            "title": "Hygiene",
+            "questions": [
+              {
+                "id": "5db84f8ae11dd3212c79677c3c67cf76",
+                "type": "single-choice",
+                "text": "Is there hand washing with hot water and soap?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b6ed4f1043f078a6166386d92c846f66",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7714f4443dec4dd51482711fb08909c9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "59f0ee729840683316772f9f7fae46d8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1ffbe7ff3251fe50d96e26a85195da1d",
+                "type": "single-choice",
+                "text": "Are food handlers in clean clothes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "acd8c16331780cdc58daa23754106673",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2099fff251cb1a50371b641e08cffa31",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9183c06383367238d4546e404b6e84b9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6ba2cc5dc8a1eec9fe0c7cb776fc178d",
+                "type": "single-choice",
+                "text": "Is food covered and kept off the ground?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "004bfad97319e5101a55469f03fdcecb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9d10f9750f2361fc6e80b1d6ad6d7819",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2f6b1a43b04490aee2db4c1723884697",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "84cf666709ad10b73633f5ab3822c144",
+            "title": "Temperatures",
+            "questions": [
+              {
+                "id": "6c9af167827cd8d40285d5b2f844b87e",
+                "type": "single-choice",
+                "text": "Are chilled foods kept cold and checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3b149eec8a051ee318f753600040840f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1378c77575156ed891c0d71c34ca22fd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "b34b7a18de0f241e09fa914be454282c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9d0951ad1177f2970d20592c363f6c68",
+                "type": "single-choice",
+                "text": "Are hot foods cooked and held hot?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "eedc1cfd394ca3572c7ef2000dc1982f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4be9f9ec93de809c5dafd02e16f3cae6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "12398dff6e29eca58b2123e9def96659",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bfec0dfac7958c4b2f0234a742e57cc7",
+                "type": "single-choice",
+                "text": "Is a probe thermometer available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ee4075965f195d951cb1777a7597e98d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0fc192a07d919866e022e64723431905",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a534354dd073a42d788a79dad71448ae",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5732728fc78640c2e1fc520353c730e5",
+            "title": "Gas and fire",
+            "questions": [
+              {
+                "id": "5d875a87947b0c52ac157e87f7e5633c",
+                "type": "single-choice",
+                "text": "Are gas bottles secured and hoses in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a4aeae4e6f912bbdf6403fee4a16e0b3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "30b602615c44fcbcde61c06d3e39f160",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "21e8af99013d29fc7324c8095c3e87be",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a75ca1115b167849c933ef976aa5a65a",
+                "type": "single-choice",
+                "text": "Is a fire extinguisher and blanket at the stall?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0d399ec40ed189e83493f8568bd02a56",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "eb890bd12873b007adaa7b4fb6275d64",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "23ad7619b4956d52f69ea61713370c6c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "62566097798aa0a66b810d04fa76aeb5",
+                "type": "single-choice",
+                "text": "Is there space between stalls?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fb6357caf214bb3407cf4e60b0484ff0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "35343637c822ecb305766ab6e6675cd3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "41508f3d9d5d4d320715766dc34235a2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2d331a3210a43c8b16d824e65d82136e",
+            "title": "Information",
+            "questions": [
+              {
+                "id": "8d8c72e5513f78f2ea6fffdb965866e2",
+                "type": "single-choice",
+                "text": "Is allergen information available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cca84ad0de3da9b394693e550ca554bd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "34ba1dca07ce0e045f1634977ea9d598",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "296bd59290bc170873d2ae478c705516",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d179008b96ff267c261eb1b7b17fc82f",
+                "type": "single-choice",
+                "text": "Are prices displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e3347a17cb8458bac3da06b1207fb2a3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "07860c5885d08f50f90d6b2ec43365e4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3b584113ac1699e6942729055268c2e5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3f738a1f879aa6097364570b76454671",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "36e1520d473591a58ebcf085c8dc7c66",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "5db84f8ae11dd3212c79677c3c67cf76": [
+      "b6ed4f1043f078a6166386d92c846f66"
+    ],
+    "1ffbe7ff3251fe50d96e26a85195da1d": [
+      "acd8c16331780cdc58daa23754106673"
+    ],
+    "6ba2cc5dc8a1eec9fe0c7cb776fc178d": [
+      "004bfad97319e5101a55469f03fdcecb"
+    ],
+    "6c9af167827cd8d40285d5b2f844b87e": [
+      "1378c77575156ed891c0d71c34ca22fd"
+    ],
+    "9d0951ad1177f2970d20592c363f6c68": [
+      "eedc1cfd394ca3572c7ef2000dc1982f"
+    ],
+    "bfec0dfac7958c4b2f0234a742e57cc7": [
+      "ee4075965f195d951cb1777a7597e98d"
+    ],
+    "5d875a87947b0c52ac157e87f7e5633c": [
+      "a4aeae4e6f912bbdf6403fee4a16e0b3"
+    ],
+    "a75ca1115b167849c933ef976aa5a65a": [
+      "0d399ec40ed189e83493f8568bd02a56"
+    ],
+    "62566097798aa0a66b810d04fa76aeb5": [
+      "fb6357caf214bb3407cf4e60b0484ff0"
+    ],
+    "8d8c72e5513f78f2ea6fffdb965866e2": [
+      "cca84ad0de3da9b394693e550ca554bd"
+    ],
+    "d179008b96ff267c261eb1b7b17fc82f": [
+      "e3347a17cb8458bac3da06b1207fb2a3"
+    ],
+    "36e1520d473591a58ebcf085c8dc7c66": "Cool box at 9 degrees; trader moved stock to the venue fridge."
+  }
+}

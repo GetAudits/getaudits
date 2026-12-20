@@ -1,0 +1,392 @@
+{
+  "id": "work-equipment-self-check",
+  "industry": "workplace-safety-regulations",
+  "name": "Work equipment self check (PUWER themes)",
+  "description": "A self check that work equipment is suitable, maintained, guarded and used by trained people, based on the main themes of the PUWER regulations.",
+  "version": 1,
+  "standardNamed": true,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "a4bfc8a85e2ef906303e4853d8592117",
+        "title": "Work equipment self check (PUWER themes)",
+        "sections": [
+          {
+            "id": "add2768848405aaaceabfbf95b999e47",
+            "title": "Suitability",
+            "questions": [
+              {
+                "id": "765b5c89790e81b6b035772de990acb7",
+                "type": "single-choice",
+                "text": "Is each item of equipment suitable for the job it is used for?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d3baa1fef231b1f2a8255f8dce6269e1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "47be21807fa5421405792feb5bba48db",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "48414ce73d9297cf9a7eb126fe9971c3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "03e75441a6a87386498914516530a4c3",
+                "type": "single-choice",
+                "text": "Is equipment marked with the right safety information?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c60f14d6699aa2c04ff47f2cf1b449fd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ac00d56186cab4db388ce8d7c07c407b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2bfb3d731e957500a8de960d2d4beffc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "836400eb4d66386d5fbb6bc35e9188f9",
+            "title": "Maintenance and inspection",
+            "questions": [
+              {
+                "id": "5d02d2c3e40febd3c591b3e1e9aabec6",
+                "type": "single-choice",
+                "text": "Is there a maintenance schedule and is it followed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c951825c6cfbd19a03a66afe342f58de",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e63daaea37cbd9acba6f2bf89724352e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a8907c04d2d3a9b78095e5c8e62a69ec",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7607322ab6a820fc18582cdb5087a355",
+                "type": "single-choice",
+                "text": "Are inspections recorded where equipment can deteriorate?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5a59fab7c5ca35d89ced2603c46fbce4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "262d5a1c2d8eaa48b9859f7f034d8582",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "14b808c9c55a0fb8b8fe7a73e7539433",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3dd13d8c94a77517d7b79f28da07a1ae",
+                "type": "single-choice",
+                "text": "Is faulty equipment taken out of use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c42ad05a7564950e0f492c9b02521ebf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "eaec669bff7aca0a8dcac53e441c678b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0320e1c14f53e5a297ffa266d39139ac",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "083e0e962d171c32db308e0cde3b2c9d",
+            "title": "Safety features",
+            "questions": [
+              {
+                "id": "2ba63203276ea9301aebbd9fbe261d06",
+                "type": "single-choice",
+                "text": "Are dangerous parts guarded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "de7d8ea3d80c3cdf80bba5afc74b3a05",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f3c5e0443ccf5312d9187b64f6aba29a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "e3634aea5698b0e600120d352d5b1322",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ae91d587f85dd9d33308c6e8eabb3091",
+                "type": "single-choice",
+                "text": "Do stop controls and emergency stops work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d46f594ebd91b230feae8c5e2e85ed44",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6f28ee1eb0dc4c9d55a3d28972504894",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "907962e4d971d53ec8b8b4ede8421f46",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "09e291e67b0c985d584758a0e7b3fbd3",
+                "type": "single-choice",
+                "text": "Can equipment be isolated from its power?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "21d0cbbd4eba657a773397e57876c815",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ea5e37037af45783a8ffd918eff71222",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ec0f770abb63d40ebda3993c4648fe51",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b4a8fcb0aff805bb1931480f1e624000",
+            "title": "People",
+            "questions": [
+              {
+                "id": "9d71664df2b06e64eefc39c5faa43a95",
+                "type": "single-choice",
+                "text": "Are users trained and authorised?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e63200daa7cba7efb202e093f6f336e8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2a2b1ba7aa615ce760bca74a52ecb775",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f3509a07390c7dcb18a1cd950800871b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b838496905e41caf8b0bbc89e14cbf58",
+                "type": "single-choice",
+                "text": "Are written instructions available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b06950c7a15acdd18d47bdfc1e9fa908",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3feaff535cc5a8b472c9bc259d86dc40",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "85431fbe641b0152277dafc978000288",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fa8e817a643c8d096c5f396f4c4bfc45",
+                "type": "single-choice",
+                "text": "Condition of equipment overall",
+                "required": true,
+                "options": [
+                  {
+                    "id": "716fea1ddc6ccd88921dfcfae6f76d15",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "9e1fd47ae7f96bbd8e09ffa51ef8f70f",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c3dc5391cf4c9f41fe9e483c901c063e",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cb6038616dd7f1038d0dd52ea22dcaab",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "7e41c8b2505a6460968b5f91d1d0bfc8",
+                "type": "text",
+                "format": "long",
+                "text": "Strengths and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "765b5c89790e81b6b035772de990acb7": [
+      "d3baa1fef231b1f2a8255f8dce6269e1"
+    ],
+    "03e75441a6a87386498914516530a4c3": [
+      "c60f14d6699aa2c04ff47f2cf1b449fd"
+    ],
+    "5d02d2c3e40febd3c591b3e1e9aabec6": [
+      "c951825c6cfbd19a03a66afe342f58de"
+    ],
+    "7607322ab6a820fc18582cdb5087a355": [
+      "262d5a1c2d8eaa48b9859f7f034d8582"
+    ],
+    "3dd13d8c94a77517d7b79f28da07a1ae": [
+      "c42ad05a7564950e0f492c9b02521ebf"
+    ],
+    "2ba63203276ea9301aebbd9fbe261d06": [
+      "de7d8ea3d80c3cdf80bba5afc74b3a05"
+    ],
+    "ae91d587f85dd9d33308c6e8eabb3091": [
+      "d46f594ebd91b230feae8c5e2e85ed44"
+    ],
+    "09e291e67b0c985d584758a0e7b3fbd3": [
+      "21d0cbbd4eba657a773397e57876c815"
+    ],
+    "9d71664df2b06e64eefc39c5faa43a95": [
+      "e63200daa7cba7efb202e093f6f336e8"
+    ],
+    "b838496905e41caf8b0bbc89e14cbf58": [
+      "b06950c7a15acdd18d47bdfc1e9fa908"
+    ],
+    "fa8e817a643c8d096c5f396f4c4bfc45": [
+      "716fea1ddc6ccd88921dfcfae6f76d15"
+    ],
+    "7e41c8b2505a6460968b5f91d1d0bfc8": "Bench grinder checks not written down; log sheet introduced."
+  }
+}

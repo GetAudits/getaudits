@@ -1,0 +1,481 @@
+{
+  "id": "quality-management-self-check",
+  "industry": "management-standards",
+  "name": "Quality management self check (ISO 9001 themes)",
+  "description": "A self check of how an organisation runs quality, based on the main themes of ISO 9001: context, leadership, planning, support, operation, performance and improvement.",
+  "version": 1,
+  "standardNamed": true,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "87c8dda6bf36bcda2c8ff7c5b34b1e82",
+        "title": "Quality management self check (ISO 9001 themes)",
+        "sections": [
+          {
+            "id": "47f9fa575b5eebcab176a0238476df80",
+            "title": "Context and leadership",
+            "questions": [
+              {
+                "id": "fd30009d4e46ce76f11fa6ed540c30a3",
+                "type": "single-choice",
+                "text": "Have the organisation's purpose, issues and interested parties been reviewed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ca1c00b6eac200b96d1415b79a84dcee",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1b54c6cfec6304fa634d935be62f6494",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "25680e3e1af0301fb466dfd34405891b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7414fafa12a64c1a6e66f117807574fe",
+                "type": "single-choice",
+                "text": "Is there a quality policy that staff know about?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d36da9970d80895f08b60ed4d755bc07",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6441dd9d6f9e026ea098e7aa66bcae16",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "93167e8116fe128f5ac121b8a7b5cb31",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "166eae9b410b06796f5a104526f00dc4",
+                "type": "single-choice",
+                "text": "Are roles and responsibilities for quality written down?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0af5aaeb498d8bfd1ef718ca6ac99563",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b2bce0a515ab317c27e3ca539e4e06ac",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7bd61b68349ced331bce1aec1d1eb911",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e5ed5aaee6cd9432a18449258219ac7b",
+            "title": "Planning and support",
+            "questions": [
+              {
+                "id": "c0f23283d18da89f780d19ec6d670c6b",
+                "type": "single-choice",
+                "text": "Are risks and opportunities recorded with actions?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a6ab650ed5116a898e6a51a64e12157e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "207101a7ef0fbf700b7dd682c1d4a2bd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "83a87780a6cba2d25605706d91fd2fde",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "20e45c0b816b4a58ac81e863b180e92d",
+                "type": "single-choice",
+                "text": "Are quality objectives set and measured?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4d274d984f42e7a33ef30a82eca65992",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cb562671620ffbc948f19efe294459d6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a3b07330e39ee7788fe4c4a9a6ff4409",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7d78794f9261821987118b75e33fc2b0",
+                "type": "single-choice",
+                "text": "Are training records up to date for key roles?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3af73cf852fc5b3b506c8f73c4e09fc3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "818bb6c4bdb973fed2826e9fda5df7e8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "fe860a216ec4a35879a2702441ae6361",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c58b2311752632841d310f8dda4cab54",
+                "type": "single-choice",
+                "text": "Are documents controlled so only current versions are used?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0599841f82dd8a91c7a19a1640e4c88e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "47f92043097513abb5f323c3d552c09e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7023d9ab541151b7b97799ff2bd72507",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "361cdd1bd0cacc64a719164574916599",
+            "title": "Operation",
+            "questions": [
+              {
+                "id": "24c945df08bda821b94c2f5da03fcf3f",
+                "type": "single-choice",
+                "text": "Are customer requirements reviewed before accepting work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4cb37376cb88f824c522dd8d5712ff19",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dd66b06d5ad4867e7a102ac714244180",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "add09ca21a11b0cbaf3b2512299069a4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "02a61ee58c2412b5e404b79619d9011a",
+                "type": "single-choice",
+                "text": "Are suppliers evaluated and monitored?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fd2ee7b0b5fc00ef140ab06893c2f8f2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a7962262329169d9dc097e85179381d1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1403adc4bd59f94addf7a9bc20a9570a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9d6a3a52cc4b6aa43029b88f7d902470",
+                "type": "single-choice",
+                "text": "Are nonconforming outputs identified and controlled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c10c3588a2d72a51a51dc6e770451360",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c514353e55db7c82aaa8aed88096d7f1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8e6c56e68c54eec6a5d2bb9de753ec09",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fc947bfb46cc632f963f0b93f0171b16",
+            "title": "Performance and improvement",
+            "questions": [
+              {
+                "id": "32471161b2ffa59bb2c5625762c065c9",
+                "type": "single-choice",
+                "text": "Are internal audits carried out as planned?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4ba625f287a4672e4d4c397097f48720",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "aa4a1ae9353052850310cdce7b891756",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5e00f35522576ee3e034609d0289c1e6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "55fcdc083f71761c9d6e57574d8f6d6b",
+                "type": "single-choice",
+                "text": "Was a management review held in the last year?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c18e18d0ec2936132d00ce3eb14899f7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8e6279cfbf10397d2a845b17566df9a9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bf00857f52cfcb53a4573d016ceca995",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a7d62c78e9659dfe8fdeff1f1b76ebe8",
+                "type": "single-choice",
+                "text": "Are corrective actions closed and checked for effect?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "728bcd3e937b385ff1d796d6db258d9e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "014a449d0987f6f5622d05232c31e5b1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f21938fb87335eec5a5a8fed78b06dd5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fbd1e872a4354f3e5567270c11512151",
+                "type": "single-choice",
+                "text": "Customer feedback trend",
+                "required": true,
+                "options": [
+                  {
+                    "id": "41ce96d1656cb9cbe95d6a8d9d3d6906",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "07df3f8475213c0af6822eff14d4bf6e",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "ac49672920b8a98dd99b957dca4d9479",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "686e2a5764bd005f48db1cd0f8d0fce7",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "4de881568049e071fe55018609e737b0",
+                "type": "text",
+                "format": "long",
+                "text": "Strengths and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "fd30009d4e46ce76f11fa6ed540c30a3": [
+      "ca1c00b6eac200b96d1415b79a84dcee"
+    ],
+    "7414fafa12a64c1a6e66f117807574fe": [
+      "d36da9970d80895f08b60ed4d755bc07"
+    ],
+    "166eae9b410b06796f5a104526f00dc4": [
+      "0af5aaeb498d8bfd1ef718ca6ac99563"
+    ],
+    "c0f23283d18da89f780d19ec6d670c6b": [
+      "a6ab650ed5116a898e6a51a64e12157e"
+    ],
+    "20e45c0b816b4a58ac81e863b180e92d": [
+      "4d274d984f42e7a33ef30a82eca65992"
+    ],
+    "7d78794f9261821987118b75e33fc2b0": [
+      "818bb6c4bdb973fed2826e9fda5df7e8"
+    ],
+    "c58b2311752632841d310f8dda4cab54": [
+      "0599841f82dd8a91c7a19a1640e4c88e"
+    ],
+    "24c945df08bda821b94c2f5da03fcf3f": [
+      "4cb37376cb88f824c522dd8d5712ff19"
+    ],
+    "02a61ee58c2412b5e404b79619d9011a": [
+      "fd2ee7b0b5fc00ef140ab06893c2f8f2"
+    ],
+    "9d6a3a52cc4b6aa43029b88f7d902470": [
+      "c10c3588a2d72a51a51dc6e770451360"
+    ],
+    "32471161b2ffa59bb2c5625762c065c9": [
+      "4ba625f287a4672e4d4c397097f48720"
+    ],
+    "55fcdc083f71761c9d6e57574d8f6d6b": [
+      "c18e18d0ec2936132d00ce3eb14899f7"
+    ],
+    "a7d62c78e9659dfe8fdeff1f1b76ebe8": [
+      "728bcd3e937b385ff1d796d6db258d9e"
+    ],
+    "fbd1e872a4354f3e5567270c11512151": [
+      "41ce96d1656cb9cbe95d6a8d9d3d6906"
+    ],
+    "4de881568049e071fe55018609e737b0": "Training matrix two months out of date; HR to update before the next review."
+  }
+}

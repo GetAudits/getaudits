@@ -1,0 +1,361 @@
+{
+  "id": "driver-documents-check",
+  "industry": "transport-vehicles",
+  "name": "Driver documents check",
+  "description": "A periodic check that drivers hold the right licence and training, and that hours are kept.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "c235e1e0c1dc546331e7b571d3c8481a",
+        "title": "Driver documents check",
+        "sections": [
+          {
+            "id": "a9f3b04777244cd446cbc7ac7526ac60",
+            "title": "Licences",
+            "questions": [
+              {
+                "id": "72fd98c3a7841cbca487e5c76f720d52",
+                "type": "single-choice",
+                "text": "Has each driver's licence been checked in the last six months?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e0e8960a1786c356e782bfc08715e6c6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "85d5a606742c5cd6ff7b43a9db1d31a6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a83aaa476041a603f200391430b8d96f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "be9952187a698e58440461014d6c510e",
+                "type": "single-choice",
+                "text": "Does each driver hold the right category for their vehicle?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f1462b1c283403dbdd60a04add2a6cc8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "aae566013dcf41e3d4fb89c7b519e243",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "893bf49020336f99cc7902327146d73f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1cedc6fb4100b4db9d1dccde9d393355",
+                "type": "single-choice",
+                "text": "Are penalty points recorded and reviewed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d77da199ee47a69d01d80f6640eb5295",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bb849a01bffba5463d19021189f6fc86",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9ab25c42164b07080fe94bc20381f911",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "09705632f879246f7fa0b4579bb26623",
+            "title": "Training",
+            "questions": [
+              {
+                "id": "8d9c38871ac9bd6cdf9585e1b885ffb4",
+                "type": "single-choice",
+                "text": "Is each driver's required training in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b43bb4bc2aac8fbde0e0d743834a192e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "acb541c8ac68fb580e84a9b41519f17a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "83f731e7ab7b8bfb3b3ee44b90898321",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "786ae0956ed30e19f437b434e82743f0",
+                "type": "single-choice",
+                "text": "Have new drivers completed an induction?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "224c4c11515e4949d308a809f15bfd0a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b7ec7f5762c86d15b0ca8b20d9d4e60f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b41f9595c2d2e08b7785f552a029c4f3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "af683fc5c9bb90e39a91db1c4e2381e2",
+            "title": "Hours",
+            "questions": [
+              {
+                "id": "5510e4e30875857720b3c871245da2e7",
+                "type": "single-choice",
+                "text": "Are driving and rest hours recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "379c096d2a8b1611033574bfc8c658a6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2982988362c72a6adb4ac10b9abc40e0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5c60d4eb417f5ec023117c72a3ad4e75",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ea13861ed7ed571323da06a1cda32262",
+                "type": "single-choice",
+                "text": "Are hours within the limits that apply?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4b8fb7f0fcea03cb8d4e3d27a8aaa9ad",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "426ea67e23f4432d2d0db710a2559de2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b8422ce57945df0e39c4c34a1770a750",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "09300e16a5baa101284144b05ebb62b2",
+                "type": "single-choice",
+                "text": "Are infringements discussed with the driver?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ed8196a18216e7fb1139110c585f747f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c7d5869806141f7621bbd9c765343669",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fd15f621337b9c4a27e36eb26910d473",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4c87208e0bbf70f653bf0b49be9df631",
+            "title": "Health",
+            "questions": [
+              {
+                "id": "10c85a5ada8f9fa34e3fdf3a02b82d25",
+                "type": "single-choice",
+                "text": "Are drivers asked to report health changes that affect driving?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8cd82abaa82c2de5873a2a1fe5d3daeb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "098903157be309b1b0ee3d6250ccddc3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fd3de878f857c5e183a0504b535ab0ba",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6df8cd09646e9ac0f34787efb02e64c2",
+                "type": "single-choice",
+                "text": "Driver awareness of reporting rules",
+                "required": true,
+                "options": [
+                  {
+                    "id": "529190e0f47edbea2404da37857d9980",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "2c8bbb068c9a11ce4ed242daf06ee4bf",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "f1273280a9eb6f8eca6846b8dd9010cf",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1c47b7ec749aa494c2c915b17cf74e7c",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "0868b776708631da3f752dfc1dcdf620",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "72fd98c3a7841cbca487e5c76f720d52": [
+      "e0e8960a1786c356e782bfc08715e6c6"
+    ],
+    "be9952187a698e58440461014d6c510e": [
+      "f1462b1c283403dbdd60a04add2a6cc8"
+    ],
+    "1cedc6fb4100b4db9d1dccde9d393355": [
+      "d77da199ee47a69d01d80f6640eb5295"
+    ],
+    "8d9c38871ac9bd6cdf9585e1b885ffb4": [
+      "acb541c8ac68fb580e84a9b41519f17a"
+    ],
+    "786ae0956ed30e19f437b434e82743f0": [
+      "224c4c11515e4949d308a809f15bfd0a"
+    ],
+    "5510e4e30875857720b3c871245da2e7": [
+      "379c096d2a8b1611033574bfc8c658a6"
+    ],
+    "ea13861ed7ed571323da06a1cda32262": [
+      "4b8fb7f0fcea03cb8d4e3d27a8aaa9ad"
+    ],
+    "09300e16a5baa101284144b05ebb62b2": [
+      "ed8196a18216e7fb1139110c585f747f"
+    ],
+    "10c85a5ada8f9fa34e3fdf3a02b82d25": [
+      "8cd82abaa82c2de5873a2a1fe5d3daeb"
+    ],
+    "6df8cd09646e9ac0f34787efb02e64c2": [
+      "529190e0f47edbea2404da37857d9980"
+    ],
+    "0868b776708631da3f752dfc1dcdf620": "One driver's training due next month; course booked."
+  }
+}

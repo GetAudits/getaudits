@@ -1,0 +1,391 @@
+{
+  "id": "event-crowd-management-check",
+  "industry": "venues-events",
+  "name": "Event crowd management check",
+  "description": "A check during an event of entrances, crowd density, stewards and emergency routes.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "5b63035a3baa8168572233c556ff5b27",
+        "title": "Event crowd management check",
+        "sections": [
+          {
+            "id": "2360483a66ada7d81fb8c99df7ed81d9",
+            "title": "Entrances",
+            "questions": [
+              {
+                "id": "ceefb96ed24937ad194d54a92620c164",
+                "type": "single-choice",
+                "text": "Are entry queues moving and managed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "74387f2994807beb0a5191d59478ffd0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3fb962f73325bf6ca558ba4c5776e193",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b884f2f2ee9d656c53c48e8f0a4f76d9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9967efcb5b34e473c872dde71628e12a",
+                "type": "single-choice",
+                "text": "Are bag searches and ticket checks working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9a40f0f65a8becd4e9d3a0b740ed9bd5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a8b1589aef74270d43ba0f18aa5ecf39",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "629d06a8868ece24066d78ad8cb66f03",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "44b596e90a4a17c87aaa8917f8d09c45",
+                "type": "single-choice",
+                "text": "Is the capacity count up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a8d28e53e786fb3cd49789955dee2c73",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5998ba3205cf3a3095dee55c3282ba70",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "218b8afa514882559f4025d541a5f70a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7e1da8ec641ab46e49a6337f0b73d452",
+            "title": "Inside",
+            "questions": [
+              {
+                "id": "c36061599e1e51465350de7464cab559",
+                "type": "single-choice",
+                "text": "Are crowd levels comfortable in every area?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "411fe82d11d465abbeac7ce17fda7863",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ffddfc8847cfc7324dc75b91d8f2bacc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "f1720287ec63a0f236ed96b383f3f6db",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7fd9ee772036592169a6792e0153c8f2",
+                "type": "single-choice",
+                "text": "Are emergency routes clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5abae084fae12d96247a350b6fab5a2e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dc12e20328aec6c149182274380284a8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "48f5e9ed21efcce098cc34487fb02efb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "11bd11812dda50a3c0dd391a69d2bf2d",
+                "type": "single-choice",
+                "text": "Are barriers secure?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8fd861d343c3e9040f6682e3f40132a1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0fa6cb7b06c7141f2be3231b6f364b56",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1ba55f0b2b627f9fba160dc9d58e6e0f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9258f48c214e8ffa63c3134726cc0062",
+            "title": "Stewards",
+            "questions": [
+              {
+                "id": "fa8f268211f97df1c3e94aa348dcad0d",
+                "type": "single-choice",
+                "text": "Are stewards at their posts and briefed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d9fe9059e3b77b0b7669011d2a2efeaa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5570655ffd46e6aa40324043d70b346a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fe8475893633d0d558b131028a8d5cf1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5a126e1628c0d4356aced628ee0c10ef",
+                "type": "single-choice",
+                "text": "Are radios working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fe9f0d83c0bb44c6a86009f283c8809d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "210ea04d0f56f7f714d23c88cd3a2262",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c7b5ab300b68b4c13bfc0bef510fce05",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "12c85f4747d85ea991ebc8aa77201107",
+                "type": "single-choice",
+                "text": "Is the medical team in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "56a013bf59fbc0e15af34040e0f20933",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "722d659b56a507cc4f104d4df9df3366",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9c8e1cb2e4ee53a717eba7840b65ae8d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1bf609c96ad3fe3e0f25144730e7db76",
+            "title": "Welfare",
+            "questions": [
+              {
+                "id": "6e8bdb92b7750f644839ccab22669577",
+                "type": "single-choice",
+                "text": "Is free drinking water available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "14c4ecc62a05aba4f95bc4f2ec7850e6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4cac392d3d9f1ca28cf35be1ad6d1e7d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "96344ea1f639ff3ac232982181dbf78d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "800d4b8c3fe12c3ea4f3aa0b71532945",
+                "type": "single-choice",
+                "text": "Toilet queues and cleanliness",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3a8098ac2ae773fc587652f397717438",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "ba77337b77291fcf5deed5ad6eba67ff",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "0f103c44d4a822f5ae692a81631b5552",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1fa0462c25881eb26482bf628a835d53",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "d6d93fcdc5e5674a21d06e3c85dd3c5d",
+                "type": "text",
+                "format": "long",
+                "text": "Incidents and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "ceefb96ed24937ad194d54a92620c164": [
+      "74387f2994807beb0a5191d59478ffd0"
+    ],
+    "9967efcb5b34e473c872dde71628e12a": [
+      "9a40f0f65a8becd4e9d3a0b740ed9bd5"
+    ],
+    "44b596e90a4a17c87aaa8917f8d09c45": [
+      "a8d28e53e786fb3cd49789955dee2c73"
+    ],
+    "c36061599e1e51465350de7464cab559": [
+      "ffddfc8847cfc7324dc75b91d8f2bacc"
+    ],
+    "7fd9ee772036592169a6792e0153c8f2": [
+      "5abae084fae12d96247a350b6fab5a2e"
+    ],
+    "11bd11812dda50a3c0dd391a69d2bf2d": [
+      "8fd861d343c3e9040f6682e3f40132a1"
+    ],
+    "fa8f268211f97df1c3e94aa348dcad0d": [
+      "d9fe9059e3b77b0b7669011d2a2efeaa"
+    ],
+    "5a126e1628c0d4356aced628ee0c10ef": [
+      "fe9f0d83c0bb44c6a86009f283c8809d"
+    ],
+    "12c85f4747d85ea991ebc8aa77201107": [
+      "56a013bf59fbc0e15af34040e0f20933"
+    ],
+    "6e8bdb92b7750f644839ccab22669577": [
+      "14c4ecc62a05aba4f95bc4f2ec7850e6"
+    ],
+    "800d4b8c3fe12c3ea4f3aa0b71532945": [
+      "3a8098ac2ae773fc587652f397717438"
+    ],
+    "d6d93fcdc5e5674a21d06e3c85dd3c5d": "Front of stage tight at 21:00; extra stewards moved in and the pit gate opened."
+  }
+}

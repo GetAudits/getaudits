@@ -1,0 +1,325 @@
+{
+  "id": "store-closing-check",
+  "industry": "retail",
+  "name": "Store closing check",
+  "description": "A check at the end of trading: tills, stock, safety and security before the store is locked.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "84e2de99643908ac3ae4d3dca74c16a4",
+        "title": "Store closing check",
+        "sections": [
+          {
+            "id": "cbc436d1ec9cb29bcd83f468960e9fb6",
+            "title": "Customers and tills",
+            "questions": [
+              {
+                "id": "e06d5e162c006fac4459a4cb98d38d7b",
+                "type": "single-choice",
+                "text": "Are all customers out and fitting rooms checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7ea87b5ccb2c9195ce408a453b0e3c77",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "33c4d9fbc116e76df6392b2e0170c676",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "eb3c6cad6d832f13630fba33361ccd36",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "eea1315368e3aea64695297cab190162",
+                "type": "single-choice",
+                "text": "Are tills cashed up and the takings secured?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4075233eb5188391eb6d740b9c523b48",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "063429c5da6331639e4a934ffa0beb0d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "25ac811633974c6eae6b011a0f13e906",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2eac1fad127b40524e9073df9ec94011",
+                "type": "single-choice",
+                "text": "Do till totals match the records?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "eca6931de0819065dced7c12f2ddc675",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5d464b557113d646e8180e000519349c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "a1d155c44367b2f8f5ff8d45ba1daf23",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ff2b132dfbbdd80344630ee77b93ff39",
+            "title": "Shop floor",
+            "questions": [
+              {
+                "id": "dfdac6f251b67cbd82c58e76e062bff3",
+                "type": "single-choice",
+                "text": "Are displays tidy and stock faced up?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9b62f4d33dc5eb489e0dbf57f8ef0886",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "548ca1ef5877f4ef4759aebea8ab99b4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4d6418f83b8dae52a261775ebea5adcf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3528e416ccd72ed8f7d3ce0c1a64bdfc",
+                "type": "single-choice",
+                "text": "Are chilled and frozen cases at the right temperature?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a9e60330b46e30e434b97ac97edf73a7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0f8b19dfd0bed7d3945fe0d868dc46f5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "21d1f6e8bd5915c44d3b359be8044dcd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c4c8567700cddabeace5f84c2974c1d2",
+                "type": "single-choice",
+                "text": "Are fire exits clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "070c578266b9e34b1f897d55de2f057d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cee7f7b7f53eed2a01083121b8b2066d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "de7b05c23cc8340e0a391c97dbb4629f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1a8a02f0c6660f1a8d42fd4192012478",
+            "title": "Security",
+            "questions": [
+              {
+                "id": "7d90a1d5089ac09b2c6a580a3d674995",
+                "type": "single-choice",
+                "text": "Are doors and windows locked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e42377c97548e7de85767a095a276169",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9418efefafbeb635f61561c81c915693",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6434ee35d7f5738894c22ff8080a8478",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0089063f22f8eaec4371597fc30ca5e8",
+                "type": "single-choice",
+                "text": "Is the alarm set?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4b64eeff4884ce6d607c9d221dca3c8e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "72829ddb1e5aa2d0215f914d4acaf2d3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9c37ea61788855997ea8c0918fec0cfb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0e500d5e87f98559b9e8865fe512ac41",
+                "type": "single-choice",
+                "text": "Are lights and equipment switched off as needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "93ef586e2a616f01d44efe724b62dc2d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9bb45a700a465663e0a8769898ae353b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7aef17fcddc91fffe8d184848edcac7e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b7021bf9b9658d78f716d1ff13c18485",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "35cf2ee49b8bf3d9a0431e71cc87cbec",
+                "type": "text",
+                "format": "long",
+                "text": "Issues for the morning team"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "e06d5e162c006fac4459a4cb98d38d7b": [
+      "7ea87b5ccb2c9195ce408a453b0e3c77"
+    ],
+    "eea1315368e3aea64695297cab190162": [
+      "4075233eb5188391eb6d740b9c523b48"
+    ],
+    "2eac1fad127b40524e9073df9ec94011": [
+      "5d464b557113d646e8180e000519349c"
+    ],
+    "dfdac6f251b67cbd82c58e76e062bff3": [
+      "9b62f4d33dc5eb489e0dbf57f8ef0886"
+    ],
+    "3528e416ccd72ed8f7d3ce0c1a64bdfc": [
+      "a9e60330b46e30e434b97ac97edf73a7"
+    ],
+    "c4c8567700cddabeace5f84c2974c1d2": [
+      "070c578266b9e34b1f897d55de2f057d"
+    ],
+    "7d90a1d5089ac09b2c6a580a3d674995": [
+      "e42377c97548e7de85767a095a276169"
+    ],
+    "0089063f22f8eaec4371597fc30ca5e8": [
+      "4b64eeff4884ce6d607c9d221dca3c8e"
+    ],
+    "0e500d5e87f98559b9e8865fe512ac41": [
+      "93ef586e2a616f01d44efe724b62dc2d"
+    ],
+    "35cf2ee49b8bf3d9a0431e71cc87cbec": "Till 2 short by 5.00; recount done and noted for the manager."
+  }
+}

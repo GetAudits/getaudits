@@ -1,0 +1,325 @@
+{
+  "id": "event-close-down-check",
+  "industry": "venues-events",
+  "name": "Event close down check",
+  "description": "A check after an event closes: clearing people, securing the site and handing it back.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "513c56dd311c989292ae89102ee43451",
+        "title": "Event close down check",
+        "sections": [
+          {
+            "id": "125924ef767099c7b1adac589ca0b2d5",
+            "title": "Clearing",
+            "questions": [
+              {
+                "id": "d12e56074f55a1ce0923d6931b4739a2",
+                "type": "single-choice",
+                "text": "Have all visitors left the site?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1a47c459ba3147f18e0e8d3bed0c5bbf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "50fa07623a17291d110be240c674d56e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dddd920e14391c9e320db71270fed872",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "be42775b476a42987b997101142dcab4",
+                "type": "single-choice",
+                "text": "Have toilets and hidden areas been checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bc6fd7c6969a063d14119f5ce2f6158f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b7534253a9e74111627e3834036686f1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e08862529e51da2c90829ea81636ebbe",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "efcf14f76355d1658424d8cd5173d845",
+                "type": "single-choice",
+                "text": "Is lost property recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9781fe2836e6d9dc3d0fbea35bd09202",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ed3f438f8d942383e8e5e14de107aa15",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "87617eb791e293725e63c1d5bc0a1f73",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c50ba5502f769d49f5b2d998688f057a",
+            "title": "Securing",
+            "questions": [
+              {
+                "id": "1534d5b54c470267bd4a50c5abcf696e",
+                "type": "single-choice",
+                "text": "Are gates and doors locked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "46e412cf629ce3c5fc765fbe61bb3962",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4a6b51164061b70bbe299440addd4681",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "24a2636d4ae5afbeb642dfe957b09465",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3baf5a2e4b7e0b200ab1abc9d7623ebe",
+                "type": "single-choice",
+                "text": "Is power isolated where it should be?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8e2e0d3a2197ddbad6af56d5bc3a9c3b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5c67d56d277c2c952aa7c068b6e715c9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "879fd62e1ff20ba922a4a243fcd2394f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "53baf567bc690a0d0057225fe8079a40",
+                "type": "single-choice",
+                "text": "Is the site free of fire risks such as hot equipment and litter?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4beebfb9ed324f12ad1856b552940438",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "23c806f62272d8058bef8a0dcbc42964",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "934e745d20d6045d331e64612459bee9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2d87f6011b1e5749fc8141d022fc3e3a",
+            "title": "Handback",
+            "questions": [
+              {
+                "id": "5bf66115f2991bbad545055c51003ade",
+                "type": "single-choice",
+                "text": "Is damage recorded with photos?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "85a4cfe26e00b7f372a3bf7fb22bfbf7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e576ac1ef53d2417b8529c57704394d2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dc6723b4e2e8380c1a632a5f32467e4b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9267c78c490ccea137a3f088e9e3bbc8",
+                "type": "single-choice",
+                "text": "Is waste removed or booked for collection?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a0cb1a19b4143cdcb666af48a6d303c3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b53c26d4c54e024dcd2a05812cdfbe71",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "79168dd65a25ed8f99d877b6c46a5a9e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c7b64370a907717871d03306701918fb",
+                "type": "single-choice",
+                "text": "Site condition at handback",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3e1bfb4d56defbd186c6fbd304bcf130",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "7ba33feb9e6bf0d77bbd958a35ee65ac",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "1e524b8da0d26a90202aabb4fe5b2be1",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "951b09f4a69e5067eaf1c35736d13bc7",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "6a086623b170d5283ca35daf203fed55",
+                "type": "text",
+                "format": "long",
+                "text": "Damage and follow-up"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "d12e56074f55a1ce0923d6931b4739a2": [
+      "1a47c459ba3147f18e0e8d3bed0c5bbf"
+    ],
+    "be42775b476a42987b997101142dcab4": [
+      "bc6fd7c6969a063d14119f5ce2f6158f"
+    ],
+    "efcf14f76355d1658424d8cd5173d845": [
+      "9781fe2836e6d9dc3d0fbea35bd09202"
+    ],
+    "1534d5b54c470267bd4a50c5abcf696e": [
+      "46e412cf629ce3c5fc765fbe61bb3962"
+    ],
+    "3baf5a2e4b7e0b200ab1abc9d7623ebe": [
+      "8e2e0d3a2197ddbad6af56d5bc3a9c3b"
+    ],
+    "53baf567bc690a0d0057225fe8079a40": [
+      "23c806f62272d8058bef8a0dcbc42964"
+    ],
+    "5bf66115f2991bbad545055c51003ade": [
+      "85a4cfe26e00b7f372a3bf7fb22bfbf7"
+    ],
+    "9267c78c490ccea137a3f088e9e3bbc8": [
+      "a0cb1a19b4143cdcb666af48a6d303c3"
+    ],
+    "c7b64370a907717871d03306701918fb": [
+      "3e1bfb4d56defbd186c6fbd304bcf130"
+    ],
+    "6a086623b170d5283ca35daf203fed55": "Smouldering cigarette ends in the bins by gate C; doused and the bins emptied."
+  }
+}

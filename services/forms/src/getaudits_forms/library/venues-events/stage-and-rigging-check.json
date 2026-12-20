@@ -1,0 +1,392 @@
+{
+  "id": "stage-and-rigging-check",
+  "industry": "venues-events",
+  "name": "Stage and rigging check",
+  "description": "A check of a stage, temporary structures and rigging before an event opens.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "b93ea8ef176393d4715bb4b7c907ddc4",
+        "title": "Stage and rigging check",
+        "sections": [
+          {
+            "id": "aab8f9af7f6a26795f46bcd2336d9dc5",
+            "title": "Structures",
+            "questions": [
+              {
+                "id": "11bbb9ea5bc9cee6eed9cb8ab5622b4f",
+                "type": "single-choice",
+                "text": "Is the structure built to its design and signed off?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e51013a585d684f1f3c014be075cdd02",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "406f6e719b6f5d4bba0f24afb2ca49f7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2d5bfb44db22d0c8bb1814f36bf6f6c2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a63ca601548575c09bace23ea280328b",
+                "type": "single-choice",
+                "text": "Are ballast and anchors in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ffa79f9e9788e70ad2cdad085eb0602f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ed85844670c86ecc5d3b2feccdef8c14",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "044f93a4d2447809332b483143ef5238",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8be4607b354ab38e4105bf432bc00455",
+                "type": "single-choice",
+                "text": "Is the wind limit known and monitored?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "75fbaabed873aec0408568966ddff90a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a68d2488d602cd10fcf01e944ca30b37",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a6249650937458754d9eccaef11cfa7e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "28ebf9732ccc74bd9efc45dabd55dbbd",
+            "title": "Rigging",
+            "questions": [
+              {
+                "id": "076d1e173221253162315d517eef67f6",
+                "type": "single-choice",
+                "text": "Is all rigging fitted with secondary safety?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9fcb8ed59eda1926b31366d2f2d129e0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "67f0f943c0b22e594862373f58f9c397",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "f945c3f6b4935b1701a82d0a30f3771c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a452d5662a5a6f10a96f0ae4e9165524",
+                "type": "single-choice",
+                "text": "Are loads within the rated limits?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9394278307aab84cb075fcd2a5775417",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ed72c9f254779d48b05d676e3cd6ada8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ec3e6a81b8f030d47a3a4f8eb13a0f4d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e63588e0c585f02ed5f3dd81883a5eb0",
+                "type": "single-choice",
+                "text": "Has rigging been checked by a competent person?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ed18b65f53cc4fa413591405ae4ca699",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0795c0845c68969609c6e9cd09d0ff94",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "85294b861bdaf2e79270a932c77a29f5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "46f657bdd35fb34b6dda4cb8be80c6ce",
+            "title": "Stage",
+            "questions": [
+              {
+                "id": "9beb38d9500481a85aa54c4196b0221b",
+                "type": "single-choice",
+                "text": "Are stage edges marked and steps lit?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5be01a0f3043a61e3339925f6d3009e3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "977c751f7d237a962c97cc71659130c1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fb1f72918b5f9b411889d6652b274f92",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9bb35005fc676fc2a148726cdce40391",
+                "type": "single-choice",
+                "text": "Are cables covered or flown?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f143ee971f0eed9f486d91c5cb2a3ac1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "837c9d35ff2a8fcc2ed8fcc04c6472e8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3a2b926192052d064444eb4a4b91e5b3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b29fc456aef4ebf19e49cba31056ebe7",
+                "type": "single-choice",
+                "text": "Is the stage free of trip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "044a710f9a1e033c4c6f040a9faf728b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b9ab42822a79162e66a77efd69557c6a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "258c951cab8f75c8b4b22f45cf6d61e1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "37f80e967d103356cd795dbf4d1610e2",
+            "title": "Electrics",
+            "questions": [
+              {
+                "id": "5bdb6b7ecc495cdd11871819ff7eea07",
+                "type": "single-choice",
+                "text": "Are temporary electrics tested and protected?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "361e5ffc58c3b12f32d036abf13b43fa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4e9efe45276a08c5ef9eb8a592849ddc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2cb357abd28bce4fce37052b43a170ce",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "861a42be364cafc8bc9ad046822e5ae9",
+                "type": "single-choice",
+                "text": "Housekeeping backstage",
+                "required": true,
+                "options": [
+                  {
+                    "id": "debdf0125284f665b442c88c458850a6",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "414034e76652641a4235b404b542660f",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d30a20edc7a2056b9b3993c3545a5525",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "be1efebe670ce3b9a00781d44a247ec4",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "d7b3a5ffb161277fb7f7364107337627",
+                "type": "text",
+                "format": "long",
+                "text": "Actions before opening"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "11bbb9ea5bc9cee6eed9cb8ab5622b4f": [
+      "e51013a585d684f1f3c014be075cdd02"
+    ],
+    "a63ca601548575c09bace23ea280328b": [
+      "ffa79f9e9788e70ad2cdad085eb0602f"
+    ],
+    "8be4607b354ab38e4105bf432bc00455": [
+      "75fbaabed873aec0408568966ddff90a"
+    ],
+    "076d1e173221253162315d517eef67f6": [
+      "67f0f943c0b22e594862373f58f9c397"
+    ],
+    "a452d5662a5a6f10a96f0ae4e9165524": [
+      "9394278307aab84cb075fcd2a5775417"
+    ],
+    "e63588e0c585f02ed5f3dd81883a5eb0": [
+      "ed18b65f53cc4fa413591405ae4ca699"
+    ],
+    "9beb38d9500481a85aa54c4196b0221b": [
+      "5be01a0f3043a61e3339925f6d3009e3"
+    ],
+    "9bb35005fc676fc2a148726cdce40391": [
+      "f143ee971f0eed9f486d91c5cb2a3ac1"
+    ],
+    "b29fc456aef4ebf19e49cba31056ebe7": [
+      "044a710f9a1e033c4c6f040a9faf728b"
+    ],
+    "5bdb6b7ecc495cdd11871819ff7eea07": [
+      "361e5ffc58c3b12f32d036abf13b43fa"
+    ],
+    "861a42be364cafc8bc9ad046822e5ae9": [
+      "debdf0125284f665b442c88c458850a6"
+    ],
+    "d7b3a5ffb161277fb7f7364107337627": "One lighting bar missing a safety bond; fitted before doors."
+  }
+}

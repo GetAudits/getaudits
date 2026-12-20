@@ -1,0 +1,387 @@
+{
+  "id": "holiday-let-changeover-check",
+  "industry": "hotels-holiday-lets",
+  "name": "Holiday let changeover check",
+  "description": "A check of a holiday let after cleaning and before the next guests arrive.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "bbd713bc67e0a9d7669aa7ee30bfeda4",
+        "title": "Holiday let changeover check",
+        "sections": [
+          {
+            "id": "c8e76c108b7540871833424f0fe5d902",
+            "title": "Cleanliness",
+            "questions": [
+              {
+                "id": "06d614fcdffff379af159207f2a15a90",
+                "type": "single-choice",
+                "text": "Kitchen",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6b6e4ceed711881ddb5c3e87ee1cdec2",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "d8e6b7e1b77f502ad910185cba86c102",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "48b14e7794f0703bc6f28f6c0eab208d",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "ab90abc456a1ae184a1c1d1c5ca2f874",
+                "type": "single-choice",
+                "text": "Bathrooms",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ae5cd4280bf45121c8b345e796e995c8",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "2459a7188bedecc9ea2c3bef562c9b1a",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "030f0a0a13f98ab80fc815630b8bc141",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "f6b6e17a3f936bed96e01755dc707795",
+                "type": "single-choice",
+                "text": "Bedrooms and living areas",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e51fc2aa426757c1de72106b8e16e0a1",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "859b1557169ea839aa27ac8f55936a0d",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "ae827e5794636e85e1ddd1749c020db6",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "6a5db18930b2a49b980030dbc1836f68",
+                "type": "single-choice",
+                "text": "Are bins emptied and fresh liners fitted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "40318bfadb8335f4423b8d81d434cd55",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "20b6cb1a4f0253db422c111b20ed396c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "274222aa54e6f965819ad00ddec40e2a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c3cb0bb227d823effa16d559e19899e5",
+            "title": "Linen and supplies",
+            "questions": [
+              {
+                "id": "92c8d00f1aadeb145729b724dc924223",
+                "type": "single-choice",
+                "text": "Are beds made with fresh linen?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "977f0773a784deb6dbc9727374cf9a43",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "365f92b1010bb4ec10902d4d3c43f16a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "83fb1c24adafdb938365d3f20f68c94a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f110fe7c72bcbd3bea0da94476f6e8ed",
+                "type": "single-choice",
+                "text": "Are towels, toilet roll and welcome items stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fd52449562585b3e41e01c4403bff8f0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f6811f42c5388ddc813ce7c4e1ae7e20",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fbf00bea2c2fbbe70b8171f9f6ab4ec4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7d24a5f02fefbab4221e1c350c702260",
+                "type": "single-choice",
+                "text": "Are spare blankets and pillows available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4f0350255e4dbf48e4acb7b6f843650b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "63a64e6870ad0e9a5b19507805a8c65e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1f99b8a255d15bd4782a8b56671fcc8c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "34fdc21e242bdd7098d700c9cc2f8ca3",
+            "title": "Safety",
+            "questions": [
+              {
+                "id": "bce166dde3fa8082865ee5eb9cbe6f3a",
+                "type": "single-choice",
+                "text": "Do smoke and carbon monoxide alarms work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "34a2b810121217c7fa5e711241413ce9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "804ecc7fb30691644248b683bb5b62ee",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ea37332e25b29efb60ca984444d532f1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0daee34e7cfcea1902bcdae6fb886a50",
+                "type": "single-choice",
+                "text": "Is the fire blanket and extinguisher in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b64e30d74405aa04073a9175fd2740f1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b9dfb992e470599bd58c6ca3c95fedf0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2cb80a5878d4be295832dc60ea5073a3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "70cc1b6c1c508a9b6e012a7cdc5f8bbc",
+                "type": "single-choice",
+                "text": "Is the property free of damage from the last stay?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ba57ea1bb1e85b126e43f9df12eaf00a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4c964ffa1d711dc2e2f13dd195d74fbf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "35e9496bec1934ae920274c143a2fa27",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f59c1e90d50f9c70e2c38189b42832d1",
+                "type": "single-choice",
+                "text": "Is the guest information folder complete?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3c924da58764b59ceb91ff85b69f3224",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2b94017cb9bf3e48d7a12c81a04a4427",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f819bdbf964fdfd9d51e1be2ff32148d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "186859711e99ab47135ee4e2982cbff6",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "ee2ebe9a8a3c1f0f341c95a35c10970d",
+                "type": "text",
+                "format": "long",
+                "text": "Damage, missing items and maintenance"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "06d614fcdffff379af159207f2a15a90": [
+      "6b6e4ceed711881ddb5c3e87ee1cdec2"
+    ],
+    "ab90abc456a1ae184a1c1d1c5ca2f874": [
+      "030f0a0a13f98ab80fc815630b8bc141"
+    ],
+    "f6b6e17a3f936bed96e01755dc707795": [
+      "e51fc2aa426757c1de72106b8e16e0a1"
+    ],
+    "6a5db18930b2a49b980030dbc1836f68": [
+      "40318bfadb8335f4423b8d81d434cd55"
+    ],
+    "92c8d00f1aadeb145729b724dc924223": [
+      "977f0773a784deb6dbc9727374cf9a43"
+    ],
+    "f110fe7c72bcbd3bea0da94476f6e8ed": [
+      "fd52449562585b3e41e01c4403bff8f0"
+    ],
+    "7d24a5f02fefbab4221e1c350c702260": [
+      "4f0350255e4dbf48e4acb7b6f843650b"
+    ],
+    "bce166dde3fa8082865ee5eb9cbe6f3a": [
+      "34a2b810121217c7fa5e711241413ce9"
+    ],
+    "0daee34e7cfcea1902bcdae6fb886a50": [
+      "b64e30d74405aa04073a9175fd2740f1"
+    ],
+    "70cc1b6c1c508a9b6e012a7cdc5f8bbc": [
+      "ba57ea1bb1e85b126e43f9df12eaf00a"
+    ],
+    "f59c1e90d50f9c70e2c38189b42832d1": [
+      "3c924da58764b59ceb91ff85b69f3224"
+    ],
+    "ee2ebe9a8a3c1f0f341c95a35c10970d": "Shower screen seal mouldy; cleaned and maintenance asked to reseal."
+  }
+}

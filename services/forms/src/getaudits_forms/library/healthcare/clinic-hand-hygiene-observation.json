@@ -1,0 +1,355 @@
+{
+  "id": "clinic-hand-hygiene-observation",
+  "industry": "healthcare",
+  "name": "Clinic hand hygiene observation",
+  "description": "An observation of hand hygiene at the key moments of care, with the facilities that support it.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "53bbd86d765aaad78b01b402a1461341",
+        "title": "Clinic hand hygiene observation",
+        "sections": [
+          {
+            "id": "6932712519a4548e24349011fd1a87f3",
+            "title": "Moments observed",
+            "questions": [
+              {
+                "id": "0cd849f25263351ef0bd4ba2aeeea53d",
+                "type": "single-choice",
+                "text": "Were hands cleaned before touching a patient?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ebf18c001d0a9703e8e7ac393e624d75",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "33d0d706b13cd641fc386fd59acc0b65",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4741061ed74119976a01d5066ed1e5dc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "000778875db6d0f0855a83d53c83acf3",
+                "type": "single-choice",
+                "text": "Were hands cleaned before a clean or aseptic task?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "168f047e689029d94aed5d14a4ac15af",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ebc056ad34e7d3bcd8841d05eaf1767b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5b505f2f8aa65a3293f181bed42a3cbf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "53ed3eee7ca733ebcff41d07281bd4df",
+                "type": "single-choice",
+                "text": "Were hands cleaned after contact with body fluids?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "50ea6817f7d17fe84edc892409afdf48",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1e7e3cec475c88c0f1513d30b674821b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fe90d0c7af0ae0ef2afbde78cffa247a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4890953311a6ebf165c6be03aee3c760",
+                "type": "single-choice",
+                "text": "Were hands cleaned after touching a patient?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5419cec0bae6cd1e19ebd8ac8f59088c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b19bfe89f01467f915850a6da0ebb48d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "a51327376a0d8d12bb90d52304876f0c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "39d598b60b0f9df0bea412b883b5eb38",
+                "type": "single-choice",
+                "text": "Were hands cleaned after touching the patient's surroundings?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "50017200c2a972944793c6c289a75df2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8d1eedd32184122b72003601905e5d1e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "131ec2443593ebe0edf244b14099c0ba",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "42a45581bdbd9bb5b15608954326e5dd",
+            "title": "Practice",
+            "questions": [
+              {
+                "id": "f2fc647992b8c50f3d3556ca7c0da667",
+                "type": "single-choice",
+                "text": "Are staff bare below the elbow?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4fbbc934514277d085ba712835e0afbb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "615e50317d30327373de82e834836f23",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "36c8986eb24d95f6e3b3b8abb4114efe",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "992f9d4743efa5c4d86cb624733c96ce",
+                "type": "single-choice",
+                "text": "Are gloves changed between tasks and patients?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "aec6372d35fe5df0fefd5297a12ff4c1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7592d38fbe53d6f4e6d51d6b35a4df05",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fb1cf2ccf81cac7a8907aa12a1da2875",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3d28eb8a803877ee3024374f588d8b14",
+            "title": "Facilities",
+            "questions": [
+              {
+                "id": "c1302d93f57d8d1f88d59cddacbd54c9",
+                "type": "single-choice",
+                "text": "Are basins stocked with soap and paper towels?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c7bdadcaeb31bcf0dc2f8adc527ea1c1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3a7322735adececb361e8c61d9fb1c9b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a5b6ad240ea54f3f4762df3eab9f81e3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "abb4b685da4f139237b8c86dbb3bf8d8",
+                "type": "single-choice",
+                "text": "Is hand rub available at the point of care?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8f3ed89eab370d870e8d728a6a90c917",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "73ccdf928f73216d400dbe87eff19902",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "63aac3e08ec062419322aa15b592f7e3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "61cbdf7430e7efa1948e6f96c1b97767",
+                "type": "single-choice",
+                "text": "Condition of sinks and dispensers",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0bef4d7187251d13c2031fa3e6d9ad7d",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "cf1f6070fd281f34922c2c2432c9d187",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "2a4489c8b54ab2f5abd67910a1766946",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d9a8ae3b882f69fb1d7e0b8304131270",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "cea7278ca8f37b2fff02322970a66831",
+                "type": "text",
+                "format": "long",
+                "text": "Feedback given"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "0cd849f25263351ef0bd4ba2aeeea53d": [
+      "ebf18c001d0a9703e8e7ac393e624d75"
+    ],
+    "000778875db6d0f0855a83d53c83acf3": [
+      "168f047e689029d94aed5d14a4ac15af"
+    ],
+    "53ed3eee7ca733ebcff41d07281bd4df": [
+      "50ea6817f7d17fe84edc892409afdf48"
+    ],
+    "4890953311a6ebf165c6be03aee3c760": [
+      "b19bfe89f01467f915850a6da0ebb48d"
+    ],
+    "39d598b60b0f9df0bea412b883b5eb38": [
+      "50017200c2a972944793c6c289a75df2"
+    ],
+    "f2fc647992b8c50f3d3556ca7c0da667": [
+      "4fbbc934514277d085ba712835e0afbb"
+    ],
+    "992f9d4743efa5c4d86cb624733c96ce": [
+      "aec6372d35fe5df0fefd5297a12ff4c1"
+    ],
+    "c1302d93f57d8d1f88d59cddacbd54c9": [
+      "c7bdadcaeb31bcf0dc2f8adc527ea1c1"
+    ],
+    "abb4b685da4f139237b8c86dbb3bf8d8": [
+      "8f3ed89eab370d870e8d728a6a90c917"
+    ],
+    "61cbdf7430e7efa1948e6f96c1b97767": [
+      "0bef4d7187251d13c2031fa3e6d9ad7d"
+    ],
+    "cea7278ca8f37b2fff02322970a66831": "One missed hand clean after a patient contact; feedback given on the spot."
+  }
+}

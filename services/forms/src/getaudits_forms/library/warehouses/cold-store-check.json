@@ -1,0 +1,324 @@
+{
+  "id": "cold-store-check",
+  "industry": "warehouses",
+  "name": "Cold store check",
+  "description": "A check of a chilled or frozen store: temperatures, doors, ice, alarms and people working in the cold.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "3f5dfe71e982a171db2cdf00a018e076",
+        "title": "Cold store check",
+        "sections": [
+          {
+            "id": "98af83992c07a3071130902c90767a53",
+            "title": "Temperatures",
+            "questions": [
+              {
+                "id": "8c2d8d2c6391626c8b37905e612ca439",
+                "type": "single-choice",
+                "text": "Are temperatures within range and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c954d336f8c36361b9bd105faef7d36c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "804426e2924c286ef48a769d125a836b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b17b0b55ecedfd4ed56eede75e1c2b41",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "98928c511bd73b9afe11044293ee6a27",
+                "type": "single-choice",
+                "text": "Do temperature alarms work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e33c69f23957b96279693be8b882d3a3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7daa98186a902bccdf6a9e8618a47980",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "82098049a4e4e86e379aecfc3d9e698e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "702779fa8ba9ddbee93924993cd5c69c",
+                "type": "single-choice",
+                "text": "Is stock rotated by date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fa1a58a0b480d34c65cfb1236afa571f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fac220f22456a75df3c30f3d93935fa5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2c4b8e62d20195abfead1de395a9428d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "40286969e689e88f1c3abd328d9478f7",
+            "title": "Store",
+            "questions": [
+              {
+                "id": "e8b68bf5bddb6a5ca7c8e22776838a80",
+                "type": "single-choice",
+                "text": "Do doors close and seal properly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2187ad96b29cde5c4608f94f8596e3a3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "49dcf97508fe86056f5bed88342e0ee7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5292dbfb3fdd6260370fd36278b96ceb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c21ae97d41a8f004d57c042ad5368f0b",
+                "type": "single-choice",
+                "text": "Are floors free of ice?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2b3c1bc0135ce30934df623cd4c61df2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7835cac733b9d06217e7910ecd63bad4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "78e01f6a5c23f4a8cf0c08433c0c778a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f1ea24568db086de1ca1e4dceca3285b",
+                "type": "single-choice",
+                "text": "Do door release and alarm buttons inside work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0cef8e160a942666e37f56c09b18ea04",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d315e4b7c7f9411bb4e9c290d3fc41fa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ceb2415f3198f873abbc84bb4b10c99f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fd6e479ef44eba14de29a394743f4126",
+            "title": "People",
+            "questions": [
+              {
+                "id": "2a2b4554abf29f209c0110a0685376f6",
+                "type": "single-choice",
+                "text": "Is cold weather clothing provided and worn?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f95d3beedf74ef5468c2da1c27face2a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "931c47500ba7dda9d1f60900b50c5d57",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7429a528fefb1ff7c8a0328e2d7d10b1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b0c33dc69934500709bf006954e53dfb",
+                "type": "single-choice",
+                "text": "Are time limits for working in the cold kept?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "493ac986bbb205355b2dea544d17112b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7eac45f201a2a14fb716153da560fe5b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4f914515b03760ab67c50064041dea7e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cd8e348f3f9b1fa60b8498e8e03813f5",
+                "type": "single-choice",
+                "text": "Does someone check on people working inside?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "58eb3e5bc9dda48df9632cb01a164d9b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5856af798a820aafb9fb9b09cf7d9ea3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b6c4848034dc7e5e233cc44b9d890969",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7ea878e1ab71d3829794a599cdf5c768",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "e18042e44c7e6e5d0c3b65da8b3c9d39",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "8c2d8d2c6391626c8b37905e612ca439": [
+      "c954d336f8c36361b9bd105faef7d36c"
+    ],
+    "98928c511bd73b9afe11044293ee6a27": [
+      "e33c69f23957b96279693be8b882d3a3"
+    ],
+    "702779fa8ba9ddbee93924993cd5c69c": [
+      "fa1a58a0b480d34c65cfb1236afa571f"
+    ],
+    "e8b68bf5bddb6a5ca7c8e22776838a80": [
+      "2187ad96b29cde5c4608f94f8596e3a3"
+    ],
+    "c21ae97d41a8f004d57c042ad5368f0b": [
+      "7835cac733b9d06217e7910ecd63bad4"
+    ],
+    "f1ea24568db086de1ca1e4dceca3285b": [
+      "0cef8e160a942666e37f56c09b18ea04"
+    ],
+    "2a2b4554abf29f209c0110a0685376f6": [
+      "f95d3beedf74ef5468c2da1c27face2a"
+    ],
+    "b0c33dc69934500709bf006954e53dfb": [
+      "493ac986bbb205355b2dea544d17112b"
+    ],
+    "cd8e348f3f9b1fa60b8498e8e03813f5": [
+      "58eb3e5bc9dda48df9632cb01a164d9b"
+    ],
+    "e18042e44c7e6e5d0c3b65da8b3c9d39": "Ice build up by the freezer door; defrost and door heater check booked."
+  }
+}

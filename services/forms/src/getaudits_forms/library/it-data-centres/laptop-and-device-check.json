@@ -1,0 +1,356 @@
+{
+  "id": "laptop-and-device-check",
+  "industry": "it-data-centres",
+  "name": "Laptop and device check",
+  "description": "A spot check of staff laptops and phones for security settings and condition.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "2856795f08bd450a8a0d8b9f88362be4",
+        "title": "Laptop and device check",
+        "sections": [
+          {
+            "id": "7f3d0e10bbf4a2250fe7c58c9638c341",
+            "title": "Security",
+            "questions": [
+              {
+                "id": "782f3322f0494c0e7638fa716751abdc",
+                "type": "single-choice",
+                "text": "Is the disk encrypted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9f56cb2f1339dee87942eef29f42b262",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "558c2b1172cc69c03c3f4a08ec511e09",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2425c775fcf89d802509fcd8313e85e9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6d5d06eb686b5cecbb137afdd9418435",
+                "type": "single-choice",
+                "text": "Is the screen lock set to a short time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "62b8eb284491a3b3b535a64647a6580b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3babe88c32e8577cd5b76698c69d3212",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "419702e709612bb06f7e2e434aa0ac58",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0e14be844419b0cfdcce6d9660d161ac",
+                "type": "single-choice",
+                "text": "Are updates installed and up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "555c8789ce3b16eb48f39ac6c2c65bfd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d07ea711c0ae92ef49dd3938dfb2dcbc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "515e582cceba3b328b3d9540f4ed5f54",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bcdedc05fc1efd8be679b91925d77652",
+                "type": "single-choice",
+                "text": "Is anti-malware running and up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fe1309b38d515dadb50da6608f2bb0a2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5815ec64bfe4db88770bf2242b547dcf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9d72281bdd92ca5c53bbc87f10a873b6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a300cceded1622c1e209ad4f96a6c371",
+            "title": "Use",
+            "questions": [
+              {
+                "id": "9a5af3890e0ef57a8c1594e4e7ae495d",
+                "type": "single-choice",
+                "text": "Is the device listed against its user?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "39116a04773977dec18935103f6b33ed",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8c4dc5fa0f9f07f72c7b6a03041239b9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5486a8b64f390ab8b5ef27c7988668ca",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a8c2cd2df1eac43cc5ebf4a5c9e9bf31",
+                "type": "single-choice",
+                "text": "Are only approved apps installed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e6c5f34cb4c9bf65cf9d5670cb59e0c4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "34bb2f73da3e95bd6ec1c5e71ca86276",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a58d6423dc5111c217482c561808da3b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "77ed5b3f4aca1996bb25f3ed1107e840",
+                "type": "single-choice",
+                "text": "Is work data saved to approved storage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3b79fb0327d96b26477f68512669459c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cc7010782bf602d3dc1acb576b5aa1ea",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "af019bedb4b05f311f6a2beee50ad74e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "19ed620114a88f77d02ca99d99db1b81",
+            "title": "Condition",
+            "questions": [
+              {
+                "id": "372965b14dd7fc87176ccb0a86eaf6ea",
+                "type": "single-choice",
+                "text": "Is the device free of damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e32ef130d3d7e5e5b67e09fba8ac9a8b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6ff33f42914ae85340c0be1da6dd0d47",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "c59ad92a9b45b46eb8ffe3e5149a12fd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7106f972ddcd000859e8de3afd6dabc1",
+                "type": "single-choice",
+                "text": "Is the battery and charger in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a03251b91d9ec8648d63390d2ef5fa6f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d54f5e6f81e0783dd311aad6eb381d35",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "962b1e4f40f72a7be0d7f8c25c8eb300",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6ee1d8d95cf7c54352c32de8c9b328d8",
+                "type": "single-choice",
+                "text": "General condition",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7d403929129031e010f5447dcc2fc5a7",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "deb58e0537160c554388cfd7017bf0d1",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c2e4fb3499e5e8cad63315dc41e765b2",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "021e3d1f1260cb143e6129c09b05768c",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "9cfe28fa50454870a17f7e40745edac9",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "782f3322f0494c0e7638fa716751abdc": [
+      "9f56cb2f1339dee87942eef29f42b262"
+    ],
+    "6d5d06eb686b5cecbb137afdd9418435": [
+      "62b8eb284491a3b3b535a64647a6580b"
+    ],
+    "0e14be844419b0cfdcce6d9660d161ac": [
+      "d07ea711c0ae92ef49dd3938dfb2dcbc"
+    ],
+    "bcdedc05fc1efd8be679b91925d77652": [
+      "fe1309b38d515dadb50da6608f2bb0a2"
+    ],
+    "9a5af3890e0ef57a8c1594e4e7ae495d": [
+      "39116a04773977dec18935103f6b33ed"
+    ],
+    "a8c2cd2df1eac43cc5ebf4a5c9e9bf31": [
+      "e6c5f34cb4c9bf65cf9d5670cb59e0c4"
+    ],
+    "77ed5b3f4aca1996bb25f3ed1107e840": [
+      "3b79fb0327d96b26477f68512669459c"
+    ],
+    "372965b14dd7fc87176ccb0a86eaf6ea": [
+      "e32ef130d3d7e5e5b67e09fba8ac9a8b"
+    ],
+    "7106f972ddcd000859e8de3afd6dabc1": [
+      "a03251b91d9ec8648d63390d2ef5fa6f"
+    ],
+    "6ee1d8d95cf7c54352c32de8c9b328d8": [
+      "7d403929129031e010f5447dcc2fc5a7"
+    ],
+    "9cfe28fa50454870a17f7e40745edac9": "Laptop two weeks behind on updates; user asked to restart and update today."
+  }
+}

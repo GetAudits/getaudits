@@ -1,0 +1,325 @@
+{
+  "id": "fleet-defect-review",
+  "industry": "transport-vehicles",
+  "name": "Fleet defect review",
+  "description": "A weekly review of reported vehicle defects, repairs and off road vehicles at a depot.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "431563ea1ea98abdb9fb6178a6dae21e",
+        "title": "Fleet defect review",
+        "sections": [
+          {
+            "id": "cee24d3c1a56a5a750f63ae3a2c44c8a",
+            "title": "Defect reports",
+            "questions": [
+              {
+                "id": "d47ee8e5868e7b3e2425c4de0cefea12",
+                "type": "single-choice",
+                "text": "Are all daily check sheets returned for the week?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e4fe2a3f1b3dad13d60e8fb8d11ec3b9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3856e96bf9e176bac5bbacbc4f839511",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a7fdb133245f6be089e599da89a2e290",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b197c068028e485f4ead0d322310b13e",
+                "type": "single-choice",
+                "text": "Are reported defects assessed within a day?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3479fb973f7ebb7c536a383b4e836aeb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "75a654d01339160bb8071adabf27ed75",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "45b0bf68dd96c7a9eb6db7660f097941",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "56f95b7accbb39438a42c1632392026c",
+                "type": "single-choice",
+                "text": "Are safety defects fixed before the vehicle is used?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9b071dcb63001e0dc7d094c838d362dc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4ab6cd008455d3b7191d87e10ae1f352",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5d50fc7efcfff85e60338c541998d87b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e552ab4ba8288c0d4c9b9e5b6953ef0e",
+            "title": "Repairs",
+            "questions": [
+              {
+                "id": "5b86e9074e296a81a80b63a18e5e0984",
+                "type": "single-choice",
+                "text": "Are repairs recorded with who did them and when?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0101ee221eae64440658bb14b94e70c3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1b3d66562c48f1e958140e31cb435cac",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "711384b96cd6be019bebe7d3aab69fc3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b9c3cd4044487b9faf494a32040c7afe",
+                "type": "single-choice",
+                "text": "Are safety inspections done on schedule?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f65cc05fd243d1abf7b2b01abfbf869e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "eca7eae955cbb5e0c88f5b43d8795ed8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7fd134046d0338e026523bdc235eae90",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a6c112c6cbb2e36ad6c0207518c9df3b",
+                "type": "single-choice",
+                "text": "Are off road vehicles marked and keys held?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "92f3e2221619f141538567b72f306103",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3ee1a9b98aef910c2e3b2cf40947b1a1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f84b25128c1d7d95d5f2653938d8eb01",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c34c68e6a83b4aa0a97d6b92caf9fe79",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "3bc46f71a8bba5a0544d7b9354131bad",
+                "type": "single-choice",
+                "text": "Is the maintenance plan up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "355e01e575f33b3f9f53336cc763e7ed",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cf527ba42255a275661e9fe50da67abe",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9b24265d4dba9698cb17286769f14947",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "52697b9afbf3452066929df310293a35",
+                "type": "single-choice",
+                "text": "Are tachograph downloads done on time where needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f33896f710562428c130fb69eb19ebb6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8098feea780ba1c9bdd796fa24da775b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fff57b4b7a1ca9204423cd0c267502fb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "eb30e94ca0013dc48cb2ea64d14af25f",
+                "type": "single-choice",
+                "text": "Overall state of the fleet",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4af9249d200ea5ab888b46696b6f1cf5",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "a8206ee6174dd46c3b505ba7c18a4b8d",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d6832ee9e3beda15d608cd288adce85f",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7ebe6c8d8f4d31d626fa0d4e83a6de80",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "6b49e93b0767815bf9b31cd448cff38f",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "d47ee8e5868e7b3e2425c4de0cefea12": [
+      "e4fe2a3f1b3dad13d60e8fb8d11ec3b9"
+    ],
+    "b197c068028e485f4ead0d322310b13e": [
+      "75a654d01339160bb8071adabf27ed75"
+    ],
+    "56f95b7accbb39438a42c1632392026c": [
+      "9b071dcb63001e0dc7d094c838d362dc"
+    ],
+    "5b86e9074e296a81a80b63a18e5e0984": [
+      "0101ee221eae64440658bb14b94e70c3"
+    ],
+    "b9c3cd4044487b9faf494a32040c7afe": [
+      "f65cc05fd243d1abf7b2b01abfbf869e"
+    ],
+    "a6c112c6cbb2e36ad6c0207518c9df3b": [
+      "92f3e2221619f141538567b72f306103"
+    ],
+    "3bc46f71a8bba5a0544d7b9354131bad": [
+      "355e01e575f33b3f9f53336cc763e7ed"
+    ],
+    "52697b9afbf3452066929df310293a35": [
+      "f33896f710562428c130fb69eb19ebb6"
+    ],
+    "eb30e94ca0013dc48cb2ea64d14af25f": [
+      "4af9249d200ea5ab888b46696b6f1cf5"
+    ],
+    "6b49e93b0767815bf9b31cd448cff38f": "Two defects reported Friday not assessed until Tuesday; weekend cover agreed."
+  }
+}

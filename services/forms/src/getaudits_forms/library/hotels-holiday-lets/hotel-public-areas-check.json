@@ -1,0 +1,392 @@
+{
+  "id": "hotel-public-areas-check",
+  "industry": "hotels-holiday-lets",
+  "name": "Hotel public areas check",
+  "description": "A check of a hotel's reception, corridors, lifts and public toilets during the day.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "b505cec515d2c981dff584e1423a3929",
+        "title": "Hotel public areas check",
+        "sections": [
+          {
+            "id": "18f89fb45e723f33672f1851c003c480",
+            "title": "Reception and lobby",
+            "questions": [
+              {
+                "id": "c7668173a9ae4a832c89ea6ab0c1f355",
+                "type": "single-choice",
+                "text": "Cleanliness and tidiness",
+                "required": true,
+                "options": [
+                  {
+                    "id": "eaaa408af96f7e063f590df4621269d8",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "6dc6f5985ec79a9edaffd89c2acc5a48",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c91d0ef3f7e2a74a52ddee0567c57c81",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "054969de7b835a3f8b51b974601b73c8",
+                "type": "single-choice",
+                "text": "Is the reception desk staffed or a bell available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2756aec70ff5be93b2b1d62948fde177",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ddf60f5e3b6c26c0bc0138c74b8dc3b5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "613b1857a0a95fe24d9bf8f2572b6928",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "72c2cff7c95a82dee4b31e20651f3b67",
+                "type": "single-choice",
+                "text": "Are lights, signs and displays working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "beb0f31deb70b96f96bf2fd8b5759919",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7300e479b8e4030a8c59ba78f8610955",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aeb19cdcf7a67687125a7853deb93ad1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "8ca722d27184113fb7a7c4a32e9196af",
+            "title": "Corridors and lifts",
+            "questions": [
+              {
+                "id": "4bbf52b03c368a486b82702a9c83fce3",
+                "type": "single-choice",
+                "text": "Are corridors clear and carpets free of trip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6dad14ace804110165d063c138d7ce37",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "88a882df3ca9292911367ca80be1cae3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "bceac3fa4fe6a25d2d77978af92db3df",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b2378c299607537b2f493a392ec9ada6",
+                "type": "single-choice",
+                "text": "Are lifts working with the emergency phone tested?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "87edca77b74e1e48f405cb857d5093f3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "792634f4770efe241887121e895ab256",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "671e0a1803590b5a9187ef008d390e15",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "766fdf63616a20dedc56056df983b234",
+                "type": "single-choice",
+                "text": "Are fire doors closed and exits clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1e497fc4d7d519dc0b3d8cfc2376d517",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "51010372624e2c3a212bfb4098c560cc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ab5a63d0b4ab2abf0032b8084e0c34a3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "be97e2e04517e3794fc9bcf86b6d6ab4",
+            "title": "Public toilets",
+            "questions": [
+              {
+                "id": "76670d8ab975163cd1c937686416d08d",
+                "type": "single-choice",
+                "text": "Toilets and basins",
+                "required": true,
+                "options": [
+                  {
+                    "id": "530525373ea3b908cf2b6465923ecc07",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "9ba40ed9b015eb737709e7a4c89078a3",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "64705b49e5785c74b93a0a4741b3292d",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "491119c000850aa15f4ed20737f0fe15",
+                "type": "single-choice",
+                "text": "Are soap, paper and towels stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "89adca8a1dd7d89d9b7e9e00fd5e4d06",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6a84df57120739b53063b46f7f7871de",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9ab049b44125f900c25671783050ac1d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0835dd90c151fc086d5d17bb8b2278f8",
+                "type": "single-choice",
+                "text": "Is the accessible toilet alarm cord hanging free?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3c028f0ed7a5b1075c8ade683f11211c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3de82a19e2ebad08bddc5d2efe63a307",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2ad2a59c51a965aa0f9ad0966422b66e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cc2603a0a6bcb6bdc22e4096e6990f15",
+            "title": "Guests",
+            "questions": [
+              {
+                "id": "db843adfd7d0a26b3cfe7e9bf5b8dcc4",
+                "type": "single-choice",
+                "text": "Were guests greeted when passing staff?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f694db6ea7470677aa95d7cb7e720998",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "44d8c29766040cbc767db865e20c07c8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9a2f5c51da9c0c23dd2f7b21d9c5cfca",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3fa395d55a7349f20297a0e5fff6f2f6",
+                "type": "single-choice",
+                "text": "Is wifi and room information easy to find?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2167905a837aa224dea4957287f74d81",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b471411689f074ba4d85e7ea6a71557d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4981d9f2b52198dda7ba69576192bf3d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3a8fb18756daac5308da84bbfaf4da4d",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "483400b7c3a8417507aafe99e514bee2",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "c7668173a9ae4a832c89ea6ab0c1f355": [
+      "eaaa408af96f7e063f590df4621269d8"
+    ],
+    "054969de7b835a3f8b51b974601b73c8": [
+      "2756aec70ff5be93b2b1d62948fde177"
+    ],
+    "72c2cff7c95a82dee4b31e20651f3b67": [
+      "beb0f31deb70b96f96bf2fd8b5759919"
+    ],
+    "4bbf52b03c368a486b82702a9c83fce3": [
+      "6dad14ace804110165d063c138d7ce37"
+    ],
+    "b2378c299607537b2f493a392ec9ada6": [
+      "87edca77b74e1e48f405cb857d5093f3"
+    ],
+    "766fdf63616a20dedc56056df983b234": [
+      "1e497fc4d7d519dc0b3d8cfc2376d517"
+    ],
+    "76670d8ab975163cd1c937686416d08d": [
+      "64705b49e5785c74b93a0a4741b3292d"
+    ],
+    "491119c000850aa15f4ed20737f0fe15": [
+      "89adca8a1dd7d89d9b7e9e00fd5e4d06"
+    ],
+    "0835dd90c151fc086d5d17bb8b2278f8": [
+      "3c028f0ed7a5b1075c8ade683f11211c"
+    ],
+    "db843adfd7d0a26b3cfe7e9bf5b8dcc4": [
+      "f694db6ea7470677aa95d7cb7e720998"
+    ],
+    "3fa395d55a7349f20297a0e5fff6f2f6": [
+      "2167905a837aa224dea4957287f74d81"
+    ],
+    "483400b7c3a8417507aafe99e514bee2": "Ground floor ladies toilets need attention; housekeeping called."
+  }
+}

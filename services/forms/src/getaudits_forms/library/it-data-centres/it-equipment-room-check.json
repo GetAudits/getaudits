@@ -1,0 +1,390 @@
+{
+  "id": "it-equipment-room-check",
+  "industry": "it-data-centres",
+  "name": "Comms room check",
+  "description": "A monthly check of a small comms or network room in an office or branch.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "328ebff8561247020596f8ead3a0bdb1",
+        "title": "Comms room check",
+        "sections": [
+          {
+            "id": "1290a50a900fe8e240cc2b6307e2cdec",
+            "title": "Room",
+            "questions": [
+              {
+                "id": "ea8140b14ea11e09f4763b49fe68c1c0",
+                "type": "single-choice",
+                "text": "Is the room locked and access limited?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ea3a81262c213b3ee04bad8c45f1e54d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "345bc6611946847d0e33dff58c0e71b7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "81cd075ab0cf32357712936acab773cd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "05b50f2824b1aaceaebae00f4a2791e9",
+                "type": "single-choice",
+                "text": "Is the room used only for IT equipment, not storage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e61d53c576bc0ca1b98a95bd7ff2b1f3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5d9424eab0861ab58acee1a962f07218",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "af821c6a2b487511e071be34bca93563",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8f617470daf0ed3348604d90596eddb3",
+                "type": "single-choice",
+                "text": "Is the temperature comfortable for the equipment?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2ad9c31dc757613c280847c920682c89",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1d8267153eb577087ffda0bbb4d15c47",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "27baba0c33ecbedcc688cd999288cf28",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "04c91a1d01bb172012c9ca80ae39e780",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "f61496f3601065945cffaa4dab1a64ed",
+                "type": "single-choice",
+                "text": "Is the UPS working and its battery test passed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e2d29b214a9768171ecd23bcd50c004a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d6b7b37115ab39ac04e6931c0f26c349",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6cc6bd93bc6d7e82718fd1c8a0ed5e6a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1099ac5e19dc86aeaf5bd86245eadd67",
+                "type": "single-choice",
+                "text": "Are network devices showing no alarms?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a814973dbccea889bbb5df29a6717c50",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4bdd0490baeddf03982ebb3575e41f53",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4035ab5b6e9d5ec8fe000ca493c5291d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3fa49338707794742cc59929299716ad",
+                "type": "single-choice",
+                "text": "Are cables labelled and tidy?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a0bddd334c0ccad6271b9f401e54ba6b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0179deeeeec632d8a4a6c13b105d712b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "d920decc10b2f7516afdc5ee29d256e2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a260cc890c3ff2e0adcd690c48726ddc",
+            "title": "Safety",
+            "questions": [
+              {
+                "id": "7adc3d63f137b2f19ba36d194d409663",
+                "type": "single-choice",
+                "text": "Is a suitable extinguisher nearby?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "482316df1d6e206bd191eb6a3ef16acd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "109dd27450dc0ee88f48a617f0285bd0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ab42a421658c2468f404838883a0dcd9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fa1d35db96c8916ea2851c7125a2967f",
+                "type": "single-choice",
+                "text": "Are there no signs of water leaks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9e92b195c65e1911f463d939dd14edb1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c7901a0d572cb4064387044a7fcb24f5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ff978383103d697a291f8b45035b7dee",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1e1e335fa8b09c651495f2884de48514",
+                "type": "single-choice",
+                "text": "Are equipment fans clear of dust?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f3354a6f08568b499627bf1f17843b1e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7cac3fe3543ace030fbea619fa622955",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9033470c1f72b4f2bf74839984ec7e23",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "61810ec54119e3f8c410b63e8bfcea3f",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "207452b62cc3d84c68bd475bedb01556",
+                "type": "single-choice",
+                "text": "Is the equipment list up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a529a2d691fd17d4cb4482c8885930b2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8198211a0a229321aac34a17eb216d91",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fa0b0332e028ade639474dea8d2b7953",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ed6cb8338032c5f378f06b72d47474a1",
+                "type": "single-choice",
+                "text": "Is there a contact for faults displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cfa64ba34c606a79060454cc10895457",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4df5dfe5082da04e7131966c79793413",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "54b7425399d9e422e63a5f26e67a24fe",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6d3c055164725c719e272f6d9e38506b",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "f793498c29754a9b18a5ea93f898c3b5",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "ea8140b14ea11e09f4763b49fe68c1c0": [
+      "ea3a81262c213b3ee04bad8c45f1e54d"
+    ],
+    "05b50f2824b1aaceaebae00f4a2791e9": [
+      "e61d53c576bc0ca1b98a95bd7ff2b1f3"
+    ],
+    "8f617470daf0ed3348604d90596eddb3": [
+      "2ad9c31dc757613c280847c920682c89"
+    ],
+    "f61496f3601065945cffaa4dab1a64ed": [
+      "e2d29b214a9768171ecd23bcd50c004a"
+    ],
+    "1099ac5e19dc86aeaf5bd86245eadd67": [
+      "a814973dbccea889bbb5df29a6717c50"
+    ],
+    "3fa49338707794742cc59929299716ad": [
+      "0179deeeeec632d8a4a6c13b105d712b"
+    ],
+    "7adc3d63f137b2f19ba36d194d409663": [
+      "482316df1d6e206bd191eb6a3ef16acd"
+    ],
+    "fa1d35db96c8916ea2851c7125a2967f": [
+      "9e92b195c65e1911f463d939dd14edb1"
+    ],
+    "1e1e335fa8b09c651495f2884de48514": [
+      "f3354a6f08568b499627bf1f17843b1e"
+    ],
+    "207452b62cc3d84c68bd475bedb01556": [
+      "a529a2d691fd17d4cb4482c8885930b2"
+    ],
+    "ed6cb8338032c5f378f06b72d47474a1": [
+      "cfa64ba34c606a79060454cc10895457"
+    ],
+    "f793498c29754a9b18a5ea93f898c3b5": "Patch panel cables unlabelled; IT to label at the next visit."
+  }
+}

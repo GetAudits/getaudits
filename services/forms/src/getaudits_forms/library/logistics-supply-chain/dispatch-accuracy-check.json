@@ -1,0 +1,391 @@
+{
+  "id": "dispatch-accuracy-check",
+  "industry": "logistics-supply-chain",
+  "name": "Dispatch accuracy check",
+  "description": "A sample check of picked orders before dispatch: right item, right quantity, right packing and labels.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "350ee6b4dad7ba97695d2f7ba27c660c",
+        "title": "Dispatch accuracy check",
+        "sections": [
+          {
+            "id": "769668c2ae2d2c4918e97c863af3e167",
+            "title": "Picking",
+            "questions": [
+              {
+                "id": "85be5d670b21cca95385ee6d8dfc5f25",
+                "type": "single-choice",
+                "text": "Is every item the one ordered?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6e7da2725cad077e619d85da1338083f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cd7933436b285a9f392a63230990e87f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "79d9cec9dfdc7eb5082e3c547da3e601",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f6199f624f3b6b5dd8781070a44ac5bb",
+                "type": "single-choice",
+                "text": "Is every quantity correct?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c1283c15ecc3ade522f397a988519d04",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7e7168d64e4c5d7aaf778285c3ce7047",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "1ba9569d2db251c5a3402911a805257f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7a4e99e3a89621240a31e906dbd6de7c",
+                "type": "single-choice",
+                "text": "Are substitutions approved and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2e68fa7859632b0683d36d9498284132",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9eafe6c828624cac821af4ae728f87c2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5dff1b5797baf5d15c8e091cf40d074e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "be63d2984a70906cf02f065567f4ad7a",
+            "title": "Packing",
+            "questions": [
+              {
+                "id": "f17f1bb9b2b1044229e15442e7b2f108",
+                "type": "single-choice",
+                "text": "Are items packed so they will not be damaged?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7370fb7490eb3048bfd5bfcf1b7b236b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5c32ba5933aeecc03659ee3cb2604d65",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "626fc8de824b2c697774f61c5a6bbded",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fe59558bd2ab9ebdce52c5ece6dbd6d4",
+                "type": "single-choice",
+                "text": "Are fragile and hazardous items marked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "13feb546f5759f8d27376e0b599e8ae0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5810ca3b6375f074a236e1ce38abc074",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c47d69249645188a74e0a9a256b29d98",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7b277b28addcddc98784d3fa2c14d5a3",
+                "type": "single-choice",
+                "text": "Is the parcel weight within the carrier's limit?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "34fef41d038f582c52f26154df4a5252",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "74fbe94cc01680904075fdbaab930e40",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9d66243ec509942d44f7c98e89c23beb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ac33279b2975c3230e67d8b8ff6e4960",
+            "title": "Labels and paperwork",
+            "questions": [
+              {
+                "id": "b21012b9454464508f7b52cefc8dad6c",
+                "type": "single-choice",
+                "text": "Is the address label correct and readable?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "786746873e3d8db62f0c7cfee0036599",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2af33fd6b798bd279fd3357282810783",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "38df3ae57db93b9f04f114c1559cbc0d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9140e4d030e39ca8656138720351354a",
+                "type": "single-choice",
+                "text": "Is the delivery note in the parcel?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6da37efce825891040689d8ac9436064",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "171120eb2aa454fe9caf0e0d9ce9b99b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f05a4bc33c69ab5cb6a281bcbe6ce3cc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "eb8e4cca911381286f2d10737fef9fa7",
+                "type": "single-choice",
+                "text": "Is the order scanned out in the system?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bc257f766242c6e0f0b7a777c948ac20",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ec07260d1962881213e070fd7376e1f8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ad960c8e50916163c776584f132601ce",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "8df403701913630f48bf8cb8f1698644",
+            "title": "Area",
+            "questions": [
+              {
+                "id": "6a37d1c69c95c125777fc2e3bb223a2c",
+                "type": "single-choice",
+                "text": "Tidiness of the dispatch area",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e67276504ef1f52cccbda0b7eb6bc90b",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "67a8e2b855fd6f1d326768a1657e138a",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "e9e400820fe857c770c5b0592eb95e71",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "0da4366ee2400b3add7ebddf3e706f5b",
+                "type": "single-choice",
+                "text": "Are carrier collections on time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3010056abbf604a783c04d10eadd4321",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9300178c3b80386328df8545604d45d0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "acd189254960b442ceb73cfae5f19d96",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fe5e98b162a7beb5e1ea0800051b4339",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "cb7eb9a505756bea01eff568bcea442f",
+                "type": "text",
+                "format": "long",
+                "text": "Errors found and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "85be5d670b21cca95385ee6d8dfc5f25": [
+      "6e7da2725cad077e619d85da1338083f"
+    ],
+    "f6199f624f3b6b5dd8781070a44ac5bb": [
+      "7e7168d64e4c5d7aaf778285c3ce7047"
+    ],
+    "7a4e99e3a89621240a31e906dbd6de7c": [
+      "2e68fa7859632b0683d36d9498284132"
+    ],
+    "f17f1bb9b2b1044229e15442e7b2f108": [
+      "7370fb7490eb3048bfd5bfcf1b7b236b"
+    ],
+    "fe59558bd2ab9ebdce52c5ece6dbd6d4": [
+      "13feb546f5759f8d27376e0b599e8ae0"
+    ],
+    "7b277b28addcddc98784d3fa2c14d5a3": [
+      "34fef41d038f582c52f26154df4a5252"
+    ],
+    "b21012b9454464508f7b52cefc8dad6c": [
+      "786746873e3d8db62f0c7cfee0036599"
+    ],
+    "9140e4d030e39ca8656138720351354a": [
+      "6da37efce825891040689d8ac9436064"
+    ],
+    "eb8e4cca911381286f2d10737fef9fa7": [
+      "bc257f766242c6e0f0b7a777c948ac20"
+    ],
+    "6a37d1c69c95c125777fc2e3bb223a2c": [
+      "e67276504ef1f52cccbda0b7eb6bc90b"
+    ],
+    "0da4366ee2400b3add7ebddf3e706f5b": [
+      "3010056abbf604a783c04d10eadd4321"
+    ],
+    "cb7eb9a505756bea01eff568bcea442f": "One order short by two units; picker retrained on the count step."
+  }
+}
