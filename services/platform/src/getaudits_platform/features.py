@@ -155,6 +155,17 @@ MODULE_ROWS: tuple[Row, ...] = (
         ceiling={"FULL": "full", "LITE": "read", "GUEST": "read"},
         extras={"export": ("FULL",)},
     ),
+    # 009 T1 (plan, Constitution check): setting up approval workflows is configuration, for Full
+    # users; deciding approvals is for the approvers each level names, Full or Lite (FR-009-02,
+    # 05, 06), so Lite may hold edit. Guests neither set up nor decide.
+    Row("feat:workflows", "workflow", "Workflows", "workflows"),
+    Row(
+        "feat:approvals",
+        "approval",
+        "Approvals",
+        "workflows",
+        ceiling={"FULL": "full", "LITE": "edit", "GUEST": "off"},
+    ),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -202,6 +213,8 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "notifications": ("feat:notifications_admin", "feat:distribution"),
     # 007 plan A13: the action and schedule rows tell analytics which panels it may show.
     "analytics": ("feat:analytics", "feat:actions", "feat:schedules"),
+    # 009 T1: the workflows service checks workflow set up and approval decisions; scope as audits.
+    "workflows": ("feat:workflows", "feat:approvals"),
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
@@ -214,7 +227,7 @@ SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     ),
 }
 SERVICE_DIMENSIONS["audits"] = SERVICE_DIMENSIONS["schedules"]  # 005 plan A7
-for _service in ("actions", "reports", "notifications", "analytics"):  # 006 A22, 007 A13
+for _service in ("actions", "reports", "notifications", "analytics", "workflows"):
     SERVICE_DIMENSIONS[_service] = SERVICE_DIMENSIONS["audits"]
 # Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.
 CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})

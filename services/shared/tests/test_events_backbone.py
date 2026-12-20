@@ -8,7 +8,14 @@ import pytest
 from getaudits_shared import outbox
 from getaudits_shared.consumer import create_consumer_app, handle_records
 from getaudits_shared.db import tenant_transaction
-from getaudits_shared.events import ROUTES, SERVICES, Event, filter_policy, kinds_for
+from getaudits_shared.events import (
+    ROUTES,
+    SERVICES,
+    Event,
+    consumers_of,
+    filter_policy,
+    kinds_for,
+)
 from getaudits_shared.ids import new_id
 from getaudits_shared.relay import HttpTransport, SnsTransport, relay_once
 from psycopg import sql
@@ -106,6 +113,22 @@ def test_006_kinds_are_known_before_their_consumers_exist():
         assert kind in ROUTES
         _event(kind)
     assert "audits" not in kinds_for("actions")
+
+
+def test_009_kinds_are_known_before_their_consumers_exist():
+    """009 T1 (plan A2): approval, media and audit trail events are accepted now, with no
+    consumer until the workflows, media and platform consumers land."""
+    for kind in (
+        "approval.started",
+        "approval.decided",
+        "media.added",
+        "media.removed",
+        "activity.recorded",
+    ):
+        assert kind in ROUTES
+        _event(kind)
+        assert consumers_of(kind) == ()
+    assert "workflows" not in SERVICES and "media" not in SERVICES
 
 
 def test_actions_takes_the_audit_events():

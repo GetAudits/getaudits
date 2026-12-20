@@ -63,6 +63,18 @@ def test_owner_is_marked(api, world):
     assert grant.owner is True
 
 
+def test_workflows_grant_carries_the_009_rows(api, world):
+    """009 T1: the workflows service gets the workflow and approval rows."""
+    verifier = GrantVerifier("workflows", jwks_fetcher=lambda: jwks_of(api.grant_signer))
+    res = _grant(api, world, "admin", service="workflows")
+    assert res.status_code == 200, res.text
+    grant = verifier.verify(res.json()["grant"], _claims(world, "admin"))
+    held = {f: set(a) for c in grant.capsules for f, a in c.grants.items()}
+    assert set(held) == {"feat:workflows", "feat:approvals"}
+    assert "workflow:portal:archive" in held["feat:workflows"]
+    assert "approval:portal:edit" in held["feat:approvals"]
+
+
 def test_unknown_service_is_refused(api, world):
     res = _grant(api, world, "admin", service="billing")
     assert res.status_code == 422
