@@ -201,3 +201,12 @@ def test_reports_changes_run_the_reports_job_and_e2e() -> None:
     assert {"reports", "e2e"} <= found
     assert "reports_image" not in found
     assert "reports_image" in on(["services/reports/Dockerfile"])
+
+
+def test_notifications_changes_run_the_notifications_job() -> None:
+    """006 T23: the notifications service has its own job; the image only on its recipe."""
+    found = on(["services/notifications/src/getaudits_notifications/templates.py"])
+    assert "notifications" in found
+    assert "notifications_image" not in found
+    assert "notifications_image" in on(["services/notifications/Dockerfile"])
+    assert "notifications" in on(["services/shared/src/getaudits_shared/mail.py"])
