@@ -1,0 +1,422 @@
+{
+  "id": "swimming-pool-safety-check",
+  "industry": "entertainment-leisure",
+  "name": "Swimming pool safety check",
+  "description": "A check of a pool before opening and during the day: water, lifeguards, equipment and the poolside.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "3602783eef45a362091431ee0c29eee7",
+        "title": "Swimming pool safety check",
+        "sections": [
+          {
+            "id": "3c68bbee4f0d6e7dab786a8ab1ed0f67",
+            "title": "Water",
+            "questions": [
+              {
+                "id": "2921478e45c7a816d39c5e5ac0710695",
+                "type": "single-choice",
+                "text": "Have water tests been done and recorded today?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bb9f65419827d9d7df4754a293068d8f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6c166ac32bdfc36ceefa5435ed918ed0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ec3418dafa5ab1b1dff43329b8546835",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "18af945b6cbfdd06bbb8a8b097294490",
+                "type": "single-choice",
+                "text": "Are the results within the range the pool operator set?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e059a2b2beb9d71010bd3e9dc0476e61",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b2914391bf58769eb85f876ce9623e1f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f56efbb39692c7c787ec9bb91e158836",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6a02dcd002172ba8def03b2c6448f5b4",
+                "type": "single-choice",
+                "text": "Is the water clear enough to see the pool floor?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "afebd84c9556df46fbd2e585f3786a30",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b4722047abfa0378937b01c9a80224c1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8f7096af4c573cae550704af5311acf0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a25d4231065c4375eecc3bb9e5a99d3f",
+            "title": "Lifeguards",
+            "questions": [
+              {
+                "id": "09c411da325517323bf321eac49505ff",
+                "type": "single-choice",
+                "text": "Are enough qualified lifeguards on duty for the session?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ba09e7498b37a963f02772b54f8c431f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "39257b60e415823c1e04eae378193b02",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6bc0fe77a2081c81fcdcb10e0eae28db",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d2562d525da6553d8b08b5407acb4ed8",
+                "type": "single-choice",
+                "text": "Are lifeguards in their positions with a clear view?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "015686b2bdbb6ecaa07d43ebae0aaec6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "699c9e0996b9b48de076b42c332dd81c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cc5d65dd53088ee183105c34385ae2db",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "de755e51ed7c52b58a75e82163f3e275",
+                "type": "single-choice",
+                "text": "Are rotation times kept?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6f3350f35e94b6796a50cdd2e774e21f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "54794eb0f86f1450bdb05374526eb9e0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "f25e43afbfc326e3b0103a7670f54ce5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b47582db85fc91dc2bdf5e30e66a431b",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "1f05a1cfcdaa6673ab98b5b4133a9339",
+                "type": "single-choice",
+                "text": "Is rescue equipment in place and in good order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c5a8c4d9f2afebfe0e89d24fc29cbd85",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "af994ae7af12a44925e0ddc0d795c039",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ee916c14eaf0a4874520f1dd2cc870b3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a94e9899f759b62dabada51c205c7ab1",
+                "type": "single-choice",
+                "text": "Is the first aid kit and defibrillator ready?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "73642da15089c7f9ee64aafc71770efb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ad230987791337ef938b74fa255fd5ab",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4bff1ea3c0eeefcbc7caf8996f4faf46",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bb0db1dd06ceb4d63a066311158bd580",
+                "type": "single-choice",
+                "text": "Does the alarm and phone work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "be786b81c30a743d676117f879f0f23c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e5a9385659f063cd27897d0e73da4e34",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "79c7eca6bd287bf69b84be99ae7d0220",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6dd6770a49a8b26b71b9215bf7d2c373",
+            "title": "Poolside",
+            "questions": [
+              {
+                "id": "9858be57f1852e985ec48280006d7ab0",
+                "type": "single-choice",
+                "text": "Is the poolside free of slip and trip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "497ff4f51f8366cc67a75bf2c38850c3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2dc13f5f2d5a6fea8297924875012ede",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "666a993465ef5b9fb9227cdeb03e1521",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "428c8d86f18c968dd54b6cb400a7e597",
+                "type": "single-choice",
+                "text": "Are depth markings and safety signs visible?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "48c212d69d939bda15bbc7e9c9d4fd5c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "30938040164ca5f23e87eea6cdc70a7a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "726e4a6922902578b7c0daae8067f7b3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fd04a22847a3aa4a227155b7b12974f9",
+                "type": "single-choice",
+                "text": "Cleanliness of changing rooms",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b1132d726e4cdc950ae5e7ed64b9cb2c",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "c64dc5160eb16201f8c6c16ef818a9b6",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "b188c19a8cf1286e163e42db2742ae3f",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a17e48c48c61d1a3d49968563fb685c1",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "cbe3ad9fe3424d54a2f0ed1fb536c14c",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "2921478e45c7a816d39c5e5ac0710695": [
+      "bb9f65419827d9d7df4754a293068d8f"
+    ],
+    "18af945b6cbfdd06bbb8a8b097294490": [
+      "e059a2b2beb9d71010bd3e9dc0476e61"
+    ],
+    "6a02dcd002172ba8def03b2c6448f5b4": [
+      "afebd84c9556df46fbd2e585f3786a30"
+    ],
+    "09c411da325517323bf321eac49505ff": [
+      "ba09e7498b37a963f02772b54f8c431f"
+    ],
+    "d2562d525da6553d8b08b5407acb4ed8": [
+      "015686b2bdbb6ecaa07d43ebae0aaec6"
+    ],
+    "de755e51ed7c52b58a75e82163f3e275": [
+      "54794eb0f86f1450bdb05374526eb9e0"
+    ],
+    "1f05a1cfcdaa6673ab98b5b4133a9339": [
+      "c5a8c4d9f2afebfe0e89d24fc29cbd85"
+    ],
+    "a94e9899f759b62dabada51c205c7ab1": [
+      "73642da15089c7f9ee64aafc71770efb"
+    ],
+    "bb0db1dd06ceb4d63a066311158bd580": [
+      "be786b81c30a743d676117f879f0f23c"
+    ],
+    "9858be57f1852e985ec48280006d7ab0": [
+      "497ff4f51f8366cc67a75bf2c38850c3"
+    ],
+    "428c8d86f18c968dd54b6cb400a7e597": [
+      "48c212d69d939bda15bbc7e9c9d4fd5c"
+    ],
+    "fd04a22847a3aa4a227155b7b12974f9": [
+      "b1132d726e4cdc950ae5e7ed64b9cb2c"
+    ],
+    "cbe3ad9fe3424d54a2f0ed1fb536c14c": "Lifeguard rotation ran 20 minutes over; duty manager to review the rota."
+  }
+}

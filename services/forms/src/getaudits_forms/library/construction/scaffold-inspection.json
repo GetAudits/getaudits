@@ -1,0 +1,421 @@
+{
+  "id": "scaffold-inspection",
+  "industry": "construction",
+  "name": "Scaffold inspection",
+  "description": "A check of a scaffold before use and at regular intervals: base, structure, platforms and edge protection.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "c622a85460030878fa4e78f44bdc6dce",
+        "title": "Scaffold inspection",
+        "sections": [
+          {
+            "id": "1b004743c6f00d6ae663acc99503f1b7",
+            "title": "Base and structure",
+            "questions": [
+              {
+                "id": "0fd55fa64738257839a906b82f08ba26",
+                "type": "single-choice",
+                "text": "Are base plates and sole boards on firm, level ground?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8fb1f5e182a6378f4bb2229f504303c3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d10cc6d795e42a781aa5be804b2fdbc1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "b80faa73f3bd77858657ad233c4d3271",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a73737fa656ae015c901d058f5684e5a",
+                "type": "single-choice",
+                "text": "Are standards upright and ledgers level?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e36099b4dd15a8d74c0c027114d770cd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1337a503e01bd5b47005ea2fb173602f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ee707ddde391acf7e83fe9bf05d13219",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "26951e044f676e1717865a51261b6de9",
+                "type": "single-choice",
+                "text": "Are ties and bracing in place as designed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d1370084969ce7aa08808ea378af2b55",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "851bd01d1c7ec9344d17cc66251aaa3d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a2b812f770f2c5b51a633f4fcac00e82",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d683ea3198daff3c0bc96acd1d4a15f0",
+                "type": "single-choice",
+                "text": "Has nothing been removed or changed without approval?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bf89475faff43f53d3c9878ce28d7fbd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1c0958eed5a00e6c8d02696a3d3f1525",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "123737092002b87072ad983d65e4ba7b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "48ca52c941b0a0c75c127bdb1d6f8165",
+            "title": "Platforms",
+            "questions": [
+              {
+                "id": "b261470445dfc89ba92de40edda8fd21",
+                "type": "single-choice",
+                "text": "Are boards fully supported with no gaps or overhangs?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a0b80d5857e2f539df95219ae83557a3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "30154d5e7ced778412c05184f11aed37",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d0f2aff988c74d0ac44a919d39abf33f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ca670325884feb180f0dde72e2437adb",
+                "type": "single-choice",
+                "text": "Are platforms clear of materials and waste?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8c54a35c146cef23f79d7616fab28666",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "85154e14baa94c6acd129dd1a7c4140c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "6feaadc8f0332c8b80bda3fbfd4a4da7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c0695b0f652f9c06850946d8761ee68d",
+                "type": "single-choice",
+                "text": "Is the load on each lift within its rating?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "94b8e4e6e8eb0cb7401fb463650b6ca6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "af570fa8992d93751be73a47d3ee4560",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3ea7b900d6c0affe5f9674577ceb09a8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "206b1ca3b0eec13125f000e157d9601b",
+            "title": "Edge protection and access",
+            "questions": [
+              {
+                "id": "ee79889022f7bfef7236772692b40802",
+                "type": "single-choice",
+                "text": "Are guard rails and toe boards fitted on every open edge?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "434ee662d513cbb21b8a0d70b81a9d99",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3971f64ad98f5360b73b8dfd5e3af771",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6d449015e0b30b55f95101a823de7231",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f58e1dd677be765eb520a1ab30bfbf0b",
+                "type": "single-choice",
+                "text": "Are ladders tied and extended above the landing?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "19a20ff79598976338618edcf61e6384",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8b8f647245bd7d1512d8f88d81d0251d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e688df04ddd7c63be62c8c06b4971bbc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c4d65ee19df3f60f955af071d78a8d0e",
+                "type": "single-choice",
+                "text": "Is netting or brick guard fitted where materials could fall?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fa173866cf7eaca17f862b60f9908966",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "212eb037dff719e667bfb906eaa5a205",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cfc32db96afcd6bd30f532f33cf6b0c7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a554ce025812938839418fdc301e8352",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "c4d8c0767f867043f7afc79095b66779",
+                "type": "single-choice",
+                "text": "Is the scaffold tag up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e97b3284161bfda70e0caf9fe4067c84",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e86155cc687fdcb073fc725b0d4f47b4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "49086a4f1a9d230996479ffdef00f8ef",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "39cd5d76f236be0523ec21a422f3c9ce",
+                "type": "single-choice",
+                "text": "Has the scaffold been checked after bad weather?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "720f462950f439c332cabed7877b935a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b28ba59fca55060ed1f65d34052aaccd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "67a2c4981ac4f004fbad913955383ddf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d0340d2e61bd655f3f5db47479ffce60",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "e06ca1b3c083fdd1f8a899b86bcf29e7",
+                "type": "text",
+                "format": "long",
+                "text": "Defects and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "0fd55fa64738257839a906b82f08ba26": [
+      "8fb1f5e182a6378f4bb2229f504303c3"
+    ],
+    "a73737fa656ae015c901d058f5684e5a": [
+      "e36099b4dd15a8d74c0c027114d770cd"
+    ],
+    "26951e044f676e1717865a51261b6de9": [
+      "d1370084969ce7aa08808ea378af2b55"
+    ],
+    "d683ea3198daff3c0bc96acd1d4a15f0": [
+      "bf89475faff43f53d3c9878ce28d7fbd"
+    ],
+    "b261470445dfc89ba92de40edda8fd21": [
+      "a0b80d5857e2f539df95219ae83557a3"
+    ],
+    "ca670325884feb180f0dde72e2437adb": [
+      "85154e14baa94c6acd129dd1a7c4140c"
+    ],
+    "c0695b0f652f9c06850946d8761ee68d": [
+      "94b8e4e6e8eb0cb7401fb463650b6ca6"
+    ],
+    "ee79889022f7bfef7236772692b40802": [
+      "434ee662d513cbb21b8a0d70b81a9d99"
+    ],
+    "f58e1dd677be765eb520a1ab30bfbf0b": [
+      "19a20ff79598976338618edcf61e6384"
+    ],
+    "c4d65ee19df3f60f955af071d78a8d0e": [
+      "fa173866cf7eaca17f862b60f9908966"
+    ],
+    "c4d8c0767f867043f7afc79095b66779": [
+      "e97b3284161bfda70e0caf9fe4067c84"
+    ],
+    "39cd5d76f236be0523ec21a422f3c9ce": [
+      "720f462950f439c332cabed7877b935a"
+    ],
+    "e06ca1b3c083fdd1f8a899b86bcf29e7": "Lift three loaded with blocks; cleared before work restarted."
+  }
+}

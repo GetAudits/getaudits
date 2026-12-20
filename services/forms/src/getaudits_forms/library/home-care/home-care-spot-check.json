@@ -1,0 +1,391 @@
+{
+  "id": "home-care-spot-check",
+  "industry": "home-care",
+  "name": "Home care spot check",
+  "description": "An unannounced visit by a supervisor to watch a care worker at work and check the person is well cared for.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "972415f3228bfc63029b3c74e5b3750f",
+        "title": "Home care spot check",
+        "sections": [
+          {
+            "id": "2e3825698784624bf145ccdcf65422c1",
+            "title": "Arrival",
+            "questions": [
+              {
+                "id": "3e16506f9e107572856cab26066ab5e1",
+                "type": "single-choice",
+                "text": "Did the care worker arrive within the agreed time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "636929ab5d7bd2c65282f12d62cbcc36",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "86b735d874d437c69b0459bdefcde297",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2fc0fd63e4253f78b3bba2c3ec1780f5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "89c71e99f437cee4b67e345f1e2deb8f",
+                "type": "single-choice",
+                "text": "Was the care worker wearing their ID badge?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "89ac5c6c62a0120bd2e8a0bbdeda49b1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "03e1ccb56af2c85505f7b16ef359627f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aec1f88c09d3a32d18835ccdbe8dc6ec",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "77b57f42d3ace2268701607578278559",
+                "type": "single-choice",
+                "text": "Did the care worker greet the person by their preferred name?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "acfd1ce0fb0c1d13d444ce827cb30b7d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "97425e58fd726b2c7162551ab059ca7b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8ca9ba148cf4a740f37c94b7498f30c2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1859dc2b274914682eeb0fc314e45245",
+            "title": "Care given",
+            "questions": [
+              {
+                "id": "d76b03b97d07de96b0144c314319153e",
+                "type": "single-choice",
+                "text": "Was care given as set out in the care plan?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b669651a1996c9f90dd567734657c71a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fd54bd38a912700ee1db848f668b44c3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4966f8fc42d05d27396ace5f7253898e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "849ea94a6eda8d021215ad301f8924d2",
+                "type": "single-choice",
+                "text": "Was the person's privacy and dignity respected?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "222ca98cc2d4b6ed876def6312b86b3b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e8551cc8fdd65e0fa1e08ecfab3a7ade",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cbe522b74b3e195de61151c329013527",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "90067d1fa5ee2adde148bdea78f250d6",
+                "type": "single-choice",
+                "text": "Was the person asked for consent before each task?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6b82b89e6b097bddfde6f06c06067b25",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8a61d8fe8623fe11fefe4f25e30dd8fa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9f2a50bc3befc4f9bd06ffe9ce8d071b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2ab9e1d46409853ebe96db7db7192b2c",
+                "type": "single-choice",
+                "text": "Were gloves and aprons used and disposed of correctly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "574724a6645d0931169365a800228230",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3e8914a77cdd4bea021489d3f4f3be22",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "866906396dd19d2f91438067c9530230",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4030219a433fa3df0d6d777dff6bb5ba",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "56c4789d28054daba3a822faf39e4864",
+                "type": "single-choice",
+                "text": "Was the visit recorded clearly in the daily notes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ecab4f644293ee896f2543c12ef952a5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a355ecdc0c2b4412d4a26ed65d59036b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5e7bcff52d8a73e45418b7e2ee7f32cc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bc4d3096f6310aef71e5aa137f5a3b5b",
+                "type": "single-choice",
+                "text": "Were medicines recorded where the worker helped with them?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ed00c97a9a4d3da18af8a2859c29f759",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "89ba6cd72dd3bf945cd2248cfcadc694",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b44af939e71af4787257c0011809a1b8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c470aa96889ac2c2a828ec6497ac1287",
+            "title": "The person's view",
+            "questions": [
+              {
+                "id": "818dd23536b3ab974e61752f6b5c41e4",
+                "type": "single-choice",
+                "text": "How the person feels about their care",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f3a384ed4a19c470fe8cf71090794744",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "987d8efafe7faa876c47413fa6a63771",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d8d7e757a56f2d4030be71fcad28f591",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "08b0d7c07bc4759932f72f947c1c15d9",
+                "type": "single-choice",
+                "text": "Does the person know how to raise a concern?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2ba8eb79cd2315e3e8007bd6993442e7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b87bcedba166e9cadf9cb53205932b31",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5037846ddfeb3b96b8629c56b9540689",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "916c65991e2c3ebc8f5081f6a259c972",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "ebf86e3ca9427ef6b12ae20f9c46ab6f",
+                "type": "text",
+                "format": "long",
+                "text": "Feedback given to the care worker"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "3e16506f9e107572856cab26066ab5e1": [
+      "636929ab5d7bd2c65282f12d62cbcc36"
+    ],
+    "89c71e99f437cee4b67e345f1e2deb8f": [
+      "89ac5c6c62a0120bd2e8a0bbdeda49b1"
+    ],
+    "77b57f42d3ace2268701607578278559": [
+      "acfd1ce0fb0c1d13d444ce827cb30b7d"
+    ],
+    "d76b03b97d07de96b0144c314319153e": [
+      "b669651a1996c9f90dd567734657c71a"
+    ],
+    "849ea94a6eda8d021215ad301f8924d2": [
+      "222ca98cc2d4b6ed876def6312b86b3b"
+    ],
+    "90067d1fa5ee2adde148bdea78f250d6": [
+      "6b82b89e6b097bddfde6f06c06067b25"
+    ],
+    "2ab9e1d46409853ebe96db7db7192b2c": [
+      "3e8914a77cdd4bea021489d3f4f3be22"
+    ],
+    "56c4789d28054daba3a822faf39e4864": [
+      "ecab4f644293ee896f2543c12ef952a5"
+    ],
+    "bc4d3096f6310aef71e5aa137f5a3b5b": [
+      "ed00c97a9a4d3da18af8a2859c29f759"
+    ],
+    "818dd23536b3ab974e61752f6b5c41e4": [
+      "f3a384ed4a19c470fe8cf71090794744"
+    ],
+    "08b0d7c07bc4759932f72f947c1c15d9": [
+      "2ba8eb79cd2315e3e8007bd6993442e7"
+    ],
+    "ebf86e3ca9427ef6b12ae20f9c46ab6f": "Apron not used for personal care; discussed with the care worker after the visit."
+  }
+}

@@ -1,0 +1,354 @@
+{
+  "id": "home-care-medicines-support",
+  "industry": "home-care",
+  "name": "Home care medicines support check",
+  "description": "A check of how care workers help people with their medicines at home, and of the records kept.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "cd0c410a51704d8b70152bfeb79469d6",
+        "title": "Home care medicines support check",
+        "sections": [
+          {
+            "id": "86427db2956411fd69c990e5341b5026",
+            "title": "The plan",
+            "questions": [
+              {
+                "id": "e308f0cb09c5f600ec0a4b7913ccdccf",
+                "type": "single-choice",
+                "text": "Does the care plan say what help with medicines is needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2b0f95f64d3fff1d596ae0b6104cd813",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4284612bdcdf78b14451b1141e0c7805",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "42714948301cb8cc77631057facba83d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fed15ba3220cd3e86571821338a049dd",
+                "type": "single-choice",
+                "text": "Is there a current list of the person's medicines?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ca319ed356a5e51304ead6d5d4e22691",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d353dcf02d9dfe87877d4e3cdf8cffa6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0dc901fbe0637b9eefc3fe9a4c5ba15d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "464601a8cbcbf960eaba634612e28678",
+                "type": "single-choice",
+                "text": "Are allergies recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5bb77083219027caffc037d09888aec2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "887cebb240deabdbaec06a42205e7b77",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8d5c96e45f441f292e0555f58dc64d0f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "904305e2594299871fa75fb5f383c5af",
+            "title": "At the visit",
+            "questions": [
+              {
+                "id": "dd56cded74f6b873db190716ba2a38c5",
+                "type": "single-choice",
+                "text": "Are medicines stored safely in the home?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "65bc104623e495e191cbfcfebeba87e2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0f6404d8503d1663be25b0c0e7328c50",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "573f420abf1fe3889161eb59386b7803",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "203b01c96710ff0f019ae6dac17d3d65",
+                "type": "single-choice",
+                "text": "Did the care worker check the right medicine, dose and time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "08decd71706630fdaa8834c7cd318c1f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3a30e71d22e1723e5a44e8e718fdab89",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f3b1b08642e3dfe23bdf8692bf967530",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7612c5066bd546e9fb8b8dcfd154c978",
+                "type": "single-choice",
+                "text": "Was the medicine given or prompted as the plan says?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1fd6a4652938a1f0957c8be854e1552a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ac9f9754d3f24052cc7a492b11e61435",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "327ec0f1b76c9be6db46f9cc53565d79",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1bf6d720aab0d16856cfb9b928460463",
+                "type": "single-choice",
+                "text": "Was the person watched taking it where needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "48fb016adbfe32bd6c294f28ec5f0d0f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "410a4b9aac3cb2edc0ff53630a80a403",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "08194c16e424fb3bd82781604db475e7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "8c41d50f1616156bde3ae1746792658b",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "d294b90df03357071c8586f2cdb5f2cd",
+                "type": "single-choice",
+                "text": "Is the medicines record complete for the last week?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fc9ae4707a9801e12ce84fee3aee6ee9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "591cd1968d15bdfaa17a0d296029d4f3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "e2f4abc59bba4243ed05cf040d936ace",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9bc8dae15a9826ef6641fa376edfc40a",
+                "type": "single-choice",
+                "text": "Are refusals and missed doses recorded with the reason?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "077b9b357c8e188b916c6f727edc68ce",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9a7c0a498ac80784dd793fc7fbfaf5f4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4ad156a54c5fc40c50b2fdec2a703ec3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "074e7971ddd68c4f1f0d3cf4e5ca43ba",
+                "type": "single-choice",
+                "text": "Are changes from the GP or pharmacy added to the record?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cbda20a67392d1248ffe2f5342c04d54",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9e8f439c793cdc93aa39aa6fbe1f65c4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "82da3c4158c0f046b4501d5bbd844687",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "61a42ccf21abfa68cee08124e24e6983",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "df97bba8d967ae2664e3cc351cac2afb",
+                "type": "text",
+                "format": "long",
+                "text": "Findings and follow-up"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "e308f0cb09c5f600ec0a4b7913ccdccf": [
+      "2b0f95f64d3fff1d596ae0b6104cd813"
+    ],
+    "fed15ba3220cd3e86571821338a049dd": [
+      "ca319ed356a5e51304ead6d5d4e22691"
+    ],
+    "464601a8cbcbf960eaba634612e28678": [
+      "5bb77083219027caffc037d09888aec2"
+    ],
+    "dd56cded74f6b873db190716ba2a38c5": [
+      "65bc104623e495e191cbfcfebeba87e2"
+    ],
+    "203b01c96710ff0f019ae6dac17d3d65": [
+      "08decd71706630fdaa8834c7cd318c1f"
+    ],
+    "7612c5066bd546e9fb8b8dcfd154c978": [
+      "1fd6a4652938a1f0957c8be854e1552a"
+    ],
+    "1bf6d720aab0d16856cfb9b928460463": [
+      "48fb016adbfe32bd6c294f28ec5f0d0f"
+    ],
+    "d294b90df03357071c8586f2cdb5f2cd": [
+      "591cd1968d15bdfaa17a0d296029d4f3"
+    ],
+    "9bc8dae15a9826ef6641fa376edfc40a": [
+      "077b9b357c8e188b916c6f727edc68ce"
+    ],
+    "074e7971ddd68c4f1f0d3cf4e5ca43ba": [
+      "cbda20a67392d1248ffe2f5342c04d54"
+    ],
+    "df97bba8d967ae2664e3cc351cac2afb": "Two gaps on the weekend record; coordinator to check with the workers on shift."
+  }
+}

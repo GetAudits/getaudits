@@ -1,0 +1,416 @@
+{
+  "id": "farm-machinery-pre-use-check",
+  "industry": "agriculture",
+  "name": "Farm machinery pre-use check",
+  "description": "A check of a tractor or self-propelled machine before work starts, covering guards, brakes, lights and the cab.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "499799665249ed94a4a05d80947275ba",
+        "title": "Farm machinery pre-use check",
+        "sections": [
+          {
+            "id": "7eb5aea902f1b34d6bfdc5355328e225",
+            "title": "Walk round",
+            "questions": [
+              {
+                "id": "3520a5374be70e0287b23cbd63cd3f1d",
+                "type": "single-choice",
+                "text": "Are all guards and PTO shields fitted and undamaged?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "272b77b95799c225bd6dd6d1943d8c05",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8b760cdf44291a55f4bb5ec55a325e65",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "85c60110c6341416c8d3d6e644b5bb9f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a9ca31751a2cd9c9d6b077a2d7f8b7e5",
+                "type": "single-choice",
+                "text": "Are tyres inflated and free of cuts or bulges?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "39845228b01bcc57a0071499e7ce07cb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "13118bea34e6cbf6744b4ba1d2fcdc27",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0341f770799d0248ed9c23b593937222",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7bbe9a5d51d71746f8997fdfad5df2ed",
+                "type": "single-choice",
+                "text": "Is the machine free of fuel, oil and hydraulic leaks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ab5d0b63048cb19e1588af4d7463e1ee",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5acf90dc0c1755230fb923219b7d6b78",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "96b4128f84caf831bbcea3785b6d5ad9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "79f2b19d44e373c2c506522fb980cb85",
+                "type": "single-choice",
+                "text": "Are hitches, pins and linkages secure?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "65227d537d84fe19679d596786d556e6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8fe147e6d935ed684a681671fc534db8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a32b2debb640435dfb0d27c2202452d1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1804c280a37c44f346d5fad5c2554c50",
+            "title": "Cab and controls",
+            "questions": [
+              {
+                "id": "1fb46c24866fcb389f32e4505534b36b",
+                "type": "single-choice",
+                "text": "Do the brakes and handbrake work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2c49140af81225a8b0ef779667a84de8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "74cf2e5e74e490d805007f327cab9fbb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ed2c2d7e6138451979ece8aab55e0ac8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "de83d63799dd5d58c81c37ee9d31cf62",
+                "type": "single-choice",
+                "text": "Do all lights, beacons and indicators work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "35b80073ff8954f988f297cf0b0db93a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c395b06e5cf411dabdf5b0a17ffcec65",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "d49f1c62ef29d3535549ccc2fca1cff6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "808c496d12405160f70062333e996133",
+                "type": "single-choice",
+                "text": "Are mirrors clean and set correctly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a1f06accccc3f3121d262f5699606ec0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "094ea79a86838b17c10e81a4ee780be9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a7197a97a10158a32a10b6a76a7375d9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "477f7527f0944d4be4fae4d08679c24d",
+                "type": "single-choice",
+                "text": "Is the seat belt fitted and working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "92882d1255be2a8608c0b527216e7f92",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fbfae9ad4637d3604f0f028e9ef573fb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b99a5ade7098063eee80d597b816cb55",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ce15f770d2d3a7c3d6f043e84e878692",
+                "type": "single-choice",
+                "text": "Are windows clean and free of cracks that block the view?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0d5aa69dc196f77af7a2bfe7fe90c913",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d2fc284dd8e31e2db4a8ecdcd39afb50",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "55a524810cca8ecafadb204251c0f2d7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "818676a4fd7cce1d2a1983df61955f3c",
+            "title": "Before moving",
+            "questions": [
+              {
+                "id": "968b540a9af641a5cce6ae6c29da4fe3",
+                "type": "single-choice",
+                "text": "Is the driver trained for this machine?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "13689de503aa86b1f1681b9e2988fe9d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0f21906b7a3aaa40bbc60d329188642a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b21a5d1e4eb0642d130c0c73f8ba8b3d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8814e41951184f60f37a103674c50925",
+                "type": "single-choice",
+                "text": "Is a fire extinguisher on board and in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "75361ca15d02cb3477b970df9b5c177c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7b6f9a990d4ce1192845bd96f9ff0015",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6449fdeb05da1edfe3de2b71c86c0608",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7807ff02ba66f9148de4a98de1ae2322",
+                "type": "single-choice",
+                "text": "Is the area around the machine clear of people?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ad9bbf3bce2ae4c10747b590592f3815",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "97c0269264e4a061335b1aa90c8c60cb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "06a172f658ae2d5e9169153b53b41568",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4eb78009b3e410a83a8c83f6454844fd",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "fbf9a7b0bfc8ae16187f80738e4ba2ae",
+                "type": "text",
+                "format": "long",
+                "text": "Faults found and who was told"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "3520a5374be70e0287b23cbd63cd3f1d": [
+      "272b77b95799c225bd6dd6d1943d8c05"
+    ],
+    "a9ca31751a2cd9c9d6b077a2d7f8b7e5": [
+      "39845228b01bcc57a0071499e7ce07cb"
+    ],
+    "7bbe9a5d51d71746f8997fdfad5df2ed": [
+      "ab5d0b63048cb19e1588af4d7463e1ee"
+    ],
+    "79f2b19d44e373c2c506522fb980cb85": [
+      "65227d537d84fe19679d596786d556e6"
+    ],
+    "1fb46c24866fcb389f32e4505534b36b": [
+      "2c49140af81225a8b0ef779667a84de8"
+    ],
+    "de83d63799dd5d58c81c37ee9d31cf62": [
+      "c395b06e5cf411dabdf5b0a17ffcec65"
+    ],
+    "808c496d12405160f70062333e996133": [
+      "a1f06accccc3f3121d262f5699606ec0"
+    ],
+    "477f7527f0944d4be4fae4d08679c24d": [
+      "92882d1255be2a8608c0b527216e7f92"
+    ],
+    "ce15f770d2d3a7c3d6f043e84e878692": [
+      "0d5aa69dc196f77af7a2bfe7fe90c913"
+    ],
+    "968b540a9af641a5cce6ae6c29da4fe3": [
+      "13689de503aa86b1f1681b9e2988fe9d"
+    ],
+    "8814e41951184f60f37a103674c50925": [
+      "75361ca15d02cb3477b970df9b5c177c"
+    ],
+    "7807ff02ba66f9148de4a98de1ae2322": [
+      "ad9bbf3bce2ae4c10747b590592f3815"
+    ],
+    "fbf9a7b0bfc8ae16187f80738e4ba2ae": "Rear beacon not working; reported to the workshop before going on the road."
+  }
+}

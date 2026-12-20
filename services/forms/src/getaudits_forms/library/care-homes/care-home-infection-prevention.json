@@ -1,0 +1,385 @@
+{
+  "id": "care-home-infection-prevention",
+  "industry": "care-homes",
+  "name": "Care home infection prevention check",
+  "description": "A check of cleaning, hand hygiene, protective equipment and laundry to keep infections from spreading.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "2c38a57a9ea4496bc926015bd64d68eb",
+        "title": "Care home infection prevention check",
+        "sections": [
+          {
+            "id": "86d34eb8bf01bf23aa6513049bef440e",
+            "title": "Hand hygiene",
+            "questions": [
+              {
+                "id": "f2cf0cac7350e88f2e2240e0aea8d933",
+                "type": "single-choice",
+                "text": "Are hand wash basins stocked with soap and paper towels?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d42dabd5f85d7761ba45ce54c46dfae0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "028aa895d424e260a58a941c93c1678c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "22be03f0f50d875ed077f4c00c4e519a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3ce116a41a2ba0162a3cb18680f20201",
+                "type": "single-choice",
+                "text": "Is hand gel available at entrances and on corridors?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5ffad22ae807017df8a28863659aa2e7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0fd89b782610dfce71c08a7d144242c9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cabbdadba8e5fba471d83da719a90e37",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "32b34d2350e8b1698e2e5818b719704b",
+                "type": "single-choice",
+                "text": "Do staff wash hands before and after care?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2d0b48cd8ae5f577d08b212bc3eadda9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fdbd0471b586668dad2118d0f723d174",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bd3c8100254a13cf1409aa29ec083c66",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8a3129f90f02208c434d99d116945480",
+                "type": "single-choice",
+                "text": "Are staff bare below the elbow when giving care?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d13a1606c9d42ea0b520ac7ffa103b54",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f6501ed580deb4d5b08d23940978a7bf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "56f81affaac41f5633e1f587b8e978a8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e862bbac1bf34440f1c266ac9048cedb",
+            "title": "Cleaning",
+            "questions": [
+              {
+                "id": "b8d5d4e742eaef62e01cb349bb9e8b06",
+                "type": "single-choice",
+                "text": "Are cleaning schedules signed for today?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e924b3ecd884d03db8d14be9cba326cb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "17fcc2734d0764bc323d3da36a012059",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "730c9ebb5f90a09a09af78cd9f4a6b98",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4c1e89544474f909ee31ef31744d8ab2",
+                "type": "single-choice",
+                "text": "Are commodes, hoists and shared equipment clean?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e66749b89a53c6114ab4279a292529bc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e85069a2aac5aa94f92e292b5f6cbecf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "4f36c99522d773bbf6f13cdfd565ec94",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "69c1249244148c9926808cd002a82a4b",
+                "type": "single-choice",
+                "text": "Are cleaning products stored safely?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c77fa868fb0eba5fa9c38428baaef5e2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4ffe0cad1a561b52d3cd13f31a7461ad",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3a169dc29b75dcf6379406f0dc25d32b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1fcd247c21266eb545759c93983cdd05",
+                "type": "single-choice",
+                "text": "Cleanliness of bathrooms and toilets",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1800ec64f02cbbecf7b2071a1c1f07d3",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "80875c6589bb1bbd2713c4cfbc48ba7e",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "9c26771241dd654cf128634d05c2bbcf",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1b88331ac10cff1194f4145a4d687239",
+            "title": "Protective equipment and laundry",
+            "questions": [
+              {
+                "id": "dfb72a7a9a1207496481e7453e02b1bd",
+                "type": "single-choice",
+                "text": "Are gloves and aprons available where care is given?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "118d9fa2794e733aa885ef7c86b10052",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7209707c009c9a26a434bacdaa6edadd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "424c8099f88b15fda9ae1cf4747fb9e2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ba4b3331bb46b5b305a050a3a3d193c2",
+                "type": "single-choice",
+                "text": "Is soiled laundry bagged and kept apart from clean laundry?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5da9caa3c82063268e83a39456f0aa32",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7283312afc4b614497e90ca87155c7d4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f4ab16af68e5375cf1e71a0a1befa69d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "47877860bf0dbefa1100de3cf745c021",
+                "type": "single-choice",
+                "text": "Are sharps bins assembled, labelled and not over full?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "768abbd6b864d393058afe4bac198faa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "28cf75b8b7d3376bfc18200f6094867b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1b48ca44571a089f9c09322517754ddf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "939855a392581224f44a35e913e9aea4",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "1897f8ea80f1c43f4074852a0f701216",
+                "type": "text",
+                "format": "long",
+                "text": "Findings and follow-up"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "f2cf0cac7350e88f2e2240e0aea8d933": [
+      "d42dabd5f85d7761ba45ce54c46dfae0"
+    ],
+    "3ce116a41a2ba0162a3cb18680f20201": [
+      "5ffad22ae807017df8a28863659aa2e7"
+    ],
+    "32b34d2350e8b1698e2e5818b719704b": [
+      "2d0b48cd8ae5f577d08b212bc3eadda9"
+    ],
+    "8a3129f90f02208c434d99d116945480": [
+      "d13a1606c9d42ea0b520ac7ffa103b54"
+    ],
+    "b8d5d4e742eaef62e01cb349bb9e8b06": [
+      "e924b3ecd884d03db8d14be9cba326cb"
+    ],
+    "4c1e89544474f909ee31ef31744d8ab2": [
+      "e85069a2aac5aa94f92e292b5f6cbecf"
+    ],
+    "69c1249244148c9926808cd002a82a4b": [
+      "c77fa868fb0eba5fa9c38428baaef5e2"
+    ],
+    "1fcd247c21266eb545759c93983cdd05": [
+      "1800ec64f02cbbecf7b2071a1c1f07d3"
+    ],
+    "dfb72a7a9a1207496481e7453e02b1bd": [
+      "118d9fa2794e733aa885ef7c86b10052"
+    ],
+    "ba4b3331bb46b5b305a050a3a3d193c2": [
+      "5da9caa3c82063268e83a39456f0aa32"
+    ],
+    "47877860bf0dbefa1100de3cf745c021": [
+      "768abbd6b864d393058afe4bac198faa"
+    ],
+    "1897f8ea80f1c43f4074852a0f701216": "Shower chair in bathroom three not cleaned after use; cleaned on the spot."
+  }
+}

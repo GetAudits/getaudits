@@ -1,0 +1,391 @@
+{
+  "id": "cinema-screen-check",
+  "industry": "entertainment-leisure",
+  "name": "Cinema screen check",
+  "description": "A check of a cinema screen between showings: seating, exits, lighting and cleanliness.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "c4c0d6faff156b0e5e90cfc0d419db1f",
+        "title": "Cinema screen check",
+        "sections": [
+          {
+            "id": "7801960b548d55dc725b80ccbdf54fc2",
+            "title": "Exits and lighting",
+            "questions": [
+              {
+                "id": "349e7944260e4ea545ef8d889e4969de",
+                "type": "single-choice",
+                "text": "Are fire exits clear and their signs lit?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b51b9da919253f701eabfc5b568aa2c2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9f2a32cbb76c98f4a09bfe327f59d9df",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c3041f89d6a0ba0ce6ffffe0fb619418",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f7342eff15c7b3e8ade011140bb53570",
+                "type": "single-choice",
+                "text": "Do step lights and aisle lights work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fed900a9f2596deed884edaeebc978b6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2b81db3368504f03a08c2fc2384d8944",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7b302b0a4fb3f044656ea1a0c16807d6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c77a20dc6474adcec7e0b979b0579d93",
+                "type": "single-choice",
+                "text": "Do exit doors open easily?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fda69954a95537425e5117d326dfd469",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1b3b77de55113320a38372cfa3826777",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "75039382875f7f0c2bd9d42d662189ea",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "dd12b27c4c362bec030b123ab92982db",
+            "title": "Seating",
+            "questions": [
+              {
+                "id": "0db2a31d7271b832164ec3b97f39bfff",
+                "type": "single-choice",
+                "text": "Are seats undamaged and safe to sit on?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ec31c331a25997a95caef620016d417f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3ca8bb79db81dcbadebaa1c0d7ef1a79",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "c56b2fcef53edd39d1f822dc586d2312",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bf10b05d500066c6801e6f7d0c901bfd",
+                "type": "single-choice",
+                "text": "Are wheelchair spaces clear and available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a5884861ee85437e4c59395d3ae1f0bf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "afaa9ce5b1c04e82954bf1c16e0302c8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ccff5049e65ec795f2bd56eb39d655a3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b2e31a80019cf908af293b90136c4e7c",
+                "type": "single-choice",
+                "text": "Cleanliness of seats and floor",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3b6ee5a575a44a66d95cac495b820fff",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "abe3cbb58f44d367815cc0e74a0042f8",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "a2933bae5560e72b0597d437117f3815",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "67d43af304a731bdfa59eea17a5d1032",
+            "title": "Sound and picture",
+            "questions": [
+              {
+                "id": "2cf8f57587108bfed54ae73d8861ed73",
+                "type": "single-choice",
+                "text": "Is the picture focused and the right size?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0d7c9a13b6608c13747f629dfdad6cd3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2043201950d5e3765ee1e6453b240c89",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "51a9c336d43597f0a75bc2b2e2067bcd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b7bef5d555317827d83143dc2311a829",
+                "type": "single-choice",
+                "text": "Is sound working on all channels?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "af500b8033b03252f4a113bf54e74769",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "64ded8968835a8014d4fd001ac2c19f1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0b3b57866195dfe2bd724c64531485a2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1b81d6af194b777b9a3329959b84c4b1",
+                "type": "single-choice",
+                "text": "Are hearing loops or subtitles working where offered?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1dcca2669ad883352e7d8898a45d3d23",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1a4e3a483055e8e7778dc5d6bda1f003",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ac4aaac43055d2687ad33928a634b294",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "312b2bc4c5b4ecb06fee4ab96a0b0e26",
+            "title": "Customer areas",
+            "questions": [
+              {
+                "id": "1db5911b3470a2cf31babc48a0164f0a",
+                "type": "single-choice",
+                "text": "Are litter bins emptied?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f0e2a467b00361e31e177927525ba9d1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8b133aea22ecff5ff5c3d260eba698b0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b9ec40f96fc59c655187b8b00433ee90",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "858de8fe9d847c85c975eff709865a85",
+                "type": "single-choice",
+                "text": "Are spills cleaned up and marked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "89d12879ea46a7dad40bb9512b012694",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fef5f4357d7c26547c6b9a2a5d74371f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "16f89e2b86e6f9cd77d993ab0dccc843",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "428d524f9dccc317795c15c5bca0f58a",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "8e6b3d25cbe5da76c56ba1d49333ddbc",
+                "type": "text",
+                "format": "long",
+                "text": "Faults reported"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "349e7944260e4ea545ef8d889e4969de": [
+      "b51b9da919253f701eabfc5b568aa2c2"
+    ],
+    "f7342eff15c7b3e8ade011140bb53570": [
+      "fed900a9f2596deed884edaeebc978b6"
+    ],
+    "c77a20dc6474adcec7e0b979b0579d93": [
+      "fda69954a95537425e5117d326dfd469"
+    ],
+    "0db2a31d7271b832164ec3b97f39bfff": [
+      "ec31c331a25997a95caef620016d417f"
+    ],
+    "bf10b05d500066c6801e6f7d0c901bfd": [
+      "a5884861ee85437e4c59395d3ae1f0bf"
+    ],
+    "b2e31a80019cf908af293b90136c4e7c": [
+      "a2933bae5560e72b0597d437117f3815"
+    ],
+    "2cf8f57587108bfed54ae73d8861ed73": [
+      "0d7c9a13b6608c13747f629dfdad6cd3"
+    ],
+    "b7bef5d555317827d83143dc2311a829": [
+      "af500b8033b03252f4a113bf54e74769"
+    ],
+    "1b81d6af194b777b9a3329959b84c4b1": [
+      "1dcca2669ad883352e7d8898a45d3d23"
+    ],
+    "1db5911b3470a2cf31babc48a0164f0a": [
+      "f0e2a467b00361e31e177927525ba9d1"
+    ],
+    "858de8fe9d847c85c975eff709865a85": [
+      "89d12879ea46a7dad40bb9512b012694"
+    ],
+    "8e6b3d25cbe5da76c56ba1d49333ddbc": "Popcorn under rows F to H; cleaning team sent before the next showing."
+  }
+}

@@ -1,0 +1,386 @@
+{
+  "id": "working-at-height-check",
+  "industry": "construction",
+  "name": "Working at height check",
+  "description": "A check of work above ground on ladders, towers, platforms and roofs before it starts.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "0de190d34fd60bfd1aa9630984bde094",
+        "title": "Working at height check",
+        "sections": [
+          {
+            "id": "1f46d5b84e4d3d958dceb148cfc518a3",
+            "title": "Planning",
+            "questions": [
+              {
+                "id": "faf270cc62349cd0095f4ccfaad963d3",
+                "type": "single-choice",
+                "text": "Has the work been planned so the least time is spent at height?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b1854e127ec6325ad87fa5c7197b7dd0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "98f25796e5eba4bb22846fad90b64e07",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "61a11df36faf930a12b2128800cb0fe4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "877c430b0469271c0c53ba6038bcddda",
+                "type": "single-choice",
+                "text": "Is the right access equipment chosen for the job?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e543dde6451145ca3f0451e21b160a07",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cae571be40ed342ae26755d78f18de14",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "078900b4bb2025b311769d3fc4a5d089",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b74b550f91f4bdeba4b1b02b4384b6cf",
+                "type": "single-choice",
+                "text": "Are the workers trained for the equipment used?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "171e14a24d86dfe40777705065ecaff7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7780b447a08ab957d29e0845ff1dbe07",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "be1d1d224251fbc82fbd18f08fbc59d4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ebb86db012917b323e174e457dc392f8",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "aeddbdd3c6b19b4e13b8c1661b48db9a",
+                "type": "single-choice",
+                "text": "Has the ladder or tower been checked before use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c3b99a2baf2961b7a0fb7a8bd20adce7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e8762515227ec5fab16deb258ab325e1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e3addae8f4a40a4fb8311aeaa5d205bb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0998197e16cd452a918cd4aba5acbb2e",
+                "type": "single-choice",
+                "text": "Are mobile towers built to the maker's guide with brakes on?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f6cf620e79125b6c07fa231e818f6f83",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "691e102aaa9e71f1880453454f4444a1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "5ab355139803b9a8ee457ee05f7e9c5a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7db51f95903d6d38a07e853ff57e89c0",
+                "type": "single-choice",
+                "text": "Are harnesses and lanyards checked and in date where used?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4a5634c15dd37beeb7ce23ab0b9ea33f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "90e2b9d8d18aef927f45090628d73956",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "c0bb010e13ccf8c8e517a626afcf7204",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "26b3885f6fe3b95549c04a5990a504e0",
+                "type": "single-choice",
+                "text": "Is the mobile platform's last thorough check in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bc884f4071cffac2386e716a5bf6ef2e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7289f8cce43ead375cdcf48e1ac79ea2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1e6a15129a0593d03faaf5ca5d881450",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fc0b306558f5e5dcdd7d365a3576209f",
+            "title": "At the work area",
+            "questions": [
+              {
+                "id": "09bef8921b6e9a6feec9cce99126b349",
+                "type": "single-choice",
+                "text": "Are edges and openings protected?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6bd3d2abd6e674027086e9bda087697c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dfe283494d9b21115d4c39943c19f22d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7607515b5c9bf87986d1ac8f0e1b4b55",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "aec8dc506a74c829c91610c13f865e54",
+                "type": "single-choice",
+                "text": "Is the area below fenced off?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "286d835300bf9b8d2e53614e5ca5e604",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "49f0f9fa5d017efc57b3b2b5009f5f02",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "51e0ce4298d7b123e86a25c62791ac7e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "79c5515a1cd144626e88fde43887086e",
+                "type": "single-choice",
+                "text": "Are fragile roofs and rooflights marked and covered?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e60fde41de3d793a0eedcd3b596e5181",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2277a680586f4ef39efcc146a8d07e34",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "70b69aef6a25d1629922143f31a4550d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "91841acba82c0a3575be4e7e57007a25",
+                "type": "single-choice",
+                "text": "Weather and wind for the work",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b06094d69882cee6e7839ad26afc8d73",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "8b2d4c7cfa7c9c7edda377adbd6b26b7",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "e6441f2fd8154e18fd26e48f70e6f007",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e5e8182a16bbd1c26c271156ba120ee7",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "185c02111a04ebe532c7046bd366b3f0",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "faf270cc62349cd0095f4ccfaad963d3": [
+      "b1854e127ec6325ad87fa5c7197b7dd0"
+    ],
+    "877c430b0469271c0c53ba6038bcddda": [
+      "e543dde6451145ca3f0451e21b160a07"
+    ],
+    "b74b550f91f4bdeba4b1b02b4384b6cf": [
+      "171e14a24d86dfe40777705065ecaff7"
+    ],
+    "aeddbdd3c6b19b4e13b8c1661b48db9a": [
+      "c3b99a2baf2961b7a0fb7a8bd20adce7"
+    ],
+    "0998197e16cd452a918cd4aba5acbb2e": [
+      "f6cf620e79125b6c07fa231e818f6f83"
+    ],
+    "7db51f95903d6d38a07e853ff57e89c0": [
+      "90e2b9d8d18aef927f45090628d73956"
+    ],
+    "26b3885f6fe3b95549c04a5990a504e0": [
+      "bc884f4071cffac2386e716a5bf6ef2e"
+    ],
+    "09bef8921b6e9a6feec9cce99126b349": [
+      "6bd3d2abd6e674027086e9bda087697c"
+    ],
+    "aec8dc506a74c829c91610c13f865e54": [
+      "286d835300bf9b8d2e53614e5ca5e604"
+    ],
+    "79c5515a1cd144626e88fde43887086e": [
+      "e60fde41de3d793a0eedcd3b596e5181"
+    ],
+    "91841acba82c0a3575be4e7e57007a25": [
+      "b06094d69882cee6e7839ad26afc8d73"
+    ],
+    "185c02111a04ebe532c7046bd366b3f0": "One harness past its check date; taken out of use."
+  }
+}

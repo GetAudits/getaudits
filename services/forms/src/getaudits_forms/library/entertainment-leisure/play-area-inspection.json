@@ -1,0 +1,386 @@
+{
+  "id": "play-area-inspection",
+  "industry": "entertainment-leisure",
+  "name": "Play area inspection",
+  "description": "A routine check of an indoor or outdoor play area so equipment is safe for children to use.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "fa655a21250e79a37c6d59b201e05017",
+        "title": "Play area inspection",
+        "sections": [
+          {
+            "id": "e2e9a10facce236dfb0328e4bcdb6ae3",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "199078a71d100d629014347ff2445317",
+                "type": "single-choice",
+                "text": "Is equipment free of broken parts, sharp edges and splinters?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c8cecf0ffaf40bda3812c2cb9a2b4aa3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3147fd13f1aaf3800102f7f6e05597db",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "77aaaa55e6272431c645457b473df8e5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e007e6445c878f6c57c890e7b056e0b4",
+                "type": "single-choice",
+                "text": "Are bolts and fixings tight and covered?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2e62de364e43f8cfabb386bba5d06cbb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "44088e0539a6b30bb9abe7fd32f1e8f2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fb737f555c092a799c5451479d097835",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "687adaa49de71f9ccfc4a98e026c4e9a",
+                "type": "single-choice",
+                "text": "Are chains, ropes and nets free of wear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b1ddf9ce46ef5df174a2d00037feac82",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "085f5463a1596cb97cfff9dc6d23bd02",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4418775dc1dd7cf2c845288f55053d24",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cb808a1753887ad5cc46b9a9ba2ab798",
+                "type": "single-choice",
+                "text": "Are moving parts working smoothly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d1e3ee48938b68d464ef3277a639ecd1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d3e6b3f6ae5de72457e731085ae27d70",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "ecea6f5ab4aeb4ed3fd7aa881645e84d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e3f8f67dd4a49bf54cbe885041c3f0a7",
+            "title": "Surfaces",
+            "questions": [
+              {
+                "id": "c1543869ca9211befb6f6cb7385d2af1",
+                "type": "single-choice",
+                "text": "Is safety surfacing in place under equipment?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "66c1399756cf3a4a4440ccd235be9b26",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fd4b6d9d31604232073f9f2017f511b0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "79b24800cf23730d14d7b0649ab864cc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "70bceb94a57576acdd618be4b5a9883e",
+                "type": "single-choice",
+                "text": "Are surfaces free of litter, glass and animal mess?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "819ac59872aac190122bdf1229e1e878",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "61c771ac20c92e895762ae871f2fc636",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bac9908b3b494edf0cc54487ebf671f2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5d0b3bc8f38a598ccc6cde1d5c443334",
+                "type": "single-choice",
+                "text": "Is the area free of standing water?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1db0bf61a12f754963279dd1b68f95ea",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ad2a5a213cedd1be70e32b0206474d69",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bc7770af71d4519d882383feae5387a3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a645a30eb2473adb9b84a45c36e3583c",
+            "title": "The area",
+            "questions": [
+              {
+                "id": "2466740a8159660317964744e54c60b9",
+                "type": "single-choice",
+                "text": "Are gates self-closing and fences intact?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b17c4de23d51fca210ff3260fd161fff",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9befe84dbde8c3f09f4277ccebd79f2c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1d23262d09d4bfacebaf078d2d9fddf2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e750e674538b69ff14e2cbfeae08ee1d",
+                "type": "single-choice",
+                "text": "Are signs showing age ranges and an emergency number?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cc4c44d2f7d4a09ecf67bb84e4550941",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4784272f045f6885ad4084da5862f781",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "58a14512e49a6dcf83a4df696de5c55d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c215796792aacca3ce33fa3812ecbe07",
+                "type": "single-choice",
+                "text": "Is there seating and shade for adults watching?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "70e8d9457b12b60accf7818ed23c9fee",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6083f40b5953ee07ef5c33819013aacb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e9509355090852db3dfbe1751b05320f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4e7959c23839149d2e8aa8c91f7881bb",
+                "type": "single-choice",
+                "text": "General cleanliness",
+                "required": true,
+                "options": [
+                  {
+                    "id": "dff8978512e1af94ee810e1e26a765f6",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "bc1d4c1c8d44f7a804cd7e34bd9fa2bf",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "139f1081f40cd231c8fc81aaf480cc45",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "91a4ef1f577bc4a3a3a6ba8411296833",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "0aea18099b8565191d0ac5e944d8ef5a",
+                "type": "text",
+                "format": "long",
+                "text": "Equipment closed and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "199078a71d100d629014347ff2445317": [
+      "c8cecf0ffaf40bda3812c2cb9a2b4aa3"
+    ],
+    "e007e6445c878f6c57c890e7b056e0b4": [
+      "2e62de364e43f8cfabb386bba5d06cbb"
+    ],
+    "687adaa49de71f9ccfc4a98e026c4e9a": [
+      "b1ddf9ce46ef5df174a2d00037feac82"
+    ],
+    "cb808a1753887ad5cc46b9a9ba2ab798": [
+      "d3e6b3f6ae5de72457e731085ae27d70"
+    ],
+    "c1543869ca9211befb6f6cb7385d2af1": [
+      "66c1399756cf3a4a4440ccd235be9b26"
+    ],
+    "70bceb94a57576acdd618be4b5a9883e": [
+      "819ac59872aac190122bdf1229e1e878"
+    ],
+    "5d0b3bc8f38a598ccc6cde1d5c443334": [
+      "1db0bf61a12f754963279dd1b68f95ea"
+    ],
+    "2466740a8159660317964744e54c60b9": [
+      "b17c4de23d51fca210ff3260fd161fff"
+    ],
+    "e750e674538b69ff14e2cbfeae08ee1d": [
+      "cc4c44d2f7d4a09ecf67bb84e4550941"
+    ],
+    "c215796792aacca3ce33fa3812ecbe07": [
+      "70e8d9457b12b60accf7818ed23c9fee"
+    ],
+    "4e7959c23839149d2e8aa8c91f7881bb": [
+      "dff8978512e1af94ee810e1e26a765f6"
+    ],
+    "0aea18099b8565191d0ac5e944d8ef5a": "Roundabout bearing grinding; closed until the supplier visits."
+  }
+}
