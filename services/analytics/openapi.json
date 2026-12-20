@@ -116,6 +116,29 @@
         "title": "ChecklistScore",
         "type": "object"
       },
+      "Choice": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "count",
+          "share"
+        ],
+        "title": "Choice",
+        "type": "object"
+      },
       "Failure": {
         "properties": {
           "answered": {
@@ -483,6 +506,78 @@
         "title": "MyAction",
         "type": "object"
       },
+      "Page_QuestionComment_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionComment"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[QuestionComment]",
+        "type": "object"
+      },
+      "Page_QuestionRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[QuestionRow]",
+        "type": "object"
+      },
       "Period": {
         "properties": {
           "dateFrom": {
@@ -501,6 +596,231 @@
           "dateTo"
         ],
         "title": "Period",
+        "type": "object"
+      },
+      "QuestionComment": {
+        "properties": {
+          "auditDate": {
+            "format": "date",
+            "title": "Auditdate",
+            "type": "string"
+          },
+          "auditId": {
+            "title": "Auditid",
+            "type": "string"
+          },
+          "comment": {
+            "title": "Comment",
+            "type": "string"
+          },
+          "locationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationname"
+          },
+          "reportNo": {
+            "title": "Reportno",
+            "type": "string"
+          }
+        },
+        "required": [
+          "auditId",
+          "reportNo",
+          "locationName",
+          "auditDate",
+          "comment"
+        ],
+        "title": "QuestionComment",
+        "type": "object"
+      },
+      "QuestionDetail": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "checklistId": {
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "checklistName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checklistname"
+          },
+          "comments": {
+            "$ref": "#/components/schemas/Page_QuestionComment_"
+          },
+          "distribution": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "title": "Distribution",
+            "type": "array"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "failureRate": {
+            "title": "Failurerate",
+            "type": "number"
+          },
+          "notApplicable": {
+            "title": "Notapplicable",
+            "type": "integer"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "questionText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questiontext"
+          },
+          "sectionTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectiontitle"
+          }
+        },
+        "required": [
+          "checklistId",
+          "checklistName",
+          "questionId",
+          "questionText",
+          "sectionTitle",
+          "answered",
+          "failed",
+          "notApplicable",
+          "failureRate",
+          "averageScore",
+          "distribution",
+          "comments"
+        ],
+        "title": "QuestionDetail",
+        "type": "object"
+      },
+      "QuestionRow": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "checklistId": {
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "checklistName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checklistname"
+          },
+          "comments": {
+            "title": "Comments",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "failureRate": {
+            "title": "Failurerate",
+            "type": "number"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "questionText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questiontext"
+          },
+          "sectionTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectiontitle"
+          }
+        },
+        "required": [
+          "checklistId",
+          "checklistName",
+          "questionId",
+          "questionText",
+          "sectionTitle",
+          "answered",
+          "failed",
+          "failureRate",
+          "averageScore",
+          "comments"
+        ],
+        "title": "QuestionRow",
         "type": "object"
       },
       "ScoreSummary": {
@@ -573,6 +893,207 @@
         "title": "ScoreSummary",
         "type": "object"
       },
+      "Series": {
+        "properties": {
+          "counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "counts"
+        ],
+        "title": "Series",
+        "type": "object"
+      },
+      "SummaryFigures": {
+        "properties": {
+          "above90": {
+            "title": "Above90",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "below70": {
+            "title": "Below70",
+            "type": "integer"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "failedAnswers": {
+            "title": "Failedanswers",
+            "type": "integer"
+          },
+          "from70To89": {
+            "title": "From70To89",
+            "type": "integer"
+          },
+          "highestScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highestscore"
+          },
+          "lowestScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lowestscore"
+          }
+        },
+        "required": [
+          "completed",
+          "averageScore",
+          "lowestScore",
+          "highestScore",
+          "failedAnswers",
+          "above90",
+          "from70To89",
+          "below70"
+        ],
+        "title": "SummaryFigures",
+        "type": "object"
+      },
+      "SummaryOut": {
+        "properties": {
+          "groupBy": {
+            "title": "Groupby",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "$ref": "#/components/schemas/SummaryFigures"
+          }
+        },
+        "required": [
+          "groupBy",
+          "items",
+          "total"
+        ],
+        "title": "SummaryOut",
+        "type": "object"
+      },
+      "SummaryRow": {
+        "properties": {
+          "above90": {
+            "title": "Above90",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "below70": {
+            "title": "Below70",
+            "type": "integer"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "failedAnswers": {
+            "title": "Failedanswers",
+            "type": "integer"
+          },
+          "from70To89": {
+            "title": "From70To89",
+            "type": "integer"
+          },
+          "highestScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highestscore"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lowestScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lowestscore"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "completed",
+          "averageScore",
+          "lowestScore",
+          "highestScore",
+          "failedAnswers",
+          "above90",
+          "from70To89",
+          "below70",
+          "id",
+          "name"
+        ],
+        "title": "SummaryRow",
+        "type": "object"
+      },
       "TrendPoint": {
         "properties": {
           "averageScore": {
@@ -602,6 +1123,49 @@
           "completed"
         ],
         "title": "TrendPoint",
+        "type": "object"
+      },
+      "TrendsOut": {
+        "properties": {
+          "chart": {
+            "items": {
+              "$ref": "#/components/schemas/Series"
+            },
+            "title": "Chart",
+            "type": "array"
+          },
+          "interval": {
+            "title": "Interval",
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/Series"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "interval",
+          "periods",
+          "series",
+          "chart",
+          "truncated"
+        ],
+        "title": "TrendsOut",
         "type": "object"
       },
       "UpcomingAudit": {
@@ -721,6 +1285,174 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/analytics/dashboard/questions": {
+      "get": {
+        "operationId": "questions_api_analytics_dashboard_questions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Order"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_QuestionRow_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Questions for the filter with answered, failed and failure rate (FR-007-09)",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/analytics/dashboard/questions/{checklist_id}/{question_id}": {
+      "get": {
+        "operationId": "question_api_analytics_dashboard_questions__checklist_id___question_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checklist_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Checklist Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One question: answer distribution and comments, newest first (FR-007-10)",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
     "/api/analytics/health": {
       "get": {
         "operationId": "health_api_analytics_health_get",
@@ -861,6 +1593,186 @@
           }
         },
         "summary": "The caller, as the access grant names them"
+      }
+    },
+    "/api/analytics/summary": {
+      "get": {
+        "operationId": "summary_api_analytics_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Groupby"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Audits grouped by company, location or checklist, with a total (FR-007-11)",
+        "tags": [
+          "summary"
+        ]
+      }
+    },
+    "/api/analytics/summary/csv": {
+      "get": {
+        "operationId": "summary_csv_api_analytics_summary_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Groupby"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "One line per group, then Total"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The summary table as CSV (FR-007-11; export permission)",
+        "tags": [
+          "summary"
+        ]
+      }
+    },
+    "/api/analytics/trends": {
+      "get": {
+        "operationId": "trends_api_analytics_trends_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "interval",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Interval"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pattern",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pattern"
+            }
+          },
+          {
+            "in": "query",
+            "name": "choiceText",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Choicetext"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer choices picked per week or month (FR-007-12)",
+        "tags": [
+          "trends"
+        ]
       }
     }
   }
