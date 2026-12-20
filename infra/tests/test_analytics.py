@@ -98,3 +98,20 @@ def test_base_routes_analytics_api_once_its_domain_is_known() -> None:
     assert "xyz.execute-api.test-region-1.amazonaws.com" in dist
     repos = base.find_resources("AWS::ECR::Repository")
     assert "getaudits-dev-analytics" in {r["Properties"]["RepositoryName"] for r in repos.values()}
+
+
+def test_migration_function_can_run_the_backfill(template) -> None:
+    """007 T15, plan A15: `{"op": "backfill"}` runs as the app role through the proxy and reads
+    the audits and actions internal functions; the owner connection stays for migrations."""
+    migrate = functions(template)["getaudits-dev-analytics-migrate"]["Environment"]["Variables"]
+    for setting in (
+        "GETAUDITS_MIGRATION_DATABASE_URL",
+        "GETAUDITS_DATABASE_URL",
+        "GETAUDITS_AUDITS_FUNCTION",
+        "GETAUDITS_ACTIONS_FUNCTION",
+    ):
+        assert setting in migrate
+    rules = template.find_resources("AWS::EC2::SecurityGroupIngress")
+    assert any(
+        "analytics backfill" in r["Properties"].get("Description", "") for r in rules.values()
+    )
