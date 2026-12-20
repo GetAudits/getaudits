@@ -783,29 +783,6 @@
         "title": "ChecklistScore",
         "type": "object"
       },
-      "Choice": {
-        "properties": {
-          "count": {
-            "title": "Count",
-            "type": "integer"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "share": {
-            "title": "Share",
-            "type": "number"
-          }
-        },
-        "required": [
-          "label",
-          "count",
-          "share"
-        ],
-        "title": "Choice",
-        "type": "object"
-      },
       "Column": {
         "properties": {
           "key": {
@@ -1013,6 +990,39 @@
           "failureRate"
         ],
         "title": "Failure",
+        "type": "object"
+      },
+      "FieldChoice": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "values"
+        ],
+        "title": "FieldChoice",
         "type": "object"
       },
       "Group": {
@@ -1414,6 +1424,36 @@
         "title": "LayoutOut",
         "type": "object"
       },
+      "LocationChoice": {
+        "properties": {
+          "companyId": {
+            "title": "Companyid",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "companyId"
+        ],
+        "title": "LocationChoice",
+        "type": "object"
+      },
       "LocationFigures": {
         "properties": {
           "audited": {
@@ -1800,6 +1840,62 @@
           "name"
         ],
         "title": "OccurrenceGroup",
+        "type": "object"
+      },
+      "Options": {
+        "properties": {
+          "checklists": {
+            "items": {
+              "$ref": "#/components/schemas/getaudits_analytics__routes__options__Choice"
+            },
+            "title": "Checklists",
+            "type": "array"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/getaudits_analytics__routes__options__Choice"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldChoice"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "locationTags": {
+            "items": {
+              "$ref": "#/components/schemas/getaudits_analytics__routes__options__Choice"
+            },
+            "title": "Locationtags",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/LocationChoice"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "unavailable": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unavailable",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies",
+          "checklists",
+          "locations",
+          "locationTags",
+          "fields",
+          "unavailable"
+        ],
+        "title": "Options",
         "type": "object"
       },
       "Page_AnswerHit_": {
@@ -2212,7 +2308,7 @@
           },
           "distribution": {
             "items": {
-              "$ref": "#/components/schemas/Choice"
+              "$ref": "#/components/schemas/getaudits_analytics__routes__dashboard__Choice"
             },
             "title": "Distribution",
             "type": "array"
@@ -3069,6 +3165,54 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "getaudits_analytics__routes__dashboard__Choice": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "count",
+          "share"
+        ],
+        "title": "Choice",
+        "type": "object"
+      },
+      "getaudits_analytics__routes__options__Choice": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Choice",
+        "type": "object"
       }
     }
   },
@@ -3906,6 +4050,27 @@
           }
         },
         "summary": "The caller, as the access grant names them"
+      }
+    },
+    "/api/analytics/options": {
+      "get": {
+        "operationId": "options_api_analytics_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Options"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "What the filter bar offers, inside the user's access (FR-007-01, 03)",
+        "tags": [
+          "options"
+        ]
       }
     },
     "/api/analytics/performance": {

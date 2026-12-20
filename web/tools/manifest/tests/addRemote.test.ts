@@ -39,6 +39,13 @@ describe("addRemote", () => {
     expect(history).toEqual([{ name: "forms", from: "none", to: "1.0.0", at: "2026-12-20T10:00:00.000Z" }]);
   });
 
+  it("puts the remote first when asked, so the host's home opens it (007 plan A18)", async () => {
+    const { fs, store } = setup({ configuration: "2.0.0" }, [["configuration", "2.0.0"], ["analytics", "1.0.0"]]);
+    const analytics = { name: "analytics", label: "Analytics", path: "analytics", requires: { anyFeature: ["feat:analytics"] } };
+    await addRemote(store, analytics, "1.0.0", SITE, NOW, { first: true });
+    expect(manifest(fs).remotes.map((r) => r.name)).toEqual(["analytics", "configuration"]);
+  });
+
   it("creates remotes.json when there is none yet", async () => {
     const { fs, store } = setup({}, [["forms", "1.0.0"]]);
     fs.files.delete(`${ROOT}/remotes.json`);

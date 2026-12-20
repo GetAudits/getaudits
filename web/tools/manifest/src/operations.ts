@@ -157,6 +157,7 @@ export async function addRemote(
   version: string,
   siteUrl: string,
   now: () => Date = () => new Date(),
+  options: { first?: boolean } = {},
 ): Promise<Change> {
   if (!SEMVER.test(version)) throw new ReleaseError(`"${version}" is not a version like 1.2.0.`);
   let site: URL;
@@ -183,7 +184,10 @@ export async function addRemote(
   const entry = `${base}/${assetKey(remote.name, version)}`;
   const updated: RemotesManifest = {
     ...manifest,
-    remotes: [...manifest.remotes, { ...remote, version, entry }],
+    // `first` lists it before the others: the host's home opens the first remote a user may use.
+    remotes: options.first
+      ? [{ ...remote, version, entry }, ...manifest.remotes]
+      : [...manifest.remotes, { ...remote, version, entry }],
   };
   const check = validateRemotesManifest(updated);
   if (!check.ok) throw new ReleaseError(`The change would make ${MANIFEST_KEY} invalid: ${check.errors.join("; ")}`);

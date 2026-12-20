@@ -116,6 +116,14 @@ def test_reports_remote_change_runs_web() -> None:
     assert on(["web/remotes/reports/src/App.tsx"]) == {"web", "reports_remote"}
 
 
+def test_analytics_remote_change_runs_web() -> None:
+    assert on(["web/remotes/analytics/src/App.tsx"]) == {"web", "analytics_remote"}
+
+
+def test_analytics_openapi_change_checks_the_analytics_client() -> None:
+    assert {"analytics", "web", "analytics_remote"} <= on(["services/analytics/openapi.json"])
+
+
 def test_notifications_remote_change_runs_web() -> None:
     assert on(["web/remotes/notifications/src/App.tsx"]) == {"web", "notifications_remote"}
 
@@ -165,6 +173,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "actions_remote",
         "reports_remote",
         "notifications_remote",
+        "analytics_remote",
         "templates",
         "e2e",
     }
