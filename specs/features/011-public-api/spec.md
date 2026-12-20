@@ -59,7 +59,7 @@ Customers run other systems: BI tools, HR and ERP systems, helpdesks, maintenanc
 
 ### Data sync (write)
 
-- **FR-011-16** Locations: `PUT /v1/locations/{externalId}` creates or updates by the customer's own id (name, code, company by external id or GetAudits id, address, time zone, tags, custom field values, active); `GET /v1/locations` and `GET /v1/locations/{externalId}`; `POST /v1/locations/batch` up to 500 at a time, each reported as created, updated, unchanged or failed with the reason.
+- **FR-011-16** Locations: `PUT /v1/locations/{externalId}` creates or updates by the customer's own id (name, code, company by GetAudits id or company code, address, time zone, tags, active; changed in 011 T4: companies have no external id and locations hold no custom field values, so neither is in v1); `GET /v1/locations` and `GET /v1/locations/{externalId}`; `POST /v1/locations/batch` up to 500 at a time, each reported as created, updated, unchanged or failed with the reason.
 - **FR-011-17** Users: the same shape (name, email, mobile, role, locations, manager by external id, active); creating a user sends the 002 invitation; setting active false archives the user. Seat limits apply (002), and a create over the limit fails with `seat_limit_reached`.
 - **FR-011-18** Departments: the same shape (name, checklists by id, active).
 - **FR-011-19** A record created in the product can be linked to an external id once with `POST /v1/{locations|users|departments}/{id}/external-id`.
