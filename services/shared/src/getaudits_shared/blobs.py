@@ -28,9 +28,16 @@ UPLOAD_SECONDS = 600
 LINK_SECONDS = 300
 HEAD_BYTES = 32
 
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+DOC = "application/msword"
+XLS = "application/vnd.ms-excel"
+CSV = "text/csv"
 KINDS: dict[str, frozenset[str]] = {
     "photo": frozenset({"image/jpeg", "image/png", "image/webp", "image/heic"}),
     "file": frozenset({"application/pdf"}),
+    # 008 FR-008-06: a file sent with a "Build it for me" request.
+    "request": frozenset({"application/pdf", DOCX, XLSX, DOC, XLS, CSV, "image/jpeg", "image/png"}),
 }
 _HEIC_BRANDS = (b"heic", b"heix", b"mif1", b"msf1", b"heif")
 
@@ -52,6 +59,29 @@ def sniff(head: bytes) -> str | None:
     if head.startswith(b"%PDF-"):
         return "application/pdf"
     return None
+
+
+def matches(content_type: str, head: bytes) -> bool:
+    """Whether a file's first bytes fit the type it claimed (008 T3, research R11).
+
+    Word and Excel files are told apart from other files by their container: Office Open XML
+    files (.docx, .xlsx) are zip archives and the older formats (.doc, .xls) are compound
+    documents, so the claimed type picks which of the two Office formats is meant. A CSV file is
+    text: no NUL byte and valid UTF-8 (a character cut at the end of the sample is allowed).
+    """
+    if content_type in (DOCX, XLSX):
+        return head.startswith(b"PK\x03\x04")
+    if content_type in (DOC, XLS):
+        return head.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")
+    if content_type == CSV:
+        if not head or b"\x00" in head:
+            return False
+        try:
+            head.decode("utf-8")
+        except UnicodeDecodeError as e:
+            return e.start >= len(head) - 3 and e.reason == "unexpected end of data"
+        return True
+    return sniff(head) == content_type
 
 
 def _disposition(file_name: str) -> str:
