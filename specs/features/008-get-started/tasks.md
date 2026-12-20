@@ -1,0 +1,42 @@
+# 008. Tasks
+
+RPI phase 2 output. Follow in order; one pull request per task or small group; every task test first.
+
+Board: feature #254; tasks T1 to T13 are #282 to #294 in order (T1 #282, T10 #291, T13 #294).
+
+## Group 1: services
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T1 | Forms: library loader, file schema and CI check over every file (A1, A3, A10), with one template per industry to start the check | FR-008-09, 15, 16, AC-008-08 | `services/forms/src/getaudits_forms/library/*`, `library_files.py`, tests | an invalid file fails the test and the service start; wording rules enforced | todo |
+| T2 | Forms: library API (list, search, detail, sample report) and use template with id remapping and source recorded (A2); migration for `source_template_*` | FR-008-10 to 13, AC-008-03, 04 | `routes/templates.py`, migration, tests, `openapi.json` | AC-008-03 scores match `checklist.score`; AC-008-04 copy has new ids and remapped conditions | todo |
+| T3 | Forms: template requests, upload links, open limit, support email, support command (A4 to A6); requests bucket setting | FR-008-06, 07, 17, BR-008-03, 04, AC-008-05 to 07 | `routes/requests.py`, `support.py`, migration, tests | AC-008-05 to 07; cross-tenant test for the new table | todo |
+| T4 | Platform: tenant industry and get started state, endpoints, `/me` field, internal `get_started_done`; forms calls it on first publish and on use template (A7) | FR-008-02, 04, AC-008-01 | `services/platform/*`, `services/forms/*`, tests | required true only for checklist full access until done; done is idempotent | todo |
+
+## Group 2: screens
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T5 | Forms remote: library list with industry filter and search, template page with Preview and Sample report, use template dialog | FR-008-09 to 14, AC-008-02 to 04, 09 | `web/remotes/forms/src/library/*`, tests | axe clean; the standard note shows on standard named templates; size budget passes | todo |
+| T6 | Forms remote: get started page (five tabs, industry step, Skip to home), Build it for me and Request a template forms, My requests, Learn guides; host first sign in redirect (A8, A11) | FR-008-01 to 08, AC-008-01, 05, 09 | `web/remotes/forms/src/get-started/*`, `web/host/src/*`, tests | axe clean; host budget passes; redirect happens once per session | todo |
+
+## Group 3: library content (21 industries, 5 templates each, written for GetAudits)
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T7 | Agriculture, care homes, construction, home care, entertainment and leisure | FR-008-09, 15, AC-008-08 | `library/<industry>/*.json` | 25 templates pass the file check; sample reports fail 1 to 3 questions | todo |
+| T8 | Facilities and services, fitness and spa, food and hospitality, health and safety, healthcare | FR-008-09, 15, AC-008-08 | as T7 | 25 templates pass | todo |
+| T9 | Hotels and holiday lets, management standards, IT and data centres, logistics and supply chain, manufacturing | FR-008-09, 14, 15, AC-008-08 | as T7 | 25 templates pass; standard named templates flagged | todo |
+| T10 | Workplace safety regulations, property inspection, retail, transport and vehicles, venues and events, warehouses | FR-008-09, 14, 15, AC-008-08 | as T7 | 30 templates pass; 105 in total | todo |
+
+## Group 4: AWS, local, end to end and docs
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T11 | Infra: forms requests bucket, email, support email setting, platform invoke; runbook rows | plan AWS resources | `infra/stacks/forms.py`, `infra/app.py`, `infra/tests/*`, `docs/runbook.md` | template tests pass; `cdk synth` for dev and pilot passes | todo |
+| T12 | Local and e2e stack: forms blobs and mail, a fresh tenant for first sign in | plan Local development | `tools/local-stack.py`, `web/e2e/stack/*`, tests | existing e2e suite passes | todo |
+| T13 | End to end: first sign in, industry, preview, sample report, use template, build request; screen coverage and README | AC-008-01 to 05 | `web/e2e/tests/get-started.spec.ts`, `specs/screen-coverage.md`, `README.md` | full e2e suite passes on a fresh database; docs tests pass | todo |
+
+## Implementation log
+
+- 20-12-2026: tasks written with spec, research and plan in one pull request (constitution amendment 1).
