@@ -57,6 +57,8 @@ def test_returns_the_audit_its_content_answers_and_file_links(api, tenant, in_te
     assert result["audit"]["status"] == "submitted"
     assert result["audit"]["percentage"] == 66.7
     assert result["audit"]["answers"][a]["value"] == [a_yes]
+    # 007 T8 (plan A7): the checklist tags the audit was run under, for analytics scope.
+    assert isinstance(result["tag_ids"], list)
     assert [q["id"] for q in result["content"]["pages"][0]["sections"][0]["questions"]] == [
         a,
         b,

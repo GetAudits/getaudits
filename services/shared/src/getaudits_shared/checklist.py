@@ -390,6 +390,29 @@ def _question_max(q: Question) -> float:
     return float(scores[0])
 
 
+@dataclass(frozen=True)
+class QuestionResult:
+    """One answered question as the score counts it (007 analytics answer facts)."""
+
+    score: float | None
+    max_score: float | None
+    failed: bool
+    not_applicable: bool
+
+
+def question_result(q: Question, chosen: object, *, scoring: bool = True) -> QuestionResult:
+    """Score, maximum, failed and N/A of one visible question, as `score` and
+    `failed_questions` count it: N/A counts for neither; questions without options score None."""
+    if q.type not in CHOICE_TYPES:
+        return QuestionResult(None, None, False, False)
+    picked = [o for o in q.options if isinstance(chosen, Sequence) and o.id in chosen]  # type: ignore[union-attr]
+    na = any(o.na for o in picked)
+    failed = any(o.failed for o in picked)
+    if not scoring or na:
+        return QuestionResult(None, None, failed, na)
+    return QuestionResult(float(sum(o.score or 0 for o in picked)), _question_max(q), failed, na)
+
+
 def max_score(content: Content) -> float:
     """The version's maximum, with every question shown and none answered N/A."""
     if not content.scoring:

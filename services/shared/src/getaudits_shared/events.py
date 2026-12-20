@@ -20,21 +20,22 @@ ROUTES: dict[str, tuple[str, ...]] = {
     # (005 FR-005-30; sent on publish, unpublish, edit, archive and restore).
     "checklist.changed": ("audits",),
     # audits: an audit linked to an occurrence moved (004 FR-004-18, 005 FR-005-28).
-    "audit.started": ("schedules",),
+    # analytics (007 T8): keeps fact copies of audits and actions for dashboards.
+    "audit.started": ("schedules", "analytics"),
     # actions (006 T7): raise on failure, keep a copy, note reopen and archive on actions.
     # reports (006 T18): keep a copy for reports and summaries; withdraw it on reopen.
     # notifications (006 T24): custom notifications on score and failed answers.
-    "audit.submitted": ("schedules", "actions", "reports", "notifications"),
-    "audit.reopened": ("schedules", "actions", "reports"),
+    "audit.submitted": ("schedules", "actions", "reports", "notifications", "analytics"),
+    "audit.reopened": ("schedules", "actions", "reports", "analytics"),
     # schedules: the occurrence refused the link; the audit carries on unlinked (005 FR-005-29).
     "occurrence.link_refused": ("audits",),
     # 006 (plan A2). Each kind is known now so producers can send it; its consumers (actions,
     # reports, notifications) join here when their consumer apps exist, so the local relay never
     # posts to a service that is not running yet. A kind with no consumer is published and dropped.
-    "audit.archived": ("actions", "reports"),
+    "audit.archived": ("actions", "reports", "analytics"),
     # notifications (006 T24): schedule missed, skipped and completed for the assignees.
     "occurrence.changed": ("notifications",),
-    "action.changed": ("reports", "notifications"),
+    "action.changed": ("reports", "notifications", "analytics"),
     # notifications (006 T24): distribution rules send the report.
     "report.ready": ("notifications",),
     # reports makes its current PDFs again when report settings change (006 T21).

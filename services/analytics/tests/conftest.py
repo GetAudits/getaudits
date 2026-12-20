@@ -144,3 +144,47 @@ class Api:
             "Authorization": f"Bearer {self.issuer.mint(sub, tenant_id)}",
             "X-Access-Grant": grant,
         }
+
+
+@pytest.fixture
+def tenant() -> str:
+    """A fresh tenant id per test: row-level security keeps tests apart."""
+    return uuid.uuid4().hex
+
+
+@pytest.fixture
+def db_rows(migrated_db):
+    """Run a query as the app role inside one tenant and return dict rows."""
+    from psycopg.rows import dict_row
+
+    def run(tenant_id: str, query: str, params: tuple = ()) -> list[dict]:
+        with migrated_db.app() as conn, conn.transaction():
+            conn.execute(sql.SQL("SET LOCAL app.tenant_id = {}").format(sql.Literal(tenant_id)))
+            cur = conn.cursor(row_factory=dict_row)
+            cur.execute(query, params)
+            return cur.fetchall() if cur.description else []
+
+    return run
+
+
+@pytest.fixture
+def in_tenant(migrated_db):
+    """Run `await fn(cur)` inside one tenant transaction as the app role, as the consumer
+    would, and return its result."""
+    import asyncio
+
+    from getaudits_shared.db import make_pool, tenant_transaction
+
+    def run(tenant_id: str, fn):
+        async def main():
+            pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=1)
+            await pool.open()
+            try:
+                async with tenant_transaction(pool, tenant_id) as cur:
+                    return await fn(cur)
+            finally:
+                await pool.close()
+
+        return asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop)
+
+    return run

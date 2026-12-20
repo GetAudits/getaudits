@@ -20,7 +20,8 @@
                                                   a service's event consumer app on the port in
                                                   CONSUMER_PORTS (audits 8714, schedules 8715,
                                                   actions 8716, reports 8717,
-                                                  notifications 8718; emails go to
+                                                  notifications 8718, analytics 8719;
+                                                  emails go to
                                                   web/e2e/.stack/mail.jsonl)
     uv run python tools/local-stack.py internal platform
                                                   the platform's internal app on 127.0.0.1:8722
@@ -62,6 +63,7 @@ AUDITS_DIR = ROOT / "services" / "audits"
 ACTIONS_DIR = ROOT / "services" / "actions"
 REPORTS_DIR = ROOT / "services" / "reports"
 NOTIFICATIONS_DIR = ROOT / "services" / "notifications"
+ANALYTICS_DIR = ROOT / "services" / "analytics"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -77,6 +79,7 @@ ACTIONS_PASSWORD = "actions-app-local-test"  # noqa: S105 (same value as the act
 REPORTS_PASSWORD = "reports-app-local-test"  # noqa: S105 (same value as the reports tests)
 # Same value as the notifications tests.
 NOTIFICATIONS_PASSWORD = "notifications-app-local-test"  # noqa: S105 (local test cluster only)
+ANALYTICS_PASSWORD = "analytics-app-local-test"  # noqa: S105 (same value as the analytics tests)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 # Attachments of local runs (005 plan A10): a folder and an HMAC secret, both made on prepare.
@@ -105,6 +108,7 @@ CONSUMER_PORTS = {
     "actions": 8716,
     "reports": 8717,
     "notifications": 8718,
+    "analytics": 8719,
 }
 # Emails of the local stack (006 plan A19): one JSON line each, nothing is sent.
 MAIL_FILE = "mail.jsonl"
@@ -163,6 +167,10 @@ def notifications_url(url: str, name: str) -> str:
     return with_database(url, name, "notifications_app", NOTIFICATIONS_PASSWORD)
 
 
+def analytics_url(url: str, name: str) -> str:
+    return with_database(url, name, "analytics_app", ANALYTICS_PASSWORD)
+
+
 SERVICE_URLS = {
     "forms": forms_url,
     "schedules": schedules_url,
@@ -170,6 +178,7 @@ SERVICE_URLS = {
     "actions": actions_url,
     "reports": reports_url,
     "notifications": notifications_url,
+    "analytics": analytics_url,
 }
 
 
@@ -208,6 +217,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     _upgrade(ACTIONS_DIR, owner_url)
     _upgrade(REPORTS_DIR, owner_url)
     _upgrade(NOTIFICATIONS_DIR, owner_url)
+    _upgrade(ANALYTICS_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
         for role, password in (
             ("platform_app", APP_PASSWORD),
@@ -217,6 +227,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
             ("actions_app", ACTIONS_PASSWORD),
             ("reports_app", REPORTS_PASSWORD),
             ("notifications_app", NOTIFICATIONS_PASSWORD),
+            ("analytics_app", ANALYTICS_PASSWORD),
         ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(
@@ -300,6 +311,9 @@ def consumer_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR)
         env["GETAUDITS_AUDITS_INVOKE_URL"] = f"http://127.0.0.1:{AUDITS_INTERNAL_PORT}/invoke"
         env["GETAUDITS_REPORT_LINK_KEY"] = REPORT_LINK_KEY
         env["GETAUDITS_LOCAL_FILES_ORIGIN"] = f"http://127.0.0.1:{AUDITS_PORT}"
+    if service == "analytics":
+        # Analytics reads each submitted audit again to keep its copy (007 plan A8).
+        env["GETAUDITS_AUDITS_INVOKE_URL"] = f"http://127.0.0.1:{AUDITS_INTERNAL_PORT}/invoke"
     if service == "notifications":
         # People come from the platform's internal app; emails go to a file (006 T24).
         env["GETAUDITS_MAIL_FILE"] = str(stack_dir / MAIL_FILE)
