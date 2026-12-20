@@ -209,6 +209,17 @@ uv run python -m getaudits_reports.export_openapi
 pnpm --filter @getaudits/remote-reports generate:api
 ```
 
+## Notifications module
+
+Feature 006 adds the `notifications` remote (`web/remotes/notifications`) and the notifications service (`services/notifications`, schema `notifications`). Everyone can open it: My notifications lists their in-app notifications, newest first with unread ones marked, each opening the thing it is about, read singly or all at once and kept for 90 days; My preferences turns off, for themselves, the notifications an administrator marked as user controlled. With notification settings access (`feat:notifications_admin`) it also shows System notifications (on or off, channels, user control), Custom notifications (score below a value, a failed answer on chosen questions, or an action overdue by more than some days, with scope, recipients, channels and an escalation for actions), Email templates with placeholders and a preview, Channels, the Delivery log (filters, search and CSV export) and Broadcasts (message, start and end, once or daily, audience and the share acknowledged). Distribution rules, which email the report of a submitted audit, need `feat:distribution`. The editors pick people, roles, levels, companies, locations and departments from the platform's `GET /api/platform/notification-picks`, and checklists and their questions from the forms service.
+
+After changing a notifications endpoint, regenerate the contract and the remote's clients (notifications, platform and forms):
+
+```
+uv run python -m getaudits_notifications.export_openapi
+pnpm --filter @getaudits/remote-notifications generate:api
+```
+
 ## Release and rollback of a remote
 
 A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job in the remote's workflow uploads the folder, then points `remotes.json` at it. Rollback rewrites only that remote's entry, and the host files stay as they are:

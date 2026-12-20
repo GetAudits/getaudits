@@ -1060,6 +1060,20 @@ export type NameLookup = {
 };
 
 /**
+ * Named
+ */
+export type Named = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * NamedRef
  */
 export type NamedRef = {
@@ -1195,6 +1209,62 @@ export type NodeUpdate = {
      * Tags
      */
     tags?: Array<string>;
+};
+
+/**
+ * NotificationLocation
+ */
+export type NotificationLocation = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Companyid
+     */
+    companyId: string;
+    /**
+     * Companyname
+     */
+    companyName: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * NotificationPicksOut
+ */
+export type NotificationPicksOut = {
+    /**
+     * Companies
+     */
+    companies: Array<PickCompany>;
+    /**
+     * Departments
+     */
+    departments: Array<Named>;
+    /**
+     * Levels
+     */
+    levels: Array<Named>;
+    /**
+     * Locations
+     */
+    locations: Array<NotificationLocation>;
+    /**
+     * Roles
+     */
+    roles: Array<Named>;
+    /**
+     * Users
+     */
+    users: Array<PickPerson>;
 };
 
 /**
@@ -1457,6 +1527,24 @@ export type PersonNode = {
      * Reportstouserid
      */
     reportsToUserId: string | null;
+};
+
+/**
+ * PickCompany
+ */
+export type PickCompany = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -4091,6 +4179,22 @@ export type AccessGrantApiPlatformMeAccessGrantGetResponses = {
 };
 
 export type AccessGrantApiPlatformMeAccessGrantGetResponse = AccessGrantApiPlatformMeAccessGrantGetResponses[keyof AccessGrantApiPlatformMeAccessGrantGetResponses];
+
+export type NotificationPicksApiPlatformNotificationPicksGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/notification-picks';
+};
+
+export type NotificationPicksApiPlatformNotificationPicksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationPicksOut;
+};
+
+export type NotificationPicksApiPlatformNotificationPicksGetResponse = NotificationPicksApiPlatformNotificationPicksGetResponses[keyof NotificationPicksApiPlatformNotificationPicksGetResponses];
 
 export type GetCatalogueApiPlatformPermissionCatalogueGetData = {
     body?: never;

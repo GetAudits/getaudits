@@ -24,6 +24,7 @@ from getaudits_platform.routes import (
     hierarchy,
     locations,
     me,
+    notification_picks,
     policies,
     preview,
     roles,
@@ -102,5 +103,6 @@ def create_app(
     router.include_router(schedule_picks.router)
     router.include_router(action_picks.router)
     router.include_router(audit_picks.router)
+    router.include_router(notification_picks.router)
     app.include_router(router)
     return app
