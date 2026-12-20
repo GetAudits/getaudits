@@ -214,3 +214,74 @@ def test_notifications_consumer_writes_emails_to_a_file(tmp_path: Path) -> None:
     assert env["GETAUDITS_MAIL_FILE"] == str(tmp_path / "mail.jsonl")
     assert env["GETAUDITS_PUBLIC_ORIGIN"] == "http://127.0.0.1:4300"
     assert "GETAUDITS_SES_SENDER" not in env
+
+
+def test_006_services_have_their_own_ports() -> None:
+    """006 T29: the actions, reports and notifications APIs and the two sweepers."""
+    ports = [
+        stack.ACTIONS_PORT,
+        stack.REPORTS_PORT,
+        stack.NOTIFICATIONS_PORT,
+        *stack.SWEEPER_PORTS.values(),
+    ]
+    assert ports == [8706, 8707, 8708, 8731, 8732]
+    assert set(stack.SWEEPER_PORTS) == {"actions", "notifications"}
+    taken = {
+        stack.ISSUER_PORT,
+        stack.PLATFORM_PORT,
+        stack.FORMS_PORT,
+        stack.SCHEDULES_PORT,
+        stack.AUDITS_PORT,
+        stack.PLATFORM_INTERNAL_PORT,
+        stack.AUDITS_INTERNAL_PORT,
+        *stack.CONSUMER_PORTS.values(),
+    }
+    assert not taken & set(ports)
+
+
+def test_actions_api_keeps_evidence_locally_and_mails_to_a_file(tmp_path: Path) -> None:
+    (tmp_path / stack.BLOBS_SECRET).write_text("ab" * 32, encoding="utf-8")
+    env = stack.actions_env(ADMIN_URL, "getaudits_e2e", tmp_path)
+    assert "actions_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_ACCESS_JWKS_URL"].endswith("/api/platform/access-keys.json")
+    assert env["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / stack.BLOBS)
+    assert env["GETAUDITS_THIRD_PARTY_SECRET"]
+    assert env["GETAUDITS_PLATFORM_INVOKE_URL"] == "http://127.0.0.1:8722/invoke"
+    assert env["GETAUDITS_MAIL_FILE"] == str(tmp_path / stack.MAIL_FILE)
+    assert "GETAUDITS_ACTION_FILES_BUCKET" not in env
+    assert "GETAUDITS_SES_SENDER" not in env
+
+
+def test_reports_api_uses_the_same_store_and_link_key_as_its_consumer(tmp_path: Path) -> None:
+    (tmp_path / stack.BLOBS_SECRET).write_text("ab" * 32, encoding="utf-8")
+    env = stack.reports_env(ADMIN_URL, "getaudits_e2e", tmp_path)
+    consumer = stack.consumer_env(ADMIN_URL, "getaudits_e2e", "reports", tmp_path)
+    assert "reports_app" in env["GETAUDITS_DATABASE_URL"]
+    for key in (
+        "GETAUDITS_LOCAL_BLOBS_DIR",
+        "GETAUDITS_LOCAL_BLOBS_SECRET",
+        "GETAUDITS_REPORT_LINK_KEY",
+        "GETAUDITS_AUDITS_INVOKE_URL",
+        "GETAUDITS_PLATFORM_INVOKE_URL",
+        "GETAUDITS_LOCAL_FILES_ORIGIN",
+    ):
+        assert env[key] == consumer[key], key
+    assert "GETAUDITS_REPORT_FILES_BUCKET" not in env
+
+
+def test_notifications_api_and_sweeper_resolve_people_and_mail_to_a_file(tmp_path: Path) -> None:
+    api = stack.notifications_env(ADMIN_URL, "getaudits_e2e", tmp_path)
+    assert "notifications_app" in api["GETAUDITS_DATABASE_URL"]
+    assert api["GETAUDITS_ACCESS_JWKS_URL"].endswith("/api/platform/access-keys.json")
+    assert api["GETAUDITS_PLATFORM_INVOKE_URL"] == "http://127.0.0.1:8722/invoke"
+    assert api["GETAUDITS_MAIL_FILE"] == str(tmp_path / stack.MAIL_FILE)
+    sweeper = stack.sweeper_env(ADMIN_URL, "getaudits_e2e", "notifications", tmp_path)
+    consumer = stack.consumer_env(ADMIN_URL, "getaudits_e2e", "notifications", tmp_path)
+    assert sweeper == consumer
+    reminders = stack.sweeper_env(ADMIN_URL, "getaudits_e2e", "actions", tmp_path)
+    assert set(reminders) == {"GETAUDITS_DATABASE_URL"}
+    assert "actions_app" in reminders["GETAUDITS_DATABASE_URL"]
+    assert stack.SWEEPER_APPS == {
+        "actions": "getaudits_actions.reminders_app:app",
+        "notifications": "getaudits_notifications.sweeper_app:app",
+    }

@@ -1,13 +1,15 @@
 /* global process, console */
 // Prepares the end to end stack (T24): builds the host with the fake sign-in, builds the
 // configuration remote as two versions, the forms remote (003 T17), the schedules remote
-// (004 T15) and the audits remote (005 T18) into a local remote store laid out like the web bucket, writes remotes.json, builds
+// (004 T15), the audits remote (005 T18) and the actions, reports and notifications remotes
+// (006 T29) into a local remote store laid out like the web bucket, writes remotes.json, builds
 // the manifest tool and recreates the seeded database with every service schema.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
   AUDITS_VERSION,
+  MODULE_VERSION,
   CDN_DIR,
   FORMS_VERSION,
   GATEWAY,
@@ -101,6 +103,29 @@ run(`build audits ${AUDITS_VERSION}`, "pnpm", [
   env: { ...process.env, REMOTE_BASE_URL: remoteBase("audits", AUDITS_VERSION) },
 });
 
+// Feature 006: the actions, reports and notifications remotes, one build each; their
+// remotes.json entries come from their own remote.json, as `manifest.mjs add-remote` does.
+const MODULES = ["actions", "reports", "notifications"];
+for (const name of MODULES) {
+  const cwd = join(REPO, "web/remotes", name);
+  run(`build ${name} ${MODULE_VERSION}`, "pnpm", [
+    "exec",
+    "vite",
+    "build",
+    "--outDir",
+    relative(cwd, join(CDN_DIR, "remotes", name, MODULE_VERSION)),
+    "--emptyOutDir",
+  ], {
+    cwd,
+    env: { ...process.env, REMOTE_BASE_URL: remoteBase(name, MODULE_VERSION) },
+  });
+}
+const moduleEntries = MODULES.map((name) => ({
+  ...JSON.parse(readFileSync(join(REPO, "web/remotes", name, "remote.json"), "utf8")),
+  version: MODULE_VERSION,
+  entry: remoteEntry(name, MODULE_VERSION),
+}));
+
 const manifest = {
   schema: 1,
   remotes: [
@@ -136,6 +161,7 @@ const manifest = {
       path: "audits",
       requires: { anyFeature: ["feat:audits"] },
     },
+    ...moduleEntries,
   ],
 };
 writeFileSync(join(CDN_DIR, "remotes.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
