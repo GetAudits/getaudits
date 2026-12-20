@@ -207,6 +207,28 @@
             "title": "Sectioncount",
             "type": "integer"
           },
+          "sourceTemplateId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcetemplateid"
+          },
+          "sourceTemplateVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcetemplateversion"
+          },
           "status": {
             "enum": [
               "draft",
@@ -647,6 +669,34 @@
         "title": "EmailQuestion",
         "type": "object"
       },
+      "FailedAnswer": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "questionText": {
+            "title": "Questiontext",
+            "type": "string"
+          },
+          "sectionTitle": {
+            "title": "Sectiontitle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId",
+          "sectionTitle",
+          "questionText",
+          "answer"
+        ],
+        "title": "FailedAnswer",
+        "type": "object"
+      },
       "FavouriteIn": {
         "additionalProperties": false,
         "properties": {
@@ -808,6 +858,29 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IndustryOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "count"
+        ],
+        "title": "IndustryOut",
         "type": "object"
       },
       "Link": {
@@ -1304,6 +1377,42 @@
         "title": "Page[PublishedOut]",
         "type": "object"
       },
+      "Page_TemplateCard_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateCard"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[TemplateCard]",
+        "type": "object"
+      },
       "PhoneQuestion": {
         "additionalProperties": false,
         "properties": {
@@ -1647,6 +1756,52 @@
         "title": "RevisionIn",
         "type": "object"
       },
+      "SampleReportOut": {
+        "properties": {
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/FailedAnswer"
+            },
+            "title": "Failed",
+            "type": "array"
+          },
+          "maxScore": {
+            "title": "Maxscore",
+            "type": "number"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionScore"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "score",
+          "maxScore",
+          "percentage",
+          "sections",
+          "failed"
+        ],
+        "title": "SampleReportOut",
+        "type": "object"
+      },
       "Section": {
         "additionalProperties": false,
         "properties": {
@@ -1734,6 +1889,46 @@
           "id"
         ],
         "title": "Section",
+        "type": "object"
+      },
+      "SectionScore": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "maxScore": {
+            "title": "Maxscore",
+            "type": "number"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "score",
+          "maxScore",
+          "percentage"
+        ],
+        "title": "SectionScore",
         "type": "object"
       },
       "SingleChoiceQuestion": {
@@ -2010,6 +2205,124 @@
           "id"
         ],
         "title": "Subsection",
+        "type": "object"
+      },
+      "TemplateCard": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "industry": {
+            "title": "Industry",
+            "type": "string"
+          },
+          "industryLabel": {
+            "title": "Industrylabel",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questionCount": {
+            "title": "Questioncount",
+            "type": "integer"
+          },
+          "sectionCount": {
+            "title": "Sectioncount",
+            "type": "integer"
+          },
+          "standardNamed": {
+            "title": "Standardnamed",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "industry",
+          "industryLabel",
+          "name",
+          "description",
+          "version",
+          "standardNamed",
+          "questionCount",
+          "sectionCount"
+        ],
+        "title": "TemplateCard",
+        "type": "object"
+      },
+      "TemplateOut": {
+        "properties": {
+          "content": {
+            "additionalProperties": true,
+            "title": "Content",
+            "type": "object"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "industry": {
+            "title": "Industry",
+            "type": "string"
+          },
+          "industryLabel": {
+            "title": "Industrylabel",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questionCount": {
+            "title": "Questioncount",
+            "type": "integer"
+          },
+          "sampleAnswers": {
+            "additionalProperties": true,
+            "title": "Sampleanswers",
+            "type": "object"
+          },
+          "sectionCount": {
+            "title": "Sectioncount",
+            "type": "integer"
+          },
+          "standardNamed": {
+            "title": "Standardnamed",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "industry",
+          "industryLabel",
+          "name",
+          "description",
+          "version",
+          "standardNamed",
+          "questionCount",
+          "sectionCount",
+          "content",
+          "sampleAnswers"
+        ],
+        "title": "TemplateOut",
         "type": "object"
       },
       "TextQuestion": {
@@ -3348,6 +3661,255 @@
           }
         },
         "summary": "Liveness check, no auth and no database"
+      }
+    },
+    "/api/forms/library/industries": {
+      "get": {
+        "description": "The 21 industries in library order, each with its number of templates (FR-008-09).",
+        "operationId": "list_industries_api_forms_library_industries_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IndustryOut"
+                  },
+                  "title": "Response List Industries Api Forms Library Industries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Industries",
+        "tags": [
+          "templates"
+        ]
+      }
+    },
+    "/api/forms/library/templates": {
+      "get": {
+        "description": "Templates by industry and search over name, description and industry, paged (FR-008-10).",
+        "operationId": "list_templates_api_forms_library_templates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "industry",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Industry"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TemplateCard_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Templates",
+        "tags": [
+          "templates"
+        ]
+      }
+    },
+    "/api/forms/library/templates/{template_id}": {
+      "get": {
+        "description": "The template's content for the read-only preview, and its sample answers (FR-008-11).",
+        "operationId": "get_template_api_forms_library_templates__template_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Template",
+        "tags": [
+          "templates"
+        ]
+      }
+    },
+    "/api/forms/library/templates/{template_id}/sample-report": {
+      "get": {
+        "description": "The template answered with its sample answers, scored with the 003 and 005 rules: the\nscore, the score by section and the failed answers (FR-008-11, AC-008-03).",
+        "operationId": "sample_report_api_forms_library_templates__template_id__sample_report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sample Report",
+        "tags": [
+          "templates"
+        ]
+      }
+    },
+    "/api/forms/library/templates/{template_id}/use": {
+      "post": {
+        "description": "A new draft checklist holding a copy of the template with new ids, recording the template\nand version it came from (FR-008-12, 13, AC-008-04). The library file is never changed.",
+        "operationId": "use_template_api_forms_library_templates__template_id__use_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Use Template",
+        "tags": [
+          "templates"
+        ]
       }
     },
     "/api/forms/me": {

@@ -15,6 +15,7 @@ DRAFT, PUBLISHED = 1, 2
 _SELECT = """
 SELECT c.id, c.name, c.description, c.tag_ids, c.department_ids, c.owner_user_id, c.owner_name,
        c.status, c.in_use, c.published_version_id, c.draft_version_id, c.created_at, c.updated_at,
+       c.source_template_id, c.source_template_version,
        p.number AS published_number,
        coalesce(d.question_count, p.question_count, 0) AS question_count,
        coalesce(d.section_count, p.section_count, 0) AS section_count,
@@ -139,8 +140,8 @@ async def insert_checklist(
     """A new active checklist whose only version is a draft with `content`."""
     await cur.execute(
         "INSERT INTO forms.checklists (id, tenant_id, name, description, tag_ids, department_ids,"
-        " owner_user_id, owner_name, draft_version_id, created_by, updated_by)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        " owner_user_id, owner_name, draft_version_id, created_by, updated_by, source_template_id,"
+        " source_template_version) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
         (
             checklist_id,
             tenant_id,
@@ -153,6 +154,8 @@ async def insert_checklist(
             version_id,
             owner_id,
             owner_id,
+            details.get("source_template_id"),
+            details.get("source_template_version"),
         ),
     )
     await insert_draft(cur, tenant_id, checklist_id, version_id, content)

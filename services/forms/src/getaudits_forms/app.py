@@ -22,7 +22,7 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_forms.library_files import LIBRARY_ROOT
 from getaudits_forms.library_files import library as template_library
-from getaudits_forms.routes import checklists, drafts, library
+from getaudits_forms.routes import checklists, drafts, library, templates
 from getaudits_forms.settings import FormsSettings
 
 API_PREFIX = "/api/forms"
@@ -104,5 +104,6 @@ def create_app(
     router.include_router(checklists.router)
     router.include_router(drafts.router)
     router.include_router(library.router)
+    router.include_router(templates.router)
     app.include_router(router)
     return app

@@ -65,6 +65,9 @@ class ChecklistOut(_Camel):
     max_score: float
     created_at: datetime
     updated_at: datetime
+    # 008 FR-008-12: the library template and version it was made from, if any.
+    source_template_id: str | None = None
+    source_template_version: int | None = None
 
 
 class ChecklistQuery(PageParams):

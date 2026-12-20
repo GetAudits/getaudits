@@ -137,6 +137,14 @@ export type ChecklistOut = {
      */
     sectionCount: number;
     /**
+     * Sourcetemplateid
+     */
+    sourceTemplateId?: string | null;
+    /**
+     * Sourcetemplateversion
+     */
+    sourceTemplateVersion?: number | null;
+    /**
      * Status
      */
     status: 'draft' | 'published' | 'changes';
@@ -366,6 +374,28 @@ export type EmailQuestion = {
 };
 
 /**
+ * FailedAnswer
+ */
+export type FailedAnswer = {
+    /**
+     * Answer
+     */
+    answer: string;
+    /**
+     * Questionid
+     */
+    questionId: string;
+    /**
+     * Questiontext
+     */
+    questionText: string;
+    /**
+     * Sectiontitle
+     */
+    sectionTitle: string;
+};
+
+/**
  * FavouriteIn
  */
 export type FavouriteIn = {
@@ -483,6 +513,24 @@ export type HttpValidationError = {
      * Detail
      */
     detail?: Array<ValidationError>;
+};
+
+/**
+ * IndustryOut
+ */
+export type IndustryOut = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string;
 };
 
 /**
@@ -782,6 +830,32 @@ export type PagePublishedOut = {
 };
 
 /**
+ * Page[TemplateCard]
+ */
+export type PageTemplateCard = {
+    /**
+     * Items
+     */
+    items: Array<TemplateCard>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * PhoneQuestion
  */
 export type PhoneQuestion = {
@@ -974,6 +1048,32 @@ export type RevisionIn = {
 };
 
 /**
+ * SampleReportOut
+ */
+export type SampleReportOut = {
+    /**
+     * Failed
+     */
+    failed: Array<FailedAnswer>;
+    /**
+     * Maxscore
+     */
+    maxScore: number;
+    /**
+     * Percentage
+     */
+    percentage: number | null;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Sections
+     */
+    sections: Array<SectionScore>;
+};
+
+/**
  * Section
  */
 export type Section = {
@@ -997,6 +1097,32 @@ export type Section = {
      * Title
      */
     title?: string;
+};
+
+/**
+ * SectionScore
+ */
+export type SectionScore = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Maxscore
+     */
+    maxScore: number;
+    /**
+     * Percentage
+     */
+    percentage: number | null;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Title
+     */
+    title: string;
 };
 
 /**
@@ -1121,6 +1247,102 @@ export type Subsection = {
      * Title
      */
     title?: string;
+};
+
+/**
+ * TemplateCard
+ */
+export type TemplateCard = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Industry
+     */
+    industry: string;
+    /**
+     * Industrylabel
+     */
+    industryLabel: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Questioncount
+     */
+    questionCount: number;
+    /**
+     * Sectioncount
+     */
+    sectionCount: number;
+    /**
+     * Standardnamed
+     */
+    standardNamed: boolean;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * TemplateOut
+ */
+export type TemplateOut = {
+    /**
+     * Content
+     */
+    content: {
+        [key: string]: unknown;
+    };
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Industry
+     */
+    industry: string;
+    /**
+     * Industrylabel
+     */
+    industryLabel: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Questioncount
+     */
+    questionCount: number;
+    /**
+     * Sampleanswers
+     */
+    sampleAnswers: {
+        [key: string]: unknown;
+    };
+    /**
+     * Sectioncount
+     */
+    sectionCount: number;
+    /**
+     * Standardnamed
+     */
+    standardNamed: boolean;
+    /**
+     * Version
+     */
+    version: number;
 };
 
 /**
@@ -1952,6 +2174,156 @@ export type HealthApiFormsHealthGetResponses = {
 };
 
 export type HealthApiFormsHealthGetResponse = HealthApiFormsHealthGetResponses[keyof HealthApiFormsHealthGetResponses];
+
+export type ListIndustriesApiFormsLibraryIndustriesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/forms/library/industries';
+};
+
+export type ListIndustriesApiFormsLibraryIndustriesGetResponses = {
+    /**
+     * Response List Industries Api Forms Library Industries Get
+     *
+     * Successful Response
+     */
+    200: Array<IndustryOut>;
+};
+
+export type ListIndustriesApiFormsLibraryIndustriesGetResponse = ListIndustriesApiFormsLibraryIndustriesGetResponses[keyof ListIndustriesApiFormsLibraryIndustriesGetResponses];
+
+export type ListTemplatesApiFormsLibraryTemplatesGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Industry
+         */
+        industry?: string | null;
+    };
+    url: '/api/forms/library/templates';
+};
+
+export type ListTemplatesApiFormsLibraryTemplatesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListTemplatesApiFormsLibraryTemplatesGetError = ListTemplatesApiFormsLibraryTemplatesGetErrors[keyof ListTemplatesApiFormsLibraryTemplatesGetErrors];
+
+export type ListTemplatesApiFormsLibraryTemplatesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageTemplateCard;
+};
+
+export type ListTemplatesApiFormsLibraryTemplatesGetResponse = ListTemplatesApiFormsLibraryTemplatesGetResponses[keyof ListTemplatesApiFormsLibraryTemplatesGetResponses];
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Template Id
+         */
+        template_id: string;
+    };
+    query?: never;
+    url: '/api/forms/library/templates/{template_id}';
+};
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetError = GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors[keyof GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors];
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: TemplateOut;
+};
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponse = GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses[keyof GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses];
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetData = {
+    body?: never;
+    path: {
+        /**
+         * Template Id
+         */
+        template_id: string;
+    };
+    query?: never;
+    url: '/api/forms/library/templates/{template_id}/sample-report';
+};
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetError = SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors[keyof SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors];
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: SampleReportOut;
+};
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponse = SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses[keyof SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses];
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostData = {
+    body: ChecklistIn;
+    path: {
+        /**
+         * Template Id
+         */
+        template_id: string;
+    };
+    query?: never;
+    url: '/api/forms/library/templates/{template_id}/use';
+};
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostError = UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors[keyof UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors];
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses = {
+    /**
+     * Successful Response
+     */
+    201: ChecklistOut;
+};
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponse = UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses[keyof UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses];
 
 export type MeApiFormsMeGetData = {
     body?: never;
