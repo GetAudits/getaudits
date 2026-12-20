@@ -80,3 +80,34 @@ def test_refuses_audits_not_submitted_archived_or_elsewhere(api, tenant, in_tena
     assert post(api, tenant, done, "archive", {"reason": "Wrong site"}).status_code == 200
     assert read(internal, tenant, done["id"])["error"]["code"] == "archived"
     assert read(internal, tenant, "nope")["error"]["code"] == "invalid_request"
+
+
+def test_checklists_by_id_for_public_schedules(tenant, in_tenant, internal):
+    """011 T9: names, departments, tags and whether audits can start, in the caller's tenant."""
+    from getaudits_shared.ids import new_id
+
+    from .helpers import DEPARTMENT, TAG, checklist
+
+    live = checklist(in_tenant, tenant, name="Kitchen")
+    old = checklist(in_tenant, tenant, name="Old", status="archived")
+
+    def ask(tenant_id, ids):
+        return internal.post(
+            "/invoke", json={"op": "checklists", "tenant_id": tenant_id, "args": {"ids": ids}}
+        ).json()
+
+    answer = ask(tenant, [live["id"], old["id"], new_id()])
+    assert answer["ok"] is True, answer
+    found = {c["id"]: c for c in answer["result"]}
+    assert set(found) == {live["id"], old["id"]}
+    assert found[live["id"]] == {
+        "id": live["id"],
+        "name": "Kitchen",
+        "department_ids": [DEPARTMENT],
+        "tag_ids": [TAG],
+        "active": True,
+    }
+    assert found[old["id"]]["active"] is False
+    assert ask(new_id(), [live["id"]])["result"] == []
+    assert ask(tenant, [])["error"]["code"] == "invalid_request"
+    assert ask(tenant, ["nope"])["error"]["code"] == "invalid_request"

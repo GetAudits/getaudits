@@ -254,7 +254,7 @@ def audits_user(schedules_user):
 
 PUBLIC_KEYS = "/api/platform/api-keys"
 PUBLIC_LOOP = {"loop_factory": asyncio.SelectorEventLoop}
-PUBLIC_ARN = "arn:aws:execute-api:eu-west-2:123456789012:abc123/v1/PUT/locations"
+PUBLIC_ARN = "arn:aws:execute-api:test-region-1:123456789012:abc123/v1/PUT/locations"
 
 
 @pytest.fixture(scope="module")

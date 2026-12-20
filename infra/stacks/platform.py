@@ -78,6 +78,29 @@ class PlatformStack(ServiceStack):
         self.api_function.add_environment("GETAUDITS_ACCESS_SIGNER", "kms")
         self.api_function.add_environment("GETAUDITS_ACCESS_KMS_KEY_ID", self.grant_key.key_id)
 
+        # Public API keys (011 plan A6, T10): a new key joins the public-api stack's usage plan,
+        # found by its fixed name, and a revoked one is disabled. Names, not references, so this
+        # stack does not depend on that one.
+        self.api_function.add_environment(
+            "GETAUDITS_PUBLIC_API_USAGE_PLAN", f"getaudits-{stage}-public"
+        )
+        gateway = f"arn:{self.partition}:apigateway:{self.region}::"
+        self.api_function.add_to_role_policy(
+            iam.PolicyStatement(actions=["apigateway:GET"], resources=[f"{gateway}/usageplans"])
+        )
+        self.api_function.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["apigateway:POST"],
+                resources=[f"{gateway}/apikeys", f"{gateway}/usageplans/*/keys"],
+            )
+        )
+        self.api_function.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["apigateway:PATCH", "apigateway:DELETE"],
+                resources=[f"{gateway}/apikeys/*"],
+            )
+        )
+
         # Where other services fetch the grant signer's public keys (the JWKS document).
         self.access_keys_url = f"{self.http_api.api_endpoint}{API_PREFIX}/access-keys.json"
         # People, places and custom fields for the actions, reports and notifications services

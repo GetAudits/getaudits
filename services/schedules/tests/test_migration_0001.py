@@ -9,7 +9,7 @@ from getaudits_shared.ids import new_id
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-TABLES = ["schedules", "occurrences", "activity_log"]
+TABLES = ["schedules", "occurrences", "activity_log", "idempotency_records"]
 USER = "1" * 32
 START = datetime(2027, 1, 4, 9, 0, tzinfo=UTC)
 

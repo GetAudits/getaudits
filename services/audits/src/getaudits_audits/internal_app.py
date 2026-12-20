@@ -1,14 +1,19 @@
 """Audits internal function: one submitted audit for its report (006 T4; FR-006-42; plan A4).
 
-Only the reports and analytics functions may invoke it (006 spec Q2, 007 plan A4); it is never
-part of the API. `submitted_ids` (`after`, `limit` up to 500) lists submitted, not archived audit
-ids in id order for the analytics backfill. The operation
-runs in the caller's tenant as `audits_app`, so row-level security keeps it inside that tenant.
+Only the reports and analytics functions and the schedules public API function may invoke it
+(006 spec Q2, 007 plan A4, 011 T9); it is never part of the API. `submitted_ids` (`after`,
+`limit` up to 500) lists submitted, not archived audit ids in id order for the analytics
+backfill. The operation runs in the caller's tenant as `audits_app`, so row-level security
+keeps it inside that tenant.
 
 - `submitted_audit` (`audit_id`): the audit as `GET /audits/{id}` shows it, the content of the
   checklist version it was answered against, and its stored attachments with short-lived
   download links (`getaudits_shared.blobs.LINK_SECONDS`). Refused with `not_found`,
   `not_submitted` or `archived`.
+- `checklists` (`ids`, up to 200): the published checklists among them, from this service's copy
+  of the checklist events: id, name, department and tag ids, and whether audits can start on it
+  (active and in use). Ids not found are left out (011 T9: public schedules check what a key
+  names).
 
     uvicorn getaudits_audits.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -122,9 +127,44 @@ async def submitted_ids(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any
     return {"ids": [r["id"] for r in await cur.fetchall()]}
 
 
+MAX_CHECKLISTS = 200
+
+
+async def checklists(cur: AsyncCursor, args: dict[str, Any]) -> list[dict[str, Any]]:
+    """011 T9: published checklists by id, for the schedules public API."""
+    ids = args.get("ids")
+    if (
+        not isinstance(ids, list)
+        or not 1 <= len(ids) <= MAX_CHECKLISTS
+        or not all(isinstance(i, str) and _ID.match(i) for i in ids)
+    ):
+        raise InternalRefusal(
+            "invalid_request", f"ids must be 1 to {MAX_CHECKLISTS} checklist ids."
+        )
+    await cur.execute(
+        "SELECT id, name, department_ids, tag_ids, (status = 'active' AND in_use) AS active"
+        " FROM audits.checklists WHERE id = ANY(%s) ORDER BY id",
+        (ids,),
+    )
+    return [
+        {
+            "id": r["id"],
+            "name": r["name"],
+            "department_ids": list(r["department_ids"]),
+            "tag_ids": list(r["tag_ids"]),
+            "active": r["active"],
+        }
+        for r in await cur.fetchall()
+    ]
+
+
 def create_audits_internal_app(*, blob_store: BlobStore | None = None, **kwargs: Any) -> FastAPI:
     store = blob_store if blob_store is not None else _store_from_env()
-    operations = {"submitted_audit": submitted_audit_op(store), "submitted_ids": submitted_ids}
+    operations = {
+        "submitted_audit": submitted_audit_op(store),
+        "submitted_ids": submitted_ids,
+        "checklists": checklists,
+    }
     return create_internal_app("audits", operations, **kwargs)
 
 

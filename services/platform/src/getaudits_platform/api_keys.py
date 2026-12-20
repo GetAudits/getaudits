@@ -106,11 +106,32 @@ class NoGatewayKeys:
 
 
 class ApiGatewayKeys:
-    """Registers keys in the public API's usage plan through an `apigateway` boto3 client."""
+    """Registers keys in the public API's usage plan through an `apigateway` boto3 client.
 
-    def __init__(self, client: Any, usage_plan_id: str) -> None:
+    The plan is named, not given by id (011 T10): the `public-api` stack makes it with a fixed
+    name, so the platform stack needs no reference to that stack. The id is looked up once.
+    """
+
+    def __init__(self, client: Any, usage_plan_name: str) -> None:
         self._client = client
-        self._plan = usage_plan_id
+        self._plan_name = usage_plan_name
+        self._plan: str | None = None
+
+    def _plan_id(self) -> str:
+        if self._plan is None:
+            position: str | None = None
+            while True:
+                page = self._client.get_usage_plans(
+                    limit=500, **({"position": position} if position else {})
+                )
+                for plan in page.get("items", []):
+                    if plan.get("name") == self._plan_name:
+                        self._plan = plan["id"]
+                        return self._plan
+                position = page.get("position")
+                if not position:
+                    raise RuntimeError(f"usage plan {self._plan_name} not found")
+        return self._plan
 
     def register(self, key_id: str, *, tenant_id: str) -> str | None:
         created = self._client.create_api_key(
@@ -119,7 +140,7 @@ class ApiGatewayKeys:
         gateway_id = created["id"]
         try:
             self._client.create_usage_plan_key(
-                usagePlanId=self._plan, keyId=gateway_id, keyType="API_KEY"
+                usagePlanId=self._plan_id(), keyId=gateway_id, keyType="API_KEY"
             )
         except Exception:
             self._client.delete_api_key(apiKey=gateway_id)
