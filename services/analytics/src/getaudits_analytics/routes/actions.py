@@ -114,7 +114,7 @@ def _local(column: str) -> sql.Composable:
     return sql.SQL("(f.{} AT TIME ZONE {})::date").format(sql.Identifier(column), _TZ)
 
 
-async def _where(
+async def action_where(
     ctx: AnalyticsContext,
     request: Request,
     capsules: list[GrantCapsule],
@@ -181,7 +181,7 @@ def _show(kind: str, now: datetime) -> sql.Composable:
     return sql.SQL("TRUE")
 
 
-_FROM = sql.SQL(
+ACTIONS_FROM = sql.SQL(
     "analytics.action_facts f LEFT JOIN analytics.audit_facts au"
     " ON au.tenant_id = f.tenant_id AND au.audit_id = f.audit_id"
 )
@@ -216,7 +216,7 @@ async def action_plan(
     kind = one_of(show, SHOW, "show")
     params = PageParams(page=page, size=size)
     now = ctx.now
-    base = await _where(ctx, request, capsules, filters, assignees, priorities)
+    base = await action_where(ctx, request, capsules, filters, assignees, priorities)
 
     await ctx.cur.execute(
         sql.SQL(
@@ -229,7 +229,7 @@ async def action_plan(
             " avg(extract(epoch FROM f.closed_at - f.raised_at) / 86400)"
             " FILTER (WHERE f.status = 'closed' AND f.closed_at IS NOT NULL) AS days_to_close"
             " FROM {from_} WHERE {where}"
-        ).format(overdue=_show("overdue", now), from_=_FROM, where=base)
+        ).format(overdue=_show("overdue", now), from_=ACTIONS_FROM, where=base)
     )
     c = await ctx.cur.fetchone()
     counts = ActionCounts(
@@ -243,7 +243,9 @@ async def action_plan(
     )
 
     where = sql.SQL("{} AND {}").format(base, _show(kind, now))
-    await ctx.cur.execute(sql.SQL("SELECT count(*) AS n FROM {} WHERE {}").format(_FROM, where))
+    await ctx.cur.execute(
+        sql.SQL("SELECT count(*) AS n FROM {} WHERE {}").format(ACTIONS_FROM, where)
+    )
     total = (await ctx.cur.fetchone())["n"]
     today, due = _today(now), _local("due_at")
     await ctx.cur.execute(
@@ -260,7 +262,7 @@ async def action_plan(
             closed=_local("closed_at"),
             due=due,
             today=today,
-            from_=_FROM,
+            from_=ACTIONS_FROM,
             where=where,
             limit=sql.Literal(params.size),
             offset=sql.Literal(params.offset),
