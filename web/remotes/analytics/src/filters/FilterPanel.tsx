@@ -1,13 +1,15 @@
 import { Button, Checkbox, DateRangeField, ErrorPanel, FilterBar, SelectField } from "@getaudits/ui-kit";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Options } from "../api/generated/analytics/types.gen";
 import { isIsoDate, MAX_DAYS, type Filters, type ListKey } from "./filters";
 import { useFilters, useOptions } from "./useFilters";
 
 type Choice = { id: string; name: string | null };
 
+const GONE = "No longer available";
+
 /** A list filter: a disclosure with a search box, "All" and one checkbox per choice. */
-function MultiPick({
+export function MultiPick({
   label,
   choices,
   chosen,
@@ -19,10 +21,15 @@ function MultiPick({
   onChange: (ids: string[]) => void;
 }) {
   const [text, setText] = useState("");
+  // Chosen items always stay listed, so a choice in use can be seen and undone; a chosen id the
+  // service no longer offers is listed too (CodeAnt review, PR #363).
   const shown = useMemo(() => {
     const t = text.trim().toLowerCase();
-    return t ? choices.filter((c) => (c.name ?? "").toLowerCase().includes(t)) : choices;
-  }, [choices, text]);
+    const known = new Set(choices.map((c) => c.id));
+    const missing = chosen.filter((id) => !known.has(id)).map((id) => ({ id, name: GONE }));
+    const all = [...choices, ...missing];
+    return t ? all.filter((c) => chosen.includes(c.id) || (c.name ?? "").toLowerCase().includes(t)) : all;
+  }, [choices, chosen, text]);
   const summary = chosen.length === 0 ? "All" : chosen.length === 1 ? (choices.find((c) => c.id === chosen[0])?.name ?? "1 selected") : `${chosen.length} selected`;
   const toggle = (id: string) => onChange(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]);
   return (
@@ -49,6 +56,17 @@ function MultiPick({
 /** Custom field values: pick a field and one of its answered values; each pair is one chip. */
 function FieldPick({ options, chosen, onChange }: { options: Options; chosen: string[]; onChange: (v: string[]) => void }) {
   const [fieldId, setFieldId] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  // After a chip is removed its button is gone: focus the chip now in its place, the one before
+  // it, or the field list, so focus never falls back to the page.
+  const [refocus, setRefocus] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (refocus === null || !box.current) return;
+    const buttons = box.current.querySelectorAll<HTMLButtonElement>(".an-chip button");
+    const target = buttons[refocus] ?? buttons[refocus - 1] ?? box.current.querySelector<HTMLSelectElement>("select");
+    target?.focus();
+    setRefocus(null);
+  }, [refocus, chosen]);
   const field = options.fields.find((f) => f.id === fieldId);
   const nameOf = (pair: string) => {
     const [id, ...rest] = pair.split(":");
@@ -57,7 +75,7 @@ function FieldPick({ options, chosen, onChange }: { options: Options; chosen: st
   };
   if (options.fields.length === 0) return null;
   return (
-    <div className="an-fields">
+    <div className="an-fields" ref={box}>
       <SelectField
         label="Custom field"
         value={fieldId}
@@ -77,10 +95,18 @@ function FieldPick({ options, chosen, onChange }: { options: Options; chosen: st
       ) : null}
       {chosen.length ? (
         <ul className="an-chips" aria-label="Custom field values">
-          {chosen.map((pair) => (
+          {chosen.map((pair, index) => (
             <li key={pair} className="an-chip">
               {nameOf(pair)}
-              <Button variant="ghost" size="sm" onClick={() => onChange(chosen.filter((p) => p !== pair))} aria-label={`Remove ${nameOf(pair)}`}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  onChange(chosen.filter((p) => p !== pair));
+                  setRefocus(index);
+                }}
+                aria-label={`Remove ${nameOf(pair)}`}
+              >
                 Remove
               </Button>
             </li>
@@ -115,6 +141,19 @@ export function FilterPanel() {
     () => (data ? data.locations.filter((l) => draft.company.length === 0 || draft.company.includes(l.companyId)) : []),
     [data, draft.company],
   );
+  // Choosing companies drops chosen locations of other companies, so the location list never
+  // hides a location that is still being sent (CodeAnt review, PR #363).
+  const setCompany = (ids: string[]) =>
+    setDraft((d) => {
+      if (!data || ids.length === 0) return { ...d, company: ids };
+      const companyOf = new Map(data.locations.map((l) => [l.id, l.companyId]));
+      const location = d.location.filter((id) => {
+        const company = companyOf.get(id);
+        return company === undefined || ids.includes(company);
+      });
+      return { ...d, company: ids, location };
+    });
+  const tagsDown = data ? data.unavailable.includes("platform") : false;
 
   return (
     <FilterBar label="Analytics filters" activeCount={active} onClear={reset}>
@@ -130,12 +169,13 @@ export function FilterPanel() {
         ) : null}
         {data ? (
           <>
-            <MultiPick label="Company" choices={data.companies} chosen={draft.company} onChange={set("company")} />
+            <MultiPick label="Company" choices={data.companies} chosen={draft.company} onChange={setCompany} />
             <MultiPick label="Checklist" choices={data.checklists} chosen={draft.checklist} onChange={set("checklist")} />
             <MultiPick label="Location" choices={locations} chosen={draft.location} onChange={set("location")} />
-            {data.locationTags.length ? (
+            {data.locationTags.length || draft.locationTag.length || tagsDown ? (
               <MultiPick label="Location tag" choices={data.locationTags} chosen={draft.locationTag} onChange={set("locationTag")} />
             ) : null}
+            {tagsDown ? <p className="an-notice">Location tags could not be loaded. Chosen tags still apply.</p> : null}
             <FieldPick options={data} chosen={draft.field} onChange={set("field")} />
           </>
         ) : null}

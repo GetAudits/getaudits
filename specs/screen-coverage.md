@@ -67,7 +67,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
 | Home dashboard | live, demo | 007 | Built (T18) |
-| Analytics dashboard, summary, trends, performance, performance analysis | analytics | 007 | Planned |
+| Analytics dashboard, summary, trends, performance, performance analysis | analytics | 007 | Built (T19) |
 | Action plan analytics, incident and incident dashboard | analytics | 007 | Planned |
 | Smart search, dynamic search, export, data export, analytics settings | analytics | 007 | Planned |
 | Insights: audits, actions, schedules, locations | admin | 007 | Planned |

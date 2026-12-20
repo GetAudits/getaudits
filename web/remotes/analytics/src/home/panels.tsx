@@ -61,7 +61,7 @@ function More({ to, children }: { to: string; children: ReactNode }) {
 function Start() {
   return (
     <p>
-      <Link className="ga-button ga-button--primary" to="/audits/start">
+      <Link className="ga-button ga-button--primary an-start-link" to="/audits/start">
         Start audit
       </Link>
     </p>

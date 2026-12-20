@@ -7,6 +7,12 @@ import "./analytics.css";
 
 // Each page is its own chunk, loaded when first opened (007 plan A18).
 const HomePage = lazy(() => import("./home/HomePage").then((m) => ({ default: m.HomePage })));
+const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+const QuestionPage = lazy(() => import("./pages/QuestionPage").then((m) => ({ default: m.QuestionPage })));
+const SummaryPage = lazy(() => import("./pages/SummaryPage").then((m) => ({ default: m.SummaryPage })));
+const TrendsPage = lazy(() => import("./pages/TrendsPage").then((m) => ({ default: m.TrendsPage })));
+const PerformancePage = lazy(() => import("./pages/PerformancePage").then((m) => ({ default: m.PerformancePage })));
+const AuditorsPage = lazy(() => import("./pages/AuditorsPage").then((m) => ({ default: m.AuditorsPage })));
 
 /**
  * The module's root path, for example "/analytics/". The host mounts the module on a splat route,
@@ -36,6 +42,12 @@ export default function App() {
   return (
     <Routes>
       <Route index element={<Lazy><HomePage root={root} /></Lazy>} />
+      <Route path="dashboard" element={<Lazy><DashboardPage root={root} /></Lazy>} />
+      <Route path="dashboard/:checklistId/:questionId" element={<Lazy><QuestionPage root={root} /></Lazy>} />
+      <Route path="summary" element={<Lazy><SummaryPage root={root} /></Lazy>} />
+      <Route path="trends" element={<Lazy><TrendsPage root={root} /></Lazy>} />
+      <Route path="performance" element={<Lazy><PerformancePage root={root} /></Lazy>} />
+      <Route path="performance/auditors" element={<Lazy><AuditorsPage root={root} /></Lazy>} />
       <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to home</Link>} />} />
     </Routes>
   );

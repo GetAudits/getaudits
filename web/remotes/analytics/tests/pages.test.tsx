@@ -1,0 +1,145 @@
+import { createFakeHost } from "@getaudits/dev-host";
+import { HostProvider } from "@getaudits/host-contract";
+import { ToastProvider } from "@getaudits/ui-kit";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { REQUIRED_FEATURES } from "../src/features";
+import { expectNoAxeViolations } from "./a11y";
+import { fakeAnalytics, hex } from "./fakeAnalytics";
+
+// 007 T19 (FR-007-09 to 14; AC-007-02): dashboard, summary, trends, performance and
+// performance analysis pages.
+
+function Where() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="where">{`${pathname}${search}`}</output>;
+}
+
+function setup(path: string, fake = fakeAnalytics()) {
+  const host = createFakeHost({ features: REQUIRED_FEATURES, apiClient: fake.apiClient }).host();
+  const user = userEvent.setup();
+  const view = render(
+    <MemoryRouter initialEntries={[path]}>
+      <HostProvider value={host}>
+        <ToastProvider>
+          <Routes>
+            <Route path="/analytics/*" element={<App />} />
+            <Route path="*" element={null} />
+          </Routes>
+          <Where />
+        </ToastProvider>
+      </HostProvider>
+    </MemoryRouter>,
+  );
+  return { fake, user, view };
+}
+
+const where = () => screen.getByTestId("where").textContent ?? "";
+const last = (fake: ReturnType<typeof fakeAnalytics>, path: string) => fake.calls.filter((c) => c.path === path).at(-1);
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("analytics pages", () => {
+  it("lists questions with answered, failed and failure rate, and links each to its comments (AC-007-02)", async () => {
+    const { view, fake } = setup(`/analytics/dashboard?checklist=${hex(1)}`);
+    const link = await screen.findByRole("link", { name: "Floor clean?" });
+    const row = link.closest("tr") as HTMLElement;
+    expect(within(row).getByText("75%")).toBeTruthy();
+    expect(within(row).getByText("4")).toBeTruthy();
+    expect(within(row).getByText("3")).toBeTruthy();
+    expect(last(fake, "/api/analytics/dashboard/questions")?.query.get("checklist")).toBe(hex(1));
+    await expectNoAxeViolations(view.container);
+    expect(link.getAttribute("href")).toBe(`/analytics/dashboard/${hex(1)}/q1?checklist=${hex(1)}`);
+  });
+
+  it("sorts on the server and keeps the sort in the address", async () => {
+    const { user, fake } = setup("/analytics/dashboard");
+    await screen.findByRole("link", { name: "Floor clean?" });
+    await user.click(screen.getByRole("button", { name: /Answered/ }));
+    await waitFor(() => expect(where()).toBe("/analytics/dashboard?sort=answered&order=asc"));
+    await waitFor(() => expect(last(fake, "/api/analytics/dashboard/questions")?.query.get("sort")).toBe("answered"));
+    expect(last(fake, "/api/analytics/dashboard/questions")?.query.get("order")).toBe("asc");
+  });
+
+  it("shows a question's answers as a chart with numbers and its comments linked to their audits (FR-007-10)", async () => {
+    const { view } = setup(`/analytics/dashboard/${hex(1)}/q1`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Floor clean?" })).toBeTruthy();
+    expect(screen.getByText("No (75%)")).toBeTruthy();
+    expect(screen.getByText("Spill near the door")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "AUD-9" }).getAttribute("href")).toBe(`/audits/${hex(9)}`);
+    await expectNoAxeViolations(view.container);
+  });
+
+  it("groups the summary with a total row and downloads the same table as CSV (FR-007-11)", async () => {
+    const created: Blob[] = [];
+    URL.createObjectURL = vi.fn((b: Blob) => {
+      created.push(b);
+      return "blob:summary";
+    }) as typeof URL.createObjectURL;
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const { view, user, fake } = setup("/analytics/summary");
+    const total = await screen.findByRole("rowheader", { name: "Total" });
+    expect(within(total.closest("tr") as HTMLElement).getByText("5")).toBeTruthy();
+    await expectNoAxeViolations(view.container);
+    await user.selectOptions(screen.getByLabelText("Group by"), "checklist");
+    await waitFor(() => expect(where()).toBe("/analytics/summary?groupBy=checklist"));
+    await waitFor(() => expect(last(fake, "/api/analytics/summary")?.query.get("groupBy")).toBe("checklist"));
+    await user.click(screen.getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    expect(last(fake, "/api/analytics/summary/csv")?.query.get("groupBy")).toBe("checklist");
+    expect(await created[0]?.text()).toContain("North,3");
+    expect(await screen.findByText("Summary downloaded.")).toBeTruthy();
+  });
+
+  it("draws trends as a chart and lists them as a table, by month or week (FR-007-12)", async () => {
+    const { view, user, fake } = setup("/analytics/trends");
+    expect(await screen.findByRole("figure", { name: "Times picked" })).toBeTruthy();
+    await expectNoAxeViolations(view.container);
+    await user.selectOptions(screen.getByLabelText("View"), "table");
+    const table = await screen.findByRole("table", { name: /Times each choice was picked per month/ });
+    expect(within(table).getAllByRole("row")).toHaveLength(5);
+    await user.selectOptions(screen.getByLabelText("Interval"), "week");
+    await waitFor(() => expect(last(fake, "/api/analytics/trends")?.query.get("interval")).toBe("week"));
+    await user.selectOptions(screen.getByLabelText("Choice pattern"), "failed");
+    await user.type(screen.getByLabelText("Choice text"), "No");
+    await user.click(screen.getByRole("button", { name: "Search" }));
+    await waitFor(() => expect(last(fake, "/api/analytics/trends")?.query.get("choiceText")).toBe("No"));
+    expect(last(fake, "/api/analytics/trends")?.query.get("pattern")).toBe("failed");
+  });
+
+  it("compares the period with the previous one, with the trend in words (FR-007-13)", async () => {
+    const { view } = setup("/analytics/performance");
+    const north = (await screen.findByRole("rowheader", { name: "North" })).closest("tr") as HTMLElement;
+    expect(within(north).getByText("Rising")).toBeTruthy();
+    expect(within(north).getByText("+5")).toBeTruthy();
+    expect(within(north).getByText("-2")).toBeTruthy();
+    const south = screen.getByRole("rowheader", { name: "South" }).closest("tr") as HTMLElement;
+    expect(within(south).getAllByText("No earlier data").length).toBeGreaterThan(0);
+    expect(screen.getByText(/8 Dec 2026 to 6 Jan 2027, against 8 Nov 2026 to 7 Dec 2026/)).toBeTruthy();
+    await expectNoAxeViolations(view.container);
+  });
+
+  it("groups by auditor and limits to the chosen auditors (FR-007-14)", async () => {
+    const { view, user, fake } = setup("/analytics/performance/auditors");
+    const asha = (await screen.findByRole("rowheader", { name: "Asha" })).closest("tr") as HTMLElement;
+    expect(within(asha).getByText("1 h 5 min")).toBeTruthy();
+    expect(within(asha).getByText("75%")).toBeTruthy();
+    await expectNoAxeViolations(view.container);
+    await user.click(screen.getByText("Auditors"));
+    await user.click(screen.getByRole("checkbox", { name: "Ben" }));
+    await waitFor(() => expect(where()).toBe(`/analytics/performance/auditors?auditor=${hex(6)}`));
+    await waitFor(() => expect(last(fake, "/api/analytics/performance/auditors")?.query.getAll("auditor")).toEqual([hex(6)]));
+    await waitFor(() => expect(screen.queryByRole("rowheader", { name: "Asha" })).toBeNull());
+  });
+
+  it("keeps the filters, and only the filters, when moving between pages", async () => {
+    const { user } = setup(`/analytics/summary?groupBy=checklist&company=${hex(2)}`);
+    await screen.findByRole("rowheader", { name: "Total" });
+    await user.click(within(screen.getByRole("navigation", { name: "Analytics pages" })).getByRole("link", { name: "Trends" }));
+    await waitFor(() => expect(where()).toBe(`/analytics/trends?company=${hex(2)}`));
+  });
+});
