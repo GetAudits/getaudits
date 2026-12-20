@@ -1,0 +1,349 @@
+{
+  "id": "workplace-risk-controls-review",
+  "industry": "workplace-safety-regulations",
+  "name": "Workplace risk controls review",
+  "description": "A review that the controls named in the site's risk assessments are in place and working in practice.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "65c60025806f7ba6818be6b58f8c7e48",
+        "title": "Workplace risk controls review",
+        "sections": [
+          {
+            "id": "89f063289fae6606c07aef51d1075e43",
+            "title": "Risk assessments",
+            "questions": [
+              {
+                "id": "4a58210a30b60b91b4b2edf36bcbe552",
+                "type": "single-choice",
+                "text": "Are risk assessments available for the work seen today?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fcc539fb762483e30b04db1d0396b910",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "09ffdb2442ed6bb8ad81cd3e94f5fd2f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "115e5ae49825520a27cea583e6f55071",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f4b50318c21aaca3c098dc71e24590bd",
+                "type": "single-choice",
+                "text": "Were risk assessments reviewed within the last year?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "150357747ca1276d51ed774bd3cc5da9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2a38fda4cf8916ec09b9aa9808f29669",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "616c6e01b426c47cd0e7b59bdb8084b9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "48976607759fc393b6c670076f679840",
+                "type": "single-choice",
+                "text": "Have staff been told about the risks of their work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "881e6bee3db11587f3d58f74dd38bac5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "38b4269cac5ba72c3e61cf10704600fc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cd7f1efde04f9da4a0a0429ab58a3289",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "302ec4e9f31a7ff5b28e5be0b2dc680b",
+            "title": "Controls in place",
+            "questions": [
+              {
+                "id": "74b4d4b12c669051338e2c2a975fc8a2",
+                "type": "single-choice",
+                "text": "Are safety signs displayed where the risk assessments say?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7637ce8aaf390df8def582ef143e11c5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "62a72ee3e8c63e044a705a731b46fd7e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "129e6aca72fa285cc4f5caa815a76606",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "68e4b0774c49e75c5242d0d2c9f672a2",
+                "type": "single-choice",
+                "text": "Is protective equipment supplied, worn and in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f3a360ce7da59d3a9a93ced749fec4ad",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6abc5c1497ab70f279d84510df07e96b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "ff5b31ef47264295d50258b41b3de20c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "058e767ea90ac7b5d90faac8b12a5d1d",
+                "type": "single-choice",
+                "text": "Are safe systems of work followed for high risk tasks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "203a21a474a79f2f39456df01ccd171f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e493b5c6b0def657378091290241409c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "58d8484e9ffb94a5d4aa1e3479af622b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8588c1031386ae7b1c5dedf320ab8eec",
+                "type": "single-choice",
+                "text": "Are permits used for hot work and confined spaces?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8aee96534c52e8835c52445abbddc33e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d3613c8bc2e567bd99513402fd60ec3c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "41c53063ef3aabd249d94676efdb33a1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b0102d9e9b46ad2ae4bd79dc35639a1e",
+            "title": "Reporting",
+            "questions": [
+              {
+                "id": "dbc72b4620e52648a1bdfa23c594583b",
+                "type": "single-choice",
+                "text": "Are accidents and near misses recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a5ebca2840c2e8b45cbe24e0eb59ae66",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "54f65e9173bd0da8699ebff43d50c36b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "920b28c9e6cb9de2ed4222cb8f50ac3d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3b99f25a63223e405aedc43ffe9c59be",
+                "type": "single-choice",
+                "text": "Are safety notices on the staff board current?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a8fe266b9da63cd1b5162e954882c25a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e7f535743641440f08a7d52a2a06b5aa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4e67045b4bccd2ec9f446d7ce5dd081c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a64486bc876460db65710ac57d22c4b4",
+                "type": "single-choice",
+                "text": "How well staff could describe the controls for their work",
+                "required": true,
+                "options": [
+                  {
+                    "id": "223192435e49713c6ab4246b466185d5",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "0093b1ec920c72182f21367fae2ae338",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "43e2d250c0e241266ec9c67d4f013cc6",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "78bd3ff732055ee6f7b5a0b8d8f21b73",
+                "type": "text",
+                "format": "long",
+                "text": "Findings and agreed actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "4a58210a30b60b91b4b2edf36bcbe552": [
+      "fcc539fb762483e30b04db1d0396b910"
+    ],
+    "f4b50318c21aaca3c098dc71e24590bd": [
+      "150357747ca1276d51ed774bd3cc5da9"
+    ],
+    "48976607759fc393b6c670076f679840": [
+      "881e6bee3db11587f3d58f74dd38bac5"
+    ],
+    "74b4d4b12c669051338e2c2a975fc8a2": [
+      "7637ce8aaf390df8def582ef143e11c5"
+    ],
+    "68e4b0774c49e75c5242d0d2c9f672a2": [
+      "6abc5c1497ab70f279d84510df07e96b"
+    ],
+    "058e767ea90ac7b5d90faac8b12a5d1d": [
+      "203a21a474a79f2f39456df01ccd171f"
+    ],
+    "8588c1031386ae7b1c5dedf320ab8eec": [
+      "8aee96534c52e8835c52445abbddc33e"
+    ],
+    "dbc72b4620e52648a1bdfa23c594583b": [
+      "a5ebca2840c2e8b45cbe24e0eb59ae66"
+    ],
+    "3b99f25a63223e405aedc43ffe9c59be": [
+      "a8fe266b9da63cd1b5162e954882c25a"
+    ],
+    "a64486bc876460db65710ac57d22c4b4": [
+      "223192435e49713c6ab4246b466185d5"
+    ],
+    "78bd3ff732055ee6f7b5a0b8d8f21b73": "Walked the area with the duty manager; follow-up booked."
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "id": "clinic-infection-control",
+  "industry": "healthcare",
+  "name": "Clinic infection prevention check",
+  "description": "A weekly infection prevention check of a clinic's treatment rooms, hand hygiene, sharps and waste.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "557c7776cf608563f2623fb7d2901a63",
+        "title": "Clinic infection prevention check",
+        "sections": [
+          {
+            "id": "8ed53cf4faa3623e9c3c718138fd0512",
+            "title": "Hand hygiene",
+            "questions": [
+              {
+                "id": "9b4ed69c99644639c8606f27b8ff93fd",
+                "type": "single-choice",
+                "text": "Are hand wash basins clean with soap and paper towels?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9531bd4eba9594196217048b53ed5bf8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0128695166842749fbbc39f3914820bc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "23533d0f13b1ea819e4fcabab38e259a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7233cb354da950ed8f025ce766d6bf14",
+                "type": "single-choice",
+                "text": "Is hand gel available at every entrance and treatment room?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "65192a596dc343f7403485910bf40fbd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fd05bff240825893c4536c41975cefba",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2d87e7bbae0a0ac2a521d92356a20112",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "109d212cb944d619e221555a1ffbd278",
+                "type": "single-choice",
+                "text": "Are staff bare below the elbow when giving care?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "541073921ed0e533763012c58d8ce5a2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a073648df414fc4d5a0b3789332a6b68",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3e10f6addf6c96c1cd8a682bc1085214",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2ba2af500e12823d3247ac5d6959ee33",
+            "title": "Treatment rooms",
+            "questions": [
+              {
+                "id": "1fe7d09c7a667e99230b75138d9e1315",
+                "type": "single-choice",
+                "text": "Are couches and surfaces cleaned between patients?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7a6b6e19acc940cdf44eef6fe67ad617",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "565c705d4bba44a51fb7df0c605f4748",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "70f0e13ad5f89ce7e599a2c5bd4858fc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "69e6c2c8cebcb0d300faa03cc1e9ded5",
+                "type": "single-choice",
+                "text": "Are clinical supplies in date and stored off the floor?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "05b0fea02956b900625b52c4e4daa0f9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f59a7dcc246d2adead73f91cd86bba81",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9accadd34aeeee9fd5c205be920dc362",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e7c864f321821502eb693d0fdf9f4dbc",
+                "type": "single-choice",
+                "text": "General cleanliness of treatment rooms",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f6ee08b80aa451ebfb75831457e3cdef",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "3b3c6141c94465367ac6560dfa76ba62",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "93de7ebda16b4bb6ba9dcc691e236069",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "d49c53ee64f2f0565c3216bff86623a9",
+                "type": "single-choice",
+                "text": "Are curtains changed on schedule with the date shown?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2aeb52761fb42fe8d941f74d59482d3a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6ae03ff51a515e5cac1ef55155799726",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c1481a69db581e59323b9f379df85b8f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d6cb172cfcb9ddbd3fd9a4ad0ce813f4",
+            "title": "Sharps and waste",
+            "questions": [
+              {
+                "id": "e1cfb895455ee3cd5e00601c36bdfd4a",
+                "type": "single-choice",
+                "text": "Are sharps bins assembled, labelled and below the fill line?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "37812aa0bfb5492d680d05c4c45ac08c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cfa041963454d270c4000a6118136010",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "89e64c71c24fc0e57b0d9ed7d7ee8dea",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "814993d950c0e77b87f9d9c980475097",
+                "type": "single-choice",
+                "text": "Is clinical waste kept apart from general waste?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f82e0f80b4d928e9879e672023895a5f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "87627de1658ca9307f82d773819ddde6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "09dab40d69276ca2c5f77f7cae162b7f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e7c2c8961a7ab4276e3e763e90080f90",
+                "type": "single-choice",
+                "text": "Is the waste store locked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a08f172b1445d1452c9e40b04cc7f369",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8f76ac897726f316693ccf724ef9b652",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3e576c462caf844e5d6f529f5e8a029d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "733969a7c43123e3294c4f4c41fec659",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the practice manager"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "9b4ed69c99644639c8606f27b8ff93fd": [
+      "9531bd4eba9594196217048b53ed5bf8"
+    ],
+    "7233cb354da950ed8f025ce766d6bf14": [
+      "65192a596dc343f7403485910bf40fbd"
+    ],
+    "109d212cb944d619e221555a1ffbd278": [
+      "541073921ed0e533763012c58d8ce5a2"
+    ],
+    "1fe7d09c7a667e99230b75138d9e1315": [
+      "565c705d4bba44a51fb7df0c605f4748"
+    ],
+    "69e6c2c8cebcb0d300faa03cc1e9ded5": [
+      "05b0fea02956b900625b52c4e4daa0f9"
+    ],
+    "e7c864f321821502eb693d0fdf9f4dbc": [
+      "f6ee08b80aa451ebfb75831457e3cdef"
+    ],
+    "d49c53ee64f2f0565c3216bff86623a9": [
+      "2aeb52761fb42fe8d941f74d59482d3a"
+    ],
+    "e1cfb895455ee3cd5e00601c36bdfd4a": [
+      "37812aa0bfb5492d680d05c4c45ac08c"
+    ],
+    "814993d950c0e77b87f9d9c980475097": [
+      "f82e0f80b4d928e9879e672023895a5f"
+    ],
+    "e7c2c8961a7ab4276e3e763e90080f90": [
+      "a08f172b1445d1452c9e40b04cc7f369"
+    ],
+    "733969a7c43123e3294c4f4c41fec659": "Walked the area with the duty manager; follow-up booked."
+  }
+}

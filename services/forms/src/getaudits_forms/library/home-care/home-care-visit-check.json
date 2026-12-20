@@ -1,0 +1,350 @@
+{
+  "id": "home-care-visit-check",
+  "industry": "home-care",
+  "name": "Home care visit check",
+  "description": "A spot check of a home care visit covering the client's safety, the care given and the care worker's practice.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "7129d966792c23f0910a2d5d8e7ee1d8",
+        "title": "Home care visit check",
+        "sections": [
+          {
+            "id": "54ba175128ad81bd9417e1e875b08839",
+            "title": "Arrival",
+            "questions": [
+              {
+                "id": "11ec577e128ed85c39bbb9b601cf286f",
+                "type": "single-choice",
+                "text": "Did the care worker arrive within the agreed visit window?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "df1a244749ac7aa33bb3fea60d4c600e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a25a21d7f1c40ee27ca5d54d807b85d7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2ea51ddf5463aa094a1a759d844ca108",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "045c784e583c0819f23d82e880949d1d",
+                "type": "single-choice",
+                "text": "Did the care worker show their identity badge?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8e403d39a61aacdba365735066ccc6b6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "82b8ebec02325c63c9bc62f144150f4a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "831765580b8a69e68597453b63f2e186",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e49066420638c08d06ed9ad54be7c257",
+                "type": "single-choice",
+                "text": "Were hands washed or sanitised before care started?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "38aeb608653a224bd026cce249d950a9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b65483d9cca1f95ddd9703d0ad711b68",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "52d53609429b743f313c131b4f5de340",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "34ab309fd5fba5d177c2802d96d0ea87",
+            "title": "Care given",
+            "questions": [
+              {
+                "id": "3dd7df449f8a3c4b58278edc9ffcc39b",
+                "type": "single-choice",
+                "text": "Were the tasks in the care plan completed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "763357a57fbd0a13cd460009cc2aa9dc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4af227473cacda2bd55c355a61bf381b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6dafde90091db5f5d647a63c8516969c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f30d3e0ecd68c249febd5b5ad2ecefc5",
+                "type": "single-choice",
+                "text": "Was the client asked about their wishes and choices?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3e878a7ff7376967ce668bc322ba0364",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "049c2962ff40b44e1b11b3750fc3011c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e2de354d1a2305d264a974ae6772dbd3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8005c41c67ec227a8a43715b7eb5202b",
+                "type": "single-choice",
+                "text": "Were medicines given and recorded as the care plan says?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ae9a0de77f87b20b72039714bd835ed1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e945d30ad83cd8b5bfe5655f802af211",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "570028fc89718e84e4b962ce659a210b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2e769a72962f681ccd1c5e042bf8d01f",
+                "type": "single-choice",
+                "text": "How the client said they felt about the visit",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5a4fdc906f5d08f7fbab5fc8263219b7",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "2ce532000e363149e7b39d2bc3639df9",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "1d524f29cf471029608faa1081ce0db2",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1018c32a8464946f21bfbbbf4e866bcd",
+            "title": "Home safety",
+            "questions": [
+              {
+                "id": "dc9939ce583e7b995a400bd21e5b3dfb",
+                "type": "single-choice",
+                "text": "Are walkways in the home clear of trip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5bfd7e8d4413ac93e87b8d3d92b76509",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7359dd9d98696008a33ee7b5e12ca90b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5765d4d85ff14b9cb043b4698970d837",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "90cf28ccc0ac4e0f6e1d56dab349fd08",
+                "type": "single-choice",
+                "text": "Are smoke alarms present and working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a753be7b2d8e8d62f05822cf6f281dff",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a5c05e716194e6c5e3f973dd06c24bb6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "988301e6f4339a53791fce9d5ac7e305",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "87f593b0627fa95f855195cbb8da4ccb",
+                "type": "single-choice",
+                "text": "Is food in the fridge in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "62a7be4af7b1c98819409225c20d4c9f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e78e798d654d580bc4e492518186c153",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "12b6aae9948254edad0f86876ab9873a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ee0bb3d3978f5aad1c51bfc3332554c0",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the care coordinator"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "11ec577e128ed85c39bbb9b601cf286f": [
+      "df1a244749ac7aa33bb3fea60d4c600e"
+    ],
+    "045c784e583c0819f23d82e880949d1d": [
+      "8e403d39a61aacdba365735066ccc6b6"
+    ],
+    "e49066420638c08d06ed9ad54be7c257": [
+      "38aeb608653a224bd026cce249d950a9"
+    ],
+    "3dd7df449f8a3c4b58278edc9ffcc39b": [
+      "763357a57fbd0a13cd460009cc2aa9dc"
+    ],
+    "f30d3e0ecd68c249febd5b5ad2ecefc5": [
+      "3e878a7ff7376967ce668bc322ba0364"
+    ],
+    "8005c41c67ec227a8a43715b7eb5202b": [
+      "e945d30ad83cd8b5bfe5655f802af211"
+    ],
+    "2e769a72962f681ccd1c5e042bf8d01f": [
+      "5a4fdc906f5d08f7fbab5fc8263219b7"
+    ],
+    "dc9939ce583e7b995a400bd21e5b3dfb": [
+      "5bfd7e8d4413ac93e87b8d3d92b76509"
+    ],
+    "90cf28ccc0ac4e0f6e1d56dab349fd08": [
+      "a753be7b2d8e8d62f05822cf6f281dff"
+    ],
+    "87f593b0627fa95f855195cbb8da4ccb": [
+      "62a7be4af7b1c98819409225c20d4c9f"
+    ],
+    "ee0bb3d3978f5aad1c51bfc3332554c0": "Walked the area with the duty manager; follow-up booked."
+  }
+}

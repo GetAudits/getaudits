@@ -1,0 +1,386 @@
+{
+  "id": "event-venue-pre-opening",
+  "industry": "venues-events",
+  "name": "Event venue pre-opening check",
+  "description": "A check of a venue's entrances, crowd routes, stage, welfare and emergency plans before doors open for an event.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "4f1630541ed5591365a1606f16f29c75",
+        "title": "Event venue pre-opening check",
+        "sections": [
+          {
+            "id": "c8f6f045c46e086d357580efb9aa2184",
+            "title": "Entrances and routes",
+            "questions": [
+              {
+                "id": "9022f00df4c8293ae927158264dad927",
+                "type": "single-choice",
+                "text": "Are entry points staffed and barriers in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9e2fc680985be5dcc7ea2f363f5a6e11",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a06d8c87f4fd36e2c3b9eaf0922cb19f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1db2b0a1222d2b9000c445c9f2b43e42",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d95aa55497189351655caf84aace8c51",
+                "type": "single-choice",
+                "text": "Are crowd routes clear and signed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "692b8085f5eabb14cc8882e5ba1212d8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c29ca059924820e8c4e15496ec9eb63b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fbc0ef7dc423747c31655c247df1cee2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2dba62a08b861eacf2f9cdd8e4a0defc",
+                "type": "single-choice",
+                "text": "Are emergency exits unlocked and clear on both sides?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "df59be6a8ace568ab2f4e0690f55290e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dbc5d91cffe44fab2bbdfe60be6ff0d0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "316588113edc569771a40658c32364b6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "555ad8284717ee831631f830d5ae2a0b",
+            "title": "Stage and equipment",
+            "questions": [
+              {
+                "id": "c1870560003a6feb0db35c4a877b8209",
+                "type": "single-choice",
+                "text": "Is staging secure with edges marked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "64446a8f99c79eefc892508b95784320",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "299f64f1f3b9c2545459dab6e75adc43",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1c453eb37b34672c8ff50de8aeeb1316",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f2c4edce4e424deb21e1130bfdfba68d",
+                "type": "single-choice",
+                "text": "Are cables covered or flown out of walkways?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3783a69b58762f7c80b4b57c923902ef",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3df2df6a3ffd3ec834de6f0c73233538",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3595141d2bf8be513983e61968767ec1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4c32774e7b8b83d9c323ba9ff1bdc4d3",
+                "type": "single-choice",
+                "text": "Condition of temporary structures",
+                "required": true,
+                "options": [
+                  {
+                    "id": "770ecec456eac1888bbe06444d4eaa88",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "d2f027a90ec03ff658b4da1acd6e1772",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "82d6686c190515423b1084b602cadf16",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bbaa17fcd1ce895a449f438de13b6fc5",
+            "title": "Welfare",
+            "questions": [
+              {
+                "id": "a4786a5ddb2946d91b3b278a180bac08",
+                "type": "single-choice",
+                "text": "Are toilets clean and stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7837f26b2a3de568c34da33e43baf097",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2ded2b1695a8ac5c795e2cd900aec8a9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b6bfda632d7ef944314e5705da574165",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ab49fd90db8d72adb8e970fa2babced1",
+                "type": "single-choice",
+                "text": "Is free drinking water available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d59ea0c973912ae220f99ad3f2395eda",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1228bcbe22e668d41337e78fb5cbf347",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "d42ee3ab4aa366c523ddcb135c88d64f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "909acbc6e8fa1f6ae0faa66b72417365",
+                "type": "single-choice",
+                "text": "Is the first aid point staffed and signed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5e587e7b215d0809af074fca4c8e79a6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b97a873ef41fba217cee4f8fe4300885",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "04b1a9e55b65e4388cda004214d4336d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "87720cc5d1cdcd2ab4a2843b5e2d2471",
+            "title": "Emergency plans",
+            "questions": [
+              {
+                "id": "09961b9c4b9fcecd6db76c60eb1f3861",
+                "type": "single-choice",
+                "text": "Have stewards been briefed on the emergency plan?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a20991299c00f187a41acf9dfe4b64aa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "107874c3c5761ec1272e20d93bbf25db",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "16f9585e7501cceb08991bd4af38b3a1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ede12d237edd5c4f7e4d418c9fee7cd4",
+                "type": "single-choice",
+                "text": "Are radios charged and channels agreed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "04ae3616b03866402177a0782276c07d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "35065557bfe7d79a604924d499b8ba9d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "57b6d4ef89d2d9630deaba26763fd534",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3e44ff873f687311889723150f6eb973",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the event manager"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "9022f00df4c8293ae927158264dad927": [
+      "9e2fc680985be5dcc7ea2f363f5a6e11"
+    ],
+    "d95aa55497189351655caf84aace8c51": [
+      "692b8085f5eabb14cc8882e5ba1212d8"
+    ],
+    "2dba62a08b861eacf2f9cdd8e4a0defc": [
+      "dbc5d91cffe44fab2bbdfe60be6ff0d0"
+    ],
+    "c1870560003a6feb0db35c4a877b8209": [
+      "64446a8f99c79eefc892508b95784320"
+    ],
+    "f2c4edce4e424deb21e1130bfdfba68d": [
+      "3783a69b58762f7c80b4b57c923902ef"
+    ],
+    "4c32774e7b8b83d9c323ba9ff1bdc4d3": [
+      "770ecec456eac1888bbe06444d4eaa88"
+    ],
+    "a4786a5ddb2946d91b3b278a180bac08": [
+      "7837f26b2a3de568c34da33e43baf097"
+    ],
+    "ab49fd90db8d72adb8e970fa2babced1": [
+      "1228bcbe22e668d41337e78fb5cbf347"
+    ],
+    "909acbc6e8fa1f6ae0faa66b72417365": [
+      "5e587e7b215d0809af074fca4c8e79a6"
+    ],
+    "09961b9c4b9fcecd6db76c60eb1f3861": [
+      "a20991299c00f187a41acf9dfe4b64aa"
+    ],
+    "ede12d237edd5c4f7e4d418c9fee7cd4": [
+      "04ae3616b03866402177a0782276c07d"
+    ],
+    "3e44ff873f687311889723150f6eb973": "Walked the area with the duty manager; follow-up booked."
+  }
+}

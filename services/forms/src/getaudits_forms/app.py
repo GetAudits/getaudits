@@ -7,6 +7,7 @@ always inside `getaudits_shared.db.tenant_transaction`.
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI
@@ -19,6 +20,8 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_forms.library_files import LIBRARY_ROOT
+from getaudits_forms.library_files import library as template_library
 from getaudits_forms.routes import checklists, drafts, library
 from getaudits_forms.settings import FormsSettings
 
@@ -42,8 +45,13 @@ def create_app(
     token_verifier: TokenVerifier | None = None,
     grant_verifier: GrantVerifier | None = None,
     pool: AsyncConnectionPool | None = None,
+    library_root: Path = LIBRARY_ROOT,
 ) -> FastAPI:
-    """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
+    """Build the app. Without a pool, one is made from settings; the app opens and closes it.
+
+    The template library is read and checked first: an invalid file stops the start (008 A1).
+    """
+    app_library = template_library(library_root)
     if pool is None and settings is not None:
         pool = make_pool(settings)
 
@@ -68,6 +76,7 @@ def create_app(
     install_error_handlers(app)
     app.state.settings = settings
     app.state.pool = pool
+    app.state.library = app_library
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url

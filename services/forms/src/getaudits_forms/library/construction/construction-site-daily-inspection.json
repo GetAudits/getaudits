@@ -1,0 +1,417 @@
+{
+  "id": "construction-site-daily-inspection",
+  "industry": "construction",
+  "name": "Construction site daily inspection",
+  "description": "A start of day check of site access, work at height, plant and welfare so the crew can start work safely.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "506388ff5987cb22e198c31d504530ef",
+        "title": "Construction site daily inspection",
+        "sections": [
+          {
+            "id": "67ba744848017f9b3586d8e66ae4da92",
+            "title": "Site access",
+            "questions": [
+              {
+                "id": "968515461a55b3f0fbab2730d6ad2cd1",
+                "type": "single-choice",
+                "text": "Are site hoardings and gates secure and signed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9f89e069a85d9ce6c3dac8f811dfeee2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1e7fc485db93f7f82e77be8cc4f29a68",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4dafca862416332ef006e47dea8ea755",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a29c27b7a2e33e26356af52f08d66d15",
+                "type": "single-choice",
+                "text": "Are pedestrian routes kept apart from vehicle routes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1c94fe5b0472aeb19c20d2d8db86edc7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ee3dfcca1fa0762a78614f6fe62c6e48",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cc9b7c872e9a278c85ae6f2d8f440906",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dabd5f6d8a2674528affecdbc97f83e1",
+                "type": "single-choice",
+                "text": "Is the signing-in point in use for every visitor?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1a9c8b85fc670e1b50da19f78108b6fc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d11a6af68d759600ffbadb423d32f331",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fc1b4fba83417e572a53a81ad7dfd0d0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "86bc27f2c4caa9cbbb7996312af90eec",
+            "title": "Work at height",
+            "questions": [
+              {
+                "id": "b44b6dda5b395867498131dca06e8cae",
+                "type": "single-choice",
+                "text": "Are scaffolds tagged as inspected within the last seven days?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "44f9690b830a3d1b225e47484810322a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2d106771a739e2ef9978e14b7619b1d3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "02b2eeb4fe9eb19057fe1c0766a6aa22",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f242a715ef94f45c02fb78d5d55b819e",
+                "type": "single-choice",
+                "text": "Are edge protection and guard rails in place on open edges?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "069548b1faa3aff0c2d770f7f65d0ddf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a02282c24864fde07cbebd98eea5f5db",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "4943fb384c12ce42e1d911ab4017d5e8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9d79b7d618d5bd7cb6193021e8340f38",
+                "type": "single-choice",
+                "text": "Are ladders in good condition and tied or footed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0b6fac178148ce375a9d0bf843c9639d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a6103ebd5df8218fb68da3c8ccae266b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4eebe623b5ac3f626f35d5ce650fec4b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bfcae4d16bb78cc6687f2af75d0a3ba4",
+                "type": "single-choice",
+                "text": "Are openings and holes covered and marked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ac7864660192d193cd7eb9ea7a2bd7b2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4445d8d8e79330ad105d5e78901c831c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2b682011ea4b8d760aaee7484c51364f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cda0e8e59b2d53b9b1b54e2a328537de",
+            "title": "Plant and tools",
+            "questions": [
+              {
+                "id": "79ab27792175cda170c666f0f5839b54",
+                "type": "single-choice",
+                "text": "Are plant operators carrying their current training cards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a8022ff36cd7d287a9ed2c61fd4298c2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ff99b4d3cdb14f878e7951fcf5ff4d9d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4b2e5134a525fac4f462d15b5e853b90",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cbb8e3582c5e1c190cf57f168d09a976",
+                "type": "single-choice",
+                "text": "Condition of hand tools and power leads",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e2196374eb051488afa21f539732282c",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "c0c744478d5b58004f8666a014c21875",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "a728ab68bdcd111083920e156e30d5fe",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "c27eddf7f0034cb957215efe757d0b22",
+                "type": "single-choice",
+                "text": "Are excavations supported and fenced off?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9e8fa5359c99779e96faddcd361c3e38",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6d414e9c7caf9e0811fdfc37d54e44ee",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "6b11356d31a6af59443532017dc4ea38",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "36a8cbc1e8949b885eafdbef73b1d940",
+            "title": "Welfare",
+            "questions": [
+              {
+                "id": "fff8efb64512f9e15acba796ec445a6b",
+                "type": "single-choice",
+                "text": "Are toilets, washing and drying facilities clean and stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "77087a4f0286a3e7348fbb7e4b0d462a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "88625209d817e1c5c89ee97480c84c5a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2d7b230c50b8d383b773b771296b7cfe",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8b98db16c7f565b09aa132699ee3ae38",
+                "type": "single-choice",
+                "text": "Is drinking water available?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cb64e40f44dce3b60c2fb8f145b52c7a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7199cabca731da726d357e0ea1b35709",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f0da4cd4b7f5a47d1ae2e5239f3cbedc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "327b4e48da6f9c171ea185e63c282740",
+                "type": "text",
+                "format": "long",
+                "text": "Notes and actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "968515461a55b3f0fbab2730d6ad2cd1": [
+      "9f89e069a85d9ce6c3dac8f811dfeee2"
+    ],
+    "a29c27b7a2e33e26356af52f08d66d15": [
+      "1c94fe5b0472aeb19c20d2d8db86edc7"
+    ],
+    "dabd5f6d8a2674528affecdbc97f83e1": [
+      "1a9c8b85fc670e1b50da19f78108b6fc"
+    ],
+    "b44b6dda5b395867498131dca06e8cae": [
+      "44f9690b830a3d1b225e47484810322a"
+    ],
+    "f242a715ef94f45c02fb78d5d55b819e": [
+      "a02282c24864fde07cbebd98eea5f5db"
+    ],
+    "9d79b7d618d5bd7cb6193021e8340f38": [
+      "0b6fac178148ce375a9d0bf843c9639d"
+    ],
+    "bfcae4d16bb78cc6687f2af75d0a3ba4": [
+      "ac7864660192d193cd7eb9ea7a2bd7b2"
+    ],
+    "79ab27792175cda170c666f0f5839b54": [
+      "a8022ff36cd7d287a9ed2c61fd4298c2"
+    ],
+    "cbb8e3582c5e1c190cf57f168d09a976": [
+      "e2196374eb051488afa21f539732282c"
+    ],
+    "c27eddf7f0034cb957215efe757d0b22": [
+      "6d414e9c7caf9e0811fdfc37d54e44ee"
+    ],
+    "fff8efb64512f9e15acba796ec445a6b": [
+      "77087a4f0286a3e7348fbb7e4b0d462a"
+    ],
+    "8b98db16c7f565b09aa132699ee3ae38": [
+      "cb64e40f44dce3b60c2fb8f145b52c7a"
+    ],
+    "327b4e48da6f9c171ea185e63c282740": "Walked the area with the duty manager; follow-up booked."
+  }
+}

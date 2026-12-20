@@ -1,0 +1,350 @@
+{
+  "id": "internal-quality-review",
+  "industry": "management-standards",
+  "name": "Internal quality management review",
+  "description": "An internal review of how a team runs its quality management: documents, training, complaints and improvement actions.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "9241178c43c6e6488885aed31dfd2647",
+        "title": "Internal quality management review",
+        "sections": [
+          {
+            "id": "6d96e3fe229e321592adc3d82812f484",
+            "title": "Documents and records",
+            "questions": [
+              {
+                "id": "a72a0fc0e1c33b7cbc5b2a03eb7999d1",
+                "type": "single-choice",
+                "text": "Are working procedures available where the work is done?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d5164a0b1bbe17cbc8be8137b6161aed",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "134ad96112dd9c21edd04c7b15c334d1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f66fd3e255cf20de440b31e156acd02e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "87b44d098abddb9098a98ba4b8c867d1",
+                "type": "single-choice",
+                "text": "Are documents reviewed and showing a current version?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3ec42481deef66adeaa707b495f474d3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6afa86b1952d35495f0a6db60ea318d1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bc6b3c7e1041289db35b99675c420642",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9b1da4a91d174ea8ef1e323223d562d1",
+                "type": "single-choice",
+                "text": "Are records kept, readable and easy to find?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "854e150c434450d88f920e1cfd2bcded",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ecf52ab70e0710180865d669390e6cf1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7f60403084f77ea96cb244e32f91e6c7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "97190dab5bfb498be5ab32085238161b",
+            "title": "People",
+            "questions": [
+              {
+                "id": "cc794f28ec966bc9a1923b4038844d54",
+                "type": "single-choice",
+                "text": "Are training records up to date for each role?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e3408098e25b4ddeb19430656da61aeb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "08c005ca7cb88e98bda06cd702f808be",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bd561ef994be6bede0699ba522a5cff9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b448e5d4491c174c5179bf7835c643e0",
+                "type": "single-choice",
+                "text": "Do staff know where to find the procedures for their work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "16916bcfcdb41b6f028a25b55fffe178",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ee1bd03f4dfcff1c5261f7514b2caef7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "085eb2cfe53951476184cf375c2c665d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "96cb2858bc0207fef0824b59f2bdcfe8",
+                "type": "single-choice",
+                "text": "Have new starters completed their induction?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8bb1f36ead2abb9d2be6da5217dfad43",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "52ca9252474e842c68000dc62f53a139",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "b0ef75ea94ea371dde127acc2b12f20a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "f92c1f9769b4bbfa9643cf491fd06b68",
+            "title": "Complaints and improvement",
+            "questions": [
+              {
+                "id": "9461ca3471fb69c1ee7c54e83f37507c",
+                "type": "single-choice",
+                "text": "Are customer complaints logged with a response date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ba3e687e1269550916439853528212ba",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ff4bbc1da95625b176fbc50153ae2093",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8a6a3f3f67602487990b4dc5a80c9f03",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e822abfc3fd59f8997502c42411a213e",
+                "type": "single-choice",
+                "text": "How well root causes are found for problems",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e3d642ee8dbb616679337fccd7dc6c5b",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "2ed32d3158eb2a4d2e07ba953dd1af16",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "ec217aa0164e2ee2af4505151c7c0112",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "46cda099dd12dc3374149f251c1868d0",
+                "type": "single-choice",
+                "text": "Are improvement actions closed by their due dates?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a31f68daf292fcce0605e50274f6a5d5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dd3d35bc81994205e9422c0fc8409270",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "76e760b9538ea642144f59648ed5718e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f889a52a891522c67dc011d0331e24dc",
+                "type": "single-choice",
+                "text": "Was the last management review held on time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "180aebdcdc6c8d7302b5ac87b38ea86d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d2010804bb61f2c50a902eeab64b107b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e4a99b5e637c1e28a688ad2da60c8a07",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b3ff5e540fbec94fbca8beacbee34bbd",
+                "type": "text",
+                "format": "long",
+                "text": "Findings and agreed actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "a72a0fc0e1c33b7cbc5b2a03eb7999d1": [
+      "d5164a0b1bbe17cbc8be8137b6161aed"
+    ],
+    "87b44d098abddb9098a98ba4b8c867d1": [
+      "3ec42481deef66adeaa707b495f474d3"
+    ],
+    "9b1da4a91d174ea8ef1e323223d562d1": [
+      "854e150c434450d88f920e1cfd2bcded"
+    ],
+    "cc794f28ec966bc9a1923b4038844d54": [
+      "e3408098e25b4ddeb19430656da61aeb"
+    ],
+    "b448e5d4491c174c5179bf7835c643e0": [
+      "16916bcfcdb41b6f028a25b55fffe178"
+    ],
+    "96cb2858bc0207fef0824b59f2bdcfe8": [
+      "52ca9252474e842c68000dc62f53a139"
+    ],
+    "9461ca3471fb69c1ee7c54e83f37507c": [
+      "ba3e687e1269550916439853528212ba"
+    ],
+    "e822abfc3fd59f8997502c42411a213e": [
+      "e3d642ee8dbb616679337fccd7dc6c5b"
+    ],
+    "46cda099dd12dc3374149f251c1868d0": [
+      "dd3d35bc81994205e9422c0fc8409270"
+    ],
+    "f889a52a891522c67dc011d0331e24dc": [
+      "180aebdcdc6c8d7302b5ac87b38ea86d"
+    ],
+    "b3ff5e540fbec94fbca8beacbee34bbd": "Walked the area with the duty manager; follow-up booked."
+  }
+}

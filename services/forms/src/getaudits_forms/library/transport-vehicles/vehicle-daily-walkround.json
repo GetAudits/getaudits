@@ -1,0 +1,389 @@
+{
+  "id": "vehicle-daily-walkround",
+  "industry": "transport-vehicles",
+  "name": "Vehicle daily walkround check",
+  "description": "A driver's walkround check of a van or truck before the first journey of the day.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "6d6a08d7101c269bb0045ef0888a3223",
+        "title": "Vehicle daily walkround check",
+        "sections": [
+          {
+            "id": "f0a6344a85c107394124129c423b3143",
+            "title": "Outside",
+            "questions": [
+              {
+                "id": "f9064e19111a081e628103f151670254",
+                "type": "single-choice",
+                "text": "Are lights and indicators working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3f46d2747efffa50626e8c2ed16e8682",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "43053b27d75e611b677eed57eae4f419",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "80072b978d22640c5cba2357aa0d46ff",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d4a6fb7e9734b0364b54fbddbd83cfd6",
+                "type": "single-choice",
+                "text": "Are tyres free of cuts with enough tread?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "01bc19083235684575e39ed48f663b68",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "71720a8318243a6b3230b121fc68e711",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "b81ce3666e1914f76f950aa5d4674735",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "162a2826d646a20222f1f0c9fe012e1f",
+                "type": "single-choice",
+                "text": "Are wheel nuts secure with indicators lined up?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f6203da1619ead9967fa833451cf5a9e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fa44a6e0754741e8c8f21f5f9eaac189",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a1b7d39a88590c98ba52d8dfcd24c807",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2099eb1ab1125c4e876025622ef3b4de",
+                "type": "single-choice",
+                "text": "Are mirrors and glass clean and undamaged?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "12a22dbffc0f92c8aff6a6ecbe90358b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a4d71a8f29eafb0efd4fed3b9124ab39",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5bda8713ffc0b77212e1d5dc7ba24ebc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4790022db5ec03928125f9ee8f82d7af",
+            "title": "Inside the cab",
+            "questions": [
+              {
+                "id": "66d52149bed7fc9e97fe7a983cabf0b6",
+                "type": "single-choice",
+                "text": "Is the windscreen free of cracks in the driver's view?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "93d263a93ae815923c5e23de65716d62",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "95acfc89543b10247dcaaea138f74ad1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "922fe9e76269be17a0535921fcd9fe35",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2c18c790a86f028ddeff7e6bb382f649",
+                "type": "single-choice",
+                "text": "Are wipers and washers working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9243112354595f4d523624e33f0d410d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3ab3c05bb84090ce4d2b7ef2faf5ea42",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "95604d2f89bd1eef00008c1076787b9b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ee35b73c7fe1ba0ff34bd83829b29a00",
+                "type": "single-choice",
+                "text": "Are seat belts working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ea2d3676849094f4c1753032df7ff661",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c2a74e8c6f3a2ce8d3373a5b52aad1a7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cced2f1a946282ccedde712c1b5671a4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c49e5754b8f8b4132defd44e2e694779",
+                "type": "single-choice",
+                "text": "Brakes on a slow test",
+                "required": true,
+                "options": [
+                  {
+                    "id": "012aa26b97bb9f3dfd23f45413f06606",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "3d33cbda4679879179148cb3a480ab13",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "adee1042eec7f3387fa816dc7a9eed2f",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b07cab117a8dee7ae7e3de6e6cd161a3",
+            "title": "Load and equipment",
+            "questions": [
+              {
+                "id": "385981be30bda9a24d695a2037e307e8",
+                "type": "single-choice",
+                "text": "Is the load secured?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "77a9b0526cb0537dd5f7f137ac2d003a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9097a4207878cca8b9cd255db77c1f3a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "d0ace9860418a9cbb73a204afb3e38b0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9f9c7c98ed3ebf5db6c9a368312f425b",
+                "type": "single-choice",
+                "text": "Is the fire extinguisher present?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ab6d7d0ade7fb098c4f156cb6198fc22",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bd836d94c5970674f1c59949f6cc000f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0c17dc8f22d3bc4e25ba8c97a6e094f7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6e9bf32a3150e762ea7baf8573df68ac",
+                "type": "single-choice",
+                "text": "Are warning triangle and high visibility vest on board?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7b4b1329ead5f24b96238fa8b7da59e3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e4e31eff42e438687e67d85a6793ab31",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f3ed4e6eb395acc929fcd4b90c760264",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f43cc8079051da4e305a413807762f2e",
+                "type": "number",
+                "format": "decimal",
+                "unit": "miles",
+                "text": "Odometer reading",
+                "min": 0
+              },
+              {
+                "id": "8bc163d35e42fb24c01b0822029498bb",
+                "type": "text",
+                "format": "long",
+                "text": "Defects to report"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "f9064e19111a081e628103f151670254": [
+      "3f46d2747efffa50626e8c2ed16e8682"
+    ],
+    "d4a6fb7e9734b0364b54fbddbd83cfd6": [
+      "71720a8318243a6b3230b121fc68e711"
+    ],
+    "162a2826d646a20222f1f0c9fe012e1f": [
+      "f6203da1619ead9967fa833451cf5a9e"
+    ],
+    "2099eb1ab1125c4e876025622ef3b4de": [
+      "12a22dbffc0f92c8aff6a6ecbe90358b"
+    ],
+    "66d52149bed7fc9e97fe7a983cabf0b6": [
+      "93d263a93ae815923c5e23de65716d62"
+    ],
+    "2c18c790a86f028ddeff7e6bb382f649": [
+      "9243112354595f4d523624e33f0d410d"
+    ],
+    "ee35b73c7fe1ba0ff34bd83829b29a00": [
+      "ea2d3676849094f4c1753032df7ff661"
+    ],
+    "c49e5754b8f8b4132defd44e2e694779": [
+      "012aa26b97bb9f3dfd23f45413f06606"
+    ],
+    "385981be30bda9a24d695a2037e307e8": [
+      "77a9b0526cb0537dd5f7f137ac2d003a"
+    ],
+    "9f9c7c98ed3ebf5db6c9a368312f425b": [
+      "ab6d7d0ade7fb098c4f156cb6198fc22"
+    ],
+    "6e9bf32a3150e762ea7baf8573df68ac": [
+      "7b4b1329ead5f24b96238fa8b7da59e3"
+    ],
+    "f43cc8079051da4e305a413807762f2e": 4,
+    "8bc163d35e42fb24c01b0822029498bb": "Walked the area with the duty manager; follow-up booked."
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "id": "warehouse-racking-inspection",
+  "industry": "warehouses",
+  "name": "Warehouse racking inspection",
+  "description": "A weekly visual inspection of pallet racking, aisles and forklift routes in a warehouse.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "ee137ea123b10fbe757be6822bef67f9",
+        "title": "Warehouse racking inspection",
+        "sections": [
+          {
+            "id": "9d8ce66857b32b77d33fc9b123ee0034",
+            "title": "Racking",
+            "questions": [
+              {
+                "id": "6ea707c19728e9a18d21a187ec746bf4",
+                "type": "single-choice",
+                "text": "Are uprights free of dents, bends and damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b52b6db4007e1e4c8574ccfa437d2d6e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "93989b04ddbfebf351002f319bbe9d58",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "abcaaa72e7b363099bc0897c0f837f5d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5dd8d1936d40502d084ce6d84da79497",
+                "type": "single-choice",
+                "text": "Are beams locked with safety pins in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "34a215a0204b21969c122949c7442b01",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cf2e369bad4bed92dbc40201ff5f33b4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "601e60d35de87c618d48842a752dbf4e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6501764835eb3cdfd7967d38f2c4945f",
+                "type": "single-choice",
+                "text": "Are load notices displayed and readable?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "61714aec871ae3e137056228a8f13249",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "49bb3bee5e89c5ff9d0d7d59b162e3f9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "74cc1c097b1b173e2ce59b0f3f3857ba",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fed816d26945180d4969da7d9cdbf1a7",
+                "type": "single-choice",
+                "text": "Are pallets sitting square on the beams?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6c7176014f7b93b91fa62663e0d1124f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "04ba0af701c4d408af8c68e653db071a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e72313cda6ff32ac870224ecbd4139f7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3f0ac94f0c7ba905a52b1d4bfb982734",
+            "title": "Aisles",
+            "questions": [
+              {
+                "id": "8d3f972d13b0d57c4a8fe6bdb1d7c374",
+                "type": "single-choice",
+                "text": "Are aisles clear of stored goods and waste?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e7de7376d53026afc0851058926fd760",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "df7a093fb8ee5f3b8a4cd986afc61aef",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a6b696500b647d00281b3d3ab44f7418",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b9eec83fbeb4bb66f4e8732c302f692b",
+                "type": "single-choice",
+                "text": "Are column guards and end of aisle barriers in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "543478e07ce570d03b0f5d25d7e22b1e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a3db1a0b9bf0a41a42dd11105cccc1a9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "249261c9d7bc00c489f43c691fffec4e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3ac30b3ecb9653857fe30fcefde4a1d8",
+                "type": "single-choice",
+                "text": "Floor condition in the aisles",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d0d75e1d3b266fb395067db72fa22d3d",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "4a59063cb5a168de782531d2dc970a5e",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "50c9149678fff471ed60cf4e175b13d6",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3a9910afded54c62c1847b1d5fc6fa36",
+            "title": "Forklift routes",
+            "questions": [
+              {
+                "id": "2581f03376fd14d53150acc8ec851449",
+                "type": "single-choice",
+                "text": "Are pedestrian crossings marked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a27eeff340188a0eef1538b205abac40",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8f551b5f2a5e6e2229238ba8e366985b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a475db2ab357ad8ad57938bd8a7b95aa",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "05cb48e6b4b7747623df0cc711ff68a1",
+                "type": "single-choice",
+                "text": "Are mirrors at blind corners clean and in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c6d8ac1fb9ccb3068ebc299d4f4ab959",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "267d276dcdd88e0c764de56ea413e834",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "86b080f69a349988d3589f50e91422b9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c7b8af5a246499498aeb528e9ff8a9f4",
+                "type": "single-choice",
+                "text": "Are forklift drivers wearing seat belts?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b91e6dc7309c839290251937acdfb928",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "48748d4a06997d58723165936be6f7ce",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6cc8a3eea5055f9ef8951fdec2be63c2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0e67aa424e732745b3aa6b1d97db9144",
+                "type": "text",
+                "format": "long",
+                "text": "Damage found and racking taken out of use"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "6ea707c19728e9a18d21a187ec746bf4": [
+      "93989b04ddbfebf351002f319bbe9d58"
+    ],
+    "5dd8d1936d40502d084ce6d84da79497": [
+      "34a215a0204b21969c122949c7442b01"
+    ],
+    "6501764835eb3cdfd7967d38f2c4945f": [
+      "61714aec871ae3e137056228a8f13249"
+    ],
+    "fed816d26945180d4969da7d9cdbf1a7": [
+      "6c7176014f7b93b91fa62663e0d1124f"
+    ],
+    "8d3f972d13b0d57c4a8fe6bdb1d7c374": [
+      "e7de7376d53026afc0851058926fd760"
+    ],
+    "b9eec83fbeb4bb66f4e8732c302f692b": [
+      "a3db1a0b9bf0a41a42dd11105cccc1a9"
+    ],
+    "3ac30b3ecb9653857fe30fcefde4a1d8": [
+      "d0d75e1d3b266fb395067db72fa22d3d"
+    ],
+    "2581f03376fd14d53150acc8ec851449": [
+      "a27eeff340188a0eef1538b205abac40"
+    ],
+    "05cb48e6b4b7747623df0cc711ff68a1": [
+      "c6d8ac1fb9ccb3068ebc299d4f4ab959"
+    ],
+    "c7b8af5a246499498aeb528e9ff8a9f4": [
+      "b91e6dc7309c839290251937acdfb928"
+    ],
+    "0e67aa424e732745b3aa6b1d97db9144": "Walked the area with the duty manager; follow-up booked."
+  }
+}

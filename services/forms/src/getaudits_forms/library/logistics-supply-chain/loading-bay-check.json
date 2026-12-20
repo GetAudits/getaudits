@@ -1,0 +1,350 @@
+{
+  "id": "loading-bay-check",
+  "industry": "logistics-supply-chain",
+  "name": "Loading bay safety check",
+  "description": "A shift check of loading bays: vehicle restraint, dock equipment, traffic routes and safe loading.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "721fe1f145f2a26bf8e1cf1adec1a9dc",
+        "title": "Loading bay safety check",
+        "sections": [
+          {
+            "id": "f49024e30b125b373a7a7f8443a97cad",
+            "title": "Vehicles at the dock",
+            "questions": [
+              {
+                "id": "dc5c59c15d1260a8dfc78a5501e6c415",
+                "type": "single-choice",
+                "text": "Are vehicles restrained or keys held while loading?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8ecb713a74ca85dbdafa482bab1b5083",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d208d85755c0e4d8354bae7a791035a5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "40656d36ed8f5816ae94ea31208cef0b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e2d29384ecd0e115cfaf4c1d2d9187b6",
+                "type": "single-choice",
+                "text": "Are dock levellers working and free of damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bb2db7fb0b2debf25371c3d8344260b7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "66b701e383265abcfc321049a0281514",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "761b768ff594c48dd87e9d69cc5d3cca",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b4617fb6444eed3780593aef89d84b18",
+                "type": "single-choice",
+                "text": "Are wheel chocks used where there is no restraint?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "281415f56d96043b368d3bfbd6f61054",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f12f3ecd65f6056e90a24df97832b3d9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "214f4dbf13fc256885fe461bf9bc3a4b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4a9071fc3ce11bc0fd2912e1797fcc07",
+            "title": "Traffic routes",
+            "questions": [
+              {
+                "id": "e96f6695d59f039e9f0811673375e6ac",
+                "type": "single-choice",
+                "text": "Are pedestrian walkways marked and kept clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "37dc4b8faa474aac33810c2cec7483cc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0d60a6559202cf3fe6b0941c6dd27c17",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b57101152d74e0004e0e06ec816a6def",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ed76392e976830d73a1643654fb7402b",
+                "type": "single-choice",
+                "text": "Is the yard speed limit signed and followed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "963ea0fc5c73bf5380d76f2e6852b43e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "802fac87049d2a4d6c48e662fc1ce5d4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f2395b211df953110a9c947a0fb3a9c5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c4be44e7c8c2a4357a6e95bb33884442",
+                "type": "single-choice",
+                "text": "Are reversing areas watched by a banksman when needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3e0523481f5a5d2c41d27ed062639b7d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "825e520ae94ebd487ddca742ea3fd49c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fe056dbb8174fb691722ada7fdc8c174",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a4b59299180e2aa339e7a1be109b906f",
+            "title": "Loading",
+            "questions": [
+              {
+                "id": "8dfb7091ecc410e62a168b30f53ff43e",
+                "type": "single-choice",
+                "text": "Are loads secured with straps or bars before departure?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9e4367049b226599aa7e556dfed03387",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "27c5299919e647d7a959114e849ec88d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "6e25d23222bdb31f8a82bd714a7e2bde",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "046d319b15f1f680dfc6f275ff951c48",
+                "type": "single-choice",
+                "text": "Are pallets in good condition with no broken boards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f6f0925761973cd8d5fe9551c5bb69ba",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c7ebec3a6106ce986a1ebc606b2abc2d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ba6bd6413e333077f35b2ab405f22cfe",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "283f1c0dfde46c6f005da68bfdf9f455",
+                "type": "single-choice",
+                "text": "Lighting in bays and trailers",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d0a0f03bf3fb0bda6941a57c893ef6ec",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "af82a5a288ef06dac57973764836f203",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "6b02b4af522c7cc34bfe7dc949337a2e",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "f97292651409a0f6339517462cf572bc",
+                "type": "single-choice",
+                "text": "Are drivers kept in the safe waiting area?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "47faf5387480db320497a3379d4570c4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "63b3b3157f1c46bd11b5259f2197fff6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a6005757a17b288df2c33fdfea780aed",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bcd41245cc72a5c59203c1b4a705f3df",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the shift lead"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "dc5c59c15d1260a8dfc78a5501e6c415": [
+      "8ecb713a74ca85dbdafa482bab1b5083"
+    ],
+    "e2d29384ecd0e115cfaf4c1d2d9187b6": [
+      "66b701e383265abcfc321049a0281514"
+    ],
+    "b4617fb6444eed3780593aef89d84b18": [
+      "281415f56d96043b368d3bfbd6f61054"
+    ],
+    "e96f6695d59f039e9f0811673375e6ac": [
+      "37dc4b8faa474aac33810c2cec7483cc"
+    ],
+    "ed76392e976830d73a1643654fb7402b": [
+      "963ea0fc5c73bf5380d76f2e6852b43e"
+    ],
+    "c4be44e7c8c2a4357a6e95bb33884442": [
+      "3e0523481f5a5d2c41d27ed062639b7d"
+    ],
+    "8dfb7091ecc410e62a168b30f53ff43e": [
+      "27c5299919e647d7a959114e849ec88d"
+    ],
+    "046d319b15f1f680dfc6f275ff951c48": [
+      "f6f0925761973cd8d5fe9551c5bb69ba"
+    ],
+    "283f1c0dfde46c6f005da68bfdf9f455": [
+      "d0a0f03bf3fb0bda6941a57c893ef6ec"
+    ],
+    "f97292651409a0f6339517462cf572bc": [
+      "47faf5387480db320497a3379d4570c4"
+    ],
+    "bcd41245cc72a5c59203c1b4a705f3df": "Walked the area with the duty manager; follow-up booked."
+  }
+}

@@ -1,0 +1,375 @@
+{
+  "id": "restaurant-kitchen-food-safety",
+  "industry": "food-hospitality",
+  "name": "Restaurant kitchen food safety check",
+  "description": "A daily food safety check of a restaurant kitchen: temperatures, storage, cleaning and allergen control.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "f158916f75f1e3e503e0f8aa929443d1",
+        "title": "Restaurant kitchen food safety check",
+        "sections": [
+          {
+            "id": "1bc48ef32b92340a463bcf670f0fba84",
+            "title": "Temperatures",
+            "questions": [
+              {
+                "id": "086f1e79b739f4e7da84cc4c42b105b6",
+                "type": "number",
+                "format": "decimal",
+                "unit": "°C",
+                "text": "Walk-in chiller temperature",
+                "min": 0
+              },
+              {
+                "id": "168bdc46646358867cb757ee54c8483e",
+                "type": "number",
+                "format": "decimal",
+                "unit": "°C",
+                "text": "Freezer temperature",
+                "min": 0
+              },
+              {
+                "id": "15b9124865613313123d411178202833",
+                "type": "single-choice",
+                "text": "Are hot held foods kept at 63 °C or above?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "694d0678defa0295364e1c8fbdb6b9b3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c1b2416dfcfcaeb0294e6ceb65cc01ba",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "25e76c738af741a5a28d840ade395ff7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c674744f4e9bfd0e84c25d3c2e9867c5",
+                "type": "single-choice",
+                "text": "Are cooling records filled in for today?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "15b66e7577a96028a889d4c28a5ace31",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f9ab554ae8bd02595cc4a19fa6607f7e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d8f39b80e24a5ada45c258a0c0a7f66e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1939c9a75d9fea2b634ccd64f9fbb682",
+            "title": "Storage",
+            "questions": [
+              {
+                "id": "90ad5d6b64590fdbf73cc991062978c1",
+                "type": "single-choice",
+                "text": "Are raw and ready to eat foods stored apart?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "db22516e2a7dd7d193e5634540a12eb8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b90d6eca1c2ea5b8c6f928ea6228d2ff",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "595bc39d1035d6e36544966edb65f277",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1f4feaadf0d5289860ee632d6736f884",
+                "type": "single-choice",
+                "text": "Are all foods covered, labelled and in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7489e03250a11e943d02ded4bbc1d793",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5aa15b114170cad0c202ba00e7aa195a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3d63018f70172612b933bcdd4ebbbdc9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0c57defec41f8b6a89ac99663a3bf1ce",
+                "type": "single-choice",
+                "text": "Is dry store food off the floor and free of pests?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a45001a9d5f8dd6fcbe428179221c71c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ca6acb93be0d90710a245fb6145c0b88",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "ce548f631bece4295d491f4e1a8229c5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c28e813d3593b33b963a8379818f9471",
+            "title": "Cleaning and hygiene",
+            "questions": [
+              {
+                "id": "01cbbed63af80b21d533489e715cb5db",
+                "type": "single-choice",
+                "text": "Are hand wash sinks stocked with soap and paper towels?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7fd75f31f08207acd999df3291a348df",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fdb42c05dde19b50b5c41e4a0060ce06",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "37e86daa826dabbecde387281fa6d1f7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "29b2c66be67397ad8b3a4d4db6bc2b5e",
+                "type": "single-choice",
+                "text": "Cleanliness of work surfaces and equipment",
+                "required": true,
+                "options": [
+                  {
+                    "id": "489a746ea6ab6d7ac2556277f39dbf29",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "371f50792ce4f9ef5ba2e38b7c665cf6",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "65677e7ec78b7ec698d7dfe7cceb07b2",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "f16479b5818f50afe4fbeb4c518dd8ef",
+                "type": "single-choice",
+                "text": "Are staff wearing clean uniforms with hair tied back?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "39c5bd2655b6b378631fccd47892a3ae",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f70baeea3469ac189e4e818206440ad4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1f1c4ffb461ba4ead8d811c4ebacf428",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2b7d8498e5de5e0f6bf11487f1151fe",
+            "title": "Allergens",
+            "questions": [
+              {
+                "id": "71f1ae7353aef207f8f6644fccc40098",
+                "type": "single-choice",
+                "text": "Is the allergen matrix up to date for today's menu?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "58904bf4c707762c1d3cea504d0914cf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2af23da0705c0d242da2a3657736292e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "c2a04f42a4239fb12f461857263653fc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d2049f54d254814451675b9fa47813c3",
+                "type": "single-choice",
+                "text": "Are allergen orders made with separate utensils?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "40581c21d5b324e6841171934ede65d1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dab2407426c40617064273014e9d4ff9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1e95b6c4e3cd263e470ee6210d80127d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d2351cd6375faf1c135d469527f94271",
+                "type": "text",
+                "format": "long",
+                "text": "Notes and actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "086f1e79b739f4e7da84cc4c42b105b6": 4,
+    "168bdc46646358867cb757ee54c8483e": 4,
+    "15b9124865613313123d411178202833": [
+      "c1b2416dfcfcaeb0294e6ceb65cc01ba"
+    ],
+    "c674744f4e9bfd0e84c25d3c2e9867c5": [
+      "15b66e7577a96028a889d4c28a5ace31"
+    ],
+    "90ad5d6b64590fdbf73cc991062978c1": [
+      "db22516e2a7dd7d193e5634540a12eb8"
+    ],
+    "1f4feaadf0d5289860ee632d6736f884": [
+      "7489e03250a11e943d02ded4bbc1d793"
+    ],
+    "0c57defec41f8b6a89ac99663a3bf1ce": [
+      "a45001a9d5f8dd6fcbe428179221c71c"
+    ],
+    "01cbbed63af80b21d533489e715cb5db": [
+      "7fd75f31f08207acd999df3291a348df"
+    ],
+    "29b2c66be67397ad8b3a4d4db6bc2b5e": [
+      "489a746ea6ab6d7ac2556277f39dbf29"
+    ],
+    "f16479b5818f50afe4fbeb4c518dd8ef": [
+      "39c5bd2655b6b378631fccd47892a3ae"
+    ],
+    "71f1ae7353aef207f8f6644fccc40098": [
+      "2af23da0705c0d242da2a3657736292e"
+    ],
+    "d2049f54d254814451675b9fa47813c3": [
+      "40581c21d5b324e6841171934ede65d1"
+    ],
+    "d2351cd6375faf1c135d469527f94271": "Walked the area with the duty manager; follow-up booked."
+  }
+}

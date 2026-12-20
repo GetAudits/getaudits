@@ -1,0 +1,381 @@
+{
+  "id": "farm-yard-safety-walk",
+  "industry": "agriculture",
+  "name": "Farm yard safety walk",
+  "description": "A weekly walk of the farm yard, buildings and machinery to spot hazards before they hurt someone.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "b9fa8e92eccae11f16636d97955d3e89",
+        "title": "Farm yard safety walk",
+        "sections": [
+          {
+            "id": "c07ca9bebdfdc812b0e7f6724b557dce",
+            "title": "Yard and buildings",
+            "questions": [
+              {
+                "id": "da27dc72919f1172eb4bd7f6d068fb8a",
+                "type": "single-choice",
+                "text": "Are walkways and yard surfaces free of slurry, mud build-up and trip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9298200fa381b8b65bb71a8ac0562235",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "076372b626d9f649400ad0c67b53f954",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4e66b47544a9c79a3620f1ef80b4c7c6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7eb6c7992ad23ca29c7ae19fb2a38cbd",
+                "type": "single-choice",
+                "text": "Are building roofs, doors and gates in safe repair?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "964af38f3ad220b198ff74603c8aaa9c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e6dda6c77c6f9968b2c14a5f6898a431",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "6b948a92a80ddef5e7efd9d620a3eeea",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b5ef4abf7248a147d4cdad07a02b0913",
+                "type": "single-choice",
+                "text": "Are fragile roof areas marked and access to them controlled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bbeeb4f65bd7bacb4f26a6e0aeadd054",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bfaf0b786c538d794083e841091fcdfe",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6b54f137a91b1f89e48e1aa8ccdb8aa6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7fc0be19ccb0911c07e65b47528b38ff",
+                "type": "single-choice",
+                "text": "Are chemicals and veterinary medicines locked away and labelled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e3cb411b97c2d4e0d762f17cdbe8a9a5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b3f03d338b288efd96646648513da411",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "11d17bb2e80b803d4b997e7d4b5083d3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5dd765aeec2ccb2f15c3fb096057373a",
+            "title": "Machinery",
+            "questions": [
+              {
+                "id": "92d8d7e971f0de8c9ec94c679c46cefd",
+                "type": "single-choice",
+                "text": "Are tractor and machine guards fitted and undamaged?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "42234a379e3ec0258564a2b2b74cf1f9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f425da1f6254b8dbd35b6361974c0575",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bf1dcea0dd8071752ec96fdac2eee263",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f2d2aa837660c05aada4a4e3566f59c5",
+                "type": "single-choice",
+                "text": "Are keys removed from parked machinery?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d3a8cf18b50e74bf9136f21b2e6d7324",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1eca90eae80049a89acb5abef3da167b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "77279d9b1f33df74b178c0258bafa4a9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "48047b524fd09e4c3c122cf0fba73591",
+                "type": "single-choice",
+                "text": "Overall condition of PTO shafts and their covers",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8e72d86825849f5826f1e4821035c940",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "7371419017a37aa54f6aa937933831e5",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c2ce30c29a4a6a11a10bb56213fdcaaf",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "79fc10e7978de028d30d8c81ef2d1f4f",
+                "type": "single-choice",
+                "text": "Is the workshop tidy with tools stored safely?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6a9ac4a0cf8155f851e0c0141901bad5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cf7345310f208edd25af069b627039e1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b6ab6f9274c96579d96688bc3690be38",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "625347d268b90ba88f1993370669d4e5",
+            "title": "Livestock and people",
+            "questions": [
+              {
+                "id": "003e81fbf7920926d5da5194655ee38c",
+                "type": "single-choice",
+                "text": "Are livestock handling pens and crushes in good working order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1345450a07f3f7f552d075ab233667b5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9f3e264d5bd8bfe97f16420148b591d3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "7d3f2c07a8b40382a8af309d45ea513b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "236f6b521b6d4e60df9d00e9b966897e",
+                "type": "single-choice",
+                "text": "Are children and visitors kept out of working areas?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9c7b8b32deed8cb711a34a75e0150c5a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9a3e0798df89288fd6633523c8894001",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2a0bfffa126c8e2c680820c3775012db",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1681a485f935eae33cadca49adf81873",
+                "type": "single-choice",
+                "text": "Is a stocked first aid kit available and easy to find?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8d208fec45b745646cd3abb9897d0952",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "74421453df98f7d9df30c44d588f733d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4d87e61432de34406c2c43f8bede7f2d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b21f293cecb63a3ea437a7d1735a275f",
+                "type": "text",
+                "format": "long",
+                "text": "Notes and actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "da27dc72919f1172eb4bd7f6d068fb8a": [
+      "9298200fa381b8b65bb71a8ac0562235"
+    ],
+    "7eb6c7992ad23ca29c7ae19fb2a38cbd": [
+      "964af38f3ad220b198ff74603c8aaa9c"
+    ],
+    "b5ef4abf7248a147d4cdad07a02b0913": [
+      "bbeeb4f65bd7bacb4f26a6e0aeadd054"
+    ],
+    "7fc0be19ccb0911c07e65b47528b38ff": [
+      "b3f03d338b288efd96646648513da411"
+    ],
+    "92d8d7e971f0de8c9ec94c679c46cefd": [
+      "42234a379e3ec0258564a2b2b74cf1f9"
+    ],
+    "f2d2aa837660c05aada4a4e3566f59c5": [
+      "d3a8cf18b50e74bf9136f21b2e6d7324"
+    ],
+    "48047b524fd09e4c3c122cf0fba73591": [
+      "8e72d86825849f5826f1e4821035c940"
+    ],
+    "79fc10e7978de028d30d8c81ef2d1f4f": [
+      "6a9ac4a0cf8155f851e0c0141901bad5"
+    ],
+    "003e81fbf7920926d5da5194655ee38c": [
+      "9f3e264d5bd8bfe97f16420148b591d3"
+    ],
+    "236f6b521b6d4e60df9d00e9b966897e": [
+      "9c7b8b32deed8cb711a34a75e0150c5a"
+    ],
+    "1681a485f935eae33cadca49adf81873": [
+      "8d208fec45b745646cd3abb9897d0952"
+    ],
+    "b21f293cecb63a3ea437a7d1735a275f": "Walked the area with the duty manager; follow-up booked."
+  }
+}

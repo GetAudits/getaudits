@@ -1,0 +1,417 @@
+{
+  "id": "workplace-health-safety-inspection",
+  "industry": "health-safety",
+  "name": "Workplace health and safety inspection",
+  "description": "A general workplace inspection of housekeeping, fire safety, electrical equipment and first aid for any site.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "ca744d2139fd056096277281201e54a5",
+        "title": "Workplace health and safety inspection",
+        "sections": [
+          {
+            "id": "49761f88a85914cc5170810615d4b5b7",
+            "title": "Housekeeping",
+            "questions": [
+              {
+                "id": "ab61b4317be3066b414f695110987377",
+                "type": "single-choice",
+                "text": "Are floors clean, dry and free of trip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "927f49b90c340b4d83b515986ebdccb2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "38225718679f149ab0de01455038cfed",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8a42df5d85e1892525a67b6b5a0aff5b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d83e864371d7fadb5b5631138bbf1ca5",
+                "type": "single-choice",
+                "text": "Are walkways and exits kept clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "04932bcf25d34bd08aa9d8ff7048943d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "546533c82c968d2bfd26fd9ba1b2827b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "0e460063a8d00795d797de55e1a1854b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c1322cd2051869b27e90e440930caf50",
+                "type": "single-choice",
+                "text": "Are materials stored safely and not stacked too high?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6b96ee5ba30611359d0f548183bc1fc6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "95cb5f75df332218409b93a58a62d844",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2d99aa7c673cc82ec8b2c6e735c8216f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "13aa20056e7c62c32a2e3dc1370a2257",
+            "title": "Fire safety",
+            "questions": [
+              {
+                "id": "ed2170f46fe4ae102ed41b2d10762394",
+                "type": "single-choice",
+                "text": "Are fire exits signed and unlocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0604acd12574313fd31ac137eedb937b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a37ecbbe721a59e55769846af642a347",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e485cacc166df9c63a8eb1a8cb416e2e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4a0fd526d1772fe3e43bc237cc2f25dc",
+                "type": "single-choice",
+                "text": "Are fire extinguishers in place and inspected?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7cdfdcd88c72cdde823fcb3d65211e51",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a173312a2757e7e8ef9fdbd02629a30e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4c59306deb2497480df0f482cd8ac1d2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "971e8b59d06f825e8107c813a48c3799",
+                "type": "single-choice",
+                "text": "Has a fire drill been held in the last six months?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "eeced263d973232ab7d87a26487c1fee",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0297d015c116f0cdc86ebd5bfacb7c42",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "df6c70aa87884b5971d73a76169583bd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3ed1c782f875eb4d78d43efa11b34aba",
+            "title": "Electrical and equipment",
+            "questions": [
+              {
+                "id": "f1a69518ae74f90549b2c2c0005d07b0",
+                "type": "single-choice",
+                "text": "Are plugs, leads and sockets free of damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e2e170eb8366c9d151a91ab29532529b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4f491e1fb1ab96f09a512188a034ff11",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "48f8d71ea7701f6e1d97e722b97c9f80",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a3d324a5a4fee50c1d2fa8b56eb4cc72",
+                "type": "single-choice",
+                "text": "Are machine guards fitted and in use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e50e595a287d272ac5a596352388d511",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ce097560b0f551b56ceadad7a39f9ff8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "51c32ef5e18c57c9c7032189aad6a9e5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "475bc3eb1fa471fef5559b73285acd8a",
+                "type": "single-choice",
+                "text": "Overall condition of work equipment",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cb295f87b99bf0cd644e1df2e82d59f4",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "a083a7835f9c0bee45b49075f76a4bf6",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "3ed251fc53da02db83fc9b717206d4ea",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "29a5bd0e4c0fa8ef2b260ada4a839325",
+            "title": "First aid and welfare",
+            "questions": [
+              {
+                "id": "ba78d7f92654628cfd4786933494aa3e",
+                "type": "single-choice",
+                "text": "Is the first aid kit stocked and checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ca16b4169b4445f548a5ddf8689acbd2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c464f6e95c06586822a88ffef53ee067",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "b784576a56843b23c5293427233596d3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "708edfbcdfd3f508b6b9ab8e50ce29cf",
+                "type": "single-choice",
+                "text": "Are first aiders' names displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "efcab92edf76bf9a613648513300db30",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a647d9e6359283b0d7a20d2d7ac0388e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a34ec0c0e4902cc7540cb02c4867262d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dc813535d45c780d8aa703475cf78b20",
+                "type": "single-choice",
+                "text": "Are welfare facilities clean?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "051a204ad2d055340be060ff3c03245b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "125736d6c6e7b43d61f91b3fa4045bbb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "531dcfe5faaa8dec53bb63978952c152",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "22acc1fe8dcde07099ada5dee5e6eb69",
+                "type": "text",
+                "format": "long",
+                "text": "Notes and actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "ab61b4317be3066b414f695110987377": [
+      "927f49b90c340b4d83b515986ebdccb2"
+    ],
+    "d83e864371d7fadb5b5631138bbf1ca5": [
+      "546533c82c968d2bfd26fd9ba1b2827b"
+    ],
+    "c1322cd2051869b27e90e440930caf50": [
+      "6b96ee5ba30611359d0f548183bc1fc6"
+    ],
+    "ed2170f46fe4ae102ed41b2d10762394": [
+      "0604acd12574313fd31ac137eedb937b"
+    ],
+    "4a0fd526d1772fe3e43bc237cc2f25dc": [
+      "7cdfdcd88c72cdde823fcb3d65211e51"
+    ],
+    "971e8b59d06f825e8107c813a48c3799": [
+      "0297d015c116f0cdc86ebd5bfacb7c42"
+    ],
+    "f1a69518ae74f90549b2c2c0005d07b0": [
+      "e2e170eb8366c9d151a91ab29532529b"
+    ],
+    "a3d324a5a4fee50c1d2fa8b56eb4cc72": [
+      "e50e595a287d272ac5a596352388d511"
+    ],
+    "475bc3eb1fa471fef5559b73285acd8a": [
+      "cb295f87b99bf0cd644e1df2e82d59f4"
+    ],
+    "ba78d7f92654628cfd4786933494aa3e": [
+      "c464f6e95c06586822a88ffef53ee067"
+    ],
+    "708edfbcdfd3f508b6b9ab8e50ce29cf": [
+      "efcab92edf76bf9a613648513300db30"
+    ],
+    "dc813535d45c780d8aa703475cf78b20": [
+      "051a204ad2d055340be060ff3c03245b"
+    ],
+    "22acc1fe8dcde07099ada5dee5e6eb69": "Walked the area with the duty manager; follow-up booked."
+  }
+}
