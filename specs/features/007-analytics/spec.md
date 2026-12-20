@@ -182,7 +182,7 @@ New schema `analytics` (service-owned, forced row-level security on every table)
 | # | Question | Decision |
 |---|---|---|
 | Q1 | The recorded Insights and Analytics menus load a third-party BI tool (token endpoints) whose pages did not render. Embed one or build our own? | Build our own pages on GetAudits data. No new licence, no data leaves our AWS account, and tenant isolation stays in our database. |
-| Q2 | Copilot (AI assistant) was listed under 007 with a clarification mark. | Not in 007. It needs an AI provider and data handling decision that no plan names. `[NEEDS CLARIFICATION: AI provider and data handling for Copilot]`. Screen coverage marks it as a later feature, not a placeholder. |
+| Q2 | Copilot (AI assistant) was listed under 007 with a clarification mark. | Not in 007. Product owner, 20-12-2026: AI uses Amazon Bedrock. Copilot becomes feature 010 (with Create with AI and Convert document from 003, and AI insights from 009), specified on its own with data handling rules; AI output is always labelled as a draft. |
 | Q3 | Where do incidents come from? GetAudits has no incident module. | An incident is an audit of a checklist marked as an incident form, with Category, Severity and Initial classification questions (FR-007-34). One flow for capture, scoring, actions and reports. |
 | Q4 | The recording has "Switch Role". | Not needed: a GetAudits user has one role (002 Q4). |
 | Q5 | Person seen filter on the recorded dashboard. | Left to 009 with group audit and person seen (006 Q9). |

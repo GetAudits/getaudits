@@ -77,9 +77,17 @@ These modules were shown in the demo and the older admin portal and the product 
 
 ### Group 5: billing and licences
 
-- **FR-009-22** Billing page (owner only): current plan name, licences by tier (used and limit from 002 seat limits), renewal or expiry date, and the plan's features from the catalogue.
-- **FR-009-23** Change plan and Add more licences send a request (tier, number, notes) to GetAudits support, saved and listed with status; Contact support opens the same form with a free message.
-- **FR-009-24** Support sets plan, expiry and seat limits through the existing platform support command; the change shows at once and writes the activity log.
+- **FR-009-22** Billing page (owner only): current plan name, billing cycle (monthly or yearly), licences by tier (used and limit from 002 seat limits), next renewal date and amount in Indian rupees, payment status, and the plan's features from the catalogue.
+- **FR-009-23** Change plan and Add more licences open the payment provider's hosted checkout (Razorpay, Decision Q5) for a subscription or a change to it; GetAudits never sees card, UPI or bank details. When the provider confirms payment by a signed webhook, the plan, cycle, expiry and seat limits update and the activity log records it. A failed or cancelled payment changes nothing and says so.
+- **FR-009-24** Invoices: the list (invoice, date, description, amount, status) comes from the provider; Download opens the provider's invoice; Export all downloads the list as CSV. Billing address and GSTIN (optional) are kept with the tenant and sent to the provider for invoices.
+- **FR-009-33** Renewals are charged by the provider's recurring mandate; a failed renewal shows a banner to the owner, retries per the provider, and after 7 days past expiry the tenant becomes read only (sign in and read, no new audits) until paid. Support can still set plan, expiry and seat limits with the platform support command (for invoiced customers and corrections).
+- **FR-009-34** Contact support sends a message to the GetAudits support address with the tenant and plan attached.
+
+### Group 4 (continued): sign-in methods per tenant
+
+- **FR-009-35** Governance offers sign-in methods per tenant: email and password (default), and mobile number with a one-time code. An owner turns each on or off; at least one stays on. Users sign in at a tenant specific address (the tenant code), so the right methods show.
+- **FR-009-36** Mobile and one-time code: a 6 digit code sent by SMS, valid 5 minutes, at most 5 attempts per code and 5 codes per hour per number; users need a verified mobile number on their profile (002 users gain mobile and its verification).
+- **FR-009-37** Governance sets password expiry for its email and password users (off, 90 or 180 days) with a forced change at the next sign in. Minimum password length and lockout after failed attempts follow the sign-in service's rules for every tenant (plan A17) and are shown read only, so the page never offers a setting that does nothing.
 
 ### Group 6: people seen and group audits
 
@@ -110,7 +118,7 @@ These modules were shown in the demo and the older admin portal and the product 
 |---|---|
 | workflows (new) | `workflows`, `workflow_levels`, `approvals`, `approval_steps` (decisions, comments, signature keys), `processed_events`, outbox |
 | media (new) | `media_items` (source, record, question, kind, key, size, captured by and at, facets for filters), `media_reports`, `processed_events` |
-| platform | `governance_settings`, `audit_trail`, `plan_requests` |
+| platform | `governance_settings` (with sign-in methods and password rules), `audit_trail`, `subscriptions`, `payment_events` (provider webhooks applied once), `billing_profiles`, `sign_in_codes` (hashed); users gain `mobile` and `mobile_verified_at` |
 | audits | `people_seen`, `group_audits`, `group_audit_checklists`; audits gain `person_seen_id`, `group_ref`, `approval_status`, start and submit positions |
 | actions | `action_schedules`, `schedule_runs`; actions gain `approval_status` |
 | notifications | `webhooks`, `webhook_deliveries` |
@@ -133,14 +141,15 @@ These modules were shown in the demo and the older admin portal and the product 
 - **AC-009-09** Given a webhook on `audit.submitted`, when an audit is submitted, then one signed POST is delivered and logged; a receiver returning 500 is retried; a private address is refused at save.
 - **AC-009-10** Given tenant B ids, when any new endpoint is called by a tenant A user, then nothing from tenant B is returned (cross-tenant test for every new table).
 - **AC-009-11** Every new page passes an automated accessibility check with no serious or critical issues.
-- **AC-009-12** Given the owner asks for 5 more Full licences, when support sets the new limit, then the billing page shows it and the request shows Done.
+- **AC-009-12** Given the owner adds 5 Full licences through checkout, when the provider's signed payment webhook arrives, then the seat limit rises by 5 once (a repeated webhook changes nothing), and a webhook with a bad signature is refused.
+- **AC-009-13** Given a tenant with mobile sign-in on, when a user with a verified mobile asks for a code, then a code is sent and signs them in once; a wrong code 5 times blocks that code; a tenant with mobile sign-in off does not offer it.
 
 ## Out of scope
 
 - Automations: the recording is a concept page ("collected ideas, nothing here is built yet") with no rules defined (Decision Q6).
 - AI insights tab and Satisfaction column (Decision Q7).
-- Sign-in policy settings: sign-in methods, one-time codes and PINs, password expiry, lockout settings and single sign-on (Decision Q4).
-- Payments: card details, payment methods, invoices and plan prices from a payment provider (Decision Q5).
+- Single sign-on and PIN sign-in (Decision Q4: single sign-on comes later).
+- Taking or storing card, UPI or bank details in GetAudits (Decision Q5: the provider's hosted checkout does this).
 - Public API keys (Decision Q8); webhooks are built.
 - The demo portal's internal accounts page (an internal test page, out of scope per screen coverage).
 
@@ -151,10 +160,10 @@ These modules were shown in the demo and the older admin portal and the product 
 | Q1 | One feature or several? | One folder, seven groups that ship on their own, each ending with its own end to end test. |
 | Q2 | Where do approvals live? | A new workflows service and remote: they own workflow definitions and approval state, consume `audit.submitted` and `action.changed`, and send `approval.started` and `approval.decided`, which audits and actions apply to their own `approval_status`. |
 | Q3 | Where does the gallery index live? | A new media service: audits and actions send `media.added` and `media.removed` events; the gallery never reads their schemas. |
-| Q4 | Sign-in policies in governance? | Not in 009. They depend on how Cognito is set up per tenant and on SMS or WhatsApp sending, which no plan has. `[NEEDS CLARIFICATION: per tenant sign-in policy and single sign-on with Cognito]`. Governance ships the capture and date settings that GetAudits controls. |
-| Q5 | Payments? | GetAudits never takes or stores card details. Plans, licences and change requests are built; invoices and payment methods wait for a provider. `[NEEDS CLARIFICATION: payment provider]`. |
+| Q4 | Sign-in policies in governance? | Product owner, 20-12-2026: both email and password and mobile with a one-time code, chosen per tenant; single sign-on later. Built in group 4 (FR-009-35 to 37). Sending SMS to Indian numbers needs DLT registration of the sender and message template with an Indian telecom operator (a product owner step before going live; listed in the runbook). |
+| Q5 | Payments? | Product owner, 20-12-2026: an Indian provider. Recommended and used: Razorpay (subscriptions, hosted checkout, UPI and cards, recurring mandates, signed webhooks). GetAudits never takes or stores card, UPI or bank details. Prices, tax and the merchant account are the product owner's to set up; fees and terms must be checked with the provider. |
 | Q6 | Automations? | Not built: the recording defines nothing to build, and a placeholder page is not allowed. |
-| Q7 | AI insights and Satisfaction? | Not built: AI needs a provider decision; satisfaction has no data source in GetAudits. |
+| Q7 | AI insights and Satisfaction? | Not in 009. AI uses Amazon Bedrock (product owner, 20-12-2026) and belongs to feature 010 with Copilot; satisfaction has no data source in GetAudits. |
 | Q8 | API and webhooks? | Webhooks are built (FR-009-31). Public API keys wait for a decision on a public, versioned API. `[NEEDS CLARIFICATION: public API scope]`. |
 | Q9 | What do the governance levels (75, 85, 95 percent; Optional and Required; Standard and Strict) mean? | Off, Optional and Required set location capture; Standard and Strict set location accuracy; the percentage levels are read as a pass mark for ratings, which 005 already has per checklist, so they are not repeated here. |
 | Q10 | Group audit meaning (older admin recording only)? | A named set of checklists started together at one location, each kept as its own audit linked by a group reference. |
