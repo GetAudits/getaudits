@@ -104,6 +104,7 @@ def test_handlers_cover_the_kinds_reports_consumes():
         "audit.reopened",
         "audit.archived",
         "action.changed",
+        "report.settings_changed",
     }
 
 

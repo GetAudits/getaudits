@@ -34,6 +34,8 @@ ROUTES: dict[str, tuple[str, ...]] = {
     "occurrence.changed": (),
     "action.changed": ("reports",),
     "report.ready": (),
+    # reports makes its current PDFs again when report settings change (006 T21).
+    "report.settings_changed": ("reports",),
 }
 SERVICES: tuple[str, ...] = tuple(sorted({s for targets in ROUTES.values() for s in targets}))
 

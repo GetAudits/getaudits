@@ -340,3 +340,47 @@ def render(
     )
     doc.build(_Builder(model, images, logos).story(), onFirstPage=page, onLaterPages=page)
     return out.getvalue()
+
+
+def render_tables(
+    title: str,
+    lines: list[str],
+    tables: list[tuple[str, list[str], list[list[object]]]],
+    *,
+    compress: bool = True,
+) -> bytes:
+    """A plain PDF of headed tables (summary reports, T21): a title, a few lines of text, then
+    each table with its heading and header row. Every value is escaped."""
+    out = io.BytesIO()
+
+    def page(canvas, doc) -> None:
+        canvas.saveState()
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(colors.HexColor("#4a4f57"))
+        canvas.drawString(MARGIN, 1.0 * cm, title)
+        canvas.drawRightString(A4[0] - MARGIN, 1.0 * cm, f"Page {doc.page}")
+        canvas.restoreState()
+
+    story: list[Flowable] = [_p(title, TITLE)]
+    story.extend(_p(line) for line in lines)
+    for heading, header, rows in tables:
+        story.append(Spacer(1, 0.4 * cm))
+        story.append(_p(heading, H2))
+        if rows:
+            story.append(_table([header, *rows]))
+        else:
+            story.append(_p("None", SMALL))
+    doc = SimpleDocTemplate(
+        out,
+        pagesize=A4,
+        leftMargin=MARGIN,
+        rightMargin=MARGIN,
+        topMargin=MARGIN,
+        bottomMargin=MARGIN,
+        title=title,
+        author="GetAudits",
+        pageCompression=1 if compress else 0,
+        invariant=1,
+    )
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+    return out.getvalue()

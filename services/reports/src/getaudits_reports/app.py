@@ -25,7 +25,8 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_reports.internal import Transport, transport_for
 from getaudits_reports.make import FilesSettings, store_for
-from getaudits_reports.routes import reports
+from getaudits_reports.routes import logos, reports, summary
+from getaudits_reports.routes import settings as report_settings
 from getaudits_reports.settings import ReportsSettings
 
 API_PREFIX = "/api/reports"
@@ -123,6 +124,9 @@ def create_app(
 
     router.include_router(reports.router)
     router.include_router(reports.public)
+    router.include_router(report_settings.router)
+    router.include_router(logos.router)
+    router.include_router(summary.router)
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(local_router)
     app.include_router(router)
