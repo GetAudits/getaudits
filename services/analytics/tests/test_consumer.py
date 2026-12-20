@@ -341,3 +341,31 @@ def test_copies_stay_in_their_tenant(in_tenant, db_rows, tenant):
     other = new_id()
     assert facts(db_rows, other, audit_id) == []
     assert answers(db_rows, other, audit_id) == []
+
+
+def test_custom_field_answers_are_copied_one_row_per_value(in_tenant, db_rows, tenant):
+    source, audit_id = Source(), new_id()
+    setup = [
+        {"fieldId": "5" * 32, "fieldName": "Rating", "fieldType": "number", "value": 4.0},
+        {
+            "fieldId": "6" * 32,
+            "fieldName": "Areas",
+            "fieldType": "multi_choice",
+            "value": ["Kitchen", " Store ", "Kitchen"],
+        },
+        {"fieldId": "7" * 32, "fieldName": "Notes", "fieldType": "text", "value": "  "},
+        {"fieldId": "8" * 32, "fieldName": "Region", "fieldType": "text", "value": None},
+    ]
+    source.put(audit_id, {hid(10): {"value": [hid(101)]}}, content(yes_no(10, 100)), setup=setup)
+    run(in_tenant, make_handlers(source.read), simple("audit.submitted", tenant, audit_id))
+    rows = db_rows(
+        tenant,
+        "SELECT field_id, field_name, value_text FROM analytics.audit_fields"
+        " WHERE audit_id = %s ORDER BY field_id, value_text",
+        (audit_id,),
+    )
+    assert [(r["field_name"], r["value_text"]) for r in rows] == [
+        ("Rating", "4"),
+        ("Areas", "Kitchen"),
+        ("Areas", "Store"),
+    ]

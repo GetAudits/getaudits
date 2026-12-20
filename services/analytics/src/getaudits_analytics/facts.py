@@ -139,6 +139,24 @@ def answer_rows(content: Content, answers: dict[str, Any]) -> list[dict[str, Any
     return rows
 
 
+def field_rows(setup: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
+    """(field id, field name, value) per answered custom field value (007 T9): one per chosen
+    option of a multiple choice; numbers as written; empty answers left out."""
+    rows: dict[tuple[str, str], str] = {}
+    for answer in setup:
+        value = answer.get("value")
+        values = value if isinstance(value, list) else [value]
+        for one in values:
+            if isinstance(one, bool) or one is None:
+                continue
+            if isinstance(one, float) and one.is_integer():
+                one = int(one)
+            text = str(one).strip()[:TEXT_LIMIT].strip()
+            if text:
+                rows[(answer["fieldId"], text)] = str(answer.get("fieldName") or "")[:200]
+    return [(fid, name or "Field", text) for (fid, text), name in rows.items()]
+
+
 def incident_fields(content: Content, answers: dict[str, Any]) -> dict[str, str | None]:
     """Label and option id of the category, severity and classification answers (plan A10)."""
     out: dict[str, str | None] = {}
@@ -219,6 +237,12 @@ async def apply_submitted(cur: AsyncCursor, event: Event, read: ReadAudit) -> No
             "at": event.at,
         },
     )
+    for field_id, field_name, value in field_rows(audit.get("setup") or []):
+        await cur.execute(
+            "INSERT INTO analytics.audit_fields (tenant_id, audit_id, field_id, field_name,"
+            " value_text) VALUES (%s, %s, %s, %s, %s)",
+            (event.tenant_id, audit_id, field_id, field_name, value),
+        )
     for row in answer_rows(content, answers):
         await cur.execute(
             "INSERT INTO analytics.answer_facts (tenant_id, audit_id, question_id, checklist_id,"
