@@ -318,6 +318,15 @@
       "Content": {
         "additionalProperties": false,
         "properties": {
+          "kind": {
+            "default": "audit",
+            "enum": [
+              "audit",
+              "incident"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "pages": {
             "items": {
               "$ref": "#/components/schemas/Page"
@@ -510,6 +519,22 @@
             "pattern": "^[0-9a-f]{32}$",
             "title": "Id",
             "type": "string"
+          },
+          "incidentRole": {
+            "anyOf": [
+              {
+                "enum": [
+                  "category",
+                  "severity",
+                  "classification"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incidentrole"
           },
           "links": {
             "items": {
@@ -1752,6 +1777,22 @@
             "pattern": "^[0-9a-f]{32}$",
             "title": "Id",
             "type": "string"
+          },
+          "incidentRole": {
+            "anyOf": [
+              {
+                "enum": [
+                  "category",
+                  "severity",
+                  "classification"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incidentrole"
           },
           "links": {
             "items": {

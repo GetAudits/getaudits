@@ -29,7 +29,8 @@
         "defaultComments": [],
         "links": [],
         "options": [],
-        "type": "dropdown"
+        "type": "dropdown",
+        "incidentRole": null
       }
     },
     {
@@ -173,7 +174,8 @@
         "links": [],
         "options": [],
         "type": "single-choice",
-        "display": "button"
+        "display": "button",
+        "incidentRole": null
       }
     }
   ],

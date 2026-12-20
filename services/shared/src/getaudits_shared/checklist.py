@@ -136,13 +136,19 @@ class _ChoiceQuestion(_Question):
     options: Annotated[list[Option], Field(max_length=MAX_OPTIONS)] = Field(default_factory=list)
 
 
+IncidentRole = Literal["category", "severity", "classification"]
+
+
 class DropdownQuestion(_ChoiceQuestion):
     type: Literal["dropdown"]
+    # 007 FR-007-34: what this answer means on an incident form (plan A10).
+    incident_role: IncidentRole | None = None
 
 
 class SingleChoiceQuestion(_ChoiceQuestion):
     type: Literal["single-choice"]
     display: Literal["button", "radio"] = "button"
+    incident_role: IncidentRole | None = None
 
 
 class MultipleChoiceQuestion(_ChoiceQuestion):
@@ -190,12 +196,24 @@ class Page(_Model):
 
 class Content(_Model):
     scoring: bool = True
+    # 007 FR-007-34: an incident checklist records incidents through the audit flow.
+    kind: Literal["audit", "incident"] = "audit"
     pages: Annotated[list[Page], Field(max_length=MAX_PAGES)] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _question_limit(self) -> Content:
         if sum(1 for _ in walk(self)) > MAX_QUESTIONS:
             raise ValueError(f"a checklist holds at most {MAX_QUESTIONS} questions")
+        return self
+
+    @model_validator(mode="after")
+    def _incident_roles(self) -> Content:
+        roles = [r for r in (incident_role(p.question) for p in walk(self)) if r is not None]
+        if roles and self.kind != "incident":
+            raise ValueError("only an incident checklist can carry incident roles")
+        repeated = sorted({r for r in roles if roles.count(r) > 1})
+        if repeated:
+            raise ValueError(f"incident role {repeated[0]} is used by more than one question")
         return self
 
 
@@ -249,7 +267,7 @@ def _all_ids(content: Content) -> Iterator[str]:
             yield section.id
             for sub in section.subsections:
                 yield sub.id
-        for placed in walk(Content(pages=[page])):
+        for placed in walk(Content.model_construct(pages=[page])):  # already validated
             yield placed.question.id
             for opt in getattr(placed.question, "options", ()):
                 yield opt.id
@@ -340,7 +358,21 @@ def validate_for_publish(content: Content) -> list[Problem]:
         if not _range_ok(q):
             out.append(_problem("bad_range", "Check the minimum, maximum, step and default", at))
     out.extend(_condition_problems(content))
+    if content.kind == "incident" and not any(
+        incident_role(p.question) == "category" for p in placed
+    ):
+        out.append(
+            _problem(
+                "incident_category_missing",
+                "An incident form needs a single choice or dropdown question for the category",
+            )
+        )
     return out
+
+
+def incident_role(q: Question) -> str | None:
+    """The question's incident role, or None (only single choice and dropdown carry one)."""
+    return getattr(q, "incident_role", None)
 
 
 def _question_max(q: Question) -> float:
