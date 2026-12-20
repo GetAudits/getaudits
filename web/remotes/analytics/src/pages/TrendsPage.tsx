@@ -32,7 +32,11 @@ export function TrendsPage({ root }: { root: string }) {
   const q = query({ interval, pattern, choiceText: choiceText || undefined });
   const result = useResource((signal) => analyticsFetch<TrendsOut>(apiClient, "/trends", { query: q, signal }), q);
   const d = result.data;
-  const labels = d ? d.periods.map((p) => periodLabel(p, interval)) : [];
+  // Label the data with the interval it was counted by, not the one just chosen, so a
+  // response still loading is never shown under the wrong periods (CodeAnt review, PR #366).
+  const shown: "month" | "week" = d?.interval === "week" ? "week" : "month";
+  const labels = d ? d.periods.map((p) => periodLabel(p, shown)) : [];
+  const grouped = d ? d.series.length > d.chart.length : false;
 
   const submitText = (e: FormEvent) => {
     e.preventDefault();
@@ -57,7 +61,7 @@ export function TrendsPage({ root }: { root: string }) {
           options={PATTERNS.map((p) => ({ value: p, label: PATTERN_LABELS[p] }))}
           onChange={(e) => setPattern(e.target.value as (typeof PATTERNS)[number])}
         />
-        <form className="an-toolbar" onSubmit={submitText} role="search" aria-label="Search choices">
+        <form className="an-toolbar an-toolbar--inline" onSubmit={submitText} role="search" aria-label="Search choices">
           <TextField label="Choice text" value={draftText} maxLength={100} onChange={(e) => setDraftText(e.target.value)} />
           <Button type="submit">Search</Button>
         </form>
@@ -79,22 +83,23 @@ export function TrendsPage({ root }: { root: string }) {
         <EmptyState title="No answers for these filters" />
       ) : view === "chart" ? (
         <>
-          {d.truncated ? <p className="an-notice">The 10 most picked choices are drawn; the rest are grouped as Other.</p> : null}
+          {grouped ? <p className="an-notice">The 10 most picked choices are drawn; the rest are grouped as Other.</p> : null}
+          {d.truncated ? <p className="an-notice">Only the most picked choices are counted. Narrow the filters to see the rest.</p> : null}
           <LineChart
             title="Times picked"
             labels={labels}
-            periodHeader={interval === "month" ? "Month" : "Week"}
+            periodHeader={shown === "month" ? "Month" : "Week"}
             series={d.chart.map((s) => ({ name: s.label, points: s.counts }))}
           />
         </>
       ) : (
         <div className="an-table-wrap">
           <table className="ga-table">
-            <caption className="ga-visually-hidden">Times each choice was picked per {interval}</caption>
+            <caption className="ga-visually-hidden">Times each choice was picked per {shown}</caption>
             <thead>
               <tr>
                 <th scope="col">Choice</th>
-                <th scope="col">{interval === "month" ? "Month" : "Week"}</th>
+                <th scope="col">{shown === "month" ? "Month" : "Week"}</th>
                 <th scope="col" className="an-num">Times picked</th>
               </tr>
             </thead>

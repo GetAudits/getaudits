@@ -13,6 +13,9 @@ export const PAGES: { path: string; label: string }[] = [
   { path: "trends", label: "Trends" },
   { path: "performance", label: "Performance" },
   { path: "performance/auditors", label: "Performance analysis" },
+  { path: "actions", label: "Action plan" },
+  { path: "incidents", label: "Incidents" },
+  { path: "incidents/summary", label: "Incident summary" },
 ];
 
 const FILTER_KEYS = ["from", "to", "company", "checklist", "location", "locationTag", "field", "failedOnly"];

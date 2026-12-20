@@ -53,6 +53,15 @@ export const OPTIONS = {
   locationTags: [],
   fields: [{ id: hex(50), name: "Region", values: ["East", "West"] }],
   unavailable: [],
+  auditors: [
+    { id: hex(5), name: "Asha" },
+    { id: hex(6), name: "Ben" },
+  ],
+  assignees: [
+    { id: hex(20), name: "Uma" },
+    { id: hex(21), name: "Vik" },
+  ],
+  priorities: ["High", "Low"],
 };
 
 
@@ -145,10 +154,47 @@ export const AUDITORS = {
 
 export const SUMMARY_CSV = "\ufeffLocation,Audits completed\r\nNorth,3\r\n";
 
+
+export const ACTION_PLAN = {
+  counts: { open: 1, inProgress: 0, submitted: 0, overdue: 1, rejected: 0, closed: 1, averageDaysToClose: 2.5 },
+  items: [
+    { actionId: hex(30), number: "ACT-1", title: "Clean the floor", locationName: "North", auditId: hex(9), reportNo: "AUD-9", auditDate: "2027-01-04", status: "open", assignees: ["Uma"], priority: "High", dueAt: "2027-01-05T12:00:00Z", timeZone: "UTC", delayedBy: 1, requestedDueAt: null },
+    { actionId: hex(31), number: "ACT-2", title: "Fix the door", locationName: "North", auditId: null, reportNo: null, auditDate: null, status: "closed", assignees: ["Vik"], priority: "Low", dueAt: null, timeZone: null, delayedBy: null, requestedDueAt: null },
+  ],
+  total: 2,
+  totalPages: 1,
+  page: 1,
+  size: 25,
+};
+
+const count = (id: string | null, label: string | null, n: number) => ({ id, label, count: n });
+
+export const INCIDENTS = {
+  byCategory: [count("fire", "Fire", 2), count("slip", "Slip", 1)],
+  bySeverity: [count("high", "High", 1), count("low", "Low", 2)],
+  byClassification: [count(null, null, 3)],
+  byLocation: [count(hex(3), "North", 3)],
+  items: [
+    { auditId: hex(40), reportNo: "INC-1", auditDate: "2027-01-03", locationName: "North", checklistName: "Incident", category: "Fire", severity: "High", classification: null, reporter: "Asha", status: "submitted" },
+    { auditId: hex(41), reportNo: "INC-2", auditDate: "2027-01-02", locationName: "North", checklistName: "Incident", category: "Fire", severity: "Low", classification: null, reporter: "Asha", status: "submitted" },
+    { auditId: hex(42), reportNo: "INC-3", auditDate: "2027-01-01", locationName: "North", checklistName: "Incident", category: "Slip", severity: "Low", classification: null, reporter: "Ben", status: "submitted" },
+  ],
+  total: 3,
+  totalPages: 1,
+  page: 1,
+  size: 25,
+};
+
+export const INCIDENT_SUMMARY = {
+  groupBy: "company",
+  items: [{ id: hex(100), name: "Acme", total: 3, byCategory: [count("fire", "Fire", 2), count("slip", "Slip", 1)], bySeverity: [count("low", "Low", 2)] }],
+};
+
 /** A fake analytics service: home, options and a layout kept per test like the real one. */
 export function fakeAnalytics(options: { home?: () => Response; options?: Record<string, unknown> } = {}) {
   const calls: Call[] = [];
   let layout = { visible: [...PANELS], hidden: [] as string[] };
+  const reminded = new Set<string>();
   function handle(c: Call): Response {
     if (c.method === "GET" && c.path === "/api/analytics/home") return options.home ? options.home() : json(200, homeModel());
     if (c.method === "GET" && c.path === "/api/analytics/options") return json(200, { ...OPTIONS, ...(options.options ?? {}) });
@@ -171,6 +217,19 @@ export function fakeAnalytics(options: { home?: () => Response; options?: Record
       const chosen = c.query.getAll("auditor");
       return json(200, { items: chosen.length ? AUDITORS.items.filter((a) => chosen.includes(a.auditorId)) : AUDITORS.items });
     }
+    if (c.method === "GET" && c.path === "/api/analytics/actions") return json(200, ACTION_PLAN);
+    if (c.method === "POST" && c.path.startsWith("/api/actions/actions/") && c.path.endsWith("/remind")) {
+      const id = c.path.split("/")[4] ?? "";
+      if (reminded.has(id)) return json(429, { error: { code: "reminder_too_soon", message: "A reminder was sent less than an hour ago", details: null, requestId: "t" } });
+      reminded.add(id);
+      return new Response(null, { status: 204 });
+    }
+    if (c.method === "GET" && c.path === "/api/analytics/incidents") {
+      const category = c.query.get("category");
+      const items = category ? INCIDENTS.items.filter((i) => i.category?.toLowerCase() === category) : INCIDENTS.items;
+      return json(200, { ...INCIDENTS, items, total: items.length });
+    }
+    if (c.method === "GET" && c.path === "/api/analytics/incidents/summary") return json(200, { ...INCIDENT_SUMMARY, groupBy: c.query.get("groupBy") ?? "company" });
     return json(404, { error: { code: "not_found", message: `No route ${c.method} ${c.path}`, details: null, requestId: "t" } });
   }
   const apiClient: ApiClient = {

@@ -38,11 +38,11 @@ export function QuestionPage({ root }: { root: string }) {
       ) : (
         <>
           <dl className="an-figures">
-            <div><dt>Answered</dt><dd>{d.answered}</dd></div>
-            <div><dt>Failed</dt><dd>{d.failed}</dd></div>
-            <div><dt>Not applicable</dt><dd>{d.notApplicable}</dd></div>
-            <div><dt>Failure rate</dt><dd>{pct(d.failureRate)}</dd></div>
-            <div><dt>Average score</dt><dd>{num(d.averageScore)}</dd></div>
+            <div className="an-figures__item"><dt>Answered</dt><dd>{d.answered}</dd></div>
+            <div className="an-figures__item"><dt>Failed</dt><dd>{d.failed}</dd></div>
+            <div className="an-figures__item"><dt>Not applicable</dt><dd>{d.notApplicable}</dd></div>
+            <div className="an-figures__item"><dt>Failure rate</dt><dd>{pct(d.failureRate)}</dd></div>
+            <div className="an-figures__item"><dt>Average score</dt><dd>{num(d.averageScore)}</dd></div>
           </dl>
           <BarChart
             title="Answers"

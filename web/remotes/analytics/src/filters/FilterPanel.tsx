@@ -26,7 +26,8 @@ export function MultiPick({
   const shown = useMemo(() => {
     const t = text.trim().toLowerCase();
     const known = new Set(choices.map((c) => c.id));
-    const missing = chosen.filter((id) => !known.has(id)).map((id) => ({ id, name: GONE }));
+    const gone = chosen.filter((id) => !known.has(id));
+    const missing = gone.map((id, i) => ({ id, name: gone.length > 1 ? `${GONE} (${i + 1})` : GONE }));
     const all = [...choices, ...missing];
     return t ? all.filter((c) => chosen.includes(c.id) || (c.name ?? "").toLowerCase().includes(t)) : all;
   }, [choices, chosen, text]);

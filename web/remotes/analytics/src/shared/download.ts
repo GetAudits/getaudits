@@ -27,8 +27,10 @@ export async function saveCsv(apiClient: ApiClient, path: string, query: string,
     }
     throw new ApiFailure(toProblem(parsed, res));
   }
-  const text = await res.text();
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  // The bytes as sent, so the byte order mark spreadsheets use to detect UTF-8 is kept
+  // (`res.text()` would drop it; CodeAnt review, PR #366).
+  const bytes = await res.arrayBuffer();
+  const url = URL.createObjectURL(new Blob([bytes], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = fileName;

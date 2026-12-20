@@ -13,6 +13,9 @@ const SummaryPage = lazy(() => import("./pages/SummaryPage").then((m) => ({ defa
 const TrendsPage = lazy(() => import("./pages/TrendsPage").then((m) => ({ default: m.TrendsPage })));
 const PerformancePage = lazy(() => import("./pages/PerformancePage").then((m) => ({ default: m.PerformancePage })));
 const AuditorsPage = lazy(() => import("./pages/AuditorsPage").then((m) => ({ default: m.AuditorsPage })));
+const ActionPlanPage = lazy(() => import("./pages/ActionPlanPage").then((m) => ({ default: m.ActionPlanPage })));
+const IncidentsPage = lazy(() => import("./pages/IncidentsPage").then((m) => ({ default: m.IncidentsPage })));
+const IncidentSummaryPage = lazy(() => import("./pages/IncidentSummaryPage").then((m) => ({ default: m.IncidentSummaryPage })));
 
 /**
  * The module's root path, for example "/analytics/". The host mounts the module on a splat route,
@@ -48,6 +51,9 @@ export default function App() {
       <Route path="trends" element={<Lazy><TrendsPage root={root} /></Lazy>} />
       <Route path="performance" element={<Lazy><PerformancePage root={root} /></Lazy>} />
       <Route path="performance/auditors" element={<Lazy><AuditorsPage root={root} /></Lazy>} />
+      <Route path="actions" element={<Lazy><ActionPlanPage root={root} /></Lazy>} />
+      <Route path="incidents" element={<Lazy><IncidentsPage root={root} /></Lazy>} />
+      <Route path="incidents/summary" element={<Lazy><IncidentSummaryPage root={root} /></Lazy>} />
       <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to home</Link>} />} />
     </Routes>
   );

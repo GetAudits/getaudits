@@ -12,9 +12,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from getaudits_shared.errors import ApiError
 from psycopg import sql
+from pydantic import Field
 
-from getaudits_analytics.access import VIEW, Context
+from getaudits_analytics.access import ACTIONS_FEATURE, ACTIONS_VIEW, VIEW, Context
 from getaudits_analytics.internal import call
+from getaudits_analytics.routes.actions import ACTIONS_FROM, action_capsule_sql
 from getaudits_analytics.routes.common import Camel
 from getaudits_analytics.scope import LOCATIONS_PAGE, scope_sql
 
@@ -47,6 +49,11 @@ class Options(Camel):
     location_tags: list[NamedChoice]
     fields: list[FieldChoice]
     unavailable: list[str]
+    # 007 T20: the auditors of the user's audits (performance analysis, incident reporter) and,
+    # with action access, the assignees and priorities of the user's actions (action plan).
+    auditors: list[NamedChoice] = Field(default_factory=list)
+    assignees: list[NamedChoice] = Field(default_factory=list)
+    priorities: list[str] = Field(default_factory=list)
 
 
 @router.get(
@@ -137,7 +144,45 @@ async def options(ctx: Context, request: Request) -> Options:
         (NamedChoice(id=i, name=n) for i, n in tags.items()),
         key=lambda c: ((c.name or "").lower(), c.id),
     )
+    await cur.execute(
+        sql.SQL(
+            "SELECT DISTINCT ON (a.auditor_id) a.auditor_id AS id, a.auditor_name AS name"
+            " FROM analytics.audit_facts a WHERE {scope} AND a.auditor_id IS NOT NULL"
+            " ORDER BY a.auditor_id, a.changed_at DESC"
+        ).format(scope=scope)
+    )
+    auditors = sorted(
+        (NamedChoice(**r) for r in await cur.fetchall()),
+        key=lambda c: ((c.name or "").lower(), c.id),
+    )
+    assignees: list[NamedChoice] = []
+    priorities: list[str] = []
+    action_capsules = ctx.capsules(ACTIONS_VIEW, ACTIONS_FEATURE)
+    if action_capsules:
+        action_scope = sql.SQL("NOT f.archived AND ({})").format(
+            sql.SQL(" OR ").join(action_capsule_sql(c) for c in action_capsules)
+        )
+        await cur.execute(
+            sql.SQL(
+                "SELECT DISTINCT ON (x.id) x.id, x.name FROM {src},"
+                " unnest(f.assignee_ids, f.assignee_names) AS x(id, name)"
+                " WHERE {where} AND x.id IS NOT NULL ORDER BY x.id, f.changed_at DESC"
+            ).format(src=ACTIONS_FROM, where=action_scope)
+        )
+        assignees = sorted(
+            (NamedChoice(**r) for r in await cur.fetchall()),
+            key=lambda c: ((c.name or "").lower(), c.id),
+        )
+        await cur.execute(
+            sql.SQL(
+                "SELECT DISTINCT f.priority FROM {src} WHERE {where} AND f.priority IS NOT NULL"
+            ).format(src=ACTIONS_FROM, where=action_scope)
+        )
+        priorities = sorted((r["priority"] for r in await cur.fetchall()), key=str.lower)
     return Options(
+        auditors=auditors,
+        assignees=assignees,
+        priorities=priorities,
         companies=companies,
         checklists=checklists,
         locations=locations,
