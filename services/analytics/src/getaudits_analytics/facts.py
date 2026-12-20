@@ -87,6 +87,25 @@ async def apply_started(cur: AsyncCursor, event: Event) -> None:
     )
 
 
+async def apply_approval(cur: AsyncCursor, event: Event) -> None:
+    """009 T4 (FR-009-04): an audit's approval state. A later approval of the audit replaces an
+    earlier one; within one approval, an end (approved, rejected, cancelled) is never undone by
+    a late level event."""
+    data = event.data
+    if data.get("kind") != "audit":
+        return
+    status = data.get("outcome") or "pending"
+    await cur.execute(
+        "INSERT INTO analytics.approval_states AS s (tenant_id, audit_id, approval_id, status,"
+        " changed_at) VALUES (%s, %s, %s, %s, %s)"
+        " ON CONFLICT (tenant_id, audit_id) DO UPDATE SET approval_id = excluded.approval_id,"
+        " status = excluded.status, changed_at = excluded.changed_at"
+        " WHERE (s.approval_id = excluded.approval_id AND s.status = 'pending')"
+        "    OR (s.approval_id <> excluded.approval_id AND s.changed_at <= excluded.changed_at)",
+        (event.tenant_id, data["record_id"], data["approval_id"], status, event.at),
+    )
+
+
 async def remove_audit(cur: AsyncCursor, audit_id: str, at: datetime) -> None:
     await cur.execute(
         "DELETE FROM analytics.audit_facts WHERE audit_id = %s AND changed_at <= %s",

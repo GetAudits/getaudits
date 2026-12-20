@@ -214,3 +214,13 @@ def test_health_and_me(api, tenant):
     me = api.client.get("/api/workflows/me", headers=api.as_user(tenant)).json()
     assert me == {"userId": "1" * 32, "userName": "Ada Lovelace", "tenantId": tenant}
     assert api.client.get(BASE).status_code == 401
+
+
+def test_search_matches_underscore_literally(api, tenant):
+    """CodeAnt on #404: `_` in a search is a character, not a wildcard."""
+    h = api.as_user(tenant)
+    for name in ("a_b checks", "axb checks"):
+        res = api.client.post(BASE, json=audit_workflow(name=name), headers=h)
+        assert res.status_code == 201, res.text
+    found = api.client.get(BASE, params={"search": "a_b"}, headers=h).json()
+    assert [w["name"] for w in found["items"]] == ["a_b checks"]

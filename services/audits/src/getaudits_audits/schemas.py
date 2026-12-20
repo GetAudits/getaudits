@@ -138,6 +138,9 @@ class LinkOut(_Camel):
     url: str
 
 
+ApprovalStatus = Literal["none", "pending", "approved", "rejected"]
+
+
 class AuditOut(_Camel):
     id: str
     report_no: str
@@ -169,6 +172,8 @@ class AuditOut(_Camel):
     submitted_by_name: str | None = None
     reopened_count: int
     updated_at: datetime
+    # 009 T4 (FR-009-04): "pending" shows as Pending approval; none when no workflow held it.
+    approval_status: ApprovalStatus = "none"
     content: dict[str, Any]
     attachments: list[AttachmentOut] = []
 
@@ -202,6 +207,7 @@ class AuditRow(_Camel):
     percentage: float | None
     rating: Rating
     failed_count: int
+    approval_status: ApprovalStatus = "none"
 
 
 class AuditPage(_Camel):

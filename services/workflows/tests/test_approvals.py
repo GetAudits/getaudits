@@ -313,6 +313,9 @@ def test_two_levels_hold_a_low_score_until_both_approve(stack, tenant, db_rows):
     assert (res.json()["level"], res.json()["approverIds"]) == (2, [R1, R2])
     res = decide(stack, tenant, got["id"], R1)
     assert (res.json()["status"], res.json()["level"]) == ("pending", 2)
+    # R1 has approved this "all" level: no longer offered; R2 still is (CodeAnt on #404).
+    assert res.json()["canDecide"] is False
+    assert for_record(stack, tenant, "audit", low, user=R2).json()["canDecide"] is True
     assert decide(stack, tenant, got["id"], R1).json()["error"]["code"] == "already_decided"
     res = decide(stack, tenant, got["id"], R2)
     assert res.json()["status"] == "approved", res.text
@@ -577,3 +580,19 @@ def test_permissions_reach_and_tenants(stack, tenant):
     assert api.client.get(f"{BASE}/approvals", headers=stranger).json()["total"] == 0
     assert for_record(stack, other, "audit", audit).status_code == 404
     assert api.client.get(f"{BASE}/approvals/nope", headers=outsider).status_code == 404
+
+
+def test_a_checklist_tag_limit_reaches_approvals_of_its_tags(stack, tenant):
+    """CodeAnt on #404: a tag-limited capsule sees approvals of audits whose checklist carries
+    its tag, not others; workflows name no tags, so it sets none up."""
+    make_workflow(stack, tenant)
+    tagged, plain = new_id(), new_id()
+    tag = "7a" * 16
+    deliver(stack, tenant, "audit.submitted", submitted_audit(tagged, tag_ids=[tag]))
+    deliver(stack, tenant, "audit.submitted", submitted_audit(plain, tag_ids=["7b" * 16]))
+    api = stack["api"]
+    by_tag = as_person(stack, tenant, OUTSIDER, checklist_tag_ids=[tag])
+    listed = api.client.get(f"{BASE}/approvals", headers=by_tag).json()
+    assert [i["recordId"] for i in listed["items"]] == [tagged]
+    wf = api.as_user(tenant, checklist_tag_ids=[tag])
+    assert api.client.get(f"{BASE}/workflows", headers=wf).json()["total"] == 0

@@ -355,6 +355,17 @@
             "title": "Answers",
             "type": "object"
           },
+          "approvalStatus": {
+            "default": "none",
+            "enum": [
+              "none",
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Approvalstatus",
+            "type": "string"
+          },
           "archiveReason": {
             "anyOf": [
               {
@@ -605,6 +616,17 @@
       "AuditRow": {
         "description": "One row of the audits list (FR-005-22).",
         "properties": {
+          "approvalStatus": {
+            "default": "none",
+            "enum": [
+              "none",
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Approvalstatus",
+            "type": "string"
+          },
           "archived": {
             "title": "Archived",
             "type": "boolean"

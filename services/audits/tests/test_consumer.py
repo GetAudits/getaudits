@@ -46,7 +46,12 @@ def handle(in_tenant, ev: Event):
 
 
 def test_handlers_cover_the_kinds_audits_consumes():
-    assert set(HANDLERS) == {"checklist.changed", "occurrence.link_refused"}
+    assert set(HANDLERS) == {
+        "checklist.changed",
+        "occurrence.link_refused",
+        "approval.started",
+        "approval.decided",
+    }
 
 
 def test_checklist_changed_stores_the_state_and_the_version(tenant, in_tenant, db_rows):

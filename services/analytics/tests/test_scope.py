@@ -212,3 +212,49 @@ def test_failed_only_keeps_audits_with_a_failed_answer(in_tenant, db_rows, tenan
     add_audit(db_rows, tenant, SITE_2)
     filters = Filters(JANUARY.date_from, JANUARY.date_to, failed_only=True)
     assert select(in_tenant, tenant, [capsule()], filters)["ids"] == [failed]
+
+
+def _approval(in_tenant, tenant, audit, approval, outcome=None, at=AT) -> None:
+    from getaudits_analytics.facts import apply_approval
+    from getaudits_shared.events import Event
+
+    event = Event(
+        id=new_id(),
+        kind="approval.decided" if outcome else "approval.started",
+        tenant_id=tenant,
+        at=at,
+        producer="workflows",
+        data={
+            "approval_id": approval,
+            "kind": "audit",
+            "record_id": audit,
+            **({"outcome": outcome} if outcome else {"change": "started"}),
+        },
+    )
+    in_tenant(tenant, lambda cur: apply_approval(cur, event))
+
+
+def test_pending_approval_is_out_of_scores_and_counts_only_with_in_progress(
+    in_tenant, db_rows, tenant
+):
+    """009 FR-009-04: a held audit is out of scores; in volume only with in progress on."""
+    add_audit(db_rows, tenant, SITE_1, percentage=60)
+    held = add_audit(db_rows, tenant, SITE_2, percentage=100)
+    approval = new_id()
+    _approval(in_tenant, tenant, held, approval)
+    everyone = [capsule()]
+    assert select(in_tenant, tenant, everyone)["n"] == 1
+    set_in_progress(db_rows, tenant, True)
+    assert select(in_tenant, tenant, everyone)["n"] == 2
+    scores = select(in_tenant, tenant, everyone, scores=True)
+    assert scores["n"] == 1 and float(scores["avg"]) == 60
+    # A late level event never undoes the end of the approval.
+    _approval(in_tenant, tenant, held, approval, "approved")
+    _approval(in_tenant, tenant, held, approval)
+    scores = select(in_tenant, tenant, everyone, scores=True)
+    assert scores["n"] == 2 and float(scores["avg"]) == 80
+    # A later approval of the same audit holds it again; an older one's events do not.
+    newer = new_id()
+    _approval(in_tenant, tenant, held, newer, at=AT.replace(hour=13))
+    _approval(in_tenant, tenant, held, approval, "approved")
+    assert select(in_tenant, tenant, everyone, scores=True)["n"] == 1

@@ -69,6 +69,7 @@ def test_list_shows_the_columns_and_hides_archived(api, tenant, in_tenant):
         "percentage": 100,
         "rating": "good",
         "failedCount": 0,
+        "approvalStatus": "none",
     }
     assert ids(listed(api, tenant, archived="true")) == [w["c"]]
 

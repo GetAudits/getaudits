@@ -55,6 +55,17 @@ SYSTEM: dict[str, tuple[str, str, str]] = {
         "Audit submitted",
         "A scheduled audit is submitted (to the occurrence's assignees)",
     ),
+    # 009 T4 (FR-009-07): sent for audits and actions; each notice names its own feature.
+    "approval_waiting": (
+        "audits",
+        "Approval waiting",
+        "An audit or action waits for your approval, and once more if it is overdue",
+    ),
+    "approval_decided": (
+        "audits",
+        "Approval decided",
+        "Your audit or action is approved or rejected (to the submitter)",
+    ),
 }
 ALL_CHANNELS = (IN_APP, EMAIL)
 # action.changed `change` to the system key and who is told.
@@ -129,6 +140,12 @@ def _people_of(data: dict[str, Any], who: str) -> list[str]:
     return assignees + raiser
 
 
+def _record_link(data: dict[str, Any]) -> str:
+    """The audit or action page an approval is about."""
+    kind = "audits" if data.get("kind") == "audit" else "actions"
+    return f"/{kind}/{data.get('record_id', '')}"
+
+
 class Notifier:
     def __init__(self, platform: Platform, sender: Sender, origin: str | None) -> None:
         self.platform = platform
@@ -147,13 +164,15 @@ class Notifier:
         lines: list[str],
         link: str,
         now: datetime,
+        feature: str | None = None,
     ) -> Result:
         setting = await system_setting(cur, key)
         user_ids = [u for u in dict.fromkeys(user_ids) if u != actor]
         if not setting.enabled or not setting.channels or not user_ids:
             return Result()
         people = await self.platform.people(tenant_id, users=user_ids)
-        feature, name, _ = SYSTEM[key]
+        default_feature, name, _ = SYSTEM[key]
+        feature = feature or default_feature
         notice = Notice(
             event_id=event_id,
             key=key,
@@ -191,6 +210,65 @@ class Notifier:
             lines,
             f"/actions/{data['action_id']}",
             now,
+        )
+
+    async def approval_started(
+        self, cur: AsyncCursor, tenant_id: str, event_id: str, data: dict[str, Any], now: datetime
+    ) -> Result:
+        """FR-009-07: a level's approvers hear it waits, and once more when it is overdue."""
+        kind, ref = data.get("kind"), data.get("reference") or ""
+        what = "Audit" if kind == "audit" else "Action"
+        overdue = data.get("change") == "overdue"
+        title = f"{'Approval overdue' if overdue else 'Approval waiting'}: {what} {ref}".strip()
+        lines = [
+            f"{what} {ref} waits for your approval ({data.get('workflow_name', '')},"
+            f" level {data.get('level')} of {data.get('levels')}).",
+            f"Due {data.get('due_at', '')} (UTC)",
+        ]
+        if data.get("submitted_by_name"):
+            lines.append(f"Submitted by {data['submitted_by_name']}")
+        return await self._system(
+            cur,
+            tenant_id,
+            event_id,
+            "approval_waiting",
+            list(data.get("approver_ids") or []),
+            data.get("submitted_by"),
+            title,
+            lines,
+            _record_link(data),
+            now,
+            feature="audits" if kind == "audit" else "actions",
+        )
+
+    async def approval_decided(
+        self, cur: AsyncCursor, tenant_id: str, event_id: str, data: dict[str, Any], now: datetime
+    ) -> Result:
+        """FR-009-06, 07; AC-009-03: the submitter hears the outcome, with a rejection's reason."""
+        outcome = data.get("outcome")
+        if outcome not in ("approved", "rejected") or not data.get("submitted_by"):
+            return Result()
+        kind, ref = data.get("kind"), data.get("reference") or ""
+        what = "Audit" if kind == "audit" else "Action"
+        title = f"{what} {ref} {outcome}".replace("  ", " ")
+        lines = [f"{what} {ref} was {outcome} in {data.get('workflow_name', 'approval')}."]
+        if outcome == "rejected":
+            again = "reopened" if kind == "audit" else "sent back to its assignees"
+            lines.append(f"Reason: {data.get('comment') or 'none given'}. It is {again}.")
+        if data.get("user_name"):
+            lines.append(f"Decided by {data['user_name']}")
+        return await self._system(
+            cur,
+            tenant_id,
+            event_id,
+            "approval_decided",
+            [data["submitted_by"]],
+            data.get("user_id"),
+            title,
+            lines,
+            _record_link(data),
+            now,
+            feature="audits" if kind == "audit" else "actions",
         )
 
     async def occurrence_changed(

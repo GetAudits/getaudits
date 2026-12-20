@@ -42,7 +42,7 @@ AUDIT_COLUMNS = (
     " a.checklist_name, a.department_ids, a.tag_ids, a.version_id, a.version_number,"
     " a.occurrence_id, a.auditor_id, a.auditor_name, a.audit_date, a.revision, a.score,"
     " a.max_score, a.percentage, a.failed_count, a.setup, a.answers, a.started_at,"
-    " a.submitted_at, a.submitted_by_name, a.reopened_count, a.updated_at"
+    " a.submitted_at, a.submitted_by_name, a.reopened_count, a.updated_at, a.approval_status"
 )
 
 
@@ -147,6 +147,7 @@ def to_out(row: dict[str, Any], attachments: list[AttachmentOut] | None = None) 
         submitted_by_name=row["submitted_by_name"],
         reopened_count=row["reopened_count"],
         updated_at=row["updated_at"],
+        approval_status=row["approval_status"],
         content=row["content"],
         attachments=attachments or [],
     )

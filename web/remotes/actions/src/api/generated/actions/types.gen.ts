@@ -69,6 +69,10 @@ export type ActionOut = {
      */
     actionType: string;
     /**
+     * Approvalstatus
+     */
+    approvalStatus?: 'none' | 'pending' | 'approved' | 'rejected';
+    /**
      * Archived
      */
     archived: boolean;

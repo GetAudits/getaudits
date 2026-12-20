@@ -10,6 +10,11 @@ inbox) in the event's tenant transaction.
 - `audit.reopened`: the copy is withdrawn until the audit is submitted again; open actions of
   the audit get a note in their activity log.
 - `audit.archived`: the copy is withdrawn (or put back, on restore); actions get a note.
+- `approval.started` and `approval.decided` (009 T4; plan A3; FR-009-04, 06, 07): a submitted
+  action is held pending approval (its reviewer cannot close or reject it), then approved (the
+  reviewer closes it as usual), released when the approval was cancelled, or, on a rejection,
+  sent back to its assignees with the approver's comment (`action.changed`, change
+  `rejected`). Each step writes the action's activity log.
 
     uvicorn getaudits_actions.consumer_app:app     GETAUDITS_DATABASE_URL from the environment,
                                                    GETAUDITS_PLATFORM_FUNCTION or _INVOKE_URL
@@ -29,7 +34,17 @@ from psycopg.types.json import Jsonb
 
 from getaudits_actions import matching
 from getaudits_actions.platform import Platform, Transport, transport_from_env
-from getaudits_actions.raising import Actor, AuditRef, Draft, Place, raise_action
+from getaudits_actions.raising import (
+    REJECTED,
+    SUBMITTED,
+    Actor,
+    AuditRef,
+    Draft,
+    Place,
+    raise_action,
+    send_changed,
+)
+from getaudits_actions.routes.actions import assignees_of
 from getaudits_actions.routes.configurations import ensure_default
 
 AUTOMATIC = "Automatic"
@@ -55,6 +70,103 @@ async def _note(cur: AsyncCursor, event: Event, action: str, after: dict[str, An
                 Jsonb({"auditId": data["audit_id"], **after}),
             ),
         )
+
+
+async def _log_action(
+    cur: AsyncCursor,
+    event: Event,
+    action: str,
+    action_id: str,
+    after: dict[str, Any],
+    before: dict[str, Any] | None = None,
+) -> None:
+    data = event.data
+    await cur.execute(
+        "INSERT INTO actions.activity_log (id, tenant_id, user_id, user_name, at, action,"
+        " entity_type, entity_id, before, after) VALUES (%s, %s, %s, %s, %s, %s, 'action',"
+        " %s, %s, %s)",
+        (
+            new_id(),
+            event.tenant_id,
+            data.get("user_id"),
+            data.get("user_name"),
+            event.at,
+            action,
+            action_id,
+            Jsonb(before) if before is not None else None,
+            Jsonb(after),
+        ),
+    )
+
+
+async def approval_started(cur: AsyncCursor, event: Event) -> None:
+    data = event.data
+    if data.get("kind") != "action":
+        return
+    approval = data["approval_id"]
+    await cur.execute(
+        "UPDATE actions.actions SET approval_status = 'pending', approval_id = %s"
+        " WHERE id = %s AND status = %s AND NOT archived"
+        " AND (approval_id IS NULL OR approval_id <> %s OR approval_status = 'pending')"
+        " RETURNING id",
+        (approval, data["record_id"], SUBMITTED, approval),
+    )
+    if await cur.fetchone() is None or data.get("change") == "overdue":
+        return
+    await _log_action(
+        cur,
+        event,
+        "approval_level",
+        data["record_id"],
+        {
+            "approvalStatus": "pending",
+            "workflowName": data.get("workflow_name"),
+            "level": data.get("level"),
+            "levels": data.get("levels"),
+        },
+    )
+
+
+async def approval_decided(cur: AsyncCursor, event: Event) -> None:
+    data = event.data
+    if data.get("kind") != "action":
+        return
+    outcome, approval, action_id = data["outcome"], data["approval_id"], data["record_id"]
+    status = {"approved": "approved", "rejected": "rejected", "cancelled": "none"}[outcome]
+    await cur.execute(
+        "UPDATE actions.actions SET approval_status = %s, approval_id = %s"
+        " WHERE id = %s AND (approval_id IS NULL OR approval_id = %s)"
+        " AND approval_status IN ('none', 'pending') RETURNING status, archived",
+        (status, approval, action_id, approval),
+    )
+    row = await cur.fetchone()
+    if row is None:
+        return
+    after: dict[str, Any] = {"approvalStatus": status, "workflowName": data.get("workflow_name")}
+    if data.get("comment"):
+        after["comment"] = data["comment"]
+    await _log_action(cur, event, f"approval_{outcome}", action_id, after)
+    if outcome != "rejected" or row["status"] != SUBMITTED or row["archived"]:
+        return
+    # FR-009-06: a rejection sends the action back with the comment (006 reject).
+    reason = data.get("comment") or "Rejected in approval"
+    await cur.execute(
+        "UPDATE actions.actions SET status = %s, rejected_reason = %s, revision = revision + 1,"
+        " updated_at = %s WHERE id = %s RETURNING *",
+        (REJECTED, reason, event.at, action_id),
+    )
+    new = await cur.fetchone()
+    await _log_action(
+        cur,
+        event,
+        "reject",
+        action_id,
+        {"status": "rejected", "reason": reason},
+        {"status": "submitted"},
+    )
+    assignees = (await assignees_of(cur, [action_id]))[action_id]
+    actor = Actor(user_id=data.get("user_id"), name=data.get("user_name") or "Approval")
+    await send_changed(cur, new, assignees, "rejected", actor, {"reason": reason})
 
 
 def make_handlers(transport: Transport | None) -> dict[str, Handler]:
@@ -146,7 +258,13 @@ def make_handlers(transport: Transport | None) -> dict[str, Handler]:
             {"reason": data.get("reason", "")},
         )
 
-    return {"audit.submitted": submitted, "audit.reopened": reopened, "audit.archived": archived}
+    return {
+        "audit.submitted": submitted,
+        "audit.reopened": reopened,
+        "audit.archived": archived,
+        "approval.started": approval_started,
+        "approval.decided": approval_decided,
+    }
 
 
 def create_actions_consumer_app(transport: Transport | None = None, **kwargs: Any) -> FastAPI:

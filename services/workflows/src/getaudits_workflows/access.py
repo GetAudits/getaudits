@@ -9,7 +9,8 @@ A workflow is in a capsule's reach when the capsule covers its whole scope: a ca
 some companies reaches a workflow only if the workflow names companies, all of them inside the
 capsule's; the same for locations and for checklists. So a person whose access is limited never
 sees or sets up a workflow that reaches past it, and one that applies to everything needs an
-unrestricted capsule.
+unrestricted capsule. A capsule limited by checklist tags reaches an approval whose audit's
+checklist carries one of its tags; workflows name no tags, so it sets up none.
 """
 
 from collections.abc import AsyncIterator, Callable, Iterable
@@ -54,7 +55,13 @@ def reaches(capsule: GrantCapsule, scope: "Scope") -> bool:
     by_department = bool(capsule.department_ids) and _within(
         capsule.department_ids, scope.department_ids
     )
-    return by_id or by_department
+    # A tag limit reaches what carries its tags: an approval of an audit knows the checklist's
+    # tags; a workflow names checklists, not tags, so set up needs a capsule not limited by tags
+    # (CodeAnt on #404).
+    by_tag = bool(capsule.checklist_tag_ids) and bool(
+        set(scope.checklist_tag_ids) & set(capsule.checklist_tag_ids)
+    )
+    return by_id or by_department or by_tag
 
 
 @dataclass(frozen=True)
@@ -63,6 +70,7 @@ class Scope:
     location_ids: tuple[str, ...] = ()
     checklist_ids: tuple[str, ...] = ()
     department_ids: tuple[str, ...] = ()
+    checklist_tag_ids: tuple[str, ...] = ()
 
 
 @dataclass

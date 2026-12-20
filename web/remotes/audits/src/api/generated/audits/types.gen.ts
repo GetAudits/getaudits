@@ -219,6 +219,10 @@ export type AuditOut = {
         [key: string]: Answer;
     };
     /**
+     * Approvalstatus
+     */
+    approvalStatus?: 'none' | 'pending' | 'approved' | 'rejected';
+    /**
      * Archivereason
      */
     archiveReason?: string | null;
@@ -371,6 +375,10 @@ export type AuditPage = {
  * One row of the audits list (FR-005-22).
  */
 export type AuditRow = {
+    /**
+     * Approvalstatus
+     */
+    approvalStatus?: 'none' | 'pending' | 'approved' | 'rejected';
     /**
      * Archived
      */

@@ -40,10 +40,11 @@ ROUTES: dict[str, tuple[str, ...]] = {
     "report.ready": ("notifications",),
     # reports makes its current PDFs again when report settings change (006 T21).
     "report.settings_changed": ("reports",),
-    # 009 (plan A2). Known now so producers can send them; each consumer joins when its consumer
-    # app exists. Approvals: workflows to audits, actions, notifications and analytics (group 1).
-    "approval.started": (),
-    "approval.decided": (),
+    # 009 (plan A2). Approvals, from workflows (009 T4): audits and actions hold the record and
+    # apply the outcome, notifications tells approvers and submitters, analytics keeps pending
+    # audits out of scores.
+    "approval.started": ("audits", "actions", "notifications", "analytics"),
+    "approval.decided": ("audits", "actions", "notifications", "analytics"),
     # Evidence files: audits and actions to the media gallery (group 2).
     "media.added": (),
     "media.removed": (),

@@ -112,6 +112,7 @@ class Api:
         location_ids: list[str] | None = None,
         checklist_ids: list[str] | None = None,
         departments: list[str] | None = None,
+        checklist_tag_ids: list[str] | None = None,
         user_id: str = "1" * 32,
         name: str = "Ada Lovelace",
     ) -> dict:
@@ -140,6 +141,7 @@ class Api:
                         location_ids=location_ids or [],
                         checklist_ids=checklist_ids or [],
                         department_ids=departments or [],
+                        checklist_tag_ids=checklist_tag_ids or [],
                     )
                 ],
             ),
