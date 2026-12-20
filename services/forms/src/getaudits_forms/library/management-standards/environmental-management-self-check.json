@@ -1,0 +1,384 @@
+{
+  "id": "environmental-management-self-check",
+  "industry": "management-standards",
+  "name": "Environmental management self check (ISO 14001 themes)",
+  "description": "A self check of how an organisation manages its effect on the environment, based on the main themes of ISO 14001.",
+  "version": 1,
+  "standardNamed": true,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "5eee96448fadadec2e478be8d3b399f7",
+        "title": "Environmental management self check (ISO 14001 themes)",
+        "sections": [
+          {
+            "id": "151cc0c951838fcca446d0f245ed3b3a",
+            "title": "Planning",
+            "questions": [
+              {
+                "id": "3386d26ec402ec77b7134c288757593e",
+                "type": "single-choice",
+                "text": "Is there an environmental policy that staff know about?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cc49e4ed67dde1632d521af3e88a9776",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "74419dc9666a7758dce40af051763f22",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "684740312cea466f2fc99a5a8f137570",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cd4a187999f44fe9863c00361a2f1966",
+                "type": "single-choice",
+                "text": "Are significant environmental aspects and impacts listed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7843468514b7c608919bb6bcf48afec7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "87f44a3948c55743bd19706db505f922",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dcdb3eb13b7a5d136d708934591fd574",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "59126916468d8fab491c364852aadbf8",
+                "type": "single-choice",
+                "text": "Is there a register of environmental legal requirements?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a494245ef6a3f68b02b6f53ed47af9fa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c1d76f6d056b094b34fb48f50a9c0f8c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aa56f63eae2cf5a25bfdabff35ec4a25",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a5022366955e4cd5a65e5af29dd9f773",
+                "type": "single-choice",
+                "text": "Are environmental objectives set and measured?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "79a97f7a1e3f8eeaa8308d7b946fa073",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f5609da7b9824d371afe7a04993b93a1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "de86ccd8f8a1352b33b2ba384cba2e4e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3a063a7eee30ce670f771fa31b55e2ed",
+            "title": "Operation",
+            "questions": [
+              {
+                "id": "410b2ae9cf047755cc9228ca26b9be96",
+                "type": "single-choice",
+                "text": "Are waste streams separated, stored and collected properly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e017e7dd9e9e15f6e2ea1bd25ae280fe",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "aa1ca77d8ba19e8878bc35419b308b6a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2eab2d8c07a21384b77be6d42ac13222",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e1b402d66968cc14e275a493e6e77693",
+                "type": "single-choice",
+                "text": "Are chemicals and oils stored with spill containment?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "38752b1366301d5e02fc361bb79eb15b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "43ccb350c6eeca618d78ce9f5f7168e9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "0b33cae0273857700485510c739b9bba",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "49409620cf353b503dde10a2afa3c40e",
+                "type": "single-choice",
+                "text": "Is energy and water use measured?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6d9b5f508f7a846ae4db4248a8546d52",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0eebc705ea34f30a3d4794d069fb8ee7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f4ccd7d2158436119b8f580de5746bcf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9c12c34a2834bddc0b106a8fb5dacb31",
+                "type": "single-choice",
+                "text": "Are emergency plans for spills or releases in place and tested?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f4fd5892ee56586b86076e7700d792b9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3a99b571bb84dca17a6cee962a34cbfa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "df365606e8e813aed3b8fca01f88b795",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "eabfb64b9f17c084b6f394d5cc8a06ef",
+            "title": "Checking",
+            "questions": [
+              {
+                "id": "2b9c8870709aff216992a49a094c9068",
+                "type": "single-choice",
+                "text": "Are monitoring results recorded and reviewed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d1787e6b897710086a1c97769cc0f114",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e5d843d72a1a35ce2522393bed34efb9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "65ed782b976ec6ee5409e6b02410d122",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "70728e01605ff2aab7dd3e5879f529a0",
+                "type": "single-choice",
+                "text": "Are environmental incidents investigated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f9c36186e7c972a352da1ad1097c5290",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9886465fbc9b786c6d67fd9117a6202c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2c87f8c5b6210877b0d0d111b544efca",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "207bdaa48de04011d833e1e0bee5b252",
+                "type": "single-choice",
+                "text": "Was a management review held in the last year?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "782748ac400eee51e25857b847684ecf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2737888a1bfe3377a14d4ed812496b80",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3b46e507e08e023e30fbe10495d4e3ef",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4d55d77bb5939fed4a321d4fe58e6306",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "3767cbdf67d35e48dafe2e445ca46d44",
+                "type": "text",
+                "format": "long",
+                "text": "Strengths and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "3386d26ec402ec77b7134c288757593e": [
+      "cc49e4ed67dde1632d521af3e88a9776"
+    ],
+    "cd4a187999f44fe9863c00361a2f1966": [
+      "7843468514b7c608919bb6bcf48afec7"
+    ],
+    "59126916468d8fab491c364852aadbf8": [
+      "a494245ef6a3f68b02b6f53ed47af9fa"
+    ],
+    "a5022366955e4cd5a65e5af29dd9f773": [
+      "79a97f7a1e3f8eeaa8308d7b946fa073"
+    ],
+    "410b2ae9cf047755cc9228ca26b9be96": [
+      "e017e7dd9e9e15f6e2ea1bd25ae280fe"
+    ],
+    "e1b402d66968cc14e275a493e6e77693": [
+      "43ccb350c6eeca618d78ce9f5f7168e9"
+    ],
+    "49409620cf353b503dde10a2afa3c40e": [
+      "6d9b5f508f7a846ae4db4248a8546d52"
+    ],
+    "9c12c34a2834bddc0b106a8fb5dacb31": [
+      "f4fd5892ee56586b86076e7700d792b9"
+    ],
+    "2b9c8870709aff216992a49a094c9068": [
+      "d1787e6b897710086a1c97769cc0f114"
+    ],
+    "70728e01605ff2aab7dd3e5879f529a0": [
+      "f9c36186e7c972a352da1ad1097c5290"
+    ],
+    "207bdaa48de04011d833e1e0bee5b252": [
+      "782748ac400eee51e25857b847684ecf"
+    ],
+    "3767cbdf67d35e48dafe2e445ca46d44": "Oil drums in the yard without a drip tray; tray ordered."
+  }
+}

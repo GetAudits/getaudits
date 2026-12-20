@@ -1,0 +1,451 @@
+{
+  "id": "health-safety-management-self-check",
+  "industry": "management-standards",
+  "name": "Health and safety management self check (ISO 45001 themes)",
+  "description": "A self check of how an organisation manages health and safety at work, based on the main themes of ISO 45001.",
+  "version": 1,
+  "standardNamed": true,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "a3d5d4887243b674777ec129946736ae",
+        "title": "Health and safety management self check (ISO 45001 themes)",
+        "sections": [
+          {
+            "id": "c063aa485ac338fb2d5a914685a9f5da",
+            "title": "Leadership and participation",
+            "questions": [
+              {
+                "id": "2037da3dd7c0c66b5a42c5d7f5c19199",
+                "type": "single-choice",
+                "text": "Is there a health and safety policy signed by top management?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c01faccf4f47423a107b7b092f212b96",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "97cba035e39cba83d0703b7bb73bbb2b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e4eab28dda98ba9d61d10c8734bba0f0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e0b5370a8cced491616213031a3f6e65",
+                "type": "single-choice",
+                "text": "Are workers consulted on health and safety matters?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "89caaa0c6fe7862c09a64332bb4daf4a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "148cb19ed299b1878286a8c7daf617bf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b3eb5b33699430c49a59a26f3a1eb014",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0587a05935cbe0f85e7546dcf0edec02",
+                "type": "single-choice",
+                "text": "Are responsibilities for health and safety assigned?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a152b62043e21821ed65d258abf3fb6b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4f8177b5b6ef5d406ad947851d6d6c02",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "81c313fa9a69a20189a6c55b4d4f3cda",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "133e939e11b8724e6a2d3e83c9a70371",
+            "title": "Planning",
+            "questions": [
+              {
+                "id": "0182904a8aa6eb4450c43028e6b3c583",
+                "type": "single-choice",
+                "text": "Are hazards identified and risks assessed for each activity?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "714f206e1688320959a80a94d0211b2c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3270d93ee3d52eaee685963c0ccd7c29",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "592cfc68a8ae037f3657940166a40ad0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4c07489b52507eaabc00b968098a52d9",
+                "type": "single-choice",
+                "text": "Are risk assessments reviewed after changes or incidents?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d51dfc793c802d0b12a6c0935c9b3faa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "de4fd02c6dae9fbf451dddbbebdae535",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "f7bb5f06a470da8a67bb1243b63802d7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5a0f35f795143b5acc12118accf055f9",
+                "type": "single-choice",
+                "text": "Are health and safety objectives set and measured?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "dd7f502a3c40f9be6ed3ec1a99034fff",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "adf9b1acf66f80d00ee71874041430ce",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "76944750ddb23c927ed8aa11f31ee88b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7834df81f5b1f36041b9a26a1db1c44e",
+            "title": "Support and operation",
+            "questions": [
+              {
+                "id": "8c661220ad7a017d8b39173f21523ebc",
+                "type": "single-choice",
+                "text": "Are workers trained and competent for their tasks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "20125eadc570728518bb88eb71fdd285",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5c54ac20b79f7348ad741c0ae18ef071",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4de91502860d8f8baad0e923bcd63545",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "acb0c55b9fd0761f31fc550623d22709",
+                "type": "single-choice",
+                "text": "Are contractors managed and inducted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4e233c5fabc7db9db6ef9d6be929c0f8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f9170522eb2fe47d11dada2795dd329d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "59fe2261484a34bfa620a8e92ff32d93",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bf31979333b5db6a4c59164a7f529985",
+                "type": "single-choice",
+                "text": "Are emergency arrangements in place and practised?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "856e2700b1ac05647b8d47bc7f1b2a82",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ede3daead3dde02b1e196d2af209f6ea",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c75ef6a1c4c69aa51687e9827de88319",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7f373fb9822f69b155822095fa196b58",
+            "title": "Performance and improvement",
+            "questions": [
+              {
+                "id": "fab90b1bacf83a79ce3d27f6eae0fbe8",
+                "type": "single-choice",
+                "text": "Are incidents and near misses reported and investigated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "40166aec4fe0bece49dc2c9e419de478",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9c4ef27875747ab0464edd5e68caa1fe",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f285e3c8564babe27b976f43ded783e8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0088265bdf22eb7bc1966728eadac495",
+                "type": "single-choice",
+                "text": "Are inspections and internal audits carried out as planned?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b1577c356c1ac54eefbe2770ecc89773",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "aee72cb82bb72ff09cb0461277d0475e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c3cbfb8354d770cb6669adebada6bd4c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "223be8547d35f32ba4710b5401fcccd6",
+                "type": "single-choice",
+                "text": "Was a management review held in the last year?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "822cc2eba5473bae1ab707a87a7dc3b1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "75dc332be2c14673321c3b6b71225ac0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ac55347fd43d7c033b69e394a54b2a1c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "63ee5ce8e71b1d9a6b086742cd1277f8",
+                "type": "single-choice",
+                "text": "Reporting culture",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d4e668e48a0707a9739b8ab1d365a064",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "5cce6a1c0b11e1faa7ea113aef398f56",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "1512511ed2e8dbf373cb05a0df7e0beb",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "043b9c466533b4b62f4c0b29339911bd",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "96c4358eb94cb6051d31f47863ca246d",
+                "type": "text",
+                "format": "long",
+                "text": "Strengths and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "2037da3dd7c0c66b5a42c5d7f5c19199": [
+      "c01faccf4f47423a107b7b092f212b96"
+    ],
+    "e0b5370a8cced491616213031a3f6e65": [
+      "89caaa0c6fe7862c09a64332bb4daf4a"
+    ],
+    "0587a05935cbe0f85e7546dcf0edec02": [
+      "a152b62043e21821ed65d258abf3fb6b"
+    ],
+    "0182904a8aa6eb4450c43028e6b3c583": [
+      "714f206e1688320959a80a94d0211b2c"
+    ],
+    "4c07489b52507eaabc00b968098a52d9": [
+      "de4fd02c6dae9fbf451dddbbebdae535"
+    ],
+    "5a0f35f795143b5acc12118accf055f9": [
+      "dd7f502a3c40f9be6ed3ec1a99034fff"
+    ],
+    "8c661220ad7a017d8b39173f21523ebc": [
+      "20125eadc570728518bb88eb71fdd285"
+    ],
+    "acb0c55b9fd0761f31fc550623d22709": [
+      "4e233c5fabc7db9db6ef9d6be929c0f8"
+    ],
+    "bf31979333b5db6a4c59164a7f529985": [
+      "856e2700b1ac05647b8d47bc7f1b2a82"
+    ],
+    "fab90b1bacf83a79ce3d27f6eae0fbe8": [
+      "40166aec4fe0bece49dc2c9e419de478"
+    ],
+    "0088265bdf22eb7bc1966728eadac495": [
+      "b1577c356c1ac54eefbe2770ecc89773"
+    ],
+    "223be8547d35f32ba4710b5401fcccd6": [
+      "822cc2eba5473bae1ab707a87a7dc3b1"
+    ],
+    "63ee5ce8e71b1d9a6b086742cd1277f8": [
+      "d4e668e48a0707a9739b8ab1d365a064"
+    ],
+    "96c4358eb94cb6051d31f47863ca246d": "Warehouse risk assessment not reviewed after the racking change; owner named."
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "id": "information-security-self-check",
+  "industry": "management-standards",
+  "name": "Information security self check (ISO 27001 themes)",
+  "description": "A self check of how an organisation protects its information, based on the main themes of ISO 27001.",
+  "version": 1,
+  "standardNamed": true,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "7cc29482c4fdf1459e942080de652f42",
+        "title": "Information security self check (ISO 27001 themes)",
+        "sections": [
+          {
+            "id": "37ffb0e627190307e107e7027abf075c",
+            "title": "Governance",
+            "questions": [
+              {
+                "id": "9cdbc56516e57f59ad083c3849eaea12",
+                "type": "single-choice",
+                "text": "Is there an information security policy that staff know about?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c2bd2e579188cccd668aaa99a34358e5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b21c230fe456c1777fa81b32cab04be8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "849955797bfc0f37b2ae895e9c7bffa9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1a73d350fd70befc323beb672fcf0004",
+                "type": "single-choice",
+                "text": "Is there a current list of information assets and their owners?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "314bff9ac4ba4153ff734023a3a48cf0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "70ec2c75933ab0392a5d9cd7a9a03dea",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "38900aaab1639993d2637383fd3fde64",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0d48bce6c1da95e536a976376ecb1bd5",
+                "type": "single-choice",
+                "text": "Are information security risks assessed and treated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "12def6d51f4074d010e9bfb6baedd1de",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3e3cc17f4e9a6fb7d3fc27efed408971",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "592bae7503d1e3ca5ef95c73f0e363f1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "db9d30ac3bac4f281e63ef4e5578e556",
+            "title": "People",
+            "questions": [
+              {
+                "id": "d96ba804a9658eb2ee806247e37161af",
+                "type": "single-choice",
+                "text": "Do staff complete security awareness training each year?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "349b3811c02d9ab85bef2603fefc5323",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a8bafb84b38f0ad04e5226230914a1bb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c8f1d6faf77317c15fc63e750d523225",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4f67d1feb55c09c7290291f0ead7a3b5",
+                "type": "single-choice",
+                "text": "Are leavers' accounts removed promptly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5ed24604b92e9668249a2efae8191e27",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "be3c3e5a20eea83377e3be533efd8b47",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4930af1ca30ab8407316ac23b3c216d9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3b898b26141cbc352513842ba5456b8c",
+                "type": "single-choice",
+                "text": "Are access rights reviewed regularly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "da969e42396fb63d2bbea7a50cb989ca",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f07353550ee4713ac55c1c2940e77c50",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4d610300fb81e239030bacb9aa538519",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "8187b64d66d3e7916b5d25c6cd234b50",
+            "title": "Technology",
+            "questions": [
+              {
+                "id": "4a665b700ae5ac077443693b05202d1d",
+                "type": "single-choice",
+                "text": "Are systems patched within the agreed time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "145f21810773669e4dc3e926ead48614",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d6a2c07ca00679b1a10fd88fba8ce59a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "424d55c9ed7b174d4a2f61c9ede72ab5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fe95949cd10ac1f9062d605fbbc12cea",
+                "type": "single-choice",
+                "text": "Are backups taken and restores tested?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "73b3de4d7c87e7eb6792b03e97f9b338",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "78f87fa77374d77d7e28e5fd69af6752",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2b54c93590afed21c8dc6a09a3ab6871",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e2bbe0dbaa1612a0e2a3939e39e58830",
+                "type": "single-choice",
+                "text": "Is multi-factor sign-in used for remote and admin access?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2f686fdc74e1e9a36688dd6e6b261a7f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8c03d7325c0b17f69b58301f2c1c7621",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0671924fba75d10428eed832a6d13753",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "412999560f090550eeb64241bd3ea3b3",
+                "type": "single-choice",
+                "text": "Are laptops and phones encrypted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "753948978ba2335e83546d5c51233c23",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a12dfe2503ac446c695d00470974c6ad",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f97ede95e4baffac9f722c7e95c57fc8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "28fe173eab5986e8536e4bd6531c4385",
+            "title": "Incidents and improvement",
+            "questions": [
+              {
+                "id": "917a077e827f3ed1798d1b6394dd05e4",
+                "type": "single-choice",
+                "text": "Are security incidents reported, logged and reviewed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "16e67786cf5de982910203c2f8955e1b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d2719148e34c18309b2318443fe9c05a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ab034f4ef701fc916f04387d89f73ad4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5e6847ea6403d991083c35b4938f642f",
+                "type": "single-choice",
+                "text": "Are suppliers with access to data assessed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c0ca73cc51a9f1a851e451a3782076be",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d9384922ce77b33e4ba67989904f3b53",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d568df3584f39837da925664a7df1af4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0dd1fbc73b752bf387edcafaa4cad4d8",
+                "type": "single-choice",
+                "text": "Was a management review held in the last year?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e23aa194c88052ddf8117d9b2eca33e6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "82fdf9464ad09316b5e330d51099c797",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a3bd837cfbe36b141c6483bc6f88cb20",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "219b3491771a11968f64591fb5a9e946",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "844f2c57a6c0f6beab79919b0549af4e",
+                "type": "text",
+                "format": "long",
+                "text": "Strengths and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "9cdbc56516e57f59ad083c3849eaea12": [
+      "c2bd2e579188cccd668aaa99a34358e5"
+    ],
+    "1a73d350fd70befc323beb672fcf0004": [
+      "314bff9ac4ba4153ff734023a3a48cf0"
+    ],
+    "0d48bce6c1da95e536a976376ecb1bd5": [
+      "12def6d51f4074d010e9bfb6baedd1de"
+    ],
+    "d96ba804a9658eb2ee806247e37161af": [
+      "349b3811c02d9ab85bef2603fefc5323"
+    ],
+    "4f67d1feb55c09c7290291f0ead7a3b5": [
+      "5ed24604b92e9668249a2efae8191e27"
+    ],
+    "3b898b26141cbc352513842ba5456b8c": [
+      "da969e42396fb63d2bbea7a50cb989ca"
+    ],
+    "4a665b700ae5ac077443693b05202d1d": [
+      "d6a2c07ca00679b1a10fd88fba8ce59a"
+    ],
+    "fe95949cd10ac1f9062d605fbbc12cea": [
+      "73b3de4d7c87e7eb6792b03e97f9b338"
+    ],
+    "e2bbe0dbaa1612a0e2a3939e39e58830": [
+      "2f686fdc74e1e9a36688dd6e6b261a7f"
+    ],
+    "412999560f090550eeb64241bd3ea3b3": [
+      "753948978ba2335e83546d5c51233c23"
+    ],
+    "917a077e827f3ed1798d1b6394dd05e4": [
+      "16e67786cf5de982910203c2f8955e1b"
+    ],
+    "5e6847ea6403d991083c35b4938f642f": [
+      "c0ca73cc51a9f1a851e451a3782076be"
+    ],
+    "0dd1fbc73b752bf387edcafaa4cad4d8": [
+      "e23aa194c88052ddf8117d9b2eca33e6"
+    ],
+    "844f2c57a6c0f6beab79919b0549af4e": "Six servers behind on patches; IT to catch up by Friday."
+  }
+}

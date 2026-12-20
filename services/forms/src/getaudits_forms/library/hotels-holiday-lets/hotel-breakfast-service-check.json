@@ -1,0 +1,355 @@
+{
+  "id": "hotel-breakfast-service-check",
+  "industry": "hotels-holiday-lets",
+  "name": "Hotel breakfast service check",
+  "description": "A check of breakfast service: the buffet, hot food temperatures, allergens and service.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "29c0806e66fa0fd204e51a14788b7cb8",
+        "title": "Hotel breakfast service check",
+        "sections": [
+          {
+            "id": "b0f6ddbd90eea311f67af80b8c4d69af",
+            "title": "Buffet",
+            "questions": [
+              {
+                "id": "d13fafb056963ff4ca5b9fd9d1ece390",
+                "type": "single-choice",
+                "text": "Presentation and stock",
+                "required": true,
+                "options": [
+                  {
+                    "id": "52d5c8a2cd0ecf49ca1ae9e00b564146",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "79e7347d4ba4bed425ff2a990c6b523b",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "5e19418c2a21910f8c660aa8e9483033",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "bf1ecad996c924eb8e26f45ecc41c25e",
+                "type": "single-choice",
+                "text": "Are hot foods held at the right temperature and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3bfb56d3b8dca9311613acf2f49b3e5b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a890235bb5a4b2fbb0a78d05c7419483",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "12174dff3d2ea10cb10b6c9f01269260",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f80f3ff0a82aa46633533cb98f7e94d0",
+                "type": "single-choice",
+                "text": "Are cold foods held chilled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "62cadc3dd084a47cb69ae05a41a44c93",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "87ed84f764823c84a9c6e3af5b2618a7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2355ade0eb3cb91b0f4fcb6619be4d56",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "81570099e81628b5a83fdec3ddd9bf40",
+                "type": "single-choice",
+                "text": "Is allergen information displayed for each item?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "831cfe600ad472c0fbd89825392db3d1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "58b6be022d967544b44ea2bf69b7d741",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1385f3ee5e838edcf0970caa944911a4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3d073946016f4a3a9c4476bb41247b04",
+            "title": "Hygiene",
+            "questions": [
+              {
+                "id": "fb059ec39486f97dfb916e1b5d070a3b",
+                "type": "single-choice",
+                "text": "Are serving utensils clean and one per dish?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6e2cca111ce5040d7a1ab04e6b5abbda",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "212565e546f45b9bfecd22172c645aa6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7f05f45142029631a9bb3ae32f37debe",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "20ac819b8a18e2752b25bb0231638348",
+                "type": "single-choice",
+                "text": "Are sneeze guards in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "972dd2582c4ea1cf8b45434c68ea05c6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d40047fb4a97379cafbbda7730f9ec01",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bd974d7877ef371c00298b190985f832",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "851c06e62ddc7a50cb94a71620225256",
+                "type": "single-choice",
+                "text": "Are spills cleaned up straight away?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c6b1b094329226e47224773c15139025",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "44d6bf9095b163481783b636ec8dd3be",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "e152d3f644b150e08c7d7e0b9642938e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3d0165b2ebe9cdfed9105dac3475599c",
+            "title": "Service",
+            "questions": [
+              {
+                "id": "12e0ac5563a996e2554f37a307abc53d",
+                "type": "single-choice",
+                "text": "Were guests greeted and seated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9653d2de902f666a473ac782e92a1251",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e795f9af2bab085bf15c6b7b55c8e1f0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b73d988e7cb41e694600e6d438eb4749",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b611ac9ce75777705b0565ddbe1b566e",
+                "type": "single-choice",
+                "text": "Were tables cleared and reset quickly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "455f2fd77221d1b6c1dc0fbf6996e822",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "336daa49b02b326402b296553737b457",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0d1153d77e135e16a8b2a7e2697fa876",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "351d4711c2bec1cacec776408e6b96da",
+                "type": "single-choice",
+                "text": "Were tea and coffee offered and refilled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cd52646a52b14de5b0f579381eaeed37",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "89b698a8c91f9da7cfd4fdaa7d2d0c69",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c507449bf94501e1a099766c4e91393e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a131b082fd60715e79122d6fb384f70c",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "6a1cffa6ba723a296f3c7bd9cf6c39dd",
+                "type": "text",
+                "format": "long",
+                "text": "Feedback for the team"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "d13fafb056963ff4ca5b9fd9d1ece390": [
+      "52d5c8a2cd0ecf49ca1ae9e00b564146"
+    ],
+    "bf1ecad996c924eb8e26f45ecc41c25e": [
+      "3bfb56d3b8dca9311613acf2f49b3e5b"
+    ],
+    "f80f3ff0a82aa46633533cb98f7e94d0": [
+      "62cadc3dd084a47cb69ae05a41a44c93"
+    ],
+    "81570099e81628b5a83fdec3ddd9bf40": [
+      "831cfe600ad472c0fbd89825392db3d1"
+    ],
+    "fb059ec39486f97dfb916e1b5d070a3b": [
+      "6e2cca111ce5040d7a1ab04e6b5abbda"
+    ],
+    "20ac819b8a18e2752b25bb0231638348": [
+      "972dd2582c4ea1cf8b45434c68ea05c6"
+    ],
+    "851c06e62ddc7a50cb94a71620225256": [
+      "44d6bf9095b163481783b636ec8dd3be"
+    ],
+    "12e0ac5563a996e2554f37a307abc53d": [
+      "9653d2de902f666a473ac782e92a1251"
+    ],
+    "b611ac9ce75777705b0565ddbe1b566e": [
+      "455f2fd77221d1b6c1dc0fbf6996e822"
+    ],
+    "351d4711c2bec1cacec776408e6b96da": [
+      "cd52646a52b14de5b0f579381eaeed37"
+    ],
+    "6a1cffa6ba723a296f3c7bd9cf6c39dd": "Juice spill by the buffet left for ten minutes; team reminded."
+  }
+}

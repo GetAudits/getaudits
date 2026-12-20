@@ -1,0 +1,391 @@
+{
+  "id": "warehouse-goods-in-check",
+  "industry": "logistics-supply-chain",
+  "name": "Goods in check",
+  "description": "A check of goods received: paperwork, quantity, condition and putaway.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "9f9c0b2f991d6e7835a23d75c61cec64",
+        "title": "Goods in check",
+        "sections": [
+          {
+            "id": "9dac6d4ff4b5682eed2c56d2e5dd842e",
+            "title": "Paperwork",
+            "questions": [
+              {
+                "id": "83527ab0cd4d735fbf7ecc0e0873f853",
+                "type": "single-choice",
+                "text": "Does the delivery match a purchase order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fd389497821844c29d548eb6be4550bb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ad3bedcd4497505a25232b2be127d324",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "81099df124619dbce139aea95c1c6c08",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8cc99a0115f662612dfb165a787fc173",
+                "type": "single-choice",
+                "text": "Are delivery notes signed and filed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d35fcdb2c91d80aef59dec672b25bdef",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e434f9e33346ce9cf9161992b2629e3e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e52933af5c92c65e56504631cce3b932",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a675aea898fd5040218597b340303706",
+            "title": "Goods",
+            "questions": [
+              {
+                "id": "575727e38caa4848b2ffdccea7e60e28",
+                "type": "single-choice",
+                "text": "Were quantities counted and matched?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f74fc2fb57c548d13538f2c9af1f6b95",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "216521fd7e8866368d690074494d560a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ae3ed7aead486d230feaf94cf675194d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "982e96db4e66eeb31b10f9643d48b1f5",
+                "type": "single-choice",
+                "text": "Were damaged goods recorded with photos?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "889c928f09f8f9a92d04b8d3a6b71435",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d4d83142f86478ce4d2b1d49da2ea697",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "e44f6f8e305e28d6a71f70f0e7a0f5c8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8044fe1547691c9000368b7af69af128",
+                "type": "single-choice",
+                "text": "Were temperature sensitive goods checked on arrival?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a6b267f082c2861874d9988dc6c44736",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0db25ec3b36b8adf2292f8432e9f1c74",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7f5f5dae57effe3b5b3b1591420e1d51",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "824244e715ba1500d8487de47cd495e3",
+                "type": "single-choice",
+                "text": "Are batch and expiry dates recorded where needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a5838a1f7fcd3f6eefcc741001c26835",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9e722b5882d0718ba66376f5e4712c14",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3d02ae45c88b53c6592905a9b5e76f27",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a17e425be3221179e4d5cba44d74d6b9",
+            "title": "Putaway",
+            "questions": [
+              {
+                "id": "9b5946a5bf3afba9ab153c20acc8c0db",
+                "type": "single-choice",
+                "text": "Were goods put away within the target time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "21f21c8bd8864e6217b548501c92485a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7c5a9103f96d728a676fc080b71737ea",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e2dfbdc4bc201b3d8dd28fc9efe86762",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e5d2d8fdcab60e7cc9ad40763089fd85",
+                "type": "single-choice",
+                "text": "Were goods put in the right location?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "015881410ca08f8ce1e4801681738d2d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ca81bfee436a77278c185497e4e71b14",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8a388c3a5e0832e1ac313d2072569205",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a9a3fc07c0ca370f1460a1d5dfb3eb7a",
+                "type": "single-choice",
+                "text": "Is the goods in area clear at the end of the shift?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "149a1431d0c979a81caeba20f51876e2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5a8feff15dea147041bca53593edc010",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8d615486b4adc848659164c6f3dc451b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ccef523ba23a050457e760c90d51fd8c",
+            "title": "Safety",
+            "questions": [
+              {
+                "id": "c35b7fcb81a674d9f59d1bdb34cfd82e",
+                "type": "single-choice",
+                "text": "Were vehicles restrained during unloading?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d3ae275a14b1e984a4a4fc97c6a880d2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0b2069e6573b20c89a51b7b3f7c94074",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3a6b2117e78d8697a09ee00f2afcd644",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9ce6bd64067a4b8c0e465f6222380561",
+                "type": "single-choice",
+                "text": "Housekeeping in the goods in area",
+                "required": true,
+                "options": [
+                  {
+                    "id": "93c061db3edf9d49866c5f128fa1e581",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "8643014421fee483537e60d9ac98c79d",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d11d40203000b98125eca5e759c12290",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3d8c0267be516b812e6e8c823bc62f58",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "577bcba6cdfcede0247ab8c52c68f554",
+                "type": "text",
+                "format": "long",
+                "text": "Discrepancies and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "83527ab0cd4d735fbf7ecc0e0873f853": [
+      "fd389497821844c29d548eb6be4550bb"
+    ],
+    "8cc99a0115f662612dfb165a787fc173": [
+      "d35fcdb2c91d80aef59dec672b25bdef"
+    ],
+    "575727e38caa4848b2ffdccea7e60e28": [
+      "f74fc2fb57c548d13538f2c9af1f6b95"
+    ],
+    "982e96db4e66eeb31b10f9643d48b1f5": [
+      "d4d83142f86478ce4d2b1d49da2ea697"
+    ],
+    "8044fe1547691c9000368b7af69af128": [
+      "a6b267f082c2861874d9988dc6c44736"
+    ],
+    "824244e715ba1500d8487de47cd495e3": [
+      "a5838a1f7fcd3f6eefcc741001c26835"
+    ],
+    "9b5946a5bf3afba9ab153c20acc8c0db": [
+      "21f21c8bd8864e6217b548501c92485a"
+    ],
+    "e5d2d8fdcab60e7cc9ad40763089fd85": [
+      "015881410ca08f8ce1e4801681738d2d"
+    ],
+    "a9a3fc07c0ca370f1460a1d5dfb3eb7a": [
+      "149a1431d0c979a81caeba20f51876e2"
+    ],
+    "c35b7fcb81a674d9f59d1bdb34cfd82e": [
+      "d3ae275a14b1e984a4a4fc97c6a880d2"
+    ],
+    "9ce6bd64067a4b8c0e465f6222380561": [
+      "93c061db3edf9d49866c5f128fa1e581"
+    ],
+    "577bcba6cdfcede0247ab8c52c68f554": "Two cartons crushed; photos sent to the supplier for credit."
+  }
+}

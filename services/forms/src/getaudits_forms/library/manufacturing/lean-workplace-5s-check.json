@@ -1,0 +1,361 @@
+{
+  "id": "lean-workplace-5s-check",
+  "industry": "manufacturing",
+  "name": "Workplace organisation check (5S)",
+  "description": "A check of a work area for sort, set in order, shine, standardise and sustain.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "f9dd017761a766751c3578c87fcefa52",
+        "title": "Workplace organisation check (5S)",
+        "sections": [
+          {
+            "id": "13b54d1919b9247a7c59927cc0d34b1b",
+            "title": "Sort",
+            "questions": [
+              {
+                "id": "e3eff04750da4ecb4298e0a8bb724d51",
+                "type": "single-choice",
+                "text": "Are only items needed for the work in the area?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "122b7d3ba809be54e12deb38357d6353",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6d6542040fb7f26d7f01add71d96780f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "53e970729023dc868a7ccf05ef3fa019",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0b783156e5c205634659513132177337",
+                "type": "single-choice",
+                "text": "Are unneeded items tagged and removed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "50239a82d5c9289feff8bebc72ef766b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f7ca32e8cf9c36d2d64a32876c6f510c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e71241fed61ca03da9995b0789b25246",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "aa36c1fba2a290190f1cdeec5c0134ea",
+            "title": "Set in order",
+            "questions": [
+              {
+                "id": "0b871b30c0654adb753746f102a7a10c",
+                "type": "single-choice",
+                "text": "Does every tool and item have a marked place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a253877b83cf235d5be46e1de38033c5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a9a05d980a1f584b8b2bf2ade3c2a949",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b0477e330a156f12e574dd3087eaf297",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "600b9bed581693a38a935f0b1f9d30c5",
+                "type": "single-choice",
+                "text": "Are items back in their places?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2bdf59483f47c6c7c30eda4059149476",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "615ce5419ad1c16eff7b689ca38e783e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "8c2b20f18f0453af377c42b2ac38770c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cc88ebd39a80013675692991d3349fb4",
+                "type": "single-choice",
+                "text": "Are walkways and storage areas marked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "272951cbac21b337882c80c7e666f300",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2ef6a28995f914ebba982ea9fc596e4c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b1b308c8cfb7b06a5e32df3a9b86dc13",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "8fa7831e3b1cebb59225f5f0ac0502f2",
+            "title": "Shine",
+            "questions": [
+              {
+                "id": "e99208d9895a821a982cbbe1f81fae6a",
+                "type": "single-choice",
+                "text": "Cleanliness of floors and machines",
+                "required": true,
+                "options": [
+                  {
+                    "id": "afa424b8a2af543282d3f0f71b0dabc0",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "f863594d15368c373536a53075f2692b",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "7b49cba95a55f290c6e384f703a65da1",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "9e3ce9f1ca0344c77274cf26521ad65f",
+                "type": "single-choice",
+                "text": "Are cleaning tasks listed and done?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "86df010e2c60d4014b123f1f83a74f12",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "df5624f84c4c3f8191ed4e9f05d3d56c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "51a5cdbc282fe4485aaacd2228cc8562",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fae197198fde98097f8873c98f50dd3f",
+            "title": "Standardise and sustain",
+            "questions": [
+              {
+                "id": "fab66bc2f9d82ad706f5efb6de370e33",
+                "type": "single-choice",
+                "text": "Are standard work sheets displayed and current?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "59ef7c2da8e5cd16d14ed93df9946e97",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e3f560e5ccd793ee52e7931f10ba9847",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0e9168b463527ed6b7032cbdfe10909e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9e157a2e2fc4a445fb7352e76b1cc8da",
+                "type": "single-choice",
+                "text": "Are results of the last check displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "71bff5be3340d1a01987d153d600dc7d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1dba0817d08f1dd7632561b01adf541b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d544699bc932fcd0b100babef0319a3d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b81996cb23e04f53e616daf6d7be6211",
+                "type": "single-choice",
+                "text": "Were actions from the last check closed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8c07272f475801572b8e580a613d2c06",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d9b9f29ef181ee83bb503059472ad5a8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aa1049c43992e40129bb4ea949cd4bf3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "35dcb9da44c339e74afe89cf2e7a33f2",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "daed454547f749cc76795657cc87199e",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "e3eff04750da4ecb4298e0a8bb724d51": [
+      "122b7d3ba809be54e12deb38357d6353"
+    ],
+    "0b783156e5c205634659513132177337": [
+      "50239a82d5c9289feff8bebc72ef766b"
+    ],
+    "0b871b30c0654adb753746f102a7a10c": [
+      "a253877b83cf235d5be46e1de38033c5"
+    ],
+    "600b9bed581693a38a935f0b1f9d30c5": [
+      "615ce5419ad1c16eff7b689ca38e783e"
+    ],
+    "cc88ebd39a80013675692991d3349fb4": [
+      "272951cbac21b337882c80c7e666f300"
+    ],
+    "e99208d9895a821a982cbbe1f81fae6a": [
+      "afa424b8a2af543282d3f0f71b0dabc0"
+    ],
+    "9e3ce9f1ca0344c77274cf26521ad65f": [
+      "86df010e2c60d4014b123f1f83a74f12"
+    ],
+    "fab66bc2f9d82ad706f5efb6de370e33": [
+      "59ef7c2da8e5cd16d14ed93df9946e97"
+    ],
+    "9e157a2e2fc4a445fb7352e76b1cc8da": [
+      "71bff5be3340d1a01987d153d600dc7d"
+    ],
+    "b81996cb23e04f53e616daf6d7be6211": [
+      "8c07272f475801572b8e580a613d2c06"
+    ],
+    "daed454547f749cc76795657cc87199e": "Shadow board missing three spanners; found at the next cell and returned."
+  }
+}

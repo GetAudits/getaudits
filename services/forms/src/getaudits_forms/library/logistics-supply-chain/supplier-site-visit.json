@@ -1,0 +1,354 @@
+{
+  "id": "supplier-site-visit",
+  "industry": "logistics-supply-chain",
+  "name": "Supplier site visit",
+  "description": "A visit to a supplier's site to see how they make, store and send the goods they supply.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "70479308b8a3eb1b9e723bbe7d72b642",
+        "title": "Supplier site visit",
+        "sections": [
+          {
+            "id": "e38a29c02687a8f615a735bb2ce7f095",
+            "title": "Site",
+            "questions": [
+              {
+                "id": "f027270c05d3704ea401f192b117fa89",
+                "type": "single-choice",
+                "text": "Is the site clean, tidy and in good repair?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "16d002dc41313c63a667ad8484342032",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5f2c6acc52b11d81c75a10e6270ae9e7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a6b52438e7437c0732dc435d08a3c535",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6fe397757c85b8c9c9b757178c627ffd",
+                "type": "single-choice",
+                "text": "Are goods stored off the floor and protected?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "79fac4ae731eab03da944f8841bf298f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bd484fd42d390ca3323039b730e52a87",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d0058352540849fe9a4e4c76633eccd7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "331b98585742de09747626da33e98bca",
+                "type": "single-choice",
+                "text": "Are pests controlled with records kept?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "82588754d6b68a4defd7af187b810285",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "03b6d3c0c12339d574fe349631687af3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bf97c910a41c8c476731c91240d4ef11",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "39c8dc68490c1c2d228eebb7310e31b5",
+            "title": "Quality",
+            "questions": [
+              {
+                "id": "b963bf9e7802c6d304864c433ac5644f",
+                "type": "single-choice",
+                "text": "Are incoming materials checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "116634f3e58b72929e7c3974ff410230",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7fcc4b8770becfca6b2f050b644f2840",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3d51a0a3c2d346a8b23c17da60bbc67a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cb5304b087958b314df1425b23a0cc1e",
+                "type": "single-choice",
+                "text": "Are finished goods checked against our specification?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8aa34c4c85b844f0b5f6dd945c86c082",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2fdd82b8a94d3a9a7e86158fabf751f6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "9c9ef5c861dd2d6f03971a455b051c44",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d11a4954abc183f92e0f041bd3133af3",
+                "type": "single-choice",
+                "text": "Are faulty goods kept apart and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "67c019277217e4b0ca59ad43b7c9f6f1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b9f865d678b44b6994107d5b24c8a73f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2902956aed353c175d8042d4031b11ca",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ee95ae99f4ea597138830c5040e287c7",
+                "type": "single-choice",
+                "text": "Can a batch be traced back to its materials?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "39622bacf0fe530e1da9fa83f4c5ce94",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1f4fa781eac0573e62a67eb53f78c868",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bdded137b6eb5755416367bdf87baeea",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c5996b102e7236a7ee0df3adbcdb97e4",
+            "title": "People and conduct",
+            "questions": [
+              {
+                "id": "eba2b7fac6b30d93a6ed76e269592f66",
+                "type": "single-choice",
+                "text": "Are staff trained for their work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "11785349f24c5df0281d80c271f5fb65",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "51c8c8cd928ab6296534617ad4d08b70",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "38fd08953913a7967c9b091efcdbc0a2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "78667e558b9d35b516d443742d402474",
+                "type": "single-choice",
+                "text": "Are working conditions safe?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5a618fdcf660c3fd59a6b5c8a9fe3c14",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f38aa7361192b499ab2595182dc93f92",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fbff9cf82a258ecf41554e59b3ab968e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "538236bdff2c7e77a0bce60b7208f676",
+                "type": "single-choice",
+                "text": "Is there a way for workers to raise concerns?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "220346cef38b6f926ec3de62caee7d0e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "75698f7b1acdbbc6ec655e2e4be55e05",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e847988aad08192d0125a5e7fe216563",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d62f10c5fa68fb41a62ac727950aabec",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "177b479b6011109f61157d95bb969014",
+                "type": "text",
+                "format": "long",
+                "text": "Findings and agreed actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "f027270c05d3704ea401f192b117fa89": [
+      "16d002dc41313c63a667ad8484342032"
+    ],
+    "6fe397757c85b8c9c9b757178c627ffd": [
+      "79fac4ae731eab03da944f8841bf298f"
+    ],
+    "331b98585742de09747626da33e98bca": [
+      "82588754d6b68a4defd7af187b810285"
+    ],
+    "b963bf9e7802c6d304864c433ac5644f": [
+      "116634f3e58b72929e7c3974ff410230"
+    ],
+    "cb5304b087958b314df1425b23a0cc1e": [
+      "2fdd82b8a94d3a9a7e86158fabf751f6"
+    ],
+    "d11a4954abc183f92e0f041bd3133af3": [
+      "67c019277217e4b0ca59ad43b7c9f6f1"
+    ],
+    "ee95ae99f4ea597138830c5040e287c7": [
+      "39622bacf0fe530e1da9fa83f4c5ce94"
+    ],
+    "eba2b7fac6b30d93a6ed76e269592f66": [
+      "11785349f24c5df0281d80c271f5fb65"
+    ],
+    "78667e558b9d35b516d443742d402474": [
+      "5a618fdcf660c3fd59a6b5c8a9fe3c14"
+    ],
+    "538236bdff2c7e77a0bce60b7208f676": [
+      "220346cef38b6f926ec3de62caee7d0e"
+    ],
+    "177b479b6011109f61157d95bb969014": "Final check not against our latest specification; supplier sent the new version."
+  }
+}

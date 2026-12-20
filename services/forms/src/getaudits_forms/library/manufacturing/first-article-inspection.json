@@ -1,0 +1,355 @@
+{
+  "id": "first-article-inspection",
+  "industry": "manufacturing",
+  "name": "First off quality check",
+  "description": "A check of the first parts made after a set up or change, before the full run starts.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "15741a6e35c6bf6a60dd1d3810591cf2",
+        "title": "First off quality check",
+        "sections": [
+          {
+            "id": "b24b7328a4e59377ccdb71665690d2c7",
+            "title": "Set up",
+            "questions": [
+              {
+                "id": "99d04e7e703ff5b6e2b416177510bbe2",
+                "type": "single-choice",
+                "text": "Is the right drawing or specification at the machine?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a40ff47cc1015f9668913d3a9e8f0935",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "078e141df3401fbbcc0b133a0daefc4a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "49f2a0c2372877c3c860d3418435dd3f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "92965b45f0e870a11aa72d5a1f205299",
+                "type": "single-choice",
+                "text": "Is the right material loaded and its batch recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ed3c74be0e372bccdb68eadcd2bfee63",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "358786e4678c5512e5a85ae9ecbdc989",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1fe2bea83a82ff71019931bf16191f23",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "260b42922174988184610b1f09908bad",
+                "type": "single-choice",
+                "text": "Are tools and gauges in calibration?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c34b5d3422a9bc937e365c262a1e3c72",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e52eedc0d4b7b4e9976953378b81ccd8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "00b01f43375bd3d36a65ac764dc632a8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "efd09878f6446f52b601f2378ce32276",
+            "title": "The part",
+            "questions": [
+              {
+                "id": "f03d8c9cb7fcffdd0564f6cf98e8826b",
+                "type": "single-choice",
+                "text": "Are all critical dimensions within tolerance?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "adb13fc3269c6ba67c787eea1e8ce7ea",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "61ff55d8dc55fd8e28ab796bb58c49b5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "04b29ffa8f6bd0d542b71b6e56c338e1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5691c3e8953878350d742ba1665f493d",
+                "type": "single-choice",
+                "text": "Is the surface finish acceptable?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1ccb03d12b3ba24ecb7c5d97edf81b14",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "066f1340029032bea8b3e191c0f5f202",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8d3920a2b99e7613bedc3ad001a94afa",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "71bbf3cfae4822a0f4b27ed37fec82d0",
+                "type": "single-choice",
+                "text": "Is the part free of burrs and damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "11d528f7df115ad9e091ced151819d07",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "674f9e7789abaacc89b2fb696ab4bf74",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c1a02e800b004f588100a89e258beae6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8801e78ef4dc18cef318026f5ea0796e",
+                "type": "single-choice",
+                "text": "Are markings and labels correct?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f117c3497724c25a21c2c36f73cbac48",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0e4d8d008a665ab1170181c59f305d87",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bb2f4b78f17ea4b114f749dda46a20e8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3fece4202adce9f8259e04a05fc2c93a",
+            "title": "Sign off",
+            "questions": [
+              {
+                "id": "7b8f5d3f7385cac2870a0db7cec82085",
+                "type": "single-choice",
+                "text": "Has the first off been signed by quality before the run?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "41345514e51931142faba0513abf7700",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a0882501acdeacadfef8a6af8debbb74",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "78685c55aee31e347a4c65e93845b9c3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4ededf2b6a06d47f9177e7fba34f4b44",
+                "type": "single-choice",
+                "text": "Is the first off part kept for comparison?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "57ea3e2c1a7e5013e0cd7e3d482e26bf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "475e92afe6ec43bb20854f5459f912eb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d6c17d8df090cca6833a7c49c490bfb4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c7742e6883216b439528388fe5cc6f2e",
+                "type": "single-choice",
+                "text": "Set up clarity of instructions",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cfa6eb741f827fc17a09d53bdd4e4cff",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "c85f30fe27d4b980c17a4b500b357152",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "b581495023590404f787921320d96963",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e9a3f6232ddd1972c76badbeb562e7b6",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "67480b674e165128412637fb28ae55db",
+                "type": "text",
+                "format": "long",
+                "text": "Measurements and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "99d04e7e703ff5b6e2b416177510bbe2": [
+      "a40ff47cc1015f9668913d3a9e8f0935"
+    ],
+    "92965b45f0e870a11aa72d5a1f205299": [
+      "ed3c74be0e372bccdb68eadcd2bfee63"
+    ],
+    "260b42922174988184610b1f09908bad": [
+      "c34b5d3422a9bc937e365c262a1e3c72"
+    ],
+    "f03d8c9cb7fcffdd0564f6cf98e8826b": [
+      "61ff55d8dc55fd8e28ab796bb58c49b5"
+    ],
+    "5691c3e8953878350d742ba1665f493d": [
+      "1ccb03d12b3ba24ecb7c5d97edf81b14"
+    ],
+    "71bbf3cfae4822a0f4b27ed37fec82d0": [
+      "11d528f7df115ad9e091ced151819d07"
+    ],
+    "8801e78ef4dc18cef318026f5ea0796e": [
+      "f117c3497724c25a21c2c36f73cbac48"
+    ],
+    "7b8f5d3f7385cac2870a0db7cec82085": [
+      "41345514e51931142faba0513abf7700"
+    ],
+    "4ededf2b6a06d47f9177e7fba34f4b44": [
+      "57ea3e2c1a7e5013e0cd7e3d482e26bf"
+    ],
+    "c7742e6883216b439528388fe5cc6f2e": [
+      "cfa6eb741f827fc17a09d53bdd4e4cff"
+    ],
+    "67480b674e165128412637fb28ae55db": "Bore 0.02 mm over size; offset adjusted and a second first off passed."
+  }
+}

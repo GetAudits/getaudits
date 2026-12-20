@@ -1,0 +1,385 @@
+{
+  "id": "goods-vehicle-daily-walkround",
+  "industry": "logistics-supply-chain",
+  "name": "Goods vehicle daily walkround",
+  "description": "A driver's check of a goods vehicle before the first journey of the day.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "b6125a9fcef5a23e9e651b6bd2ecb42c",
+        "title": "Goods vehicle daily walkround",
+        "sections": [
+          {
+            "id": "503f3fd0118737f44f2f8a3271ce681e",
+            "title": "Outside",
+            "questions": [
+              {
+                "id": "c5ebbd2056f228a43182a8bc8f13092e",
+                "type": "single-choice",
+                "text": "Are tyres, wheels and wheel nuts in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "053526cd602c4e81f5063d97d0369f80",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e25f712694dcae763aadb3355d66e02f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "befbdc48ceb45bd2970f55cd16f4b7c9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bf5bf556542270aea9a4608b44f7354c",
+                "type": "single-choice",
+                "text": "Do all lights and indicators work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "17a37bfc123e23eb310156b2b49076ba",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c8b811bed73de38d7782c0acc080c533",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "24e591124a77d4b6a2b5218fecdfeebc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f66800f9a46827fb80c489130c29ad6a",
+                "type": "single-choice",
+                "text": "Are mirrors and glass clean and undamaged?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3f23d7e789c93987a24e5b91ec17fdf5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5bcd48a16417347665a67949a61dd273",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5a04b896cf05dbcb2484aaf7d785d694",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a883736d1bc3d5285050e930bae4d6ba",
+                "type": "single-choice",
+                "text": "Is the vehicle free of fuel, oil and air leaks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4af8fff6c2cdd7c05ce5bfa1b777df2e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b79bcfefa2edd57d7c6da8d1f108f052",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bb4c85b2035e71347461a0c6f6170c8c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "746891d0f255197daeac7f63f407bd74",
+            "title": "Load and body",
+            "questions": [
+              {
+                "id": "0315d16cd733665484c60034cdc03e8a",
+                "type": "single-choice",
+                "text": "Is the load secured and within weight limits?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cea67dfc189397747cd6df7c07828f2f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9bbe881c18f7f5f4c21b6e19357f1a2d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "c743805f9ce2b9182b22c1d07510566f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "270d5106e86122c41de5bca7c4ca13aa",
+                "type": "single-choice",
+                "text": "Are doors, curtains and tail lifts working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f913115fc9910d2dcaf62391c90b2ecb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "28d155f3aedd34a319ad34cb098ad889",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cee7ec5d3b9a084ebce599303d367e9b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a03c810f13f806edc5665afa44f2cd4d",
+                "type": "single-choice",
+                "text": "Are number plates clean and visible?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b1e8923db17e24a1e5a855768f213090",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "34a85748aa89d683127aae75c190cf36",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "83b2b6c1f155b760713c14e6af555794",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "dbda0de66d57cad5965d331eea786f1b",
+            "title": "Cab",
+            "questions": [
+              {
+                "id": "471527d81d89193ad8c6b7d5969f2196",
+                "type": "single-choice",
+                "text": "Do the brakes and steering work correctly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b8d7ade77dd0660fb1423ce6f9587318",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "45a158aa56ba632b78742e85a814aee9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "27332027323d03944d0a523b5f9d157a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2d245219ffe6de5c0a8cd740cca6c54c",
+                "type": "single-choice",
+                "text": "Do the horn, wipers and washers work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "70af9eff6a495c6594be7dd11aea0969",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7d593ff8a6e1589c962ce5bc927c639b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0e68b14405faa32c73c063923a2d11fc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f9885e02bdf2538b9b05e176fc2d3fcc",
+                "type": "single-choice",
+                "text": "Are dashboard warning lights clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c010d295d284b1c31828f75f8d575894",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3ae41f4251df847f4aa86b6acb2c3422",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "866fa4a262d8176aef603422e2d14ace",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b7c0d92bb88839bc2eccb1af1356a8d7",
+                "type": "single-choice",
+                "text": "Is the seat belt working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "99a53ec305160375b8df54a48b8ff4b8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fd4b64e022446ae1d880d721b9fdae30",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "34ab4fcade4d90a0b86a5f06371124a3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "73245108729379c79434806d29343f1a",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "b24f248bbbfe0d1a1d9ef183add9ddb4",
+                "type": "text",
+                "format": "long",
+                "text": "Defects and who was told"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "c5ebbd2056f228a43182a8bc8f13092e": [
+      "053526cd602c4e81f5063d97d0369f80"
+    ],
+    "bf5bf556542270aea9a4608b44f7354c": [
+      "17a37bfc123e23eb310156b2b49076ba"
+    ],
+    "f66800f9a46827fb80c489130c29ad6a": [
+      "3f23d7e789c93987a24e5b91ec17fdf5"
+    ],
+    "a883736d1bc3d5285050e930bae4d6ba": [
+      "4af8fff6c2cdd7c05ce5bfa1b777df2e"
+    ],
+    "0315d16cd733665484c60034cdc03e8a": [
+      "9bbe881c18f7f5f4c21b6e19357f1a2d"
+    ],
+    "270d5106e86122c41de5bca7c4ca13aa": [
+      "f913115fc9910d2dcaf62391c90b2ecb"
+    ],
+    "a03c810f13f806edc5665afa44f2cd4d": [
+      "b1e8923db17e24a1e5a855768f213090"
+    ],
+    "471527d81d89193ad8c6b7d5969f2196": [
+      "b8d7ade77dd0660fb1423ce6f9587318"
+    ],
+    "2d245219ffe6de5c0a8cd740cca6c54c": [
+      "70af9eff6a495c6594be7dd11aea0969"
+    ],
+    "f9885e02bdf2538b9b05e176fc2d3fcc": [
+      "c010d295d284b1c31828f75f8d575894"
+    ],
+    "b7c0d92bb88839bc2eccb1af1356a8d7": [
+      "99a53ec305160375b8df54a48b8ff4b8"
+    ],
+    "b24f248bbbfe0d1a1d9ef183add9ddb4": "Load strap frayed; replaced before leaving the yard."
+  }
+}

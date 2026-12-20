@@ -1,0 +1,355 @@
+{
+  "id": "hotel-housekeeping-trolley-check",
+  "industry": "hotels-holiday-lets",
+  "name": "Housekeeping trolley and store check",
+  "description": "A check of housekeeping trolleys and linen stores for safety, stock and hygiene.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "2d9fdd414b78d1d2d7af6c40e97448db",
+        "title": "Housekeeping trolley and store check",
+        "sections": [
+          {
+            "id": "5dabc7355df908cc9c8681e35cad526d",
+            "title": "Trolleys",
+            "questions": [
+              {
+                "id": "369c8f0d458a17f1c453ddf802bcea1e",
+                "type": "single-choice",
+                "text": "Are trolleys loaded so they do not tip or block corridors?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "53972293f86205506b86f2f80f5616ca",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6d3f5c2660362cf6d698bd283c002c64",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b99c515b089e0fb298c4576d17d497de",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b15c7e99a085f0bca58345c8c0eb7b77",
+                "type": "single-choice",
+                "text": "Are chemicals in labelled bottles and secured?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "776dd2d7bebb9a99fc05b31ad6c03da2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "eda65a5773bf280a80ad9ece9e31e3e6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "123dc35709538a5fcc44871f17508182",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d4c4707bac486b4f397fd197a8b7782a",
+                "type": "single-choice",
+                "text": "Are clean and dirty linen kept apart?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0a2859ec81b55778e23e4bd708746328",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c354c01a24f1b586479a8c41297aaff5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0c79f7819254a77fb28542aa15c69967",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2547ff0ba9a20b45e1afb40611fe9186",
+                "type": "single-choice",
+                "text": "Are master keys kept with the room attendant?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "591962b70ac0f937aa9794f947aafd79",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4e8ff0e2351f94b1bc81bb5bd39504f4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ebbef45fee4b4b50d6d4f58b8ddbbf3c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3ad8419ac3d9f525d9e7ee1645390738",
+            "title": "Linen store",
+            "questions": [
+              {
+                "id": "989521fa746d836af0702e99fc67949b",
+                "type": "single-choice",
+                "text": "Is the store tidy with linen off the floor?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7a6ba9fe403627fdd3f756122f696495",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fa6b6e73fadc9a4aeb82d4bf17165fa7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d42eb57b60f31611ec3929fe12067164",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fecb825ff557c95d4308f0b863ed7257",
+                "type": "single-choice",
+                "text": "Is there enough linen for today's departures?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fb3f0ee29ecb2342ef5e5c1d64fe7947",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f75bf733df7826497bc3fe87ad4bbd69",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "df5f97a7d591216693ff47fcb05aed53",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ebb1aff7144b50d652427c3d892b5c4b",
+                "type": "single-choice",
+                "text": "Are damaged items removed from use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "29151082fcdf2cfaed78e0aac35c1187",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7717387f6191a4dc0d63fc569dd6a682",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cbd9d09b1e5884e938a3eb2db95fb5bb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e074c9c2709dcf248a6c4565129ba3fd",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "210ff2826dcc0ed59eb4422505ccb535",
+                "type": "single-choice",
+                "text": "Are vacuum cleaners and leads in good repair?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c0e2ed21413d3173c40c11a6adfe48ab",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6bdce38e23e1f0c59bdd12a42b12dc1a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ad1a62575f5d5b09b189f63da1257157",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "48d144e3735447f7a91f11c2875d081b",
+                "type": "single-choice",
+                "text": "Are colour coded cloths used correctly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "edd3532939c81bf890d8fab7963a1da1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "80f913bb63ffb0265bf257b469abee2a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cf49d00ef952d5dd866e9a535b3ae8ee",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f46419e80be7fc61e41942d7ffe7ac9a",
+                "type": "single-choice",
+                "text": "General tidiness of service areas",
+                "required": true,
+                "options": [
+                  {
+                    "id": "27967958723624526d653709e57a1b4e",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "3544d66e75d7116a3551dc9d921f06da",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "628f7e3773b15008ccce110208b87f12",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c0c85af0f613b4a8872a6995f77b4589",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "c8f0b7702bdb439234f02097b4d940b0",
+                "type": "text",
+                "format": "long",
+                "text": "Stock and repairs needed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "369c8f0d458a17f1c453ddf802bcea1e": [
+      "53972293f86205506b86f2f80f5616ca"
+    ],
+    "b15c7e99a085f0bca58345c8c0eb7b77": [
+      "776dd2d7bebb9a99fc05b31ad6c03da2"
+    ],
+    "d4c4707bac486b4f397fd197a8b7782a": [
+      "0a2859ec81b55778e23e4bd708746328"
+    ],
+    "2547ff0ba9a20b45e1afb40611fe9186": [
+      "591962b70ac0f937aa9794f947aafd79"
+    ],
+    "989521fa746d836af0702e99fc67949b": [
+      "7a6ba9fe403627fdd3f756122f696495"
+    ],
+    "fecb825ff557c95d4308f0b863ed7257": [
+      "f75bf733df7826497bc3fe87ad4bbd69"
+    ],
+    "ebb1aff7144b50d652427c3d892b5c4b": [
+      "29151082fcdf2cfaed78e0aac35c1187"
+    ],
+    "210ff2826dcc0ed59eb4422505ccb535": [
+      "c0e2ed21413d3173c40c11a6adfe48ab"
+    ],
+    "48d144e3735447f7a91f11c2875d081b": [
+      "edd3532939c81bf890d8fab7963a1da1"
+    ],
+    "f46419e80be7fc61e41942d7ffe7ac9a": [
+      "27967958723624526d653709e57a1b4e"
+    ],
+    "c8f0b7702bdb439234f02097b4d940b0": "Short of king size sheets; laundry delivery chased."
+  }
+}
