@@ -1,0 +1,361 @@
+{
+  "id": "stockroom-safety-check",
+  "industry": "retail",
+  "name": "Stockroom safety check",
+  "description": "A check of a shop's stockroom: storage, access, equipment and fire safety.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "b931fe976b397949ec637ccf35cf61ea",
+        "title": "Stockroom safety check",
+        "sections": [
+          {
+            "id": "fe2b135956129af99b2f7a1c90a817a7",
+            "title": "Storage",
+            "questions": [
+              {
+                "id": "37b02ac1fb1a4abbd56f714a06735f01",
+                "type": "single-choice",
+                "text": "Is stock stacked safely with heavy items low?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4a286173818961229f67c2ba9f96757f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9ac46536405fb9f0688fb29e2abad7f7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "80977e74de31f5f978bc0a3425d7207a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "59c84eb420b5ca7e7948bb250215d362",
+                "type": "single-choice",
+                "text": "Are shelves and racking free of damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2a49988e62a856e712485963f7e874ad",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a1e5bef4b6bc558d5f56b45eaf135f0e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "10d1e2f851ecb58ab4128236b3e7a309",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "85721aa78d1c2e034afe4a0afe7647c8",
+                "type": "single-choice",
+                "text": "Are aisles kept clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2f9b39538cd2e7579ce193c16649bfa8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7c0cea1fa32896dedd39c8e9c5013636",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b54505a42d4ab3cd70db825af2e239b4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "86ba821196f19eb06fff196a4c0a19d5",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "71c95bafb299c43125fd7d1ac08a9b0c",
+                "type": "single-choice",
+                "text": "Are steps and ladders in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3d3622ba0419502d329a6a123b1e650f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3b78208fa119d72d9004694a9c5bd24c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1beedfdf705e61074b2b37d6ee10659d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ed6411e0cbed48f27def46bb593e2b09",
+                "type": "single-choice",
+                "text": "Are cages and trolleys in good repair?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d3407e6f8051c71e32f05cdaae867e7e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "95a0b412d405a580cffb5f92c2a7d19f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1efaa8a54b66ca7d4d1719173fe69eb4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "34c4054bcc462e8bc25a9633f2bc2454",
+                "type": "single-choice",
+                "text": "Are box cutters safe and stored properly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1ab5437db50905010aba90595578beda",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e62514099f2001950c1dfd7e03d4028e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "61f97d07cdef93244dc199344ef5bae1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "796fdb8361666be0f39b97f7092fc2ff",
+            "title": "Fire safety",
+            "questions": [
+              {
+                "id": "15665039355eed5e7c743a1c9f50502b",
+                "type": "single-choice",
+                "text": "Are fire exits and extinguishers clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f066a88a214d246aa68dc1545a2556e8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "03d5f166883c36ca7c386212d5681b1d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "63e735cb4865d6340ee49bd3e2a0b9c7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0634e030517e6e43d2ac538f33d779d6",
+                "type": "single-choice",
+                "text": "Is cardboard removed and baled regularly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6d6c5c76d3b5534f84e53a0a44dc0654",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bc4a82879a3a45f0ff27fc5f47571794",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fabb899db9998d470de32ac40c88b7b8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "19a797b779f0a415bde9470030ed30cc",
+            "title": "Housekeeping",
+            "questions": [
+              {
+                "id": "57a4c297ce125ddb2aa1aa0b66871232",
+                "type": "single-choice",
+                "text": "Tidiness",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3a01add68cab981534af9a0816245830",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "16d37ce0d2fe364fa93d257630d6fd28",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "93d90a3f2408fa487780125dd1d4d467",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "1e5456a2a406ba660c977fa9484b2560",
+                "type": "single-choice",
+                "text": "Is the floor clean and dry?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "634d98408872f9cdd532a4aa6ec44541",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "454c82d114962aa99afac22d2ee66e6b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0fe6d57dfbc3590441fc93722444a520",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1de14429805e7a03be0e885ef4516f7f",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "36de5802bbeaf234eba2ba196ade790b",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "37b02ac1fb1a4abbd56f714a06735f01": [
+      "4a286173818961229f67c2ba9f96757f"
+    ],
+    "59c84eb420b5ca7e7948bb250215d362": [
+      "2a49988e62a856e712485963f7e874ad"
+    ],
+    "85721aa78d1c2e034afe4a0afe7647c8": [
+      "7c0cea1fa32896dedd39c8e9c5013636"
+    ],
+    "71c95bafb299c43125fd7d1ac08a9b0c": [
+      "3d3622ba0419502d329a6a123b1e650f"
+    ],
+    "ed6411e0cbed48f27def46bb593e2b09": [
+      "d3407e6f8051c71e32f05cdaae867e7e"
+    ],
+    "34c4054bcc462e8bc25a9633f2bc2454": [
+      "1ab5437db50905010aba90595578beda"
+    ],
+    "15665039355eed5e7c743a1c9f50502b": [
+      "f066a88a214d246aa68dc1545a2556e8"
+    ],
+    "0634e030517e6e43d2ac538f33d779d6": [
+      "6d6c5c76d3b5534f84e53a0a44dc0654"
+    ],
+    "57a4c297ce125ddb2aa1aa0b66871232": [
+      "3a01add68cab981534af9a0816245830"
+    ],
+    "1e5456a2a406ba660c977fa9484b2560": [
+      "634d98408872f9cdd532a4aa6ec44541"
+    ],
+    "36de5802bbeaf234eba2ba196ade790b": "Delivery cages blocking the back aisle; moved and a cage bay marked."
+  }
+}

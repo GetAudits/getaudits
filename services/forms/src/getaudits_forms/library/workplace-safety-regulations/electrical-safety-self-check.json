@@ -1,0 +1,356 @@
+{
+  "id": "electrical-safety-self-check",
+  "industry": "workplace-safety-regulations",
+  "name": "Electrical safety self check (Electricity at Work themes)",
+  "description": "A self check of fixed wiring, portable equipment and safe working on electrical systems, based on the main themes of the Electricity at Work regulations.",
+  "version": 1,
+  "standardNamed": true,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "e9831944d0f69a07fc0a79e9935a8352",
+        "title": "Electrical safety self check (Electricity at Work themes)",
+        "sections": [
+          {
+            "id": "7d106ea279aa1e0f7b4077bcf07f0926",
+            "title": "Fixed installation",
+            "questions": [
+              {
+                "id": "74c9ee9eb3d40d95b80c1498f4d74ff6",
+                "type": "single-choice",
+                "text": "Has the fixed wiring been inspected within the recommended period?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "26945e40426d6994119c37b617ffdb42",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9f41dee75ba50891fcb7fcd54043ada1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dabf5276f4d1d6a044c9a7aab08a0d88",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "688c97ef883085e1a8dfd18976a4bf94",
+                "type": "single-choice",
+                "text": "Are distribution boards closed, labelled and unobstructed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0a53e530986e772708a2af0dbb69e579",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e108c1316f5f0f2e1549fa606ad4daea",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2806286df1f748955fc0e835e82457b4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "579f8bd526d9c7e3ba030673e7287fbb",
+                "type": "single-choice",
+                "text": "Are defects from the last inspection put right?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2f06983653efc66d89bf2598fb3cb9c6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f4e2d8a9ca1c5f31b0b03873c4d4f0a2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4f21577ed293b7bcad7e754d27dce147",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d0eef15472551b872dc6516b28c77f1f",
+            "title": "Portable equipment",
+            "questions": [
+              {
+                "id": "b80cecba6cd10540193e92d2ef266d75",
+                "type": "single-choice",
+                "text": "Are plugs, leads and cases free of damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7a1a35e01c98057263ff43ecdb2face1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a443fb5fecceaecb11a7dbaa182ba1b6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "4a78653442f17d4c34e78af883904dcd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1dfbd768871401482070788256c9f9e1",
+                "type": "single-choice",
+                "text": "Is there a record of portable equipment checks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d203dfdee51bb796aedb1626e17969a4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6ddb772a81fb4eb201823e71a3ba86b8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "0a4c717e276fc4cb6b74e027fee43b59",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "acdb829e4118a53df56ccd143dbdb0db",
+                "type": "single-choice",
+                "text": "Are extension leads used without daisy chains?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d52688049c54b21e7a2de54bf912b529",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "88755271c23ce3dc4f8d6d8bb0f5f194",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "54fe7eba0e730e3f872e5eb39d1d4834",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "85d6a2b9fba89fdadd6e52d8683df204",
+            "title": "Safe working",
+            "questions": [
+              {
+                "id": "0ef52730d6bbc9dfafd722016e7e450c",
+                "type": "single-choice",
+                "text": "Is electrical work done only by competent people?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "db8933200ec901c3c4f859a5aa68eed0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4bf67fd146d8b6151ff1d83cb9b1c5cd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2d8f22a0191de350b5d55e8a4f7bfd7b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a6224ba75ec33042d1b71e6530bc1df6",
+                "type": "single-choice",
+                "text": "Are isolation and lock off procedures used?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2529555820c71a86abc164627df53e55",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4f2e241867031f6f5b2f2f0b4df2477b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "139893204477858ea4e29dcf3a0f53d8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7dab8aa13726ec05d87c9ff25b1c4b55",
+                "type": "single-choice",
+                "text": "Is live working avoided unless justified and controlled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1d4d31a00b53a9aaf3600c366e9351cf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3e09904ad22e6e65f1ea5d64223374d7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "094d225c7069ffd13acaae120b77da70",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "61880d680c871c63711ba3a3afe95c56",
+                "type": "single-choice",
+                "text": "Condition of sockets and switches",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ddb170cb0300517df4fd082aecd8fc33",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "2258417a8be298e5d36102f3205be7fe",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "6853993e6242f5df15ef3d0abf331740",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "855568a463d67cec5d91fc36953dbfb0",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "5bb0d309a1e27e8149fc4e098da4a1a4",
+                "type": "text",
+                "format": "long",
+                "text": "Strengths and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "74c9ee9eb3d40d95b80c1498f4d74ff6": [
+      "26945e40426d6994119c37b617ffdb42"
+    ],
+    "688c97ef883085e1a8dfd18976a4bf94": [
+      "0a53e530986e772708a2af0dbb69e579"
+    ],
+    "579f8bd526d9c7e3ba030673e7287fbb": [
+      "2f06983653efc66d89bf2598fb3cb9c6"
+    ],
+    "b80cecba6cd10540193e92d2ef266d75": [
+      "7a1a35e01c98057263ff43ecdb2face1"
+    ],
+    "1dfbd768871401482070788256c9f9e1": [
+      "6ddb772a81fb4eb201823e71a3ba86b8"
+    ],
+    "acdb829e4118a53df56ccd143dbdb0db": [
+      "d52688049c54b21e7a2de54bf912b529"
+    ],
+    "0ef52730d6bbc9dfafd722016e7e450c": [
+      "db8933200ec901c3c4f859a5aa68eed0"
+    ],
+    "a6224ba75ec33042d1b71e6530bc1df6": [
+      "2529555820c71a86abc164627df53e55"
+    ],
+    "7dab8aa13726ec05d87c9ff25b1c4b55": [
+      "1d4d31a00b53a9aaf3600c366e9351cf"
+    ],
+    "61880d680c871c63711ba3a3afe95c56": [
+      "ddb170cb0300517df4fd082aecd8fc33"
+    ],
+    "5bb0d309a1e27e8149fc4e098da4a1a4": "Portable equipment record missing for the canteen; added to next month's checks."
+  }
+}

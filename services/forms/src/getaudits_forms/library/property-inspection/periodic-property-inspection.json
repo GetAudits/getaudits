@@ -1,0 +1,356 @@
+{
+  "id": "periodic-property-inspection",
+  "industry": "property-inspection",
+  "name": "Periodic property inspection",
+  "description": "A visit during a tenancy to check the property's condition and spot repairs early.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "3ff76eabe5655f618536a33f3773bb4d",
+        "title": "Periodic property inspection",
+        "sections": [
+          {
+            "id": "138d3988dcfca27e345329d92f2d38a3",
+            "title": "Outside",
+            "questions": [
+              {
+                "id": "8153c24fa460912069a4bb9092ff35d4",
+                "type": "single-choice",
+                "text": "Are the roof, gutters and walls in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2e70724772f1acc303f6d28d2b1c4ca5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4e059d6f1a31a736a76bb3af18820dd5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "e45be88fdaf18c7fde0cb56123f52fc8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1059bd4ef8291f81f971c84a986894cf",
+                "type": "single-choice",
+                "text": "Are gardens and paths kept as agreed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f54dd0386ddca9834a434adb5f765653",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0d768b2b1b5c5210d6e54bcb6ac18c8f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d38f82094d5d71e75063d7ea89db36ce",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f5d08ce88503adc32bd773f4f1defa56",
+                "type": "single-choice",
+                "text": "Are bins stored properly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a77862aff4c5616163e1c1a7df762a21",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "97915ccc59e98694975697ca07ba8d7a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bf304860f18ff8fbf27be41c716c2e58",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b42ad3a0222ba2c98b92fe818af66342",
+            "title": "Inside",
+            "questions": [
+              {
+                "id": "7c19668b54164621b850a8228a7cb0f9",
+                "type": "single-choice",
+                "text": "Is the property free of damp and mould?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e5125801fd5cf89a37517f775de71907",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "203a2ec2d3dfac3b9f1540f0c9c94147",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "9cf951d4bd3b208fa0effa3116412fc8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "66ad26b507ab09ac0c97db8d0261a4f2",
+                "type": "single-choice",
+                "text": "Are windows and doors secure?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8895987748de00ee08cc80cc55bd5a38",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a7f3b7230583dc0e079ac8266e99702a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d9a9b12ca128a26b1eb44a462cea3aad",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fb70f8326aefe3387b328ec6e2ac1f8d",
+                "type": "single-choice",
+                "text": "Is the heating working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2dd838cdeaa0f1e312aee0ef8b6ab033",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "40e6cb60135ffbbbecfc1c1ec9212eda",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d1a9e8a9f03b12648ee5af5ab55b710f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "eecb04b8f8295cb637c786ef12133b52",
+                "type": "single-choice",
+                "text": "General condition and cleanliness",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9d9ed36adce286fb5d550e0e446756fe",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "da221f162c9bc3c0a6ddd64ba35287bc",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "0f103d93fed7635279f23420b7ee9561",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "88b07da2fef7fc1516a580da05fa2958",
+            "title": "Safety",
+            "questions": [
+              {
+                "id": "3e127a1ec2448184838ead46aa64de9c",
+                "type": "single-choice",
+                "text": "Are smoke and carbon monoxide alarms working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6f0bb5664b364e68371cd749ea36b8c6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6cc398c29e09564ce304fdd9ac2c5d1e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cfffda36ef1b56fc87da57928848dac3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ff8914f1d72f023333520bf3fb7eb33d",
+                "type": "single-choice",
+                "text": "Is the gas safety record current?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "619aff861dcca5a6a0a356fd16e6a806",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7d9d2ccfba707a03390c4679b6e11f6a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ea6981750cddd1337a81cd0d5ce89d25",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b4b613a592c5726c1718f61dcbfda01c",
+                "type": "single-choice",
+                "text": "Is the electrical inspection report current?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bb569f1165babd77bf5d680def8af7a0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "45a41ebe06d0756a765c27e764be144f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c397abc774b01cabab3c28d8a86fd965",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a0be5d0253ad6621f1d9b47a92ff634c",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "2a5ab19e6cf49f5dbd62f8e12d080c67",
+                "type": "text",
+                "format": "long",
+                "text": "Repairs needed and tenant feedback"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "8153c24fa460912069a4bb9092ff35d4": [
+      "2e70724772f1acc303f6d28d2b1c4ca5"
+    ],
+    "1059bd4ef8291f81f971c84a986894cf": [
+      "f54dd0386ddca9834a434adb5f765653"
+    ],
+    "f5d08ce88503adc32bd773f4f1defa56": [
+      "a77862aff4c5616163e1c1a7df762a21"
+    ],
+    "7c19668b54164621b850a8228a7cb0f9": [
+      "203a2ec2d3dfac3b9f1540f0c9c94147"
+    ],
+    "66ad26b507ab09ac0c97db8d0261a4f2": [
+      "8895987748de00ee08cc80cc55bd5a38"
+    ],
+    "fb70f8326aefe3387b328ec6e2ac1f8d": [
+      "2dd838cdeaa0f1e312aee0ef8b6ab033"
+    ],
+    "eecb04b8f8295cb637c786ef12133b52": [
+      "9d9ed36adce286fb5d550e0e446756fe"
+    ],
+    "3e127a1ec2448184838ead46aa64de9c": [
+      "6f0bb5664b364e68371cd749ea36b8c6"
+    ],
+    "ff8914f1d72f023333520bf3fb7eb33d": [
+      "619aff861dcca5a6a0a356fd16e6a806"
+    ],
+    "b4b613a592c5726c1718f61dcbfda01c": [
+      "bb569f1165babd77bf5d680def8af7a0"
+    ],
+    "2a5ab19e6cf49f5dbd62f8e12d080c67": "Mould in the back bedroom; ventilation advice given and an extractor fan booked."
+  }
+}

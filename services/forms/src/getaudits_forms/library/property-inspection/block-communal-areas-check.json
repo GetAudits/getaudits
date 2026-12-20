@@ -1,0 +1,392 @@
+{
+  "id": "block-communal-areas-check",
+  "industry": "property-inspection",
+  "name": "Block communal areas check",
+  "description": "A check of the shared areas of a block of flats: entrances, stairs, lighting, fire safety and bins.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "bd612d6f8815884d07a0d47b2990d6e0",
+        "title": "Block communal areas check",
+        "sections": [
+          {
+            "id": "876061c6a8b0e9674645bf64f3e392e0",
+            "title": "Entrances",
+            "questions": [
+              {
+                "id": "9428f3b970242c8db58f8164de286865",
+                "type": "single-choice",
+                "text": "Do entrance doors close and lock properly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "82ec4f2cf36b8a4e3bf4ab182e20b8a7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "81a262fff3dd7668fabd9155fc58d0f4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7f113227d432c85bc3fc062182e181a6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a127e7a6713a8a91da4ca2204b9b4e70",
+                "type": "single-choice",
+                "text": "Is the door entry system working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "adb70b54544bd3ac09351142ff18b68e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "17fd9c57d732a585ee597687808c33b5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1d6a20d940824a1a3c5184716bf48c59",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "11177a78aca524e477274bc233650682",
+                "type": "single-choice",
+                "text": "Cleanliness of entrance and hallways",
+                "required": true,
+                "options": [
+                  {
+                    "id": "821556f9a6616182827c396f0dd661c2",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "f4eb167ecd0266323cff88f3d29fa68c",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "a62a535e5c6fc1c5bf7fc5f5f17d8093",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d1ccc81f97306927cb2b3842f6c07656",
+            "title": "Stairs and corridors",
+            "questions": [
+              {
+                "id": "dee2df3aa91916539511a5014daceeb8",
+                "type": "single-choice",
+                "text": "Are stairs and corridors clear of stored items?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "325a3d0a51374772c8d3be97b31889d1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d9ad2e815d9106a365c12274b60b0469",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "211826d4231f947f60869e3661d3b037",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8fd66a1e650660aba108b482c75bdc28",
+                "type": "single-choice",
+                "text": "Is lighting working in all areas?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7d0e1cfc2ddb7040c9b223f4a8973eff",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c380fc9739aa4a870971797e6e8b40ab",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4bb2ae8626c457e3b7772c95a23b2d52",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "946982268cdce68b04a8217d13dd4b66",
+                "type": "single-choice",
+                "text": "Are handrails secure?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "93c3807469ab4cf29d1721ac7736b1de",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e56434765fb98259e829d154b0f51a4e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b02605883beba0fe485491d012be8d14",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9bf7206c1b021d0bf29c58e3f12f026a",
+            "title": "Fire safety",
+            "questions": [
+              {
+                "id": "0538ac32dbea6f98aa041b55f70042df",
+                "type": "single-choice",
+                "text": "Do flat and stair fire doors close fully?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "db9daaea9a48d0e9748b9026c0ece950",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "56ec16ad68c2fb655705fd520c0b294c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "6e1cb478c22e50196e755f53b21474c1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5957219a9da9aa5d2d74811249f861cb",
+                "type": "single-choice",
+                "text": "Is emergency lighting working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e91762d7f3abcc4e2748d33518901030",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f1eda5a50229eb3e24d4a19f1c63e810",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "93a056c160fb70ee5f398499a4921543",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "859e7c67f7e5c434975460df8e527bf4",
+                "type": "single-choice",
+                "text": "Are fire safety notices displayed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "dce46424e7555616e4ca732be1fbf1c4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3544bc89955db973d80cc9f34700b14f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7dc6c463a7e907383a5c339fdd3a2ec2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a008975405a64bdd1d99e24c6b25a1c7",
+            "title": "Outside",
+            "questions": [
+              {
+                "id": "4254bfb2022fa0621bd412411684ce8c",
+                "type": "single-choice",
+                "text": "Are bin stores tidy and bins emptied?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f1c3eda8b90ff15e9383ae5c7e49924e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7e5bba0e8e5fd728a60dc2e784a33142",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "238d90f2997dfc7103aa23b48ab376a4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0c36f45a5b91915a5777709ffa2aaeeb",
+                "type": "single-choice",
+                "text": "Is the car park lit and free of dumped items?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3fb2ec608f9a0f7ac0050d41e04013d8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6a8b64727eb76645b598f25bcc4eecf9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5aca9a512e754a55f18325b1352451ca",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "858f2a51b290a6add8017c439ef59aa7",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "989b0835e7ea6fe55bb7f46d6f0a177a",
+                "type": "text",
+                "format": "long",
+                "text": "Repairs needed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "9428f3b970242c8db58f8164de286865": [
+      "82ec4f2cf36b8a4e3bf4ab182e20b8a7"
+    ],
+    "a127e7a6713a8a91da4ca2204b9b4e70": [
+      "adb70b54544bd3ac09351142ff18b68e"
+    ],
+    "11177a78aca524e477274bc233650682": [
+      "821556f9a6616182827c396f0dd661c2"
+    ],
+    "dee2df3aa91916539511a5014daceeb8": [
+      "325a3d0a51374772c8d3be97b31889d1"
+    ],
+    "8fd66a1e650660aba108b482c75bdc28": [
+      "7d0e1cfc2ddb7040c9b223f4a8973eff"
+    ],
+    "946982268cdce68b04a8217d13dd4b66": [
+      "93c3807469ab4cf29d1721ac7736b1de"
+    ],
+    "0538ac32dbea6f98aa041b55f70042df": [
+      "56ec16ad68c2fb655705fd520c0b294c"
+    ],
+    "5957219a9da9aa5d2d74811249f861cb": [
+      "e91762d7f3abcc4e2748d33518901030"
+    ],
+    "859e7c67f7e5c434975460df8e527bf4": [
+      "dce46424e7555616e4ca732be1fbf1c4"
+    ],
+    "4254bfb2022fa0621bd412411684ce8c": [
+      "f1c3eda8b90ff15e9383ae5c7e49924e"
+    ],
+    "0c36f45a5b91915a5777709ffa2aaeeb": [
+      "3fb2ec608f9a0f7ac0050d41e04013d8"
+    ],
+    "989b0835e7ea6fe55bb7f46d6f0a177a": "Second floor stair door not closing; contractor booked."
+  }
+}

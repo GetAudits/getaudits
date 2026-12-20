@@ -1,0 +1,326 @@
+{
+  "id": "empty-property-check",
+  "industry": "property-inspection",
+  "name": "Empty property check",
+  "description": "A regular visit to an empty property to keep it secure, dry and ready to let or sell.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "43426ba3c95909afacd06e3829b62fc5",
+        "title": "Empty property check",
+        "sections": [
+          {
+            "id": "78233d3c4fd93621d86fd48e0fdea8e8",
+            "title": "Security",
+            "questions": [
+              {
+                "id": "a2d22740999020344109b792b72e9898",
+                "type": "single-choice",
+                "text": "Are doors and windows secure with no signs of entry?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6338ea87c0c5550dc800cdcf643d4f82",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a44d72514f3d133553f26cfa6e8f3869",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "6bb5b59fca761b0de3b1bc45bb1d6808",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "121341b7680e5b5143eb0708c5dc5048",
+                "type": "single-choice",
+                "text": "Is post collected and not visible from outside?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4a5cc59d9ad85010263dfa0e8f1214f0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "869d13980e911df44f9bcbe65754905e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "54438c17b5c15a12e5a20d04e3803431",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "16802dc452f96d64feb4f7de8c62442c",
+                "type": "single-choice",
+                "text": "Are keys accounted for?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "91df8ea71f5758ac74c30c70999fc379",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2f15681ba8a2fe6384e477bb76de30f4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fcae381ea499e51a43a0ad56ba97bf02",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6e8858dbde2b8fc5db91d9eb632cd1cc",
+            "title": "Condition",
+            "questions": [
+              {
+                "id": "311dc972cfee821fc17d3ec872c5e256",
+                "type": "single-choice",
+                "text": "Is the property free of leaks and water damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "763fb1ec146bbe4f9c9882fb2332ffc0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1a45a9f323ac42feb2373c3ead16c867",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "a865d2a253b22bf263825cb24abfeb31",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "08a57965be68cf670970cabbad225c11",
+                "type": "single-choice",
+                "text": "Is the heating set to protect against frost?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "31a6fbfbd345b9c719f01a93c80e0d03",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9bff851cdd97f501b36ae65358f2dd8b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8479adf1c10cbea4460d06d7ec9eb2f5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "10ff94ca67b92f8626f81f6d38b0aa01",
+                "type": "single-choice",
+                "text": "Are taps run and drains flushed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bd72ca36552a40938870bf69d1de5f32",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7665089cd7b7afef021f95f634ea6e55",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bdc1208211a0ad881259a3a8458d3f5e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c3638c7e93caae176ade82e1672d2d06",
+                "type": "single-choice",
+                "text": "Is the property free of pests?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b89f3fc792d3afb3d1f4c72f238dfa82",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2b187c44d5bd1422738dd721335446ee",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0b3d39e4efa199346ada9ca7016287a6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2fe499ffb0d25e2c38340d5339bdb5a9",
+            "title": "Outside",
+            "questions": [
+              {
+                "id": "c2677b424f651f17309a2537819f6355",
+                "type": "single-choice",
+                "text": "Is the garden tidy and free of dumped items?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2a318ab1566898019c5e1e08c5415c1e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "25e529bdae5700ae9b4dcb2ff09c442b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0e53952194a48a33779dcf49888ede1c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0d688060192d81ff03f772e9c95bfbab",
+                "type": "single-choice",
+                "text": "General appearance from the street",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7906dd65b921a8eb8a375b1536786035",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "418f7472d0941734a76d51b3c86430e7",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c4d86e3a12281506e44c3638f2c17fd4",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "f20cd3b0252409a7080615a8d85f4bc0",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "150dd7329af7e5c7f6fac687c6995794",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "a2d22740999020344109b792b72e9898": [
+      "6338ea87c0c5550dc800cdcf643d4f82"
+    ],
+    "121341b7680e5b5143eb0708c5dc5048": [
+      "4a5cc59d9ad85010263dfa0e8f1214f0"
+    ],
+    "16802dc452f96d64feb4f7de8c62442c": [
+      "91df8ea71f5758ac74c30c70999fc379"
+    ],
+    "311dc972cfee821fc17d3ec872c5e256": [
+      "1a45a9f323ac42feb2373c3ead16c867"
+    ],
+    "08a57965be68cf670970cabbad225c11": [
+      "31a6fbfbd345b9c719f01a93c80e0d03"
+    ],
+    "10ff94ca67b92f8626f81f6d38b0aa01": [
+      "bd72ca36552a40938870bf69d1de5f32"
+    ],
+    "c3638c7e93caae176ade82e1672d2d06": [
+      "b89f3fc792d3afb3d1f4c72f238dfa82"
+    ],
+    "c2677b424f651f17309a2537819f6355": [
+      "2a318ab1566898019c5e1e08c5415c1e"
+    ],
+    "0d688060192d81ff03f772e9c95bfbab": [
+      "7906dd65b921a8eb8a375b1536786035"
+    ],
+    "150dd7329af7e5c7f6fac687c6995794": "Drip under the kitchen sink; plumber booked."
+  }
+}

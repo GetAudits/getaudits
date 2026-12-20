@@ -1,0 +1,391 @@
+{
+  "id": "minibus-passenger-check",
+  "industry": "transport-vehicles",
+  "name": "Minibus pre-journey check",
+  "description": "A driver's check of a minibus before carrying passengers.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "56dbbe9d3fe9d1ca178ed952d096d153",
+        "title": "Minibus pre-journey check",
+        "sections": [
+          {
+            "id": "efb838983e85909280e2ec58dfbc2056",
+            "title": "Vehicle",
+            "questions": [
+              {
+                "id": "f128e9ff8ca7184f2a107b37323002dd",
+                "type": "single-choice",
+                "text": "Are tyres and wheels in good condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0efe825c55fd6e8f0e478551644e5dd5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "123b6e9c0be81357ce45a2f07432f2a8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "61c4de61d41bc4673cefc1a067b511e9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b9e227d2c7001ac21ad59b7f422fd1b0",
+                "type": "single-choice",
+                "text": "Do all lights and indicators work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f230d3cbe2686105b646291728fb3a98",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "30ee6690277059e1b7a7e58cbda51a61",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a40609e8318b933c99aaee4b46669251",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7b4e19225729b08dcc31fcea397e680c",
+                "type": "single-choice",
+                "text": "Do the brakes work correctly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4a48a1345ec9b9fec8ce12cd4b399ca6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "763072a7efd6a40e618dcb33ce9b2f4b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9c1ea119f3171c7dc5dc963d5f63c89d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b293298d9782e3daf1f4dba658dad766",
+                "type": "single-choice",
+                "text": "Are mirrors and windows clean and undamaged?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5b8b353a7bb0b37f62e513afe4b851d6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5d7b5d59435e554169e4fff94167f926",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8673cd30641fc3deb690438c9110bf7e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "8d936df70abfe7cb42ca37e067e7756c",
+            "title": "Passengers",
+            "questions": [
+              {
+                "id": "844d13eb043bb0d52ed651bbcd0b2a33",
+                "type": "single-choice",
+                "text": "Do all seat belts work?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f97bcde00981dfbd019278f057c0a1b8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f555eae7804ba644f748e3f8398899dd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "033a65e29251e5ea9f9e9aef3bca5e0c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ba5829af47e6be775b1bffb3f58a11ad",
+                "type": "single-choice",
+                "text": "Are the doors, steps and ramp or lift working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "76019e7776acb572b41d41c03f3fa6ff",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a347df2d118b84268ab106089829bccc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6a53f26015b1e9eb6a082587e53409b2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "81e7390f859c4691778951226b5e9a33",
+                "type": "single-choice",
+                "text": "Are wheelchair restraints present and in good order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2bb7f3e534491eedff3195c893b048af",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "55e1fac048b134224cc74649d7d54284",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "91b51addaaf81c1ebe51d7a31aa6765d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ddd9db7f2531836eea75c87384f8e653",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "65bbb9bdc4f19acf7219eb26882968f8",
+                "type": "single-choice",
+                "text": "Is a first aid kit and fire extinguisher on board?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2740d19ad42af25df70136e7ad20fa3e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "da82a22cad8b8da9b903502fca967244",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "207d3ac2bd81b263a74d3d9e6fa98530",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "080095368e4ac7fa773172c9a406e24a",
+                "type": "single-choice",
+                "text": "Is the passenger list or booking sheet on board?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9cff2910b92eb7d3531f12a1a4d61784",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3691837636d7418dea4fd6e744f20690",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "da6335db68bf6e6fa2ee926024bc7135",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e754817c59ee35db757744581b409350",
+            "title": "Driver",
+            "questions": [
+              {
+                "id": "6b6efe4a7f29a484c9731e2c0c44c086",
+                "type": "single-choice",
+                "text": "Is the driver authorised to drive this vehicle?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4268e15a2b863642b4b55cd1e75eb61c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "89518a5083a7e1780e369b7935238fab",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9849560cb5e4b5b26d4c637e9eae22a7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "94a0702beedc2b60ff259be6edf5ed78",
+                "type": "single-choice",
+                "text": "Is the driver fit to drive?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7622cc9ca4390ebbfdd91776d2416d7c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "974dd1598c71e07aefd7159b130b98af",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a4c2a5ca169792865cf8cdccd5f5761b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3788cc822672018975e66d6d672630dc",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "70f812ae2f9d7fae30df776e82d4499a",
+                "type": "text",
+                "format": "long",
+                "text": "Defects and who was told"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "f128e9ff8ca7184f2a107b37323002dd": [
+      "0efe825c55fd6e8f0e478551644e5dd5"
+    ],
+    "b9e227d2c7001ac21ad59b7f422fd1b0": [
+      "f230d3cbe2686105b646291728fb3a98"
+    ],
+    "7b4e19225729b08dcc31fcea397e680c": [
+      "4a48a1345ec9b9fec8ce12cd4b399ca6"
+    ],
+    "b293298d9782e3daf1f4dba658dad766": [
+      "5b8b353a7bb0b37f62e513afe4b851d6"
+    ],
+    "844d13eb043bb0d52ed651bbcd0b2a33": [
+      "f555eae7804ba644f748e3f8398899dd"
+    ],
+    "ba5829af47e6be775b1bffb3f58a11ad": [
+      "76019e7776acb572b41d41c03f3fa6ff"
+    ],
+    "81e7390f859c4691778951226b5e9a33": [
+      "2bb7f3e534491eedff3195c893b048af"
+    ],
+    "65bbb9bdc4f19acf7219eb26882968f8": [
+      "2740d19ad42af25df70136e7ad20fa3e"
+    ],
+    "080095368e4ac7fa773172c9a406e24a": [
+      "9cff2910b92eb7d3531f12a1a4d61784"
+    ],
+    "6b6efe4a7f29a484c9731e2c0c44c086": [
+      "4268e15a2b863642b4b55cd1e75eb61c"
+    ],
+    "94a0702beedc2b60ff259be6edf5ed78": [
+      "7622cc9ca4390ebbfdd91776d2416d7c"
+    ],
+    "70f812ae2f9d7fae30df776e82d4499a": "Rear left seat belt not retracting; seat taken out of use."
+  }
+}

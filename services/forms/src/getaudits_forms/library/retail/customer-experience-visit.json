@@ -1,0 +1,393 @@
+{
+  "id": "customer-experience-visit",
+  "industry": "retail",
+  "name": "Customer experience visit",
+  "description": "A visit as a customer would see the store: outside, welcome, help, checkout and cleanliness.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "caf2d0056ed09f2aede1dc51d0bcf847",
+        "title": "Customer experience visit",
+        "sections": [
+          {
+            "id": "367181f836c591bb88d3a93db9477cde",
+            "title": "First look",
+            "questions": [
+              {
+                "id": "6a86ca438d5f972909952c744ce8d6e8",
+                "type": "single-choice",
+                "text": "Shop front and windows",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e83985fbaf0fcf0dcaca0308ddb6a13c",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "5b1c9c22b09520990288b0cf4df368a3",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "96ea725931427d3072975e562c1ff861",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "fe08e321f7412631577b52e0cac95021",
+                "type": "single-choice",
+                "text": "Are opening times and offers displayed clearly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "be182aef7f118e73fda45b3548c5fb82",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "61882cb75ba69419a247b4776b8eb630",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a02078bdda05faa81560e67c46f83d7d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c81ce4860d77e738df47b582f0cfb162",
+            "title": "In store",
+            "questions": [
+              {
+                "id": "b2b0397ad8522ed144fb18afa8f79224",
+                "type": "single-choice",
+                "text": "Was the customer greeted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "adfa3b7812480c289c5f5a479b5227e4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8a6ae759e27a198b9a9e71febc5544f5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1827662456e0cc5425452fdff65881a0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e28a0a3beb58598911eda547b3a814a4",
+                "type": "single-choice",
+                "text": "Was help offered or easy to find?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d88614a62b87289f7595f27edfd9f2f8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d91e997a4c744e2e599c83ab9fb46b85",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "df77e5091cef8beff8e19e76df77f283",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5cc42ef00d4e569bc50088c828452012",
+                "type": "single-choice",
+                "text": "Are prices shown on all products seen?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f1bb583d45886f8c2d9c634a406069b5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "51ee8715c208babf13380864385063d0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ebf18508c9db2db0a9ea0a27eb24ec7a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ede7b890d1ab722585a01daa7a446b87",
+                "type": "single-choice",
+                "text": "Are popular products in stock?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4f1b9f4867abd2990f3ed3529b85156f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "10616418f08eed50f1bdba28b650a44a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "a9f2a4700d327b7ae00cf43fea6b0666",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4a693fb4d1e178e0d2ffb19f7ea03e70",
+            "title": "Checkout",
+            "questions": [
+              {
+                "id": "a862e3c5c5591e8b94844e9bd426bae3",
+                "type": "single-choice",
+                "text": "Was the wait under five minutes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e0d2b9c7a782b9e27eba0f4a8fb3e9da",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c7e56bafc7d547a6897cac48fa7e28ef",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ad6d4faeddbdb0a4f1f00ea5ee5ab9ae",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fa569dd713cbdec691c633112ea849d3",
+                "type": "single-choice",
+                "text": "Was the customer thanked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "95d0e51f997a07a4ef7b0f59a1976a93",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7e4b427980212dc031c96fc3bad54a2f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e082efb0be65352820c3ccad545207bd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d25c25fa424f17f081326e2f4c00c63b",
+                "type": "single-choice",
+                "text": "Staff knowledge and manner",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1befec84ca13219e5cbe9bdfea707dd6",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "ebb59a078c73db6698d08cb07555069f",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "e7291ef4f1261882d9e073f61a64d510",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "06b03f49cf59aa1c1a2e10fa26e612d0",
+            "title": "Store condition",
+            "questions": [
+              {
+                "id": "d6e25dbe94d9c714fb5d4e7f2fd2db94",
+                "type": "single-choice",
+                "text": "Cleanliness of the floor and fixtures",
+                "required": true,
+                "options": [
+                  {
+                    "id": "46befc6eca799b9c0d3638b1d339f929",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "f54ded3e5fcc89748b8da6bab39aaeb9",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "4e0748414c790c068ff6513d51c59a37",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "3834484dd8eb21610ae87870dfaf0484",
+                "type": "single-choice",
+                "text": "Are fitting rooms and toilets clean where offered?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "aa883fecdd73ca044926dd781d0a4fb3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "12f95288dc57438e6ddfd45c1faf50ba",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4f8417168abd770558dc15e74614150d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "91931fd953dcd5e78ea0a6d8502fff2a",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "8a14971f99a4a3cb14a127eef9676c19",
+                "type": "text",
+                "format": "long",
+                "text": "What went well and what to change"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "6a86ca438d5f972909952c744ce8d6e8": [
+      "e83985fbaf0fcf0dcaca0308ddb6a13c"
+    ],
+    "fe08e321f7412631577b52e0cac95021": [
+      "be182aef7f118e73fda45b3548c5fb82"
+    ],
+    "b2b0397ad8522ed144fb18afa8f79224": [
+      "adfa3b7812480c289c5f5a479b5227e4"
+    ],
+    "e28a0a3beb58598911eda547b3a814a4": [
+      "d88614a62b87289f7595f27edfd9f2f8"
+    ],
+    "5cc42ef00d4e569bc50088c828452012": [
+      "f1bb583d45886f8c2d9c634a406069b5"
+    ],
+    "ede7b890d1ab722585a01daa7a446b87": [
+      "10616418f08eed50f1bdba28b650a44a"
+    ],
+    "a862e3c5c5591e8b94844e9bd426bae3": [
+      "e0d2b9c7a782b9e27eba0f4a8fb3e9da"
+    ],
+    "fa569dd713cbdec691c633112ea849d3": [
+      "95d0e51f997a07a4ef7b0f59a1976a93"
+    ],
+    "d25c25fa424f17f081326e2f4c00c63b": [
+      "1befec84ca13219e5cbe9bdfea707dd6"
+    ],
+    "d6e25dbe94d9c714fb5d4e7f2fd2db94": [
+      "46befc6eca799b9c0d3638b1d339f929"
+    ],
+    "3834484dd8eb21610ae87870dfaf0484": [
+      "aa883fecdd73ca044926dd781d0a4fb3"
+    ],
+    "8a14971f99a4a3cb14a127eef9676c19": "Gaps on the best sellers bay; stock from the back not filled after lunch."
+  }
+}

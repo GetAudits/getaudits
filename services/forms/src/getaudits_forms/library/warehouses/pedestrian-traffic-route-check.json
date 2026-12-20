@@ -1,0 +1,325 @@
+{
+  "id": "pedestrian-traffic-route-check",
+  "industry": "warehouses",
+  "name": "Pedestrian and traffic route check",
+  "description": "A check that people on foot and vehicles inside a warehouse are kept apart.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "22656b4e45ec823c22d5fadd3d5f53aa",
+        "title": "Pedestrian and traffic route check",
+        "sections": [
+          {
+            "id": "99a6ea252472d62dc4aa66cdfc48a021",
+            "title": "Routes",
+            "questions": [
+              {
+                "id": "e2e2828925ca470aed4fba844f736d36",
+                "type": "single-choice",
+                "text": "Are pedestrian walkways marked and unobstructed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "60a515122f7347121a9c8ba4252a7f74",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7aee7520c95e44ad731c080c5a1f9782",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "2ee68311561445ded8f9728ad488f41e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9f84a21e081bdfb1c6f002d95c6a8ac2",
+                "type": "single-choice",
+                "text": "Are crossing points marked where walkways meet vehicle routes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "30bf580793a9348e862155fca8759344",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6ab353b65634169ba6e3968719177128",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a5c73fc0dd1e4acc5733c239d69713ab",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "35682bb1b0e421cc0a271c7c29113b82",
+                "type": "single-choice",
+                "text": "Are barriers in place at doorways onto vehicle routes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "759e660a541732e2b992ba34117de332",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "045416a2df7621eae1c2f27612ff8361",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c9fba157a6101edb257a1f3486a37b7d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7ce76ae36b47e2f09a79b1ba1c45c5c0",
+            "title": "Vehicles",
+            "questions": [
+              {
+                "id": "8ef5d21a74d98840c492dadc26d6a7ac",
+                "type": "single-choice",
+                "text": "Are speed limits shown and kept?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a9d9bc53c342cb37782c7a1b870fae74",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "464410c030d5a100687263cc41370056",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5ff64cac17e13dadbe4b0cd9de4134aa",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6b4fff47579da4d5aab57da54a3d3595",
+                "type": "single-choice",
+                "text": "Do vehicles use lights and warnings?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6a5cb4cdaeb4edec046dda55f544386c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "48601a919c3586be3f2af0b5427588a2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e0befd7fb5c065ebf720fb6c6b5ca032",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0b9ccb0b438ddc258f57e4e9d34f3193",
+                "type": "single-choice",
+                "text": "Are blind spots covered with mirrors?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0a02ce02855f24e7543c2f68042d4504",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e61864dc4d31d09d9d6eb54602317207",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8f902253c55ea262f0bae51b24b90719",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "92e99ca7e7aed906a48133d499433656",
+            "title": "People",
+            "questions": [
+              {
+                "id": "2d7f725b2a972641b522d18c97304b10",
+                "type": "single-choice",
+                "text": "Is high visibility clothing worn?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "46caaebc6a606b284ac2d1a86417adb2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d01d1ef0a8c8489219920169cb3f6a96",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "586f7487e7f8e05fab4090b82b3b369a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cf202bfa56e094f2b374f422f6bb4c91",
+                "type": "single-choice",
+                "text": "Are visitors escorted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bcfd2b8ad1e2aa8ebcfd2ac8f98a3a0e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "380d4f522598492c029aca1760a92162",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9a0d358bce85a499c6e92ee24dd2d98d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8c1901afd020c35b8cf1b6eb902f81f0",
+                "type": "single-choice",
+                "text": "Awareness of traffic rules",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d8df5d21031d4962ee68e2b9db6d0e27",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "4b7928873636590a895f11cdfd8f27b4",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "67d8f8d4eb53a4e1fd0c49d7d637e448",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "166b3f6631352fabb89c31a6622de248",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "bcf56d19fe5a0976e54a7798a7af1a31",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "e2e2828925ca470aed4fba844f736d36": [
+      "7aee7520c95e44ad731c080c5a1f9782"
+    ],
+    "9f84a21e081bdfb1c6f002d95c6a8ac2": [
+      "30bf580793a9348e862155fca8759344"
+    ],
+    "35682bb1b0e421cc0a271c7c29113b82": [
+      "759e660a541732e2b992ba34117de332"
+    ],
+    "8ef5d21a74d98840c492dadc26d6a7ac": [
+      "a9d9bc53c342cb37782c7a1b870fae74"
+    ],
+    "6b4fff47579da4d5aab57da54a3d3595": [
+      "6a5cb4cdaeb4edec046dda55f544386c"
+    ],
+    "0b9ccb0b438ddc258f57e4e9d34f3193": [
+      "0a02ce02855f24e7543c2f68042d4504"
+    ],
+    "2d7f725b2a972641b522d18c97304b10": [
+      "46caaebc6a606b284ac2d1a86417adb2"
+    ],
+    "cf202bfa56e094f2b374f422f6bb4c91": [
+      "bcfd2b8ad1e2aa8ebcfd2ac8f98a3a0e"
+    ],
+    "8c1901afd020c35b8cf1b6eb902f81f0": [
+      "d8df5d21031d4962ee68e2b9db6d0e27"
+    ],
+    "bcf56d19fe5a0976e54a7798a7af1a31": "Walkway at door 4 blocked by a pallet; moved and the bay line repainted."
+  }
+}

@@ -1,0 +1,354 @@
+{
+  "id": "hazardous-substances-self-check",
+  "industry": "workplace-safety-regulations",
+  "name": "Hazardous substances self check (COSHH themes)",
+  "description": "A self check of how hazardous substances are identified, assessed, stored and used, based on the main themes of the COSHH regulations.",
+  "version": 1,
+  "standardNamed": true,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "7097f5e01ff037541518047f85046a12",
+        "title": "Hazardous substances self check (COSHH themes)",
+        "sections": [
+          {
+            "id": "3948056d354720937f0f724ab51bdd83",
+            "title": "Knowing what is used",
+            "questions": [
+              {
+                "id": "1aeb748446ce10c556e6859f25ea2473",
+                "type": "single-choice",
+                "text": "Is there a current list of hazardous substances on site?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "09c17b95c8d5d06b049700b3d1d1d48d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b5b7040bf7074f17bde62d316751da89",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "caf0e179597c984ae4307716239ae7f1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "67f495765f1de016c308f651a0b8c098",
+                "type": "single-choice",
+                "text": "Is a safety data sheet available for each one?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2cc4ff2debc6e6c3793a8efc0b8596d2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fe34b47f34b3cdb6d5d245bbf3e2d92d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f03b84b27f31eeaab1cb37fdea32f724",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bfda0be208370e4099f8a68695ea5174",
+                "type": "single-choice",
+                "text": "Is there a written assessment for each task that uses them?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "83204aac0cd92f0527549ea1cdbb4bd6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d6d3e1966ba176d5d15923d6b9c5696a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "67fb79ce99f104295fe266e61ed42e96",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9d8d6b1485fcbf2f58173b8d14bb32f7",
+            "title": "Controls",
+            "questions": [
+              {
+                "id": "29f7462a21a1c1088a7a5045b2170887",
+                "type": "single-choice",
+                "text": "Are less harmful products used where possible?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ba71c7ea774f92221939bb9b2804b01f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e5eb0eb229b81112521882ec9f2cd81f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e867555dd5e4d75da8577658ce34eeba",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "75dbfae443c4acd584e58cf65b043306",
+                "type": "single-choice",
+                "text": "Is local exhaust ventilation working and checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "82cb40db3331138b45c3e83b08fdc3f0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "422a7ad8e19b14b0f5bcd1cd80a4ca28",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e264f7eacd88dd44eefce99ccbb28090",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1fadd7062bba4a2097ee5c8d3c61734e",
+                "type": "single-choice",
+                "text": "Is protective equipment provided, fitted and worn?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "82e33e3edfab6acc261571625bcd8c28",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a898132bad60d13413b900c29b67bab8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "52b064fb77674900219c6ee53ac27fe4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4cbad1da37d011c456dcde30086ef62f",
+                "type": "single-choice",
+                "text": "Are substances stored in labelled, closed containers?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "10556bd50ad19d6d86b98078df524a0d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "adead5d4e0fb90ba29f5db105585bc3f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aa2cc4c218adf5ca0716e9a56ba6e570",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ecc1a8609a091778f7960fbde1df95f5",
+            "title": "People",
+            "questions": [
+              {
+                "id": "ef48964bd625091f9e64bd47ee07b635",
+                "type": "single-choice",
+                "text": "Are workers trained on the risks and controls?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "97e01834c18821316eda7c47b37326e9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7b902a0269d1b94126f2e61569e5401c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0b7d300b0cf5b4cbe4e6640d21a16a91",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "733d754ed8f26ca92389a60bcb364e5b",
+                "type": "single-choice",
+                "text": "Is health surveillance in place where needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "42ebbc77c77f7b6c3984a5e29795603f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9dfb6fcb2abb21a42a2ab72eb73aa6ba",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3e1c7dbdb0c9262859f8dea661aa7168",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dbbf8db47605942ef3f86c2b72b89a3f",
+                "type": "single-choice",
+                "text": "Are spill and first aid arrangements known?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "414ed8e4330272ab299a2559b2018f7a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bf1425c452595116a7f0f18e92a6c0f8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "499b8d2a3f4658384367d00fabeed914",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "441ff5a39c5b2837011ac3ec1455ec01",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "2639fa7e59853bd08c5009e1ffd4e1d3",
+                "type": "text",
+                "format": "long",
+                "text": "Strengths and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "1aeb748446ce10c556e6859f25ea2473": [
+      "09c17b95c8d5d06b049700b3d1d1d48d"
+    ],
+    "67f495765f1de016c308f651a0b8c098": [
+      "2cc4ff2debc6e6c3793a8efc0b8596d2"
+    ],
+    "bfda0be208370e4099f8a68695ea5174": [
+      "d6d3e1966ba176d5d15923d6b9c5696a"
+    ],
+    "29f7462a21a1c1088a7a5045b2170887": [
+      "ba71c7ea774f92221939bb9b2804b01f"
+    ],
+    "75dbfae443c4acd584e58cf65b043306": [
+      "82cb40db3331138b45c3e83b08fdc3f0"
+    ],
+    "1fadd7062bba4a2097ee5c8d3c61734e": [
+      "82e33e3edfab6acc261571625bcd8c28"
+    ],
+    "4cbad1da37d011c456dcde30086ef62f": [
+      "10556bd50ad19d6d86b98078df524a0d"
+    ],
+    "ef48964bd625091f9e64bd47ee07b635": [
+      "97e01834c18821316eda7c47b37326e9"
+    ],
+    "733d754ed8f26ca92389a60bcb364e5b": [
+      "42ebbc77c77f7b6c3984a5e29795603f"
+    ],
+    "dbbf8db47605942ef3f86c2b72b89a3f": [
+      "414ed8e4330272ab299a2559b2018f7a"
+    ],
+    "2639fa7e59853bd08c5009e1ffd4e1d3": "No assessment for the new degreaser; supervisor to complete it this week."
+  }
+}

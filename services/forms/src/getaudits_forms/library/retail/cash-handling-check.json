@@ -1,0 +1,324 @@
+{
+  "id": "cash-handling-check",
+  "industry": "retail",
+  "name": "Cash handling check",
+  "description": "A check of how cash is handled, counted, stored and banked in a store.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "cdecb472f474a2e92a4bcc4bc32a3a48",
+        "title": "Cash handling check",
+        "sections": [
+          {
+            "id": "bb6bdf002bb9ac0b9b0f6b1dd23cf40c",
+            "title": "Tills",
+            "questions": [
+              {
+                "id": "0140871e1c961f7550e88b76b4ba4daa",
+                "type": "single-choice",
+                "text": "Do till floats match the set amount at the start of the day?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2ffbed4f03c827018db2cac8e675ea11",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d5332376fe76e94331ffdd39efc3ffcd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2dbfa85b56cfe1ea19cbce51c4ab27b2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "97e5a06ea5d9d51f71a82bc1421309fc",
+                "type": "single-choice",
+                "text": "Are tills locked when unattended?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9b72ecf1fcd77274b07e9a3d00205f63",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7fa8493c268dfef4f00086842d5985dc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "393d84f08311c7a3fb83163fb9e4500e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "815b8d995b3ed18143bb24923ea96614",
+                "type": "single-choice",
+                "text": "Are refunds and voids authorised and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ac34418971f1cb169db3a41d5609c2b5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "13f77cb4d9d06db0c68126d3a0b384d4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "40a59fa3886063e6cc6902df0ac42ccb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5945db981f93c02234233a6fb03ebfcb",
+            "title": "Safe",
+            "questions": [
+              {
+                "id": "1c434cfd7865cd565b19e37f7a2ed49b",
+                "type": "single-choice",
+                "text": "Is the safe locked with access limited?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "afc5b9976504e89a3d749b0a30991ec2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "89cb49dababf402080c2f7bc81cf7e7b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b1b78ca713abbebc7215cde583b1c402",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4d96a2366fdafeb81b31c3356d325818",
+                "type": "single-choice",
+                "text": "Does the safe count match the records?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ee0b848f3f9c70ef761e4211b81e6adb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5090225062cc231c815a4d03846ec85d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "fac745a1c8296ec7dc494645f74d1421",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9b44bee6bbd080d410e856574cfcaf97",
+                "type": "single-choice",
+                "text": "Is the cash held below the insured limit?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "07ae4dadabde0b20fa4b6dd15cad4102",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "44256cb0fd82c22ef86cc22cdc55e4f6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2ec31eed22e100b478856dea786deceb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0c7e46080ea4ad7229ed4309d5b52843",
+            "title": "Banking",
+            "questions": [
+              {
+                "id": "b5dfe8fbb004e70e64947982f4881871",
+                "type": "single-choice",
+                "text": "Is banking done on schedule?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f8d01b6e61fb081682869520333c576f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ffaa5867900d43a5e749d5034582bd19",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1487f929e0620028123e1c9c49625da2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2137c8921384a2aa424ba141e15e6c54",
+                "type": "single-choice",
+                "text": "Are banking records signed by two people?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9a9a70e4902c066a118c00045ddf6894",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0dbf5ef23f1c81ac8e48dceceb3e01c9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5794f620cb988c84b285269d654a20cd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "158892d1ca4ef1107a3a27e115bb76ae",
+                "type": "single-choice",
+                "text": "Are discrepancies reported and investigated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "84232b0cb3b549ce2956ccd918679462",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "facc291dff5496ae08d6d6e8cdf56dbc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0568423254d004488ecdbe332f49a969",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c9de6fdb45135cbaf7a3fbcae6d90ea6",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "76ee12d186daa08aa305f6df917edf6f",
+                "type": "text",
+                "format": "long",
+                "text": "Findings and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "0140871e1c961f7550e88b76b4ba4daa": [
+      "2ffbed4f03c827018db2cac8e675ea11"
+    ],
+    "97e5a06ea5d9d51f71a82bc1421309fc": [
+      "9b72ecf1fcd77274b07e9a3d00205f63"
+    ],
+    "815b8d995b3ed18143bb24923ea96614": [
+      "ac34418971f1cb169db3a41d5609c2b5"
+    ],
+    "1c434cfd7865cd565b19e37f7a2ed49b": [
+      "afc5b9976504e89a3d749b0a30991ec2"
+    ],
+    "4d96a2366fdafeb81b31c3356d325818": [
+      "5090225062cc231c815a4d03846ec85d"
+    ],
+    "9b44bee6bbd080d410e856574cfcaf97": [
+      "07ae4dadabde0b20fa4b6dd15cad4102"
+    ],
+    "b5dfe8fbb004e70e64947982f4881871": [
+      "f8d01b6e61fb081682869520333c576f"
+    ],
+    "2137c8921384a2aa424ba141e15e6c54": [
+      "9a9a70e4902c066a118c00045ddf6894"
+    ],
+    "158892d1ca4ef1107a3a27e115bb76ae": [
+      "84232b0cb3b549ce2956ccd918679462"
+    ],
+    "76ee12d186daa08aa305f6df917edf6f": "Safe 10.00 over; traced to a float not returned on Saturday."
+  }
+}
