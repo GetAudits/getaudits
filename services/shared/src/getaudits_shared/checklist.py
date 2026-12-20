@@ -439,6 +439,18 @@ def _visible(q: Question, answers: Answers, shown: dict[str, Question]) -> bool:
     return {"eq": value == limit, "gt": value > limit, "lt": value < limit}[cond.compare.op]
 
 
+def visible(content: Content, answers: Answers) -> list[Placed]:
+    """The questions shown for these answers, in reading order (hidden ones are left out, as
+    `score` leaves them out)."""
+    out: list[Placed] = []
+    shown: dict[str, Question] = {}
+    for placed in walk(content):
+        if _visible(placed.question, answers, shown):
+            shown[placed.question.id] = placed.question
+            out.append(placed)
+    return out
+
+
 def score(content: Content, answers: Answers) -> tuple[float, float]:
     """(score, maximum) for one set of answers (BR-003-04).
 

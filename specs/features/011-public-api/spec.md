@@ -52,7 +52,7 @@ Customers run other systems: BI tools, HR and ERP systems, helpdesks, maintenanc
 
 ### Reporting (read)
 
-- **FR-011-12** `GET /v1/audits`: submitted audits with report number, checklist, company, location, auditor, audit date, submitted time, score, maximum, percentage, rating, failed count; filters date range, company, location, checklist, updated since (for incremental loads).
+- **FR-011-12** `GET /v1/audits`: submitted audits with report number, checklist, company, location, auditor, audit date, submitted time, score, maximum, percentage, rating, failed count; filters date range, company, location, checklist, updated since (for incremental loads). Archived audits are listed with `archived: true`, so a copy kept by incremental loads can drop them (011 T6).
 - **FR-011-13** `GET /v1/audits/{id}`: one audit with its answers (question, section, answer, score, failed, comment) and attachment names (files are not served by the API).
 - **FR-011-14** `GET /v1/reporting/actions`: actions with number, title, status, priority, due date, location, checklist, audit, raised and closed times, overdue days; filters as audits plus status and priority.
 - **FR-011-15** `GET /v1/reporting/schedule-completion`: planned, completed on time, completed late, missed and skipped per location or checklist and per day, week or month for a period.
@@ -60,8 +60,8 @@ Customers run other systems: BI tools, HR and ERP systems, helpdesks, maintenanc
 ### Data sync (write)
 
 - **FR-011-16** Locations: `PUT /v1/locations/{externalId}` creates or updates by the customer's own id (name, code, company by GetAudits id or company code, address, time zone, tags, active; changed in 011 T4: companies have no external id and locations hold no custom field values, so neither is in v1); `GET /v1/locations` and `GET /v1/locations/{externalId}`; `POST /v1/locations/batch` up to 500 at a time, each reported as created, updated, unchanged or failed with the reason.
-- **FR-011-17** Users: the same shape (name, email, mobile, role, locations, manager by external id, active); creating a user sends the 002 invitation; setting active false archives the user. Seat limits apply (002), and a create over the limit fails with `seat_limit_reached`.
-- **FR-011-18** Departments: the same shape (name, checklists by id, active).
+- **FR-011-17** Users: the same shape (name, email, mobile, role, locations, manager by external id, active); creating a user sends the 002 invitation; setting active false archives the user. Seat limits apply (002), and a create over the limit fails with `seat_limit_reached`. The role is given by id or name and locations by GetAudits id or external id; the email is the sign-in and cannot change through the API; a person sent inactive who has no user yet is not created (changed in 011 T5).
+- **FR-011-18** Departments: the same shape (name, icon, tags, active; changed in 011 T5: which checklists a department holds is kept by the forms service, so v1 does not set it here).
 - **FR-011-19** A record created in the product can be linked to an external id once with `POST /v1/{locations|users|departments}/{id}/external-id`.
 
 ### Actions

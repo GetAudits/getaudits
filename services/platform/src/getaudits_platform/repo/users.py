@@ -236,7 +236,8 @@ async def activity(
     )
     total = (await cur.fetchone())["n"]
     await cur.execute(
-        "SELECT a.id, a.at, a.action, a.user_id, u.name AS user_name, a.before, a.after"
+        "SELECT a.id, a.at, a.action, a.user_id, coalesce(u.name, a.user_name) AS user_name,"
+        " a.before, a.after"
         " FROM platform.activity_log a LEFT JOIN platform.users u ON u.id = a.user_id"
         " WHERE a.entity_type = 'user' AND a.entity_id = %s"
         " ORDER BY a.at DESC, a.id DESC LIMIT %s OFFSET %s",

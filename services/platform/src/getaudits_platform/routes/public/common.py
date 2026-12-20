@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import re
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated, Any
 
+import psycopg
 from fastapi import Depends, Request
 from getaudits_shared.access_grant import GrantClaims
 from getaudits_shared.activity import write_activity
@@ -15,10 +16,10 @@ from getaudits_shared.db import tenant_transaction
 from getaudits_shared.errors import ApiError
 from getaudits_shared.public_api import Idempotency, idempotency_for
 from psycopg import AsyncCursor
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from getaudits_platform.context import request_id_of
-from getaudits_platform.schemas.public import EXTERNAL_ID_PATTERN, RowError
+from getaudits_platform.schemas.public import EXTERNAL_ID_PATTERN, BatchOut, BatchRow, RowError
 
 _EXTERNAL_ID = re.compile(EXTERNAL_ID_PATTERN)
 Idem = Annotated[Idempotency, Depends(idempotency_for("platform"))]
@@ -91,3 +92,75 @@ def validation_row_error(exc: ValidationError) -> RowError:
 def raw_external_id(raw: Any) -> str | None:
     value = raw.get("externalId") if isinstance(raw, dict) else None
     return value if isinstance(value, str) and len(value) <= 100 else None
+
+
+Upsert = Callable[[Any], Awaitable[tuple[str, dict[str, Any]]]]
+OUTCOMES = ("created", "updated", "unchanged", "failed")
+
+
+async def run_batch(
+    cur: AsyncCursor,
+    items: list[Any],
+    model: type[BaseModel],
+    upsert: Upsert,
+    unique_violation: RowError,
+) -> dict[str, Any]:
+    """Each row validated, then written in its own savepoint, so one bad row fails alone
+    (plan A10). `upsert` gets the validated row and answers (outcome, record)."""
+    results: list[BatchRow] = []
+    seen: set[str] = set()
+    for raw in items:
+        try:
+            item = model.model_validate(raw)
+        except ValidationError as exc:
+            results.append(
+                BatchRow(
+                    external_id=raw_external_id(raw),
+                    outcome="failed",
+                    error=validation_row_error(exc),
+                )
+            )
+            continue
+        external_id: str = item.external_id  # type: ignore[attr-defined]
+        if external_id in seen:
+            error = RowError(
+                code="duplicate_in_batch", message="This external id is already in the batch"
+            )
+            results.append(BatchRow(external_id=external_id, outcome="failed", error=error))
+            continue
+        seen.add(external_id)
+        try:
+            async with cur.connection.transaction():
+                outcome, row = await upsert(item)
+        except ApiError as exc:
+            error = RowError(code=exc.code, message=exc.message, details=exc.details)
+            results.append(BatchRow(external_id=external_id, outcome="failed", error=error))
+            continue
+        except psycopg.errors.UniqueViolation as exc:
+            error = unique_row_error(exc, unique_violation)
+            results.append(BatchRow(external_id=external_id, outcome="failed", error=error))
+            continue
+        results.append(BatchRow(external_id=external_id, outcome=outcome, id=row["id"]))
+    counts = {k: sum(r.outcome == k for r in results) for k in OUTCOMES}
+    return BatchOut(**counts, items=results).model_dump(mode="json", by_alias=True)
+
+
+EXTERNAL_ID_TAKEN = "Another record already has this external id"
+
+
+def _external_id_clash(exc: psycopg.errors.UniqueViolation) -> bool:
+    return (exc.diag.constraint_name or "").endswith("_external_id_unique")
+
+
+def unique_row_error(exc: psycopg.errors.UniqueViolation, fallback: RowError) -> RowError:
+    """Which unique rule a write broke: the external id, or the record's own (code, name or
+    email). Writes to one external id take its lock, so the first is a rare race."""
+    if _external_id_clash(exc):
+        return RowError(code="external_id_taken", message=EXTERNAL_ID_TAKEN)
+    return fallback
+
+
+def unique_api_error(exc: psycopg.errors.UniqueViolation, fallback: ApiError) -> ApiError:
+    if _external_id_clash(exc):
+        return ApiError(409, "external_id_taken", EXTERNAL_ID_TAKEN)
+    return fallback

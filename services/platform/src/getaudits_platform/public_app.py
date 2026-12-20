@@ -1,5 +1,5 @@
-"""Platform public API app, `/v1/locations`, `/v1/users`, `/v1/departments` (feature 011; plan
-A4). A separate function from the product app: the gateway's `/v1` routes reach only this one.
+"""Platform public API app, `/v1/locations`, `/v1/users`, `/v1/departments` (feature 011 T4, T5;
+plan A4). A separate function from the product app: the gateway's `/v1` routes reach only this one.
 
 The grants it checks are the platform's own (the authorizer signs them with the platform's
 signer), so the verifier reads the signer's public key once instead of fetching a key set.
@@ -22,8 +22,9 @@ from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
 
-from getaudits_platform.routes.public import locations
-from getaudits_platform.settings import grant_signer_from
+from getaudits_platform.identity import IdentityProvider
+from getaudits_platform.routes.public import departments, locations, users
+from getaudits_platform.settings import grant_signer_from, identity_from
 
 SERVICE = "platform"
 
@@ -45,15 +46,18 @@ def create_platform_public_app(
     pool: AsyncConnectionPool | None = None,
     signer: Signer | None = None,
     clock: Callable[[], datetime] = utc_now,
+    identity: IdentityProvider | None = None,
 ) -> FastAPI:
+    """`identity` sends invitations and disables archived users' sign-in (users, T5)."""
     if pool is None and settings is not None:
         pool = make_pool(settings)
     if signer is None:
         signer = grant_signer_from(settings)
     return create_public_app(
         SERVICE,
-        [locations.router],
+        [locations.router, users.router, departments.router],
         grant_verifier=verifier_for(signer),
         pool=pool,
         clock=clock,
+        identity=identity if identity is not None else identity_from(settings),
     )

@@ -1,5 +1,6 @@
 """Fixtures: a fresh migrated database per session, two tenants, connections as each role."""
 
+import asyncio
 import re
 import uuid
 from pathlib import Path
@@ -8,6 +9,11 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
+from getaudits_platform.authorizer_app import create_authorizer_app
+from getaudits_platform.public_app import create_platform_public_app
+from getaudits_shared.access_grant import HEADER, LocalSigner
+from getaudits_shared.db import make_pool
 from getaudits_shared.ids import new_id
 from getaudits_shared.testing import fixtures as shared_fixtures
 from psycopg import sql
@@ -159,7 +165,6 @@ class Api:
 
 @pytest.fixture(scope="session")
 def api(migrated_db, fake_issuer):
-    import asyncio
 
     from fastapi.testclient import TestClient
     from getaudits_platform.app import create_app
@@ -180,7 +185,7 @@ def api(migrated_db, fake_issuer):
     app = create_app(token_verifier=verifier, pool=pool, identity=identity, grant_signer=signer)
     with TestClient(
         app,
-        backend_options={"loop_factory": asyncio.SelectorEventLoop},
+        backend_options=PUBLIC_LOOP,
         raise_server_exceptions=False,
     ) as client:
         yield Api(client, fake_issuer, identity, signer)
@@ -240,5 +245,70 @@ def audits_user(schedules_user):
         return schedules_user(
             tenant, grants, entity_ids=entity_ids, location_ids=location_ids, feature="feat:audits"
         )
+
+    return make
+
+
+# Public API v1 (feature 011): keys made through the product API, each call sent through the
+# authorizer as the gateway sends it, then to the platform's public app with the grant only.
+
+PUBLIC_KEYS = "/api/platform/api-keys"
+PUBLIC_LOOP = {"loop_factory": asyncio.SelectorEventLoop}
+PUBLIC_ARN = "arn:aws:execute-api:eu-west-2:123456789012:abc123/v1/PUT/locations"
+
+
+@pytest.fixture(scope="module")
+def key_signer():
+    return LocalSigner.generate()
+
+
+@pytest.fixture(scope="module")
+def key_authorizer(migrated_db, key_signer):
+    pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
+    with TestClient(
+        create_authorizer_app(pool=pool, signer=key_signer),
+        backend_options=PUBLIC_LOOP,
+    ) as c:
+        yield c
+
+
+@pytest.fixture(scope="module")
+def public(migrated_db, key_signer, api):
+    pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
+    app = create_platform_public_app(pool=pool, signer=key_signer, identity=api.identity)
+    with TestClient(
+        app,
+        backend_options=PUBLIC_LOOP,
+        raise_server_exceptions=False,
+    ) as client:
+        yield client
+
+
+class Caller:
+    def __init__(self, authorizer, public, secret: str) -> None:
+        self.authorizer, self.public, self.secret = authorizer, public, secret
+
+    def __call__(self, method: str, path: str, *, headers: dict | None = None, **kwargs):
+        event = {
+            "type": "REQUEST",
+            "methodArn": PUBLIC_ARN,
+            "path": path.split("?")[0],
+            "headers": {"Authorization": f"Bearer {self.secret}"},
+        }
+        answer = self.authorizer.post("/events", json=event).json()
+        assert answer["policyDocument"]["Statement"][0]["Effect"] == "Allow", answer
+        grant = {HEADER: answer["context"]["grant"], **(headers or {})}
+        return self.public.request(method, path, headers=grant, **kwargs)
+
+
+@pytest.fixture(scope="module")
+def make_key(api, key_authorizer, public):
+    count = iter(range(1000))
+
+    def make(tenant: dict, permissions=("locations:write",), **over) -> Caller:
+        body = {"name": f"Sync {next(count)}", "permissions": list(permissions), **over}
+        res = api.client.post(PUBLIC_KEYS, json=body, headers=api.as_user(tenant, "admin"))
+        assert res.status_code == 201, res.text
+        return Caller(key_authorizer, public, res.json()["secret"])
 
     return make

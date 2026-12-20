@@ -4,80 +4,19 @@ Each call goes the way the gateway sends it: the authorizer turns the key into a
 public app gets only the grant.
 """
 
-import asyncio
-
 import pytest
-from fastapi.testclient import TestClient
-from getaudits_platform.authorizer_app import create_authorizer_app
-from getaudits_platform.public_app import create_platform_public_app
 from getaudits_shared.access_grant import (
     HEADER,
     GrantCapsule,
     GrantClaims,
-    LocalSigner,
     issue_grant,
 )
-from getaudits_shared.db import make_pool
 from psycopg import sql
-
-KEYS = "/api/platform/api-keys"
-ARN = "arn:aws:execute-api:eu-west-2:123456789012:abc123/v1/PUT/locations"
-LOOP = {"loop_factory": asyncio.SelectorEventLoop}
-
-
-@pytest.fixture(scope="module")
-def signer():
-    return LocalSigner.generate()
-
-
-@pytest.fixture(scope="module")
-def authorizer(migrated_db, signer):
-    pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
-    with TestClient(create_authorizer_app(pool=pool, signer=signer), backend_options=LOOP) as c:
-        yield c
-
-
-@pytest.fixture(scope="module")
-def public(migrated_db, signer):
-    pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
-    app = create_platform_public_app(pool=pool, signer=signer)
-    with TestClient(app, backend_options=LOOP, raise_server_exceptions=False) as client:
-        yield client
 
 
 @pytest.fixture(scope="module")
 def world(seed_factory):
     return seed_factory()
-
-
-class Caller:
-    def __init__(self, authorizer, public, secret: str) -> None:
-        self.authorizer, self.public, self.secret = authorizer, public, secret
-
-    def __call__(self, method: str, path: str, *, headers: dict | None = None, **kwargs):
-        event = {
-            "type": "REQUEST",
-            "methodArn": ARN,
-            "path": path.split("?")[0],
-            "headers": {"Authorization": f"Bearer {self.secret}"},
-        }
-        answer = self.authorizer.post("/events", json=event).json()
-        assert answer["policyDocument"]["Statement"][0]["Effect"] == "Allow", answer
-        grant = {HEADER: answer["context"]["grant"], **(headers or {})}
-        return self.public.request(method, path, headers=grant, **kwargs)
-
-
-@pytest.fixture(scope="module")
-def make_key(api, authorizer, public):
-    count = iter(range(1000))
-
-    def make(tenant: dict, permissions=("locations:write",), **over) -> Caller:
-        body = {"name": f"Sync {next(count)}", "permissions": list(permissions), **over}
-        res = api.client.post(KEYS, json=body, headers=api.as_user(tenant, "admin"))
-        assert res.status_code == 201, res.text
-        return Caller(authorizer, public, res.json()["secret"])
-
-    return make
 
 
 def _sql(db, tenant_id: str, query: str, params: tuple = ()):
@@ -288,7 +227,7 @@ def test_a_product_location_is_linked_once(world, make_key):
     assert res.status_code == 404
 
 
-def test_a_person_grant_is_refused(world, public, signer):
+def test_a_person_grant_is_refused(world, public, key_signer):
     claims = GrantClaims(
         sub="someone",
         tenant_id=world["a"]["tenant_id"],
@@ -299,5 +238,19 @@ def test_a_person_grant_is_refused(world, public, signer):
         service="platform",
         capsules=[GrantCapsule(policy_id="p", grants={"feat:locations": ["location:api:write"]})],
     )
-    res = public.get("/v1/locations", headers={HEADER: issue_grant(signer, claims)})
+    res = public.get("/v1/locations", headers={HEADER: issue_grant(key_signer, claims)})
     assert (res.status_code, res.json()["error"]["code"]) == (401, "grant_invalid")
+
+
+def test_a_row_that_is_not_an_object_fails_alone(world, make_key):
+    """CodeAnt on #399: one bad row must not stop the others."""
+    key = make_key(world["b"])
+    rows = ["bad", {"externalId": "ALONE-1", **place(world["b"])}]
+    res = key("POST", "/v1/locations/batch", json={"items": rows})
+    assert res.status_code == 200, res.text
+    items = res.json()["items"]
+    assert [(i["externalId"], i["outcome"]) for i in items] == [
+        (None, "failed"),
+        ("ALONE-1", "created"),
+    ]
+    assert items[0]["error"]["code"] == "validation_error"
