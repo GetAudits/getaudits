@@ -113,6 +113,7 @@ class Api:
         departments: list[str] | None = None,
         tags: list[str] | None = None,
         name: str = "Ada Lovelace",
+        distribution: tuple[str, ...] = (),
     ) -> dict:
         from getaudits_shared.access_grant import GrantCapsule, GrantClaims, issue_grant
 
@@ -130,7 +131,10 @@ class Api:
                 capsules=[
                     GrantCapsule(
                         policy_id="p" * 32,
-                        grants={"feat:notifications_admin": list(actions)} if actions else {},
+                        grants={
+                            **({"feat:notifications_admin": list(actions)} if actions else {}),
+                            **({"feat:distribution": list(distribution)} if distribution else {}),
+                        },
                         entity_ids=entity_ids or [],
                         location_ids=location_ids or [],
                         checklist_ids=checklist_ids or [],

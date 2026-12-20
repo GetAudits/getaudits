@@ -4,6 +4,8 @@ An SQS event source delivers `audit.started`, `audit.submitted` and `audit.reope
 applied to its occurrence with `apply_audit_event` in the event's tenant transaction. When a start
 cannot link (the occurrence was skipped, taken by another audit, locked outside its window, or is
 unknown), the consumer sends `occurrence.link_refused` back so the audit carries on unlinked.
+When a submit completes the occurrence it sends `occurrence.changed` with reason `completed`
+(006 T24), so notifications tells the occurrence's assignees.
 
     uvicorn getaudits_schedules.consumer_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -18,6 +20,7 @@ from getaudits_shared.events import Event
 from psycopg import AsyncCursor
 
 from getaudits_schedules.events import AuditEvent, apply_audit_event
+from getaudits_schedules.notices import send_completed
 from getaudits_schedules.status import SKIPPED, TO_DO
 
 PRODUCER = "schedules"
@@ -50,7 +53,17 @@ async def _apply(cur: AsyncCursor, event: Event) -> None:
         user_name=data.get("user_name", ""),
         at=event.at,
     )
-    if await apply_audit_event(cur, audit_event) or event.kind != "audit.started":
+    if await apply_audit_event(cur, audit_event):
+        if event.kind == "audit.submitted":
+            await send_completed(
+                cur,
+                occurrence_id,
+                audit_id=audit_event.audit_id,
+                report_no=data.get("report_no"),
+                by_user_id=audit_event.user_id,
+            )
+        return
+    if event.kind != "audit.started":
         return
     await cur.execute(
         "SELECT status, audit_id, locked, starts_at, ends_at FROM schedules.occurrences"

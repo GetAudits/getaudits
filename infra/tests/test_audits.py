@@ -17,6 +17,7 @@ CONTEXT = {
     "audits_image_tag": "audits-tag",
     "actions_image_tag": "actions-tag",
     "reports_image_tag": "reports-tag",
+    "notifications_image_tag": "notifications-tag",
 }
 
 

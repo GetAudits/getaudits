@@ -202,3 +202,15 @@ def test_reports_consumer_makes_reports_locally(tmp_path: Path) -> None:
     assert "audits_app" in internal["GETAUDITS_DATABASE_URL"]
     assert internal["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / stack.BLOBS)
     assert stack.AUDITS_INTERNAL_PORT == 8721
+
+
+def test_notifications_consumer_writes_emails_to_a_file(tmp_path: Path) -> None:
+    """006 T24 (plan A19, A20): people from the platform's internal app, emails to a file in the
+    stack's folder, links on the gateway's address."""
+    assert stack.CONSUMER_PORTS["notifications"] == 8718
+    env = stack.consumer_env(ADMIN_URL, "getaudits_e2e", "notifications", tmp_path)
+    assert "notifications_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_PLATFORM_INVOKE_URL"] == "http://127.0.0.1:8722/invoke"
+    assert env["GETAUDITS_MAIL_FILE"] == str(tmp_path / "mail.jsonl")
+    assert env["GETAUDITS_PUBLIC_ORIGIN"] == "http://127.0.0.1:4300"
+    assert "GETAUDITS_SES_SENDER" not in env

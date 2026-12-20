@@ -202,6 +202,7 @@ AREAS: dict[str, list[str]] = {
         "services/audits/",
         "services/actions/",
         "services/reports/",
+        "services/notifications/",
         "services/shared/",
         "tools/local-stack.py",
         "pnpm-lock.yaml",

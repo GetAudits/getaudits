@@ -127,11 +127,24 @@ def test_reports_takes_the_audit_events_and_action_changes():
     assert "reports" in SERVICES
 
 
-async def test_http_transport_skips_kinds_with_no_consumer_yet():
+async def test_http_transport_skips_kinds_with_no_consumer_yet(monkeypatch):
+    # Every kind has a consumer since 006 T24; a kind without one is still published and dropped.
+    monkeypatch.setitem(ROUTES, "report.ready", ())
     posts: list[tuple[str, str]] = []
     transport = HttpTransport({}, post=lambda url, body: posts.append((url, body)))
     await transport.send([_event("report.ready")])
     assert posts == []
+
+
+def test_notifications_takes_reports_actions_occurrences_and_submits():
+    """006 T24 (plan A2): distribution, system and custom notifications."""
+    assert set(kinds_for("notifications")) == {
+        "report.ready",
+        "action.changed",
+        "occurrence.changed",
+        "audit.submitted",
+    }
+    assert "notifications" in SERVICES
 
 
 def test_unknown_kind_is_refused():

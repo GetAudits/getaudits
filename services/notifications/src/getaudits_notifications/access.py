@@ -1,8 +1,9 @@
 """Notifications access from the platform's access grant (ADR-005; 006 plan A22).
 
-The grant carries, per usable capsule, the actions on `feat:notifications_admin`: view for
-reading templates, rules and settings; create, edit and archive for changing them (Full users).
-Capsules combine as a union. Every person may read and change their own in-app notifications and
+The grant carries, per usable capsule, the actions on `feat:notifications_admin` (templates,
+system and custom notifications, broadcasts) and on `feat:distribution` (distribution rules,
+T24): view for reading; create, edit and archive for changing (Full users). Capsules combine as
+a union. Every person may read and change their own in-app notifications and
 preferences without any action (FR-006-36, 40); those routes come with T25.
 """
 
@@ -23,6 +24,11 @@ VIEW = "notification_setting:portal:view"
 CREATE = "notification_setting:portal:create"
 EDIT = "notification_setting:portal:edit"
 ARCHIVE = "notification_setting:portal:archive"
+DISTRIBUTION = "feat:distribution"
+RULE_VIEW = "distribution:portal:view"
+RULE_CREATE = "distribution:portal:create"
+RULE_EDIT = "distribution:portal:edit"
+RULE_ARCHIVE = "distribution:portal:archive"
 
 
 @dataclass
@@ -42,12 +48,12 @@ class NotificationsContext:
     def user_id(self) -> str:
         return self.grant.user_id
 
-    def capsules(self, action: str) -> list[GrantCapsule]:
-        return [c for c in self.grant.capsules if action in c.grants.get(FEATURE, ())]
+    def capsules(self, action: str, feature: str = FEATURE) -> list[GrantCapsule]:
+        return [c for c in self.grant.capsules if action in c.grants.get(feature, ())]
 
-    def require(self, action: str) -> None:
-        """403 `forbidden` unless some capsule grants the action."""
-        if not self.capsules(action):
+    def require(self, action: str, feature: str = FEATURE) -> None:
+        """403 `forbidden` unless some capsule grants the action on the feature."""
+        if not self.capsules(action, feature):
             raise ApiError(403, "forbidden", f"Not allowed: {action}")
 
 

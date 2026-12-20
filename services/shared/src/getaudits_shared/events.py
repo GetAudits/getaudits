@@ -23,7 +23,8 @@ ROUTES: dict[str, tuple[str, ...]] = {
     "audit.started": ("schedules",),
     # actions (006 T7): raise on failure, keep a copy, note reopen and archive on actions.
     # reports (006 T18): keep a copy for reports and summaries; withdraw it on reopen.
-    "audit.submitted": ("schedules", "actions", "reports"),
+    # notifications (006 T24): custom notifications on score and failed answers.
+    "audit.submitted": ("schedules", "actions", "reports", "notifications"),
     "audit.reopened": ("schedules", "actions", "reports"),
     # schedules: the occurrence refused the link; the audit carries on unlinked (005 FR-005-29).
     "occurrence.link_refused": ("audits",),
@@ -31,9 +32,11 @@ ROUTES: dict[str, tuple[str, ...]] = {
     # reports, notifications) join here when their consumer apps exist, so the local relay never
     # posts to a service that is not running yet. A kind with no consumer is published and dropped.
     "audit.archived": ("actions", "reports"),
-    "occurrence.changed": (),
-    "action.changed": ("reports",),
-    "report.ready": (),
+    # notifications (006 T24): schedule missed, skipped and completed for the assignees.
+    "occurrence.changed": ("notifications",),
+    "action.changed": ("reports", "notifications"),
+    # notifications (006 T24): distribution rules send the report.
+    "report.ready": ("notifications",),
     # reports makes its current PDFs again when report settings change (006 T21).
     "report.settings_changed": ("reports",),
 }

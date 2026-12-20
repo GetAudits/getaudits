@@ -187,7 +187,8 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "audits": ("feat:audits",),  # 005 plan A7
     "actions": ("feat:actions", "feat:action_settings"),  # 006 plan A22
     "reports": ("feat:reports", "feat:distribution"),
-    "notifications": ("feat:notifications_admin",),
+    # 006 T24: distribution rules live in the notifications service, which sends them.
+    "notifications": ("feat:notifications_admin", "feat:distribution"),
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),

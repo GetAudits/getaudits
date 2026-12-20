@@ -1,6 +1,276 @@
 {
   "components": {
     "schemas": {
+      "CustomEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "channels": {
+            "items": {
+              "enum": [
+                "in_app",
+                "email"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Channels",
+            "type": "array"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "escalation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Escalation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feature": {
+            "enum": [
+              "audits",
+              "actions"
+            ],
+            "title": "Feature",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/Recipients"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/Trigger"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "feature",
+          "trigger",
+          "recipients",
+          "channels",
+          "version"
+        ],
+        "title": "CustomEdit",
+        "type": "object"
+      },
+      "CustomIn": {
+        "additionalProperties": false,
+        "properties": {
+          "channels": {
+            "items": {
+              "enum": [
+                "in_app",
+                "email"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Channels",
+            "type": "array"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "escalation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Escalation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feature": {
+            "enum": [
+              "audits",
+              "actions"
+            ],
+            "title": "Feature",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/Recipients"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/Trigger"
+          }
+        },
+        "required": [
+          "name",
+          "feature",
+          "trigger",
+          "recipients",
+          "channels"
+        ],
+        "title": "CustomIn",
+        "type": "object"
+      },
+      "CustomList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CustomList",
+        "type": "object"
+      },
+      "CustomOut": {
+        "properties": {
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "escalation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EscalationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/RecipientsOut"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ScopeOut"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/TriggerOut"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "feature",
+          "trigger",
+          "scope",
+          "recipients",
+          "channels",
+          "escalation",
+          "enabled",
+          "archived",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "CustomOut",
+        "type": "object"
+      },
+      "Escalation": {
+        "additionalProperties": false,
+        "properties": {
+          "afterHours": {
+            "maximum": 720.0,
+            "minimum": 1.0,
+            "title": "Afterhours",
+            "type": "integer"
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/Recipients"
+          }
+        },
+        "required": [
+          "afterHours",
+          "recipients"
+        ],
+        "title": "Escalation",
+        "type": "object"
+      },
+      "EscalationOut": {
+        "properties": {
+          "afterHours": {
+            "title": "Afterhours",
+            "type": "integer"
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/RecipientsOut"
+          }
+        },
+        "required": [
+          "afterHours",
+          "recipients"
+        ],
+        "title": "EscalationOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -117,6 +387,456 @@
           "html"
         ],
         "title": "PreviewOut",
+        "type": "object"
+      },
+      "Recipients": {
+        "additionalProperties": false,
+        "description": "Who a rule or notification is for: users, roles, the people at a level of the location's\nhierarchy (a hierarchy type id) and, for distribution rules only, plain addresses.",
+        "properties": {
+          "emails": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Emails",
+            "type": "array"
+          },
+          "hierarchyLevel": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hierarchylevel"
+          },
+          "roles": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Roles",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "title": "Recipients",
+        "type": "object"
+      },
+      "RecipientsOut": {
+        "properties": {
+          "emails": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Emails",
+            "type": "array"
+          },
+          "hierarchyLevel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hierarchylevel"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "title": "RecipientsOut",
+        "type": "object"
+      },
+      "RuleEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "checklistIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "locationIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/Recipients"
+          },
+          "templateId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Templateid",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "recipients",
+          "templateId",
+          "version"
+        ],
+        "title": "RuleEdit",
+        "type": "object"
+      },
+      "RuleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "checklistIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "locationIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/Recipients"
+          },
+          "templateId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Templateid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "recipients",
+          "templateId"
+        ],
+        "title": "RuleIn",
+        "type": "object"
+      },
+      "RuleList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RuleList",
+        "type": "object"
+      },
+      "RuleOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "locationIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "recipients": {
+            "$ref": "#/components/schemas/RecipientsOut"
+          },
+          "templateId": {
+            "title": "Templateid",
+            "type": "string"
+          },
+          "templateName": {
+            "title": "Templatename",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "checklistIds",
+          "locationIds",
+          "recipients",
+          "templateId",
+          "templateName",
+          "active",
+          "archived",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "RuleOut",
+        "type": "object"
+      },
+      "Scope": {
+        "additionalProperties": false,
+        "properties": {
+          "checklistIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "companyIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Companyids",
+            "type": "array"
+          },
+          "departmentIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "locationIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Locationids",
+            "type": "array"
+          }
+        },
+        "title": "Scope",
+        "type": "object"
+      },
+      "ScopeOut": {
+        "properties": {
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "companyIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Companyids",
+            "type": "array"
+          },
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "locationIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locationids",
+            "type": "array"
+          }
+        },
+        "title": "ScopeOut",
+        "type": "object"
+      },
+      "SystemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "channels": {
+            "items": {
+              "enum": [
+                "in_app",
+                "email"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Channels",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "userControlled": {
+            "title": "Usercontrolled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "channels",
+          "userControlled"
+        ],
+        "title": "SystemIn",
+        "type": "object"
+      },
+      "SystemList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SystemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SystemList",
+        "type": "object"
+      },
+      "SystemOut": {
+        "properties": {
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "userControlled": {
+            "title": "Usercontrolled",
+            "type": "boolean"
+          },
+          "when": {
+            "title": "When",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "feature",
+          "name",
+          "when",
+          "enabled",
+          "channels",
+          "userControlled"
+        ],
+        "title": "SystemOut",
         "type": "object"
       },
       "TemplateEdit": {
@@ -267,6 +987,102 @@
         "title": "TemplateOut",
         "type": "object"
       },
+      "Trigger": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "questionIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Questionids",
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "score_below",
+              "failed_question",
+              "overdue_days"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "Trigger",
+        "type": "object"
+      },
+      "TriggerOut": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "questionIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questionids",
+            "type": "array"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "TriggerOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -315,6 +1131,522 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/notifications/custom-notifications": {
+      "get": {
+        "operationId": "list_custom_api_notifications_custom_notifications_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Custom",
+        "tags": [
+          "custom notifications"
+        ]
+      },
+      "post": {
+        "operationId": "create_custom_api_notifications_custom_notifications_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Custom",
+        "tags": [
+          "custom notifications"
+        ]
+      }
+    },
+    "/api/notifications/custom-notifications/{custom_id}": {
+      "get": {
+        "operationId": "get_custom_api_notifications_custom_notifications__custom_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "custom_id",
+            "required": true,
+            "schema": {
+              "title": "Custom Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Custom",
+        "tags": [
+          "custom notifications"
+        ]
+      },
+      "put": {
+        "operationId": "edit_custom_api_notifications_custom_notifications__custom_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "custom_id",
+            "required": true,
+            "schema": {
+              "title": "Custom Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Custom",
+        "tags": [
+          "custom notifications"
+        ]
+      }
+    },
+    "/api/notifications/custom-notifications/{custom_id}/archive": {
+      "post": {
+        "operationId": "archive_custom_api_notifications_custom_notifications__custom_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "custom_id",
+            "required": true,
+            "schema": {
+              "title": "Custom Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Custom",
+        "tags": [
+          "custom notifications"
+        ]
+      }
+    },
+    "/api/notifications/custom-notifications/{custom_id}/restore": {
+      "post": {
+        "operationId": "restore_custom_api_notifications_custom_notifications__custom_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "custom_id",
+            "required": true,
+            "schema": {
+              "title": "Custom Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Custom",
+        "tags": [
+          "custom notifications"
+        ]
+      }
+    },
+    "/api/notifications/distribution-rules": {
+      "get": {
+        "operationId": "list_rules_api_notifications_distribution_rules_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Rules",
+        "tags": [
+          "distribution rules"
+        ]
+      },
+      "post": {
+        "operationId": "create_rule_api_notifications_distribution_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Rule",
+        "tags": [
+          "distribution rules"
+        ]
+      }
+    },
+    "/api/notifications/distribution-rules/{rule_id}": {
+      "get": {
+        "operationId": "get_rule_api_notifications_distribution_rules__rule_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Rule",
+        "tags": [
+          "distribution rules"
+        ]
+      },
+      "put": {
+        "operationId": "edit_rule_api_notifications_distribution_rules__rule_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Rule",
+        "tags": [
+          "distribution rules"
+        ]
+      }
+    },
+    "/api/notifications/distribution-rules/{rule_id}/archive": {
+      "post": {
+        "operationId": "archive_rule_api_notifications_distribution_rules__rule_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Rule",
+        "tags": [
+          "distribution rules"
+        ]
+      }
+    },
+    "/api/notifications/distribution-rules/{rule_id}/restore": {
+      "post": {
+        "operationId": "restore_rule_api_notifications_distribution_rules__rule_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Rule",
+        "tags": [
+          "distribution rules"
+        ]
+      }
+    },
     "/api/notifications/health": {
       "get": {
         "operationId": "health_api_notifications_health_get",
@@ -353,6 +1685,79 @@
           }
         },
         "summary": "The caller, as the access grant names them"
+      }
+    },
+    "/api/notifications/system-notifications": {
+      "get": {
+        "operationId": "list_system_api_notifications_system_notifications_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List System",
+        "tags": [
+          "system notifications"
+        ]
+      }
+    },
+    "/api/notifications/system-notifications/{key}": {
+      "put": {
+        "operationId": "set_system_api_notifications_system_notifications__key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set System",
+        "tags": [
+          "system notifications"
+        ]
       }
     },
     "/api/notifications/templates": {
