@@ -148,16 +148,25 @@ async def open_link(token: str, request: Request) -> RedirectResponse:
         raise ApiError(404, "not_found", "Report not found") from exc
     async with tenant_transaction(state.pool, tenant_id) as cur:
         await cur.execute(
-            "SELECT r.storage_key, r.withdrawn OR c.withdrawn AS gone, c.report_no"
-            " FROM reports.reports r JOIN reports.audit_results c"
-            " ON c.tenant_id = r.tenant_id AND c.audit_id = r.audit_id"
+            "SELECT r.submitted_at, c.withdrawn, c.report_no FROM reports.reports r"
+            " JOIN reports.audit_results c ON c.tenant_id = r.tenant_id AND c.audit_id = r.audit_id"
             " WHERE r.audit_id = %s AND r.version = %s",
             (audit_id, version),
         )
+        linked = await cur.fetchone()
+        if linked is None:
+            raise ApiError(404, "not_found", "Report not found")
+        # The newest PDF of the same submission: new settings make a new version (T21), a
+        # reopen withdraws them all and the next submission is another one.
+        await cur.execute(
+            "SELECT storage_key FROM reports.reports WHERE audit_id = %s AND NOT withdrawn"
+            " AND version >= %s AND submitted_at IS NOT DISTINCT FROM %s"
+            " ORDER BY version DESC LIMIT 1",
+            (audit_id, version, linked["submitted_at"]),
+        )
         row = await cur.fetchone()
-    if row is None:
-        raise ApiError(404, "not_found", "Report not found")
-    if row["gone"]:
+    if linked["withdrawn"] or row is None:
         raise ApiError(410, "report_withdrawn", WITHDRAWN)
+    row = {**row, "report_no": linked["report_no"]}
     url = _store(request).link(row["storage_key"], f"{row['report_no']}.pdf", "application/pdf")
     return RedirectResponse(url, status_code=302)

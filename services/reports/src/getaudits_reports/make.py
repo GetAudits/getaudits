@@ -150,10 +150,17 @@ class Reporter:
         return out
 
     async def make(
-        self, cur: AsyncCursor, tenant_id: str, audit_id: str, now: datetime
+        self,
+        cur: AsyncCursor,
+        tenant_id: str,
+        audit_id: str,
+        now: datetime,
+        *,
+        announce: bool = True,
     ) -> dict[str, Any] | None:
         """Make the next report version for a current copy; None when the audit is no longer
-        submitted (a later reopen or archive withdraws it)."""
+        submitted (a later reopen or archive withdraws it). `announce` sends `report.ready`;
+        a PDF made again for new settings (T21) is not sent out again."""
         if self.store is None:
             raise ApiError(503, "storage_unavailable", "The report store is not configured")
         await cur.execute("SELECT * FROM reports.audit_results WHERE audit_id = %s", (audit_id,))
@@ -183,8 +190,17 @@ class Reporter:
         await asyncio.to_thread(self.store.put, key, pdf, "application/pdf")
         await cur.execute(
             "INSERT INTO reports.reports (tenant_id, id, audit_id, version, settings_version,"
-            " storage_key, made_at) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-            (tenant_id, new_id(), audit_id, version, model.settings_version, key, now),
+            " storage_key, made_at, submitted_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+            (
+                tenant_id,
+                new_id(),
+                audit_id,
+                version,
+                model.settings_version,
+                key,
+                now,
+                copy["submitted_at"],
+            ),
         )
         await cur.execute(
             "UPDATE reports.reports SET withdrawn = true WHERE audit_id = %s AND version < %s",
@@ -216,5 +232,6 @@ class Reporter:
             "link": link,
             "link_expires_at": expires,
         }
-        await outbox.enqueue(cur, "reports", "report.ready", ready, producer=PRODUCER, at=now)
+        if announce:
+            await outbox.enqueue(cur, "reports", "report.ready", ready, producer=PRODUCER, at=now)
         return ready

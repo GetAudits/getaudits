@@ -115,3 +115,20 @@ def test_no_report_text_claims_compliance(api, tenant, in_tenant, internal):
     pdf = render(model, images=no_images, logos={}, compress=False).lower()
     for word in (b"compliant", b"certified", b"certification", b"compliance"):
         assert word not in pdf
+
+
+def test_summary_tables_pdf_escapes_and_names_empty_tables():
+    """T21: summary PDFs are plain headed tables; values are escaped like the report's."""
+    from getaudits_reports.pdf import render_tables
+
+    pdf = render_tables(
+        "Audit summary",
+        ["Audits: 2"],
+        [("By location", ["Location", "Audits"], [["<b>North</b> & Co", 2]]), ("Empty", ["A"], [])],
+        compress=False,
+    )
+    text = re.sub(rb"\) Tj \(", b"", pdf)
+    assert pdf.startswith(b"%PDF")
+    assert b"Audit summary" in text and b"Audits: 2" in text
+    assert b"<b>North</b> & Co" in text
+    assert b"None" in text

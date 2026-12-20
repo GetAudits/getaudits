@@ -115,12 +115,14 @@ def test_actions_takes_the_audit_events():
 
 
 def test_reports_takes_the_audit_events_and_action_changes():
-    """006 T18 (plan A2, A14): reports keeps copies and withdraws them on reopen and archive."""
+    """006 T18 (plan A2, A14): reports keeps copies and withdraws them on reopen and archive;
+    T21: it also remakes its PDFs when report settings change."""
     assert set(kinds_for("reports")) == {
         "audit.submitted",
         "audit.reopened",
         "audit.archived",
         "action.changed",
+        "report.settings_changed",
     }
     assert "reports" in SERVICES
 

@@ -214,7 +214,7 @@ async def effective_settings(cur: AsyncCursor, checklist_id: str) -> tuple[int, 
     Returns (version, settings); the defaults are version 1 so every report has a version."""
     await cur.execute(
         "SELECT version, payload FROM reports.settings"
-        " WHERE checklist_id = %s OR checklist_id IS NULL"
+        " WHERE (checklist_id = %s OR checklist_id IS NULL) AND NOT archived"
         " ORDER BY checklist_id IS NULL LIMIT 1",
         (checklist_id,),
     )
@@ -378,12 +378,18 @@ async def build_report(
     copy: dict[str, Any],
     read: dict[str, Any],
     place: dict[str, Any] | None,
+    *,
+    settings: tuple[int, ReportSettings] | None = None,
+    history: list[HistoryPoint] | None = None,
+    actions: list[ActionOut] | None = None,
 ) -> ReportModel:
     """The report for one current copy (`reports.audit_results` row), the audits read of the
-    same audit and the platform's place of its location (None when the location is gone)."""
+    same audit and the platform's place of its location (None when the location is gone).
+
+    The preview (T21) passes its own settings, history and actions and no cursor."""
     audit = read["audit"]
     content = Content.model_validate(read["content"])
-    version, settings = await effective_settings(cur, copy["checklist_id"])
+    version, settings_ = settings or await effective_settings(cur, copy["checklist_id"])
     location = audit["location"]
     zone = location.get("timeZone") or "UTC"
     submitted_at = datetime.fromisoformat(audit["submittedAt"]).astimezone(UTC)
@@ -413,21 +419,21 @@ async def build_report(
     )
     groups, failed = _answers(content, audit.get("answers") or {}, read.get("attachments") or [])
     values = {qid: (a or {}).get("value") for qid, a in (audit.get("answers") or {}).items()}
-    parts = list(dict.fromkeys(settings.parts))
+    parts = list(dict.fromkeys(settings_.parts))
     return ReportModel(
         audit_id=audit["id"],
         report_no=audit["reportNo"],
         settings_version=version,
-        title=settings.title or DEFAULT_TITLE,
-        description=settings.description.text if settings.description.enabled else None,
+        title=settings_.title or DEFAULT_TITLE,
+        description=settings_.description.text if settings_.description.enabled else None,
         confidentiality=(
-            settings.confidentiality.text if settings.confidentiality.enabled else None
+            settings_.confidentiality.text if settings_.confidentiality.enabled else None
         ),
-        logos=LogosOut(primary=settings.logos.primary, secondary=settings.logos.secondary),
+        logos=LogosOut(primary=settings_.logos.primary, secondary=settings_.logos.secondary),
         parts=parts,
         header=header,
         score=score,
-        history=await _history(cur, copy),
+        history=history if history is not None else await _history(cur, copy),
         summary=summary_sentence(header, score),
         sections=[
             SectionOut(
@@ -441,7 +447,7 @@ async def build_report(
         ],
         failed=failed,
         answers=groups,
-        actions=await _actions(cur, audit["id"]),
+        actions=actions if actions is not None else await _actions(cur, audit["id"]),
         setup=[
             SetupOut(name=s["fieldName"], value=_setup_value(s.get("value")))
             for s in audit.get("setup") or []

@@ -11,6 +11,9 @@ older event never undoes a newer one.
   made again after the next submission is a new version.
 - `audit.archived`: the copy is withdrawn, or put back on restore (`archived` false).
 - `action.changed`: keep the latest state of the action for summaries and report actions.
+- `report.settings_changed` (T21, from this service): make the current PDFs that use the changed
+  settings again, without sending them out; in batches, each batch enqueueing the next, and
+  skipped when the settings changed again since (the newer change makes them).
 
     uvicorn getaudits_reports.consumer_app:app     GETAUDITS_DATABASE_URL from the environment,
                                                   GETAUDITS_AUDITS_FUNCTION or _INVOKE_URL, the
@@ -23,14 +26,16 @@ from datetime import date, datetime
 from typing import Any
 
 from fastapi import FastAPI
+from getaudits_shared import outbox
 from getaudits_shared.consumer import Handler, create_consumer_app
 from getaudits_shared.events import Event
 from psycopg import AsyncCursor
 from psycopg.types.json import Jsonb
 
-from getaudits_reports.make import Reporter
+from getaudits_reports.make import PRODUCER, Reporter
 
 CLOSED = "closed"
+REMAKE_BATCH = 25
 
 
 def _when(value: str | None) -> datetime | None:
@@ -130,6 +135,35 @@ async def action_changed(cur: AsyncCursor, event: Event) -> None:
     )
 
 
+async def _settings_current(cur: AsyncCursor, checklist_id: str | None, version: int) -> bool:
+    if checklist_id:
+        await cur.execute(
+            "SELECT version FROM reports.settings WHERE checklist_id = %s", (checklist_id,)
+        )
+    else:
+        await cur.execute("SELECT version FROM reports.settings WHERE checklist_id IS NULL")
+    row = await cur.fetchone()
+    return row is not None and row["version"] == version
+
+
+async def _affected(cur: AsyncCursor, checklist_id: str | None, after: str | None) -> list[str]:
+    """Current copies whose reports use the changed settings, after `after`, in id order."""
+    if checklist_id:
+        await cur.execute(
+            "SELECT audit_id FROM reports.audit_results WHERE NOT withdrawn"
+            " AND checklist_id = %s AND audit_id > %s ORDER BY audit_id LIMIT %s",
+            (checklist_id, after or "", REMAKE_BATCH),
+        )
+    else:
+        await cur.execute(
+            "SELECT audit_id FROM reports.audit_results c WHERE NOT withdrawn AND audit_id > %s"
+            " AND NOT EXISTS (SELECT 1 FROM reports.settings s WHERE NOT s.archived"
+            " AND s.checklist_id = c.checklist_id) ORDER BY audit_id LIMIT %s",
+            (after or "", REMAKE_BATCH),
+        )
+    return [r["audit_id"] for r in await cur.fetchall()]
+
+
 def make_handlers(reporter: Reporter | None) -> dict[str, Handler]:
     """The handlers; without a reporter only the copies are kept (tests of the copies)."""
 
@@ -138,11 +172,30 @@ def make_handlers(reporter: Reporter | None) -> dict[str, Handler]:
         if reporter is not None:
             await reporter.make(cur, event.tenant_id, event.data["audit_id"], event.at)
 
+    async def settings_changed(cur: AsyncCursor, event: Event) -> None:
+        data = event.data
+        checklist_id, version = data.get("checklist_id"), int(data["version"])
+        if reporter is None or not await _settings_current(cur, checklist_id, version):
+            return
+        audit_ids = await _affected(cur, checklist_id, data.get("after"))
+        for audit_id in audit_ids:
+            await reporter.make(cur, event.tenant_id, audit_id, event.at, announce=False)
+        if len(audit_ids) == REMAKE_BATCH:
+            await outbox.enqueue(
+                cur,
+                "reports",
+                "report.settings_changed",
+                {**data, "after": audit_ids[-1]},
+                producer=PRODUCER,
+                at=event.at,
+            )
+
     return {
         "audit.submitted": submitted_and_report,
         "audit.reopened": reopened,
         "audit.archived": archived,
         "action.changed": action_changed,
+        "report.settings_changed": settings_changed,
     }
 
 
