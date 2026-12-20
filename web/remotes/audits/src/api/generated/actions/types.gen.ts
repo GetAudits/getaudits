@@ -2353,6 +2353,36 @@ export type RejectApiActionsActionsActionIdRejectPostResponses = {
 
 export type RejectApiActionsActionsActionIdRejectPostResponse = RejectApiActionsActionsActionIdRejectPostResponses[keyof RejectApiActionsActionsActionIdRejectPostResponses];
 
+export type RemindApiActionsActionsActionIdRemindPostData = {
+    body?: never;
+    path: {
+        /**
+         * Action Id
+         */
+        action_id: string;
+    };
+    query?: never;
+    url: '/api/actions/actions/{action_id}/remind';
+};
+
+export type RemindApiActionsActionsActionIdRemindPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RemindApiActionsActionsActionIdRemindPostError = RemindApiActionsActionsActionIdRemindPostErrors[keyof RemindApiActionsActionsActionIdRemindPostErrors];
+
+export type RemindApiActionsActionsActionIdRemindPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemindApiActionsActionsActionIdRemindPostResponse = RemindApiActionsActionsActionIdRemindPostResponses[keyof RemindApiActionsActionsActionIdRemindPostResponses];
+
 export type ReopenApiActionsActionsActionIdReopenPostData = {
     body: ReasonIn;
     path: {

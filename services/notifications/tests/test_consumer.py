@@ -229,6 +229,15 @@ def test_ac_006_09_action_assigned_then_turned_off(tenant, in_tenant, db_rows, s
     assert len(mail.sent) == 1
 
 
+def test_a_manual_reminder_resends_the_assignment_notice(tenant, in_tenant, db_rows, setup):
+    """007 plan A14: change `reminder` tells the assignees again; `snapshot` tells no one."""
+    _, mail, handlers = setup
+    run(in_tenant, handlers, action(tenant, "reminder"))
+    assert [e.to for e in mail.sent] == ["ada@example.test"]
+    run(in_tenant, handlers, action(tenant, "snapshot"))
+    assert len(mail.sent) == 1
+
+
 def test_the_actor_is_not_told_about_their_own_change(tenant, in_tenant, setup):
     _, mail, handlers = setup
     run(in_tenant, handlers, action(tenant, user_id=ADA))

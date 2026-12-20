@@ -453,6 +453,8 @@ def event_data(row: dict[str, Any], assignees: list[dict[str, Any]]) -> dict[str
         "action_type": row["action_type"],
         "priority": row["priority_label"],
         "due_at": row["due_at"].isoformat() if row["due_at"] else None,
+        "raised_at": row["raised_at"].isoformat(),
+        "closed_at": row["closed_at"].isoformat() if row["closed_at"] else None,
         "time_zone": row["time_zone"],
         "company_id": row["company_id"],
         "company_name": row["company_name"],
@@ -480,12 +482,20 @@ async def send_changed(
     actor: Actor,
     extra: dict[str, Any] | None = None,
 ) -> None:
+    # 007 plan A3: the requested date of a pending extension, for the analytics dashboards.
+    await cur.execute(
+        "SELECT requested_due_at FROM actions.extensions"
+        " WHERE action_id = %s AND status = 'pending'",
+        (row["id"],),
+    )
+    pending = await cur.fetchone()
     await outbox.enqueue(
         cur,
         "actions",
         "action.changed",
         {
             **event_data(row, assignees),
+            "pending_due_at": pending["requested_due_at"].isoformat() if pending else None,
             "change": change,
             "user_id": actor.user_id,
             "user_name": actor.name,
