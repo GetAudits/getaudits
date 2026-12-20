@@ -93,6 +93,7 @@ class QuestionPicks(Camel):
 
 class AnswerHit(Camel):
     audit_id: str
+    question_id: str | None = None
     report_no: str
     location_name: str | None
     audit_date: date
@@ -285,7 +286,8 @@ async def search_answers(
     total = (await ctx.cur.fetchone())["n"]
     await ctx.cur.execute(
         sql.SQL(
-            "SELECT a.audit_id, a.report_no, a.location_name, a.audit_date, f.section_title,"
+            "SELECT a.audit_id, f.question_id, a.report_no, a.location_name, a.audit_date,"
+            " f.section_title,"
             " f.question_text, coalesce(nullif(array_to_string(f.option_labels, '; '), ''),"
             " f.value_text, f.value_number::text) AS answer, f.comment FROM {} WHERE {}"
             " ORDER BY a.audit_date DESC, a.report_no DESC, f.question_id LIMIT {} OFFSET {}"

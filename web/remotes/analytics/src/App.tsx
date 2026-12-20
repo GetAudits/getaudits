@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ReactNode } from "react";
-import { Link, Route, Routes, useLocation, useParams } from "react-router";
+import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { ANALYTICS } from "./features";
 import "./analytics.css";
 
@@ -16,6 +16,11 @@ const AuditorsPage = lazy(() => import("./pages/AuditorsPage").then((m) => ({ de
 const ActionPlanPage = lazy(() => import("./pages/ActionPlanPage").then((m) => ({ default: m.ActionPlanPage })));
 const IncidentsPage = lazy(() => import("./pages/IncidentsPage").then((m) => ({ default: m.IncidentsPage })));
 const IncidentSummaryPage = lazy(() => import("./pages/IncidentSummaryPage").then((m) => ({ default: m.IncidentSummaryPage })));
+const SearchPage = lazy(() => import("./pages/SearchPage").then((m) => ({ default: m.SearchPage })));
+const AnswerSearchPage = lazy(() => import("./pages/AnswerSearchPage").then((m) => ({ default: m.AnswerSearchPage })));
+const ExportPage = lazy(() => import("./pages/ExportPage").then((m) => ({ default: m.ExportPage })));
+const InsightsPage = lazy(() => import("./pages/InsightsPage").then((m) => ({ default: m.InsightsPage })));
+const SettingsPage = lazy(() => import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 
 /**
  * The module's root path, for example "/analytics/". The host mounts the module on a splat route,
@@ -54,6 +59,12 @@ export default function App() {
       <Route path="actions" element={<Lazy><ActionPlanPage root={root} /></Lazy>} />
       <Route path="incidents" element={<Lazy><IncidentsPage root={root} /></Lazy>} />
       <Route path="incidents/summary" element={<Lazy><IncidentSummaryPage root={root} /></Lazy>} />
+      <Route path="search" element={<Lazy><SearchPage root={root} /></Lazy>} />
+      <Route path="search/answers" element={<Lazy><AnswerSearchPage root={root} /></Lazy>} />
+      <Route path="export" element={<Lazy><ExportPage root={root} /></Lazy>} />
+      <Route path="insights" element={<Navigate to="audits" replace />} />
+      <Route path="insights/:kind" element={<Lazy><InsightsPage root={root} /></Lazy>} />
+      <Route path="settings" element={<Lazy><SettingsPage root={root} /></Lazy>} />
       <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to home</Link>} />} />
     </Routes>
   );

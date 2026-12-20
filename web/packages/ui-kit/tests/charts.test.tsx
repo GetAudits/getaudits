@@ -76,6 +76,22 @@ describe("BarChart", () => {
     await expectNoAxeViolations(container);
   });
 
+  it("does not offer a bar without an id as a choice", () => {
+    const onSelect = vi.fn();
+    render(
+      <BarChart
+        title="By category"
+        labelHeader="Category"
+        valueLabel="Incidents"
+        data={[{ id: "c1", label: "Food", value: 3 }, { label: "Not set", value: 2 }]}
+        onSelect={onSelect}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Food, 3" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Not set/ })).toBeNull();
+    expect(screen.getByRole("rowheader", { name: "Not set" })).toBeTruthy();
+  });
+
   it("says so when there is nothing to show", () => {
     render(<BarChart title="Empty" labelHeader="Site" valueLabel="Count" data={[]} />);
     expect(screen.getByText("No data for this period.")).toBeTruthy();

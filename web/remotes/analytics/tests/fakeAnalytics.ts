@@ -191,10 +191,53 @@ export const INCIDENT_SUMMARY = {
 };
 
 /** A fake analytics service: home, options and a layout kept per test like the real one. */
+
+// 007 T20 part 2: smart and dynamic search, export, insights and settings.
+export const AUDIT_HITS = [
+  { auditId: hex(30), reportNo: "R-0030", checklistName: "Food safety", locationName: "North", auditDate: "2027-01-04", auditorName: "Asha", score: 55, status: "submitted" },
+];
+export const PICKS = {
+  sections: [
+    { id: "s1", title: "Kitchen", questions: [{ id: "q1", text: "Fridge below 5 C?" }] },
+    { id: "s2", title: "Store", questions: [{ id: "q2", text: "Floor clean?" }] },
+  ],
+};
+export const ANSWER_HITS = [
+  { auditId: hex(30), questionId: "q1", reportNo: "R-0030", locationName: "North", auditDate: "2027-01-04", sectionTitle: "Kitchen", questionText: "Fridge below 5 C?", answer: "No", comment: "Seal broken" },
+];
+export const EXPORT_VIEW = {
+  type: "audits",
+  columns: [
+    { key: "reportNo", label: "Report number" },
+    { key: "score", label: "Score (%)" },
+  ],
+  rows: [{ reportNo: "R-0030", score: 55 }],
+  total: 1,
+};
+export const SCHEDULE_INSIGHTS = {
+  totals: { planned: 10, completedOnTime: 6, completedLate: 1, missed: 2, skipped: 1, completionRate: 70 },
+  byLocation: [{ id: hex(40), name: "North", planned: 10, completedOnTime: 6, completedLate: 1, missed: 2, skipped: 1, completionRate: 70 }],
+  byChecklist: [],
+  mostMissed: [{ id: hex(40), name: "North", planned: 10, completedOnTime: 6, completedLate: 1, missed: 2, skipped: 1, completionRate: 70 }],
+};
+export const AUDIT_INSIGHTS = {
+  weekly: [{ week: "2027-01-04", completed: 3, averageScore: 81.5 }],
+  byCompany: [{ id: hex(41), name: "Acme", completed: 3, averageScore: 81.5 }],
+  byChecklist: [],
+  bands: { above90: 1, from70To89: 1, below70: 1 },
+  failedShare: 33.3,
+  inProgress: null,
+};
+export const LOCATION_INSIGHTS = {
+  items: [{ locationId: hex(42), name: "South", audited: false, completed: 0, averageScore: null, lastAuditDate: null, openActions: null, missedOccurrences: 1 }],
+  unavailable: ["actions"],
+};
+
 export function fakeAnalytics(options: { home?: () => Response; options?: Record<string, unknown> } = {}) {
   const calls: Call[] = [];
   let layout = { visible: [...PANELS], hidden: [] as string[] };
   const reminded = new Set<string>();
+  let settings: { includeInProgress: boolean; updatedAt: string | null; updatedBy: string | null } = { includeInProgress: false, updatedAt: null, updatedBy: null };
   function handle(c: Call): Response {
     if (c.method === "GET" && c.path === "/api/analytics/home") return options.home ? options.home() : json(200, homeModel());
     if (c.method === "GET" && c.path === "/api/analytics/options") return json(200, { ...OPTIONS, ...(options.options ?? {}) });
@@ -230,7 +273,29 @@ export function fakeAnalytics(options: { home?: () => Response; options?: Record
       return json(200, { ...INCIDENTS, items, total: items.length });
     }
     if (c.method === "GET" && c.path === "/api/analytics/incidents/summary") return json(200, { ...INCIDENT_SUMMARY, groupBy: c.query.get("groupBy") ?? "company" });
-    return json(404, { error: { code: "not_found", message: `No route ${c.method} ${c.path}`, details: null, requestId: "t" } });
+      if (c.method === "POST" && c.path === "/api/analytics/search/audits") {
+      const conditions = (c.body as { conditions?: unknown[] } | null)?.conditions ?? [];
+      const items = conditions.length ? AUDIT_HITS : [];
+      return json(200, { items, total: items.length, totalPages: 1, page: 1, size: 25 });
+    }
+    if (c.method === "GET" && c.path === "/api/analytics/search/answers/questions") return json(200, PICKS);
+    if (c.method === "GET" && c.path === "/api/analytics/search/answers") return json(200, { items: ANSWER_HITS, total: 1, totalPages: 1, page: 1, size: 25 });
+    if (c.method === "GET" && c.path === "/api/analytics/export") return json(200, { ...EXPORT_VIEW, type: c.query.get("type") ?? "audits" });
+    if (c.method === "GET" && c.path === "/api/analytics/export/csv") {
+      if (c.query.get("type") === "answers") {
+        return json(422, { error: { code: "export_too_large", message: "An export holds at most 50,000 rows and this filter has 60,000. Narrow the filter.", details: null, requestId: "t" } });
+      }
+      return new Response("\uFEFFReport number,Score (%)\r\nR-0030,55\r\n", { status: 200, headers: { "Content-Type": "text/csv" } });
+    }
+    if (c.method === "GET" && c.path === "/api/analytics/insights/schedules") return json(200, SCHEDULE_INSIGHTS);
+    if (c.method === "GET" && c.path === "/api/analytics/insights/audits") return json(200, AUDIT_INSIGHTS);
+    if (c.method === "GET" && c.path === "/api/analytics/insights/locations") return json(200, LOCATION_INSIGHTS);
+    if (c.method === "GET" && c.path === "/api/analytics/settings") return json(200, settings);
+    if (c.method === "PUT" && c.path === "/api/analytics/settings") {
+      settings = { includeInProgress: Boolean((c.body as { includeInProgress?: boolean }).includeInProgress), updatedAt: "2027-01-06T12:00:00Z", updatedBy: hex(1) };
+      return json(200, settings);
+    }
+  return json(404, { error: { code: "not_found", message: `No route ${c.method} ${c.path}`, details: null, requestId: "t" } });
   }
   const apiClient: ApiClient = {
     async fetch(path: string, init: RequestInit = {}) {
@@ -241,5 +306,5 @@ export function fakeAnalytics(options: { home?: () => Response; options?: Record
       return handle(call);
     },
   };
-  return { calls, apiClient, layout: () => layout };
+  return { calls, apiClient, layout: () => layout, settings: () => settings };
 }

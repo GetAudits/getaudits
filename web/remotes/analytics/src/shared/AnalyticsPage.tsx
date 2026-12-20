@@ -1,12 +1,14 @@
 import { PageHeader } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
+import { useCan } from "@getaudits/host-contract";
 import { Link, useLocation } from "react-router";
+import { ANALYTICS } from "../features";
 import { FilterPanel } from "../filters/FilterPanel";
 import { useFilters } from "../filters/useFilters";
 import { pageLink } from "../home/panels";
 
 /** The analytics pages, in menu order; each link keeps the filters (FR-007-02). */
-export const PAGES: { path: string; label: string }[] = [
+export const PAGES: { path: string; label: string; need?: "full" }[] = [
   { path: "", label: "Home" },
   { path: "dashboard", label: "Dashboard" },
   { path: "summary", label: "Summary" },
@@ -16,6 +18,11 @@ export const PAGES: { path: string; label: string }[] = [
   { path: "actions", label: "Action plan" },
   { path: "incidents", label: "Incidents" },
   { path: "incidents/summary", label: "Incident summary" },
+  { path: "insights/audits", label: "Insights" },
+  { path: "search", label: "Smart search" },
+  { path: "search/answers", label: "Dynamic search" },
+  { path: "export", label: "Export" },
+  { path: "settings", label: "Settings", need: "full" },
 ];
 
 const FILTER_KEYS = ["from", "to", "company", "checklist", "location", "locationTag", "field", "failedOnly"];
@@ -33,12 +40,15 @@ export function AnalyticsNav({ root }: { root: string }) {
   const { search } = useFilters();
   const here = pathname.startsWith(root) ? pathname.slice(root.length).replace(/\/$/, "") : "";
   const kept = filterSearch(search);
+  const full = useCan(ANALYTICS.full);
+  // Insights has four sub pages; its menu entry stays marked on each of them.
+  const current = here.startsWith("insights/") ? "insights/audits" : here;
   return (
     <nav aria-label="Analytics pages" className="an-nav">
       <ul>
-        {PAGES.map((p) => (
+        {PAGES.filter((p) => p.need !== "full" || full).map((p) => (
           <li key={p.path}>
-            <Link to={pageLink(root, p.path, kept)} aria-current={here === p.path ? "page" : undefined}>
+            <Link to={pageLink(root, p.path, kept)} aria-current={current === p.path ? "page" : undefined}>
               {p.label}
             </Link>
           </li>
