@@ -97,7 +97,7 @@ These screens are recorded but had no feature before this check. Each is placed 
 
 | Screen | Recording | Placed in |
 |---|---|---|
-| Copilot (AI assistant) | live | Later feature, not 007 (007 spec Q2): needs an AI provider and data handling decision; [NEEDS CLARIFICATION: AI provider and data handling for Copilot] |
+| Copilot (AI assistant) | live | 010 Copilot and AI drafting on Amazon Bedrock (product owner, 20-12-2026; 007 spec Q2); AI output labelled as a draft |
 | Verify it's you | demo | 006 T11, T16 (the third-party assignee code) |
 | Group audit, person seen | admin | 009 |
 | Audit trail (tenant-wide) | admin | 009 |

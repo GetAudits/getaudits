@@ -50,6 +50,7 @@ Scope, decided by the product owner 18-12-2026: every recorded screen is in scop
 | 007 | Analytics and dashboards | analytics recording |
 | 008 | Get started and template library | get started recording |
 | 009 | Demo-only modules (may split further at spec time) | `output-demo` |
+| 010 | Copilot and AI drafting on Amazon Bedrock (product owner, 20-12-2026): Copilot, Create with AI, Convert document, AI insights | `output-live` Copilot page, form builder recording, `output-demo` management view |
 
 Screen by screen mapping, with status: [screen-coverage.md](screen-coverage.md). A feature spec must cover every row it owns there.
 

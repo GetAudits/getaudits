@@ -2,7 +2,7 @@
 
 RPI phase 2 output. Follow in order; one pull request per task or small group; every task test first. Each group ships on its own.
 
-Board: feature #255; tasks T1 to T27 are #296 to #322 in order (T1 #296, T10 #305, T20 #315, T27 #322).
+Board: feature #255; tasks T1 to T27 are #296 to #322 in order (T1 #296, T10 #305, T20 #315, T27 #322); T28 to T31 are #326 to #329.
 
 ## Group 1: workflow and approvals
 
@@ -45,8 +45,8 @@ Board: feature #255; tasks T1 to T27 are #296 to #322 in order (T1 #296, T10 #30
 
 | # | Task | FR / AC | Files | Done when | Status |
 |---|---|---|---|---|---|
-| T18 | Platform: plan requests, support command `plan set`, billing API (A12) | FR-009-22 to 24, AC-009-12 | `services/platform/*`, tests | AC-009-12 at service level; owner only | todo |
-| T19 | Configuration remote Billing page; e2e billing spec | FR-009-22, 23, BR-009-04, AC-009-11, 12 | `web/remotes/configuration/*`, `web/e2e/*` | axe clean; no card fields anywhere; e2e passes | todo |
+| T18 | Platform: subscriptions, billing profile, Razorpay client and signed webhooks applied once, invoices list, renewals and read only state, support command `plan set` (A12, A19, A20) | FR-009-22 to 24, 33, 34, AC-009-12 | `services/platform/*`, tests | AC-009-12 against a fake Razorpay server; bad signature refused; owner only | todo |
+| T19 | Configuration remote Billing page with hosted checkout, invoices and export; renewal banner in the host; e2e billing spec with the fake provider | FR-009-22 to 24, 33, BR-009-04, AC-009-11, 12 | `web/remotes/configuration/*`, `web/host/*`, `web/e2e/*` | axe clean; no card fields anywhere; e2e passes | todo |
 
 ## Group 6: people seen and group audits
 
@@ -66,6 +66,16 @@ Board: feature #255; tasks T1 to T27 are #296 to #322 in order (T1 #296, T10 #30
 | T26 | Notifications remote: Webhooks pages | FR-009-31, AC-009-11 | `web/remotes/notifications/*`, tests | axe clean; secret shown once | todo |
 | T27 | Infra, CI, local and e2e for groups 2 to 7 remaining pieces; screen coverage and README | plan AWS resources | `infra/*`, `.github/workflows/ci.yml`, `tools/*`, `web/e2e/*`, `specs/screen-coverage.md`, `README.md` | synth and full e2e pass; docs tests pass | todo |
 
+## Group 8: sign-in methods per tenant (product owner, 20-12-2026)
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T28 | Research note: confirm each Cognito capability in A17 against AWS documentation (passwordless SMS sign-in, feature plan, triggers, per tenant limits) and record sources; narrow the spec where needed | FR-009-35 to 37, A17 | `specs/features/009-demo-modules/research.md`, `plan.md` | every A17 point has a source or a recorded change | todo |
+| T29 | Platform: sign-in methods and password expiry in governance, user mobile and verification, pre-authentication trigger, `mustChangePassword` on `/me` | FR-009-35 to 37, AC-009-13 | `services/platform/*`, tests | AC-009-13 against a fake Cognito and SMS sender; cross-tenant tests | todo |
+| T30 | Host and configuration remote: tenant sign-in address, mobile code sign-in, change password when expired, governance sign-in section | FR-009-35 to 37, AC-009-11, 13 | `web/host/*`, `web/remotes/configuration/*`, tests | axe clean; host budget passes | todo |
+| T31 | Infra: Cognito triggers and settings, SNS SMS permission, `sms_enabled`, Razorpay secret and public webhook route; runbook steps for DLT registration and Razorpay keys | A17 to A19 | `infra/*`, `docs/runbook.md`, tests | template tests and `cdk synth` pass | todo |
+
 ## Implementation log
 
 - 20-12-2026: tasks written with spec, research and plan in one pull request (constitution amendment 1).
+- 20-12-2026: product owner decisions: payments through an Indian provider (Razorpay, spec Q5), sign-in by email and password or mobile and one-time code per tenant with single sign-on later (spec Q4), AI through Amazon Bedrock (feature 010). Spec FR-009-22 to 24 and 33 to 37, AC-009-12 and 13, plan A12 and A16 to A20 updated; T18 and T19 rewritten; group 8 (T28 to T31) added.
