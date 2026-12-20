@@ -102,6 +102,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
+    # 007 T7: the analytics service; its deploys come with T23, its e2e with T24
+    "analytics": ["services/analytics/", "services/shared/", *_PYTHON_ROOT],
+    "analytics_image": [
+        "services/analytics/Dockerfile",
+        "services/analytics/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     # one pnpm install; lint, test and build of the affected workspace packages
     "web": [
         "web/",

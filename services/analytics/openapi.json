@@ -1,0 +1,77 @@
+{
+  "components": {
+    "schemas": {
+      "MeOut": {
+        "description": "Who called, as the access grant says.",
+        "properties": {
+          "tenantId": {
+            "title": "Tenantid",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          },
+          "userName": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "userName",
+          "tenantId"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "GetAudits analytics service",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/analytics/health": {
+      "get": {
+        "operationId": "health_api_analytics_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Api Analytics Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness check, no auth and no database"
+      }
+    },
+    "/api/analytics/me": {
+      "get": {
+        "operationId": "me_api_analytics_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The caller, as the access grant names them"
+      }
+    }
+  }
+}
