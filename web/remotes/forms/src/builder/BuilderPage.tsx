@@ -45,6 +45,8 @@ import {
   removePage,
   removeQuestions,
   replaceQuestion,
+  setKind,
+  takenRoles,
   updateContainer,
   updatePage,
   type Content,
@@ -476,6 +478,24 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         </section>
 
         <SidePanel title="Settings" className="ga-builder__settings">
+          <SelectField
+            label="Checklist kind"
+            hint={
+              content.kind === "incident"
+                ? "Its audits are incidents. Mark a single choice or dropdown question as the Category before publishing. Changing back to Audit removes the roles."
+                : "Changing to Incident lets questions carry incident roles."
+            }
+            value={content.kind === "incident" ? "incident" : "audit"}
+            disabled={!editable}
+            options={[
+              { value: "audit", label: "Audit" },
+              { value: "incident", label: "Incident" },
+            ]}
+            onChange={(e) => {
+              const kind = e.target.value === "incident" ? "incident" : "audit";
+              draft.edit((c) => setKind(c, kind));
+            }}
+          />
           <dl className="ga-details">
             <dt>Description</dt>
             <dd>{checklist.description || "No description"}</dd>
@@ -573,6 +593,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           earlier={earlierThan(fieldEdit.containerId, fieldEdit.question, fieldEdit.mode)}
           scoring={content.scoring !== false}
           fieldTypes={fieldTypes.data ?? FALLBACK_TYPES}
+          incidentRolesTaken={content.kind === "incident" ? takenRoles(content, fieldEdit.question.id) : undefined}
           onClose={() => setFieldEdit(null)}
           onSave={(question) => {
             const { mode, containerId } = fieldEdit;

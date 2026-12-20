@@ -207,6 +207,7 @@ export function toFavouriteSettings(q: Question): Record<string, unknown> {
   const settings: Record<string, unknown> = { ...structuredClone(q) };
   delete settings.id;
   delete settings.condition;
+  delete settings.incidentRole;
   return settings;
 }
 
