@@ -85,6 +85,20 @@ describe("getaudits-manifest CLI", () => {
     expect(err.join("\n")).toMatch(/--site/);
   });
 
+  it("add-remote --first lists the new remote first (007 plan A18)", async () => {
+    await upload("analytics", "1.0.0");
+    const file = join(root, "analytics-remote.json");
+    await writeFile(
+      file,
+      JSON.stringify({ name: "analytics", label: "Analytics", path: "analytics", requires: { anyFeature: ["feat:analytics"] } }),
+      "utf8",
+    );
+    const args = ["add-remote", file, "1.0.0", "--first", "--site", "https://site.example", "--store", root];
+    expect(await run(args, deps())).toBe(0);
+    const written = JSON.parse(await readFile(join(root, "remotes.json"), "utf8"));
+    expect(written.remotes.map((r) => r.name)).toEqual(["analytics", "configuration"]);
+  });
+
   it("prints usage for help", async () => {
     expect(await run(["--help"], deps())).toBe(0);
     expect(out[0]).toMatch(/^Usage: getaudits-manifest/);

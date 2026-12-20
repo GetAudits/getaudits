@@ -1,0 +1,42 @@
+import { useCan } from "@getaudits/host-contract";
+import { EmptyState, Spinner } from "@getaudits/ui-kit";
+import { lazy, Suspense, type ReactNode } from "react";
+import { Link, Route, Routes, useLocation, useParams } from "react-router";
+import { ANALYTICS } from "./features";
+import "./analytics.css";
+
+// Each page is its own chunk, loaded when first opened (007 plan A18).
+const HomePage = lazy(() => import("./home/HomePage").then((m) => ({ default: m.HomePage })));
+
+/**
+ * The module's root path, for example "/analytics/". The host mounts the module on a splat route,
+ * where React Router resolves relative links against the whole URL, so links are built from it.
+ */
+export function useModuleRoot(): string {
+  const { pathname } = useLocation();
+  const rest = useParams()["*"] ?? "";
+  const root = rest && pathname.endsWith(rest) ? pathname.slice(0, pathname.length - rest.length) : pathname;
+  return root.endsWith("/") ? root : `${root}/`;
+}
+
+function Lazy({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<Spinner label="Loading" />}>{children}</Suspense>;
+}
+
+/**
+ * Exposed `./App`: the analytics home and pages under `/analytics/*`. The host's `/` opens the
+ * first module in remotes.json, which is analytics, so its home is the product's home (plan A18).
+ */
+export default function App() {
+  const canView = useCan(ANALYTICS.view);
+  const root = useModuleRoot();
+  if (!canView) {
+    return <EmptyState title="No access to analytics" description="Ask an administrator for access to analytics." />;
+  }
+  return (
+    <Routes>
+      <Route index element={<Lazy><HomePage root={root} /></Lazy>} />
+      <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to home</Link>} />} />
+    </Routes>
+  );
+}

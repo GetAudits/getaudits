@@ -10,10 +10,11 @@ Commands:
   set-version <remote> <version> Point one remote at an uploaded version (release or rollback).
   rollback <remote> [version]    Same as set-version; without a version, go back to the one
                                  before the current version, from remotes-history.json.
-  add-remote <remote.json> <version> --site <url>
+  add-remote <remote.json> <version> --site <url> [--first]
                                  First release of a remote: add its entry, served from
                                  <url>/remotes/<name>/<version>/. A remote already listed
-                                 is left unchanged (release it with set-version).
+                                 is left unchanged (release it with set-version). --first
+                                 lists it first, so the host's home opens it.
 
 Exit codes: 0 done, 1 refused or invalid, 2 conflict (remotes.json changed meanwhile; run again).`;
 
@@ -38,8 +39,9 @@ function openStore(spec: string, deps: CliDeps): ObjectStore {
   return new FsStore(spec, deps.fs, deps.hash);
 }
 
-function parse(argv: string[]): { positional: string[]; store?: string; site?: string } {
+function parse(argv: string[]): { positional: string[]; store?: string; site?: string; first: boolean } {
   const positional: string[] = [];
+  let first = false;
   let store: string | undefined;
   let site: string | undefined;
   for (let i = 0; i < argv.length; i++) {
@@ -48,9 +50,10 @@ function parse(argv: string[]): { positional: string[]; store?: string; site?: s
     else if (arg.startsWith("--store=")) store = arg.slice("--store=".length);
     else if (arg === "--site") site = argv[++i];
     else if (arg.startsWith("--site=")) site = arg.slice("--site=".length);
+    else if (arg === "--first") first = true;
     else positional.push(arg);
   }
-  return { positional, store, site };
+  return { positional, store, site, first };
 }
 
 async function readDefinition(path: string, deps: CliDeps): Promise<RemoteDefinition> {
@@ -79,7 +82,7 @@ function report(change: Change, deps: CliDeps): void {
 
 /** Runs one command and returns the exit code. */
 export async function run(argv: string[], deps: CliDeps): Promise<number> {
-  const { positional, store: spec, site } = parse(argv);
+  const { positional, store: spec, site, first } = parse(argv);
   const [command, name, version, ...extra] = positional;
   if (!command || command === "help" || command === "--help") {
     deps.out(USAGE);
@@ -107,7 +110,7 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
         deps.err("add-remote needs --site <url>, the address the site is served from.");
         return 1;
       }
-      report(await addRemote(store, await readDefinition(name, deps), version, site, deps.now), deps);
+      report(await addRemote(store, await readDefinition(name, deps), version, site, deps.now, { first }), deps);
       return 0;
     }
     if (command === "rollback" && name && extra.length === 0) {
