@@ -186,6 +186,45 @@ def test_one_user_and_refusals(client, tenants, area):
     assert bad["error"]["code"] == "invalid_request"
 
 
+def test_user_names_the_manager_and_active_roles(migrated_db, client, tenants, area):
+    """009 T3: approval levels may name the submitter's manager or limit to their roles."""
+    a = tenants["a"]
+    person, lead = area["people"]["area"], area["people"]["lead"]
+    role = a["roles"]["Company One editor"]
+    conn = _admin(migrated_db, a["tenant_id"])
+    try:
+        conn.execute(
+            "UPDATE platform.users SET reports_to_user_id = %s WHERE id = %s", (lead, person)
+        )
+        conn.execute(
+            "INSERT INTO platform.user_roles (tenant_id, user_id, role_id) VALUES (%s, %s, %s)"
+            " ON CONFLICT DO NOTHING",
+            (a["tenant_id"], person, role),
+        )
+        conn.execute("COMMIT")
+    finally:
+        conn.close()
+    try:
+        got = _call(client, "user", a["tenant_id"], user_id=person)["result"]
+        assert (got["manager_id"], got["role_ids"]) == (lead, [role])
+        alone = _call(client, "user", a["tenant_id"], user_id=lead)["result"]
+        assert (alone["manager_id"], alone["role_ids"]) == (None, [])
+    finally:
+        # The module's other tests share these people: put them back.
+        conn = _admin(migrated_db, a["tenant_id"])
+        try:
+            conn.execute(
+                "UPDATE platform.users SET reports_to_user_id = NULL WHERE id = %s", (person,)
+            )
+            conn.execute(
+                "DELETE FROM platform.user_roles WHERE user_id = %s AND role_id = %s",
+                (person, role),
+            )
+            conn.execute("COMMIT")
+        finally:
+            conn.close()
+
+
 def test_place_names_the_location_company_and_time_zone(client, tenants):
     """006 T7: actions copies authoritative names and the time zone when raising."""
     a, b = tenants["a"], tenants["b"]

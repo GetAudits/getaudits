@@ -88,8 +88,8 @@ class WorkflowsContext:
             raise ApiError(403, "forbidden", f"Not allowed: {action}")
         return capsules
 
-    def can_reach(self, action: str, scope: Scope) -> bool:
-        return any(reaches(c, scope) for c in self.capsules(action))
+    def can_reach(self, action: str, scope: Scope, feature: str = WORKFLOWS) -> bool:
+        return any(reaches(c, scope) for c in self.capsules(action, feature))
 
     def require_reach(self, action: str, scope: Scope) -> None:
         if not any(reaches(c, scope) for c in self.require(action)):

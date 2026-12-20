@@ -1,8 +1,8 @@
 """Workflows service app (feature 009 T2; ADR-002, ADR-005; plan A1 to A6).
 
 All routes sit under `/api/workflows` and take the Cognito token and the platform's access grant
-for this service. T2 serves workflow set up; approvals, their decisions and the pending list
-follow in T3 and T5.
+for this service. T2 serves workflow set up; T3 adds approvals, their decisions, signatures and
+the pending list.
 """
 
 from collections.abc import AsyncIterator, Callable
@@ -13,15 +13,18 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
 from getaudits_shared.auth import TokenVerifier
+from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.local_files import local_router
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from getaudits_workflows.routes import workflows
+from getaudits_workflows.internal import Platform, transport_for
+from getaudits_workflows.routes import approvals, workflows
 from getaudits_workflows.settings import WorkflowsSettings
 
 API_PREFIX = "/api/workflows"
@@ -38,6 +41,17 @@ class MeOut(BaseModel):
     tenant_id: str
 
 
+def _blob_store(settings: WorkflowsSettings) -> BlobStore | None:
+    """The S3 bucket in AWS; a local folder only when one is configured and no bucket is."""
+    if settings.workflow_files_bucket:
+        return S3BlobStore(settings.workflow_files_bucket)
+    if settings.local_blobs_dir and settings.local_blobs_secret:
+        return LocalBlobStore(
+            settings.local_blobs_dir, settings.local_blobs_secret.encode(), prefix=API_PREFIX
+        )
+    return None
+
+
 def create_app(
     settings: BaseServiceSettings | None = None,
     *,
@@ -45,6 +59,8 @@ def create_app(
     grant_verifier: GrantVerifier | None = None,
     pool: AsyncConnectionPool | None = None,
     clock: Callable[[], datetime] = utc_now,
+    platform: Platform | None = None,
+    blob_store: BlobStore | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -78,6 +94,15 @@ def create_app(
         )
     if grant_verifier is None and isinstance(settings, WorkflowsSettings):
         grant_verifier = GrantVerifier(SERVICE, settings.access_jwks_url)
+    if isinstance(settings, WorkflowsSettings):
+        if platform is None:
+            platform = Platform(
+                transport_for(settings.platform_function, settings.platform_invoke_url)
+            )
+        if blob_store is None:
+            blob_store = _blob_store(settings)
+    app.state.platform = platform or Platform(None)
+    app.state.blobs = blob_store
     app.state.token_verifier = token_verifier
     app.state.grant_verifier = grant_verifier
 
@@ -97,5 +122,8 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(workflows.router)
+    router.include_router(approvals.router)
+    if isinstance(blob_store, LocalBlobStore):
+        router.include_router(local_router)
     app.include_router(router)
     return app

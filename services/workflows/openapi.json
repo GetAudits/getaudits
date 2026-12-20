@@ -1,6 +1,366 @@
 {
   "components": {
     "schemas": {
+      "ApprovalItem": {
+        "properties": {
+          "approverIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverids",
+            "type": "array"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "title": "Dueat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "audit",
+              "action"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "levelStartedAt": {
+            "format": "date-time",
+            "title": "Levelstartedat",
+            "type": "string"
+          },
+          "levels": {
+            "title": "Levels",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "recordId": {
+            "title": "Recordid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "submittedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedby"
+          },
+          "submittedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedbyname"
+          },
+          "workflowId": {
+            "title": "Workflowid",
+            "type": "string"
+          },
+          "workflowName": {
+            "title": "Workflowname",
+            "type": "string"
+          },
+          "youApprove": {
+            "description": "The caller is one of the current level's approvers",
+            "title": "Youapprove",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "recordId",
+          "reference",
+          "workflowId",
+          "workflowName",
+          "status",
+          "level",
+          "levels",
+          "approverIds",
+          "submittedBy",
+          "submittedByName",
+          "startedAt",
+          "levelStartedAt",
+          "dueAt",
+          "overdue",
+          "youApprove"
+        ],
+        "title": "ApprovalItem",
+        "type": "object"
+      },
+      "ApprovalOut": {
+        "properties": {
+          "approverIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverids",
+            "type": "array"
+          },
+          "canDecide": {
+            "title": "Candecide",
+            "type": "boolean"
+          },
+          "chain": {
+            "items": {
+              "$ref": "#/components/schemas/getaudits_workflows__routes__approvals__LevelOut"
+            },
+            "title": "Chain",
+            "type": "array"
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decidedat"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "title": "Dueat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "audit",
+              "action"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "levelStartedAt": {
+            "format": "date-time",
+            "title": "Levelstartedat",
+            "type": "string"
+          },
+          "levels": {
+            "title": "Levels",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "recordId": {
+            "title": "Recordid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "submittedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedby"
+          },
+          "submittedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedbyname"
+          },
+          "workflowId": {
+            "title": "Workflowid",
+            "type": "string"
+          },
+          "workflowName": {
+            "title": "Workflowname",
+            "type": "string"
+          },
+          "youApprove": {
+            "description": "The caller is one of the current level's approvers",
+            "title": "Youapprove",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "recordId",
+          "reference",
+          "workflowId",
+          "workflowName",
+          "status",
+          "level",
+          "levels",
+          "approverIds",
+          "submittedBy",
+          "submittedByName",
+          "startedAt",
+          "levelStartedAt",
+          "dueAt",
+          "overdue",
+          "youApprove",
+          "decidedAt",
+          "chain",
+          "steps",
+          "canDecide"
+        ],
+        "title": "ApprovalOut",
+        "type": "object"
+      },
+      "ApprovalPage": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "counts"
+        ],
+        "title": "ApprovalPage",
+        "type": "object"
+      },
+      "Counts": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "integer"
+          },
+          "all": {
+            "title": "All",
+            "type": "integer"
+          },
+          "audit": {
+            "title": "Audit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "all",
+          "audit",
+          "action"
+        ],
+        "title": "Counts",
+        "type": "object"
+      },
+      "DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "signatureKey": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signaturekey"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -67,55 +427,6 @@
         "title": "LevelIn",
         "type": "object"
       },
-      "LevelOut": {
-        "properties": {
-          "approverRoleIds": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Approverroleids",
-            "type": "array"
-          },
-          "approverUserIds": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Approveruserids",
-            "type": "array"
-          },
-          "dueHours": {
-            "title": "Duehours",
-            "type": "integer"
-          },
-          "mode": {
-            "title": "Mode",
-            "type": "string"
-          },
-          "position": {
-            "title": "Position",
-            "type": "integer"
-          },
-          "requireSignature": {
-            "title": "Requiresignature",
-            "type": "boolean"
-          },
-          "submitterManager": {
-            "title": "Submittermanager",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "position",
-          "approverUserIds",
-          "approverRoleIds",
-          "submitterManager",
-          "mode",
-          "dueHours",
-          "requireSignature"
-        ],
-        "title": "LevelOut",
-        "type": "object"
-      },
       "MeOut": {
         "description": "Who called, as the access grant says.",
         "properties": {
@@ -174,6 +485,116 @@
           "size"
         ],
         "title": "Page[WorkflowOut]",
+        "type": "object"
+      },
+      "StepOut": {
+        "properties": {
+          "approverId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approverid"
+          },
+          "approverName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvername"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "title": "Decidedat",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "rejected",
+              "skipped"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "signatureUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the signature, valid 5 minutes",
+            "title": "Signatureurl"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "approverId",
+          "approverName",
+          "decision",
+          "comment",
+          "decidedAt",
+          "signatureUrl"
+        ],
+        "title": "StepOut",
+        "type": "object"
+      },
+      "UploadForm": {
+        "description": "Post the PNG as multipart form data to `url` with these fields, the file last.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "fields",
+          "key"
+        ],
+        "title": "UploadForm",
         "type": "object"
       },
       "ValidationError": {
@@ -423,7 +844,7 @@
           },
           "levels": {
             "items": {
-              "$ref": "#/components/schemas/LevelOut"
+              "$ref": "#/components/schemas/getaudits_workflows__routes__workflows__LevelOut"
             },
             "title": "Levels",
             "type": "array"
@@ -521,6 +942,108 @@
         ],
         "title": "WorkflowOut",
         "type": "object"
+      },
+      "getaudits_workflows__routes__approvals__LevelOut": {
+        "properties": {
+          "approverRoleIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverroleids",
+            "type": "array"
+          },
+          "approverUserIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approveruserids",
+            "type": "array"
+          },
+          "dueHours": {
+            "title": "Duehours",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "one",
+              "all"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "requireSignature": {
+            "title": "Requiresignature",
+            "type": "boolean"
+          },
+          "submitterManager": {
+            "title": "Submittermanager",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position",
+          "approverUserIds",
+          "approverRoleIds",
+          "submitterManager",
+          "mode",
+          "dueHours",
+          "requireSignature"
+        ],
+        "title": "LevelOut",
+        "type": "object"
+      },
+      "getaudits_workflows__routes__workflows__LevelOut": {
+        "properties": {
+          "approverRoleIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverroleids",
+            "type": "array"
+          },
+          "approverUserIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approveruserids",
+            "type": "array"
+          },
+          "dueHours": {
+            "title": "Duehours",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "requireSignature": {
+            "title": "Requiresignature",
+            "type": "boolean"
+          },
+          "submitterManager": {
+            "title": "Submittermanager",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position",
+          "approverUserIds",
+          "approverRoleIds",
+          "submitterManager",
+          "mode",
+          "dueHours",
+          "requireSignature"
+        ],
+        "title": "LevelOut",
+        "type": "object"
       }
     }
   },
@@ -530,6 +1053,285 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/workflows/approvals": {
+      "get": {
+        "operationId": "list_approvals_api_workflows_approvals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tab",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "audit",
+                "action"
+              ],
+              "title": "Tab",
+              "type": "string"
+            }
+          },
+          {
+            "description": "me: I approve; none: I do not approve; any: both",
+            "in": "query",
+            "name": "approver",
+            "required": false,
+            "schema": {
+              "default": "any",
+              "description": "me: I approve; none: I do not approve; any: both",
+              "enum": [
+                "me",
+                "none",
+                "any"
+              ],
+              "title": "Approver",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pending approvals the caller may see, with counts per tab (FR-009-05)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/approvals/record/{kind}/{record_id}": {
+      "get": {
+        "operationId": "record_approval_api_workflows_approvals_record__kind___record_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "audit",
+                "action"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The latest approval of an audit or action, for its approval panel",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/approvals/{approval_id}": {
+      "get": {
+        "operationId": "get_approval_api_workflows_approvals__approval_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One approval with its chain and history",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/approvals/{approval_id}/decision": {
+      "post": {
+        "operationId": "decide_api_workflows_approvals__approval_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve or reject the current level (FR-009-06; AC-009-01 to 03)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/approvals/{approval_id}/signature": {
+      "post": {
+        "operationId": "signature_upload_api_workflows_approvals__approval_id__signature_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadForm"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A presigned form to upload the caller's signature for this level (plan A5)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
     "/api/workflows/health": {
       "get": {
         "operationId": "health_api_workflows_health_get",
