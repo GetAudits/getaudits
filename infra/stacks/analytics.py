@@ -56,3 +56,13 @@ class AnalyticsStack(ServiceStack):
         self.use_internal(schedules.internal_function, "GETAUDITS_SCHEDULES_FUNCTION", api)
         self.use_internal(actions.internal_function, "GETAUDITS_ACTIONS_FUNCTION", api)
         self.use_internal(platform.internal_function, "GETAUDITS_PLATFORM_FUNCTION", api)
+
+        # Backfill (007 T15, plan A15): `{"op": "backfill"}` on the migration function runs as
+        # the app role through the proxy and reads the audits and actions internal functions.
+        self.migrate_function.add_environment("GETAUDITS_DATABASE_URL", self._app_database_url())
+        self._allow_into(
+            self._proxy_group, self.migrate_function.connections, "Backfill", "analytics backfill"
+        )
+        backfill = [self.migrate_function]
+        self.use_internal(audits.internal_function, "GETAUDITS_AUDITS_FUNCTION", backfill)
+        self.use_internal(actions.internal_function, "GETAUDITS_ACTIONS_FUNCTION", backfill)
