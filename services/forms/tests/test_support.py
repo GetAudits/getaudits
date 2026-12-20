@@ -91,3 +91,21 @@ def test_main_reports_a_missing_database_url(monkeypatch, capsys) -> None:
     monkeypatch.delenv("GETAUDITS_SUPPORT_DATABASE_URL", raising=False)
     assert support.main(["list", "--tenant", "a" * 32]) == 2
     assert "GETAUDITS_SUPPORT_DATABASE_URL" in capsys.readouterr().err
+
+
+def test_show_gives_support_the_file_to_fetch(migrated_db) -> None:
+    """Support reads a Build it for me file from the requests bucket by its key (BR-008-03)."""
+    tenant = uuid.uuid4().hex
+    rid = seed(migrated_db, tenant)
+    key = f"{tenant}/requests/{rid}"
+    with migrated_db.admin() as conn:
+        conn.execute(
+            "UPDATE forms.template_requests SET kind = 'build', file_name = 'kitchen.pdf',"
+            " content_type = 'application/pdf', size = 2048, storage_key = %s WHERE id = %s",
+            (key, rid),
+        )
+    shown = support.show_request(migrated_db.admin_url, tenant, "REQ-000001")
+    assert shown["file_name"] == "kitchen.pdf"
+    assert shown["storage_key"] == key
+    assert shown["content_type"] == "application/pdf"
+    assert shown["size"] == 2048

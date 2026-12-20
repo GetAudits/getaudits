@@ -51,6 +51,10 @@ _COLS = sql.SQL(", ").join(
         "notes",
         "reply",
         "file_name",
+        # Support fetches a Build it for me file from the requests bucket by this key (T11).
+        "content_type",
+        "size",
+        "storage_key",
         "requester_name",
         "requester_email",
         "created_at",
