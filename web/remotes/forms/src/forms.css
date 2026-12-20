@@ -71,6 +71,14 @@
   color: var(--ga-color-on-primary);
 }
 
+/* FR-008-14: the note on a template that names a standard. */
+.ga-forms-note {
+  margin: 0;
+  padding: var(--ga-space-2) var(--ga-space-3);
+  border-left: 3px solid var(--ga-color-border-strong);
+  font-size: 0.875rem;
+}
+
 .ga-forms-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

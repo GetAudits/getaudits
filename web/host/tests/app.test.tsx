@@ -4,7 +4,8 @@ import { axe } from "jest-axe";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { HostApp } from "../src/App";
-import { json, makeAuth, makeFetch, makeLoader, makeMe } from "./fixtures";
+import { GET_STARTED_SHOWN } from "../src/shell/pages";
+import { CONFIG_REMOTE, json, makeAuth, makeFetch, makeLoader, makeMe } from "./fixtures";
 
 function renderHost({
   auth = makeAuth(),
@@ -163,5 +164,42 @@ describe("remote failures (FR-001-05)", () => {
     renderHost({ fetchImpl: makeFetch({ manifest: { schema: 9, remotes: [] } }), path: "/configuration" });
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("Modules could not be loaded");
+  });
+});
+
+describe("first sign in goes to get started (008 AC-008-01, plan A8)", () => {
+  const FORMS_REMOTE = {
+    name: "forms",
+    version: "1.0.0",
+    entry: "https://app.example.test/remotes/forms/1.0.0/mf-manifest.json",
+    label: "Forms",
+    path: "forms",
+  };
+  const manifest = { schema: 1 as const, remotes: [CONFIG_REMOTE, FORMS_REMOTE] };
+  const required = makeMe({ getStarted: { required: true, industry: null } });
+
+  it("opens get started once per session, then home opens the first module again", async () => {
+    const first = renderHost({ fetchImpl: makeFetch({ me: required, manifest }) });
+    expect(await screen.findByRole("heading", { name: "forms remote" })).toBeTruthy();
+    expect(first.loader.load).not.toHaveBeenCalledWith("configuration");
+    expect(sessionStorage.getItem(GET_STARTED_SHOWN)).toBe("1");
+    first.unmount();
+    renderHost({ fetchImpl: makeFetch({ me: required, manifest }) });
+    expect(await screen.findByRole("heading", { name: "configuration remote" })).toBeTruthy();
+  });
+
+  it("does not open get started when it is not required", async () => {
+    const { loader } = renderHost({
+      fetchImpl: makeFetch({ me: makeMe({ getStarted: { required: false, industry: "retail" } }), manifest }),
+    });
+    expect(await screen.findByRole("heading", { name: "configuration remote" })).toBeTruthy();
+    expect(loader.load).not.toHaveBeenCalledWith("forms");
+    expect(sessionStorage.getItem(GET_STARTED_SHOWN)).toBeNull();
+  });
+
+  it("leaves a deep link alone", async () => {
+    renderHost({ fetchImpl: makeFetch({ me: required, manifest }), path: "/configuration" });
+    expect(await screen.findByRole("heading", { name: "configuration remote" })).toBeTruthy();
+    expect(sessionStorage.getItem(GET_STARTED_SHOWN)).toBeNull();
   });
 });

@@ -8,6 +8,10 @@ type Props = {
   checklist?: ChecklistOut;
   lookups: Lookups;
   submitLabel: string;
+  /** Dialog title when not editing; "New checklist" when not given. */
+  title?: string;
+  /** Starting name for a new checklist, for example a template's name (FR-008-12). */
+  initialName?: string;
   onClose: () => void;
   onSave: (body: ChecklistIn) => Promise<void>;
 };
@@ -22,9 +26,9 @@ function idsOf(labels: string[], options: Named[]): string[] {
 }
 
 /** Checklist details: name, description, tags and departments (FR-003-03). */
-export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, onClose, onSave }: Props) {
+export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, title, initialName, onClose, onSave }: Props) {
   const formId = `checklist-form-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [name, setName] = useState(checklist?.name ?? "");
+  const [name, setName] = useState(checklist?.name ?? initialName ?? "");
   const [description, setDescription] = useState(checklist?.description ?? "");
   // Unknown ids (an archived tag or department) are kept as they are; only names are shown.
   const knownTags = new Set(lookups.tags.map((t) => t.id));
@@ -70,7 +74,7 @@ export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, onClos
   return (
     <Dialog
       open
-      title={checklist ? "Edit details" : "New checklist"}
+      title={checklist ? "Edit details" : (title ?? "New checklist")}
       onClose={onClose}
       dismissDisabled={saving}
       size="md"

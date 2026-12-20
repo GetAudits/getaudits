@@ -15,8 +15,9 @@ from getaudits_platform.internal_app import create_platform_internal_app
 URL = "/api/platform/tenant/get-started"
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def tenants(seed_factory):
+    # Fresh tenants per test: tests set a tenant done, so sharing them would make order matter.
     return seed_factory()
 
 
