@@ -11,7 +11,8 @@ behaviours for
 is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`, `audits_image_tag`,
 `actions_image_tag`, `reports_image_tag`, `notifications_image_tag`, `analytics_image_tag`.
 `email_sender` (an address the product owner controls) adds the SES identity; without it email
-is not configured (006 T28).
+is not configured (006 T28). `support_email` is where new template requests are emailed (008
+T11); without it requests are saved and no email is sent.
 """
 
 from __future__ import annotations
@@ -99,8 +100,10 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         base=base,
         platform=platform,
         events=events,
+        email=email,
         stage=stage,
         image_tag=tags["forms"],
+        support_email=app.node.try_get_context("support_email"),
         env=env,
     )
     schedules = SchedulesStack(

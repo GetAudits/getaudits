@@ -82,7 +82,8 @@ def test_only_named_callers_may_invoke_the_platform_function(app):
         assert "lambda:InvokeFunction" in policies
         for suffix in functions_:
             assert "GETAUDITS_PLATFORM_FUNCTION" in env(template, f"{service}-{suffix}")
-    for service in ("forms", "schedules", "audits"):
+    # Forms is a caller too since 008 T11 (get started done); see test_008_wiring.py.
+    for service in ("schedules", "audits"):
         assert "lambda:InvokeFunction" not in policies_of(stack(app, service))
 
 
