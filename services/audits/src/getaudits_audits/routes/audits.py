@@ -315,7 +315,26 @@ async def start_audit(body: StartIn, ctx: Context) -> AuditOut:
             "occurrenceId": body.occurrence_id,
         },
     )
-    await event(ctx, "audit.started", row)
+    # 007 plan A19: analytics keeps an in progress row, so the event says what the audit is.
+    started = {
+        "report_no": row["report_no"],
+        "checklist_id": body.checklist_id,
+        "checklist_name": checklist["name"],
+        "version_id": checklist["version_id"],
+        "version_number": checklist["number"],
+        "department_ids": list(checklist["department_ids"]),
+        "tag_ids": list(checklist["tag_ids"]),
+        "company_id": body.company_id,
+        "company_name": body.company_name,
+        "location_id": body.location.id,
+        "location_name": body.location.name,
+        "time_zone": time_zone,
+        "audit_date": audit_date.isoformat(),
+        "auditor_id": auditor_id,
+        "auditor_name": auditor_name,
+        "started_at": ctx.now.isoformat(),
+    }
+    await event(ctx, "audit.started", row, started)
     return await full(ctx, audit_id)
 
 

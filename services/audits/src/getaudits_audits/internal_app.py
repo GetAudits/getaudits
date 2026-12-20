@@ -1,6 +1,8 @@
 """Audits internal function: one submitted audit for its report (006 T4; FR-006-42; plan A4).
 
-Only the reports functions may invoke it (spec Q2); it is never part of the API. The operation
+Only the reports and analytics functions may invoke it (006 spec Q2, 007 plan A4); it is never
+part of the API. `submitted_ids` (`after`, `limit` up to 500) lists submitted, not archived audit
+ids in id order for the analytics backfill. The operation
 runs in the caller's tenant as `audits_app`, so row-level security keeps it inside that tenant.
 
 - `submitted_audit` (`audit_id`): the audit as `GET /audits/{id}` shows it, the content of the
@@ -99,9 +101,29 @@ def submitted_audit_op(store: BlobStore | None):
     return submitted_audit
 
 
+MAX_IDS = 500
+
+
+async def submitted_ids(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    """007 plan A4: submitted, not archived audit ids in id order, for the analytics backfill."""
+    after = args.get("after")
+    limit = args.get("limit", MAX_IDS)
+    if after is not None and (not isinstance(after, str) or not _ID.match(after)):
+        raise InternalRefusal("invalid_request", "after must be a 32 character id or null.")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= MAX_IDS:
+        raise InternalRefusal("invalid_request", f"limit must be 1 to {MAX_IDS}.")
+    await cur.execute(
+        "SELECT id FROM audits.audits WHERE status = %s AND NOT archived AND id > %s"
+        " ORDER BY id LIMIT %s",
+        (SUBMITTED, after or "", limit),
+    )
+    return {"ids": [r["id"] for r in await cur.fetchall()]}
+
+
 def create_audits_internal_app(*, blob_store: BlobStore | None = None, **kwargs: Any) -> FastAPI:
     store = blob_store if blob_store is not None else _store_from_env()
-    return create_internal_app("audits", {"submitted_audit": submitted_audit_op(store)}, **kwargs)
+    operations = {"submitted_audit": submitted_audit_op(store), "submitted_ids": submitted_ids}
+    return create_internal_app("audits", operations, **kwargs)
 
 
 app = create_audits_internal_app()
