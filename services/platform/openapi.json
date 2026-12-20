@@ -1768,6 +1768,24 @@
         "title": "NameLookup",
         "type": "object"
       },
+      "Named": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Named",
+        "type": "object"
+      },
       "NamedRef": {
         "properties": {
           "id": {
@@ -1971,6 +1989,95 @@
           "code"
         ],
         "title": "NodeUpdate",
+        "type": "object"
+      },
+      "NotificationLocation": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "companyId": {
+            "title": "Companyid",
+            "type": "string"
+          },
+          "companyName": {
+            "title": "Companyname",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "companyId",
+          "companyName"
+        ],
+        "title": "NotificationLocation",
+        "type": "object"
+      },
+      "NotificationPicksOut": {
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/PickCompany"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/PickPerson"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies",
+          "locations",
+          "users",
+          "roles",
+          "levels",
+          "departments"
+        ],
+        "title": "NotificationPicksOut",
         "type": "object"
       },
       "Page_ActivityOut_": {
@@ -2341,6 +2448,29 @@
           "reportsToUserId"
         ],
         "title": "PersonNode",
+        "type": "object"
+      },
+      "PickCompany": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code"
+        ],
+        "title": "PickCompany",
         "type": "object"
       },
       "PickLocation": {
@@ -7081,6 +7211,27 @@
           }
         },
         "summary": "A short-lived access grant for one module service (ADR-005)"
+      }
+    },
+    "/api/platform/notification-picks": {
+      "get": {
+        "operationId": "notification_picks_api_platform_notification_picks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPicksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Companies, locations, people, roles, levels and departments for notifications",
+        "tags": [
+          "notifications"
+        ]
       }
     },
     "/api/platform/permission-catalogue": {

@@ -1,0 +1,75 @@
+/* Notifications module styles: design tokens only (001 plan, UI kit). Unread items and statuses are
+   always written out, so colour is never the only signal. */
+.ga-picklist {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  padding: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+.ga-picklist__items {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.ga-picklist__items li {
+  padding: 0.125rem 0;
+}
+.ga-picklist__count,
+.ga-picklist__hint,
+.ga-picklist__empty,
+.ga-notice__meta {
+  color: var(--ga-color-text-muted);
+}
+.ga-picklist__filter {
+  margin: 0.25rem 0;
+}
+.ga-notice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ga-space-2);
+}
+.ga-notice {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  padding: var(--ga-space-2) var(--ga-space-3);
+  display: flex;
+  gap: var(--ga-space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.ga-notice--unread {
+  border-inline-start: 4px solid var(--ga-color-primary);
+}
+.ga-notice__title {
+  margin: 0;
+  font-weight: 600;
+}
+.ga-notice__body {
+  margin: var(--ga-space-1) 0 0;
+}
+.ga-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+  align-items: flex-end;
+  margin: 0 0 var(--ga-space-3);
+}
+.ga-preview {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  padding: var(--ga-space-3);
+  margin-top: var(--ga-space-3);
+}
+.ga-preview__frame {
+  width: 100%;
+  min-height: 16rem;
+  border: 1px solid var(--ga-color-border);
+}
+.ga-status--failed,
+.ga-status--bounced {
+  color: var(--ga-color-danger-text);
+}

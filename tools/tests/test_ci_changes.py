@@ -116,6 +116,19 @@ def test_reports_remote_change_runs_web() -> None:
     assert on(["web/remotes/reports/src/App.tsx"]) == {"web", "reports_remote"}
 
 
+def test_notifications_remote_change_runs_web() -> None:
+    assert on(["web/remotes/notifications/src/App.tsx"]) == {"web", "notifications_remote"}
+
+
+def test_notifications_contract_change_checks_the_notifications_client() -> None:
+    """006 T26: the notifications remote reads the notifications, platform and forms contracts."""
+    assert {"notifications", "web", "notifications_remote"} <= on(
+        ["services/notifications/openapi.json"]
+    )
+    assert "notifications_remote" in on(["services/platform/openapi.json"])
+    assert "notifications_remote" in on(["services/forms/openapi.json"])
+
+
 def test_reports_contract_change_checks_the_reports_client() -> None:
     """006 T22: the reports remote reads the reports, platform and forms contracts."""
     assert {"reports", "web", "reports_remote"} <= on(["services/reports/openapi.json"])
@@ -151,6 +164,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "audits_remote",
         "actions_remote",
         "reports_remote",
+        "notifications_remote",
         "templates",
         "e2e",
     }
