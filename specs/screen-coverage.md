@@ -97,7 +97,7 @@ These screens are recorded but had no feature before this check. Each is placed 
 
 | Screen | Recording | Placed in |
 |---|---|---|
-| Copilot (AI assistant) | live | 007 (labelled as a draft per the constitution); [NEEDS CLARIFICATION: confirm scope] |
+| Copilot (AI assistant) | live | Later feature, not 007 (007 spec Q2): needs an AI provider and data handling decision; [NEEDS CLARIFICATION: AI provider and data handling for Copilot] |
 | Verify it's you | demo | 006 T11, T16 (the third-party assignee code) |
 | Group audit, person seen | admin | 009 |
 | Audit trail (tenant-wide) | admin | 009 |
