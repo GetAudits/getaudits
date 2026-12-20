@@ -55,8 +55,8 @@ class LocationBatchItem(LocationPut):
     external_id: ExternalId
 
 
-class LocationBatchIn(PublicInput):
-    """Rows are checked one by one, so a bad row fails alone (FR-011-16)."""
+class BatchIn(PublicInput):
+    """Rows are checked one by one, so a bad row fails alone (FR-011-16 to 18)."""
 
     items: Annotated[list[dict], Field(min_length=1, max_length=MAX_BATCH)]
 
@@ -104,3 +104,123 @@ class BatchOut(PublicModel):
 
 class ExternalIdIn(PublicInput):
     external_id: ExternalId
+
+
+# Departments (FR-011-18)
+
+DepartmentName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
+]
+DepartmentIcon = Literal[
+    "building",
+    "factory",
+    "store",
+    "warehouse",
+    "kitchen",
+    "office",
+    "truck",
+    "hospital",
+    "school",
+    "hotel",
+    "tools",
+    "shield",
+]
+
+
+class DepartmentPut(PublicInput):
+    name: DepartmentName
+    icon: DepartmentIcon = "building"
+    tags: Annotated[list[Tag], Field(default_factory=list, max_length=50)]
+    active: bool = Field(default=True, description="false archives the department")
+
+    @field_validator("tags")
+    @classmethod
+    def _unique_tags(cls, tags: list[str]) -> list[str]:
+        return list(dict.fromkeys(tags))
+
+
+class DepartmentBatchItem(DepartmentPut):
+    external_id: ExternalId
+
+
+class PublicDepartment(PublicModel):
+    id: str
+    external_id: str | None
+    name: str
+    icon: str
+    tags: list[str]
+    active: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+# Users (FR-011-17)
+
+PersonName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Tier = Literal["FULL", "LITE", "GUEST"]
+Phone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9 ]{4,20}$")]
+CountryCode = Annotated[str, StringConstraints(pattern=r"^\+[0-9]{1,4}$")]
+Email = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, to_lower=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+    ),
+]
+
+
+class UserPut(PublicInput):
+    """A person as the customer's system holds them. The role is given by id or by name, exactly
+    one of the two; locations by GetAudits id or external id; the manager by external id."""
+
+    first_name: PersonName
+    last_name: PersonName
+    email: Email = Field(description="Cannot change once the user exists")
+    mobile_country_code: CountryCode | None = None
+    phone: Phone | None = None
+    licence_type: Tier
+    role_id: str | None = None
+    role_name: str | None = Field(default=None, max_length=200)
+    manager_external_id: ExternalId | None = None
+    location_ids: Annotated[list[str], Field(default_factory=list, max_length=500)]
+    location_external_ids: Annotated[list[ExternalId], Field(default_factory=list, max_length=500)]
+    tags: Annotated[list[Tag], Field(default_factory=list, max_length=50)]
+    licence_expires_at: datetime | None = None
+    active: bool = Field(default=True, description="false archives the user")
+
+    @field_validator("tags")
+    @classmethod
+    def _unique_tags(cls, tags: list[str]) -> list[str]:
+        return list(dict.fromkeys(tags))
+
+    @model_validator(mode="after")
+    def _one_role(self) -> Self:
+        if (self.role_id is None) == (self.role_name is None):
+            raise ValueError("Give exactly one of roleId and roleName")
+        return self
+
+
+class UserBatchItem(UserPut):
+    external_id: ExternalId
+
+
+class PublicUser(PublicModel):
+    id: str
+    external_id: str | None
+    name: str
+    first_name: str | None
+    last_name: str | None
+    email: str | None
+    mobile_country_code: str | None
+    phone: str | None
+    licence_type: str
+    role_id: str | None
+    role_name: str | None
+    manager_id: str | None
+    manager_external_id: str | None
+    location_ids: list[str]
+    tags: list[str]
+    licence_expires_at: datetime | None
+    status: Literal["active", "invited", "expired", "archived"]
+    active: bool
+    created_at: datetime
+    updated_at: datetime

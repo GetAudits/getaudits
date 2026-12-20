@@ -19,7 +19,6 @@ from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id, normalize_id
 from getaudits_shared.public_api import Cursor, CursorPage, KeyGrant
 from psycopg import AsyncCursor, sql
-from pydantic import ValidationError
 
 from getaudits_platform.public_access import capsules_for, covers, location_scope_sql
 from getaudits_platform.public_access import require_covered as _require_covered
@@ -31,14 +30,12 @@ from getaudits_platform.routes.public.common import (
     key_transaction,
     lock_external_id,
     log_key_change,
-    raw_external_id,
-    validation_row_error,
+    run_batch,
 )
 from getaudits_platform.schemas.public import (
+    BatchIn,
     BatchOut,
-    BatchRow,
     ExternalIdIn,
-    LocationBatchIn,
     LocationBatchItem,
     LocationPut,
     PublicLocation,
@@ -308,63 +305,19 @@ async def put_location(
     summary="Create or update up to 500 locations, each reported on its own",
 )
 async def batch_locations(
-    request: Request, grant: KeyGrant, idem: Idem, body: LocationBatchIn
+    request: Request, grant: KeyGrant, idem: Idem, body: BatchIn
 ) -> JSONResponse:
     capsules = capsules_for(grant, FEATURE, WRITE)
-    results: list[BatchRow] = []
-    seen: set[str] = set()
     async with key_transaction(request, grant) as (cur, now, request_id):
         stored = await idem.begin(cur, now)
         if stored is not None:
             return stored.response()
-        for raw in body.items:
-            try:
-                item = LocationBatchItem.model_validate(raw)
-            except ValidationError as exc:
-                results.append(
-                    BatchRow(
-                        external_id=raw_external_id(raw),
-                        outcome="failed",
-                        error=validation_row_error(exc),
-                    )
-                )
-                continue
-            if item.external_id in seen:
-                results.append(
-                    BatchRow(
-                        external_id=item.external_id,
-                        outcome="failed",
-                        error=RowError(
-                            code="duplicate_in_batch",
-                            message="This external id is already in the batch",
-                        ),
-                    )
-                )
-                continue
-            seen.add(item.external_id)
-            try:
-                async with cur.connection.transaction():
-                    outcome, row = await upsert(
-                        cur, grant, capsules, request_id, item.external_id, item
-                    )
-            except ApiError as exc:
-                error = RowError(code=exc.code, message=exc.message, details=exc.details)
-                results.append(
-                    BatchRow(external_id=item.external_id, outcome="failed", error=error)
-                )
-                continue
-            except psycopg.errors.UniqueViolation:
-                error = RowError(code="duplicate_code", message=DUPLICATE_CODE)
-                results.append(
-                    BatchRow(external_id=item.external_id, outcome="failed", error=error)
-                )
-                continue
-            results.append(BatchRow(external_id=item.external_id, outcome=outcome, id=row["id"]))
-        counts = {
-            k: sum(r.outcome == k for r in results)
-            for k in ("created", "updated", "unchanged", "failed")
-        }
-        content = BatchOut(**counts, items=results).model_dump(mode="json", by_alias=True)
+
+        async def one(item: LocationBatchItem) -> tuple[str, dict[str, Any]]:
+            return await upsert(cur, grant, capsules, request_id, item.external_id, item)
+
+        duplicate = RowError(code="duplicate_code", message=DUPLICATE_CODE)
+        content = await run_batch(cur, body.items, LocationBatchItem, one, duplicate)
         await idem.finish(cur, now, 200, content)
     return JSONResponse(status_code=200, content=content)
 
