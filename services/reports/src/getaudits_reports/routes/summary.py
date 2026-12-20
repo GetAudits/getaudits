@@ -472,3 +472,81 @@ async def actions_pdf(
     lines = [f"Actions: {s.total}", f"Overdue: {s.overdue}"]
     data = await asyncio.to_thread(render_tables, "Action summary", lines, tables)
     return _pdf(data, "action-summary")
+
+
+class Named(_Camel):
+    id: str
+    name: str
+
+
+class LocationOption(_Camel):
+    id: str
+    name: str
+    company_id: str
+
+
+class SummaryOptions(_Camel):
+    """What the summary filters can offer, from the copies in the caller's scope (T22)."""
+
+    companies: list[Named]
+    locations: list[LocationOption]
+    checklists: list[Named]
+    priorities: list[str]
+    department_ids: list[str]
+
+
+@router.get(
+    "/summaries/options",
+    response_model=SummaryOptions,
+    response_model_by_alias=True,
+    summary="Companies, locations, checklists and priorities the summaries can filter by",
+)
+async def summary_options(ctx: Context) -> SummaryOptions:
+    audits = _audit_where(ctx, _Filters())
+    actions = _action_where(ctx, _Filters(), None, None)
+
+    async def named(column: str, name: str, extra: str = "") -> list[dict]:
+        return await _fetch(
+            ctx,
+            sql.SQL(
+                "SELECT id, max(name) AS name, max(extra) AS extra FROM ("
+                " SELECT t.{c} AS id, t.data->>{n} AS name, {x} AS extra"
+                " FROM reports.audit_results t WHERE {a}"
+                " UNION ALL SELECT t.{c}, t.data->>{n}, {x} FROM reports.action_facts t"
+                " WHERE {b} AND t.{c} IS NOT NULL) s GROUP BY id ORDER BY max(name), id"
+            ).format(
+                c=sql.Identifier(column),
+                n=sql.Literal(name),
+                x=sql.SQL(extra or "NULL::text"),
+                a=audits,
+                b=actions,
+            ),
+        )
+
+    companies = await named("company_id", "company_name")
+    locations = await named("location_id", "location_name", "t.company_id::text")
+    checklists = await named("checklist_id", "checklist_name")
+    priorities = await _fetch(
+        ctx,
+        sql.SQL(
+            "SELECT DISTINCT t.priority FROM reports.action_facts t"
+            " WHERE {} AND t.priority IS NOT NULL ORDER BY 1"
+        ).format(actions),
+    )
+    departments = await _fetch(
+        ctx,
+        sql.SQL(
+            "SELECT DISTINCT d FROM reports.audit_results t,"
+            " unnest(t.department_ids::text[]) d WHERE {} ORDER BY 1"
+        ).format(audits),
+    )
+    return SummaryOptions(
+        companies=[Named(id=r["id"], name=r["name"] or "") for r in companies],
+        locations=[
+            LocationOption(id=r["id"], name=r["name"] or "", company_id=r["extra"] or "")
+            for r in locations
+        ],
+        checklists=[Named(id=r["id"], name=r["name"] or "") for r in checklists],
+        priorities=[r["priority"] for r in priorities],
+        department_ids=[r["d"] for r in departments],
+    )

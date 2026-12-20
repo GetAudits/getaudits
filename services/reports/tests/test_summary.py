@@ -159,3 +159,21 @@ def test_csv_and_pdf_downloads(api, tenant, in_tenant):
         r = get(api, tenant, path)
         assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
         assert r.content.startswith(b"%PDF")
+
+
+def test_options_list_what_the_caller_can_filter_by(api, tenant, in_tenant):
+    """T22: the summary filters offer the companies, locations, checklists and priorities
+    found in the caller's scope."""
+    audit(in_tenant, tenant, pct=90.0)
+    audit(in_tenant, tenant, checklist=C2, location=L2, pct=40.0)
+    action(in_tenant, tenant, priority="High")
+    r = get(api, tenant, "options")
+    assert r.status_code == 200, r.text
+    o = r.json()
+    assert [c["name"] for c in o["companies"]] == ["Company One"]
+    assert [(x["id"], x["name"]) for x in o["locations"]] == [(L1, "North"), (L2, "South")]
+    assert [x["name"] for x in o["checklists"]] == ["Fire", "Food"]
+    assert o["priorities"] == ["High"]
+    assert o["departmentIds"] == [D1]
+    scoped = get(api, tenant, "options", location_ids=[L2]).json()
+    assert [x["name"] for x in scoped["locations"]] == ["South"]
