@@ -89,7 +89,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Governance | demo | 009 | Planned |
 | Management view | demo | 009 | Planned |
 | Configuration health | demo | 009 | Planned (added here) |
-| API and webhooks | demo | 009 | Planned (added here) |
+| API and webhooks | demo | webhooks 009 T26; API keys and the public API 011 | Planned (added here) |
 
 ## Not yet assigned in product.md
 
@@ -101,6 +101,6 @@ These screens are recorded but had no feature before this check. Each is placed 
 | Verify it's you | demo | 006 T11, T16 (the third-party assignee code) |
 | Group audit, person seen | admin | 009 |
 | Audit trail (tenant-wide) | admin | 009 |
-| Configuration health, API and webhooks | demo | 009 |
+| Configuration health, API and webhooks | demo | 009 (health, webhooks); 011 (API keys, public API) |
 
 Out of scope: the demo portal's internal test page.
