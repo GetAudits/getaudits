@@ -156,6 +156,26 @@ pnpm --filter @getaudits/remote-forms generate:api
 
 The field types and the scoring cases live once, in `web/remotes/forms/tests/fieldTypes.json` and `scoreCases.json`; the service's tests check its own lists and scoring against them, so the builder's preview and the service cannot drift apart.
 
+### Get started and the template library
+
+Feature 008 adds, in the same remote and service: the template library (`/forms/templates`: 105 read-only templates in 21 industries, with search, an industry filter, Preview and a Sample report scored like a real audit, and Use this template, which makes a draft copy with new ids), and get started (`/forms/get-started`: Start from template with an industry step, Start from scratch, Build it for me, Request a template, Learn, My requests and Skip to home). The host sends a user to get started once per browser session while `/me` says `getStarted.required` (full checklist access, tenant not done); the platform marks a tenant done on Skip to home, its first published checklist or its first template use.
+
+Templates are JSON files in `services/forms/src/getaudits_forms/library/<industry>/<id>.json`. The service checks every file when it starts and `services/forms/tests/test_library_files.py` checks them in CI: the schema, the publish rules, at least one scored question, sample answers that fail 1 to 3 questions, and the wording rules (no compliance or certification claims). A template that names a standard sets `standardNamed` and shows a note that it is a starting point, not the standard.
+
+| Setting | Service | Value |
+|---|---|---|
+| `GETAUDITS_TEMPLATE_REQUESTS_BUCKET` | forms | the private requests bucket in AWS; locally `GETAUDITS_LOCAL_BLOBS_DIR` and `GETAUDITS_LOCAL_BLOBS_SECRET` instead |
+| `GETAUDITS_SUPPORT_EMAIL` | forms | where new requests are emailed (context `support_email`); unset means requests are saved and no email is sent |
+| `GETAUDITS_PLATFORM_FUNCTION` | forms | the platform internal function, to mark get started done; locally `GETAUDITS_PLATFORM_INVOKE_URL` |
+
+Support answers requests one tenant at a time with the support command (in AWS, as `{"op": "support", ...}` on the forms migration function; see the runbook):
+
+```
+GETAUDITS_SUPPORT_DATABASE_URL=postgresql://... uv run python -m getaudits_forms.support list --tenant <tenant id>
+... show --tenant <tenant id> --ref REQ-000001
+... set-status --tenant <tenant id> --ref REQ-000001 --status done --reply "Added to the library."
+```
+
 ## Schedules module
 
 Feature 004 builds Schedules: the `schedules` remote (`web/remotes/schedules`) and the schedules service (`services/schedules`, schema `schedules`). A schedule is a recurrence rule (once, daily, weekly, monthly or yearly, with an end) and picks of locations, checklists and assignees; each location's occurrences use that location's time zone. Screens: the occurrence list with status tabs, filters and a column chooser; Calendar (month and week, keyboard navigation) and Summary (by location, checklist or assignee) views on the same filters; the four-step schedule form with a preview of what it creates (new, edit, clone, and edit this and following events); a side panel per occurrence to skip with a reason, lock or unlock, reassign or edit; the schedule view with archive, restore and activity; archived schedules; and import from a CSV template, where every row is checked and nothing is created unless all rows are valid.

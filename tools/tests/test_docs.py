@@ -240,3 +240,27 @@ def test_runbook_first_deploy_covers_every_service_stack() -> None:
         assert f"**`getaudits-<stage>-{name}`**" in first, name
         assert f"getaudits-dev-{name}-migrate" in first or name == "platform", name
         assert f"{name}_api_domain=<{name} ApiDomain>" in first, name
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "### Get started and the template library",
+        "GETAUDITS_TEMPLATE_REQUESTS_BUCKET",
+        "GETAUDITS_SUPPORT_EMAIL",
+        "python -m getaudits_forms.support",
+        "services/forms/src/getaudits_forms/library",
+    ],
+)
+def test_readme_has_the_get_started_section(text: str) -> None:
+    assert text in README
+
+
+def test_screen_coverage_marks_the_get_started_screens_built() -> None:
+    coverage = (ROOT / "specs" / "screen-coverage.md").read_text(encoding="utf-8")
+    rows = coverage.split("## Get started and templates (008)", 1)[1].split("\n## ", 1)[0]
+    table = [line for line in rows.splitlines() if line.startswith("| ") and "---" not in line]
+    screens = table[1:]
+    assert len(screens) >= 2
+    for row in screens:
+        assert "| Built" in row, row
