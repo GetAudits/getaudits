@@ -27,5 +27,5 @@ export function setup(element: ReactNode, options: SetupOptions = {}) {
       </HostProvider>
     </MemoryRouter>,
   );
-  return { fake, user, view };
+  return { fake, user, view, host };
 }

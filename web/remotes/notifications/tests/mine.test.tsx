@@ -22,12 +22,16 @@ describe("my notifications", () => {
   });
 
   it("marks one item read, then all, and filters to unread", async () => {
-    const { fake, user } = setup(<App />, { items: [item(1), item(2), item(3, { read: true })], features: {} });
+    const { fake, user, host } = setup(<App />, { items: [item(1), item(2), item(3, { read: true })], features: {} });
+    let changed = 0;
+    host.on("notifications-changed", () => (changed += 1));
     await user.click(await screen.findByRole("button", { name: "Mark Action 1 assigned to you as read" }));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Mark Action 1 assigned to you as read" })).toBeNull());
     await user.click(screen.getByRole("button", { name: "Mark all as read" }));
     expect(await screen.findByText("1 notification marked as read")).toBeTruthy();
     expect(fake.called("POST", "/api/notifications/me/notifications/read-all")).toHaveLength(1);
+    // The host refreshes its unread count after each change (006 T27).
+    expect(changed).toBe(2);
     await user.click(screen.getByLabelText("Unread only"));
     expect(await screen.findByText("No unread notifications")).toBeTruthy();
     expect(fake.calls.some((c) => c.path === "/api/notifications/me/notifications" && c.query.get("unread") === "true")).toBe(true);

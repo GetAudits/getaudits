@@ -31,3 +31,36 @@ body,
 .ga-user-name {
   color: var(--ga-color-text-muted);
 }
+
+/* Unread count on the Notifications menu entry and broadcast banners (006 T27). The count is
+   written out for screen readers, so colour is never the only signal. */
+.ga-unread {
+  display: inline-block;
+  margin-inline-start: var(--ga-space-2);
+  padding: 0 0.375rem;
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-primary);
+  color: var(--ga-color-on-primary);
+  font-size: 0.8125rem;
+}
+
+.ga-broadcasts {
+  display: grid;
+  gap: var(--ga-space-2);
+  margin-bottom: var(--ga-space-3);
+}
+
+.ga-broadcast {
+  display: flex;
+  gap: var(--ga-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ga-space-2) var(--ga-space-3);
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface-raised);
+}
+
+.ga-broadcast__message {
+  margin: 0;
+}

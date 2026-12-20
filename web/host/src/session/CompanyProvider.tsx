@@ -97,6 +97,7 @@ export function CompanyProvider({ me, session, children }: CompanyProviderProps)
       apiClient,
       on: bus.on,
       loadModule,
+      notificationsChanged: () => bus.emit("notifications-changed", {}),
     }),
     [session, company, me, apiClient, bus, loadModule],
   );

@@ -1,6 +1,7 @@
 import { ThemeProvider, ToastProvider } from "@getaudits/ui-kit";
 import { Route, Routes } from "react-router";
 import type { AuthProvider } from "./auth";
+import { AssigneeRoute } from "./remotes/AssigneeRoute";
 import { federationLoader, type RemoteLoader } from "./remotes/loader";
 import { RemoteArea } from "./remotes/RemoteArea";
 import { RemotesProvider } from "./remotes/RemotesProvider";
@@ -19,6 +20,8 @@ export function HostRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/auth/callback" element={<CallbackPage />} />
+      {/* Public, without sign-in: people outside GetAudits assigned an action (006 plan A21). */}
+      <Route path="/assignee" element={<AssigneeRoute />} />
       <Route element={<RequireSession />}>
         <Route index element={<HomePage />} />
         <Route path="not-allowed" element={<NotAllowedPage />} />
