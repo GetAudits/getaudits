@@ -120,6 +120,14 @@ jobs:
       - run: >-
           uv run pytest tools
           --deselect tools/tests/test_templates.py::test_copied_templates_install_test_and_build
+      - name: No breaking public API change against the base (011 plan A12)
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          if git show "origin/$GITHUB_BASE_REF:docs/public-api/openapi.json" > "$RUNNER_TEMP/base-public-openapi.json"; then
+            uv run python tools/public_openapi.py --against "$RUNNER_TEMP/base-public-openapi.json"
+          else
+            echo "No public API document on the base branch yet."
+          fi
 
   platform:
     needs: changes

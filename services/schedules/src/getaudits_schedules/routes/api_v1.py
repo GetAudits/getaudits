@@ -396,6 +396,13 @@ async def create_schedule(
     request: Request, grant: KeyGrant, idem: Idem, body: ScheduleApiIn
 ) -> JSONResponse:
     key_grant_as_product(grant, WRITE)  # 403 before any other service is asked
+    # A replay, or a reused key, is answered before the ids are looked up again: the stored
+    # answer stands even if a location has since closed or a service is down. The other
+    # services are asked outside the write transaction, which checks the key again.
+    async with key_context(request, grant, WRITE) as ctx:
+        stored = await idem.begin(ctx.cur, ctx.now)
+    if stored is not None:
+        return stored.response()
     schedule = await resolve(request, grant.tenant_id, body)
     async with key_context(request, grant, WRITE) as ctx:
         stored = await idem.begin(ctx.cur, ctx.now)
@@ -418,6 +425,9 @@ async def edit_schedule(
 ) -> JSONResponse:
     key_grant_as_product(grant, WRITE)
     path_id(schedule_id)
+    # 404, 403 and 409 come before the ids are looked up (the product edit checks again).
+    async with key_context(request, grant, WRITE) as ctx:
+        await product.check_editable(ctx, schedule_id)
     schedule = await resolve(request, grant.tenant_id, body)
     async with key_context(request, grant, WRITE) as ctx:
         out = await product.edit_schedule(ctx, schedule_id, schedule)

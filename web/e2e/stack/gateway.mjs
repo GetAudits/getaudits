@@ -8,6 +8,10 @@
 //   /api/notifications/*    -> notifications service (127.0.0.1:8708)
 //   /api/analytics/*        -> analytics service (127.0.0.1:8709)
 //   /api/*                  -> platform service (127.0.0.1:8702)
+//   /v1/openapi.json        -> public API reference, no key (127.0.0.1:8740)
+//   /v1/*                   -> public API (127.0.0.1:8740) after the key authorizer allows the
+//                              request, with its access grant, as API Gateway does (011 plan A13;
+//                              the usage plan's request limits are not applied locally)
 //   /issuer/*               -> fake issuer (127.0.0.1:8701), so the browser needs no CORS
 //   /remotes.json           -> local remote store, Cache-Control: no-cache (research Q7)
 //   /remotes/<name>/<v>/*   -> local remote store, versioned and long cached
@@ -16,7 +20,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { Readable } from "node:stream";
-import { ACTIONS_PORT, ANALYTICS_PORT, AUDITS_PORT, CDN_DIR, NOTIFICATIONS_PORT, REPORTS_PORT, FORMS_PORT, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT, SCHEDULES_PORT } from "./config.mjs";
+import { ACTIONS_PORT, ANALYTICS_PORT, AUDITS_PORT, CDN_DIR, NOTIFICATIONS_PORT, REPORTS_PORT, FORMS_PORT, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT, PUBLIC_PORT, SCHEDULES_PORT } from "./config.mjs";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -45,10 +49,10 @@ function sendFile(res, path, cacheControl) {
   createReadStream(path).pipe(res);
 }
 
-async function proxy(req, res, target) {
+async function proxy(req, res, target, extraHeaders = {}) {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
-  const headers = { ...req.headers };
+  const headers = { ...req.headers, ...extraHeaders };
   delete headers.host;
   delete headers.connection;
   try {
@@ -71,6 +75,41 @@ async function proxy(req, res, target) {
   }
 }
 
+function sendError(res, status, code, message) {
+  res.writeHead(status, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ error: { code, message, details: null, requestId: null } }));
+}
+
+/** API Gateway's part for /v1: ask the authorizer, answer its refusal as 401, else pass the grant on. */
+async function publicApi(req, res, path, search) {
+  const target = `http://127.0.0.1:${PUBLIC_PORT}${path}${search}`;
+  if (path === "/v1/openapi.json") return proxy(req, res, target);
+  let answer;
+  try {
+    const decision = await fetch(`http://127.0.0.1:${PUBLIC_PORT}/events`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "REQUEST",
+        methodArn: "local",
+        path,
+        httpMethod: req.method,
+        headers: { Authorization: req.headers.authorization ?? "" },
+      }),
+    });
+    answer = await decision.json();
+  } catch (err) {
+    return sendError(res, 502, "unavailable", `The authorizer is not reachable (${err.message})`);
+  }
+  if (answer?.policyDocument?.Statement?.[0]?.Effect !== "Allow") {
+    const reason = answer?.context?.reason ?? "invalid_key";
+    if (reason === "unknown_path") return sendError(res, 404, "not_found", "No such route");
+    return sendError(res, 401, reason, "The API key is not valid");
+  }
+  delete req.headers.authorization;
+  return proxy(req, res, target, { "x-access-grant": answer.context.grant });
+}
+
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://gateway.local");
   const path = url.pathname;
@@ -82,6 +121,7 @@ const server = createServer((req, res) => {
   if (path.startsWith("/api/analytics/")) return proxy(req, res, `http://127.0.0.1:${ANALYTICS_PORT}${path}${url.search}`);
   if (path.startsWith("/api/notifications/")) return proxy(req, res, `http://127.0.0.1:${NOTIFICATIONS_PORT}${path}${url.search}`);
   if (path.startsWith("/api/")) return proxy(req, res, `http://127.0.0.1:${PLATFORM_PORT}${path}${url.search}`);
+  if (path.startsWith("/v1/")) return publicApi(req, res, path, url.search);
   if (path.startsWith("/issuer/")) {
     return proxy(req, res, `http://127.0.0.1:${ISSUER_PORT}${path.slice("/issuer".length)}${url.search}`);
   }

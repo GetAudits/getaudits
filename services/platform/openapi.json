@@ -4663,6 +4663,28 @@
         ]
       }
     },
+    "/api/platform/api-keys/reference": {
+      "get": {
+        "description": "The reference page and its download on the keys page (FR-011-11).",
+        "operationId": "api_reference_api_platform_api_keys_reference_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The public API reference (OpenAPI 3.1)",
+        "tags": [
+          "api keys"
+        ]
+      }
+    },
     "/api/platform/api-keys/{key_id}/revoke": {
       "post": {
         "operationId": "revoke_api_key_api_platform_api_keys__key_id__revoke_post",

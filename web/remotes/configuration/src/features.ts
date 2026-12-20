@@ -38,9 +38,17 @@ export const REQUIRED_FEATURES: Record<string, string[]> = {
     "department:portal:edit",
     "department:portal:archive",
   ],
+  /** Public API keys (feature 011): view lists, create makes, edit rotates, archive revokes. */
+  "feat:api_keys": ["api_key:portal:view", "api_key:portal:create", "api_key:portal:edit", "api_key:portal:archive"],
 };
 
 export const ACTIONS = {
+  apiKey: {
+    view: "api_key:portal:view",
+    create: "api_key:portal:create",
+    edit: "api_key:portal:edit",
+    archive: "api_key:portal:archive",
+  },
   association: {
     view: "association:portal:view",
     create: "association:portal:create",

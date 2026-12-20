@@ -53,7 +53,18 @@ def test_regional_rest_api_counts_keys_named_by_the_authorizer(template) -> None
 
 
 def test_every_route_needs_a_key_and_the_authorizer(template) -> None:
-    methods = template.find_resources("AWS::ApiGateway::Method")
+    resources = template.find_resources("AWS::ApiGateway::Resource")
+    reference = next(
+        k for k, r in resources.items() if r["Properties"]["PathPart"] == "openapi.json"
+    )
+    all_methods = template.find_resources("AWS::ApiGateway::Method")
+    open_methods = {
+        k: m for k, m in all_methods.items() if m["Properties"]["ResourceId"] == {"Ref": reference}
+    }
+    # Only the reference document is open, and only to GET (FR-011-11).
+    assert [m["Properties"]["HttpMethod"] for m in open_methods.values()] == ["GET"]
+    assert [m["Properties"]["AuthorizationType"] for m in open_methods.values()] == ["NONE"]
+    methods = {k: m for k, m in all_methods.items() if k not in open_methods}
     assert methods
     for method in methods.values():
         props = method["Properties"]
@@ -75,6 +86,7 @@ def test_every_route_needs_a_key_and_the_authorizer(template) -> None:
         "schedules",
         "occurrences",
         "reporting",
+        "openapi.json",
     }
     # 8 paths with a method on the path and on {proxy+}, except /v1/reporting itself.
     assert len(methods) == 15
@@ -103,6 +115,11 @@ def test_refusals_use_the_getaudits_error_shape(template) -> None:
         "QUOTA_EXCEEDED": "429",
         "DEFAULT_5XX": "502",
     }
+    assert {
+        k: v.get("ResponseParameters", {}).get("gatewayresponse.header.Retry-After")
+        for k, v in responses.items()
+        if v["StatusCode"] == "429"
+    } == {"THROTTLED": "'1'", "QUOTA_EXCEEDED": "'3600'"}
     denied = responses["ACCESS_DENIED"]["ResponseTemplates"]["application/json"]
     assert json.loads(denied.replace("$context.", "context."))["error"]["code"] == (
         "context.authorizer.reason"

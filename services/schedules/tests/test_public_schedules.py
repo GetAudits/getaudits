@@ -85,7 +85,7 @@ class Fake:
 
 class People(Fake):
     async def call(self, op: str, tenant_id: str, **args):
-        if op == "recipients":
+        if op == "recipients" and not self.down:
             self.calls.append(op)
             return [{"id": PERSON, "name": "Pat Doe", "email": "p@example.test"}]
         return await super().call(op, tenant_id, **args)
@@ -275,3 +275,41 @@ def test_another_tenant_sees_nothing(api, public, tenant, services):
     assert archive.status_code == 404
     edit = public.put(f"/v1/schedules/{made['id']}", json=body(), headers=stranger)
     assert edit.status_code == 404
+
+
+def test_a_replay_and_a_reused_key_are_answered_before_ids_are_looked_up(
+    api, public, tenant, services
+):
+    """CodeAnt on #402: the stored answer stands when the services are down, and a reused key
+    is 409 even when the new body names an unknown id."""
+    platform, audits = services
+    h = key(api, tenant) | {"Idempotency-Key": f"replay-{new_id()[:8]}"}
+    made = public.post("/v1/schedules", json=body(), headers=h)
+    assert made.status_code == 201, made.text
+    platform.down = audits.down = True
+    platform.calls, audits.calls = [], []
+    again = public.post("/v1/schedules", json=body(), headers=h)
+    assert (again.status_code, again.json()) == (201, made.json())
+    reused = public.post("/v1/schedules", json=body(locationIds=[new_id()]), headers=h)
+    assert reused.status_code == 409
+    assert reused.json()["error"]["code"] == "idempotency_key_reused"
+    assert platform.calls == audits.calls == []
+
+
+def test_edit_answers_404_403_and_409_before_the_new_ids(api, public, tenant, services):
+    """CodeAnt on #402: a missing, out of scope or archived schedule is reported as such, not
+    as an unknown id in the new body."""
+    platform, _ = services
+    h = key(api, tenant)
+    unknown = body(locationIds=[new_id()])
+    missing = public.put(f"/v1/schedules/{new_id()}", json=unknown, headers=h)
+    assert (missing.status_code, missing.json()["error"]["code"]) == (404, "not_found")
+    made = public.post("/v1/schedules", json=body(locationIds=[KOLKATA]), headers=h).json()
+    london_only = key(api, tenant, locations=[LONDON])
+    hidden = public.put(f"/v1/schedules/{made['id']}", json=unknown, headers=london_only)
+    assert (hidden.status_code, hidden.json()["error"]["code"]) == (403, "out_of_scope")
+    public.post(f"/v1/schedules/{made['id']}/archive", headers=h)
+    platform.calls = []
+    archived = public.put(f"/v1/schedules/{made['id']}", json=unknown, headers=h)
+    assert (archived.status_code, archived.json()["error"]["code"]) == (409, "schedule_archived")
+    assert platform.calls == []

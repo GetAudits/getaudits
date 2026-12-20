@@ -35,6 +35,9 @@
                                                   the schedules (8723) or actions (8724)
                                                   internal app (figures for analytics, 007)
     uv run python tools/local-stack.py analytics  analytics service on 127.0.0.1:8709
+    uv run python tools/local-stack.py public     the public API on 127.0.0.1:8740: the key
+                                                  authorizer at /events and every service's
+                                                  public app under /v1 (011 plan A13)
     uv run python tools/local-stack.py relay      every second, sends each outbox's pending
                                                   events to the consumers (005 plan A3)
 
@@ -131,6 +134,8 @@ AUDITS_INTERNAL_PORT = 8721
 # The schedules and actions internal apps, which the analytics API reads (007 plan A4).
 SCHEDULES_INTERNAL_PORT = 8723
 ACTIONS_INTERNAL_PORT = 8724
+# The public API: the key authorizer and every public app in one process (011 plan A13).
+PUBLIC_PORT = 8740
 # Signs report links in the local stack only; AWS reads its own key (006 plan A16).
 REPORT_LINK_KEY = "report-link-key-local-test"
 # Signs third-party sign-in codes in the local stack only (006 plan A12).
@@ -272,7 +277,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     return seed
 
 
-def platform_env(url: str, name: str) -> dict[str, str]:
+def platform_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
     issuer = f"http://127.0.0.1:{ISSUER_PORT}"
     return {
         "GETAUDITS_DATABASE_URL": app_url(url, name),
@@ -281,9 +286,9 @@ def platform_env(url: str, name: str) -> dict[str, str]:
         "GETAUDITS_COGNITO_CLIENT_ID": CLIENT_ID,
         "GETAUDITS_JWKS_URL": f"{issuer}/.well-known/jwks.json",
         "GETAUDITS_IDENTITY": "fake",
-        "GETAUDITS_FAKE_IDENTITY_LOG": str(STACK_DIR / INVITES),
+        "GETAUDITS_FAKE_IDENTITY_LOG": str(stack_dir / INVITES),
         "GETAUDITS_ACCESS_SIGNER": "local",
-        "GETAUDITS_ACCESS_KEY_FILE": str(STACK_DIR / ACCESS_KEY),
+        "GETAUDITS_ACCESS_KEY_FILE": str(stack_dir / ACCESS_KEY),
     }
 
 
@@ -407,6 +412,103 @@ def analytics_env(url: str, name: str) -> dict[str, str]:
         "GETAUDITS_ACTIONS_INVOKE_URL": invoke.format(ACTIONS_INTERNAL_PORT),
         "GETAUDITS_PLATFORM_INVOKE_URL": invoke.format(PLATFORM_INTERNAL_PORT),
     }
+
+
+def public_envs(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, dict[str, str]]:
+    """Each public app's settings, as its product app has them (011 plan A4, A13). The schedules
+    public app also resolves picks through the platform and audits internal apps (plan A15)."""
+    return {
+        "platform": platform_env(url, name, stack_dir),
+        "audits": audits_env(url, name, stack_dir),
+        "actions": actions_env(url, name, stack_dir),
+        "schedules": {
+            **schedules_env(url, name),
+            **_platform_invoke(),
+            "GETAUDITS_AUDITS_INVOKE_URL": f"http://127.0.0.1:{AUDITS_INTERNAL_PORT}/invoke",
+        },
+        "analytics": analytics_env(url, name),
+    }
+
+
+def _settings_under(env: dict[str, str], make: Any) -> Any:
+    """Settings read from `env` alone, leaving the process environment as it was."""
+    saved = dict(os.environ)
+    os.environ.update(env)
+    try:
+        return make()
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+
+
+def public_stack(url: str, name: str, stack_dir: Path = STACK_DIR) -> Any:
+    """The local stand-in for API Gateway's targets: one ASGI app that sends `/events` and
+    `/health` to the authorizer and each `/v1` path to the service that owns it (plan A4)."""
+    from contextlib import AsyncExitStack
+
+    from getaudits_actions.public_app import create_actions_public_app
+    from getaudits_actions.settings import ActionsSettings
+    from getaudits_analytics.public_app import create_analytics_public_app
+    from getaudits_analytics.settings import AnalyticsSettings
+    from getaudits_audits.public_app import create_audits_public_app
+    from getaudits_audits.settings import AuditsSettings
+    from getaudits_platform.authorizer import service_for
+    from getaudits_platform.authorizer_app import create_authorizer_app
+    from getaudits_platform.public_app import create_platform_public_app
+    from getaudits_platform.settings import PlatformSettings
+    from getaudits_schedules.public_app import create_schedules_public_app
+    from getaudits_schedules.settings import SchedulesSettings
+
+    envs = public_envs(url, name, stack_dir)
+    makers = {
+        "platform": (PlatformSettings, create_platform_public_app),
+        "audits": (AuditsSettings, create_audits_public_app),
+        "actions": (ActionsSettings, create_actions_public_app),
+        "schedules": (SchedulesSettings, create_schedules_public_app),
+        "analytics": (AnalyticsSettings, create_analytics_public_app),
+    }
+    apps = {
+        service: factory(_settings_under(envs[service], settings))
+        for service, (settings, factory) in makers.items()
+    }
+    authorizer = create_authorizer_app(_settings_under(envs["platform"], PlatformSettings))
+
+    async def app(scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope["type"] == "lifespan":
+            async with AsyncExitStack() as stack:
+                await receive()
+                try:
+                    for each in (authorizer, *apps.values()):
+                        await stack.enter_async_context(each.router.lifespan_context(each))
+                except Exception as exc:
+                    await send({"type": "lifespan.startup.failed", "message": repr(exc)})
+                    return
+                await send({"type": "lifespan.startup.complete"})
+                await receive()
+            await send({"type": "lifespan.shutdown.complete"})
+            return
+        path = scope.get("path", "")
+        if path in ("/events", "/health"):
+            target = authorizer
+        elif path == "/v1/openapi.json":
+            target = apps["platform"]
+        else:
+            target = apps.get(service_for(path) or "")
+        if target is None:
+            body = b'{"error": {"code": "not_found", "message": "No such route",'
+            body += b' "details": null, "requestId": null}}'
+            await send(
+                {
+                    "type": "http.response.start",
+                    "status": 404,
+                    "headers": [(b"content-type", b"application/json")],
+                }
+            )
+            await send({"type": "http.response.body", "body": body})
+            return
+        await target(scope, receive, send)
+
+    return app
 
 
 def consumer_urls() -> dict[str, str]:
@@ -539,6 +641,8 @@ def main(argv: list[str]) -> int:
             internal_ports[service],
             internal_env(admin_url(), DATABASE, service),
         )
+    if cmd == "public":
+        return serve(public_stack(admin_url(), DATABASE), PUBLIC_PORT, {})
     if cmd == "relay":
         import logging
 
@@ -554,7 +658,7 @@ def main(argv: list[str]) -> int:
     return 2
 
 
-def serve(app: str, port: int, env: dict[str, str]) -> int:
+def serve(app: Any, port: int, env: dict[str, str]) -> int:
     """Runs a service on a selector event loop.
 
     psycopg's async mode cannot use the Proactor loop that uvicorn picks on Windows, so the

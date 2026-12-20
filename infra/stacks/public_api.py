@@ -54,6 +54,11 @@ GATEWAY_RESPONSES = (
     ("ServerError", "DEFAULT_5_XX", "502", "unavailable", "The API could not answer; retry later"),
 )
 
+# Seconds a client waits after a 429 (FR-011-05, AC-011-06). API Gateway cannot compute the time
+# to the next quota period, so a used-up daily quota says one hour; the rate limit refills within
+# a second.
+RETRY_AFTER = {"THROTTLED": "1", "QUOTA_EXCEEDED": "3600"}
+
 
 def usage_plan_name(stage: str) -> str:
     return f"getaudits-{stage}-public"
@@ -200,6 +205,13 @@ class PublicApiStack(Stack):
                 if service != "analytics":  # `/v1/reporting` itself is not a route
                     resource.add_method("ANY", integration, **method)
                 resource.add_resource("{proxy+}").add_method("ANY", integration, **method)
+        # The reference is public: developers read it before they have a key (FR-011-11).
+        v1.add_resource("openapi.json").add_method(
+            "GET",
+            apigateway.LambdaIntegration(self.functions["platform"]),
+            authorization_type=apigateway.AuthorizationType.NONE,
+            api_key_required=False,
+        )
 
         for name, kind, status, code, message in GATEWAY_RESPONSES:
             self.api.add_gateway_response(
@@ -207,6 +219,9 @@ class PublicApiStack(Stack):
                 type=getattr(apigateway.ResponseType, kind),
                 status_code=status,
                 templates=_error(code, message),
+                response_headers=(
+                    {"Retry-After": f"'{RETRY_AFTER[kind]}'"} if kind in RETRY_AFTER else None
+                ),
             )
 
         self.usage_plan = self.api.add_usage_plan(
