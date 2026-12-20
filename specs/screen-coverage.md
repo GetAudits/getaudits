@@ -30,7 +30,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 |---|---|---|---|
 | Checklists list, add, edit | live, admin (Forms/Checklists) | 003 | Built (003 T7, T11) |
 | Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Built (003 T6 to T15: library, builder, field dialogs, favourites, conditions, bulk edit, publish, versions, preview; end to end in `web/e2e/tests/forms.spec.ts`); Create with AI and Convert document deferred to their own feature, template library to 008 |
-| Audits settings | live ("Coming soon"), demo (message templates, distribution list, report templates) | 006 | In progress (moved from 005: the demo's settings are report and notification settings) |
+| Audits settings | live ("Coming soon"), demo (message templates, distribution list, report templates) | 006 T21, T26 | Built (moved from 005: the demo's settings are report and notification settings) |
 | Start a new audit (start with location or with checklist, setup fields, from an occurrence) | live, demo | 005 T12 | Built |
 | Run and submit an audit (pages, sections, field types, photos and documents, offline, score) | live, demo (audit pages after Start) | 005 T13 to T16 | Built (offline answers and files, photos and PDF files, submit checks, read-only view with reopen, archive and activity) |
 | Manage reports list (columns, filters, archived, start audit) | live, demo, admin | 005 T11 | Built (the list; export, saved views and the report document stay in 006) |
@@ -52,12 +52,12 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
-| Manage reports (export, saved views, report document), configure report settings | live, demo, admin | 006 | In progress (report document, PDF, share link and report settings built in T20 to T22; export and saved views to come; the list itself is 005 T11) |
+| Manage reports (export, saved views, report document), configure report settings | live, demo, admin | 006 T4, T17, T20 to T22 | Built (export and saved views on the list; report document, PDF, share link and report settings; the list itself is 005 T11; end to end in T30) |
 | Summary reports (audits and actions) | demo, admin | 006 T21, T22 | Built (filters, CSV and PDF downloads) |
 | Report styles | admin | 006 T21, T22 | Built (report settings: parts, order, texts, logos, preview) |
 | Email templates, distribution rules | live, admin | 006 T24, T26 | Built (templates with placeholders and preview; rules by checklist and location with people, roles, a level and addresses) |
-| Manage actions, assignee, assigned actions, action settings | live, demo, admin (action plan) | 006 | In progress |
-| Action plan extension review | live | 006 | In progress |
+| Manage actions, assignee, assigned actions, action settings | live, demo, admin (action plan) | 006 T5 to T17 | Built (list with overview, filters, export and saved views; action page with evidence and resolution; my actions; action settings and assignee rules; actions on audit questions; third-party assignee page with emailed codes; end to end in T30) |
+| Action plan extension review | live | 006 T9, T14 | Built (request, one pending at a time, approve or reject with the due date change) |
 | System notifications, custom notifications, delivery log | demo, admin | 006 T24 to T26 | Built (system on or off, channels and user control; custom triggers, scope and escalation; delivery log with filters and CSV; in-app list and my preferences) |
 | Broadcast, channels | demo, admin | 006 T25 to T27 | Built (email and in-app channels, 006 Decisions Q6; broadcasts managed in the notifications module and shown by the host as banners with Acknowledge) |
 | Automations (coming soon) | demo | 009 | Planned (006 Decisions Q8) |
