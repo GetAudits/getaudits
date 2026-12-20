@@ -143,6 +143,16 @@ MODULE_ROWS: tuple[Row, ...] = (
         "Notification settings",
         "notifications",
     ),
+    # 007 FR-007-39, plan A13: everyone reads analytics; settings (full) and export are Full only.
+    # Replaces the coming soon Dashboards row.
+    Row(
+        "feat:analytics",
+        "analytics",
+        "Analytics",
+        "analytics",
+        ceiling={"FULL": "full", "LITE": "read", "GUEST": "read"},
+        extras={"export": ("FULL",)},
+    ),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -153,7 +163,6 @@ COMING_SOON_ROWS: tuple[Row, ...] = (
         "feat:message_templates", "message_template", "Message templates", "audits", "off", "off"
     ),
     _soon("feat:report_styles", "report_style", "Report styles", "reports", "edit", "read"),
-    _soon("feat:dashboards", "dashboard", "Dashboards", "reports", "off", "off"),
     _soon("feat:settings", "setting", "Settings", "configuration", "off", "off"),
 )
 
@@ -189,6 +198,8 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "reports": ("feat:reports", "feat:distribution"),
     # 006 T24: distribution rules live in the notifications service, which sends them.
     "notifications": ("feat:notifications_admin", "feat:distribution"),
+    # 007 plan A13: the action and schedule rows tell analytics which panels it may show.
+    "analytics": ("feat:analytics", "feat:actions", "feat:schedules"),
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
@@ -201,7 +212,7 @@ SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     ),
 }
 SERVICE_DIMENSIONS["audits"] = SERVICE_DIMENSIONS["schedules"]  # 005 plan A7
-for _service in ("actions", "reports", "notifications"):  # 006 plan A22
+for _service in ("actions", "reports", "notifications", "analytics"):  # 006 A22, 007 A13
     SERVICE_DIMENSIONS[_service] = SERVICE_DIMENSIONS["audits"]
 # Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.
 CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})

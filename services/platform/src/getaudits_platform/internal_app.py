@@ -10,6 +10,9 @@ every lookup inside that tenant.
   people with a current licence, each once, as `{id, name, email}` in name order.
 - `user`: one person, `{id, name, email, active}`; refused with `not_found` when not in the tenant.
 - `place`: a location with its company and time zone; `custom_fields`: definitions by id.
+- `locations` (007 plan A6, for analytics): `ids`, `tag_ids`, `status` (active, archived, all),
+  `after` and `limit` (up to 5,000); each with code, name, company, time zone, tags (catalogue id
+  and label) and whether it is active; `next` is the last id when the page was full.
 
     uvicorn getaudits_platform.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -22,6 +25,8 @@ from typing import Any
 from fastapi import FastAPI
 from getaudits_shared.internal import InternalRefusal, create_internal_app
 from psycopg import AsyncCursor
+
+from getaudits_platform.repo.tags import label as tag_label
 
 _ID = re.compile(r"^[0-9a-f]{32}$")
 MAX_IDS = 500
@@ -163,7 +168,60 @@ async def audience(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
     return {"user_ids": ids, "count": len(ids)}
 
 
+MAX_LOCATIONS = 5000
+LOCATION_STATUS = {"active": "l.status = 1", "archived": "l.status <> 1", "all": "true"}
+
+
+async def locations(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    """007 plan A6: a tenant's locations for analytics, paged by id."""
+    status = args.get("status", "all")
+    if status not in LOCATION_STATUS:
+        raise InternalRefusal("invalid_request", "status must be active, archived or all.")
+    limit = args.get("limit", MAX_LOCATIONS)
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= MAX_LOCATIONS:
+        raise InternalRefusal("invalid_request", f"limit must be 1 to {MAX_LOCATIONS}.")
+    after = _one_id(args, "after", required=False) or ""
+    ids = _ids(args, "ids") if args.get("ids") is not None else None
+    tag_ids = _ids(args, "tag_ids") if args.get("tag_ids") is not None else None
+    await cur.execute(
+        "SELECT t.id, t.name, c.name AS category FROM platform.tags t"
+        " JOIN platform.tag_categories c ON c.id = t.category_id"
+    )
+    by_label = {tag_label(r["category"], r["name"]): r["id"] for r in await cur.fetchall()}
+    wanted = None
+    if tag_ids is not None:
+        wanted = [label for label, tid in by_label.items() if tid in set(tag_ids)]
+    await cur.execute(
+        "SELECT l.id, l.code, l.name, l.time_zone, l.tags, c.id AS company_id,"  # noqa: S608  (status from a fixed map)
+        " c.name AS company_name, (l.status = 1 AND c.status = 1) AS active"
+        " FROM platform.locations l JOIN platform.companies c ON c.id = l.company_id"
+        f" WHERE {LOCATION_STATUS[status]} AND l.id > %(after)s"
+        " AND (%(ids)s::text[] IS NULL OR l.id = ANY(%(ids)s::text[]))"
+        " AND (%(tags)s::text[] IS NULL OR l.tags && %(tags)s::text[])"
+        " ORDER BY l.id LIMIT %(limit)s",
+        {"after": after, "ids": ids, "tags": wanted, "limit": limit},
+    )
+    rows = await cur.fetchall()
+    return {
+        "locations": [
+            {
+                "id": r["id"],
+                "code": r["code"],
+                "name": r["name"],
+                "companyId": r["company_id"],
+                "companyName": r["company_name"],
+                "timeZone": r["time_zone"],
+                "tags": [{"id": by_label[t], "label": t} for t in r["tags"] if t in by_label],
+                "active": r["active"],
+            }
+            for r in rows
+        ],
+        "next": rows[-1]["id"] if len(rows) == limit else None,
+    }
+
+
 OPS = {
+    "locations": locations,
     "recipients": recipients,
     "user": user,
     "place": place,
