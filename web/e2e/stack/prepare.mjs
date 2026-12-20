@@ -106,7 +106,8 @@ run(`build audits ${AUDITS_VERSION}`, "pnpm", [
 // Feature 006: the actions, reports and notifications remotes, one build each; their
 // remotes.json entries come from their own remote.json, as `manifest.mjs add-remote` does.
 // Feature 007: the analytics remote the same way; it is listed first, so the host's home opens it.
-const MODULES = ["actions", "reports", "notifications", "analytics"];
+// Feature 009: the workflows remote (workflows and approvals), the same way.
+const MODULES = ["actions", "reports", "notifications", "analytics", "workflows"];
 for (const name of MODULES) {
   const cwd = join(REPO, "web/remotes", name);
   run(`build ${name} ${MODULE_VERSION}`, "pnpm", [

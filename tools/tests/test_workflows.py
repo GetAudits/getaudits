@@ -53,6 +53,9 @@ DEPLOY_JOBS = {
     # 007 T23: the analytics service and remote.
     "deploy-analytics": "analytics",
     "deploy-analytics-remote": "analytics_remote",
+    # 009 T6: the workflows service and remote.
+    "deploy-workflows": "workflows",
+    "deploy-workflows-remote": "workflows_remote",
 }
 
 # job -> commands that must appear in it
@@ -125,6 +128,7 @@ COMMANDS: dict[str, list[str]] = {
         "uv run pytest services/workflows",
         "getaudits_workflows.export_openapi --check",
         "services/workflows/openapi.json",
+        "docker build -f services/workflows/Dockerfile",  # 009 T6
     ],
     # 007 T7: the analytics service, the same way; T23 adds its deploy.
     "analytics": [
@@ -233,6 +237,25 @@ COMMANDS: dict[str, list[str]] = {
         "--first",
         "manifest.mjs verify",
         "manifest.mjs set-version analytics",
+        "/remotes.json",
+    ],
+    # 009 T6: workflows has a relay, a consumer and a sweeper.
+    "deploy-workflows": [
+        "docker build -f services/workflows/Dockerfile",
+        "WORKFLOWS_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "WORKFLOWS_API_FUNCTION",
+        "WORKFLOWS_RELAY_FUNCTION",
+        "WORKFLOWS_CONSUMER_FUNCTION",
+        "WORKFLOWS_SWEEPER_FUNCTION",
+    ],
+    "deploy-workflows-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/workflows/",
+        "manifest.mjs add-remote web/remotes/workflows/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version workflows",
         "/remotes.json",
     ],
     "deploy-audits-remote": [
@@ -372,7 +395,8 @@ def test_image_builds_only_when_its_recipe_changed() -> None:
 def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None:
     block = JOBS["e2e"]
     assert (
-        "needs: [changes, platform, forms, schedules, audits, actions, reports, notifications, web]"
+        "needs: [changes, platform, forms, schedules, audits, actions, reports, notifications,"
+        " workflows, web]"
     ) in block
     cond = condition(block)
     assert "needs.changes.outputs.e2e == 'true'" in cond
@@ -446,6 +470,7 @@ def test_service_deploys_migrate_before_the_api_moves() -> None:
         "deploy-reports",
         "deploy-notifications",
         "deploy-analytics",
+        "deploy-workflows",
     ):
         block = JOBS[job]
         assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job
@@ -462,5 +487,6 @@ def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
         "deploy-reports-remote",
         "deploy-notifications-remote",
         "deploy-analytics-remote",
+        "deploy-workflows-remote",
     ):
         assert "writeFileSync" not in JOBS[job], job

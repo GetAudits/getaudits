@@ -168,6 +168,7 @@ def test_the_relay_reads_each_outbox_as_its_own_service() -> None:
         "audits",
         "actions",
         "reports",
+        "workflows",
     ]
     for schema, url in targets:
         assert f"{schema}_app" in url
@@ -228,10 +229,10 @@ def test_006_services_have_their_own_ports() -> None:
         stack.ACTIONS_PORT,
         stack.REPORTS_PORT,
         stack.NOTIFICATIONS_PORT,
-        *stack.SWEEPER_PORTS.values(),
+        stack.SWEEPER_PORTS["actions"],
+        stack.SWEEPER_PORTS["notifications"],
     ]
     assert ports == [8706, 8707, 8708, 8731, 8732]
-    assert set(stack.SWEEPER_PORTS) == {"actions", "notifications"}
     taken = {
         stack.ISSUER_PORT,
         stack.PLATFORM_PORT,
@@ -290,6 +291,7 @@ def test_notifications_api_and_sweeper_resolve_people_and_mail_to_a_file(tmp_pat
     assert stack.SWEEPER_APPS == {
         "actions": "getaudits_actions.reminders_app:app",
         "notifications": "getaudits_notifications.sweeper_app:app",
+        "workflows": "getaudits_workflows.sweeper_app:app",
     }
 
 
@@ -410,3 +412,46 @@ def test_public_stack_sends_each_path_to_its_service(tmp_path: Path) -> None:
         res = client.get(path)
         assert res.status_code == 401, path
         assert res.json()["error"]["code"] == "missing_grant"
+
+
+def test_workflows_reaches_the_platform_and_keeps_signatures_locally(tmp_path: Path) -> None:
+    """009 T6: the workflows API, consumer, sweeper and relay run in the local stack."""
+    (tmp_path / "blobs-secret.txt").write_text("s", encoding="utf-8")
+    url = "postgresql://u:p@127.0.0.1:5433/postgres"
+    env = stack.workflows_env(url, "getaudits_e2e", tmp_path)
+    assert "workflows_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_PLATFORM_INVOKE_URL"].endswith(f":{stack.PLATFORM_INTERNAL_PORT}/invoke")
+    assert env["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / "blobs")
+    consumer = stack.consumer_env(url, "getaudits_e2e", "workflows", tmp_path)
+    assert "GETAUDITS_PLATFORM_INVOKE_URL" in consumer
+    sweeper = stack.sweeper_env(url, "getaudits_e2e", "workflows", tmp_path)
+    assert set(sweeper) == {"GETAUDITS_DATABASE_URL"}
+    assert "workflows" in stack.RELAY_SCHEMAS
+
+
+def test_009_processes_have_their_own_ports() -> None:
+    ports = [
+        stack.WORKFLOWS_PORT,
+        stack.CONSUMER_PORTS["workflows"],
+        stack.SWEEPER_PORTS["workflows"],
+    ]
+    assert ports == [8710, 8725, 8733]
+    others = {
+        stack.ISSUER_PORT,
+        stack.PLATFORM_PORT,
+        stack.FORMS_PORT,
+        stack.SCHEDULES_PORT,
+        stack.AUDITS_PORT,
+        stack.ACTIONS_PORT,
+        stack.REPORTS_PORT,
+        stack.NOTIFICATIONS_PORT,
+        stack.ANALYTICS_PORT,
+        stack.PLATFORM_INTERNAL_PORT,
+        stack.AUDITS_INTERNAL_PORT,
+        stack.SCHEDULES_INTERNAL_PORT,
+        stack.ACTIONS_INTERNAL_PORT,
+        stack.PUBLIC_PORT,
+        *(p for s, p in stack.SWEEPER_PORTS.items() if s != "workflows"),
+        *(p for s, p in stack.CONSUMER_PORTS.items() if s != "workflows"),
+    }
+    assert not others & set(ports)

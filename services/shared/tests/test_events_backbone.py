@@ -129,7 +129,19 @@ def test_009_kinds_are_known_before_their_consumers_exist():
         assert kind in ROUTES
         _event(kind)
         assert consumers_of(kind) == ()
-    assert "workflows" not in SERVICES and "media" not in SERVICES
+    assert "media" not in SERVICES
+
+
+def test_workflows_takes_submissions_and_the_audit_moves_that_end_them():
+    """009 T6 (plan A2): a submitted audit or action starts an approval; reopening or archiving
+    the audit, or the action leaving review, cancels a pending one."""
+    assert "workflows" in SERVICES
+    assert set(kinds_for("workflows")) == {
+        "audit.submitted",
+        "audit.reopened",
+        "audit.archived",
+        "action.changed",
+    }
 
 
 def test_approval_events_reach_the_records_notifications_and_analytics():

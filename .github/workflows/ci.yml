@@ -69,6 +69,7 @@ jobs:
       analytics: ${{ steps.areas.outputs.analytics }}
       analytics_image: ${{ steps.areas.outputs.analytics_image }}
       workflows: ${{ steps.areas.outputs.workflows }}
+      workflows_image: ${{ steps.areas.outputs.workflows_image }}
       web: ${{ steps.areas.outputs.web }}
       web_all: ${{ steps.areas.outputs.web_all }}
       host: ${{ steps.areas.outputs.host }}
@@ -468,7 +469,7 @@ jobs:
         run: docker build -f services/analytics/Dockerfile -t getaudits-analytics:ci .
 
   workflows:
-    # 009 T2: the workflows service; its image build comes with T6
+    # 009 T2: the workflows service; its image build came with T6
     needs: changes
     if: needs.changes.outputs.workflows == 'true'
     runs-on: ubuntu-latest
@@ -506,6 +507,9 @@ jobs:
           else
             echo "No workflows OpenAPI file on the base branch yet."
           fi
+      - name: Build the image
+        if: needs.changes.outputs.workflows_image == 'true'
+        run: docker build -f services/workflows/Dockerfile -t getaudits-workflows:ci .
 
   web:
     needs: changes
@@ -637,6 +641,7 @@ jobs:
               -c audits_image_tag=ci \
               -c actions_image_tag=ci -c reports_image_tag=ci \
               -c notifications_image_tag=ci -c analytics_image_tag=ci \
+              -c workflows_image_tag=ci \
               --no-notices > /dev/null
           done
 
@@ -659,7 +664,7 @@ jobs:
       - run: uv run python tools/check_templates.py
 
   e2e:
-    needs: [changes, platform, forms, schedules, audits, actions, reports, notifications, web]
+    needs: [changes, platform, forms, schedules, audits, actions, reports, notifications, workflows, web]
     # After the services and web: skipped ones are fine, failed or cancelled ones stop it.
     if: >-
       always() && needs.changes.outputs.e2e == 'true' &&
@@ -1661,6 +1666,111 @@ jobs:
         run: |
           node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
           node web/tools/manifest/bin/manifest.mjs set-version analytics "$VERSION" --store "s3://$BUCKET"
+      - name: Refresh remotes.json
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
+  deploy-workflows:
+    needs: [changes, workflows, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REPOSITORY: ${{ vars.WORKFLOWS_ECR_REPOSITORY }}
+      MIGRATE_FUNCTION: ${{ vars.WORKFLOWS_MIGRATE_FUNCTION }}
+      API_FUNCTION: ${{ vars.WORKFLOWS_API_FUNCTION }}
+      RELAY_FUNCTION: ${{ vars.WORKFLOWS_RELAY_FUNCTION }}
+      CONSUMER_FUNCTION: ${{ vars.WORKFLOWS_CONSUMER_FUNCTION }}
+      SWEEPER_FUNCTION: ${{ vars.WORKFLOWS_SWEEPER_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the image
+        run: |
+          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
+          docker build -f services/workflows/Dockerfile -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Run migrations with the new image
+        run: |
+          aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$MIGRATE_FUNCTION"
+          aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
+            --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
+          cat migrate-result.json
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
+            echo "::error::Migration failed; the API keeps the previous image."
+            exit 1
+          fi
+      - name: Move the API to the new image
+        run: |
+          aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$API_FUNCTION"
+      - name: Move the relay, the event consumer and the sweeper to the new image
+        run: |
+          for fn in "$RELAY_FUNCTION" "$CONSUMER_FUNCTION" "$SWEEPER_FUNCTION"; do
+            aws lambda update-function-code --function-name "$fn" --image-uri "$IMAGE" > /dev/null
+            aws lambda wait function-updated --function-name "$fn"
+          done
+
+  deploy-workflows-remote:
+    needs: [changes, web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows_remote == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Version for this build
+        run: |
+          version="$(node -p "require('./web/remotes/workflows/package.json').version")-${GITHUB_SHA::7}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # This build differs from the web job's: its files are served from the version folder.
+      - name: Build for its versioned folder
+        env:
+          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/workflows/${{ env.VERSION }}/
+        run: pnpm --filter @getaudits/remote-workflows build
+      - run: pnpm --filter @getaudits/manifest build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload the version folder
+        run: |
+          aws s3 sync web/remotes/workflows/dist "s3://$BUCKET/remotes/workflows/$VERSION/" \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Add the remote on its first deploy
+        run: |
+          node web/tools/manifest/bin/manifest.mjs add-remote web/remotes/workflows/remote.json \
+            "$VERSION" --site "$SITE_URL" --store "s3://$BUCKET"
+      - name: Point remotes.json at the new version
+        run: |
+          node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
+          node web/tools/manifest/bin/manifest.mjs set-version workflows "$VERSION" --store "s3://$BUCKET"
       - name: Refresh remotes.json
         run: |
           aws cloudfront create-invalidation \

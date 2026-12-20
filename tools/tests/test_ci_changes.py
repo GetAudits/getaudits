@@ -117,8 +117,19 @@ def test_reports_remote_change_runs_web() -> None:
 
 
 def test_workflows_remote_change_runs_web() -> None:
-    """009 T5: the workflows remote is its own area; its e2e comes with T6."""
-    assert on(["web/remotes/workflows/src/App.tsx"]) == {"web", "workflows_remote"}
+    """009 T5: the workflows remote is its own area; T6 added its e2e."""
+    assert on(["web/remotes/workflows/src/App.tsx"]) == {"web", "workflows_remote", "e2e"}
+
+
+def test_workflows_service_change_runs_its_job_and_e2e_not_the_image() -> None:
+    """009 T6: workflows code runs its job and the e2e; only image files rebuild the image."""
+    changed = on(["services/workflows/src/getaudits_workflows/engine.py"])
+    assert {"workflows", "e2e"} <= changed
+    assert "workflows_image" not in changed
+
+
+def test_workflows_dockerfile_change_builds_the_workflows_image() -> None:
+    assert {"workflows", "workflows_image"} <= on(["services/workflows/Dockerfile"])
 
 
 def test_workflows_contract_change_checks_the_workflows_client() -> None:
@@ -248,6 +259,6 @@ def test_notifications_changes_run_the_notifications_job() -> None:
 
 
 def test_workflows_service_change_runs_its_job() -> None:
-    # 009 T2: the workflows service has its own job; its image job comes with T6
-    assert on(["services/workflows/src/getaudits_workflows/app.py"]) == {"workflows"}
+    # 009 T2: the workflows service has its own job; T6 added its image and e2e
+    assert on(["services/workflows/src/getaudits_workflows/app.py"]) == {"workflows", "e2e"}
     assert "workflows" in on(["services/shared/src/getaudits_shared/outbox.py"])
