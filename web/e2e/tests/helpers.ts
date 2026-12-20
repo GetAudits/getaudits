@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ISSUER_PORT, STACK_DIR } from "../stack/config.mjs";
+import { ISSUER_PORT, MAIL_FILE, STACK_DIR } from "../stack/config.mjs";
 
 /** Seeded test users (services/platform/src/getaudits_platform/seed.py, prefix E2E). */
 export const USERS = {
@@ -26,7 +26,15 @@ export async function selectCompany(page: Page, name: string): Promise<void> {
 }
 
 /** Seed written by `local-stack.py prepare` (tenant "a" is the one the specs use). */
-export type Seed = { a: { tenant_id: string; companies: string[]; locations: string[]; roles: Record<string, string> } };
+export type Seed = {
+  a: {
+    tenant_id: string;
+    companies: string[];
+    locations: string[];
+    roles: Record<string, string>;
+    users: Record<string, { id: string; sub: string }>;
+  };
+};
 export function seed(): Seed {
   return JSON.parse(readFileSync(join(STACK_DIR, "seed.json"), "utf-8")) as Seed;
 }
@@ -103,4 +111,59 @@ export async function publishedChecklist(page: Page, name: string): Promise<void
   await expect(page.getByRole("status", { name: "Save status" })).toHaveText("Saved");
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Version 1 published.")).toBeVisible();
+}
+
+/** A call to any service through the gateway as a test user, with the platform's access grant
+ * for module services, as the host sends it (ADR-005). Setup and checks only. */
+export type ServiceCall = (
+  service: string,
+  method: string,
+  path: string,
+  body?: unknown,
+) => Promise<{
+  status: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- parsed JSON, checked by each spec's assertions
+  body: any;
+  bytes: Buffer;
+  type: string;
+}>;
+
+export async function servicesAs(request: APIRequestContext, subject: string): Promise<ServiceCall> {
+  const issued = await request.post(`http://127.0.0.1:${ISSUER_PORT}/token`, { data: { sub: subject } });
+  expect(issued.ok()).toBe(true);
+  const token = ((await issued.json()) as { access_token: string }).access_token;
+  const grants = new Map<string, string>();
+  const grantFor = async (service: string) => {
+    if (service === "platform") return undefined;
+    if (!grants.has(service)) {
+      const res = await request.get(`/api/platform/me/access-grant?service=${service}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(res.ok(), `grant for ${service}: ${res.status()}`).toBe(true);
+      grants.set(service, ((await res.json()) as { grant: string }).grant);
+    }
+    return grants.get(service);
+  };
+  return async (service, method, path, body) => {
+    const grant = await grantFor(service);
+    const res = await request.fetch(`/api/${service}${path}`, {
+      method,
+      data: body,
+      headers: { Authorization: `Bearer ${token}`, ...(grant ? { "X-Access-Grant": grant } : {}) },
+    });
+    const bytes = await res.body();
+    const type = res.headers()["content-type"] ?? "";
+    const parsed = type.includes("json") && bytes.length ? JSON.parse(bytes.toString("utf-8")) : null;
+    return { status: res.status(), body: parsed, bytes, type };
+  };
+}
+
+/** Emails the local stack wrote (web/e2e/.stack/mail.jsonl), one per line. */
+export type Mail = { at: string; to: string; subject: string; text: string; tags?: Record<string, string> };
+export function mails(): Mail[] {
+  if (!existsSync(MAIL_FILE)) return [];
+  return readFileSync(MAIL_FILE, "utf-8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as Mail);
 }
