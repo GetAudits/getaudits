@@ -251,10 +251,12 @@ class Notifier:
         kind, ref = data.get("kind"), data.get("reference") or ""
         what = "Audit" if kind == "audit" else "Action"
         title = f"{what} {ref} {outcome}".replace("  ", " ")
-        lines = [f"{what} {ref} was {outcome} in {data.get('workflow_name', 'approval')}."]
+        first = f"{what} {ref} was {outcome} in {data.get('workflow_name', 'approval')}."
         if outcome == "rejected":
+            # The in-app notice shows only the first line, so the reason goes in it.
             again = "reopened" if kind == "audit" else "sent back to its assignees"
-            lines.append(f"Reason: {data.get('comment') or 'none given'}. It is {again}.")
+            first += f" Reason: {data.get('comment') or 'none given'}. It is {again}."
+        lines = [first]
         if data.get("user_name"):
             lines.append(f"Decided by {data['user_name']}")
         return await self._system(

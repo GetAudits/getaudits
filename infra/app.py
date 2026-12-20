@@ -4,12 +4,11 @@
 
 The region comes only from context, never a literal (plan A5). Optional context:
 `platform_api_domain`, `forms_api_domain`, `schedules_api_domain`, `audits_api_domain`,
-`actions_api_domain`, `reports_api_domain`, `notifications_api_domain` and
-`analytics_api_domain` add the CloudFront
-behaviours for
-/api/<service>/* once those stacks exist (runbook). Each service stack needs the image tag that
-is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`, `audits_image_tag`,
-`actions_image_tag`, `reports_image_tag`, `notifications_image_tag`, `analytics_image_tag`.
+`actions_api_domain`, `reports_api_domain`, `notifications_api_domain`, `analytics_api_domain`
+and `workflows_api_domain` add the CloudFront behaviours for /api/<service>/* once those stacks
+exist (runbook). Each service stack needs the image tag that is live: `platform_image_tag`,
+`forms_image_tag`, `schedules_image_tag`, `audits_image_tag`, `actions_image_tag`,
+`reports_image_tag`, `notifications_image_tag`, `analytics_image_tag`, `workflows_image_tag`.
 `email_sender` (an address the product owner controls) adds the SES identity; without it email
 is not configured (006 T28). `support_email` is where new template requests are emailed (008
 T11); without it requests are saved and no email is sent.
@@ -32,6 +31,7 @@ from stacks.platform import PlatformStack
 from stacks.public_api import PublicApiStack
 from stacks.reports import ReportsStack
 from stacks.schedules import SchedulesStack
+from stacks.workflows import WorkflowsStack
 
 STAGES = ("dev", "pilot")
 
@@ -55,6 +55,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         "reports",
         "notifications",
         "analytics",
+        "workflows",
     )
     for service in services:
         tag = app.node.try_get_context(f"{service}_image_tag")
@@ -77,6 +78,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         reports_api_domain=app.node.try_get_context("reports_api_domain"),
         notifications_api_domain=app.node.try_get_context("notifications_api_domain"),
         analytics_api_domain=app.node.try_get_context("analytics_api_domain"),
+        workflows_api_domain=app.node.try_get_context("workflows_api_domain"),
         env=env,
     )
     platform = PlatformStack(
@@ -171,6 +173,17 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         events=events,
         stage=stage,
         image_tag=tags["analytics"],
+        env=env,
+    )
+    # Workflows and approvals (009 T6).
+    WorkflowsStack(
+        app,
+        f"getaudits-{stage}-workflows",
+        base=base,
+        platform=platform,
+        events=events,
+        stage=stage,
+        image_tag=tags["workflows"],
         env=env,
     )
     # Public API v1 (011 T10): its own REST API, authorizer and a function per service.

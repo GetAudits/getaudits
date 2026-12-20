@@ -110,8 +110,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
-    # 009 T2: the workflows service; its image, deploys and e2e come with T6
+    # 009 T2: the workflows service; its image, deploys and e2e came with T6
     "workflows": ["services/workflows/", "services/shared/", *_PYTHON_ROOT],
+    "workflows_image": [
+        "services/workflows/Dockerfile",
+        "services/workflows/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     # one pnpm install; lint, test and build of the affected workspace packages
     "web": [
         "web/",
@@ -205,7 +211,7 @@ AREAS: dict[str, list[str]] = {
         "services/analytics/openapi.json",
         *_WEB_ROOT,
     ],
-    # the workflows remote (feature 009 T5); its deploy job and e2e come with T6
+    # the workflows remote (feature 009 T5); its deploy job and e2e came with T6
     "workflows_remote": [
         "web/remotes/workflows/",
         "web/packages/",
@@ -237,6 +243,7 @@ AREAS: dict[str, list[str]] = {
         "web/remotes/forms/",
         "web/remotes/schedules/",
         "web/remotes/audits/",
+        "web/remotes/workflows/",
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/",
@@ -246,6 +253,7 @@ AREAS: dict[str, list[str]] = {
         "services/actions/",
         "services/reports/",
         "services/notifications/",
+        "services/workflows/",
         "services/shared/",
         "tools/local-stack.py",
         "pnpm-lock.yaml",

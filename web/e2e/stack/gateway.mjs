@@ -7,6 +7,7 @@
 //   /api/reports/*          -> reports service (127.0.0.1:8707), local report files included
 //   /api/notifications/*    -> notifications service (127.0.0.1:8708)
 //   /api/analytics/*        -> analytics service (127.0.0.1:8709)
+//   /api/workflows/*        -> workflows service (127.0.0.1:8710), local signature files included
 //   /api/*                  -> platform service (127.0.0.1:8702)
 //   /v1/openapi.json        -> public API reference, no key (127.0.0.1:8740)
 //   /v1/*                   -> public API (127.0.0.1:8740) after the key authorizer allows the
@@ -20,7 +21,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { Readable } from "node:stream";
-import { ACTIONS_PORT, ANALYTICS_PORT, AUDITS_PORT, CDN_DIR, NOTIFICATIONS_PORT, REPORTS_PORT, FORMS_PORT, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT, PUBLIC_PORT, SCHEDULES_PORT } from "./config.mjs";
+import { ACTIONS_PORT, ANALYTICS_PORT, AUDITS_PORT, CDN_DIR, NOTIFICATIONS_PORT, REPORTS_PORT, FORMS_PORT, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT, PUBLIC_PORT, SCHEDULES_PORT, WORKFLOWS_PORT } from "./config.mjs";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -119,6 +120,7 @@ const server = createServer((req, res) => {
   if (path.startsWith("/api/actions/")) return proxy(req, res, `http://127.0.0.1:${ACTIONS_PORT}${path}${url.search}`);
   if (path.startsWith("/api/reports/")) return proxy(req, res, `http://127.0.0.1:${REPORTS_PORT}${path}${url.search}`);
   if (path.startsWith("/api/analytics/")) return proxy(req, res, `http://127.0.0.1:${ANALYTICS_PORT}${path}${url.search}`);
+  if (path.startsWith("/api/workflows/")) return proxy(req, res, `http://127.0.0.1:${WORKFLOWS_PORT}${path}${url.search}`);
   if (path.startsWith("/api/notifications/")) return proxy(req, res, `http://127.0.0.1:${NOTIFICATIONS_PORT}${path}${url.search}`);
   if (path.startsWith("/api/")) return proxy(req, res, `http://127.0.0.1:${PLATFORM_PORT}${path}${url.search}`);
   if (path.startsWith("/v1/")) return publicApi(req, res, path, url.search);

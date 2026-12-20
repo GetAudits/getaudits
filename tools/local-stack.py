@@ -15,14 +15,17 @@
     uv run python tools/local-stack.py reports    reports service on 127.0.0.1:8707
     uv run python tools/local-stack.py notifications
                                                   notifications service on 127.0.0.1:8708
-    uv run python tools/local-stack.py sweeper <actions|notifications>
-                                                  a sweeper app (8731, 8732); POST /events runs
-                                                  one pass, as EventBridge does in AWS
+    uv run python tools/local-stack.py workflows  workflows service on 127.0.0.1:8710
+    uv run python tools/local-stack.py sweeper <actions|notifications|workflows>
+                                                  a sweeper app (8731, 8732, 8733); POST
+                                                  /events runs one pass, as EventBridge
+                                                  does in AWS
     uv run python tools/local-stack.py consumer <service>
                                                   a service's event consumer app on the port in
                                                   CONSUMER_PORTS (audits 8714, schedules 8715,
                                                   actions 8716, reports 8717,
-                                                  notifications 8718, analytics 8719;
+                                                  notifications 8718, analytics 8719,
+                                                  workflows 8725;
                                                   emails go to
                                                   web/e2e/.stack/mail.jsonl)
     uv run python tools/local-stack.py internal platform
@@ -73,6 +76,7 @@ ACTIONS_DIR = ROOT / "services" / "actions"
 REPORTS_DIR = ROOT / "services" / "reports"
 NOTIFICATIONS_DIR = ROOT / "services" / "notifications"
 ANALYTICS_DIR = ROOT / "services" / "analytics"
+WORKFLOWS_DIR = ROOT / "services" / "workflows"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -89,6 +93,7 @@ REPORTS_PASSWORD = "reports-app-local-test"  # noqa: S105 (same value as the rep
 # Same value as the notifications tests.
 NOTIFICATIONS_PASSWORD = "notifications-app-local-test"  # noqa: S105 (local test cluster only)
 ANALYTICS_PASSWORD = "analytics-app-local-test"  # noqa: S105 (same value as the analytics tests)
+WORKFLOWS_PASSWORD = "workflows-app-local-test"  # noqa: S105 (same value as the workflows tests)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 # Attachments of local runs (005 plan A10): a folder and an HMAC secret, both made on prepare.
@@ -105,12 +110,16 @@ REPORTS_PORT = 8707
 NOTIFICATIONS_PORT = 8708
 # The analytics API (feature 007).
 ANALYTICS_PORT = 8709
+# The workflows API (feature 009).
+WORKFLOWS_PORT = 8710
 # Sweepers run as apps here; EventBridge starts them every 15 minutes in AWS, and the end to end
 # specs post `/events` to run one pass (006 plan A13).
-SWEEPER_PORTS = {"actions": 8731, "notifications": 8732}
+SWEEPER_PORTS = {"actions": 8731, "notifications": 8732, "workflows": 8733}
 SWEEPER_APPS = {
     "actions": "getaudits_actions.reminders_app:app",
     "notifications": "getaudits_notifications.sweeper_app:app",
+    # Escalates overdue approval levels (009 plan A6).
+    "workflows": "getaudits_workflows.sweeper_app:app",
 }
 # One consumer app per service that takes events (getaudits_shared.events.SERVICES).
 CONSUMER_PORTS = {
@@ -120,6 +129,7 @@ CONSUMER_PORTS = {
     "reports": 8717,
     "notifications": 8718,
     "analytics": 8719,
+    "workflows": 8725,
 }
 # Emails of the local stack (006 plan A19): one JSON line each, nothing is sent.
 MAIL_FILE = "mail.jsonl"
@@ -141,7 +151,7 @@ REPORT_LINK_KEY = "report-link-key-local-test"
 # Signs third-party sign-in codes in the local stack only (006 plan A12).
 THIRD_PARTY_SECRET = "third-party-secret-local-test"  # noqa: S105 (local stack only)
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
-RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions", "reports")
+RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions", "reports", "workflows")
 CLIENT_ID = "e2e-client"
 SEED_PREFIX = "E2E"
 
@@ -189,6 +199,10 @@ def analytics_url(url: str, name: str) -> str:
     return with_database(url, name, "analytics_app", ANALYTICS_PASSWORD)
 
 
+def workflows_url(url: str, name: str) -> str:
+    return with_database(url, name, "workflows_app", WORKFLOWS_PASSWORD)
+
+
 SERVICE_URLS = {
     "forms": forms_url,
     "schedules": schedules_url,
@@ -197,6 +211,7 @@ SERVICE_URLS = {
     "reports": reports_url,
     "notifications": notifications_url,
     "analytics": analytics_url,
+    "workflows": workflows_url,
 }
 
 
@@ -236,6 +251,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     _upgrade(REPORTS_DIR, owner_url)
     _upgrade(NOTIFICATIONS_DIR, owner_url)
     _upgrade(ANALYTICS_DIR, owner_url)
+    _upgrade(WORKFLOWS_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
         for role, password in (
             ("platform_app", APP_PASSWORD),
@@ -246,6 +262,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
             ("reports_app", REPORTS_PASSWORD),
             ("notifications_app", NOTIFICATIONS_PASSWORD),
             ("analytics_app", ANALYTICS_PASSWORD),
+            ("workflows_app", WORKFLOWS_PASSWORD),
         ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(
@@ -330,7 +347,7 @@ def _blobs_env(stack_dir: Path) -> dict[str, str]:
 
 def consumer_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
     env = {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
-    if service in ("actions", "reports", "notifications"):
+    if service in ("actions", "reports", "notifications", "workflows"):
         env["GETAUDITS_PLATFORM_INVOKE_URL"] = f"http://127.0.0.1:{PLATFORM_INTERNAL_PORT}/invoke"
     if service == "reports":
         # Reports reads the submitted audit, keeps PDFs in the stack's folder and fetches
@@ -411,6 +428,15 @@ def analytics_env(url: str, name: str) -> dict[str, str]:
         "GETAUDITS_SCHEDULES_INVOKE_URL": invoke.format(SCHEDULES_INTERNAL_PORT),
         "GETAUDITS_ACTIONS_INVOKE_URL": invoke.format(ACTIONS_INTERNAL_PORT),
         "GETAUDITS_PLATFORM_INVOKE_URL": invoke.format(PLATFORM_INTERNAL_PORT),
+    }
+
+
+def workflows_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """Approvers from the platform's internal app and signatures in the stack's folder (009)."""
+    return {
+        **_module_env(workflows_url(url, name)),
+        **_platform_invoke(),
+        **_blobs_env(stack_dir),
     }
 
 
@@ -610,6 +636,10 @@ def main(argv: list[str]) -> int:
     if cmd == "analytics":
         return serve(
             "getaudits_analytics.main:app", ANALYTICS_PORT, analytics_env(admin_url(), DATABASE)
+        )
+    if cmd == "workflows":
+        return serve(
+            "getaudits_workflows.main:app", WORKFLOWS_PORT, workflows_env(admin_url(), DATABASE)
         )
     if cmd == "sweeper" and len(argv) > 2 and argv[2] in SWEEPER_PORTS:
         service = argv[2]

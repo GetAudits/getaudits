@@ -87,6 +87,9 @@ def test_the_submitter_hears_the_outcome_with_the_reason(in_tenant, setup, tenan
     assert (email["key"], email["recipient"]) == ("approval_decided", "ada@example.test")
     body = mail.sent[0].text
     assert "Reason: Photos missing" in body and "reopened" in body
+    # The in-app notice shows one line, so the reason is in it too (009 T6, e2e).
+    [item] = db_rows(tenant, "SELECT body FROM notifications.items WHERE key = 'approval_decided'")
+    assert "Reason: Photos missing" in item["body"] and "reopened" in item["body"]
     run(in_tenant, handlers, decided(tenant, "cancelled"))
     assert len(mail.sent) == 1
     run(in_tenant, handlers, decided(tenant, "approved", kind="action"))
