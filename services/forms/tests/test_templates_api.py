@@ -8,7 +8,7 @@ a record of the template and version it came from.
 from getaudits_forms.access import CREATE, VIEW
 from getaudits_forms.app import API_PREFIX
 from getaudits_forms.library_files import INDUSTRIES, library
-from getaudits_shared.checklist import Content, failed_questions, score, walk
+from getaudits_shared.checklist import Content, failed_questions, percentage, score, walk
 
 URL = f"{API_PREFIX}/library"
 TEMPLATE = "warehouse-racking-inspection"
@@ -85,7 +85,7 @@ def test_the_sample_report_matches_the_scoring_rules(api, tenant) -> None:
     shipped = library().get(TEMPLATE).file
     total, maximum = score(shipped.content, shipped.sample_answers)
     assert (report["score"], report["maxScore"]) == (total, maximum)
-    assert report["percentage"] == round(100 * total / maximum, 1)
+    assert report["percentage"] == percentage(total, maximum)
     assert sum(s["score"] for s in report["sections"]) == total
     assert sum(s["maxScore"] for s in report["sections"]) == maximum
     assert [s["title"] for s in report["sections"]] == [

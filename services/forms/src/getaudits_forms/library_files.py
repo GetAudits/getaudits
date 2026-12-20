@@ -160,7 +160,13 @@ def _texts(value: object) -> Iterator[str]:
 
 def _wording(raw: dict[str, Any]) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
-    words = [raw.get("name"), raw.get("description"), raw.get("content"), raw.get("sampleAnswers")]
+    words = [
+        raw.get("id"),
+        raw.get("name"),
+        raw.get("description"),
+        raw.get("content"),
+        raw.get("sampleAnswers"),
+    ]
     for text in _texts(words):
         hit = CLAIM_WORDS.search(text)
         if hit:
@@ -185,7 +191,7 @@ def _check(
     problems.extend((p.code, p.message) for p in validate_for_publish(t.content))
     placed = list(walk(t.content))
     scored = t.content.scoring and any(
-        q.type in CHOICE_TYPES and any((o.score or 0) > 0 for o in q.options)  # type: ignore[union-attr]
+        q.type in CHOICE_TYPES and any((o.score or 0) > 0 and not o.na for o in q.options)  # type: ignore[union-attr]
         for q in (p.question for p in placed)
     )
     if not scored:
@@ -212,8 +218,11 @@ def load_library(root: Path = LIBRARY_ROOT) -> Library:
     problems: list[LibraryProblem] = []
     templates: list[Template] = []
     seen: dict[str, str] = {}
-    for path in sorted(root.glob("*/*.json")):
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
         rel = path.relative_to(root).as_posix()
+        if len(path.relative_to(root).parts) != 2 or path.suffix != ".json":
+            problems.append(LibraryProblem(rel, "stray_file", "only <industry>/<id>.json files"))
+            continue
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, UnicodeDecodeError) as e:

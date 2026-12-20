@@ -8,11 +8,12 @@ from recorded on the checklist and in the activity log.
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from getaudits_shared.checklist import (
     Content,
     Question,
     failed_questions,
+    percentage,
     question_result,
     score,
     visible_questions,
@@ -24,7 +25,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from pydantic.alias_generators import to_camel
 
 from getaudits_forms.access import CREATE, VIEW, Context
-from getaudits_forms.library_files import INDUSTRIES, Template, library
+from getaudits_forms.library_files import INDUSTRIES, Library, Template
 from getaudits_forms.repo import checklists as repo
 from getaudits_forms.routes.checklists import DUPLICATE, _insert
 from getaudits_forms.schemas import ChecklistIn, ChecklistOut
@@ -87,8 +88,9 @@ class SampleReportOut(_Camel):
     failed: list[FailedAnswer]
 
 
-def _pct(total: float, maximum: float) -> float | None:
-    return round(100 * total / maximum, 1) if maximum else None
+def _library(request: Request) -> Library:
+    """The library `create_app` read and checked (008 A1), not a second copy."""
+    return request.app.state.library
 
 
 def _card(t: Template) -> TemplateCard:
@@ -106,9 +108,9 @@ def _card(t: Template) -> TemplateCard:
     )
 
 
-def _template(template_id: str) -> Template:
+def _template(request: Request, template_id: str) -> Template:
     try:
-        return library().get(template_id)
+        return _library(request).get(template_id)
     except KeyError:
         raise ApiError(404, "not_found", "Template not found") from None
 
@@ -155,10 +157,10 @@ def _answer_text(q: Question, value: object) -> str:
 
 
 @router.get("/industries", response_model=list[IndustryOut], response_model_by_alias=True)
-async def list_industries(ctx: Context) -> list[IndustryOut]:
+async def list_industries(ctx: Context, request: Request) -> list[IndustryOut]:
     """The 21 industries in library order, each with its number of templates (FR-008-09)."""
     ctx.require(VIEW)
-    lib = library()
+    lib = _library(request)
     return [
         IndustryOut(id=i, label=label, count=len(lib.by_industry[i]))
         for i, label in INDUSTRIES.items()
@@ -166,13 +168,15 @@ async def list_industries(ctx: Context) -> list[IndustryOut]:
 
 
 @router.get("/templates", response_model=Page[TemplateCard], response_model_by_alias=True)
-async def list_templates(ctx: Context, q: Annotated[TemplateQuery, Query()]) -> Page[TemplateCard]:
+async def list_templates(
+    ctx: Context, request: Request, q: Annotated[TemplateQuery, Query()]
+) -> Page[TemplateCard]:
     """Templates by industry and search over name, description and industry, paged (FR-008-10)."""
     ctx.require(VIEW)
     needle = q.search.lower()
     cards = [
         _card(t)
-        for t in library().templates
+        for t in _library(request).templates
         if (q.industry is None or t.file.industry == q.industry)
         and (
             not needle
@@ -186,10 +190,10 @@ async def list_templates(ctx: Context, q: Annotated[TemplateQuery, Query()]) -> 
 
 
 @router.get("/templates/{template_id}", response_model=TemplateOut, response_model_by_alias=True)
-async def get_template(ctx: Context, template_id: str) -> TemplateOut:
+async def get_template(ctx: Context, request: Request, template_id: str) -> TemplateOut:
     """The template's content for the read-only preview, and its sample answers (FR-008-11)."""
     ctx.require(VIEW)
-    t = _template(template_id)
+    t = _template(request, template_id)
     return TemplateOut(
         **_card(t).model_dump(),
         content=t.file.content.model_dump(mode="json", by_alias=True),
@@ -202,11 +206,11 @@ async def get_template(ctx: Context, template_id: str) -> TemplateOut:
     response_model=SampleReportOut,
     response_model_by_alias=True,
 )
-async def sample_report(ctx: Context, template_id: str) -> SampleReportOut:
+async def sample_report(ctx: Context, request: Request, template_id: str) -> SampleReportOut:
     """The template answered with its sample answers, scored with the 003 and 005 rules: the
     score, the score by section and the failed answers (FR-008-11, AC-008-03)."""
     ctx.require(VIEW)
-    t = _template(template_id)
+    t = _template(request, template_id)
     content, answers = t.file.content, t.file.sample_answers
     shown = {q.id for q in visible_questions(content, answers)}
     sections: list[SectionScore] = []
@@ -228,7 +232,7 @@ async def sample_report(ctx: Context, template_id: str) -> SampleReportOut:
                     title=section.title,
                     score=total,
                     max_score=maximum,
-                    percentage=_pct(total, maximum),
+                    percentage=percentage(total, maximum),
                 )
             )
     total, maximum = score(content, answers)
@@ -245,7 +249,7 @@ async def sample_report(ctx: Context, template_id: str) -> SampleReportOut:
     return SampleReportOut(
         score=total,
         max_score=maximum,
-        percentage=_pct(total, maximum),
+        percentage=percentage(total, maximum),
         sections=sections,
         failed=failed,
     )
@@ -257,11 +261,13 @@ async def sample_report(ctx: Context, template_id: str) -> SampleReportOut:
     response_model=ChecklistOut,
     response_model_by_alias=True,
 )
-async def use_template(ctx: Context, template_id: str, body: ChecklistIn) -> ChecklistOut:
+async def use_template(
+    ctx: Context, request: Request, template_id: str, body: ChecklistIn
+) -> ChecklistOut:
     """A new draft checklist holding a copy of the template with new ids, recording the template
     and version it came from (FR-008-12, 13, AC-008-04). The library file is never changed."""
     ctx.require_unscoped(CREATE)
-    t = _template(template_id)
+    t = _template(request, template_id)
     if await repo.name_taken(ctx.cur, body.name):
         raise ApiError(409, "duplicate_name", DUPLICATE)
     details = body.model_dump()

@@ -169,3 +169,59 @@ def test_an_invalid_library_stops_the_service_start(tmp_path: Path) -> None:
     write(tmp_path, template(description="Certified safe"))
     with pytest.raises(LibraryError):
         create_app(library_root=tmp_path)
+
+
+# CodeAnt review, PR #373.
+def test_an_na_option_does_not_make_a_question_scored(tmp_path: Path) -> None:
+    body = template()
+    options = body["content"]["pages"][0]["sections"][0]["questions"][0]["options"]
+    for option in options:
+        option["score"] = 0
+    options[2]["score"] = 1  # the N/A option
+    write(tmp_path, body)
+    assert "no_scored_question" in codes(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "where", ["stray.json", "retail/deeper/floor-walk.json", "retail/notes.txt"]
+)
+def test_every_file_under_the_root_is_accounted_for(tmp_path: Path, where: str) -> None:
+    write(tmp_path, template())
+    path = tmp_path / where
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{}", encoding="utf-8")
+    assert "stray_file" in codes(tmp_path)
+
+
+def test_the_template_id_follows_the_wording_rules(tmp_path: Path) -> None:
+    other = "g" + "oaudit"
+    write(tmp_path, template(id=f"{other}-floor-walk"))
+    assert "other_product" in codes(tmp_path)
+
+
+def test_the_app_serves_the_library_it_checked(tmp_path: Path, api, migrated_db, tenant) -> None:
+    import asyncio
+
+    from fastapi.testclient import TestClient
+    from getaudits_forms.access import VIEW
+    from getaudits_forms.app import API_PREFIX
+    from getaudits_shared.access_grant import GrantVerifier, jwks_of
+    from getaudits_shared.auth import TokenVerifier
+    from getaudits_shared.db import make_pool
+
+    write(tmp_path, template())
+    issuer, signer = api.issuer, api.signer
+    app = create_app(
+        token_verifier=TokenVerifier(
+            issuer.issuer, issuer.client_id, issuer.jwks_url, jwks_fetcher=issuer.jwks
+        ),
+        grant_verifier=GrantVerifier("forms", jwks_fetcher=lambda: jwks_of(signer)),
+        pool=make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=1),
+        library_root=tmp_path,
+    )
+    with TestClient(app, backend_options={"loop_factory": asyncio.SelectorEventLoop}) as client:
+        r = client.get(
+            f"{API_PREFIX}/library/templates", headers=api.as_user(tenant, actions=[VIEW])
+        )
+    assert r.status_code == 200, r.text
+    assert [t["id"] for t in r.json()["items"]] == ["floor-walk"]
