@@ -281,3 +281,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 006 | [Reports, actions and notifications](specs/features/006-reports-actions-notifications/spec.md) | Implement | Approved by merge | 001, 002, 003, 004, 005 |
 | 007 | [Analytics and dashboards](specs/features/007-analytics/spec.md) | Implement | Approved by merge | 001 to 006 |
 | 008 | [Get started and template library](specs/features/008-get-started/spec.md) | Implement | Approved by merge | 001, 002, 003, 005, 006 |
+| 009 | [Demo-only modules](specs/features/009-demo-modules/spec.md) | Implement | Approved by merge | 001 to 007 |
