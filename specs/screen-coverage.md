@@ -29,7 +29,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
 | Checklists list, add, edit | live, admin (Forms/Checklists) | 003 | Built (003 T7, T11) |
-| Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Built (003 T6 to T15: library, builder, field dialogs, favourites, conditions, bulk edit, publish, versions, preview; end to end in `web/e2e/tests/forms.spec.ts`); Create with AI and Convert document deferred to their own feature, template library to 008 |
+| Template builder, form builder (palette, items, pickers, scoring, logic) | live, demo, form builder (228 screens), admin | 003 | Built (003 T6 to T15: library, builder, field dialogs, favourites, conditions, bulk edit, publish, versions, preview; end to end in `web/e2e/tests/forms.spec.ts`); Create with AI and Convert document deferred to their own feature, template library built in 008 |
 | Audits settings | live ("Coming soon"), demo (message templates, distribution list, report templates) | 006 T21, T26 | Built (moved from 005: the demo's settings are report and notification settings) |
 | Start a new audit (start with location or with checklist, setup fields, from an occurrence) | live, demo | 005 T12 | Built |
 | Run and submit an audit (pages, sections, field types, photos and documents, offline, score) | live, demo (audit pages after Start) | 005 T13 to T16 | Built (offline answers and files, photos and PDF files, submit checks, read-only view with reopen, archive and activity) |
@@ -76,8 +76,8 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
-| Get started flow | admin, get started | 008 | Planned |
-| Template library by industry, preview and chart per template | get started (277 screens) | 008 | Planned |
+| Get started flow | admin, get started | 008 | Built (008 T4, T6: first sign in redirect, five tabs, industry step, Build it for me, Request a template, My requests, Learn; end to end in `web/e2e/tests/get-started.spec.ts`) |
+| Template library by industry, preview and chart per template | get started (277 screens) | 008 | Built (008 T1, T2, T5, T7 to T10: 105 templates in 21 industries written for GetAudits, search, industry filter, Preview, Sample report with a score by section chart and table, Use this template) |
 
 ## Demo-only modules (009)
 

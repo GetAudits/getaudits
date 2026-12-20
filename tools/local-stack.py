@@ -5,6 +5,8 @@
     uv run python tools/local-stack.py issuer     fake token issuer on 127.0.0.1:8701
     uv run python tools/local-stack.py platform   platform service (uvicorn) on 127.0.0.1:8702
     uv run python tools/local-stack.py forms      forms service (uvicorn) on 127.0.0.1:8703
+                                                  (request files in web/e2e/.stack/blobs,
+                                                  emails to mail.jsonl)
     uv run python tools/local-stack.py schedules  schedules service (uvicorn) on 127.0.0.1:8704
     uv run python tools/local-stack.py audits     audits service (uvicorn) on 127.0.0.1:8705,
                                                   attachments in web/e2e/.stack/blobs
@@ -118,6 +120,8 @@ CONSUMER_PORTS = {
 }
 # Emails of the local stack (006 plan A19): one JSON line each, nothing is sent.
 MAIL_FILE = "mail.jsonl"
+# Where the local forms service sends new template requests (008 plan A5); never delivered.
+SUPPORT_EMAIL = "support@getaudits.test"
 # The browser's address of the stack (web/e2e/stack/config.mjs GATEWAY): links in emails.
 GATEWAY_ORIGIN = "http://127.0.0.1:4300"
 # Internal apps one service calls on another (006 plan A1, A3).
@@ -246,7 +250,9 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
 
     from getaudits_platform.seed import seed_demo
 
-    seed = seed_demo(owner_url, prefix=SEED_PREFIX)
+    # Tenant c is touched by no test but the first sign in one (008 T12): the others publish
+    # checklists, which marks their tenant's get started done.
+    seed = seed_demo(owner_url, prefix=SEED_PREFIX, letters=("a", "b", "c"))
     users = {
         person["sub"]: tenant["tenant_id"]
         for tenant in seed.values()
@@ -281,9 +287,16 @@ def platform_env(url: str, name: str) -> dict[str, str]:
     }
 
 
-def forms_env(url: str, name: str) -> dict[str, str]:
-    """Forms marks get started done on the platform's internal app (008 T4, plan A7)."""
-    return {**_module_env(forms_url(url, name)), **_platform_invoke()}
+def forms_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """Forms marks get started done on the platform's internal app (008 T4, plan A7), keeps
+    template request files in the stack's folder and mails support to the mail file (T12)."""
+    return {
+        **_module_env(forms_url(url, name)),
+        **_platform_invoke(),
+        **_blobs_env(stack_dir),
+        "GETAUDITS_MAIL_FILE": str(stack_dir / MAIL_FILE),
+        "GETAUDITS_SUPPORT_EMAIL": SUPPORT_EMAIL,
+    }
 
 
 def schedules_env(url: str, name: str) -> dict[str, str]:

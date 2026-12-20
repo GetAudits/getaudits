@@ -184,10 +184,13 @@ def _seed_tenant(conn: psycopg.Connection, letter: str, prefix: str) -> dict[str
     return out
 
 
-def seed_demo(conninfo: str, prefix: str = "DEMO") -> dict[str, Any]:
-    """Create tenants `<prefix>A` and `<prefix>B` and return their ids and users."""
+def seed_demo(
+    conninfo: str, prefix: str = "DEMO", letters: tuple[str, ...] = ("a", "b")
+) -> dict[str, Any]:
+    """Create tenants `<prefix>A`, `<prefix>B` (and any other `letters`) and return their ids
+    and users."""
     with psycopg.connect(conninfo) as conn:
-        return {letter: _seed_tenant(conn, letter, prefix) for letter in ("a", "b")}
+        return {letter: _seed_tenant(conn, letter, prefix) for letter in letters}
 
 
 def main(argv: list[str]) -> int:
