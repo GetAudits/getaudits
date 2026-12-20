@@ -164,7 +164,13 @@ function Editor({ root, existing, kind, picks }: { root: string; existing: Workf
 
         <h2 className="ga-workflows-editor__heading">Applies to</h2>
         <p className="ga-picklist__hint">Choose nothing in a list to apply to all of them.</p>
-        <PickList legend="Companies" options={asOptions(picks.companies)} value={d.companyIds} onChange={(companyIds) => setD({ ...d, companyIds })} emptyText="No companies in your access." />
+        <PickList
+          legend="Companies"
+          options={asOptions(picks.companies)}
+          value={d.companyIds}
+          onChange={(companyIds) => setD({ ...d, companyIds, locationIds: locationsWithin(d.locationIds, companyIds, picks) })}
+          emptyText="No companies in your access."
+        />
         <PickList
           legend="Locations"
           options={picks.locations.filter((l) => !d.companyIds.length || d.companyIds.includes(l.companyId)).map((l) => ({ id: l.id, label: l.name, hint: `${l.code}, ${l.companyName}` }))}
@@ -234,6 +240,18 @@ function Editor({ root, existing, kind, picks }: { root: string; existing: Workf
       </form>
     </section>
   );
+}
+
+/** Chosen locations that still belong to the chosen companies: a location of a company no
+ * longer chosen would make a scope no record matches (CodeAnt on #406). Locations not offered
+ * (archived, out of access) are kept, as the pick list shows them for removal. */
+export function locationsWithin(locationIds: string[], companyIds: string[], picks: Picks): string[] {
+  if (!companyIds.length) return locationIds;
+  const companyOf = new Map(picks.locations.map((l) => [l.id, l.companyId]));
+  return locationIds.filter((id) => {
+    const company = companyOf.get(id);
+    return company === undefined || companyIds.includes(company);
+  });
 }
 
 /** Add or change a workflow (FR-009-02). The kind of a saved workflow cannot change. */

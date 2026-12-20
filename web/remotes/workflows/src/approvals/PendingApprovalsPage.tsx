@@ -8,6 +8,7 @@ import { listApprovalsApiWorkflowsApprovalsGet } from "../api/generated/workflow
 import type { ApprovalItem, Counts } from "../api/generated/workflows/types.gen";
 import { WORKFLOWS } from "../features";
 import { nameMap, names, usePicks } from "../shared/picks";
+import { PicksProblem } from "../shared/PicksProblem";
 import { Tabs } from "../shared/Tabs";
 import { When } from "../shared/When";
 import { KIND_LABEL, waited } from "./time";
@@ -24,26 +25,32 @@ const SIZE = 25;
 export function PendingApprovalsPage({ root }: { root: string }) {
   const client = useWorkflowsClient();
   const canSetUp = useCan(WORKFLOWS.view);
-  const { picks } = usePicks(false);
+  const { picks, error: picksError, retry: retryPicks } = usePicks(false);
   const [tab, setTab] = useState<Tab>("all");
   const [approver, setApprover] = useState<Approver>("me");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(SIZE);
   const [data, setData] = useState<{ items: ApprovalItem[]; total: number; counts: Counts } | null>(null);
   const [error, setError] = useState<ApiProblem | null>(null);
+  const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     const controller = new AbortController();
     setError(null);
+    // The table shows it is busy while a new tab, filter or page loads (CodeAnt on #406).
+    setLoading(true);
     unwrap(listApprovalsApiWorkflowsApprovalsGet({ client, signal: controller.signal, query: { tab, approver, page, pageSize: size } })).then(
       (res) => {
         setData(res);
         setNow(new Date());
+        setLoading(false);
       },
       (err: unknown) => {
-        if (!isAbort(err)) setError(problemOf(err));
+        if (isAbort(err)) return;
+        setError(problemOf(err));
+        setLoading(false);
       },
     );
     return () => controller.abort();
@@ -93,6 +100,7 @@ export function PendingApprovalsPage({ root }: { root: string }) {
         }}
       />
       <div id="approvals-panel" role="tabpanel" aria-labelledby={`approvals-tab-${tab}`}>
+        {picksError ? <PicksProblem error={picksError} onRetry={retryPicks} /> : null}
         {error ? (
           <ErrorPanel title="Could not load pending approvals" message={error.message} code={error.code} onRetry={() => setAttempt((n) => n + 1)} />
         ) : (
@@ -104,7 +112,7 @@ export function PendingApprovalsPage({ root }: { root: string }) {
             page={page}
             size={size}
             total={data?.total ?? 0}
-            loading={data === null}
+            loading={loading}
             onChange={(q) => {
               setPage(q.page);
               setSize(q.size);

@@ -2,9 +2,28 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import App from "../src/App";
 import { problemsOf, newDraft, bodyOf, describeConditions } from "../src/workflows/model";
+import { locationsWithin } from "../src/workflows/WorkflowEditor";
 import { expectNoAxeViolations } from "./a11y";
 import { hex, ME, workflow } from "./fakeWorkflows";
 import { setup } from "./render";
+
+describe("locations within the chosen companies", () => {
+  it("drops a chosen location whose company is no longer chosen, and keeps unknown ones", () => {
+    const picks = {
+      companies: [],
+      locations: [
+        { id: "l1", name: "A", code: "A", companyId: "c1", companyName: "C1" },
+        { id: "l2", name: "B", code: "B", companyId: "c2", companyName: "C2" },
+      ],
+      users: [],
+      roles: [],
+      departments: [],
+      checklists: null,
+    };
+    expect(locationsWithin(["l1", "l2", "gone"], ["c2"], picks)).toEqual(["l2", "gone"]);
+    expect(locationsWithin(["l1", "l2"], [], picks)).toEqual(["l1", "l2"]);
+  });
+});
 
 describe("workflow model", () => {
   it("needs a name, approvers and whole due hours on every level", () => {

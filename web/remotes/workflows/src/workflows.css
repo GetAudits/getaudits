@@ -89,3 +89,9 @@
 .ga-workflows-signature {
   max-height: 4rem;
 }
+
+/* Names of people and roles could not load (CodeAnt on #406). */
+.ga-workflows-notice {
+  margin: 0 0 var(--ga-space-3);
+  color: var(--ga-color-danger-text);
+}
