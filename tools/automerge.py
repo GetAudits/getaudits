@@ -8,6 +8,8 @@ holds:
   research, plan);
 - the pull request is not a draft and has no ``no-automerge`` label;
 - the review bot did not return ``changes`` (a missing or skipped review does not block);
+- no reviewer's standing review requests changes (CodeAnt AI or a person; CodeAnt AI was
+  installed by the product owner, 20-12-2026);
 - every other check on the reviewed commit finished green (success, skipped or neutral).
 
 It waits for the other checks, then squash merges with ``--match-head-commit`` so a commit
@@ -34,8 +36,29 @@ GREEN = {"success", "skipped", "neutral"}
 _ATTRIBUTION = re.compile(r"^\s*co-authored-by\s*:|generated with \[?claude", re.IGNORECASE)
 
 
+def changes_requested(reviews: list[dict[str, object]]) -> list[str]:
+    """Reviewers whose standing review asks for changes, in first-seen order.
+
+    As on GitHub, a plain comment does not clear a request for changes; a later approval,
+    dismissal or new request replaces it.
+    """
+    standing: dict[str, str] = {}
+    for review in reviews:
+        author = review.get("author") or {}
+        login = str(author.get("login", "")) if isinstance(author, dict) else ""
+        state = str(review.get("state", ""))
+        if login and state in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
+            standing[login] = state
+    return [login for login, state in standing.items() if state == "CHANGES_REQUESTED"]
+
+
 def decide(
-    branch: str, labels: list[str], draft: bool, verdict: str, checks: list[dict[str, object]]
+    branch: str,
+    labels: list[str],
+    draft: bool,
+    verdict: str,
+    checks: list[dict[str, object]],
+    changes_requested: list[str] | None = None,
 ) -> tuple[bool, str]:
     if not branch.startswith(MERGEABLE):
         return False, f"branch '{branch}' is not a type the bot merges"
@@ -45,6 +68,8 @@ def decide(
         return False, "labelled no-automerge"
     if verdict == "changes":
         return False, "the review bot asked for changes"
+    if changes_requested:
+        return False, "changes requested by " + ", ".join(changes_requested)
     others = [c for c in checks if c.get("name") not in OWN_JOBS]
     if not others:
         return False, "no checks ran on this commit"
@@ -114,6 +139,13 @@ def check_runs(repo: str, sha: str) -> list[dict[str, object]]:
     ]
 
 
+def reviews(repo: str, pr: int) -> list[dict[str, object]]:
+    """Every review on the pull request, oldest first (re-read on each wait, so a review
+    posted while checks run still counts)."""
+    data = json.loads(gh("pr", "view", str(pr), "-R", repo, "--json", "reviews"))
+    return list(data.get("reviews") or [])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", required=True)
@@ -139,7 +171,14 @@ def main(argv: list[str] | None = None) -> int:
 
     deadline = time.monotonic() + args.wait_minutes * 60
     while True:
-        ok, reason = decide(branch, labels, draft, args.verdict, check_runs(args.repo, args.sha))
+        ok, reason = decide(
+            branch,
+            labels,
+            draft,
+            args.verdict,
+            check_runs(args.repo, args.sha),
+            changes_requested(reviews(args.repo, args.pr)),
+        )
         if ok or not reason.startswith("checks still running") or time.monotonic() > deadline:
             break
         time.sleep(30)
