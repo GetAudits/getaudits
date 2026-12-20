@@ -1,6 +1,387 @@
 {
   "components": {
     "schemas": {
+      "AuditCounts": {
+        "properties": {
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "inProgress": {
+            "title": "Inprogress",
+            "type": "integer"
+          },
+          "missed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missed"
+          },
+          "scheduled": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "completed",
+          "inProgress",
+          "total"
+        ],
+        "title": "AuditCounts",
+        "type": "object"
+      },
+      "AuditsSummary": {
+        "properties": {
+          "completedChange": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedchange"
+          },
+          "current": {
+            "$ref": "#/components/schemas/AuditCounts"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/AuditCounts"
+          }
+        },
+        "required": [
+          "current",
+          "previous",
+          "completedChange"
+        ],
+        "title": "AuditsSummary",
+        "type": "object"
+      },
+      "ChecklistScore": {
+        "properties": {
+          "audits": {
+            "title": "Audits",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "checklistId": {
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "checklistName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checklistname"
+          }
+        },
+        "required": [
+          "checklistId",
+          "checklistName",
+          "averageScore",
+          "audits"
+        ],
+        "title": "ChecklistScore",
+        "type": "object"
+      },
+      "Failure": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "checklistId": {
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "checklistName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checklistname"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "failureRate": {
+            "title": "Failurerate",
+            "type": "number"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "questionText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questiontext"
+          }
+        },
+        "required": [
+          "checklistId",
+          "checklistName",
+          "questionId",
+          "questionText",
+          "failed",
+          "answered",
+          "failureRate"
+        ],
+        "title": "Failure",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HomeOut": {
+        "properties": {
+          "auditsSummary": {
+            "$ref": "#/components/schemas/AuditsSummary"
+          },
+          "checklistScores": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistScore"
+            },
+            "title": "Checklistscores",
+            "type": "array"
+          },
+          "locationsAttention": {
+            "items": {
+              "$ref": "#/components/schemas/LocationScore"
+            },
+            "title": "Locationsattention",
+            "type": "array"
+          },
+          "myActions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MyAction"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Myactions"
+          },
+          "myUpcoming": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/UpcomingAudit"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Myupcoming"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "previousPeriod": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "scoreSummary": {
+            "$ref": "#/components/schemas/ScoreSummary"
+          },
+          "scoreTrend": {
+            "items": {
+              "$ref": "#/components/schemas/TrendPoint"
+            },
+            "title": "Scoretrend",
+            "type": "array"
+          },
+          "topFailures": {
+            "items": {
+              "$ref": "#/components/schemas/Failure"
+            },
+            "title": "Topfailures",
+            "type": "array"
+          },
+          "unavailable": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Unavailable",
+            "type": "array"
+          }
+        },
+        "required": [
+          "period",
+          "previousPeriod",
+          "auditsSummary",
+          "scoreSummary",
+          "scoreTrend",
+          "checklistScores",
+          "locationsAttention",
+          "topFailures"
+        ],
+        "title": "HomeOut",
+        "type": "object"
+      },
+      "LayoutIn": {
+        "additionalProperties": false,
+        "properties": {
+          "hidden": {
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 9,
+            "title": "Hidden",
+            "type": "array"
+          },
+          "visible": {
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 9,
+            "title": "Visible",
+            "type": "array"
+          }
+        },
+        "required": [
+          "visible"
+        ],
+        "title": "LayoutIn",
+        "type": "object"
+      },
+      "LayoutOut": {
+        "properties": {
+          "available": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available",
+            "type": "array"
+          },
+          "hidden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hidden",
+            "type": "array"
+          },
+          "visible": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Visible",
+            "type": "array"
+          }
+        },
+        "required": [
+          "visible",
+          "hidden",
+          "available"
+        ],
+        "title": "LayoutOut",
+        "type": "object"
+      },
+      "LocationScore": {
+        "properties": {
+          "audits": {
+            "title": "Audits",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "locationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationname"
+          }
+        },
+        "required": [
+          "locationId",
+          "locationName",
+          "averageScore",
+          "audits"
+        ],
+        "title": "LocationScore",
+        "type": "object"
+      },
       "MeOut": {
         "description": "Who called, as the access grant says.",
         "properties": {
@@ -23,6 +404,313 @@
           "tenantId"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "MyAction": {
+        "properties": {
+          "actionId": {
+            "title": "Actionid",
+            "type": "string"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueat"
+          },
+          "locationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationname"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "actionId",
+          "number",
+          "title",
+          "status",
+          "priority",
+          "dueAt",
+          "overdue",
+          "locationName"
+        ],
+        "title": "MyAction",
+        "type": "object"
+      },
+      "Period": {
+        "properties": {
+          "dateFrom": {
+            "format": "date",
+            "title": "Datefrom",
+            "type": "string"
+          },
+          "dateTo": {
+            "format": "date",
+            "title": "Dateto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dateFrom",
+          "dateTo"
+        ],
+        "title": "Period",
+        "type": "object"
+      },
+      "ScoreSummary": {
+        "properties": {
+          "above90": {
+            "title": "Above90",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "below70": {
+            "title": "Below70",
+            "type": "integer"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "from70To89": {
+            "title": "From70To89",
+            "type": "integer"
+          },
+          "locationsNotAudited": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationsnotaudited"
+          },
+          "previousAverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previousaverage"
+          }
+        },
+        "required": [
+          "averageScore",
+          "previousAverage",
+          "change",
+          "above90",
+          "from70To89",
+          "below70"
+        ],
+        "title": "ScoreSummary",
+        "type": "object"
+      },
+      "TrendPoint": {
+        "properties": {
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "averageScore",
+          "completed"
+        ],
+        "title": "TrendPoint",
+        "type": "object"
+      },
+      "UpcomingAudit": {
+        "properties": {
+          "checklistId": {
+            "title": "Checklistid",
+            "type": "string"
+          },
+          "checklistName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checklistname"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "title": "Endsat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "locationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationname"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "title": "Startsat",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timeZone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locationId",
+          "locationName",
+          "checklistId",
+          "checklistName",
+          "timeZone",
+          "startsAt",
+          "endsAt",
+          "status"
+        ],
+        "title": "UpcomingAudit",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       }
     }
@@ -53,6 +741,108 @@
           }
         },
         "summary": "Liveness check, no auth and no database"
+      }
+    },
+    "/api/analytics/home": {
+      "get": {
+        "operationId": "home_api_analytics_home_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Every home panel the caller may see, for the page's filters",
+        "tags": [
+          "home"
+        ]
+      }
+    },
+    "/api/analytics/layout": {
+      "get": {
+        "operationId": "get_layout_api_analytics_layout_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The caller's home layout",
+        "tags": [
+          "home"
+        ]
+      },
+      "put": {
+        "operationId": "put_layout_api_analytics_layout_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LayoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save the caller's home layout (hide, show and order panels)",
+        "tags": [
+          "home"
+        ]
+      }
+    },
+    "/api/analytics/layout/reset": {
+      "post": {
+        "operationId": "reset_layout_api_analytics_layout_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Restore the default home layout",
+        "tags": [
+          "home"
+        ]
       }
     },
     "/api/analytics/me": {

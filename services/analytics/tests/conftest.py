@@ -113,11 +113,17 @@ class Api:
         departments: list[str] | None = None,
         tags: list[str] | None = None,
         name: str = "Ada Lovelace",
+        sees: tuple[str, ...] = ("actions", "schedules"),
+        uid: str = "1" * 32,
     ) -> dict:
         from getaudits_shared.access_grant import GrantCapsule, GrantClaims, issue_grant
 
-        uid = "1" * 32
         sub = f"sub-{uid[:8]}"
+        grants = {"feat:analytics": list(actions)} if actions else {}
+        if "actions" in sees:
+            grants["feat:actions"] = ["action:portal:view"]
+        if "schedules" in sees:
+            grants["feat:schedules"] = ["schedule:portal:view"]
         grant = issue_grant(
             self.signer,
             GrantClaims(
@@ -130,7 +136,7 @@ class Api:
                 capsules=[
                     GrantCapsule(
                         policy_id="p" * 32,
-                        grants={"feat:analytics": list(actions)} if actions else {},
+                        grants=grants,
                         entity_ids=entity_ids or [],
                         location_ids=location_ids or [],
                         checklist_ids=checklist_ids or [],
@@ -188,3 +194,68 @@ def in_tenant(migrated_db):
         return asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop)
 
     return run
+
+
+class FakeService:
+    """An internal function for tests: `answer(op, tenant_id, args)` replies as the real
+    operation would; `down` makes every call fail like an unreachable function."""
+
+    def __init__(self) -> None:
+        self.answer = None
+        self.down = False
+        self.calls: list[tuple[str, dict]] = []
+
+    async def call(self, op: str, tenant_id: str, **args):
+        from getaudits_shared.internal import InternalCallError
+
+        self.calls.append((op, args))
+        if self.down or self.answer is None:
+            raise InternalCallError(f"{op} unavailable in this test")
+        return self.answer(op, tenant_id, args)
+
+
+SCHEDULES = FakeService()
+PLATFORM = FakeService()
+
+
+@pytest.fixture
+def services():
+    """The schedules and platform fakes, reset for each test."""
+    for fake in (SCHEDULES, PLATFORM):
+        fake.answer, fake.down, fake.calls = None, False, []
+    return SCHEDULES, PLATFORM
+
+
+@pytest.fixture(scope="session")
+def api(migrated_db, fake_issuer):
+    import asyncio
+
+    from fastapi.testclient import TestClient
+    from getaudits_analytics.app import create_app
+    from getaudits_shared.access_grant import GrantVerifier, LocalSigner, jwks_of
+    from getaudits_shared.auth import TokenVerifier
+    from getaudits_shared.db import make_pool
+
+    verifier = TokenVerifier(
+        fake_issuer.issuer,
+        fake_issuer.client_id,
+        fake_issuer.jwks_url,
+        jwks_fetcher=fake_issuer.jwks,
+    )
+    signer = LocalSigner.generate()
+    grants = GrantVerifier("analytics", jwks_fetcher=lambda: jwks_of(signer))
+    pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=2)
+    app = create_app(
+        token_verifier=verifier,
+        grant_verifier=grants,
+        pool=pool,
+        clock=lambda: NOW,
+        schedules=SCHEDULES,
+        platform=PLATFORM,
+    )
+    with TestClient(
+        app,
+        backend_options={"loop_factory": asyncio.SelectorEventLoop},
+        raise_server_exceptions=False,
+    ) as client:
+        yield Api(client, fake_issuer, signer)
