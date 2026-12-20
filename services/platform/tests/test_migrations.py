@@ -22,6 +22,7 @@ TABLES = {
     "custom_fields",
     "associations",
     "api_keys",
+    "idempotency_records",
 }
 
 

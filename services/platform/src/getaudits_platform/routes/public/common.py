@@ -1,0 +1,93 @@
+"""Shared pieces of the platform's public routes (feature 011 T4, T5)."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import datetime
+from typing import Annotated, Any
+
+from fastapi import Depends, Request
+from getaudits_shared.access_grant import GrantClaims
+from getaudits_shared.activity import write_activity
+from getaudits_shared.db import tenant_transaction
+from getaudits_shared.errors import ApiError
+from getaudits_shared.public_api import Idempotency, idempotency_for
+from psycopg import AsyncCursor
+from pydantic import ValidationError
+
+from getaudits_platform.context import request_id_of
+from getaudits_platform.schemas.public import EXTERNAL_ID_PATTERN, RowError
+
+_EXTERNAL_ID = re.compile(EXTERNAL_ID_PATTERN)
+Idem = Annotated[Idempotency, Depends(idempotency_for("platform"))]
+
+
+def check_external_id(value: str) -> str:
+    if not _EXTERNAL_ID.match(value):
+        raise ApiError(
+            422,
+            "invalid_external_id",
+            'An external id is 1 to 100 visible characters other than "/"',
+        )
+    return value
+
+
+@asynccontextmanager
+async def key_transaction(
+    request: Request, grant: GrantClaims
+) -> AsyncIterator[tuple[AsyncCursor, datetime, str]]:
+    """The key's tenant transaction, the request time and the request id."""
+    pool = request.app.state.pool
+    if pool is None:
+        raise ApiError(503, "no_database", "Database is not configured")
+    async with tenant_transaction(pool, grant.tenant_id) as cur:
+        yield cur, request.app.state.clock(), request_id_of(request)
+
+
+async def lock_external_id(cur: AsyncCursor, kind: str, tenant_id: str, external_id: str) -> None:
+    """Serialise writes to one external id, so two puts at once cannot both create."""
+    await cur.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+        (f"platform:{kind}:{tenant_id}:{external_id}",),
+    )
+
+
+async def log_key_change(
+    cur: AsyncCursor,
+    grant: GrantClaims,
+    request_id: str,
+    *,
+    action: str,
+    entity_type: str,
+    entity_id: str,
+    before: dict[str, Any] | None,
+    after: dict[str, Any],
+) -> None:
+    """Activity log row with the key as the actor, "API key: <name>" (FR-011-03)."""
+    await write_activity(
+        cur,
+        tenant_id=grant.tenant_id,
+        user_id=grant.user_id,
+        user_name=grant.user_name,
+        action=action,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        before=before,
+        after=after,
+        request_id=request_id,
+    )
+
+
+def validation_row_error(exc: ValidationError) -> RowError:
+    details = [
+        {"loc": [str(p) for p in e["loc"]], "message": e["msg"], "type": e["type"]}
+        for e in exc.errors()
+    ]
+    return RowError(code="validation_error", message="Row validation failed", details=details)
+
+
+def raw_external_id(raw: Any) -> str | None:
+    value = raw.get("externalId") if isinstance(raw, dict) else None
+    return value if isinstance(value, str) and len(value) <= 100 else None
