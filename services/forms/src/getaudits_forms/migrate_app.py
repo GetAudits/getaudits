@@ -22,7 +22,7 @@ import psycopg
 from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-from fastapi import FastAPI
+from fastapi import Body, FastAPI
 from fastapi.responses import JSONResponse
 from psycopg import sql
 from sqlalchemy import create_engine, pool
@@ -72,7 +72,9 @@ def create_migrate_app(
         return {"status": "ok"}
 
     @app.post("/events")
-    def migrate() -> Any:
+    def migrate(event: dict[str, Any] | None = Body(default=None)) -> Any:  # noqa: B008 FastAPI
+        if event and event.get("op") == "support":
+            return _support(url, event)
         try:
             revision = run_migrations(url, password, folder)
         except ValueError as exc:
@@ -88,6 +90,25 @@ def create_migrate_app(
         return {"status": "ok", "revision": revision}
 
     return app
+
+
+def _support(url: str, event: dict[str, Any]) -> Any:
+    """008 T3 (plan A6): one support command on the owner connection; never migrates."""
+    from getaudits_shared.mail import transport_from_env
+
+    from getaudits_forms import support
+
+    try:
+        result = support.run(url, event, transport_from_env())
+    except support.SupportError as exc:
+        return JSONResponse(status_code=400, content={"status": "refused", "error": str(exc)})
+    except Exception:
+        log.exception("support command failed")
+        return JSONResponse(
+            status_code=500,
+            content={"status": "failed", "error": "support command failed; see the function log"},
+        )
+    return {"status": "ok", "result": result}
 
 
 app = create_migrate_app()

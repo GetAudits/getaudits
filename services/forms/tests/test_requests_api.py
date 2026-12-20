@@ -85,7 +85,9 @@ def uploaded(rapi, headers, data=PDF, content_type="application/pdf", name="menu
     assert r.status_code == 200, r.text
     form = r.json()
     put = rapi.client.post(
-        form["upload"]["url"], data=form["upload"]["fields"], files={"file": ("f", data, content_type)}
+        form["upload"]["url"],
+        data=form["upload"]["fields"],
+        files={"file": ("f", data, content_type)},
     )
     assert put.status_code == 204, put.text
     return {"key": form["key"], "fileName": name, "contentType": content_type, "size": len(data)}
@@ -126,7 +128,9 @@ def test_request_a_template_needs_industry_name_and_notes(rapi, tenant) -> None:
     assert missing.status_code == 422
     unknown = rapi.client.post(URL, json={**body, "industry": "space"}, headers=headers)
     assert unknown.status_code == 422
-    with_file = rapi.client.post(URL, json={**body, "file": uploaded(rapi, headers)}, headers=headers)
+    with_file = rapi.client.post(
+        URL, json={**body, "file": uploaded(rapi, headers)}, headers=headers
+    )
     assert with_file.status_code == 422
 
 
@@ -166,7 +170,10 @@ def test_an_eleventh_open_request_is_refused(rapi, tenant) -> None:
     headers = rapi.as_user(tenant)
     body = {"kind": "template", "industry": "retail", "name": "Request", "notes": "Please"}
     for i in range(10):
-        assert rapi.client.post(URL, json={**body, "name": f"R{i}"}, headers=headers).status_code == 201
+        assert (
+            rapi.client.post(URL, json={**body, "name": f"R{i}"}, headers=headers).status_code
+            == 201
+        )
     r = rapi.client.post(URL, json=body, headers=headers)
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "too_many_open_requests"
@@ -198,8 +205,12 @@ def test_without_a_support_address_the_request_is_saved_and_no_email_sent(api, t
     build_body = {
         "kind": "build",
         "notes": "x",
-        "file": {"key": f"{tenant}/requests/{'a' * 32}", "fileName": "a.pdf",
-                 "contentType": "application/pdf", "size": 10},
+        "file": {
+            "key": f"{tenant}/requests/{'a' * 32}",
+            "fileName": "a.pdf",
+            "contentType": "application/pdf",
+            "size": 10,
+        },
     }
     no_store = api.client.post(URL, json=build_body, headers=api.as_user(tenant))
     assert no_store.status_code == 503
