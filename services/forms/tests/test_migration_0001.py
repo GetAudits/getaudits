@@ -7,7 +7,14 @@ from getaudits_shared.ids import new_id
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-TABLES = ["checklists", "checklist_versions", "favourites", "activity_log"]
+TABLES = [
+    "checklists",
+    "checklist_versions",
+    "favourites",
+    "activity_log",
+    "template_requests",
+    "request_counters",
+]
 
 
 def as_tenant(conn: psycopg.Connection, tenant_id: str) -> None:
@@ -164,3 +171,14 @@ def test_version_numbers_are_unique_per_checklist(migrated_db):
                 " state, number) VALUES (%s, %s, %s, '{}', 2, 1)",
                 (new_id(), tenant, checklist),
             )
+
+
+def test_every_tenant_table_is_listed(migrated_db):
+    """008 T3: a new table with a tenant column cannot skip the row security checks above."""
+    with migrated_db.admin() as conn:
+        rows = conn.execute(
+            "SELECT table_name FROM information_schema.columns"
+            " WHERE table_schema = 'forms' AND column_name = 'tenant_id'"
+        ).fetchall()
+    tenant_tables = {r[0] for r in rows}
+    assert tenant_tables - {"outbox", "inbox"} <= set(TABLES)

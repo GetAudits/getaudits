@@ -69,3 +69,17 @@ def test_app_password_is_required():
     r = client("postgresql://postgres@127.0.0.1:1/none", password="").post("/events", json={})
     assert r.status_code == 500
     assert "password" in r.json()["error"]
+
+
+def test_support_op_runs_a_support_command_without_migrating(empty_db):
+    """008 T3 (plan A6): {"op": "support"} runs the support command on the owner connection."""
+    c = client(empty_db.admin_url)
+    assert c.post("/events", json={}).json()["status"] == "ok"
+    tenant = "b" * 32
+    r = c.post("/events", json={"op": "support", "command": "list", "tenant": tenant})
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok", "result": []}
+    bad = c.post("/events", json={"op": "support", "command": "list", "tenant": "nope"})
+    assert bad.status_code == 400
+    assert bad.json()["status"] == "refused"
+    assert "hex" in bad.json()["error"]

@@ -178,3 +178,22 @@ def test_local_store_put_and_get(tmp_path):
     store.put("t/a/v1", b"%PDF-1.4", "application/pdf")
     assert store.get("t/a/v1") == b"%PDF-1.4"
     assert store.get("t/a/v2") is None
+
+
+# 008 T3: request files are checked by their first bytes against the type they claim.
+def test_request_files_match_their_claimed_type() -> None:
+    from getaudits_shared.blobs import CSV, DOC, DOCX, XLS, XLSX, allowed, matches
+
+    zip_head = b"PK\x03\x04" + b"\x14\x00" * 13
+    ole_head = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 24
+    assert matches(DOCX, zip_head) and matches(XLSX, zip_head)
+    assert matches(DOC, ole_head) and matches(XLS, ole_head)
+    assert not matches(DOCX, ole_head) and not matches(DOC, zip_head)
+    assert matches(CSV, b"name,score\nKitchen,90\n")
+    assert matches(CSV, "Café,1\n".encode()[:4])  # a character cut at the end of the sample
+    assert not matches(CSV, b"name\x00score")
+    assert not matches(CSV, b"\xff\xfe\xfd not text")
+    assert matches("application/pdf", b"%PDF-1.7\n")
+    assert not matches("application/pdf", zip_head)
+    assert allowed("request", DOCX) and allowed("request", CSV)
+    assert not allowed("request", "image/webp") and not allowed("request", "application/zip")

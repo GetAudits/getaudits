@@ -13,8 +13,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
 from getaudits_shared.auth import TokenVerifier
+from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.local_files import local_router
+from getaudits_shared.mail import EmailTransport, transport_from_env
 from getaudits_shared.settings import BaseServiceSettings
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
@@ -22,7 +25,7 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_forms.library_files import LIBRARY_ROOT
 from getaudits_forms.library_files import library as template_library
-from getaudits_forms.routes import checklists, drafts, library, templates
+from getaudits_forms.routes import checklists, drafts, library, requests, templates
 from getaudits_forms.settings import FormsSettings
 
 API_PREFIX = "/api/forms"
@@ -39,6 +42,17 @@ class MeOut(BaseModel):
     tenant_id: str
 
 
+def blob_store_for(settings: FormsSettings) -> BlobStore | None:
+    """The requests bucket in AWS; a local folder only when one is set and no bucket is."""
+    if settings.template_requests_bucket:
+        return S3BlobStore(settings.template_requests_bucket)
+    if settings.local_blobs_dir and settings.local_blobs_secret:
+        return LocalBlobStore(
+            settings.local_blobs_dir, settings.local_blobs_secret.encode(), prefix=API_PREFIX
+        )
+    return None
+
+
 def create_app(
     settings: BaseServiceSettings | None = None,
     *,
@@ -46,6 +60,9 @@ def create_app(
     grant_verifier: GrantVerifier | None = None,
     pool: AsyncConnectionPool | None = None,
     library_root: Path = LIBRARY_ROOT,
+    blob_store: BlobStore | None = None,
+    mail: EmailTransport | None = None,
+    support_email: str | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it.
 
@@ -77,6 +94,14 @@ def create_app(
     app.state.settings = settings
     app.state.pool = pool
     app.state.library = app_library
+    # 008 T3: request files, the support email and the address it goes to (plan A4, A5).
+    if isinstance(settings, FormsSettings):
+        blob_store = blob_store or blob_store_for(settings)
+        mail = mail or transport_from_env()
+        support_email = support_email or settings.support_email
+    app.state.blobs = blob_store
+    app.state.mail = mail
+    app.state.support_email = support_email
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -105,5 +130,8 @@ def create_app(
     router.include_router(drafts.router)
     router.include_router(library.router)
     router.include_router(templates.router)
+    router.include_router(requests.router)
+    if isinstance(blob_store, LocalBlobStore):
+        router.include_router(local_router)
     app.include_router(router)
     return app

@@ -506,6 +506,28 @@ export type FieldTypesOut = {
 };
 
 /**
+ * FileIn
+ */
+export type FileIn = {
+    /**
+     * Contenttype
+     */
+    contentType: string;
+    /**
+     * Filename
+     */
+    fileName: string;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -541,6 +563,16 @@ export type Link = {
      * Label
      */
     label: string;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * LinkOut
+ */
+export type LinkOut = {
     /**
      * Url
      */
@@ -830,6 +862,32 @@ export type PagePublishedOut = {
 };
 
 /**
+ * Page[RequestOut]
+ */
+export type PageRequestOut = {
+    /**
+     * Items
+     */
+    items: Array<RequestOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * Page[TemplateCard]
  */
 export type PageTemplateCard = {
@@ -1035,6 +1093,91 @@ export type RatingQuestion = {
      * Type
      */
     type: 'rating';
+};
+
+/**
+ * RequestIn
+ */
+export type RequestIn = {
+    /**
+     * Contactemail
+     */
+    contactEmail?: string | null;
+    file?: FileIn | null;
+    /**
+     * Industry
+     */
+    industry?: string | null;
+    /**
+     * Kind
+     */
+    kind: 'build' | 'template';
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Notes
+     */
+    notes: string;
+};
+
+/**
+ * RequestOut
+ */
+export type RequestOut = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Filename
+     */
+    fileName: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Industry
+     */
+    industry: string | null;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Reply
+     */
+    reply: string | null;
+    /**
+     * Requestername
+     */
+    requesterName: string;
+    /**
+     * Status
+     */
+    status: 'received' | 'in_progress' | 'done' | 'declined';
+    /**
+     * Statuslabel
+     */
+    statusLabel: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
 };
 
 /**
@@ -1390,6 +1533,40 @@ export type TextQuestion = {
      * Type
      */
     type: 'text';
+};
+
+/**
+ * UploadIn
+ */
+export type UploadIn = {
+    /**
+     * Contenttype
+     */
+    contentType: string;
+    /**
+     * Filename
+     */
+    fileName: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * UploadOut
+ */
+export type UploadOut = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Upload
+     */
+    upload: {
+        [key: string]: unknown;
+    };
 };
 
 /**
@@ -2192,6 +2369,120 @@ export type ListIndustriesApiFormsLibraryIndustriesGetResponses = {
 };
 
 export type ListIndustriesApiFormsLibraryIndustriesGetResponse = ListIndustriesApiFormsLibraryIndustriesGetResponses[keyof ListIndustriesApiFormsLibraryIndustriesGetResponses];
+
+export type ListRequestsApiFormsLibraryRequestsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/forms/library/requests';
+};
+
+export type ListRequestsApiFormsLibraryRequestsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListRequestsApiFormsLibraryRequestsGetError = ListRequestsApiFormsLibraryRequestsGetErrors[keyof ListRequestsApiFormsLibraryRequestsGetErrors];
+
+export type ListRequestsApiFormsLibraryRequestsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageRequestOut;
+};
+
+export type ListRequestsApiFormsLibraryRequestsGetResponse = ListRequestsApiFormsLibraryRequestsGetResponses[keyof ListRequestsApiFormsLibraryRequestsGetResponses];
+
+export type CreateRequestApiFormsLibraryRequestsPostData = {
+    body: RequestIn;
+    path?: never;
+    query?: never;
+    url: '/api/forms/library/requests';
+};
+
+export type CreateRequestApiFormsLibraryRequestsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRequestApiFormsLibraryRequestsPostError = CreateRequestApiFormsLibraryRequestsPostErrors[keyof CreateRequestApiFormsLibraryRequestsPostErrors];
+
+export type CreateRequestApiFormsLibraryRequestsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: RequestOut;
+};
+
+export type CreateRequestApiFormsLibraryRequestsPostResponse = CreateRequestApiFormsLibraryRequestsPostResponses[keyof CreateRequestApiFormsLibraryRequestsPostResponses];
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostData = {
+    body: UploadIn;
+    path?: never;
+    query?: never;
+    url: '/api/forms/library/requests/upload-url';
+};
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostError = UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors[keyof UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors];
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: UploadOut;
+};
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostResponse = UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses[keyof UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses];
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetData = {
+    body?: never;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/forms/library/requests/{request_id}/file';
+};
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetError = RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors[keyof RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors];
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: LinkOut;
+};
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetResponse = RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses[keyof RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses];
 
 export type ListTemplatesApiFormsLibraryTemplatesGetData = {
     body?: never;
