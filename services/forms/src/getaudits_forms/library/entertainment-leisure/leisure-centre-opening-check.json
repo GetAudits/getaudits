@@ -1,0 +1,350 @@
+{
+  "id": "leisure-centre-opening-check",
+  "industry": "entertainment-leisure",
+  "name": "Leisure centre opening check",
+  "description": "An opening check of a leisure centre's reception, changing rooms, sports halls and fire safety before customers arrive.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "a482ebef307c4bcfa6488b261b991268",
+        "title": "Leisure centre opening check",
+        "sections": [
+          {
+            "id": "3981c1db8b30ab90dd93fc8ba1df79ac",
+            "title": "Reception and changing",
+            "questions": [
+              {
+                "id": "f683bd0e28170e3916bf6e081dff6dc1",
+                "type": "single-choice",
+                "text": "Is the reception area clean with the queue route clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "171f21e87acf64745ca279091b2e5016",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3b9d5ce648aaa3249cc929be377ae649",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ebd5684b1998df74adb00200c51cd890",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "98f864bf9f94dcd8daed245b29d37b63",
+                "type": "single-choice",
+                "text": "Are changing room floors clean and dry?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4523dd3a0381e65946c5692e3e32f7f6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "36cc6b33edf0d0dbf17dd0afa96228df",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "d1a51e35fab5816b6ef9cb1bd410a0b7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "55a7b3e9a2db2ada188b3a147cb134c8",
+                "type": "single-choice",
+                "text": "Are lockers working and free of damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6041c8ad90f237a8a3a53ff0533328df",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "963a5e306e65fec58cbddbab31690b06",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "df38140e06f4dcc452048bf96a356332",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "10eedf5bde43fa7ccacd9d8c586d1075",
+                "type": "single-choice",
+                "text": "Are showers running clean and at a safe temperature?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3dec62a341dfb1c9592c6dfe177daf54",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f8772ddb9fcb57a6fb8ef4883a8f58d9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4f8d05d49fc7fa919eb6c25920b0696f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "dede679244f5e58acb2fbf9b8b1fd542",
+            "title": "Sports halls",
+            "questions": [
+              {
+                "id": "2ddf5e3c9badc57df693e3c4b70adffc",
+                "type": "single-choice",
+                "text": "Is sports equipment stored safely away from playing areas?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "533744c242a22bcaddd21684940d2e91",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "16775716f16b8743409bd39e993cc598",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "13bdb805a95c4c42997ab04e7d8014e7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "09434b0145b0c5b5fef3f2937acb4846",
+                "type": "single-choice",
+                "text": "Condition of floor surfaces in halls and studios",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f81b19dcaa2279056dd1dfc31f8c2996",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "7b7feb872118b6c879ae6877787e9b40",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "3aeff855493bdb5ce8be966636e24616",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "ef6da966d65fcd47a2f3b309ba806f17",
+                "type": "single-choice",
+                "text": "Are spectator areas clean and seats undamaged?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "32f807e05a206f2dde8c5f64f9fbaecf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4491826216210de583486cb5cb6cf290",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a345bc4b5ff20d13a7d7ec2b599f2a47",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "86c35b7ab2152491696e39062ca2b55e",
+            "title": "Fire and first aid",
+            "questions": [
+              {
+                "id": "e02472242b57bf5bc188e6e48fcc6323",
+                "type": "single-choice",
+                "text": "Are fire exits unlocked and clear on both sides?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f484d20c8042d27e97048374d2862c4e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2825b9db863ff844328ec69be4d60444",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "de812aabacf2b042d72d4949e68103b9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "12e3ad7c1bd4ed97dbce837a136fa3d1",
+                "type": "single-choice",
+                "text": "Is the fire alarm panel showing no faults?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c9503dccf8fb3f0fc9124347d61d4253",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "63df786d4ae054af17a4499ed0883a51",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6f1aa827db95b48b817af8b6658e2cbf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dbbfce88d9c45386ff1849578969b75d",
+                "type": "single-choice",
+                "text": "Is the first aid room stocked and the defibrillator ready?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6a4c0c2c4c4997651e291ac8bf795854",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3814a44aa6f6d151d17e2643be7dd76a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cfecac6dcdc89bbfb7bcb5da50d6c30d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f7c587d5600716089ad3f2ffad81271b",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the duty manager"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "f683bd0e28170e3916bf6e081dff6dc1": [
+      "171f21e87acf64745ca279091b2e5016"
+    ],
+    "98f864bf9f94dcd8daed245b29d37b63": [
+      "36cc6b33edf0d0dbf17dd0afa96228df"
+    ],
+    "55a7b3e9a2db2ada188b3a147cb134c8": [
+      "6041c8ad90f237a8a3a53ff0533328df"
+    ],
+    "10eedf5bde43fa7ccacd9d8c586d1075": [
+      "3dec62a341dfb1c9592c6dfe177daf54"
+    ],
+    "2ddf5e3c9badc57df693e3c4b70adffc": [
+      "533744c242a22bcaddd21684940d2e91"
+    ],
+    "09434b0145b0c5b5fef3f2937acb4846": [
+      "f81b19dcaa2279056dd1dfc31f8c2996"
+    ],
+    "ef6da966d65fcd47a2f3b309ba806f17": [
+      "32f807e05a206f2dde8c5f64f9fbaecf"
+    ],
+    "e02472242b57bf5bc188e6e48fcc6323": [
+      "2825b9db863ff844328ec69be4d60444"
+    ],
+    "12e3ad7c1bd4ed97dbce837a136fa3d1": [
+      "c9503dccf8fb3f0fc9124347d61d4253"
+    ],
+    "dbbfce88d9c45386ff1849578969b75d": [
+      "6a4c0c2c4c4997651e291ac8bf795854"
+    ],
+    "f7c587d5600716089ad3f2ffad81271b": "Walked the area with the duty manager; follow-up booked."
+  }
+}

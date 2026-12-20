@@ -227,7 +227,8 @@ def test_screen_coverage_marks_the_analytics_screens_built() -> None:
 
 
 def test_runbook_first_deploy_covers_every_service_stack() -> None:
-    """CodeAnt on #371: every service stack is deployed, migrated and routed in section 3."""
+    """CodeAnt on #371 and #372: in section 3 every service stack has its own deploy step, its
+    image tag in the first base deploy, a named migration function and its CloudFront route."""
     stacks = sorted(
         p.name
         for p in (ROOT / "services").iterdir()
@@ -235,6 +236,7 @@ def test_runbook_first_deploy_covers_every_service_stack() -> None:
     )
     first = RUNBOOK.split("## 3. First deploy", 1)[1].split("## 4.", 1)[0]
     for name in stacks:
-        assert f"{name}_image_tag" in first, name
+        assert f"{name}_image_tag=first" in first, name
+        assert f"**`getaudits-<stage>-{name}`**" in first, name
         assert f"getaudits-dev-{name}-migrate" in first or name == "platform", name
         assert f"{name}_api_domain=<{name} ApiDomain>" in first, name

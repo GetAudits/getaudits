@@ -1,0 +1,350 @@
+{
+  "id": "gym-floor-check",
+  "industry": "fitness-spa",
+  "name": "Gym floor check",
+  "description": "A check of gym equipment, cleaning and the floor layout during opening hours to keep members safe.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "bea0a039f876dfa1e6d8d42a152bd39e",
+        "title": "Gym floor check",
+        "sections": [
+          {
+            "id": "dcad9ab00e95c3fbdcdcd65ef883e7d8",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "e6c29ccc7623b46bbd144df062241780",
+                "type": "single-choice",
+                "text": "Are cardio machines working with no warning lights?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fd2fde169123b7a8cdbb57203ecbc6ce",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3fc348e86e23d0270f23220c7f4bc070",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ec10919405481fe85fb29ea71d1f4835",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "49b9bbe8907bf7dbd643aaad79b04ffc",
+                "type": "single-choice",
+                "text": "Are cables and pulleys free of fraying?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "65f7d821f672e39bb07fcc6480209233",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "25d02955bc18ba0403664ecc44bd3858",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4ce17a81cb451323a4e45bdf51c71b0a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f862fb54bb4c1d4f4aaa00d1ed3fb27d",
+                "type": "single-choice",
+                "text": "Are faulty machines taped off with an out of order sign?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6166fb745b33c5474b598d17ab54e608",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2c3582b40fc4e8ab9470a9bf9d4d817f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "d324992b5174219cd1ef2d7ca7431d1b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3f3d7a8d533c26738b018407fae66fba",
+                "type": "single-choice",
+                "text": "Are free weights racked after use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "73e5216ce416a7b82d40d67446b2b635",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "314a0456c0cc730069a4e89c6a7e8602",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b07b186b713ca81def5e1e6fe7f6a5a1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "be5a339261a5feaf7ce0dc6b767fe424",
+            "title": "Cleaning",
+            "questions": [
+              {
+                "id": "c986727c3772fe1d789aa98c48823a6a",
+                "type": "single-choice",
+                "text": "Are wipes and spray stations stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "759aa7f6d65c11bad70f2510caede2f1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "18d0db46aa3d006b0fb2dc041dcbdf29",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cd8d42202e8a99ed749bdba5b94894f6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "95323e2abdb367be871b908163233afc",
+                "type": "single-choice",
+                "text": "Cleanliness of benches, mats and handles",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4c040b52c633bc6b501f738835efed2b",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "1c54bb8426280933e4c3718be44762ae",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "7bb86faa9a6bb712dcc2672b47c4d20f",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "10010662020d5aa1149405a528c75390",
+                "type": "single-choice",
+                "text": "Are water fountains clean and working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1f310fbffa58795ced4b0216e197c728",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e4c42319383fe322b96158bdc97ebdcf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "eb1bbc74fd7953ae40bb9ce592de2387",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c08fb43c499b08e011471c04675f74dc",
+            "title": "Floor and safety",
+            "questions": [
+              {
+                "id": "957d14d5934794d9ad27d26ecca42b52",
+                "type": "single-choice",
+                "text": "Is there enough space around each machine?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1d60c91ad9365587c7d0a846f0577ff6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "18fe81b6fe2dd57749b7e311d67932c0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "af02ee2922f5875b0a77b1daf006c9c9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a6708cdfce2bb6f5779d6f5e72f91349",
+                "type": "single-choice",
+                "text": "Are emergency stop buttons and safety clips working on treadmills?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8e7063c332e0e3d5c16552265267f562",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "31a5fdf6e08855f277a9cc193f20b6c0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "b66b433c3301b30178498775a33d8674",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d2c658238adbacacf81f97d5ec8626f3",
+                "type": "single-choice",
+                "text": "Is a member of staff on the gym floor or on call?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "403d650a53b044cbeae79bfd0e4e6222",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "17d0671ae4114b561c0272c99c0f6ac4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "06d441a45386f83a24584953695b21ac",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8975bd48a7b4a8067573b502e10f0929",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the gym manager"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "e6c29ccc7623b46bbd144df062241780": [
+      "fd2fde169123b7a8cdbb57203ecbc6ce"
+    ],
+    "49b9bbe8907bf7dbd643aaad79b04ffc": [
+      "65f7d821f672e39bb07fcc6480209233"
+    ],
+    "f862fb54bb4c1d4f4aaa00d1ed3fb27d": [
+      "2c3582b40fc4e8ab9470a9bf9d4d817f"
+    ],
+    "3f3d7a8d533c26738b018407fae66fba": [
+      "73e5216ce416a7b82d40d67446b2b635"
+    ],
+    "c986727c3772fe1d789aa98c48823a6a": [
+      "759aa7f6d65c11bad70f2510caede2f1"
+    ],
+    "95323e2abdb367be871b908163233afc": [
+      "4c040b52c633bc6b501f738835efed2b"
+    ],
+    "10010662020d5aa1149405a528c75390": [
+      "1f310fbffa58795ced4b0216e197c728"
+    ],
+    "957d14d5934794d9ad27d26ecca42b52": [
+      "1d60c91ad9365587c7d0a846f0577ff6"
+    ],
+    "a6708cdfce2bb6f5779d6f5e72f91349": [
+      "31a5fdf6e08855f277a9cc193f20b6c0"
+    ],
+    "d2c658238adbacacf81f97d5ec8626f3": [
+      "403d650a53b044cbeae79bfd0e4e6222"
+    ],
+    "8975bd48a7b4a8067573b502e10f0929": "Walked the area with the duty manager; follow-up booked."
+  }
+}

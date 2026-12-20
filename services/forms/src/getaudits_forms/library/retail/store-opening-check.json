@@ -1,0 +1,380 @@
+{
+  "id": "store-opening-check",
+  "industry": "retail",
+  "name": "Store opening check",
+  "description": "A check of the shop floor, tills, stockroom and safety before a store opens its doors.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "201d91f67cadb963f54a28c03aaa26bc",
+        "title": "Store opening check",
+        "sections": [
+          {
+            "id": "0f07034c616196b7d4164844ce860c8c",
+            "title": "Shop floor",
+            "questions": [
+              {
+                "id": "b25900a38f7cc7c33cbd2ea7ad2aaa3e",
+                "type": "single-choice",
+                "text": "Is the entrance clean and the doors working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d4d1455a930faf1fa3ea4c081b6426a0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2aa1e6d3730f698fd0eb64690f6831e3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0c6434c27c253b4e3dc408243fa6322d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8c56217d0becf3c3083f834d89023331",
+                "type": "single-choice",
+                "text": "Are aisles clear of stock cages and boxes?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "be86a4c957f30c964e2496d1404c0539",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fde52787bf273097335af5dd06e2bed3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dd4cd812feb01fef252cc4063a7d0ae5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f9275a58fa7af7777523b3295bb815d7",
+                "type": "single-choice",
+                "text": "Are shelves stocked with prices showing?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6bcbc27f3495094084b2f6e05e2f8e1b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f711f86510495984cbecff1e7f40e930",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ae6cacefb1efeccffd5f301362cfdb43",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4d70f2805fcc058db247401e96a86d22",
+                "type": "single-choice",
+                "text": "Are spills and breakages cleaned and floors dry?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d0ac5674165142c2134386a949a8c43f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a4ea410c5521f50738aaad6e7f9f6cd1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "5c82925648710501e2148b1b4b093e8b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3a38abc7c7afabf791837ed5bda51537",
+            "title": "Tills",
+            "questions": [
+              {
+                "id": "1728bfd5ae591e12dfc1bcc73d7a023b",
+                "type": "single-choice",
+                "text": "Are tills working with floats checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "68c5d4db6a096be58dc5c51eaa82534e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ad5bfa35eef10e3bb23104238adf8c49",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "30462db6efea17d0bc3518c6a5c4b7f0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f0888059aaaf939501702d11d00fd6b7",
+                "type": "single-choice",
+                "text": "Are carrier bags and receipt rolls stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9de4e933799afeae4c1646e08791c168",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7bb5ab211c463fd0342b40ee0d7e6aa5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3ccab482532de1bcad5399a305882e05",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5851b58b9f58c7b0c20eab1085281e14",
+                "type": "single-choice",
+                "text": "Tidiness of the till area",
+                "required": true,
+                "options": [
+                  {
+                    "id": "78d1edd88e2af700c81cf9501598c40b",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "52e36d274d2a2f4012dca3bfb5468bab",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "652aa21580b72d33f811dc1ad4ccb033",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a33bdeb3edbc646512d3c2d11ec30b42",
+            "title": "Stockroom and safety",
+            "questions": [
+              {
+                "id": "aefe8f45372e82924712fc133491014f",
+                "type": "single-choice",
+                "text": "Is the stockroom tidy with heavy items stored low?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "583dd8273cd8030f916608f86282c881",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "753f648eab8c22c0a4c0e17ff1ca8d91",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b46090f30051de5344497172f6f414de",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "edcddbd74b6a7c62b4c2c4153a0bf8d7",
+                "type": "single-choice",
+                "text": "Are fire exits clear inside and outside?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "dd5369273faa774fa9ed5e93078eef1f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "efbb119cc3439c42e519c0248407d757",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e3b98930a5a33d33f9893b79f6fadbf8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "83ea79f0d708404496246519e32e05bd",
+                "type": "single-choice",
+                "text": "Is the first aid kit stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2679a1d13e422ff97f701cadeca978bc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "868352710fc3ff9355dc469c1672f11d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "ccf9ffb345b82386b7d9975bc0922381",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1cc8da54ed57e93a29eeff72a4d7e88a",
+                "type": "single-choice",
+                "text": "Are security tags and cameras working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e28e1b56026717f293c07be9e33b2fe2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2b60cb3bf4ea17be47fce09528eb5946",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e71cbe3de0234fec830d1995bc878d4c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5760ba95272257d7d2e920273040a2a9",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the store manager"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "b25900a38f7cc7c33cbd2ea7ad2aaa3e": [
+      "d4d1455a930faf1fa3ea4c081b6426a0"
+    ],
+    "8c56217d0becf3c3083f834d89023331": [
+      "be86a4c957f30c964e2496d1404c0539"
+    ],
+    "f9275a58fa7af7777523b3295bb815d7": [
+      "6bcbc27f3495094084b2f6e05e2f8e1b"
+    ],
+    "4d70f2805fcc058db247401e96a86d22": [
+      "a4ea410c5521f50738aaad6e7f9f6cd1"
+    ],
+    "1728bfd5ae591e12dfc1bcc73d7a023b": [
+      "68c5d4db6a096be58dc5c51eaa82534e"
+    ],
+    "f0888059aaaf939501702d11d00fd6b7": [
+      "9de4e933799afeae4c1646e08791c168"
+    ],
+    "5851b58b9f58c7b0c20eab1085281e14": [
+      "78d1edd88e2af700c81cf9501598c40b"
+    ],
+    "aefe8f45372e82924712fc133491014f": [
+      "583dd8273cd8030f916608f86282c881"
+    ],
+    "edcddbd74b6a7c62b4c2c4153a0bf8d7": [
+      "dd5369273faa774fa9ed5e93078eef1f"
+    ],
+    "83ea79f0d708404496246519e32e05bd": [
+      "868352710fc3ff9355dc469c1672f11d"
+    ],
+    "1cc8da54ed57e93a29eeff72a4d7e88a": [
+      "e28e1b56026717f293c07be9e33b2fe2"
+    ],
+    "5760ba95272257d7d2e920273040a2a9": "Walked the area with the duty manager; follow-up booked."
+  }
+}

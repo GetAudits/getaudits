@@ -1,0 +1,395 @@
+{
+  "id": "server-room-check",
+  "industry": "it-data-centres",
+  "name": "Server room check",
+  "description": "A weekly check of a server room's access, cooling, power, fire protection and housekeeping.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "b890bc869a59d295bbf688594b231c88",
+        "title": "Server room check",
+        "sections": [
+          {
+            "id": "d71d0620654afd22bb739408f69dfb96",
+            "title": "Access",
+            "questions": [
+              {
+                "id": "5a732eba72e9dc4d94475bcaac1af3ee",
+                "type": "single-choice",
+                "text": "Is the server room door locked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6fcef963bdfb3c79ab69e64ee92a18a5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6ee6bf67fae8a4b5686f4b247f88b6ab",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7fb0e6c44b0618e9317b2acec8373a10",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cc438c8d4ce6b33c0e1c897b1f048eb3",
+                "type": "single-choice",
+                "text": "Is the access log reviewed this week?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a058f40a2a3498276f8e8852cfba9af2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a946865b74ffe985dc7766628b44373d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fca960cf451a6a32c90375c89cd7083f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "45373cdadb99fb52f6d46edfcad1798b",
+                "type": "single-choice",
+                "text": "Are visitors escorted and signed in?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9480671bee99195fd77e0010354b26dd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "949c7c8ed84fac16b5f433d8335facc9",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "920ba30901571759cc894bef44e0053b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9087a177ffdbbe83e2ccd90f0d5859ce",
+            "title": "Environment",
+            "questions": [
+              {
+                "id": "62a6b4f047008462e2f17a10f3d1a73a",
+                "type": "single-choice",
+                "text": "Is the room temperature within the set range?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "42e5ddc5f552f1219d064ca5b14b3a10",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cb5bc27692808b4033403dc89c106d19",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "4b8e14521d23ab914a7ec5e3def90e9d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5f49b1eec1f94be94931c31911cc6b45",
+                "type": "number",
+                "format": "decimal",
+                "unit": "%",
+                "text": "Relative humidity reading",
+                "min": 0
+              },
+              {
+                "id": "c0003c7ec1746eb3716a066e2d355c7d",
+                "type": "single-choice",
+                "text": "Are cooling units free of alarms?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a2288d33e788d33a90a4e7fbf5f7aa5b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b64f1419cf56ce62cb8579a070c40442",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "04cd4dc6f60053c8cc3233ab226db1b3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b3aaaa19b5aff7f0d112e59caa6c9fa2",
+                "type": "single-choice",
+                "text": "Are floor tiles and cable trays in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d2172c68d0572c615cfed328d54b310c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5f79412e942d8f9be5fd736b3a351107",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ea967f2e325b432ebb3deac8f22aa04a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "95766290ed63d548d547a55a4b339d96",
+            "title": "Power and fire",
+            "questions": [
+              {
+                "id": "99c8f1b9d38de214f0df57dd04be0ee3",
+                "type": "single-choice",
+                "text": "Is the UPS showing normal status with no alarms?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "015c2f4f8e474e2a510f4605fe044460",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "01a6d3e010d8e3d6e684483a5f59ebfe",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aecd789bb2a0f471f654d5b6cd9f0af6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "72dfd4ce870366b05b20826a1bee1477",
+                "type": "single-choice",
+                "text": "Are cables labelled and tidy in racks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "66a8828312377dc91e168cec962894b5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e268e70f25e3e9c31bad31ea1c5f0db2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "fd61c3ac606b0743f71e40996768842a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e31f7f8c3674f5fc7864a7492becae97",
+                "type": "single-choice",
+                "text": "Is the fire suppression panel showing no faults?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "57afe0c81cae395fa11b05612fcac693",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3f1deccc4cfd44f766847740055f33bc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8e5a754a4b3431b29a887aa4ad1997b7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3f5523456a7a1aa29b3f1930ba04640c",
+            "title": "Housekeeping",
+            "questions": [
+              {
+                "id": "1ddecfa75feadb75481778b1078e10f1",
+                "type": "single-choice",
+                "text": "Is the room free of cardboard and stored items?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5f401141d55f57531d864238506c5e11",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1e897723d05c659f3060c6f8bf3f0218",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e3a6b85e2a9c4fb4e51c2baf465c3411",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7e79ca7f9255aaa70527e5135aa044ba",
+                "type": "single-choice",
+                "text": "Overall tidiness of racks and cabling",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e3d471b9a1d8007754679b792b17f2ee",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "1818605acd242adbe1563adb6a4069ee",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "812fc71fdddd90c7ab79461eb3c9dd97",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "520f187a4e0a0d404bd5be8a945cbdc3",
+                "type": "text",
+                "format": "long",
+                "text": "Faults found and tickets raised"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "5a732eba72e9dc4d94475bcaac1af3ee": [
+      "6fcef963bdfb3c79ab69e64ee92a18a5"
+    ],
+    "cc438c8d4ce6b33c0e1c897b1f048eb3": [
+      "a058f40a2a3498276f8e8852cfba9af2"
+    ],
+    "45373cdadb99fb52f6d46edfcad1798b": [
+      "9480671bee99195fd77e0010354b26dd"
+    ],
+    "62a6b4f047008462e2f17a10f3d1a73a": [
+      "cb5bc27692808b4033403dc89c106d19"
+    ],
+    "5f49b1eec1f94be94931c31911cc6b45": 4,
+    "c0003c7ec1746eb3716a066e2d355c7d": [
+      "a2288d33e788d33a90a4e7fbf5f7aa5b"
+    ],
+    "b3aaaa19b5aff7f0d112e59caa6c9fa2": [
+      "d2172c68d0572c615cfed328d54b310c"
+    ],
+    "99c8f1b9d38de214f0df57dd04be0ee3": [
+      "015c2f4f8e474e2a510f4605fe044460"
+    ],
+    "72dfd4ce870366b05b20826a1bee1477": [
+      "66a8828312377dc91e168cec962894b5"
+    ],
+    "e31f7f8c3674f5fc7864a7492becae97": [
+      "57afe0c81cae395fa11b05612fcac693"
+    ],
+    "1ddecfa75feadb75481778b1078e10f1": [
+      "5f401141d55f57531d864238506c5e11"
+    ],
+    "7e79ca7f9255aaa70527e5135aa044ba": [
+      "e3d471b9a1d8007754679b792b17f2ee"
+    ],
+    "520f187a4e0a0d404bd5be8a945cbdc3": "Walked the area with the duty manager; follow-up booked."
+  }
+}

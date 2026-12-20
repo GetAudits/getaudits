@@ -1,0 +1,380 @@
+{
+  "id": "office-building-inspection",
+  "industry": "facilities-services",
+  "name": "Office building inspection",
+  "description": "A monthly inspection of an office building's common areas, building services and fire safety for the facilities team.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "bb11d9012ece06330548731ab2c161df",
+        "title": "Office building inspection",
+        "sections": [
+          {
+            "id": "10ea8c06d1cbd467c56c4ea8bb7f41e1",
+            "title": "Common areas",
+            "questions": [
+              {
+                "id": "e274eb2635b935916790b30c8e96a299",
+                "type": "single-choice",
+                "text": "Are entrances, stairs and lifts clean and in working order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e85569b7cfcfdce53c5ca4fe5f153c3d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1652c08f402ea4a8371fa546abb6be1f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d77b0b2bf096ab8aeb77338b554b4f20",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cf2443d1aae390d15c82e6907611eb9e",
+                "type": "single-choice",
+                "text": "Is lighting working in every common area?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "537a2fbbec70a1eb6f941edf1f1c62d3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "04eedead9129dba5ff34a40744922ca8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a7ac91b0ad750e8c4373914e1f74d2a5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e97df75d5b4fa8582c2567250054bf74",
+                "type": "single-choice",
+                "text": "Are toilets clean, stocked and free of leaks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "daf945d1df6e9a8456aad4bdbcc32916",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0b3e277c372d9590de0521edb5918d21",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "23b88ebdf2c64f0a6e77bfe083238d71",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "07fb175c8b323d836c2bbaa235d1ef05",
+                "type": "single-choice",
+                "text": "Condition of floors, walls and ceilings",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d9eef419a3f5a958b5f28d01953875f9",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "f7a6dc2c879c9950eeb8c28328949050",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "ec41a9396b353ee2c6ea1bdc922e9a93",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6b597baf3ca96ab7299a6c46f433cfd5",
+            "title": "Building services",
+            "questions": [
+              {
+                "id": "00771c56e6d440216a605d1d06686335",
+                "type": "single-choice",
+                "text": "Are plant rooms locked and free of stored rubbish?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1ff2e888d4d15c7a9fcfe6a95946130f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "70c7a613d7a259fd4cea38631a6340b7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "63bd7fc96baada16a6637af4abd91a25",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d36958af7b5fe41eafddb487bc4049aa",
+                "type": "single-choice",
+                "text": "Is heating or cooling keeping rooms comfortable?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "624d50e60a3de5e4d5fdadb842eba0a0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ac7478d7e60fabf336fc28fdf5c376f4",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d2c8b62d5ef1b0d71800742dcbba33bd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "afa9e564d5f55f076d79e123a1311db0",
+                "type": "single-choice",
+                "text": "Are water temperatures within the building's set limits?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c3a86bbbb3092d88ea67982d078feff1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3fc3f8c58362829158acb91c4b4075eb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "a84032efe59c0bf1168571609d965226",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f78fcb82391e2668611a689d76490df8",
+                "type": "single-choice",
+                "text": "Are waste bins emptied and the bin store tidy?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "da8322b96dd9d8900941e9389f39b8bd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a5533f9489e4b13a55e26b3e275cad1d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9935eabb8a004a5b983b3146c65aa684",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3e064b29200e9591538a6a4b5b1b6fa2",
+            "title": "Fire safety",
+            "questions": [
+              {
+                "id": "40027657f4224a73776268090ac8dfb0",
+                "type": "single-choice",
+                "text": "Are fire doors closing fully on their own?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3f978b90bca4faeb16fd4b69c2100177",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d1dc720b768ace86000190b9f4cd21ec",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4cb513d418fa5073759183b1737e1e64",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6ab0a3d910ef6b51951dfc2997c26ece",
+                "type": "single-choice",
+                "text": "Are fire extinguishers in place with tags in date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c10b986846263bcf26b44dc2608228f7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3005faff79f938ae6f435d6848371762",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "fc77710f15709111091d42df424ff116",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "deeafe3427d65f8324279e474dc08264",
+                "type": "single-choice",
+                "text": "Are fire exit signs lit?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b216750fd1a1ce54ae89b00dc65e2dc0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b75c4c220e82f5d95925e1c3154b29db",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ff6723f6f6320a8f521079d84339f756",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "46f604b3319c93edd8df3d8edab481f6",
+                "type": "text",
+                "format": "long",
+                "text": "Faults found and who will fix them"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "e274eb2635b935916790b30c8e96a299": [
+      "e85569b7cfcfdce53c5ca4fe5f153c3d"
+    ],
+    "cf2443d1aae390d15c82e6907611eb9e": [
+      "537a2fbbec70a1eb6f941edf1f1c62d3"
+    ],
+    "e97df75d5b4fa8582c2567250054bf74": [
+      "daf945d1df6e9a8456aad4bdbcc32916"
+    ],
+    "07fb175c8b323d836c2bbaa235d1ef05": [
+      "d9eef419a3f5a958b5f28d01953875f9"
+    ],
+    "00771c56e6d440216a605d1d06686335": [
+      "1ff2e888d4d15c7a9fcfe6a95946130f"
+    ],
+    "d36958af7b5fe41eafddb487bc4049aa": [
+      "624d50e60a3de5e4d5fdadb842eba0a0"
+    ],
+    "afa9e564d5f55f076d79e123a1311db0": [
+      "3fc3f8c58362829158acb91c4b4075eb"
+    ],
+    "f78fcb82391e2668611a689d76490df8": [
+      "da8322b96dd9d8900941e9389f39b8bd"
+    ],
+    "40027657f4224a73776268090ac8dfb0": [
+      "3f978b90bca4faeb16fd4b69c2100177"
+    ],
+    "6ab0a3d910ef6b51951dfc2997c26ece": [
+      "c10b986846263bcf26b44dc2608228f7"
+    ],
+    "deeafe3427d65f8324279e474dc08264": [
+      "b216750fd1a1ce54ae89b00dc65e2dc0"
+    ],
+    "46f604b3319c93edd8df3d8edab481f6": "Walked the area with the duty manager; follow-up booked."
+  }
+}

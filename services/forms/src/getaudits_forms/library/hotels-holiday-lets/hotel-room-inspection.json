@@ -1,0 +1,380 @@
+{
+  "id": "hotel-room-inspection",
+  "industry": "hotels-holiday-lets",
+  "name": "Hotel room inspection",
+  "description": "A check of a cleaned hotel room before it is released to the next guest.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "fe52d529571a5de7e8b01d2f6583d23c",
+        "title": "Hotel room inspection",
+        "sections": [
+          {
+            "id": "47b76bb5c14f783f3ccbe5e301bf6aba",
+            "title": "Bedroom",
+            "questions": [
+              {
+                "id": "2cf9143fcb3a109c0acbea5d1a1693e0",
+                "type": "single-choice",
+                "text": "Is the bed made with fresh linen and no stains?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "eedf344f8b481bc6f91fbe601ddec619",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bcebdafe414abd3caa5ab7d9694cec4d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "81fc3fc2c3571c97550b338376803919",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "47800219c9504b9e8318cd72659f966f",
+                "type": "single-choice",
+                "text": "Are surfaces dusted and free of marks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f8fab1afcc90ce010cd67860cdfeb463",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bfbff6cb10986b8264b62c119bb8b8b6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b76ee727b3abab04ba6e4f79e2e78a4d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "34838f1c3d5b7d82c7920fb7076c5055",
+                "type": "single-choice",
+                "text": "Are lights, TV and remote working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "49b1310ac650e22e114cc7b47ea753d4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0e8a8fa3e86262ee73080f20f21651fc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a5c762c349c1974295656d1ff58b3f2a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f455e9b2ddf263002b6b2069ea48f98b",
+                "type": "single-choice",
+                "text": "Are curtains or blinds working and clean?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "33c582f6333efd5555f6e68b6aac5ad4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6b9b21822124ed8b267ba9cbef474d46",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a4d09c41929921cb8d8212a9d94aa4d7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "185432fe5e0ee75a894cf3cce22eeb8f",
+            "title": "Bathroom",
+            "questions": [
+              {
+                "id": "a2691eacaed4452bb90700e7ca58bcf1",
+                "type": "single-choice",
+                "text": "Are the toilet, basin and shower clean?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f3db75c41f79cbb1a07c460f25773945",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "595a257be30b1f97fb4732218beaf1eb",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "e57fd54b0762e3645d145f91e86d1789",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8f2b3ce78332ea37ddfa45a8489da70b",
+                "type": "single-choice",
+                "text": "Are towels fresh and the right number laid out?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "81189d72c9a8eb2dbd8495fa62530fbc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "44caf323482fd60d390c2582ec633b19",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "6c1ccc9e4949e35f9c84b2e63acaabb6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "20adbbeb260224cfe50a2761548ba114",
+                "type": "single-choice",
+                "text": "Are toiletries restocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e122715804496dad59f12ca333245cfd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "30f7c300d79620c3af2d280e9095e578",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4d2a531d528e63de8e13f421f7c63ef9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "823347d93dd24755aaa8c097b71d30c9",
+                "type": "single-choice",
+                "text": "Condition of grout, seals and fittings",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c8b8a6a2b9b95735d832dbd02a68053a",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "483eda685853194fa5033a4634229adb",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "61d180f4bf5a8eb23ba663159da81132",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "03ca238cb8637dd124c82d71a7c731e0",
+            "title": "Safety and extras",
+            "questions": [
+              {
+                "id": "d5f90188e103998df500c4a5098c1087",
+                "type": "single-choice",
+                "text": "Is the fire notice on the back of the door?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a02e77e5534f4977ec255c7ba8b6a08c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e5ded4376cab09748d7511dcc5838d03",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5e148eddf9a77842d238b8a13a371409",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "af0ae4ecbda50d26007cfb09231125d2",
+                "type": "single-choice",
+                "text": "Is the smoke detector present and undamaged?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b299aa23b0c82dad66915051af74aa73",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e2802fe645fe8b9f1206c394a3a1f7f2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "f23504094b16d793fa65666caebf0f0a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f7e047b6f1439cb5fe2eeef44a2dd459",
+                "type": "single-choice",
+                "text": "Are tea and coffee supplies restocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7d33cc0740ea2db61191d5eb2e73e6d0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c29fe46a31aff043adb5cfbb9267bdda",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "56fbf5f43b900baf757483d2e2abd6b5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9902d082ac89d765ad05b7086b7b34a1",
+                "type": "text",
+                "format": "long",
+                "text": "Maintenance faults to report"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "2cf9143fcb3a109c0acbea5d1a1693e0": [
+      "eedf344f8b481bc6f91fbe601ddec619"
+    ],
+    "47800219c9504b9e8318cd72659f966f": [
+      "f8fab1afcc90ce010cd67860cdfeb463"
+    ],
+    "34838f1c3d5b7d82c7920fb7076c5055": [
+      "49b1310ac650e22e114cc7b47ea753d4"
+    ],
+    "f455e9b2ddf263002b6b2069ea48f98b": [
+      "33c582f6333efd5555f6e68b6aac5ad4"
+    ],
+    "a2691eacaed4452bb90700e7ca58bcf1": [
+      "595a257be30b1f97fb4732218beaf1eb"
+    ],
+    "8f2b3ce78332ea37ddfa45a8489da70b": [
+      "81189d72c9a8eb2dbd8495fa62530fbc"
+    ],
+    "20adbbeb260224cfe50a2761548ba114": [
+      "e122715804496dad59f12ca333245cfd"
+    ],
+    "823347d93dd24755aaa8c097b71d30c9": [
+      "c8b8a6a2b9b95735d832dbd02a68053a"
+    ],
+    "d5f90188e103998df500c4a5098c1087": [
+      "a02e77e5534f4977ec255c7ba8b6a08c"
+    ],
+    "af0ae4ecbda50d26007cfb09231125d2": [
+      "e2802fe645fe8b9f1206c394a3a1f7f2"
+    ],
+    "f7e047b6f1439cb5fe2eeef44a2dd459": [
+      "7d33cc0740ea2db61191d5eb2e73e6d0"
+    ],
+    "9902d082ac89d765ad05b7086b7b34a1": "Walked the area with the duty manager; follow-up booked."
+  }
+}

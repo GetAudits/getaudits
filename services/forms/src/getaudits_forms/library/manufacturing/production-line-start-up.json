@@ -1,0 +1,380 @@
+{
+  "id": "production-line-start-up",
+  "industry": "manufacturing",
+  "name": "Production line start-up check",
+  "description": "A start of shift check of a production line's guards, safety devices, quality checks and housekeeping.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "e77a4e6200a62abb6b42c6fede2c809d",
+        "title": "Production line start-up check",
+        "sections": [
+          {
+            "id": "5a72a07d814a6ca66f711ed9566868d7",
+            "title": "Guards and safety",
+            "questions": [
+              {
+                "id": "d2dd5cc7911f88771ed358aeacbb6ea9",
+                "type": "single-choice",
+                "text": "Are fixed guards in place and secure?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "688614837828966eefc48eb036dda4bb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "53d28339f7232b24a4f9307e28339548",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e92f8aba9464cebd727ebaf837f656ed",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "740af77296c72cc790c46c73129ae8d4",
+                "type": "single-choice",
+                "text": "Are interlocks stopping the machine when opened?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bc811b2c86236b4465deed4ae74ced28",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9b49081e10e33a14fc0ab8e163cc4d83",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2a5b3c06833e90a9322472d2c2d6a4d2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c51580dc25b3f3528678e2e0cbfb53bd",
+                "type": "single-choice",
+                "text": "Do emergency stop buttons work along the line?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "550af6f0cda0607711967c79a27d1aa9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "44e279a99f96cb11d38ed2a48724d339",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "0b2639d6bcf75c029f566ff5a83925f2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3b005fd67be8892b1aa271b13ad7015e",
+                "type": "single-choice",
+                "text": "Are lockout points labelled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a5afdf36e497694ce5df025ca837f12a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2a90c82891aca95f5c6d3e270b901021",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c40e106e68a1d7d998092c4e52c336d7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9b56039b6533c9178ff4f84a96a53500",
+            "title": "Quality",
+            "questions": [
+              {
+                "id": "aa8bba45fc0b672981d0e8437fbfaafe",
+                "type": "single-choice",
+                "text": "Is the first item checked against the specification?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c9cb58192c4f787fbc024b771ffbe2d7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "803e75a3affe48fca775115d548642fd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fb2713f9788cfba86cd9ac77f1485ec9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2ac09db11ceaa0b81184f48e124e1c2e",
+                "type": "single-choice",
+                "text": "Are measuring tools within their calibration date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "230aba6755d1761a112cbec2245383d0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c9caae1f2de07f78d1895342ae75c9c5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2317e21aaabafad400c17fbc92baf4ce",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "68c5dda913b4576d0a54b673beb2e9e0",
+                "type": "single-choice",
+                "text": "Are reject bins labelled and kept apart?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e41c9ccf16824eabaa5796522d4613f1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f99d58c6810100d9a7ee47c14b074b59",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4d6e1713fff55872ef4d5e1f8c3f5133",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "8c9ef6525be9ee86f5a322517d5627d5",
+            "title": "Housekeeping",
+            "questions": [
+              {
+                "id": "89fbfdb5885d65593eba79e66417b4e0",
+                "type": "single-choice",
+                "text": "Are floors free of oil, scrap and offcuts?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ef4e36e75ae2badb0fcc43b4f6f0236a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "be552c0635c990d7ab9832e57c098a9f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ad6bd7775fa8e40587986f4c855e4d78",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2e3b535a3c29736b63a8f9f5fb21a127",
+                "type": "single-choice",
+                "text": "Is personal protective equipment worn as signed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3294c7161dc28c3586dac4490574e440",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e89bbc0eea27d7aa50127e149e9d24c7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "8c0f2f9f2141c775fb397f323d67e7fc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5fea7727ea4465a224957a2d161b0245",
+                "type": "single-choice",
+                "text": "Overall tidiness of the line",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7cc3ec6207c117a9aa23e7e6d6716e65",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "4a07d9c6c66bcbd0679c2eb86cc07ed8",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "fc539110e5adc693e8fbca25163455dd",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "bb787fda879c8bf6aa955daeefd16b22",
+                "type": "single-choice",
+                "text": "Is waste sorted into the right bins?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a76c3f251c85177bfaf6bc66cd8db4fa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "95e2812cd7df31958fcbc4f3d6867a58",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3dbebf36f4f63925a05aad5d4da5b0c5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3ce62bd85ab6f1c66c69361091b3cef1",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the line leader"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "d2dd5cc7911f88771ed358aeacbb6ea9": [
+      "688614837828966eefc48eb036dda4bb"
+    ],
+    "740af77296c72cc790c46c73129ae8d4": [
+      "bc811b2c86236b4465deed4ae74ced28"
+    ],
+    "c51580dc25b3f3528678e2e0cbfb53bd": [
+      "44e279a99f96cb11d38ed2a48724d339"
+    ],
+    "3b005fd67be8892b1aa271b13ad7015e": [
+      "a5afdf36e497694ce5df025ca837f12a"
+    ],
+    "aa8bba45fc0b672981d0e8437fbfaafe": [
+      "c9cb58192c4f787fbc024b771ffbe2d7"
+    ],
+    "2ac09db11ceaa0b81184f48e124e1c2e": [
+      "230aba6755d1761a112cbec2245383d0"
+    ],
+    "68c5dda913b4576d0a54b673beb2e9e0": [
+      "e41c9ccf16824eabaa5796522d4613f1"
+    ],
+    "89fbfdb5885d65593eba79e66417b4e0": [
+      "ef4e36e75ae2badb0fcc43b4f6f0236a"
+    ],
+    "2e3b535a3c29736b63a8f9f5fb21a127": [
+      "e89bbc0eea27d7aa50127e149e9d24c7"
+    ],
+    "5fea7727ea4465a224957a2d161b0245": [
+      "7cc3ec6207c117a9aa23e7e6d6716e65"
+    ],
+    "bb787fda879c8bf6aa955daeefd16b22": [
+      "a76c3f251c85177bfaf6bc66cd8db4fa"
+    ],
+    "3ce62bd85ab6f1c66c69361091b3cef1": "Walked the area with the duty manager; follow-up booked."
+  }
+}

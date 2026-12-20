@@ -1,0 +1,380 @@
+{
+  "id": "care-home-daily-walkround",
+  "industry": "care-homes",
+  "name": "Care home daily walkround",
+  "description": "A daily walkround of communal areas, bedrooms and the kitchen to check residents are safe, comfortable and treated with dignity.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "ac1f5bba48302bb98ea3a8a5dbbf12cd",
+        "title": "Care home daily walkround",
+        "sections": [
+          {
+            "id": "686e6a4940f337b97bbe23390508ebda",
+            "title": "Communal areas",
+            "questions": [
+              {
+                "id": "489050fd3d4dc4d72eb1ca376cd4e153",
+                "type": "single-choice",
+                "text": "Are lounges and corridors clean, tidy and free of clutter?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "66ba978264f37b2280cebd72aa296f6a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "74036afc6f2a71deaf7d641fdcff816e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f4cebe91428ef83ad7f6fd9c39ac7d6e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "4a47cbb660f59f567e16263820f56a3a",
+                "type": "single-choice",
+                "text": "Are handrails secure along every corridor?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d8189ae8210d0717b62b6eeeb4bc0049",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a9e56eff77335942814073cde1ac362b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5bb2c30512f3ab0b19fe52e932f7e673",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f2125e6c12b02dbe3070e69052a228f8",
+                "type": "single-choice",
+                "text": "Are call bells within reach of every resident who is seated?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "92b5dd5f887c79abebb932b78b0c7037",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6011119f240f4694d95bed2b4f334d75",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "fca7a40dca9a9ddab94466e03bdab18a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "094eebde8cfd2bdfe37906eeb6ebca3a",
+                "type": "single-choice",
+                "text": "Temperature and fresh air in communal rooms",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c9e8adc9cb0b01eb6a8ade4d9799b2a9",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "878626d579526c43be899cec2f70535b",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "c230c709ad6dc4b13d2636e4685fab42",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "71453f10b6bfc320c173b834045bd83b",
+            "title": "Bedrooms",
+            "questions": [
+              {
+                "id": "ad479961649f39a48f3b63aec69e190c",
+                "type": "single-choice",
+                "text": "Are beds made and bed rails checked where they are used?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "69b8d0d437ea94235c0c0b5583e4218e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1c662baa1e48243d10bca95e7ca4650f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fbcc139b430d4fa83c6099393d6d64bf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f207e2495176580f3619bd5ac3393235",
+                "type": "single-choice",
+                "text": "Are personal belongings stored with care and respect?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6ed7795a8642696dd57f7994256fbb2f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "318f493f11b94f35c52baf8ee4868651",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aa49e774d968f625f792300978264754",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1efa5b41dc19adc3b9c640a52e2f6815",
+                "type": "single-choice",
+                "text": "Are pressure-relieving mattresses and cushions in place where care plans need them?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1a0706ca7121ec2551d397da18a4563e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2837314811808ecc5df4c1b96faf05e8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "0d06121cf2b6612ce3ceef03d18bf4c3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2967958fb391b66d363f7323d28158dd",
+                "type": "single-choice",
+                "text": "Are bathrooms clean with soap and paper towels stocked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "198dcd112dd0cf861ce7c49ba9b4b97e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f4316b5b0aab1fa5ae12da58df13b168",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a6e72a87a33d8bac451113bcbdb9ff04",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d44101bbafbb40b1138dd7d2342ea0b6",
+            "title": "Kitchen and medicines",
+            "questions": [
+              {
+                "id": "afee4beb663ca181301d7592add9fbf8",
+                "type": "single-choice",
+                "text": "Are fridge temperatures recorded today?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2b59d36458ba756b3ba26fc8c8100b54",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "994fcddc5a56d668fbdf380a5977ba4d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "78cf569015d6cc66bd2675e82dfadc42",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "68414e5026661f93aae7b1729f9a0a29",
+                "type": "single-choice",
+                "text": "Is the medicines trolley locked when not in use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a2a8e24af0b77b672e3afc1ce80dae2c",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e2ecf60b598d466800d3877c6d4213e8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b6a1bf4ff4f2bc69c74ec28de78e04e8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "34adfa510fd7265a49f411b3c5ebfc0e",
+                "type": "single-choice",
+                "text": "Are drinks offered and within reach of residents?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "03435481746226fd8756a163c3c94311",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "755a5e8ef26ddbade84bc75ef3b1dd15",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "387d37aa0936a4a50dd373f31c603ccb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "015512dbed834cad7aafa102b1cfcbd1",
+                "type": "text",
+                "format": "long",
+                "text": "Notes for the next shift"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "489050fd3d4dc4d72eb1ca376cd4e153": [
+      "66ba978264f37b2280cebd72aa296f6a"
+    ],
+    "4a47cbb660f59f567e16263820f56a3a": [
+      "d8189ae8210d0717b62b6eeeb4bc0049"
+    ],
+    "f2125e6c12b02dbe3070e69052a228f8": [
+      "6011119f240f4694d95bed2b4f334d75"
+    ],
+    "094eebde8cfd2bdfe37906eeb6ebca3a": [
+      "c9e8adc9cb0b01eb6a8ade4d9799b2a9"
+    ],
+    "ad479961649f39a48f3b63aec69e190c": [
+      "69b8d0d437ea94235c0c0b5583e4218e"
+    ],
+    "f207e2495176580f3619bd5ac3393235": [
+      "6ed7795a8642696dd57f7994256fbb2f"
+    ],
+    "1efa5b41dc19adc3b9c640a52e2f6815": [
+      "1a0706ca7121ec2551d397da18a4563e"
+    ],
+    "2967958fb391b66d363f7323d28158dd": [
+      "198dcd112dd0cf861ce7c49ba9b4b97e"
+    ],
+    "afee4beb663ca181301d7592add9fbf8": [
+      "2b59d36458ba756b3ba26fc8c8100b54"
+    ],
+    "68414e5026661f93aae7b1729f9a0a29": [
+      "a2a8e24af0b77b672e3afc1ce80dae2c"
+    ],
+    "34adfa510fd7265a49f411b3c5ebfc0e": [
+      "03435481746226fd8756a163c3c94311"
+    ],
+    "015512dbed834cad7aafa102b1cfcbd1": "Walked the area with the duty manager; follow-up booked."
+  }
+}

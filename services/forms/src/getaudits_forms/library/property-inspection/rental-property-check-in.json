@@ -1,0 +1,329 @@
+{
+  "id": "rental-property-check-in",
+  "industry": "property-inspection",
+  "name": "Rental property check-in inspection",
+  "description": "A room by room record of a rental property's condition and safety items when a tenant moves in.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "7d18d65f8f731e1fb1f6a0bf63b98866",
+        "title": "Rental property check-in inspection",
+        "sections": [
+          {
+            "id": "cbe58aac9d09f451ef3a50db1c8f770d",
+            "title": "Entrance and living areas",
+            "questions": [
+              {
+                "id": "52be7015a326746dbeb8014d52e86250",
+                "type": "single-choice",
+                "text": "Are front and back doors secure with working locks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "abfb9f6a2a75969690cfa5fce63b89bd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b1863147fa32c6a3e7b3ad011b1d005c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "878be5faea6d40915b5b8861328ef0e7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ad211b5934e059af4b62c1f7abf3656f",
+                "type": "single-choice",
+                "text": "Condition of walls, ceilings and floors",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8c203701fc2c7c45843588680f8919b9",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "5f6097821ccf00d8dc9682ef32c0eff3",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "5714ec925e20bf93784ce523c5a92bae",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "5ca15b5982fcd775e0c1e8599a535fb0",
+                "type": "single-choice",
+                "text": "Are windows opening and closing with working catches?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b5ebfcafa32528c13081331fc8429949",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7c7490f154180131425c57ec421ec78d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "59769145859329fbfcfae6ac910a1e9c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "14f4d07e2d9894d225690ffb6bcdffd3",
+            "title": "Kitchen and bathroom",
+            "questions": [
+              {
+                "id": "4cc9f4b54f28348511dbc444794b0bdb",
+                "type": "single-choice",
+                "text": "Are kitchen appliances working and clean?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bf4a26a775db8d8037a1bab35488fcbb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a67d748bfdf7bf5d296e2bc19ec78482",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "23ed42e119157d374d3917f6636e8402",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1ae8821419efeb46d4df74322d23924b",
+                "type": "single-choice",
+                "text": "Are taps, toilet and shower working with no leaks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "21491299f33096a6fc5eb1769e94c521",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "89830715c90cc61c287e030eb3bce2ea",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0aad1b4ea6070a5ab32a83efa85ea7e4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6bd3c932e4133b8a196c1378ea9fe28b",
+                "type": "single-choice",
+                "text": "Is there any sign of damp or mould?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8d13f7d5810f18dfad28aac130862c0f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2c2c80526d48d206330f77a350fa903f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "0a5d6c1d08ee080cae9dffbceb2bf9c9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0561e0d70a492bbc3d0b159bbe0eddef",
+            "title": "Safety",
+            "questions": [
+              {
+                "id": "ec57c52a1e68ac00c604b608693b6ebf",
+                "type": "single-choice",
+                "text": "Is a working smoke alarm fitted on each floor?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "efaf2c537c97b4514fa7ab3e1567f9ea",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cd67d68b638f071450d22f2abc20c396",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5d6b9ea665bd20bbeb63629155960dfb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8e5033c0506ce7c14ba7496fe655554a",
+                "type": "single-choice",
+                "text": "Is a carbon monoxide alarm fitted near fuel burning appliances?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "63942db925f76563d8d42d58a76f3173",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9a769d847c423b5e76bd2b6c27739389",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "1cee7fe766a36393c6a7f5cf80a07640",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "05bd37ec87c3da1bc1f4da0dbce66c56",
+                "type": "single-choice",
+                "text": "Are meter readings taken and recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "bae85d8f2910957bf6bf204e0ad51288",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c0bb0eb8fbcee02b58cd14ad8dfd252e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d305f800656a54f66eecdfdd30ff86b2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9d728284b8035792b4f1818702bb77b8",
+                "type": "number",
+                "format": "decimal",
+                "unit": "keys",
+                "text": "Number of keys handed over",
+                "min": 0
+              },
+              {
+                "id": "c56b29cabd2f0caa47a8f402ba4570e7",
+                "type": "text",
+                "format": "long",
+                "text": "Notes agreed with the tenant"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "52be7015a326746dbeb8014d52e86250": [
+      "abfb9f6a2a75969690cfa5fce63b89bd"
+    ],
+    "ad211b5934e059af4b62c1f7abf3656f": [
+      "8c203701fc2c7c45843588680f8919b9"
+    ],
+    "5ca15b5982fcd775e0c1e8599a535fb0": [
+      "b5ebfcafa32528c13081331fc8429949"
+    ],
+    "4cc9f4b54f28348511dbc444794b0bdb": [
+      "bf4a26a775db8d8037a1bab35488fcbb"
+    ],
+    "1ae8821419efeb46d4df74322d23924b": [
+      "21491299f33096a6fc5eb1769e94c521"
+    ],
+    "6bd3c932e4133b8a196c1378ea9fe28b": [
+      "8d13f7d5810f18dfad28aac130862c0f"
+    ],
+    "ec57c52a1e68ac00c604b608693b6ebf": [
+      "efaf2c537c97b4514fa7ab3e1567f9ea"
+    ],
+    "8e5033c0506ce7c14ba7496fe655554a": [
+      "9a769d847c423b5e76bd2b6c27739389"
+    ],
+    "05bd37ec87c3da1bc1f4da0dbce66c56": [
+      "bae85d8f2910957bf6bf204e0ad51288"
+    ],
+    "9d728284b8035792b4f1818702bb77b8": 4,
+    "c56b29cabd2f0caa47a8f402ba4570e7": "Walked the area with the duty manager; follow-up booked."
+  }
+}
