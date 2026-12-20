@@ -29,6 +29,7 @@ export const CONSUMER_PORTS = {
   actions: 8716,
   reports: 8717,
   notifications: 8718,
+  analytics: 8719,
 };
 /** The platform's internal app (tools/local-stack.py PLATFORM_INTERNAL_PORT; 006 plan A3). */
 export const PLATFORM_INTERNAL_PORT = 8722;

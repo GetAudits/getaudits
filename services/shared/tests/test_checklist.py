@@ -316,3 +316,18 @@ def test_percentage_is_one_decimal_half_up(total, maximum, expected):
     from getaudits_shared.checklist import percentage
 
     assert percentage(total, maximum) == expected
+
+
+def test_question_result_counts_one_answer_as_the_score_does():
+    """007 T8: analytics answer facts use the same rules as `score` and `failed_questions`."""
+    from getaudits_shared.checklist import Content, QuestionResult, question_result, walk
+
+    doc = Content.model_validate(content(yes_no(10), {"id": hid(20), "type": "text", "text": "T"}))
+    choice, text = (p.question for p in walk(doc))
+    assert question_result(choice, [hid(101)]) == QuestionResult(1.0, 1.0, False, False)
+    assert question_result(choice, [hid(102)]) == QuestionResult(0.0, 1.0, True, False)
+    assert question_result(choice, [hid(103)]) == QuestionResult(None, None, False, True)
+    assert question_result(choice, [hid(101)], scoring=False) == QuestionResult(
+        None, None, False, False
+    )
+    assert question_result(text, "free text") == QuestionResult(None, None, False, False)

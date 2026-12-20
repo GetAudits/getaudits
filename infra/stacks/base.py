@@ -49,6 +49,7 @@ class BaseStack(Stack):
         actions_api_domain: str | None = None,
         reports_api_domain: str | None = None,
         notifications_api_domain: str | None = None,
+        analytics_api_domain: str | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, termination_protection=True, **kwargs)
@@ -174,6 +175,17 @@ class BaseStack(Stack):
         self.database.connections.allow_default_port_from(
             self.notifications_proxy_group, "notifications proxy to database"
         )
+        # And for the analytics service's proxy (007 T22).
+        self.analytics_proxy_group = ec2.SecurityGroup(
+            self,
+            "AnalyticsProxyGroup",
+            vpc=self.vpc,
+            description="analytics RDS Proxy",
+            allow_all_outbound=True,
+        )
+        self.database.connections.allow_default_port_from(
+            self.analytics_proxy_group, "analytics proxy to database"
+        )
 
         # The platform service's images. Here rather than in the platform stack, so the first
         # image can be pushed before the platform stack's functions are created (runbook).
@@ -233,6 +245,14 @@ class BaseStack(Stack):
             lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
             removal_policy=RemovalPolicy.RETAIN,
         )
+        self.analytics_repository = ecr.Repository(
+            self,
+            "AnalyticsImages",
+            repository_name=f"getaudits-{stage}-analytics",
+            image_scan_on_push=True,
+            lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
+            removal_policy=RemovalPolicy.RETAIN,
+        )
 
         self.web_bucket = s3.Bucket(
             self,
@@ -251,6 +271,7 @@ class BaseStack(Stack):
                 "actions": actions_api_domain,
                 "reports": reports_api_domain,
                 "notifications": notifications_api_domain,
+                "analytics": analytics_api_domain,
             }
         )
 
@@ -272,6 +293,7 @@ class BaseStack(Stack):
             "NotificationsImageRepository",
             value=self.notifications_repository.repository_name,
         )
+        CfnOutput(self, "AnalyticsImageRepository", value=self.analytics_repository.repository_name)
 
     def _distribution(self, api_domains: dict[str, str | None]) -> cloudfront.Distribution:
         bucket_origin = origins.S3BucketOrigin.with_origin_access_control(self.web_bucket)

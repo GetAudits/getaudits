@@ -571,7 +571,7 @@ jobs:
               -c platform_image_tag=ci -c forms_image_tag=ci -c schedules_image_tag=ci \
               -c audits_image_tag=ci \
               -c actions_image_tag=ci -c reports_image_tag=ci \
-              -c notifications_image_tag=ci \
+              -c notifications_image_tag=ci -c analytics_image_tag=ci \
               --no-notices > /dev/null
           done
 

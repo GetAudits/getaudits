@@ -1,0 +1,58 @@
+"""`analytics` stack: the analytics service of one stage (007 T8, T22; plan AWS resources).
+
+Built from the shared ServiceStack, with a consumer for `audit.started`, `audit.submitted`,
+`audit.reopened`, `audit.archived` and `action.changed` (plan A2). Analytics publishes no
+events, so it has no relay. It adds invoke on the other services' internal functions:
+
+- audits (`submitted_audit`, `submitted_ids`) for the consumer and the backfill (plan A4, A8);
+- schedules (`occurrence_counts`, `upcoming`) and actions (`snapshot`) for the API (plan A5);
+- platform (`locations`) for the API's location filters (plan A6).
+"""
+
+from __future__ import annotations
+
+from constructs import Construct
+
+from stacks.actions import ActionsStack
+from stacks.audits import AuditsStack
+from stacks.base import BaseStack
+from stacks.events import EventsStack
+from stacks.platform import PlatformStack
+from stacks.schedules import SchedulesStack
+from stacks.service import ServiceStack
+
+
+class AnalyticsStack(ServiceStack):
+    def __init__(
+        self,
+        scope: Construct,
+        construct_id: str,
+        *,
+        base: BaseStack,
+        platform: PlatformStack,
+        audits: AuditsStack,
+        schedules: SchedulesStack,
+        actions: ActionsStack,
+        events: EventsStack,
+        stage: str,
+        image_tag: str,
+        **kwargs,
+    ) -> None:
+        super().__init__(
+            scope,
+            construct_id,
+            base=base,
+            stage=stage,
+            service="analytics",
+            image_tag=image_tag,
+            repository=base.analytics_repository,
+            proxy_group=base.analytics_proxy_group,
+            api_environment={"GETAUDITS_ACCESS_JWKS_URL": platform.access_keys_url},
+            **kwargs,
+        )
+        consumer = self.add_consumer(events.queues["analytics"])
+        api = [self.api_function]
+        self.use_internal(audits.internal_function, "GETAUDITS_AUDITS_FUNCTION", [*api, consumer])
+        self.use_internal(schedules.internal_function, "GETAUDITS_SCHEDULES_FUNCTION", api)
+        self.use_internal(actions.internal_function, "GETAUDITS_ACTIONS_FUNCTION", api)
+        self.use_internal(platform.internal_function, "GETAUDITS_PLATFORM_FUNCTION", api)

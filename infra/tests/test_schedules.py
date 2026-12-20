@@ -19,6 +19,7 @@ CONTEXT = {
     "actions_image_tag": "actions-tag",
     "reports_image_tag": "reports-tag",
     "notifications_image_tag": "notifications-tag",
+    "analytics_image_tag": "analytics-tag",
 }
 
 
@@ -58,6 +59,7 @@ def test_api_migration_and_extend_functions_run_the_schedules_image(
         "getaudits-dev-schedules-extend",
         "getaudits-dev-schedules-relay",  # 005 T17
         "getaudits-dev-schedules-consumer",
+        "getaudits-dev-schedules-internal",  # 007 T22: occurrence counts for analytics
     }
     for props in found.values():
         assert props["PackageType"] == "Image"

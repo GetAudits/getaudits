@@ -94,6 +94,8 @@ def submitted_audit_op(store: BlobStore | None):
             files.append(out)
         return {
             "audit": to_out(row).model_dump(by_alias=True, mode="json"),
+            # 007 plan A7: analytics scopes by the checklist's tags at the time of the audit.
+            "tag_ids": list(row["tag_ids"]),
             "content": row["content"],
             "attachments": files,
         }

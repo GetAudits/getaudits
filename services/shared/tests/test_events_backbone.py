@@ -225,11 +225,17 @@ async def test_http_transport_posts_sqs_shaped_batches_per_consumer():
 
     started, published = _event("audit.started"), _event("checklist.changed")
     transport = HttpTransport(
-        {"schedules": "http://127.0.0.1:8714/events", "audits": "http://127.0.0.1:8715/events"},
+        {
+            "schedules": "http://127.0.0.1:8714/events",
+            "audits": "http://127.0.0.1:8715/events",
+            "analytics": "http://127.0.0.1:8719/events",
+        },
         post=post,
     )
     await transport.send([started, published])
     by_url = dict(posts)
+    # 007 T8: a started audit also goes to analytics, in its own batch.
+    assert by_url["http://127.0.0.1:8719/events"]["Records"][0]["messageId"] == started.id
     assert by_url["http://127.0.0.1:8714/events"]["Records"][0]["messageId"] == started.id
     record = by_url["http://127.0.0.1:8715/events"]["Records"][0]
     assert Event.model_validate_json(record["body"]) == published
