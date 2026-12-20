@@ -8,6 +8,7 @@ name: CI
 #            ├─ audits ────┤
 #            ├─ actions ───┤
 #            ├─ reports ───┤
+#            ├─ notifications ┤
 #            ├─ web ───────┼─ e2e ─┬─ gate (pull requests: result and automatic merge)
 #            ├─ infra ─────┤       ├─ deploy-platform, deploy-forms, deploy-schedules, deploy-audits
 #            └─ templates ─┘       ├─ deploy-host            (main only, after AWS setup)
@@ -62,6 +63,8 @@ jobs:
       actions_image: ${{ steps.areas.outputs.actions_image }}
       reports: ${{ steps.areas.outputs.reports }}
       reports_image: ${{ steps.areas.outputs.reports_image }}
+      notifications: ${{ steps.areas.outputs.notifications }}
+      notifications_image: ${{ steps.areas.outputs.notifications_image }}
       web: ${{ steps.areas.outputs.web }}
       web_all: ${{ steps.areas.outputs.web_all }}
       host: ${{ steps.areas.outputs.host }}
@@ -365,6 +368,48 @@ jobs:
         if: needs.changes.outputs.reports_image == 'true'
         run: docker build -f services/reports/Dockerfile -t getaudits-reports:ci .
 
+  notifications:
+    needs: changes
+    if: needs.changes.outputs.notifications == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: getaudits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GETAUDITS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/getaudits
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check services/notifications
+      - run: uv run ruff format --check services/notifications
+      - run: uv run pytest services/notifications
+      - name: OpenAPI file is up to date
+        run: uv run python -m getaudits_notifications.export_openapi --check
+      - name: No breaking API change against the base
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          if git show "origin/$GITHUB_BASE_REF:services/notifications/openapi.json" > "$RUNNER_TEMP/base-notifications-openapi.json"; then
+            uv run python -m getaudits_notifications.export_openapi --against "$RUNNER_TEMP/base-notifications-openapi.json"
+          else
+            echo "No notifications OpenAPI file on the base branch yet."
+          fi
+      - name: Build the image
+        if: needs.changes.outputs.notifications_image == 'true'
+        run: docker build -f services/notifications/Dockerfile -t getaudits-notifications:ci .
+
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -545,7 +590,7 @@ jobs:
     # Last node for pull requests: the one result to watch, then the automatic merge (no
     # approval needed, product owner 19-12-2026). It starts only when every job above has
     # finished, so it never polls for long; the short wait covers the review bot, if on.
-    needs: [changes, repo, platform, forms, schedules, audits, actions, reports, web, infra, templates, e2e]
+    needs: [changes, repo, platform, forms, schedules, audits, actions, reports, notifications, web, infra, templates, e2e]
     if: >-
       always() && github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false

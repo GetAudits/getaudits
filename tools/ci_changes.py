@@ -94,6 +94,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
+    # 006 T23: the notifications service; its deploys come with T28, its e2e with T29
+    "notifications": ["services/notifications/", "services/shared/", *_PYTHON_ROOT],
+    "notifications_image": [
+        "services/notifications/Dockerfile",
+        "services/notifications/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     # one pnpm install; lint, test and build of the affected workspace packages
     "web": [
         "web/",

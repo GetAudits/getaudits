@@ -25,6 +25,7 @@ CHECK_JOBS = [
     "audits",
     "actions",
     "reports",
+    "notifications",
     "web",
     "infra",
     "templates",
@@ -113,6 +114,17 @@ COMMANDS: dict[str, list[str]] = {
         "getaudits_reports.export_openapi --check",
         "services/reports/openapi.json",
         "docker build -f services/reports/Dockerfile",
+    ],
+    # 006 T23: the notifications service, the same way; deploys come with T28.
+    "notifications": [
+        "postgres:16",
+        "GETAUDITS_TEST_DATABASE_URL",
+        "uv run ruff check services/notifications",
+        "uv run ruff format --check services/notifications",
+        "uv run pytest services/notifications",
+        "getaudits_notifications.export_openapi --check",
+        "services/notifications/openapi.json",
+        "docker build -f services/notifications/Dockerfile",
     ],
     "web": [
         "pnpm install --frozen-lockfile",
@@ -247,6 +259,7 @@ def test_image_builds_only_when_its_recipe_changed() -> None:
     assert "if: needs.changes.outputs.audits_image == 'true'" in JOBS["audits"]
     assert "if: needs.changes.outputs.actions_image == 'true'" in JOBS["actions"]
     assert "if: needs.changes.outputs.reports_image == 'true'" in JOBS["reports"]
+    assert "if: needs.changes.outputs.notifications_image == 'true'" in JOBS["notifications"]
 
 
 def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None:
