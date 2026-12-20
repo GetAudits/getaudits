@@ -62,3 +62,14 @@ export { SidePanel } from "./layout/SidePanel";
 export type { SidePanelProps } from "./layout/SidePanel";
 export { PhoneFrame } from "./layout/PhoneFrame";
 export type { PhoneFrameProps } from "./layout/PhoneFrame";
+export { BarChart, DateRangeField, LineChart, Sparkline } from "./charts/charts";
+export type {
+  BarChartProps,
+  BarDatum,
+  ChartValue,
+  DateRange,
+  DateRangeFieldProps,
+  LineChartProps,
+  LineSeries,
+  SparklineProps,
+} from "./charts/charts";
