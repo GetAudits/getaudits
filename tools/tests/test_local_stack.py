@@ -40,6 +40,8 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
         users = json.loads((tmp_path / "users.json").read_text(encoding="utf-8"))
         assert users["e2e-a-admin"] == seed["a"]["tenant_id"]
         assert users["e2e-b-auditor"] == seed["b"]["tenant_id"]
+        # 008 T12: a third tenant that no other test touches, for the first sign in test.
+        assert users["e2e-c-admin"] == seed["c"]["tenant_id"]
         assert json.loads((tmp_path / "seed.json").read_text(encoding="utf-8")) == seed
         # Invitations from the fake identity start empty on every prepare (T17).
         assert (tmp_path / "invites.jsonl").read_text(encoding="utf-8") == ""
@@ -76,7 +78,11 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
         # Running it again starts from scratch rather than adding a second seed.
         stack.prepare(ADMIN_URL, name, tmp_path)
         with psycopg.connect(stack.with_database(ADMIN_URL, name)) as conn:
-            assert conn.execute("SELECT count(*) FROM platform.tenants").fetchone() == (2,)
+            assert conn.execute("SELECT count(*) FROM platform.tenants").fetchone() == (3,)
+            # No seeded tenant has finished get started (008 plan A7).
+            assert conn.execute(
+                "SELECT count(*) FROM platform.tenants WHERE get_started_done_at IS NOT NULL"
+            ).fetchone() == (0,)
     finally:
         stack.drop_database(ADMIN_URL, name)
 
@@ -326,3 +332,18 @@ def test_schedules_and_actions_internal_apps_use_their_own_roles() -> None:
     for service in ("schedules", "actions"):
         env = stack.internal_env(url, "getaudits_e2e", service)
         assert f"{service}_app" in env["GETAUDITS_DATABASE_URL"]
+
+
+def test_forms_keeps_request_files_locally_mails_to_a_file_and_names_support(
+    tmp_path: Path,
+) -> None:
+    """008 T12: template requests work in the local stack without AWS (plan A4, A5, A7)."""
+    (tmp_path / stack.BLOBS_SECRET).write_text("ab" * 32, encoding="utf-8")
+    env = stack.forms_env(ADMIN_URL, "getaudits_e2e", tmp_path)
+    assert env["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / stack.BLOBS)
+    assert env["GETAUDITS_LOCAL_BLOBS_SECRET"] == "ab" * 32
+    assert env["GETAUDITS_MAIL_FILE"] == str(tmp_path / stack.MAIL_FILE)
+    assert env["GETAUDITS_SUPPORT_EMAIL"] == stack.SUPPORT_EMAIL
+    assert env["GETAUDITS_PLATFORM_INVOKE_URL"] == "http://127.0.0.1:8722/invoke"
+    assert "GETAUDITS_TEMPLATE_REQUESTS_BUCKET" not in env
+    assert "GETAUDITS_SES_SENDER" not in env
