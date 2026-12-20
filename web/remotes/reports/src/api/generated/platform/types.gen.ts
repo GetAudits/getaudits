@@ -107,6 +107,140 @@ export type ActivityOut = {
 };
 
 /**
+ * ApiKeyIn
+ */
+export type ApiKeyIn = {
+    /**
+     * Companyids
+     */
+    companyIds?: Array<string>;
+    /**
+     * Expiresat
+     */
+    expiresAt?: string | null;
+    /**
+     * Locationids
+     */
+    locationIds?: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Permissions
+     */
+    permissions: Array<'reporting:read' | 'locations:write' | 'users:write' | 'departments:write' | 'actions:read' | 'actions:write' | 'schedules:read' | 'schedules:write'>;
+};
+
+/**
+ * ApiKeyLimits
+ */
+export type ApiKeyLimits = {
+    /**
+     * Besteffort
+     */
+    bestEffort: boolean;
+    /**
+     * Burst
+     */
+    burst: number;
+    /**
+     * Maxactivekeys
+     */
+    maxActiveKeys: number;
+    /**
+     * Perday
+     */
+    perDay: number;
+    /**
+     * Persecond
+     */
+    perSecond: number;
+};
+
+/**
+ * ApiKeyList
+ */
+export type ApiKeyList = {
+    /**
+     * Items
+     */
+    items: Array<ApiKeyOut>;
+    limits: ApiKeyLimits;
+};
+
+/**
+ * ApiKeyOut
+ */
+export type ApiKeyOut = {
+    /**
+     * Companyids
+     */
+    companyIds: Array<string>;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Createdbyname
+     */
+    createdByName: string;
+    /**
+     * Expiresat
+     */
+    expiresAt: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Lastusedat
+     */
+    lastUsedAt: string | null;
+    /**
+     * Locationids
+     */
+    locationIds: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Permissions
+     */
+    permissions: Array<string>;
+    /**
+     * Prefix
+     */
+    prefix: string;
+    /**
+     * Previoussecretuntil
+     */
+    previousSecretUntil: string | null;
+    /**
+     * Revokedat
+     */
+    revokedAt: string | null;
+    /**
+     * Status
+     */
+    status: 'active' | 'expired' | 'revoked';
+};
+
+/**
+ * ApiKeySecretOut
+ *
+ * Returned once, by create and rotate: the whole key, which is never shown again.
+ */
+export type ApiKeySecretOut = {
+    key: ApiKeyOut;
+    /**
+     * Secret
+     */
+    secret: string;
+};
+
+/**
  * AssociationIn
  */
 export type AssociationIn = {
@@ -2620,6 +2754,107 @@ export type ActionSettingPicksApiPlatformActionSettingPicksGetResponses = {
 };
 
 export type ActionSettingPicksApiPlatformActionSettingPicksGetResponse = ActionSettingPicksApiPlatformActionSettingPicksGetResponses[keyof ActionSettingPicksApiPlatformActionSettingPicksGetResponses];
+
+export type ListApiKeysApiPlatformApiKeysGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/api-keys';
+};
+
+export type ListApiKeysApiPlatformApiKeysGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApiKeyList;
+};
+
+export type ListApiKeysApiPlatformApiKeysGetResponse = ListApiKeysApiPlatformApiKeysGetResponses[keyof ListApiKeysApiPlatformApiKeysGetResponses];
+
+export type CreateApiKeyApiPlatformApiKeysPostData = {
+    body: ApiKeyIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/api-keys';
+};
+
+export type CreateApiKeyApiPlatformApiKeysPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateApiKeyApiPlatformApiKeysPostError = CreateApiKeyApiPlatformApiKeysPostErrors[keyof CreateApiKeyApiPlatformApiKeysPostErrors];
+
+export type CreateApiKeyApiPlatformApiKeysPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: ApiKeySecretOut;
+};
+
+export type CreateApiKeyApiPlatformApiKeysPostResponse = CreateApiKeyApiPlatformApiKeysPostResponses[keyof CreateApiKeyApiPlatformApiKeysPostResponses];
+
+export type RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostData = {
+    body?: never;
+    path: {
+        /**
+         * Key Id
+         */
+        key_id: string;
+    };
+    query?: never;
+    url: '/api/platform/api-keys/{key_id}/revoke';
+};
+
+export type RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostError = RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostErrors[keyof RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostErrors];
+
+export type RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApiKeyOut;
+};
+
+export type RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostResponse = RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostResponses[keyof RevokeApiKeyApiPlatformApiKeysKeyIdRevokePostResponses];
+
+export type RotateApiKeyApiPlatformApiKeysKeyIdRotatePostData = {
+    body?: never;
+    path: {
+        /**
+         * Key Id
+         */
+        key_id: string;
+    };
+    query?: never;
+    url: '/api/platform/api-keys/{key_id}/rotate';
+};
+
+export type RotateApiKeyApiPlatformApiKeysKeyIdRotatePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RotateApiKeyApiPlatformApiKeysKeyIdRotatePostError = RotateApiKeyApiPlatformApiKeysKeyIdRotatePostErrors[keyof RotateApiKeyApiPlatformApiKeysKeyIdRotatePostErrors];
+
+export type RotateApiKeyApiPlatformApiKeysKeyIdRotatePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApiKeySecretOut;
+};
+
+export type RotateApiKeyApiPlatformApiKeysKeyIdRotatePostResponse = RotateApiKeyApiPlatformApiKeysKeyIdRotatePostResponses[keyof RotateApiKeyApiPlatformApiKeysKeyIdRotatePostResponses];
 
 export type ListAssociationsApiPlatformAssociationsGetData = {
     body?: never;

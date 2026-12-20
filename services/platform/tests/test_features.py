@@ -25,6 +25,7 @@ CONFIG_KEYS = {
     "feat:users",
     "feat:roles",
     "feat:policies",
+    "feat:api_keys",  # 011 T1: the demo portal API and webhooks page
 }
 
 

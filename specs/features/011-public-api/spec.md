@@ -39,7 +39,7 @@ Customers run other systems: BI tools, HR and ERP systems, helpdesks, maintenanc
 - **FR-011-02** Permissions: `reporting:read`, `locations:write`, `users:write`, `departments:write`, `actions:read`, `actions:write`, `schedules:read`, `schedules:write`. A key may also be limited to companies and locations (empty means the whole tenant).
 - **FR-011-03** A key acts as itself, not as a person: every create or change it makes writes the activity log with the actor "API key: <name>".
 - **FR-011-04** Requests send the key in the `Authorization: Bearer <key>` header over HTTPS. A missing, unknown, expired or revoked key answers 401; a key without the permission or scope answers 403. Key secrets are stored only as hashes.
-- **FR-011-05** Limits per key: 10 requests per second with bursts of 20, and 100,000 requests per day; above them 429 with a `Retry-After` header. Limits show on the keys page.
+- **FR-011-05** Limits per key: 10 requests per second with bursts of 20, and 100,000 requests per day; above them 429 with a `Retry-After` header. Limits show on the keys page, which says they are applied on a best-effort basis (research R2).
 
 ### Conventions
 

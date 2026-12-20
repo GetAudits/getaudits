@@ -21,6 +21,7 @@ TABLES = {
     "departments",
     "custom_fields",
     "associations",
+    "api_keys",
 }
 
 
