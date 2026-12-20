@@ -116,7 +116,7 @@ These modules were shown in the demo and the older admin portal and the product 
 
 | Service | New tables (forced row-level security) |
 |---|---|
-| workflows (new) | `workflows`, `workflow_levels`, `approvals`, `approval_steps` (decisions, comments, signature keys), `processed_events`, outbox |
+| workflows (new) | `workflows` (levels as a JSON array, 009 T2), `approvals`, `approval_steps` (decisions, comments, signature keys), `processed_events`, outbox |
 | media (new) | `media_items` (source, record, question, kind, key, size, captured by and at, facets for filters), `media_reports`, `processed_events` |
 | platform | `governance_settings` (with sign-in methods and password rules), `audit_trail`, `subscriptions`, `payment_events` (provider webhooks applied once), `billing_profiles`, `sign_in_codes` (hashed); users gain `mobile` and `mobile_verified_at` |
 | audits | `people_seen`, `group_audits`, `group_audit_checklists`; audits gain `person_seen_id`, `group_ref`, `approval_status`, start and submit positions |

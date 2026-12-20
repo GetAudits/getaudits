@@ -235,3 +235,9 @@ def test_notifications_changes_run_the_notifications_job() -> None:
     assert "notifications" in on(["services/shared/src/getaudits_shared/mail.py"])
     # T24: its consumer runs in the end to end stack.
     assert "e2e" in found
+
+
+def test_workflows_service_change_runs_its_job() -> None:
+    # 009 T2: the workflows service has its own job; its image job comes with T6
+    assert on(["services/workflows/src/getaudits_workflows/app.py"]) == {"workflows"}
+    assert "workflows" in on(["services/shared/src/getaudits_shared/outbox.py"])

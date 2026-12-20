@@ -20,6 +20,7 @@ members = [
     "getaudits-reports",
     "getaudits-schedules",
     "getaudits-shared",
+    "getaudits-workflows",
 ]
 
 [[package]]
@@ -527,6 +528,7 @@ dev = [
     { name = "getaudits-reports" },
     { name = "getaudits-schedules" },
     { name = "getaudits-shared" },
+    { name = "getaudits-workflows" },
     { name = "httpx2" },
     { name = "pytest" },
     { name = "ruff" },
@@ -546,6 +548,7 @@ dev = [
     { name = "getaudits-reports", editable = "services/reports" },
     { name = "getaudits-schedules", editable = "services/schedules" },
     { name = "getaudits-shared", editable = "services/shared" },
+    { name = "getaudits-workflows", editable = "services/workflows" },
     { name = "httpx2" },
     { name = "pytest" },
     { name = "ruff" },
@@ -879,6 +882,39 @@ requires-dist = [
     { name = "pydantic-settings" },
     { name = "pyjwt", extras = ["crypto"] },
     { name = "tzdata" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[[package]]
+name = "getaudits-workflows"
+version = "0.1.0"
+source = { editable = "services/workflows" }
+dependencies = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "getaudits-shared" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "getaudits-shared", editable = "services/shared" },
+    { name = "psycopg", extras = ["binary"] },
+    { name = "uvicorn" },
 ]
 
 [package.metadata.requires-dev]

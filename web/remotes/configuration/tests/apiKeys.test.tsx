@@ -166,6 +166,20 @@ describe("API keys", () => {
     expect(document.body.textContent).not.toContain(SECRET);
   });
 
+  it("keeps Create off when the limits cannot be loaded, until they load again", async () => {
+    // CodeAnt on #403: an empty limit means every company, so a failed load must not allow one.
+    const { platform, user } = setup();
+    platform.failNext("GET", "/api/platform/companies", () => problem(503, "unavailable", "Try later"));
+    await user.click(await screen.findByRole("button", { name: "New API key" }));
+    const dialog = await screen.findByRole("dialog", { name: "New API key" });
+    expect(await within(dialog).findByText(/Companies and locations could not be loaded/)).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Create key" })).toHaveProperty("disabled", true);
+    expect(within(dialog).queryByRole("combobox", { name: /Limit to companies/ })).toBeNull();
+    await user.click(within(dialog).getByRole("button", { name: "Try again" }));
+    expect(await within(dialog).findByRole("combobox", { name: /Limit to companies/ })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Create key" })).toHaveProperty("disabled", false);
+  });
+
   it("shows a taken name on the field", async () => {
     const { platform, user } = setup();
     platform.failNext("POST", "/api/platform/api-keys", () => problem(409, "name_taken", "Another active key has this name"));

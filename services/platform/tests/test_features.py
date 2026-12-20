@@ -213,3 +213,25 @@ def test_extras_round_trip_through_grants():
     assert grants_for(levels, {"feat:schedules": ["nope"]})["feat:schedules"][0] == (
         "schedule:portal:nope"
     )
+
+
+def test_009_workflow_rows_are_live_with_their_ceilings():
+    """009 T1: workflows are set up by Full users; approvals are decided by Full or Lite."""
+    rows = {r.feature: r for r in CATALOGUE}
+    workflows, approvals = rows["feat:workflows"], rows["feat:approvals"]
+    assert not workflows.coming_soon and not approvals.coming_soon
+    assert workflows.ceiling == {"FULL": "full", "LITE": "off", "GUEST": "off"}
+    assert approvals.ceiling == {"FULL": "full", "LITE": "edit", "GUEST": "off"}
+    assert "workflow:portal:archive" in SYSTEM_GRANTS["FULL"]["feat:workflows"]
+    assert "feat:workflows" not in SYSTEM_GRANTS["LITE"]
+    assert SYSTEM_GRANTS["LITE"]["feat:approvals"] == (
+        "approval:portal:create",
+        "approval:portal:edit",
+        "approval:portal:view",
+    )
+    assert "feat:approvals" not in SYSTEM_GRANTS["GUEST"]
+    assert tier_violations("GUEST", {"feat:approvals": ["approval:portal:view"]}) == [
+        ("feat:approvals", "approval:portal:view", "above_licence")
+    ]
+    assert SERVICE_ROWS["workflows"] == ("feat:workflows", "feat:approvals")
+    assert SERVICE_DIMENSIONS["workflows"] == SERVICE_DIMENSIONS["audits"]

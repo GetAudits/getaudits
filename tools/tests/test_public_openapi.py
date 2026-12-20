@@ -119,8 +119,26 @@ def test_against_fails_on_a_breaking_change(tmp_path, document, capsys) -> None:
 def test_merge_refuses_a_path_in_two_services() -> None:
     part = {"paths": {"/v1/x": {"get": {"responses": {}}}}, "components": {"schemas": {}}}
     with pytest.raises(ValueError, match="served by both a and b"):
-        public_openapi.merge([("a", part), ("b", part)])
+        public_openapi.merge([("a", part), ("b", part)], route=lambda _: "a")
     one = {"paths": {}, "components": {"schemas": {"S": {"type": "string"}}}}
     two = {"paths": {}, "components": {"schemas": {"S": {"type": "integer"}}}}
     with pytest.raises(ValueError, match="schema S differs"):
         public_openapi.merge([("a", one), ("b", two)])
+
+
+def test_merge_refuses_a_path_the_gateway_sends_elsewhere() -> None:
+    """CodeAnt on #403: a platform path under /v1/audits would be served by the audits app."""
+    part = {"paths": {"/v1/audits/extra": {"get": {"responses": {}}}}, "components": {}}
+    with pytest.raises(ValueError, match="declared by platform but routed to audits"):
+        public_openapi.merge([("platform", part)])
+
+
+def test_merge_refuses_a_service_error_of_another_shape() -> None:
+    """CodeAnt on #403: a service's own `Error` is not silently replaced by the shared one."""
+    own = {"paths": {}, "components": {"schemas": {"Error": {"type": "string"}}}}
+    with pytest.raises(ValueError, match="not the shared error shape"):
+        public_openapi.merge([("a", own)])
+    shared = {"paths": {}, "components": {"schemas": {"Error": public_openapi.ERROR_SCHEMA}}}
+    assert public_openapi.merge([("a", shared)])["components"]["schemas"]["Error"] == (
+        public_openapi.ERROR_SCHEMA
+    )

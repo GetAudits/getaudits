@@ -93,11 +93,22 @@ def _error_responses(operation: dict[str, Any]) -> dict[str, Any]:
     return {**operation, "responses": dict(sorted(responses.items()))}
 
 
-def merge(parts: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+def _route(path: str) -> str | None:
+    from getaudits_platform.authorizer import service_for
+
+    return service_for(path.split("{")[0].rstrip("/"))
+
+
+def merge(
+    parts: list[tuple[str, dict[str, Any]]],
+    route: Callable[[str], str | None] = _route,
+) -> dict[str, Any]:
     """One OpenAPI 3.1 document from the services' documents.
 
-    A path in two services, or one schema name with two different bodies, is an error: the
-    gateway sends each path to one service (plan A4), and a client sees one schema per name.
+    A path in two services, a path the gateway sends to another service, one schema name with
+    two different bodies, or a service `Error` that is not the shared one is an error: the
+    gateway sends each path to one service by its prefix (plan A4), and a client sees one schema
+    per name (CodeAnt on #403).
     """
     paths: dict[str, Any] = {}
     schemas: dict[str, Any] = {}
@@ -106,11 +117,15 @@ def merge(parts: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
         for path, operations in doc.get("paths", {}).items():
             if path in paths:
                 raise ValueError(f"{path} is served by both {owner[path]} and {service}")
+            if route(path) != service:
+                raise ValueError(f"{path} is declared by {service} but routed to {route(path)}")
             paths[path] = {method: _error_responses(op) for method, op in operations.items()}
             owner[path] = service
         for name, body in doc.get("components", {}).get("schemas", {}).items():
             if name in FASTAPI_ERRORS:
                 continue
+            if name == "Error" and body != ERROR_SCHEMA:
+                raise ValueError(f"schema Error of {service} is not the shared error shape")
             if name in schemas and schemas[name] != body:
                 raise ValueError(f"schema {name} differs between services ({service})")
             schemas[name] = body

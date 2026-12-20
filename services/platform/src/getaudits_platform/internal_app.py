@@ -80,16 +80,28 @@ async def recipients(cur: AsyncCursor, args: dict[str, Any]) -> list[dict[str, A
 
 async def user(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
     user_id = _one_id(args, "user_id", required=True)
+    # 009 T3: the manager and the active roles too, for approval workflows that name the
+    # submitter's manager or limit to submitter roles (FR-009-02).
     await cur.execute(
-        "SELECT u.id, u.name, u.email, (u.status = 1 AND (u.licence_expires_at IS NULL"
-        " OR u.licence_expires_at > now())) AS active FROM platform.users u"
-        " WHERE u.id = %s",
+        "SELECT u.id, u.name, u.email, u.reports_to_user_id, (u.status = 1 AND"
+        " (u.licence_expires_at IS NULL OR u.licence_expires_at > now())) AS active,"
+        " ARRAY(SELECT ur.role_id FROM platform.user_roles ur"
+        "   JOIN platform.roles r ON r.id = ur.role_id AND r.status = 1"
+        "   WHERE ur.user_id = u.id ORDER BY ur.role_id) AS role_ids"
+        " FROM platform.users u WHERE u.id = %s",
         (user_id,),
     )
     row = await cur.fetchone()
     if row is None:
         raise InternalRefusal("not_found", "No such user.")
-    return {"id": row["id"], "name": row["name"], "email": row["email"], "active": row["active"]}
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "email": row["email"],
+        "active": row["active"],
+        "manager_id": row["reports_to_user_id"],
+        "role_ids": [str(r) for r in row["role_ids"]],
+    }
 
 
 async def place(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:

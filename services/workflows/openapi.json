@@ -1,0 +1,1692 @@
+{
+  "components": {
+    "schemas": {
+      "ApprovalItem": {
+        "properties": {
+          "approverIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverids",
+            "type": "array"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "title": "Dueat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "audit",
+              "action"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "levelStartedAt": {
+            "format": "date-time",
+            "title": "Levelstartedat",
+            "type": "string"
+          },
+          "levels": {
+            "title": "Levels",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "recordId": {
+            "title": "Recordid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "submittedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedby"
+          },
+          "submittedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedbyname"
+          },
+          "workflowId": {
+            "title": "Workflowid",
+            "type": "string"
+          },
+          "workflowName": {
+            "title": "Workflowname",
+            "type": "string"
+          },
+          "youApprove": {
+            "description": "The caller is one of the current level's approvers",
+            "title": "Youapprove",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "recordId",
+          "reference",
+          "workflowId",
+          "workflowName",
+          "status",
+          "level",
+          "levels",
+          "approverIds",
+          "submittedBy",
+          "submittedByName",
+          "startedAt",
+          "levelStartedAt",
+          "dueAt",
+          "overdue",
+          "youApprove"
+        ],
+        "title": "ApprovalItem",
+        "type": "object"
+      },
+      "ApprovalOut": {
+        "properties": {
+          "approverIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverids",
+            "type": "array"
+          },
+          "canDecide": {
+            "title": "Candecide",
+            "type": "boolean"
+          },
+          "chain": {
+            "items": {
+              "$ref": "#/components/schemas/getaudits_workflows__routes__approvals__LevelOut"
+            },
+            "title": "Chain",
+            "type": "array"
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decidedat"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "title": "Dueat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "audit",
+              "action"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "levelStartedAt": {
+            "format": "date-time",
+            "title": "Levelstartedat",
+            "type": "string"
+          },
+          "levels": {
+            "title": "Levels",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "recordId": {
+            "title": "Recordid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "submittedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedby"
+          },
+          "submittedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedbyname"
+          },
+          "workflowId": {
+            "title": "Workflowid",
+            "type": "string"
+          },
+          "workflowName": {
+            "title": "Workflowname",
+            "type": "string"
+          },
+          "youApprove": {
+            "description": "The caller is one of the current level's approvers",
+            "title": "Youapprove",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "recordId",
+          "reference",
+          "workflowId",
+          "workflowName",
+          "status",
+          "level",
+          "levels",
+          "approverIds",
+          "submittedBy",
+          "submittedByName",
+          "startedAt",
+          "levelStartedAt",
+          "dueAt",
+          "overdue",
+          "youApprove",
+          "decidedAt",
+          "chain",
+          "steps",
+          "canDecide"
+        ],
+        "title": "ApprovalOut",
+        "type": "object"
+      },
+      "ApprovalPage": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "counts"
+        ],
+        "title": "ApprovalPage",
+        "type": "object"
+      },
+      "Counts": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "integer"
+          },
+          "all": {
+            "title": "All",
+            "type": "integer"
+          },
+          "audit": {
+            "title": "Audit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "all",
+          "audit",
+          "action"
+        ],
+        "title": "Counts",
+        "type": "object"
+      },
+      "DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "signatureKey": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signaturekey"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LevelIn": {
+        "additionalProperties": false,
+        "properties": {
+          "approverRoleIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Approverroleids",
+            "type": "array"
+          },
+          "approverUserIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Approveruserids",
+            "type": "array"
+          },
+          "dueHours": {
+            "maximum": 720.0,
+            "minimum": 1.0,
+            "title": "Duehours",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "one",
+            "enum": [
+              "one",
+              "all"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "requireSignature": {
+            "default": false,
+            "title": "Requiresignature",
+            "type": "boolean"
+          },
+          "submitterManager": {
+            "default": false,
+            "title": "Submittermanager",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dueHours"
+        ],
+        "title": "LevelIn",
+        "type": "object"
+      },
+      "MeOut": {
+        "description": "Who called, as the access grant says.",
+        "properties": {
+          "tenantId": {
+            "title": "Tenantid",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          },
+          "userName": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "userName",
+          "tenantId"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      },
+      "Page_WorkflowOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[WorkflowOut]",
+        "type": "object"
+      },
+      "StepOut": {
+        "properties": {
+          "approverId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approverid"
+          },
+          "approverName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvername"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "title": "Decidedat",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "rejected",
+              "skipped"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "signatureUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the signature, valid 5 minutes",
+            "title": "Signatureurl"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "approverId",
+          "approverName",
+          "decision",
+          "comment",
+          "decidedAt",
+          "signatureUrl"
+        ],
+        "title": "StepOut",
+        "type": "object"
+      },
+      "UploadForm": {
+        "description": "Post the PNG as multipart form data to `url` with these fields, the file last.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "fields",
+          "key"
+        ],
+        "title": "UploadForm",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WorkflowIn": {
+        "additionalProperties": false,
+        "properties": {
+          "actionTypes": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Actiontypes",
+            "type": "array"
+          },
+          "anyFailed": {
+            "default": false,
+            "title": "Anyfailed",
+            "type": "boolean"
+          },
+          "checklistIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "companyIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Companyids",
+            "type": "array"
+          },
+          "departmentIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "audit",
+              "action"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/LevelIn"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Levels",
+            "type": "array"
+          },
+          "locationIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "priorities": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Priorities",
+            "type": "array"
+          },
+          "scoreBelow": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scorebelow"
+          },
+          "submitterRoleIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Submitterroleids",
+            "type": "array"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "levels"
+        ],
+        "title": "WorkflowIn",
+        "type": "object"
+      },
+      "WorkflowOut": {
+        "properties": {
+          "actionTypes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actiontypes",
+            "type": "array"
+          },
+          "anyFailed": {
+            "title": "Anyfailed",
+            "type": "boolean"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archivedat"
+          },
+          "checklistIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklistids",
+            "type": "array"
+          },
+          "companyIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Companyids",
+            "type": "array"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdbyname"
+          },
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "audit",
+              "action"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/getaudits_workflows__routes__workflows__LevelOut"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "locationIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locationids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pendingCount": {
+            "title": "Pendingcount",
+            "type": "integer"
+          },
+          "priorities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Priorities",
+            "type": "array"
+          },
+          "scoreBelow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scorebelow"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitterRoleIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Submitterroleids",
+            "type": "array"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "updatedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedbyname"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "companyIds",
+          "locationIds",
+          "checklistIds",
+          "departmentIds",
+          "submitterRoleIds",
+          "scoreBelow",
+          "anyFailed",
+          "priorities",
+          "actionTypes",
+          "levels",
+          "status",
+          "version",
+          "pendingCount",
+          "createdByName",
+          "createdAt",
+          "updatedByName",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "title": "WorkflowOut",
+        "type": "object"
+      },
+      "getaudits_workflows__routes__approvals__LevelOut": {
+        "properties": {
+          "approverRoleIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverroleids",
+            "type": "array"
+          },
+          "approverUserIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approveruserids",
+            "type": "array"
+          },
+          "dueHours": {
+            "title": "Duehours",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "one",
+              "all"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "requireSignature": {
+            "title": "Requiresignature",
+            "type": "boolean"
+          },
+          "submitterManager": {
+            "title": "Submittermanager",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position",
+          "approverUserIds",
+          "approverRoleIds",
+          "submitterManager",
+          "mode",
+          "dueHours",
+          "requireSignature"
+        ],
+        "title": "LevelOut",
+        "type": "object"
+      },
+      "getaudits_workflows__routes__workflows__LevelOut": {
+        "properties": {
+          "approverRoleIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverroleids",
+            "type": "array"
+          },
+          "approverUserIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approveruserids",
+            "type": "array"
+          },
+          "dueHours": {
+            "title": "Duehours",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "requireSignature": {
+            "title": "Requiresignature",
+            "type": "boolean"
+          },
+          "submitterManager": {
+            "title": "Submittermanager",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position",
+          "approverUserIds",
+          "approverRoleIds",
+          "submitterManager",
+          "mode",
+          "dueHours",
+          "requireSignature"
+        ],
+        "title": "LevelOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "GetAudits workflows service",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/workflows/approvals": {
+      "get": {
+        "operationId": "list_approvals_api_workflows_approvals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tab",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "audit",
+                "action"
+              ],
+              "title": "Tab",
+              "type": "string"
+            }
+          },
+          {
+            "description": "me: I approve; none: I do not approve; any: both",
+            "in": "query",
+            "name": "approver",
+            "required": false,
+            "schema": {
+              "default": "any",
+              "description": "me: I approve; none: I do not approve; any: both",
+              "enum": [
+                "me",
+                "none",
+                "any"
+              ],
+              "title": "Approver",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pending approvals the caller may see, with counts per tab (FR-009-05)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/approvals/record/{kind}/{record_id}": {
+      "get": {
+        "operationId": "record_approval_api_workflows_approvals_record__kind___record_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "audit",
+                "action"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The latest approval of an audit or action, for its approval panel",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/approvals/{approval_id}": {
+      "get": {
+        "operationId": "get_approval_api_workflows_approvals__approval_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One approval with its chain and history",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/approvals/{approval_id}/decision": {
+      "post": {
+        "operationId": "decide_api_workflows_approvals__approval_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve or reject the current level (FR-009-06; AC-009-01 to 03)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/approvals/{approval_id}/signature": {
+      "post": {
+        "operationId": "signature_upload_api_workflows_approvals__approval_id__signature_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadForm"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A presigned form to upload the caller's signature for this level (plan A5)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/workflows/health": {
+      "get": {
+        "operationId": "health_api_workflows_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Api Workflows Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness check, no auth and no database"
+      }
+    },
+    "/api/workflows/me": {
+      "get": {
+        "operationId": "me_api_workflows_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The caller, as the access grant names them"
+      }
+    },
+    "/api/workflows/workflows": {
+      "get": {
+        "operationId": "list_workflows_api_workflows_workflows_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "audit",
+              "enum": [
+                "audit",
+                "action"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_WorkflowOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List workflows of a kind, active or archived",
+        "tags": [
+          "workflows"
+        ]
+      },
+      "post": {
+        "operationId": "create_workflow_api_workflows_workflows_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a workflow",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/api/workflows/workflows/{workflow_id}": {
+      "get": {
+        "operationId": "get_workflow_api_workflows_workflows__workflow_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get a workflow",
+        "tags": [
+          "workflows"
+        ]
+      },
+      "put": {
+        "operationId": "edit_workflow_api_workflows_workflows__workflow_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace a workflow; running approvals keep their chain (BR-009-02)",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/api/workflows/workflows/{workflow_id}/archive": {
+      "post": {
+        "operationId": "archive_workflow_api_workflows_workflows__workflow_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive a workflow; running approvals carry on (BR-009-02)",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/api/workflows/workflows/{workflow_id}/restore": {
+      "post": {
+        "operationId": "restore_workflow_api_workflows_workflows__workflow_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore an archived workflow",
+        "tags": [
+          "workflows"
+        ]
+      }
+    }
+  }
+}

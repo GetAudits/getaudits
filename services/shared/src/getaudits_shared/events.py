@@ -40,6 +40,15 @@ ROUTES: dict[str, tuple[str, ...]] = {
     "report.ready": ("notifications",),
     # reports makes its current PDFs again when report settings change (006 T21).
     "report.settings_changed": ("reports",),
+    # 009 (plan A2). Known now so producers can send them; each consumer joins when its consumer
+    # app exists. Approvals: workflows to audits, actions, notifications and analytics (group 1).
+    "approval.started": (),
+    "approval.decided": (),
+    # Evidence files: audits and actions to the media gallery (group 2).
+    "media.added": (),
+    "media.removed": (),
+    # Every service's activity log entry, to the platform's audit trail (group 4).
+    "activity.recorded": (),
 }
 SERVICES: tuple[str, ...] = tuple(sorted({s for targets in ROUTES.values() for s in targets}))
 
