@@ -11,7 +11,7 @@ from getaudits_shared.access_grant import GrantVerifier, LocalSigner, jwks_of
 from getaudits_shared.db import make_pool
 from psycopg import sql
 
-ARN = "arn:aws:execute-api:eu-west-2:123456789012:abc123/v1/GET/audits"
+ARN = "arn:aws:execute-api:test-region-1:123456789012:abc123/v1/GET/audits"
 KEYS = "/api/platform/api-keys"
 # The test connection is the superuser, which row-level security does not limit: select by id.
 LAST_USED = "SELECT last_used_at FROM platform.api_keys WHERE id = %s"

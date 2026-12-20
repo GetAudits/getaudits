@@ -696,6 +696,8 @@ jobs:
       REPOSITORY: ${{ vars.PLATFORM_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.PLATFORM_MIGRATE_FUNCTION }}
       API_FUNCTION: ${{ vars.PLATFORM_API_FUNCTION }}
+      PUBLIC_FUNCTION: ${{ vars.PLATFORM_PUBLIC_FUNCTION }}
+      AUTHORIZER_FUNCTION: ${{ vars.PLATFORM_AUTHORIZER_FUNCTION }}
       INTERNAL_FUNCTION: ${{ vars.PLATFORM_INTERNAL_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
@@ -728,6 +730,17 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$API_FUNCTION"
+      # 011 T10: the public API function (public-api stack); skipped until its name is set.
+      - name: Move the public API function to the new image
+        if: env.PUBLIC_FUNCTION != ''
+        run: |
+          aws lambda update-function-code --function-name "$PUBLIC_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$PUBLIC_FUNCTION"
+      - name: Move the public API authorizer to the new image
+        if: env.AUTHORIZER_FUNCTION != ''
+        run: |
+          aws lambda update-function-code --function-name "$AUTHORIZER_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$AUTHORIZER_FUNCTION"
       - name: Move the internal function to the new image
         run: |
           aws lambda update-function-code --function-name "$INTERNAL_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -796,6 +809,7 @@ jobs:
       REPOSITORY: ${{ vars.SCHEDULES_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.SCHEDULES_MIGRATE_FUNCTION }}
       API_FUNCTION: ${{ vars.SCHEDULES_API_FUNCTION }}
+      PUBLIC_FUNCTION: ${{ vars.SCHEDULES_PUBLIC_FUNCTION }}
       EXTEND_FUNCTION: ${{ vars.SCHEDULES_EXTEND_FUNCTION }}
       RELAY_FUNCTION: ${{ vars.SCHEDULES_RELAY_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.SCHEDULES_CONSUMER_FUNCTION }}
@@ -830,6 +844,12 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$API_FUNCTION"
+      # 011 T10: the public API function (public-api stack); skipped until its name is set.
+      - name: Move the public API function to the new image
+        if: env.PUBLIC_FUNCTION != ''
+        run: |
+          aws lambda update-function-code --function-name "$PUBLIC_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$PUBLIC_FUNCTION"
       - name: Move the daily extension to the new image
         run: |
           aws lambda update-function-code --function-name "$EXTEND_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -856,6 +876,7 @@ jobs:
       REPOSITORY: ${{ vars.AUDITS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.AUDITS_MIGRATE_FUNCTION }}
       API_FUNCTION: ${{ vars.AUDITS_API_FUNCTION }}
+      PUBLIC_FUNCTION: ${{ vars.AUDITS_PUBLIC_FUNCTION }}
       RELAY_FUNCTION: ${{ vars.AUDITS_RELAY_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.AUDITS_CONSUMER_FUNCTION }}
       INTERNAL_FUNCTION: ${{ vars.AUDITS_INTERNAL_FUNCTION }}
@@ -890,6 +911,12 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$API_FUNCTION"
+      # 011 T10: the public API function (public-api stack); skipped until its name is set.
+      - name: Move the public API function to the new image
+        if: env.PUBLIC_FUNCTION != ''
+        run: |
+          aws lambda update-function-code --function-name "$PUBLIC_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$PUBLIC_FUNCTION"
       - name: Move the event relay to the new image
         run: |
           aws lambda update-function-code --function-name "$RELAY_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -916,6 +943,7 @@ jobs:
       REPOSITORY: ${{ vars.ACTIONS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.ACTIONS_MIGRATE_FUNCTION }}
       API_FUNCTION: ${{ vars.ACTIONS_API_FUNCTION }}
+      PUBLIC_FUNCTION: ${{ vars.ACTIONS_PUBLIC_FUNCTION }}
       RELAY_FUNCTION: ${{ vars.ACTIONS_RELAY_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.ACTIONS_CONSUMER_FUNCTION }}
       REMINDERS_FUNCTION: ${{ vars.ACTIONS_REMINDERS_FUNCTION }}
@@ -950,6 +978,12 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$API_FUNCTION"
+      # 011 T10: the public API function (public-api stack); skipped until its name is set.
+      - name: Move the public API function to the new image
+        if: env.PUBLIC_FUNCTION != ''
+        run: |
+          aws lambda update-function-code --function-name "$PUBLIC_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$PUBLIC_FUNCTION"
       - name: Move the event relay to the new image
         run: |
           aws lambda update-function-code --function-name "$RELAY_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1479,6 +1513,7 @@ jobs:
       REPOSITORY: ${{ vars.ANALYTICS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.ANALYTICS_MIGRATE_FUNCTION }}
       API_FUNCTION: ${{ vars.ANALYTICS_API_FUNCTION }}
+      PUBLIC_FUNCTION: ${{ vars.ANALYTICS_PUBLIC_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.ANALYTICS_CONSUMER_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
@@ -1511,6 +1546,12 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$API_FUNCTION"
+      # 011 T10: the public API function (public-api stack); skipped until its name is set.
+      - name: Move the public API function to the new image
+        if: env.PUBLIC_FUNCTION != ''
+        run: |
+          aws lambda update-function-code --function-name "$PUBLIC_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$PUBLIC_FUNCTION"
       - name: Move the event consumer to the new image
         run: |
           aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null

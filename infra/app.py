@@ -29,6 +29,7 @@ from stacks.events import EventsStack
 from stacks.forms import FormsStack
 from stacks.notifications import NotificationsStack
 from stacks.platform import PlatformStack
+from stacks.public_api import PublicApiStack
 from stacks.reports import ReportsStack
 from stacks.schedules import SchedulesStack
 
@@ -159,7 +160,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         image_tag=tags["notifications"],
         env=env,
     )
-    AnalyticsStack(
+    analytics = AnalyticsStack(
         app,
         f"getaudits-{stage}-analytics",
         base=base,
@@ -170,6 +171,22 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         events=events,
         stage=stage,
         image_tag=tags["analytics"],
+        env=env,
+    )
+    # Public API v1 (011 T10): its own REST API, authorizer and a function per service.
+    PublicApiStack(
+        app,
+        f"getaudits-{stage}-public-api",
+        base=base,
+        platform=platform,
+        services={
+            "platform": platform,
+            "audits": audits,
+            "actions": actions,
+            "schedules": schedules,
+            "analytics": analytics,
+        },
+        stage=stage,
         env=env,
     )
     cdk.Tags.of(app).add("project", "getaudits")

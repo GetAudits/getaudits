@@ -67,6 +67,12 @@ Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the 
 | `ANALYTICS_API_FUNCTION` | `getaudits-dev-analytics-api` | analytics stack output `ApiFunctionName` |
 | `ANALYTICS_MIGRATE_FUNCTION` | `getaudits-dev-analytics-migrate` | analytics stack output `MigrateFunctionName` |
 | `ANALYTICS_CONSUMER_FUNCTION` | `getaudits-dev-analytics-consumer` | analytics stack output `ConsumerFunctionName` |
+| `PLATFORM_PUBLIC_FUNCTION` | `getaudits-dev-public-platform-public` | public-api stack output `PlatformPublicFunctionName` (feature 011; leave unset until that stack exists) |
+| `PLATFORM_AUTHORIZER_FUNCTION` | `getaudits-dev-public-authorizer` | public-api stack output `AuthorizerFunctionName` (feature 011; leave unset until that stack exists) |
+| `AUDITS_PUBLIC_FUNCTION` | `getaudits-dev-public-audits-public` | public-api stack output `AuditsPublicFunctionName` (feature 011; leave unset until that stack exists) |
+| `ACTIONS_PUBLIC_FUNCTION` | `getaudits-dev-public-actions-public` | public-api stack output `ActionsPublicFunctionName` (feature 011; leave unset until that stack exists) |
+| `SCHEDULES_PUBLIC_FUNCTION` | `getaudits-dev-public-schedules-public` | public-api stack output `SchedulesPublicFunctionName` (feature 011; leave unset until that stack exists) |
+| `ANALYTICS_PUBLIC_FUNCTION` | `getaudits-dev-public-analytics-public` | public-api stack output `AnalyticsPublicFunctionName` (feature 011; leave unset until that stack exists) |
 | `REVIEW_BOT` | `on` to start the review bot (optional; it spends Actions minutes on every pull request) | your decision, with the secret `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` |
 
 Once `AWS_DEPLOY_ROLE_ARN` is set, a push to `main` also runs the checks the deploys depend on in `ci.yml`; before that, a push to `main` runs nothing (the pull request already ran every check).

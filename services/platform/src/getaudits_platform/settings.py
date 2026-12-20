@@ -17,8 +17,9 @@ class PlatformSettings(BaseServiceSettings):
     access_signer: str = ""
     access_key_file: str = ""
     access_kms_key_id: str = ""
-    # 011 plan A6: the public API usage plan new keys join; empty on the local stack and in tests.
-    public_api_usage_plan_id: str = ""
+    # 011 plan A6: the name of the public API usage plan new keys join (`getaudits-<stage>-public`,
+    # made by the public-api stack); empty on the local stack and in tests.
+    public_api_usage_plan: str = ""
 
 
 def identity_from(settings: BaseServiceSettings | None) -> IdentityProvider | None:
@@ -53,9 +54,9 @@ def grant_signer_from(settings: BaseServiceSettings | None) -> Signer | None:
 
 def gateway_keys_from(settings: BaseServiceSettings | None) -> GatewayKeys:
     """API Gateway key registration when a usage plan is configured (011 plan A6), else none."""
-    if isinstance(settings, PlatformSettings) and settings.public_api_usage_plan_id:
+    if isinstance(settings, PlatformSettings) and settings.public_api_usage_plan:
         import boto3
 
         client = boto3.client("apigateway", region_name=settings.region)
-        return ApiGatewayKeys(client, settings.public_api_usage_plan_id)
+        return ApiGatewayKeys(client, settings.public_api_usage_plan)
     return NoGatewayKeys()

@@ -63,6 +63,9 @@ class ServiceStack(Stack):
         self._package = package
         self._image_tag = image_tag
         self._proxy_group = proxy_group
+        # For the public-api stack, which runs this service's image as its public function.
+        self.image_tag = image_tag
+        self.proxy_group = proxy_group
 
         # In the base stack, so the first image can be pushed before this stack is created.
         self.repository = repository
@@ -189,6 +192,10 @@ class ServiceStack(Stack):
         CfnOutput(self, "ApiDomain", value=api_domain)
         CfnOutput(self, "ApiFunctionName", value=self.api_function.function_name)
         CfnOutput(self, "MigrateFunctionName", value=self.migrate_function.function_name)
+
+    def app_database_url(self) -> str:
+        """The `<service>_app` connection URL through this service's proxy."""
+        return self._app_database_url()
 
     def _app_database_url(self) -> str:
         password = self.app_secret.secret_value_from_json("password").unsafe_unwrap()
