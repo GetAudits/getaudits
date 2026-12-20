@@ -110,7 +110,7 @@ Audits, actions and schedules produce a lot of results. One audit tells a site m
 
 - **FR-007-30** The analytics service keeps its own copy of what it needs (ADR-002): a row per submitted audit, a row per answer, a row per action, built from `audit.started`, `audit.submitted`, `audit.reopened`, `audit.archived` and `action.changed`, and the submitted audit's answers read once through the audits internal function. A reopened or archived audit leaves analytics until it is submitted again or restored.
 - **FR-007-31** Schedule figures come from the schedules service through an internal function at the time the page asks (FR-007-37); analytics keeps no copy of occurrences.
-- **FR-007-32** Location tags, custom field values and the list of locations (for "not audited") come from the platform internal function (FR-007-38).
+- **FR-007-32** Location tags and the list of locations (for "not audited") come from the platform internal function (FR-007-38); custom field answers come from the audit facts.
 - **FR-007-33** A backfill command loads every submitted audit and every action that existed before analytics was turned on, per tenant, safely repeatable.
 
 ### Changes to other modules
@@ -119,7 +119,7 @@ Audits, actions and schedules produce a lot of results. One audit tells a site m
 - **FR-007-35** Audits (005): an internal function lists submitted audit ids per tenant in pages, for the backfill.
 - **FR-007-36** Actions (006): a reminder endpoint resends the assignment email to an action's assignees, at most once per hour per action, writing the activity log.
 - **FR-007-37** Schedules (004): an internal function returns occurrence counts (planned, completed on time, completed late, missed, skipped) grouped by location or checklist and by day, week or month, for a tenant and period, and each user's next occurrences.
-- **FR-007-38** Platform (002): an internal function returns a tenant's locations with company, tags, custom field values and status, filtered by ids, tags or custom field values.
+- **FR-007-38** Platform (002): an internal function returns a tenant's locations with company, tags and status, filtered by ids or tags. (Custom field values are answers on audits, not location data; changed in T6.)
 
 ### Access
 

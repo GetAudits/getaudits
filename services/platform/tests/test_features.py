@@ -78,9 +78,9 @@ def test_checklists_row_is_live_with_the_003_ceilings():
 
 def test_rows_of_modules_not_built_are_coming_soon_and_not_grantable():
     soon = [r for r in CATALOGUE if r.coming_soon]
-    assert {"feat:dashboards", "feat:audit_types"} <= {r.feature for r in soon}
-    violations = tier_violations("FULL", {"feat:dashboards": ["dashboard:portal:view"]})
-    assert violations == [("feat:dashboards", "dashboard:portal:view", "coming_soon")]
+    assert {"feat:audit_types", "feat:settings"} <= {r.feature for r in soon}
+    violations = tier_violations("FULL", {"feat:audit_types": ["audit_type:portal:view"]})
+    assert violations == [("feat:audit_types", "audit_type:portal:view", "coming_soon")]
 
 
 def test_006_rows_are_live_with_their_ceilings_and_extras():
