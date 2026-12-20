@@ -184,6 +184,10 @@ export type Condition = {
  */
 export type Content = {
     /**
+     * Kind
+     */
+    kind?: 'audit' | 'incident';
+    /**
      * Pages
      */
     pages?: Array<Page>;
@@ -296,6 +300,10 @@ export type DropdownQuestion = {
      * Id
      */
     id: string;
+    /**
+     * Incidentrole
+     */
+    incidentRole?: 'category' | 'severity' | 'classification' | null;
     /**
      * Links
      */
@@ -1012,6 +1020,10 @@ export type SingleChoiceQuestion = {
      * Id
      */
     id: string;
+    /**
+     * Incidentrole
+     */
+    incidentRole?: 'category' | 'severity' | 'classification' | null;
     /**
      * Links
      */
