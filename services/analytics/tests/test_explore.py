@@ -339,3 +339,28 @@ def test_explore_needs_analytics_access(api, db_rows, tenant, services):
     headers = api.as_user(tenant, actions=())
     for path in ("/dashboard/questions", "/summary", "/trends"):
         assert get(api, tenant, path, headers=headers).status_code == 403
+
+
+def test_default_period_includes_audits_already_dated_tomorrow_east_of_utc(
+    api, db_rows, tenant, services
+):
+    """At 12:00 UTC on 6 January it is already 7 January in some zones; an audit dated then
+    is counted, and the period still starts 30 days back from the date it ends on."""
+    seed(db_rows, tenant)
+    a6 = audit(db_rows, tenant, SITE_1, "2027-01-07", 0, failed=1, report="AUD-6")
+    answer(db_rows, tenant, a6, "q2", ["No"], failed=True, score=0, max_score=1)
+    res = get(api, tenant, "/dashboard/questions")
+    assert res.status_code == 200, res.text
+    q2 = next(item for item in res.json()["items"] if item["questionId"] == "q2")
+    assert (q2["answered"], q2["failed"]) == (3, 2)
+
+
+def test_default_period_ends_on_the_utc_date_without_later_audits(api, db_rows, tenant, services):
+    """No audit is dated after 6 January, so the period is 8 December to 6 January and an
+    audit dated 7 December stays out."""
+    seed(db_rows, tenant)
+    old = audit(db_rows, tenant, SITE_1, "2026-12-07", 0, failed=1, report="AUD-7")
+    answer(db_rows, tenant, old, "q2", ["No"], failed=True, score=0, max_score=1)
+    res = get(api, tenant, "/dashboard/questions")
+    q2 = next(item for item in res.json()["items"] if item["questionId"] == "q2")
+    assert (q2["answered"], q2["failed"]) == (2, 1)

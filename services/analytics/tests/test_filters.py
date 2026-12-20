@@ -70,3 +70,16 @@ def test_a_period_ends_after_it_starts_and_spans_at_most_366_days():
 )
 def test_bad_values_are_refused(query):
     assert code(query) == "invalid_filter"
+
+
+def test_today_is_the_latest_date_any_location_has_reached():
+    """An audit's date is its location's local date (005), so "today" for the default range is
+    the date in the zone furthest ahead (UTC+14): at 18:45 UTC on 20 December a site in Kolkata
+    is already on 21 December, and its audits must not drop out of the default view."""
+    from datetime import UTC, datetime
+
+    from getaudits_analytics.filters import latest_local_date
+
+    assert latest_local_date(datetime(2026, 12, 20, 18, 45, tzinfo=UTC)) == date(2026, 12, 21)
+    assert latest_local_date(datetime(2026, 12, 20, 9, 59, tzinfo=UTC)) == date(2026, 12, 20)
+    assert latest_local_date(datetime(2026, 12, 20, 10, 0, tzinfo=UTC)) == date(2026, 12, 21)
