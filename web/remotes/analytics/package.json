@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Analytics remote: the home page with its panels and layout, and the analytics pages, with one filter bar kept in the page address. Talks to the analytics service, and to the platform and forms services for the filter lists, through the host API client.",
+  "description": "Analytics remote: the home page with its panels and layout, and the analytics pages, with one filter bar kept in the page address. Talks only to the analytics service (including its /options endpoint for the filter lists), through the host API client.",
   "scripts": {
     "dev": "vite --config vite.dev.config.ts",
     "lint": "eslint .",

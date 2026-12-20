@@ -85,6 +85,12 @@ describe("analytics home", () => {
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/analytics/"));
   });
 
+  it("blocks Apply and says why when the address has dates that are not real dates", async () => {
+    setup("/analytics/?from=9999-99-99&to=9999-99-99");
+    expect((await screen.findByText("The dates in the address are not valid. Choose new dates or press Reset.")).getAttribute("role")).toBe("alert");
+    expect((screen.getByRole("button", { name: "Apply" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("picks list filters with search and All", async () => {
     const { user } = setup();
     await screen.findByText("Company:");

@@ -1,7 +1,7 @@
 import { Button, Checkbox, DateRangeField, ErrorPanel, FilterBar, SelectField } from "@getaudits/ui-kit";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Options } from "../api/generated/analytics/types.gen";
-import { MAX_DAYS, type Filters, type ListKey } from "./filters";
+import { isIsoDate, MAX_DAYS, type Filters, type ListKey } from "./filters";
 import { useFilters, useOptions } from "./useFilters";
 
 type Choice = { id: string; name: string | null };
@@ -103,8 +103,9 @@ export function FilterPanel() {
   useEffect(() => setDraft(filters), [search]);
 
   const set = (key: ListKey) => (ids: string[]) => setDraft((d) => ({ ...d, [key]: ids }));
-  const tooLong = (Date.parse(draft.to) - Date.parse(draft.from)) / 86400000 + 1 > MAX_DAYS;
-  const invalid = !draft.from || !draft.to || draft.from > draft.to || tooLong;
+  const badDate = !isIsoDate(draft.from) || !isIsoDate(draft.to);
+  const tooLong = !badDate && (Date.parse(draft.to) - Date.parse(draft.from)) / 86400000 + 1 > MAX_DAYS;
+  const invalid = badDate || draft.from > draft.to || tooLong;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!invalid) apply(draft);
@@ -119,6 +120,11 @@ export function FilterPanel() {
     <FilterBar label="Analytics filters" activeCount={active} onClear={reset}>
       <form className="an-filters" onSubmit={submit}>
         <DateRangeField label="Audit date" from={draft.from} to={draft.to} maxDays={MAX_DAYS} onChange={(r) => setDraft((d) => ({ ...d, ...r }))} />
+        {badDate ? (
+          <p className="ga-field__error" role="alert">
+            The dates in the address are not valid. Choose new dates or press Reset.
+          </p>
+        ) : null}
         {options.status === "error" && !data ? (
           <ErrorPanel title="Filter lists could not be loaded" message={options.message} onRetry={options.reload} />
         ) : null}

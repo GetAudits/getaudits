@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeCount, addDays, apiQuery, defaultFilters, readFilters, writeFilters } from "../src/filters/filters";
+import { activeCount, addDays, apiQuery, defaultFilters, readFilters, writeFilters, isIsoDate } from "../src/filters/filters";
 
 // 007 T17 (FR-007-01, 02): filters live in the page address under the service's names.
 
@@ -36,7 +36,21 @@ describe("filters in the address", () => {
   });
 
   it("counts active filters", () => {
-    expect(activeCount(new URLSearchParams("from=2026-12-01&to=2026-12-31&company=a&company=b&failedOnly=true"))).toBe(3);
-    expect(activeCount(new URLSearchParams("groupBy=location"))).toBe(0);
+    const today = "2027-01-06";
+    expect(activeCount(new URLSearchParams("from=2026-12-01&to=2026-12-31&company=a&company=b&failedOnly=true"), today)).toBe(3);
+    expect(activeCount(new URLSearchParams("groupBy=location"), today)).toBe(0);
+  });
+
+  it("does not count values that equal the defaults or are empty", () => {
+    const today = "2027-01-06";
+    expect(activeCount(new URLSearchParams("from=2026-12-08&to=2027-01-06&company=&failedOnly=false"), today)).toBe(0);
+  });
+
+  it("tells a real calendar date from anything else", () => {
+    expect(isIsoDate("2027-01-06")).toBe(true);
+    expect(isIsoDate("2027-02-30")).toBe(false);
+    expect(isIsoDate("9999-99-99")).toBe(false);
+    expect(isIsoDate("06/01/2027")).toBe(false);
+    expect(isIsoDate("")).toBe(false);
   });
 });

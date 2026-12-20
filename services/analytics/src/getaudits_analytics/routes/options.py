@@ -23,7 +23,7 @@ router = APIRouter(tags=["options"])
 MAX_FIELD_VALUES = 100
 
 
-class Choice(Camel):
+class NamedChoice(Camel):
     id: str
     name: str | None
 
@@ -41,10 +41,10 @@ class FieldChoice(Camel):
 
 
 class Options(Camel):
-    companies: list[Choice]
-    checklists: list[Choice]
+    companies: list[NamedChoice]
+    checklists: list[NamedChoice]
     locations: list[LocationChoice]
-    location_tags: list[Choice]
+    location_tags: list[NamedChoice]
     fields: list[FieldChoice]
     unavailable: list[str]
 
@@ -59,7 +59,7 @@ async def options(ctx: Context, request: Request) -> Options:
     scope = scope_sql(ctx.require(VIEW), "a")
     cur = ctx.cur
 
-    async def pairs(id_col: str, name_col: str) -> list[Choice]:
+    async def pairs(id_col: str, name_col: str) -> list[NamedChoice]:
         await cur.execute(
             sql.SQL(
                 "SELECT DISTINCT ON (a.{id}) a.{id} AS id, a.{name} AS name"
@@ -68,7 +68,7 @@ async def options(ctx: Context, request: Request) -> Options:
         )
         rows = await cur.fetchall()
         return sorted(
-            (Choice(id=r["id"], name=r["name"]) for r in rows),
+            (NamedChoice(id=r["id"], name=r["name"]) for r in rows),
             key=lambda c: ((c.name or "").lower(), c.id),
         )
 
@@ -87,7 +87,9 @@ async def options(ctx: Context, request: Request) -> Options:
     )
     await cur.execute(
         sql.SQL(
-            "SELECT f.field_id, max(f.field_name) AS name,"
+            # the name copied on the newest audit, as for companies, checklists and locations
+            "SELECT f.field_id,"
+            " (array_agg(f.field_name ORDER BY a.changed_at DESC, a.audit_id DESC))[1] AS name,"
             " array_agg(DISTINCT f.value_text) AS vals"
             " FROM analytics.audit_fields f JOIN analytics.audit_facts a"
             " ON a.tenant_id = f.tenant_id AND a.audit_id = f.audit_id"
@@ -132,7 +134,7 @@ async def options(ctx: Context, request: Request) -> Options:
         unavailable.append("platform")
         tags = {}
     location_tags = sorted(
-        (Choice(id=i, name=n) for i, n in tags.items()),
+        (NamedChoice(id=i, name=n) for i, n in tags.items()),
         key=lambda c: ((c.name or "").lower(), c.id),
     )
     return Options(

@@ -783,6 +783,29 @@
         "title": "ChecklistScore",
         "type": "object"
       },
+      "Choice": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "count",
+          "share"
+        ],
+        "title": "Choice",
+        "type": "object"
+      },
       "Column": {
         "properties": {
           "key": {
@@ -1742,6 +1765,31 @@
         "title": "MyAction",
         "type": "object"
       },
+      "NamedChoice": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "NamedChoice",
+        "type": "object"
+      },
       "OccurrenceFigures": {
         "properties": {
           "completedLate": {
@@ -1846,14 +1894,14 @@
         "properties": {
           "checklists": {
             "items": {
-              "$ref": "#/components/schemas/getaudits_analytics__routes__options__Choice"
+              "$ref": "#/components/schemas/NamedChoice"
             },
             "title": "Checklists",
             "type": "array"
           },
           "companies": {
             "items": {
-              "$ref": "#/components/schemas/getaudits_analytics__routes__options__Choice"
+              "$ref": "#/components/schemas/NamedChoice"
             },
             "title": "Companies",
             "type": "array"
@@ -1867,7 +1915,7 @@
           },
           "locationTags": {
             "items": {
-              "$ref": "#/components/schemas/getaudits_analytics__routes__options__Choice"
+              "$ref": "#/components/schemas/NamedChoice"
             },
             "title": "Locationtags",
             "type": "array"
@@ -2308,7 +2356,7 @@
           },
           "distribution": {
             "items": {
-              "$ref": "#/components/schemas/getaudits_analytics__routes__dashboard__Choice"
+              "$ref": "#/components/schemas/Choice"
             },
             "title": "Distribution",
             "type": "array"
@@ -3164,54 +3212,6 @@
           "type"
         ],
         "title": "ValidationError",
-        "type": "object"
-      },
-      "getaudits_analytics__routes__dashboard__Choice": {
-        "properties": {
-          "count": {
-            "title": "Count",
-            "type": "integer"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "share": {
-            "title": "Share",
-            "type": "number"
-          }
-        },
-        "required": [
-          "label",
-          "count",
-          "share"
-        ],
-        "title": "Choice",
-        "type": "object"
-      },
-      "getaudits_analytics__routes__options__Choice": {
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ],
-        "title": "Choice",
         "type": "object"
       }
     }

@@ -24,7 +24,7 @@ export function useFilters() {
     (extra?: Record<string, string | undefined>) => apiQuery(new URLSearchParams(search), extra),
     [search],
   );
-  return { filters, apply, reset, query, search, active: activeCount(new URLSearchParams(search)), today };
+  return { filters, apply, reset, query, search, active: activeCount(new URLSearchParams(search), today), today };
 }
 
 /** The filter lists, from the analytics service (inside the user's access). */

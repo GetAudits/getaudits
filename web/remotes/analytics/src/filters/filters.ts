@@ -77,10 +77,19 @@ export function apiQuery(params: URLSearchParams, extra: Record<string, string |
   return text ? `?${text}` : "";
 }
 
-/** How many filters differ from the defaults, for "Clear filters (n)". */
-export function activeCount(params: URLSearchParams): number {
-  let n = params.has("from") || params.has("to") ? 1 : 0;
-  for (const key of LIST_KEYS) if (params.getAll(key).length) n += 1;
-  if (params.get("failedOnly") === "true") n += 1;
+/** How many filters differ from the defaults, for "Clear filters (n)"; empty values do not count. */
+export function activeCount(params: URLSearchParams, today: string): number {
+  const filters = readFilters(params, today);
+  const base = defaultFilters(today);
+  let n = filters.from !== base.from || filters.to !== base.to ? 1 : 0;
+  for (const key of LIST_KEYS) if (filters[key].length) n += 1;
+  if (filters.failedOnly) n += 1;
   return n;
+}
+
+/** A real calendar date written YYYY-MM-DD (so 2027-02-30 and 9999-99-99 are refused). */
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }

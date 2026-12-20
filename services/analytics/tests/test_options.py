@@ -14,7 +14,9 @@ FIELD = "f" * 32
 TAG_N, TAG_S = "3" * 32, "4" * 32
 
 
-def audit(db_rows, tenant, company, location, checklist, day="2026-12-20", status="submitted"):
+def audit(
+    db_rows, tenant, company, location, checklist, day="2026-12-20", status="submitted", changed=NOW
+):
     audit_id = new_id()
     db_rows(
         tenant,
@@ -34,18 +36,18 @@ def audit(db_rows, tenant, company, location, checklist, day="2026-12-20", statu
             {K1: "Kitchen", K2: "Safety"}[checklist],
             day,
             NOW if status == "submitted" else None,
-            NOW,
+            changed,
         ),
     )
     return audit_id
 
 
-def field(db_rows, tenant, audit_id, value):
+def field(db_rows, tenant, audit_id, value, name="Region"):
     db_rows(
         tenant,
         "INSERT INTO analytics.audit_fields (tenant_id, audit_id, field_id, field_name, value_text)"
-        " VALUES (%s, %s, %s, 'Region', %s)",
-        (tenant, audit_id, FIELD, value),
+        " VALUES (%s, %s, %s, %s, %s)",
+        (tenant, audit_id, FIELD, name, value),
     )
 
 
@@ -113,3 +115,15 @@ def test_tags_are_left_out_when_the_platform_is_down(api, db_rows, tenant, servi
 def test_options_need_analytics_access(api, tenant):
     r = api.client.get("/api/analytics/options", headers=api.as_user(tenant, actions=()))
     assert r.status_code == 403
+
+
+def test_a_renamed_field_shows_its_newest_name(api, db_rows, tenant, services):
+    old = audit(db_rows, tenant, C1, L1, K1, changed=datetime(2026, 12, 1, tzinfo=UTC))
+    new = audit(db_rows, tenant, C1, L2, K1, changed=NOW)
+    field(db_rows, tenant, old, "East", name="Region")
+    field(db_rows, tenant, new, "West", name="Area")  # renamed since; sorts before "Region"
+    _, platform = services
+    platform.answer = platform_locations
+    r = api.client.get("/api/analytics/options", headers=api.as_user(tenant))
+    assert r.status_code == 200, r.text
+    assert r.json()["fields"] == [{"id": FIELD, "name": "Area", "values": ["East", "West"]}]

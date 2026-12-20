@@ -411,6 +411,24 @@ export type ChecklistScore = {
 };
 
 /**
+ * Choice
+ */
+export type Choice = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Share
+     */
+    share: number;
+};
+
+/**
  * Column
  */
 export type Column = {
@@ -913,6 +931,20 @@ export type MyAction = {
 };
 
 /**
+ * NamedChoice
+ */
+export type NamedChoice = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string | null;
+};
+
+/**
  * OccurrenceFigures
  */
 export type OccurrenceFigures = {
@@ -987,11 +1019,11 @@ export type Options = {
     /**
      * Checklists
      */
-    checklists: Array<GetauditsAnalyticsRoutesOptionsChoice>;
+    checklists: Array<NamedChoice>;
     /**
      * Companies
      */
-    companies: Array<GetauditsAnalyticsRoutesOptionsChoice>;
+    companies: Array<NamedChoice>;
     /**
      * Fields
      */
@@ -999,7 +1031,7 @@ export type Options = {
     /**
      * Locationtags
      */
-    locationTags: Array<GetauditsAnalyticsRoutesOptionsChoice>;
+    locationTags: Array<NamedChoice>;
     /**
      * Locations
      */
@@ -1266,7 +1298,7 @@ export type QuestionDetail = {
     /**
      * Distribution
      */
-    distribution: Array<GetauditsAnalyticsRoutesDashboardChoice>;
+    distribution: Array<Choice>;
     /**
      * Failed
      */
@@ -1731,38 +1763,6 @@ export type ValidationError = {
      * Error Type
      */
     type: string;
-};
-
-/**
- * Choice
- */
-export type GetauditsAnalyticsRoutesDashboardChoice = {
-    /**
-     * Count
-     */
-    count: number;
-    /**
-     * Label
-     */
-    label: string;
-    /**
-     * Share
-     */
-    share: number;
-};
-
-/**
- * Choice
- */
-export type GetauditsAnalyticsRoutesOptionsChoice = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Name
-     */
-    name: string | null;
 };
 
 export type ActionPlanApiAnalyticsActionsGetData = {
