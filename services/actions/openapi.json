@@ -4928,6 +4928,42 @@
         ]
       }
     },
+    "/api/actions/actions/{action_id}/remind": {
+      "post": {
+        "description": "007 plan A14: sends `action.changed` with change `reminder`; notifications email it.",
+        "operationId": "remind_api_actions_actions__action_id__remind_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "title": "Action Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remind the assignees (at most once an hour)",
+        "tags": [
+          "actions"
+        ]
+      }
+    },
     "/api/actions/actions/{action_id}/reopen": {
       "post": {
         "operationId": "reopen_api_actions_actions__action_id__reopen_post",

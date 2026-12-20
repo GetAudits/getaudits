@@ -12,9 +12,10 @@ Someone who cannot see an action gets 404, someone who can see it but may not do
 Every change bumps `revision`, writes the activity log and sends `action.changed`.
 """
 
+from datetime import timedelta
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from getaudits_shared.errors import ApiError
 from getaudits_shared.pagination import Page, PageParams
 from psycopg import AsyncCursor, sql
@@ -370,6 +371,38 @@ async def restore(ctx: Context, action_id: str) -> ActionOut:
         event="restored",
         after={"archived": False},
     )
+
+
+REMIND_EVERY = timedelta(hours=1)
+
+
+@router.post(
+    "/actions/{action_id}/remind",
+    status_code=204,
+    response_class=Response,
+    summary="Remind the assignees (at most once an hour)",
+)
+async def remind(ctx: Context, action_id: str) -> Response:
+    """007 plan A14: sends `action.changed` with change `reminder`; notifications email it."""
+    row = await locked(ctx, action_id)
+    if not covered(ctx, EDIT, row):
+        raise refuse(row, "You cannot send reminders for this action")
+    not_archived(row)
+    if row["status"] == CLOSED:
+        raise ApiError(409, "closed", "This action is closed")
+    last = row["last_reminded_at"]
+    if last is not None and ctx.now - last < REMIND_EVERY:
+        raise ApiError(429, "reminder_too_soon", "A reminder was sent less than an hour ago")
+    await ctx.cur.execute(
+        "UPDATE actions.actions SET last_reminded_at = %s WHERE id = %s RETURNING *",
+        (ctx.now, row["id"]),
+    )
+    new = await ctx.cur.fetchone()
+    await log(ctx, "remind", "action", new["id"], {"reminded_at": ctx.now.isoformat()})
+    assignees = (await assignees_of(ctx.cur, [new["id"]]))[new["id"]]
+    actor = Actor(user_id=ctx.user_id, name=ctx.user_name, request_id=ctx.request_id)
+    await send_changed(ctx.cur, new, assignees, "reminder", actor)
+    return Response(status_code=204)
 
 
 @router.get(

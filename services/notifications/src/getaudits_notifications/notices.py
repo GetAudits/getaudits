@@ -60,6 +60,8 @@ ALL_CHANNELS = (IN_APP, EMAIL)
 # action.changed `change` to the system key and who is told.
 ACTION_CHANGES: dict[str, tuple[str, str]] = {
     "raised": ("action_assigned", "assignees"),
+    # 007 plan A14: a manual reminder resends the assignment notice.
+    "reminder": ("action_assigned", "assignees"),
     "due_soon": ("action_due_soon", "assignees"),
     "overdue": ("action_overdue", "assignees"),
     "submitted": ("action_submitted", "raiser"),
