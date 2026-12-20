@@ -199,3 +199,28 @@ def test_screen_coverage_marks_the_audits_screens_built() -> None:
     for screen in ("Start a new audit", "Run and submit an audit", "Manage reports list"):
         row = next(line for line in coverage.splitlines() if line.startswith(f"| {screen}"))
         assert "| Built" in row, row
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## Analytics module",
+        "tools/local-stack.py consumer analytics",
+        "python -m getaudits_analytics.export_openapi",
+        "remote-analytics generate:api",
+        "Checklist kind to Incident",
+        "feature 010 on Amazon Bedrock",
+    ],
+)
+def test_readme_has_the_analytics_section(text: str) -> None:
+    assert text in README
+
+
+def test_screen_coverage_marks_the_analytics_screens_built() -> None:
+    coverage = (ROOT / "specs" / "screen-coverage.md").read_text(encoding="utf-8")
+    rows = coverage.split("## Analytics (007)", 1)[1].split("\n## ", 1)[0]
+    table = [line for line in rows.splitlines() if line.startswith("| ") and "---" not in line]
+    screens = table[1:]
+    assert len(screens) >= 5
+    for row in screens:
+        assert "| Built" in row, row

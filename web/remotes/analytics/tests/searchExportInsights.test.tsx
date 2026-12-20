@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { ANALYTICS, REQUIRED_FEATURES } from "../src/features";
-import { draftProblem } from "../src/pages/SearchPage";
+import { draftProblems } from "../src/pages/SearchPage";
 import { expectNoAxeViolations } from "./a11y";
 import { fakeAnalytics, hex } from "./fakeAnalytics";
 
@@ -39,7 +39,7 @@ describe("smart search (FR-007-21)", () => {
     const { user, view, fake } = setup("/analytics/search");
     await user.click(await screen.findByRole("button", { name: "Add filter" }));
     await user.click(screen.getByRole("button", { name: "Search" }));
-    expect(await screen.findByText("Enter a value.")).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toContain("Condition 1, value: Enter a value.");
     expect(screen.getByLabelText("Value 1").getAttribute("aria-invalid")).toBe("true");
     expect(last(fake, "/api/analytics/search/audits")).toBeUndefined();
 
@@ -61,9 +61,9 @@ describe("smart search (FR-007-21)", () => {
     await user.selectOptions(screen.getByLabelText("Field 1"), "checklist");
     const ops = within(screen.getByLabelText("Condition 1")).getAllByRole("option").map((o) => o.textContent);
     expect(ops).toEqual(["Equals", "Not equal", "Contains", "Is empty"]);
-    expect(draftProblem({ id: 1, field: "score", op: "between", value: "10", value2: "" })).toBe("Enter both values.");
-    expect(draftProblem({ id: 1, field: "score", op: "gt", value: "ten", value2: "" })).toBe("Enter a number.");
-    expect(draftProblem({ id: 1, field: "auditDate", op: "empty", value: "", value2: "" })).toBeNull();
+    expect(draftProblems({ id: 1, field: "score", op: "between", value: "10", value2: "" })).toEqual({ value2: "Enter a value." });
+    expect(draftProblems({ id: 1, field: "score", op: "gt", value: "ten", value2: "" })).toEqual({ value: "Enter a number." });
+    expect(draftProblems({ id: 1, field: "auditDate", op: "empty", value: "", value2: "" })).toEqual({});
   });
 });
 

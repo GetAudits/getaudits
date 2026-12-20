@@ -222,6 +222,21 @@ uv run python -m getaudits_notifications.export_openapi
 pnpm --filter @getaudits/remote-notifications generate:api
 ```
 
+## Analytics module
+
+Feature 007 adds the `analytics` remote (`web/remotes/analytics`) and the analytics service (`services/analytics`, schema `analytics`). The analytics home is the product's home: `remotes.json` lists analytics first, so the host's `/` opens it. Every analytics page shares one filter bar (date range, company, checklist, location, location tags, custom field values, failed only), kept in the address and limited to what the person's access covers. Pages: Home (summaries, trends, upcoming audits, my actions, a layout each person can arrange), Dashboard with each question's answers and comments, Summary with CSV, Trends, Performance and Performance analysis, Action plan (counts, Delayed by, Resend email), Incidents and Incident summary, Insights (audits, actions, schedules, locations), Smart search, Dynamic search, Export (View the first 100 rows; Export up to 50,000 rows as CSV, with the export permission) and Settings (Full licences only). Figures from the actions, schedules or platform service show as No data, with the service named, when that service cannot be reached; they are never guessed.
+
+An incident is an audit of a checklist whose kind is Incident: in the forms builder, set Checklist kind to Incident and mark single choice or dropdown questions as Category (required to publish), Severity and Initial classification.
+
+The service keeps its own copy of submitted audits, their answers and actions, updated from events by its consumer (`tools/local-stack.py consumer analytics` on the local stack); a reopened and resubmitted audit counts once. After changing an analytics endpoint, regenerate the contract and the remote's client:
+
+```
+uv run python -m getaudits_analytics.export_openapi
+pnpm --filter @getaudits/remote-analytics generate:api
+```
+
+Copilot and AI insights are not part of 007; they come with feature 010 on Amazon Bedrock, with AI output labelled as a draft.
+
 ## Release and rollback of a remote
 
 A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job in the remote's workflow uploads the folder, then points `remotes.json` at it. Rollback rewrites only that remote's entry, and the host files stay as they are:

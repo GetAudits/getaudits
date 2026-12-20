@@ -214,6 +214,9 @@ export function toFavouriteSettings(q: Question): Record<string, unknown> {
 /** A new question from a favourite, with new ids for it and its answers (AC-003-09). */
 export function fromFavourite(fav: FavouriteOut): Question {
   const q = { ...structuredClone(fav.settings), type: fav.fieldType, id: newId(), condition: null } as Question;
+  // A role belongs to one question of an incident checklist, so a favourite never brings one
+  // (CodeAnt, PR #370), even if it was stored with it.
+  delete (q as { incidentRole?: unknown }).incidentRole;
   if (isChoice(q)) q.options = (q.options ?? []).map((o) => ({ ...o, id: newId() }));
   return q;
 }

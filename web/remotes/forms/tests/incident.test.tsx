@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { duplicateQuestion, setKind, takenRoles, type Content, type Question } from "../src/builder/model";
-import { toFavouriteSettings } from "../src/builder/fields/edit";
+import { fromFavourite, toFavouriteSettings } from "../src/builder/fields/edit";
 import { expectNoAxeViolations } from "./a11y";
 import { renderBuilder } from "./renderBuilder";
 
@@ -38,6 +38,8 @@ describe("incident roles in the model", () => {
     const copied = duplicateQuestion(c, id(1)).pages[0]!.sections![0]!.questions!;
     expect(copied.map(roleOf)).toEqual(["category", undefined, undefined]);
     expect(toFavouriteSettings(choice(1, "category"))).not.toHaveProperty("incidentRole");
+    const stored = { id: id(5), name: "Fav", fieldType: "single-choice", settings: { text: "Q", incidentRole: "category", options: [] } };
+    expect(fromFavourite(stored as never)).not.toHaveProperty("incidentRole");
   });
 });
 

@@ -49,6 +49,9 @@ DEPLOY_JOBS = {
     "deploy-reports-remote": "reports_remote",
     "deploy-notifications": "notifications",
     "deploy-notifications-remote": "notifications_remote",
+    # 007 T23: the analytics service and remote.
+    "deploy-analytics": "analytics",
+    "deploy-analytics-remote": "analytics_remote",
 }
 
 # job -> commands that must appear in it
@@ -200,6 +203,24 @@ COMMANDS: dict[str, list[str]] = {
         "AUDITS_RELAY_FUNCTION",
         "AUDITS_CONSUMER_FUNCTION",
         "AUDITS_INTERNAL_FUNCTION",  # 006 T28
+    ],
+    # 007 T23: analytics has a consumer and no relay; its remote is listed first (the home).
+    "deploy-analytics": [
+        "docker build -f services/analytics/Dockerfile",
+        "ANALYTICS_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "ANALYTICS_API_FUNCTION",
+        "ANALYTICS_CONSUMER_FUNCTION",
+    ],
+    "deploy-analytics-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/analytics/",
+        "manifest.mjs add-remote web/remotes/analytics/remote.json",
+        "--first",
+        "manifest.mjs verify",
+        "manifest.mjs set-version analytics",
+        "/remotes.json",
     ],
     "deploy-audits-remote": [
         "REMOTE_BASE_URL",
@@ -411,6 +432,7 @@ def test_service_deploys_migrate_before_the_api_moves() -> None:
         "deploy-actions",
         "deploy-reports",
         "deploy-notifications",
+        "deploy-analytics",
     ):
         block = JOBS[job]
         assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job
@@ -426,5 +448,6 @@ def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
         "deploy-actions-remote",
         "deploy-reports-remote",
         "deploy-notifications-remote",
+        "deploy-analytics-remote",
     ):
         assert "writeFileSync" not in JOBS[job], job
