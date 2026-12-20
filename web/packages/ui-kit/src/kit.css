@@ -80,6 +80,33 @@
   gap: var(--ga-space-3);
 }
 
+/* Brand mark and copyright (product owner, 20-12-2026) */
+.ga-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  font-size: var(--ga-font-size-lg);
+  font-weight: 600;
+}
+
+.ga-brand__shield {
+  flex: none;
+  color: var(--ga-color-primary);
+}
+
+.ga-footer {
+  padding: var(--ga-space-2) var(--ga-space-4);
+  border-top: 1px solid var(--ga-color-border);
+  background: var(--ga-color-surface-raised);
+}
+
+.ga-copyright {
+  margin: 0;
+  font-size: var(--ga-font-size-sm);
+  color: var(--ga-color-text-muted);
+  text-align: center;
+}
+
 /* Sidebar */
 .ga-sidebar {
   flex: 0 0 var(--ga-sidebar-width);

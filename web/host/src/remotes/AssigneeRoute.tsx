@@ -1,4 +1,5 @@
-import { EmptyState, ErrorPanel, Spinner } from "@getaudits/ui-kit";
+import { BrandMark, Copyright, EmptyState, ErrorPanel, Spinner } from "@getaudits/ui-kit";
+import { Centered } from "../shell/Centered";
 import { Suspense, lazy, useMemo, useState, type ComponentType } from "react";
 import { RemoteBoundary } from "./RemoteBoundary";
 import { useRemotes } from "./RemotesProvider";
@@ -31,23 +32,31 @@ export function AssigneeRoute() {
   if (state.status === "loading") return <Spinner label="Loading" />;
   if (state.status === "error") {
     return (
-      <main className="ga-centered">
+      <Centered>
         <ErrorPanel title="This page could not be loaded" message={state.message} onRetry={reload} />
-      </main>
+      </Centered>
     );
   }
   if (!Page) {
     return (
-      <main className="ga-centered">
+      <Centered>
         <EmptyState title="This page is not available" description="Ask the person who assigned the action to send the link again." />
-      </main>
+      </Centered>
     );
   }
   return (
-    <RemoteBoundary label="Your actions" onRetry={() => setAttempt((a) => a + 1)}>
-      <Suspense fallback={<Spinner label="Loading" />}>
-        <Page />
-      </Suspense>
-    </RemoteBoundary>
+    <div className="ga-public">
+      <header className="ga-header">
+        <BrandMark />
+      </header>
+      <RemoteBoundary label="Your actions" onRetry={() => setAttempt((a) => a + 1)}>
+        <Suspense fallback={<Spinner label="Loading" />}>
+          <Page />
+        </Suspense>
+      </RemoteBoundary>
+      <footer className="ga-footer">
+        <Copyright />
+      </footer>
+    </div>
   );
 }

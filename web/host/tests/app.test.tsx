@@ -59,6 +59,20 @@ describe("host app", () => {
     expect(await screen.findByRole("heading", { name: "Sign in to GetAudits" })).toBeTruthy();
   });
 
+  it("shows the shield brand mark and copyright in the shell and on sign-in", async () => {
+    const user = userEvent.setup();
+    renderHost();
+    await screen.findByRole("heading", { name: "configuration remote" });
+    const year = new Date().getFullYear();
+    expect(screen.getByRole("banner").querySelector(".ga-brand svg")).toBeTruthy();
+    expect(screen.getByRole("banner").querySelector(".ga-brand")!.textContent).toBe("GetAudits");
+    expect(screen.getByRole("contentinfo").textContent).toContain(`\u00a9 ${year} GetAudits`);
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    await screen.findByRole("heading", { name: "Sign in to GetAudits" });
+    expect(document.querySelector(".ga-centered .ga-brand svg")).toBeTruthy();
+    expect(screen.getByText(`\u00a9 ${year} GetAudits. All rights reserved.`)).toBeTruthy();
+  });
+
   it("explains an unknown user instead of a blank page", async () => {
     const fetchImpl = vi.fn(async (url: string | URL | Request) =>
       String(url).endsWith("/remotes.json")

@@ -56,7 +56,7 @@ export function HostShell() {
   return (
     <AppShell
       header={
-        <Header title="GetAudits">
+        <Header>
           <CompanySwitcher />
           <span className="ga-user-name">{session.name}</span>
           <Button size="sm" onClick={() => void signOut()}>

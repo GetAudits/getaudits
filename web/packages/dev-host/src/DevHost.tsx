@@ -1,6 +1,7 @@
 import { HostProvider } from "@getaudits/host-contract";
 import {
   AppShell,
+  BrandMark,
   Button,
   Header,
   SelectField,
@@ -36,7 +37,7 @@ function Frame({ app: App, name = "Remote", fakeHost }: Required<Pick<DevHostPro
   return (
     <AppShell
       header={
-        <Header title="GetAudits stub host">
+        <Header title={<BrandMark suffix="stub host" />}>
           <SelectField
             label="Company"
             value={host.company.id}
