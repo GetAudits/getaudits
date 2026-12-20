@@ -5,7 +5,7 @@ refused (plan A8). Publish stores the draft as the next version number, which ne
 again (plan A7; the database trigger enforces it).
 """
 
-from fastapi import APIRouter, Path
+from fastapi import APIRouter, BackgroundTasks, Path, Request
 from getaudits_shared.activity import write_activity
 from getaudits_shared.checklist import Content, Problem, move_problems, validate_for_publish
 from getaudits_shared.errors import ApiError
@@ -13,6 +13,7 @@ from getaudits_shared.ids import new_id
 
 from getaudits_forms.access import ARCHIVE, EDIT, VIEW, Context, FormsContext, path_id
 from getaudits_forms.events import checklist_changed
+from getaudits_forms.platform import mark_get_started_done
 from getaudits_forms.repo import checklists as repo
 from getaudits_forms.routes.checklists import checklist_out, locked_checklist
 from getaudits_forms.schemas import (
@@ -144,8 +145,25 @@ async def validate_draft(ctx: Context, checklist_id: str) -> ProblemsOut:
 
 
 @router.post("/publish", response_model=ChecklistOut, response_model_by_alias=True)
-async def publish(ctx: Context, checklist_id: str, body: PublishIn) -> ChecklistOut:
+async def publish(
+    ctx: Context,
+    checklist_id: str,
+    body: PublishIn,
+    request: Request,
+    background: BackgroundTasks,
+) -> ChecklistOut:
     """Draft to the next version (FR-003-30); with no draft, puts an unpublished one back in use."""
+    out, first = await publish_checklist(ctx, checklist_id, body)
+    if first:
+        # 008 T4 (plan A7): the tenant's first publish marks get started done, after the commit.
+        background.add_task(mark_get_started_done, request, ctx.tenant_id, ctx.user_id)
+    return out
+
+
+async def publish_checklist(
+    ctx: FormsContext, checklist_id: str, body: PublishIn
+) -> tuple[ChecklistOut, bool]:
+    """Publish; the flag says whether this was the tenant's first published checklist."""
     cid, row = await _editable(ctx, checklist_id)
     if row["draft_version_id"] is None:
         if row["published_version_id"] is None or row["in_use"]:
@@ -161,7 +179,7 @@ async def publish(ctx: Context, checklist_id: str, body: PublishIn) -> Checklist
         version = await repo.get_version(ctx.cur, row["published_version_id"])
         await _log(ctx, cid, "publish", {"in_use": False}, {"number": version["number"]})
         await checklist_changed(ctx.cur, cid)
-        return await checklist_out(ctx, cid)
+        return await checklist_out(ctx, cid), False
     draft = await repo.get_version(ctx.cur, row["draft_version_id"])
     if body.revision is not None and body.revision != draft["revision"]:
         raise ApiError(409, "stale_draft", STALE)
@@ -173,6 +191,12 @@ async def publish(ctx: Context, checklist_id: str, body: PublishIn) -> Checklist
             "Fix these before publishing",
             {"problems": _problems(problems)},
         )
+    await ctx.cur.execute(
+        "SELECT EXISTS (SELECT 1 FROM forms.checklists"
+        " WHERE published_version_id IS NOT NULL AND id <> %s) AS any",
+        (cid,),
+    )
+    first = not (await ctx.cur.fetchone())["any"] and row["published_version_id"] is None
     number = await repo.next_number(ctx.cur, cid)
     await repo.publish_version(ctx.cur, draft["id"], number, ctx.user_id, ctx.grant.user_name)
     await repo.set_versions(
@@ -186,7 +210,7 @@ async def publish(ctx: Context, checklist_id: str, body: PublishIn) -> Checklist
     before = {"published_version_id": row["published_version_id"]}
     await _log(ctx, cid, "publish", before, {"number": number, "version_id": draft["id"]})
     await checklist_changed(ctx.cur, cid)
-    return await checklist_out(ctx, cid)
+    return await checklist_out(ctx, cid), first
 
 
 @router.post("/unpublish", response_model=ChecklistOut, response_model_by_alias=True)

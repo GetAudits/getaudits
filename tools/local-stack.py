@@ -282,7 +282,8 @@ def platform_env(url: str, name: str) -> dict[str, str]:
 
 
 def forms_env(url: str, name: str) -> dict[str, str]:
-    return _module_env(forms_url(url, name))
+    """Forms marks get started done on the platform's internal app (008 T4, plan A7)."""
+    return {**_module_env(forms_url(url, name)), **_platform_invoke()}
 
 
 def schedules_env(url: str, name: str) -> dict[str, str]:

@@ -3,7 +3,7 @@
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, BackgroundTasks, Query, Request
 from getaudits_shared.access_grant import grants_action
 from getaudits_shared.activity import write_activity
 from getaudits_shared.checklist import Question
@@ -24,10 +24,11 @@ from getaudits_forms.access import (
     path_id,
 )
 from getaudits_forms.events import checklist_changed
+from getaudits_forms.platform import mark_get_started_done
 from getaudits_forms.repo import checklists as checklists_repo
 from getaudits_forms.repo import library as repo
 from getaudits_forms.routes.checklists import archive_checklist, locked_checklist
-from getaudits_forms.routes.drafts import publish, unpublish
+from getaudits_forms.routes.drafts import publish_checklist, unpublish
 from getaudits_forms.schemas import (
     BulkIn,
     BulkOut,
@@ -84,34 +85,41 @@ async def _assign_department(ctx: FormsContext, checklist_id: str, department_id
     await checklist_changed(ctx.cur, cid)
 
 
-async def _one(ctx: FormsContext, body: BulkIn, checklist_id: str) -> None:
+async def _one(ctx: FormsContext, body: BulkIn, checklist_id: str) -> bool:
+    """True when this was the tenant's first published checklist (008 plan A7)."""
     if body.action == "archive":
         await archive_checklist(ctx, checklist_id)
     elif body.action == "unpublish":
         await unpublish(ctx, checklist_id)
     elif body.action == "publish":
-        await publish(ctx, checklist_id, PublishIn())
+        return (await publish_checklist(ctx, checklist_id, PublishIn()))[1]
     else:
         await _assign_department(ctx, checklist_id, body.department_id or "")
+    return False
 
 
 @router.post(
     "/checklists/bulk", response_model=BulkOut, response_model_by_alias=True, tags=["checklists"]
 )
-async def bulk(ctx: Context, body: BulkIn) -> BulkOut:
+async def bulk(
+    ctx: Context, body: BulkIn, request: Request, background: BackgroundTasks
+) -> BulkOut:
     """Each checklist in its own savepoint: one refusal never undoes another's success."""
     ctx.require(BULK_ACTION[body.action])
     results = []
+    first = False
     for checklist_id in body.ids:
         try:
             async with ctx.cur.connection.transaction():
-                await _one(ctx, body, checklist_id)
+                first = await _one(ctx, body, checklist_id) or first
         except ApiError as err:
             results.append(
                 BulkResult(id=checklist_id, ok=False, code=err.code, message=err.message)
             )
         else:
             results.append(BulkResult(id=checklist_id, ok=True))
+    if first:
+        background.add_task(mark_get_started_done, request, ctx.tenant_id, ctx.user_id)
     return BulkOut(results=results)
 
 

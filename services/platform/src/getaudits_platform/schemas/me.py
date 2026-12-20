@@ -3,6 +3,7 @@
 from typing import Any
 
 from getaudits_platform.schemas.base import ApiModel
+from getaudits_platform.schemas.get_started import MeGetStarted
 
 
 class MeUser(ApiModel):
@@ -63,3 +64,5 @@ class MeResponse(ApiModel):
     tenant: MeTenant
     companies: list[CompanyRef]
     entitlement: EntitlementOut
+    # Feature 008 T4 (plan A7): whether the host sends this person to the get started page.
+    get_started: MeGetStarted | None = None

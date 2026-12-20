@@ -5,6 +5,7 @@
 
 import pytest
 from getaudits_shared.blobs import (
+    HEAD_BYTES,
     MAX_SIZE,
     LocalBlobStore,
     S3BlobStore,
@@ -190,10 +191,19 @@ def test_request_files_match_their_claimed_type() -> None:
     assert matches(DOC, ole_head) and matches(XLS, ole_head)
     assert not matches(DOCX, ole_head) and not matches(DOC, zip_head)
     assert matches(CSV, b"name,score\nKitchen,90\n")
-    assert matches(CSV, "Café,1\n".encode()[:4])  # a character cut at the end of the sample
+    cut = ("a" * (HEAD_BYTES - 4) + "Café,1\n").encode()[:HEAD_BYTES]
+    assert matches(CSV, cut)  # a character cut at the end of a full sample
     assert not matches(CSV, b"name\x00score")
     assert not matches(CSV, b"\xff\xfe\xfd not text")
     assert matches("application/pdf", b"%PDF-1.7\n")
     assert not matches("application/pdf", zip_head)
     assert allowed("request", DOCX) and allowed("request", CSV)
     assert not allowed("request", "image/webp") and not allowed("request", "application/zip")
+
+
+def test_a_short_csv_with_a_broken_last_character_is_refused() -> None:
+    """CodeAnt on #375: the cut character allowance applies only to a full sample."""
+    from getaudits_shared.blobs import CSV, matches
+
+    assert not matches(CSV, b"a,b\xc3")
+    assert matches(CSV, b"a" * (HEAD_BYTES - 1) + b"\xc3")

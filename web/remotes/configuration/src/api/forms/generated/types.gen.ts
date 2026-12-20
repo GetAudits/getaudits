@@ -137,6 +137,14 @@ export type ChecklistOut = {
      */
     sectionCount: number;
     /**
+     * Sourcetemplateid
+     */
+    sourceTemplateId?: string | null;
+    /**
+     * Sourcetemplateversion
+     */
+    sourceTemplateVersion?: number | null;
+    /**
      * Status
      */
     status: 'draft' | 'published' | 'changes';
@@ -183,6 +191,10 @@ export type Condition = {
  * Content
  */
 export type Content = {
+    /**
+     * Kind
+     */
+    kind?: 'audit' | 'incident';
     /**
      * Pages
      */
@@ -297,6 +309,10 @@ export type DropdownQuestion = {
      */
     id: string;
     /**
+     * Incidentrole
+     */
+    incidentRole?: 'category' | 'severity' | 'classification' | null;
+    /**
      * Links
      */
     links?: Array<Link>;
@@ -355,6 +371,28 @@ export type EmailQuestion = {
      * Type
      */
     type: 'email';
+};
+
+/**
+ * FailedAnswer
+ */
+export type FailedAnswer = {
+    /**
+     * Answer
+     */
+    answer: string;
+    /**
+     * Questionid
+     */
+    questionId: string;
+    /**
+     * Questiontext
+     */
+    questionText: string;
+    /**
+     * Sectiontitle
+     */
+    sectionTitle: string;
 };
 
 /**
@@ -468,6 +506,28 @@ export type FieldTypesOut = {
 };
 
 /**
+ * FileIn
+ */
+export type FileIn = {
+    /**
+     * Contenttype
+     */
+    contentType: string;
+    /**
+     * Filename
+     */
+    fileName: string;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -478,6 +538,24 @@ export type HttpValidationError = {
 };
 
 /**
+ * IndustryOut
+ */
+export type IndustryOut = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
  * Link
  */
 export type Link = {
@@ -485,6 +563,16 @@ export type Link = {
      * Label
      */
     label: string;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * LinkOut
+ */
+export type LinkOut = {
     /**
      * Url
      */
@@ -774,6 +862,58 @@ export type PagePublishedOut = {
 };
 
 /**
+ * Page[RequestOut]
+ */
+export type PageRequestOut = {
+    /**
+     * Items
+     */
+    items: Array<RequestOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
+ * Page[TemplateCard]
+ */
+export type PageTemplateCard = {
+    /**
+     * Items
+     */
+    items: Array<TemplateCard>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * PhoneQuestion
  */
 export type PhoneQuestion = {
@@ -956,6 +1096,91 @@ export type RatingQuestion = {
 };
 
 /**
+ * RequestIn
+ */
+export type RequestIn = {
+    /**
+     * Contactemail
+     */
+    contactEmail?: string | null;
+    file?: FileIn | null;
+    /**
+     * Industry
+     */
+    industry?: string | null;
+    /**
+     * Kind
+     */
+    kind: 'build' | 'template';
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Notes
+     */
+    notes: string;
+};
+
+/**
+ * RequestOut
+ */
+export type RequestOut = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Filename
+     */
+    fileName: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Industry
+     */
+    industry: string | null;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Reply
+     */
+    reply: string | null;
+    /**
+     * Requestername
+     */
+    requesterName: string;
+    /**
+     * Status
+     */
+    status: 'received' | 'in_progress' | 'done' | 'declined';
+    /**
+     * Statuslabel
+     */
+    statusLabel: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
  * RevisionIn
  */
 export type RevisionIn = {
@@ -963,6 +1188,32 @@ export type RevisionIn = {
      * Revision
      */
     revision: number;
+};
+
+/**
+ * SampleReportOut
+ */
+export type SampleReportOut = {
+    /**
+     * Failed
+     */
+    failed: Array<FailedAnswer>;
+    /**
+     * Maxscore
+     */
+    maxScore: number;
+    /**
+     * Percentage
+     */
+    percentage: number | null;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Sections
+     */
+    sections: Array<SectionScore>;
 };
 
 /**
@@ -992,6 +1243,32 @@ export type Section = {
 };
 
 /**
+ * SectionScore
+ */
+export type SectionScore = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Maxscore
+     */
+    maxScore: number;
+    /**
+     * Percentage
+     */
+    percentage: number | null;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * SingleChoiceQuestion
  */
 export type SingleChoiceQuestion = {
@@ -1012,6 +1289,10 @@ export type SingleChoiceQuestion = {
      * Id
      */
     id: string;
+    /**
+     * Incidentrole
+     */
+    incidentRole?: 'category' | 'severity' | 'classification' | null;
     /**
      * Links
      */
@@ -1112,6 +1393,102 @@ export type Subsection = {
 };
 
 /**
+ * TemplateCard
+ */
+export type TemplateCard = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Industry
+     */
+    industry: string;
+    /**
+     * Industrylabel
+     */
+    industryLabel: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Questioncount
+     */
+    questionCount: number;
+    /**
+     * Sectioncount
+     */
+    sectionCount: number;
+    /**
+     * Standardnamed
+     */
+    standardNamed: boolean;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * TemplateOut
+ */
+export type TemplateOut = {
+    /**
+     * Content
+     */
+    content: {
+        [key: string]: unknown;
+    };
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Industry
+     */
+    industry: string;
+    /**
+     * Industrylabel
+     */
+    industryLabel: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Questioncount
+     */
+    questionCount: number;
+    /**
+     * Sampleanswers
+     */
+    sampleAnswers: {
+        [key: string]: unknown;
+    };
+    /**
+     * Sectioncount
+     */
+    sectionCount: number;
+    /**
+     * Standardnamed
+     */
+    standardNamed: boolean;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * TextQuestion
  */
 export type TextQuestion = {
@@ -1156,6 +1533,40 @@ export type TextQuestion = {
      * Type
      */
     type: 'text';
+};
+
+/**
+ * UploadIn
+ */
+export type UploadIn = {
+    /**
+     * Contenttype
+     */
+    contentType: string;
+    /**
+     * Filename
+     */
+    fileName: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * UploadOut
+ */
+export type UploadOut = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Upload
+     */
+    upload: {
+        [key: string]: unknown;
+    };
 };
 
 /**
@@ -1940,6 +2351,270 @@ export type HealthApiFormsHealthGetResponses = {
 };
 
 export type HealthApiFormsHealthGetResponse = HealthApiFormsHealthGetResponses[keyof HealthApiFormsHealthGetResponses];
+
+export type ListIndustriesApiFormsLibraryIndustriesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/forms/library/industries';
+};
+
+export type ListIndustriesApiFormsLibraryIndustriesGetResponses = {
+    /**
+     * Response List Industries Api Forms Library Industries Get
+     *
+     * Successful Response
+     */
+    200: Array<IndustryOut>;
+};
+
+export type ListIndustriesApiFormsLibraryIndustriesGetResponse = ListIndustriesApiFormsLibraryIndustriesGetResponses[keyof ListIndustriesApiFormsLibraryIndustriesGetResponses];
+
+export type ListRequestsApiFormsLibraryRequestsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/forms/library/requests';
+};
+
+export type ListRequestsApiFormsLibraryRequestsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListRequestsApiFormsLibraryRequestsGetError = ListRequestsApiFormsLibraryRequestsGetErrors[keyof ListRequestsApiFormsLibraryRequestsGetErrors];
+
+export type ListRequestsApiFormsLibraryRequestsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageRequestOut;
+};
+
+export type ListRequestsApiFormsLibraryRequestsGetResponse = ListRequestsApiFormsLibraryRequestsGetResponses[keyof ListRequestsApiFormsLibraryRequestsGetResponses];
+
+export type CreateRequestApiFormsLibraryRequestsPostData = {
+    body: RequestIn;
+    path?: never;
+    query?: never;
+    url: '/api/forms/library/requests';
+};
+
+export type CreateRequestApiFormsLibraryRequestsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRequestApiFormsLibraryRequestsPostError = CreateRequestApiFormsLibraryRequestsPostErrors[keyof CreateRequestApiFormsLibraryRequestsPostErrors];
+
+export type CreateRequestApiFormsLibraryRequestsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: RequestOut;
+};
+
+export type CreateRequestApiFormsLibraryRequestsPostResponse = CreateRequestApiFormsLibraryRequestsPostResponses[keyof CreateRequestApiFormsLibraryRequestsPostResponses];
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostData = {
+    body: UploadIn;
+    path?: never;
+    query?: never;
+    url: '/api/forms/library/requests/upload-url';
+};
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostError = UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors[keyof UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors];
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: UploadOut;
+};
+
+export type UploadUrlApiFormsLibraryRequestsUploadUrlPostResponse = UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses[keyof UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses];
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetData = {
+    body?: never;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/forms/library/requests/{request_id}/file';
+};
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetError = RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors[keyof RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors];
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: LinkOut;
+};
+
+export type RequestFileApiFormsLibraryRequestsRequestIdFileGetResponse = RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses[keyof RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses];
+
+export type ListTemplatesApiFormsLibraryTemplatesGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Industry
+         */
+        industry?: string | null;
+    };
+    url: '/api/forms/library/templates';
+};
+
+export type ListTemplatesApiFormsLibraryTemplatesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListTemplatesApiFormsLibraryTemplatesGetError = ListTemplatesApiFormsLibraryTemplatesGetErrors[keyof ListTemplatesApiFormsLibraryTemplatesGetErrors];
+
+export type ListTemplatesApiFormsLibraryTemplatesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageTemplateCard;
+};
+
+export type ListTemplatesApiFormsLibraryTemplatesGetResponse = ListTemplatesApiFormsLibraryTemplatesGetResponses[keyof ListTemplatesApiFormsLibraryTemplatesGetResponses];
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Template Id
+         */
+        template_id: string;
+    };
+    query?: never;
+    url: '/api/forms/library/templates/{template_id}';
+};
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetError = GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors[keyof GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors];
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: TemplateOut;
+};
+
+export type GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponse = GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses[keyof GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses];
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetData = {
+    body?: never;
+    path: {
+        /**
+         * Template Id
+         */
+        template_id: string;
+    };
+    query?: never;
+    url: '/api/forms/library/templates/{template_id}/sample-report';
+};
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetError = SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors[keyof SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors];
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: SampleReportOut;
+};
+
+export type SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponse = SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses[keyof SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses];
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostData = {
+    body: ChecklistIn;
+    path: {
+        /**
+         * Template Id
+         */
+        template_id: string;
+    };
+    query?: never;
+    url: '/api/forms/library/templates/{template_id}/use';
+};
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostError = UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors[keyof UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors];
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses = {
+    /**
+     * Successful Response
+     */
+    201: ChecklistOut;
+};
+
+export type UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponse = UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses[keyof UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses];
 
 export type MeApiFormsMeGetData = {
     body?: never;

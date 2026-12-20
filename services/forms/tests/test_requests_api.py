@@ -22,8 +22,11 @@ PDF = b"%PDF-1.7\n" + b"0" * 64
 class Outbox:
     def __init__(self) -> None:
         self.sent: list = []
+        self.on_send = None
 
     def send(self, email) -> None:
+        if self.on_send is not None:
+            self.on_send(email)
         self.sent.append(email)
 
 
@@ -74,6 +77,7 @@ def rapi(api, migrated_db, outbox, tmp_path_factory):
 @pytest.fixture(autouse=True)
 def _clear(outbox):
     outbox.sent.clear()
+    outbox.on_send = None
 
 
 def uploaded(rapi, headers, data=PDF, content_type="application/pdf", name="menu.pdf") -> dict:
@@ -214,3 +218,21 @@ def test_without_a_support_address_the_request_is_saved_and_no_email_sent(api, t
     }
     no_store = api.client.post(URL, json=build_body, headers=api.as_user(tenant))
     assert no_store.status_code == 503
+
+
+def test_support_is_emailed_only_after_the_request_is_saved(rapi, tenant, migrated_db) -> None:
+    """CodeAnt on #375: the email goes after the commit, so a rollback never emails support."""
+    seen: list = []
+
+    def check(email) -> None:
+        with migrated_db.admin() as conn:
+            seen.append(
+                conn.execute(
+                    "SELECT count(*) FROM forms.template_requests WHERE tenant_id = %s",
+                    (tenant,),
+                ).fetchone()[0]
+            )
+
+    rapi.mail.on_send = check
+    assert build(rapi, tenant).status_code == 201
+    assert seen == [1]

@@ -25,6 +25,8 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_forms.library_files import LIBRARY_ROOT
 from getaudits_forms.library_files import library as template_library
+from getaudits_forms.platform import Transport as PlatformTransport
+from getaudits_forms.platform import transport_for as platform_transport_for
 from getaudits_forms.routes import checklists, drafts, library, requests, templates
 from getaudits_forms.settings import FormsSettings
 
@@ -63,6 +65,7 @@ def create_app(
     blob_store: BlobStore | None = None,
     mail: EmailTransport | None = None,
     support_email: str | None = None,
+    platform: PlatformTransport | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it.
 
@@ -102,6 +105,10 @@ def create_app(
     app.state.blobs = blob_store
     app.state.mail = mail
     app.state.support_email = support_email
+    # 008 T4: get started is marked done on the platform (plan A7).
+    if platform is None and isinstance(settings, FormsSettings):
+        platform = platform_transport_for(settings.platform_function, settings.platform_invoke_url)
+    app.state.platform = platform
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url

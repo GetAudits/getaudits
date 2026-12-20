@@ -20,6 +20,7 @@ from getaudits_platform.routes import (
     companies,
     custom_fields,
     departments,
+    get_started,
     grants,
     hierarchy,
     locations,
@@ -87,6 +88,7 @@ def create_app(
         return {"status": "ok"}
 
     router.include_router(me.router)
+    router.include_router(get_started.router)
     router.include_router(companies.router)
     router.include_router(locations.router)
     router.include_router(hierarchy.router)

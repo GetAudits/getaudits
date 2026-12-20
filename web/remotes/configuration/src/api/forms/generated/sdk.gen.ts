@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ArchiveChecklistApiFormsChecklistsChecklistIdArchivePostData, ArchiveChecklistApiFormsChecklistsChecklistIdArchivePostErrors, ArchiveChecklistApiFormsChecklistsChecklistIdArchivePostResponses, ArchiveFavouriteApiFormsFavouritesFavouriteIdArchivePostData, ArchiveFavouriteApiFormsFavouritesFavouriteIdArchivePostErrors, ArchiveFavouriteApiFormsFavouritesFavouriteIdArchivePostResponses, BulkApiFormsChecklistsBulkPostData, BulkApiFormsChecklistsBulkPostErrors, BulkApiFormsChecklistsBulkPostResponses, CreateChecklistApiFormsChecklistsPostData, CreateChecklistApiFormsChecklistsPostErrors, CreateChecklistApiFormsChecklistsPostResponses, CreateFavouriteApiFormsFavouritesPostData, CreateFavouriteApiFormsFavouritesPostErrors, CreateFavouriteApiFormsFavouritesPostResponses, DiscardDraftApiFormsChecklistsChecklistIdDiscardDraftPostData, DiscardDraftApiFormsChecklistsChecklistIdDiscardDraftPostErrors, DiscardDraftApiFormsChecklistsChecklistIdDiscardDraftPostResponses, DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostData, DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostErrors, DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostResponses, FieldTypesApiFormsFieldTypesGetData, FieldTypesApiFormsFieldTypesGetResponses, GetChecklistApiFormsChecklistsChecklistIdGetData, GetChecklistApiFormsChecklistsChecklistIdGetErrors, GetChecklistApiFormsChecklistsChecklistIdGetResponses, GetDraftApiFormsChecklistsChecklistIdDraftGetData, GetDraftApiFormsChecklistsChecklistIdDraftGetErrors, GetDraftApiFormsChecklistsChecklistIdDraftGetResponses, GetVersionApiFormsChecklistsChecklistIdVersionsNumberGetData, GetVersionApiFormsChecklistsChecklistIdVersionsNumberGetErrors, GetVersionApiFormsChecklistsChecklistIdVersionsNumberGetResponses, HealthApiFormsHealthGetData, HealthApiFormsHealthGetResponses, ListChecklistsApiFormsChecklistsGetData, ListChecklistsApiFormsChecklistsGetErrors, ListChecklistsApiFormsChecklistsGetResponses, ListFavouritesApiFormsFavouritesGetData, ListFavouritesApiFormsFavouritesGetResponses, ListVersionsApiFormsChecklistsChecklistIdVersionsGetData, ListVersionsApiFormsChecklistsChecklistIdVersionsGetErrors, ListVersionsApiFormsChecklistsChecklistIdVersionsGetResponses, MeApiFormsMeGetData, MeApiFormsMeGetResponses, ModuleVersionApiFormsVersionsVersionIdGetData, ModuleVersionApiFormsVersionsVersionIdGetErrors, ModuleVersionApiFormsVersionsVersionIdGetResponses, PublishApiFormsChecklistsChecklistIdPublishPostData, PublishApiFormsChecklistsChecklistIdPublishPostErrors, PublishApiFormsChecklistsChecklistIdPublishPostResponses, PublishedApiFormsPublishedGetData, PublishedApiFormsPublishedGetErrors, PublishedApiFormsPublishedGetResponses, RenameFavouriteApiFormsFavouritesFavouriteIdPutData, RenameFavouriteApiFormsFavouritesFavouriteIdPutErrors, RenameFavouriteApiFormsFavouritesFavouriteIdPutResponses, RestoreChecklistApiFormsChecklistsChecklistIdRestorePostData, RestoreChecklistApiFormsChecklistsChecklistIdRestorePostErrors, RestoreChecklistApiFormsChecklistsChecklistIdRestorePostResponses, SaveDraftApiFormsChecklistsChecklistIdDraftPutData, SaveDraftApiFormsChecklistsChecklistIdDraftPutErrors, SaveDraftApiFormsChecklistsChecklistIdDraftPutResponses, UnpublishApiFormsChecklistsChecklistIdUnpublishPostData, UnpublishApiFormsChecklistsChecklistIdUnpublishPostErrors, UnpublishApiFormsChecklistsChecklistIdUnpublishPostResponses, UpdateChecklistApiFormsChecklistsChecklistIdPutData, UpdateChecklistApiFormsChecklistsChecklistIdPutErrors, UpdateChecklistApiFormsChecklistsChecklistIdPutResponses, ValidateDraftApiFormsChecklistsChecklistIdDraftValidatePostData, ValidateDraftApiFormsChecklistsChecklistIdDraftValidatePostErrors, ValidateDraftApiFormsChecklistsChecklistIdDraftValidatePostResponses, VersionToDraftApiFormsChecklistsChecklistIdVersionsNumberToDraftPostData, VersionToDraftApiFormsChecklistsChecklistIdVersionsNumberToDraftPostErrors, VersionToDraftApiFormsChecklistsChecklistIdVersionsNumberToDraftPostResponses } from './types.gen';
+import type { ArchiveChecklistApiFormsChecklistsChecklistIdArchivePostData, ArchiveChecklistApiFormsChecklistsChecklistIdArchivePostErrors, ArchiveChecklistApiFormsChecklistsChecklistIdArchivePostResponses, ArchiveFavouriteApiFormsFavouritesFavouriteIdArchivePostData, ArchiveFavouriteApiFormsFavouritesFavouriteIdArchivePostErrors, ArchiveFavouriteApiFormsFavouritesFavouriteIdArchivePostResponses, BulkApiFormsChecklistsBulkPostData, BulkApiFormsChecklistsBulkPostErrors, BulkApiFormsChecklistsBulkPostResponses, CreateChecklistApiFormsChecklistsPostData, CreateChecklistApiFormsChecklistsPostErrors, CreateChecklistApiFormsChecklistsPostResponses, CreateFavouriteApiFormsFavouritesPostData, CreateFavouriteApiFormsFavouritesPostErrors, CreateFavouriteApiFormsFavouritesPostResponses, CreateRequestApiFormsLibraryRequestsPostData, CreateRequestApiFormsLibraryRequestsPostErrors, CreateRequestApiFormsLibraryRequestsPostResponses, DiscardDraftApiFormsChecklistsChecklistIdDiscardDraftPostData, DiscardDraftApiFormsChecklistsChecklistIdDiscardDraftPostErrors, DiscardDraftApiFormsChecklistsChecklistIdDiscardDraftPostResponses, DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostData, DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostErrors, DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostResponses, FieldTypesApiFormsFieldTypesGetData, FieldTypesApiFormsFieldTypesGetResponses, GetChecklistApiFormsChecklistsChecklistIdGetData, GetChecklistApiFormsChecklistsChecklistIdGetErrors, GetChecklistApiFormsChecklistsChecklistIdGetResponses, GetDraftApiFormsChecklistsChecklistIdDraftGetData, GetDraftApiFormsChecklistsChecklistIdDraftGetErrors, GetDraftApiFormsChecklistsChecklistIdDraftGetResponses, GetTemplateApiFormsLibraryTemplatesTemplateIdGetData, GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors, GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses, GetVersionApiFormsChecklistsChecklistIdVersionsNumberGetData, GetVersionApiFormsChecklistsChecklistIdVersionsNumberGetErrors, GetVersionApiFormsChecklistsChecklistIdVersionsNumberGetResponses, HealthApiFormsHealthGetData, HealthApiFormsHealthGetResponses, ListChecklistsApiFormsChecklistsGetData, ListChecklistsApiFormsChecklistsGetErrors, ListChecklistsApiFormsChecklistsGetResponses, ListFavouritesApiFormsFavouritesGetData, ListFavouritesApiFormsFavouritesGetResponses, ListIndustriesApiFormsLibraryIndustriesGetData, ListIndustriesApiFormsLibraryIndustriesGetResponses, ListRequestsApiFormsLibraryRequestsGetData, ListRequestsApiFormsLibraryRequestsGetErrors, ListRequestsApiFormsLibraryRequestsGetResponses, ListTemplatesApiFormsLibraryTemplatesGetData, ListTemplatesApiFormsLibraryTemplatesGetErrors, ListTemplatesApiFormsLibraryTemplatesGetResponses, ListVersionsApiFormsChecklistsChecklistIdVersionsGetData, ListVersionsApiFormsChecklistsChecklistIdVersionsGetErrors, ListVersionsApiFormsChecklistsChecklistIdVersionsGetResponses, MeApiFormsMeGetData, MeApiFormsMeGetResponses, ModuleVersionApiFormsVersionsVersionIdGetData, ModuleVersionApiFormsVersionsVersionIdGetErrors, ModuleVersionApiFormsVersionsVersionIdGetResponses, PublishApiFormsChecklistsChecklistIdPublishPostData, PublishApiFormsChecklistsChecklistIdPublishPostErrors, PublishApiFormsChecklistsChecklistIdPublishPostResponses, PublishedApiFormsPublishedGetData, PublishedApiFormsPublishedGetErrors, PublishedApiFormsPublishedGetResponses, RenameFavouriteApiFormsFavouritesFavouriteIdPutData, RenameFavouriteApiFormsFavouritesFavouriteIdPutErrors, RenameFavouriteApiFormsFavouritesFavouriteIdPutResponses, RequestFileApiFormsLibraryRequestsRequestIdFileGetData, RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors, RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses, RestoreChecklistApiFormsChecklistsChecklistIdRestorePostData, RestoreChecklistApiFormsChecklistsChecklistIdRestorePostErrors, RestoreChecklistApiFormsChecklistsChecklistIdRestorePostResponses, SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetData, SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors, SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses, SaveDraftApiFormsChecklistsChecklistIdDraftPutData, SaveDraftApiFormsChecklistsChecklistIdDraftPutErrors, SaveDraftApiFormsChecklistsChecklistIdDraftPutResponses, UnpublishApiFormsChecklistsChecklistIdUnpublishPostData, UnpublishApiFormsChecklistsChecklistIdUnpublishPostErrors, UnpublishApiFormsChecklistsChecklistIdUnpublishPostResponses, UpdateChecklistApiFormsChecklistsChecklistIdPutData, UpdateChecklistApiFormsChecklistsChecklistIdPutErrors, UpdateChecklistApiFormsChecklistsChecklistIdPutResponses, UploadUrlApiFormsLibraryRequestsUploadUrlPostData, UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors, UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses, UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostData, UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors, UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses, ValidateDraftApiFormsChecklistsChecklistIdDraftValidatePostData, ValidateDraftApiFormsChecklistsChecklistIdDraftValidatePostErrors, ValidateDraftApiFormsChecklistsChecklistIdDraftValidatePostResponses, VersionToDraftApiFormsChecklistsChecklistIdVersionsNumberToDraftPostData, VersionToDraftApiFormsChecklistsChecklistIdVersionsNumberToDraftPostErrors, VersionToDraftApiFormsChecklistsChecklistIdVersionsNumberToDraftPostResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -214,6 +214,93 @@ export const fieldTypesApiFormsFieldTypesGet = <ThrowOnError extends boolean = f
  * Liveness check, no auth and no database
  */
 export const healthApiFormsHealthGet = <ThrowOnError extends boolean = false>(options?: Options<HealthApiFormsHealthGetData, ThrowOnError>): RequestResult<HealthApiFormsHealthGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthApiFormsHealthGetResponses, unknown, ThrowOnError>({ url: '/api/forms/health', ...options });
+
+/**
+ * List Industries
+ *
+ * The 21 industries in library order, each with its number of templates (FR-008-09).
+ */
+export const listIndustriesApiFormsLibraryIndustriesGet = <ThrowOnError extends boolean = false>(options?: Options<ListIndustriesApiFormsLibraryIndustriesGetData, ThrowOnError>): RequestResult<ListIndustriesApiFormsLibraryIndustriesGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListIndustriesApiFormsLibraryIndustriesGetResponses, unknown, ThrowOnError>({ url: '/api/forms/library/industries', ...options });
+
+/**
+ * List Requests
+ *
+ * My requests: the tenant's requests, newest first (FR-008-06).
+ */
+export const listRequestsApiFormsLibraryRequestsGet = <ThrowOnError extends boolean = false>(options?: Options<ListRequestsApiFormsLibraryRequestsGetData, ThrowOnError>): RequestResult<ListRequestsApiFormsLibraryRequestsGetResponses, ListRequestsApiFormsLibraryRequestsGetErrors, ThrowOnError> => (options?.client ?? client).get<ListRequestsApiFormsLibraryRequestsGetResponses, ListRequestsApiFormsLibraryRequestsGetErrors, ThrowOnError>({ url: '/api/forms/library/requests', ...options });
+
+/**
+ * Create Request
+ *
+ * Save a request, email GetAudits support and return it with its reference.
+ */
+export const createRequestApiFormsLibraryRequestsPost = <ThrowOnError extends boolean = false>(options: Options<CreateRequestApiFormsLibraryRequestsPostData, ThrowOnError>): RequestResult<CreateRequestApiFormsLibraryRequestsPostResponses, CreateRequestApiFormsLibraryRequestsPostErrors, ThrowOnError> => (options.client ?? client).post<CreateRequestApiFormsLibraryRequestsPostResponses, CreateRequestApiFormsLibraryRequestsPostErrors, ThrowOnError>({
+    url: '/api/forms/library/requests',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Upload Url
+ *
+ * A presigned upload for one file under the tenant's own prefix, checked before it is sent:
+ * a file over 10 MB or of another type is refused here (FR-008-06, AC-008-05).
+ */
+export const uploadUrlApiFormsLibraryRequestsUploadUrlPost = <ThrowOnError extends boolean = false>(options: Options<UploadUrlApiFormsLibraryRequestsUploadUrlPostData, ThrowOnError>): RequestResult<UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses, UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors, ThrowOnError> => (options.client ?? client).post<UploadUrlApiFormsLibraryRequestsUploadUrlPostResponses, UploadUrlApiFormsLibraryRequestsUploadUrlPostErrors, ThrowOnError>({
+    url: '/api/forms/library/requests/upload-url',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Request File
+ *
+ * A 5 minute link to the request's file (BR-008-03).
+ */
+export const requestFileApiFormsLibraryRequestsRequestIdFileGet = <ThrowOnError extends boolean = false>(options: Options<RequestFileApiFormsLibraryRequestsRequestIdFileGetData, ThrowOnError>): RequestResult<RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses, RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors, ThrowOnError> => (options.client ?? client).get<RequestFileApiFormsLibraryRequestsRequestIdFileGetResponses, RequestFileApiFormsLibraryRequestsRequestIdFileGetErrors, ThrowOnError>({ url: '/api/forms/library/requests/{request_id}/file', ...options });
+
+/**
+ * List Templates
+ *
+ * Templates by industry and search over name, description and industry, paged (FR-008-10).
+ */
+export const listTemplatesApiFormsLibraryTemplatesGet = <ThrowOnError extends boolean = false>(options?: Options<ListTemplatesApiFormsLibraryTemplatesGetData, ThrowOnError>): RequestResult<ListTemplatesApiFormsLibraryTemplatesGetResponses, ListTemplatesApiFormsLibraryTemplatesGetErrors, ThrowOnError> => (options?.client ?? client).get<ListTemplatesApiFormsLibraryTemplatesGetResponses, ListTemplatesApiFormsLibraryTemplatesGetErrors, ThrowOnError>({ url: '/api/forms/library/templates', ...options });
+
+/**
+ * Get Template
+ *
+ * The template's content for the read-only preview, and its sample answers (FR-008-11).
+ */
+export const getTemplateApiFormsLibraryTemplatesTemplateIdGet = <ThrowOnError extends boolean = false>(options: Options<GetTemplateApiFormsLibraryTemplatesTemplateIdGetData, ThrowOnError>): RequestResult<GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses, GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors, ThrowOnError> => (options.client ?? client).get<GetTemplateApiFormsLibraryTemplatesTemplateIdGetResponses, GetTemplateApiFormsLibraryTemplatesTemplateIdGetErrors, ThrowOnError>({ url: '/api/forms/library/templates/{template_id}', ...options });
+
+/**
+ * Sample Report
+ *
+ * The template answered with its sample answers, scored with the 003 and 005 rules: the
+ * score, the score by section and the failed answers (FR-008-11, AC-008-03).
+ */
+export const sampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGet = <ThrowOnError extends boolean = false>(options: Options<SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetData, ThrowOnError>): RequestResult<SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses, SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors, ThrowOnError> => (options.client ?? client).get<SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetResponses, SampleReportApiFormsLibraryTemplatesTemplateIdSampleReportGetErrors, ThrowOnError>({ url: '/api/forms/library/templates/{template_id}/sample-report', ...options });
+
+/**
+ * Use Template
+ *
+ * A new draft checklist holding a copy of the template with new ids, recording the template
+ * and version it came from (FR-008-12, 13, AC-008-04). The library file is never changed.
+ */
+export const useTemplateApiFormsLibraryTemplatesTemplateIdUsePost = <ThrowOnError extends boolean = false>(options: Options<UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostData, ThrowOnError>): RequestResult<UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses, UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors, ThrowOnError> => (options.client ?? client).post<UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostResponses, UseTemplateApiFormsLibraryTemplatesTemplateIdUsePostErrors, ThrowOnError>({
+    url: '/api/forms/library/templates/{template_id}/use',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * The caller, as the access grant names them
