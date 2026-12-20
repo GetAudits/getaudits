@@ -137,7 +137,39 @@ async def custom_fields(cur: AsyncCursor, args: dict[str, Any]) -> list[dict[str
     ]
 
 
-OPS = {"recipients": recipients, "user": user, "place": place, "custom_fields": custom_fields}
+async def audience(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    """A broadcast's audience (006 T25; FR-006-39): active people with a current licence who hold
+    one of the roles or sit on a chosen location's node or one above it; neither list means
+    everyone. With `user_id`, only that person, so the answer says whether they are in it."""
+    roles, locations = _ids(args, "roles"), _ids(args, "location_ids")
+    one = _one_id(args, "user_id", required=False)
+    await cur.execute(
+        "SELECT u.id FROM platform.users u"
+        " WHERE u.status = 1"
+        " AND (u.licence_expires_at IS NULL OR u.licence_expires_at > now())"
+        " AND (%(one)s::char(32) IS NULL OR u.id = %(one)s)"
+        " AND ((cardinality(%(roles)s::text[]) = 0 AND cardinality(%(locations)s::text[]) = 0)"
+        "   OR EXISTS (SELECT 1 FROM platform.user_roles ur"
+        "     JOIN platform.roles r ON r.id = ur.role_id AND r.status = 1"
+        "     WHERE ur.user_id = u.id AND ur.role_id = ANY(%(roles)s))"
+        "   OR EXISTS (SELECT 1 FROM platform.locations l"
+        "     JOIN platform.hierarchy_nodes n ON n.id = l.hierarchy_node_id"
+        "     WHERE l.id = ANY(%(locations)s)"
+        "       AND position('/' || u.hierarchy_node_id || '/' IN n.path) > 0))"
+        " ORDER BY u.id",
+        {"one": one, "roles": roles, "locations": locations},
+    )
+    ids = [r["id"] for r in await cur.fetchall()]
+    return {"user_ids": ids, "count": len(ids)}
+
+
+OPS = {
+    "recipients": recipients,
+    "user": user,
+    "place": place,
+    "custom_fields": custom_fields,
+    "audience": audience,
+}
 
 
 def create_platform_internal_app(**kwargs: Any) -> FastAPI:
