@@ -1,0 +1,11 @@
+{
+  "name": "workflows",
+  "label": "Workflows",
+  "path": "workflows",
+  "requires": {
+    "anyFeature": [
+      "feat:workflows",
+      "feat:approvals"
+    ]
+  }
+}

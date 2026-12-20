@@ -22,6 +22,7 @@ import { useAuditsClient } from "../api/client";
 import { isAbort, problemOf, unwrap } from "../api/errors";
 import { restoreApiAuditsAuditsAuditIdRestorePost } from "../api/generated/audits/sdk.gen";
 import { ACTIONS } from "../features";
+import { APPROVAL_LABEL } from "../shared/approval";
 import { useDepartments } from "../shared/useDepartments";
 import { usePagedList } from "../shared/usePagedList";
 import {
@@ -154,7 +155,13 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         },
       },
       { key: "auditor", header: "Auditor", sortable: true, render: (a) => a.auditorName },
-      { key: "status", header: "Status", sortable: true, render: (a) => STATUS_LABEL[a.status] },
+      {
+        key: "status",
+        header: "Status",
+        sortable: true,
+        // FR-009-04: a submitted audit held for approval says so.
+        render: (a) => (a.approvalStatus === "pending" ? `${STATUS_LABEL[a.status]}, ${APPROVAL_LABEL.pending.toLowerCase()}` : STATUS_LABEL[a.status]),
+      },
       { key: "score", header: "Score", sortable: true, align: "end", render: (a) => scoreText(a) },
       {
         key: "rating",

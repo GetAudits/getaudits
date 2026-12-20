@@ -81,6 +81,9 @@ class ApprovalPage(_Camel):
 
 
 class LevelOut(_Camel):
+    """The same fields as a workflow's level; a model of its own so the contract keeps its
+    schema name (merging the two would remove a published schema; T5 log)."""
+
     position: int
     approver_user_ids: list[str]
     approver_role_ids: list[str]

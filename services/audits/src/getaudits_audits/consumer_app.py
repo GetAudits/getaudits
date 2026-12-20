@@ -140,14 +140,18 @@ async def approval_started(cur: AsyncCursor, event: Event) -> None:
     data = event.data
     if data.get("kind") != "audit":
         return
-    approval = data["approval_id"]
+    approval, started = data["approval_id"], data.get("started_at")
     # A submitted audit only, and never back to pending once this approval has ended.
+    # Only the approval of the latest submission: one that started before it is an older
+    # approval's late event, and must not take over (CodeAnt on #405). Submit clears approval_id,
+    # so a different id still stored is an older approval too.
     await cur.execute(
         "UPDATE audits.audits SET approval_status = 'pending', approval_id = %s"
         " WHERE id = %s AND status = %s AND NOT archived"
-        " AND (approval_id IS NULL OR approval_id <> %s OR approval_status = 'pending')"
+        " AND (approval_id IS NULL OR (approval_id = %s AND approval_status = 'pending'))"
+        " AND (%s::timestamptz IS NULL OR submitted_at <= %s::timestamptz)"
         " RETURNING id",
-        (approval, data["record_id"], SUBMITTED, approval),
+        (approval, data["record_id"], SUBMITTED, approval, started, started),
     )
     if await cur.fetchone() is None or data.get("change") == "overdue":
         return
@@ -171,12 +175,16 @@ async def approval_decided(cur: AsyncCursor, event: Event) -> None:
         return
     outcome, approval, audit_id = data["outcome"], data["approval_id"], data["record_id"]
     status = {"approved": "approved", "rejected": "rejected", "cancelled": "none"}[outcome]
+    started = data.get("started_at")
+    # Not an older approval's late outcome: the audit was submitted again after it started
+    # (CodeAnt on #405). A reopened audit has no submission, and takes its own approval's end.
     await cur.execute(
         "UPDATE audits.audits SET approval_status = %s, approval_id = %s"
         " WHERE id = %s AND (approval_id IS NULL OR approval_id = %s)"
         " AND approval_status IN ('none', 'pending')"
+        " AND (%s::timestamptz IS NULL OR submitted_at IS NULL OR submitted_at <= %s::timestamptz)"
         " RETURNING id, status, archived, occurrence_id, submitted_at, percentage",
-        (status, approval, audit_id, approval),
+        (status, approval, audit_id, approval, started, started),
     )
     row = await cur.fetchone()
     if row is None:

@@ -944,6 +944,7 @@
         "type": "object"
       },
       "getaudits_workflows__routes__approvals__LevelOut": {
+        "description": "The same fields as a workflow's level; a model of its own so the contract keeps its\nschema name (merging the two would remove a published schema; T5 log).",
         "properties": {
           "approverRoleIds": {
             "items": {
@@ -1017,6 +1018,10 @@
             "type": "integer"
           },
           "mode": {
+            "enum": [
+              "one",
+              "all"
+            ],
             "title": "Mode",
             "type": "string"
           },

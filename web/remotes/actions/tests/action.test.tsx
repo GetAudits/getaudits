@@ -47,6 +47,16 @@ describe("action page", () => {
     expect(within(source).getByText("Exits clear?")).toBeTruthy();
   });
 
+  it("says it is pending approval, links to the approval, and offers no review (009 T5)", async () => {
+    const held = { ...ACTION, status: "submitted" as const, approvalStatus: "pending" as const };
+    setup({ abilities: { start: false, submit: false, work: false, requestExtension: false, review: false, archive: false } }, held);
+    const details = await screen.findByRole("region", { name: "Details" });
+    const link = within(details).getByRole("link", { name: "open the approval" });
+    expect(link.getAttribute("href")).toBe(`/workflows/approvals/record/action/${ACTION.id}`);
+    expect(link.closest("dd")?.textContent).toBe("Pending approval (open the approval)");
+    expect(screen.queryByRole("button", { name: "Close action" })).toBeNull();
+  });
+
   it("shows only the buttons the abilities allow", async () => {
     setup({ abilities: { start: false, submit: false, work: false, requestExtension: false, review: true, archive: true } });
     await screen.findByRole("heading", { name: /ACT-000001/ });

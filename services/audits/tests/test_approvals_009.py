@@ -1,5 +1,7 @@
 """Approval state on audits (009 T4; FR-009-04, 06, 07; AC-009-01, 03; plan A3)."""
 
+from datetime import timedelta
+
 from getaudits_shared.events import Event
 from getaudits_shared.ids import new_id
 
@@ -19,7 +21,7 @@ def _submit(in_tenant, tenant, audit) -> None:
     in_tenant(tenant, run)
 
 
-def started(tenant, audit, approval, change="started", kind="audit") -> Event:
+def started(tenant, audit, approval, change="started", kind="audit", started_at=None) -> Event:
     return Event(
         id=new_id(),
         kind="approval.started",
@@ -28,6 +30,7 @@ def started(tenant, audit, approval, change="started", kind="audit") -> Event:
         producer="workflows",
         data={
             "approval_id": approval,
+            **({"started_at": started_at.isoformat()} if started_at else {}),
             "kind": kind,
             "record_id": audit,
             "workflow_name": "Low scores",
@@ -39,7 +42,7 @@ def started(tenant, audit, approval, change="started", kind="audit") -> Event:
     )
 
 
-def decided(tenant, audit, approval, outcome, comment=None) -> Event:
+def decided(tenant, audit, approval, outcome, comment=None, started_at=None) -> Event:
     return Event(
         id=new_id(),
         kind="approval.decided",
@@ -48,6 +51,7 @@ def decided(tenant, audit, approval, outcome, comment=None) -> Event:
         producer="workflows",
         data={
             "approval_id": approval,
+            **({"started_at": started_at.isoformat()} if started_at else {}),
             "kind": "audit",
             "record_id": audit,
             "workflow_name": "Low scores",
@@ -138,3 +142,26 @@ def test_cancelled_clears_the_hold_and_other_kinds_or_approvals_are_ignored(
     assert _state(db_rows, tenant)["approval_status"] == "none"
     handle(in_tenant, started(tenant, audit, approval, change="level"))
     assert _state(db_rows, tenant)["approval_status"] == "none"
+
+
+def test_late_events_of_an_older_approval_never_take_over(tenant, in_tenant, db_rows):
+    """CodeAnt on #405: an approval that started before the latest submission is stale."""
+    audit = _audit(in_tenant, tenant, None)
+    _submit(in_tenant, tenant, audit)
+    older, newer = new_id(), new_id()
+    before = AT - timedelta(hours=1)
+    # The older approval's start arrives first, while nothing holds the audit: refused.
+    handle(in_tenant, started(tenant, audit, older, started_at=before))
+    assert _state(db_rows, tenant)["approval_status"] == "none"
+    handle(in_tenant, started(tenant, audit, newer, started_at=AT))
+    # Late level and outcome events of the older approval change nothing.
+    handle(in_tenant, started(tenant, audit, older, change="level", started_at=before))
+    handle(in_tenant, decided(tenant, audit, older, "rejected", "Old", started_at=before))
+    state = _state(db_rows, tenant)
+    assert (state["status"], state["approval_status"], state["approval_id"]) == (
+        2,
+        "pending",
+        newer,
+    )
+    handle(in_tenant, decided(tenant, audit, newer, "approved", started_at=AT))
+    assert _state(db_rows, tenant)["approval_status"] == "approved"

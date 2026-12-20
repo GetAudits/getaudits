@@ -170,6 +170,8 @@ COMMANDS: dict[str, list[str]] = {
         "web/remotes/forms/src/api/generated",
         "remote-schedules generate:api",
         "web/remotes/schedules/src/api/generated",
+        "remote-workflows generate:api",
+        "web/remotes/workflows/src/api/generated",
         "run build",
         "pnpm check:first-load",
         "upload-artifact",

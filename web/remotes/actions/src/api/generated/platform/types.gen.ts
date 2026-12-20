@@ -2654,6 +2654,32 @@ export type ValidationError = {
     type: string;
 };
 
+/**
+ * WorkflowPicksOut
+ */
+export type WorkflowPicksOut = {
+    /**
+     * Companies
+     */
+    companies: Array<PickCompany>;
+    /**
+     * Departments
+     */
+    departments: Array<Named>;
+    /**
+     * Locations
+     */
+    locations: Array<NotificationLocation>;
+    /**
+     * Roles
+     */
+    roles: Array<Named>;
+    /**
+     * Users
+     */
+    users: Array<PickPerson>;
+};
+
 export type AccessKeysApiPlatformAccessKeysJsonGetData = {
     body?: never;
     path?: never;
@@ -5855,3 +5881,19 @@ export type RestoreUserApiPlatformUsersUserIdRestorePostResponses = {
 };
 
 export type RestoreUserApiPlatformUsersUserIdRestorePostResponse = RestoreUserApiPlatformUsersUserIdRestorePostResponses[keyof RestoreUserApiPlatformUsersUserIdRestorePostResponses];
+
+export type WorkflowPicksApiPlatformWorkflowPicksGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/workflow-picks';
+};
+
+export type WorkflowPicksApiPlatformWorkflowPicksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkflowPicksOut;
+};
+
+export type WorkflowPicksApiPlatformWorkflowPicksGetResponse = WorkflowPicksApiPlatformWorkflowPicksGetResponses[keyof WorkflowPicksApiPlatformWorkflowPicksGetResponses];

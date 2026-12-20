@@ -15,6 +15,7 @@ import {
 import type { ActivityOut, AuditOut } from "../api/generated/audits/types.gen";
 import { ACTIONS } from "../features";
 import { RATING_LABEL } from "../list/auditsApi";
+import { ApprovalState } from "../shared/approval";
 import { Attachments } from "../run/attachments/Attachments";
 import type { AttachmentsApi } from "../run/attachments/useAttachments";
 import { contentOf, entriesOf, sectionTitle, pageTitle, valuesOf, type RunBox } from "../run/runModel";
@@ -267,6 +268,14 @@ export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps)
               <dd>{audit.failedCount}</dd>
             </div>
           </>
+        ) : null}
+        {audit.approvalStatus && audit.approvalStatus !== "none" ? (
+          <div>
+            <dt>Approval</dt>
+            <dd>
+              <ApprovalState status={audit.approvalStatus} recordId={audit.id} />
+            </dd>
+          </div>
         ) : null}
         {audit.reopenedCount > 0 ? (
           <div>
