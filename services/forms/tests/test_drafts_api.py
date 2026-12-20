@@ -362,3 +362,43 @@ def test_a_scoped_user_cannot_reach_other_drafts(api, tenant):
         kwargs = {"json": {}} if path == "publish" else {}
         r = getattr(api.client, method)(f"{URL}/{cid}/{path}", headers=scoped, **kwargs)
         assert r.json()["error"]["code"] == "out_of_scope", path
+
+
+def test_an_incident_form_needs_a_category_question_to_publish(api, tenant):
+    """007 FR-007-34: the problem is named and nothing is published."""
+    cid = create(api, tenant, "Incident report")["id"]
+    d = draft(api, tenant, cid)
+    content = {**with_questions(d["content"], yes_no(incidentRole="severity")), "kind": "incident"}
+    r = save(api, tenant, cid, d["revision"], content)
+    assert r.status_code == 200, r.text
+    r = publish(api, tenant, cid)
+    assert r.status_code == 422
+    problems = r.json()["error"]["details"]["problems"]
+    assert "incident_category_missing" in {p["code"] for p in problems}
+    assert details(api, tenant, cid)["publishedVersion"] is None
+
+
+def test_an_incident_form_with_a_category_publishes_and_keeps_its_roles(api, tenant):
+    cid = create(api, tenant, "Incident report")["id"]
+    d = draft(api, tenant, cid)
+    questions = (yes_no(incidentRole="category"), yes_no(text="How bad?", incidentRole="severity"))
+    content = {**with_questions(d["content"], *questions), "kind": "incident"}
+    assert save(api, tenant, cid, d["revision"], content).status_code == 200
+    assert publish(api, tenant, cid).status_code == 200
+    saved = draft(api, tenant, cid)["content"]
+    assert saved["kind"] == "incident"
+    roles = [q["incidentRole"] for q in saved["pages"][0]["sections"][0]["questions"]]
+    assert roles == ["category", "severity"]
+
+
+def test_a_role_on_an_audit_checklist_is_refused_on_save(api, tenant):
+    cid = create(api, tenant)["id"]
+    d = draft(api, tenant, cid)
+    r = save(
+        api,
+        tenant,
+        cid,
+        d["revision"],
+        with_questions(d["content"], yes_no(incidentRole="category")),
+    )
+    assert r.status_code == 422

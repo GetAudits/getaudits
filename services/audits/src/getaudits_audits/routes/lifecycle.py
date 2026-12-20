@@ -467,6 +467,7 @@ def submitted_data(
         "version_id": row["version_id"],
         "version_number": row["version_number"],
         "department_ids": list(row["department_ids"]),
+        "tag_ids": list(row["tag_ids"]),  # 007 plan A7: analytics scopes by checklist tag
         "company_id": row["company_id"],
         "company_name": row["company_name"],
         "location_id": row["location_id"],

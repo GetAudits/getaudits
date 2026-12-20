@@ -124,7 +124,9 @@ def test_start_creates_the_audit_from_the_published_version(api, tenant, in_tena
     assert (log["action"], log["user_id"]) == ("start", ME)
     events = db_rows(tenant, "SELECT kind, data FROM audits.outbox ORDER BY created_at, id")
     assert [e["kind"] for e in events] == ["audit.started", "audit.started"]
-    assert events[0]["data"]["data"] == {
+    # What schedules reads is unchanged; 007 T3 adds the audit's details (test_events_007).
+    data = events[0]["data"]["data"]
+    assert {k: data[k] for k in ("audit_id", "occurrence_id", "user_id", "user_name")} == {
         "audit_id": audit["id"],
         "occurrence_id": occurrence,
         "user_id": ME,
