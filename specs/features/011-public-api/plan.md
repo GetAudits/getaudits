@@ -30,6 +30,7 @@ One public address, `/v1`, served by a new API Gateway REST API. A platform Lamb
 | A12 | The merged public OpenAPI document is built by `tools/public_openapi.py` from each service's public app and committed as `docs/public-api/openapi.json`; a contract test (oasdiff style, existing `tools/check_openapi.py`) refuses removals and renames against `main`. | Decided |
 | A13 | Local stack: the e2e gateway gains `/v1/*` routing through an in-process authorizer equivalent, so e2e covers keys end to end without AWS. | Decided |
 | A14 | No new packages. | Decided |
+| A15 | A key sends schedule ids only, so the schedules public function resolves them as the product's screen does (004 plan A6): locations and active people from the platform internal function (`locations`, `recipients`) and published checklists from a new audits internal operation `checklists` (audits keeps the checklist copies from `checklist.changed`). The key's `schedule:api:*` actions are read as the product's schedule actions with `others`, so the 004 checks, generation, edit and archive code runs unchanged. T10 grants the schedules public function invoke rights on the platform and audits internal functions. | Decided |
 
 ## Constitution check
 

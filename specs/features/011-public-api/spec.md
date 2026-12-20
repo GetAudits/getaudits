@@ -71,7 +71,7 @@ Customers run other systems: BI tools, HR and ERP systems, helpdesks, maintenanc
 
 ### Schedules
 
-- **FR-011-22** `POST /v1/schedules`, `PUT /v1/schedules/{id}`, `POST /v1/schedules/{id}/archive`: the 004 schedule shape (checklist, locations, assignees, pattern, times, time zone handling), with the same checks as the product.
+- **FR-011-22** `POST /v1/schedules`, `PUT /v1/schedules/{id}`, `POST /v1/schedules/{id}/archive`: the 004 schedule shape (checklist, locations, assignees, pattern, times, time zone handling), with the same checks as the product. Locations, checklists and assignees are given by id; the service looks up their names, companies, time zones and whether they are active. "Only responsible people" stays in the product.
 - **FR-011-23** `GET /v1/schedules`, `GET /v1/schedules/{id}` and `GET /v1/occurrences` (period, location, checklist, status).
 
 ## Business rules
