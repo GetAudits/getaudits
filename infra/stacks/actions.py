@@ -102,6 +102,8 @@ class ActionsStack(ServiceStack):
         self.add_relay(events.topic)
         consumer = self.add_consumer(events.queues["actions"])
         self.add_sweeper("reminders", "reminders_app")
+        # The snapshot that replays every action into analytics (007 T4, T22).
+        self.add_internal()
 
         self.files_bucket = private_upload_bucket(self, "EvidenceBucket", site)
         self.api_function.add_environment(

@@ -20,6 +20,7 @@ CONTEXT = {
     "actions_image_tag": "actions-tag",
     "reports_image_tag": "reports-tag",
     "notifications_image_tag": "notifications-tag",
+    "analytics_image_tag": "analytics-tag",
 }
 SENDER = "notices@example.com"
 

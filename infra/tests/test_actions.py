@@ -19,6 +19,7 @@ CONTEXT = {
     "actions_image_tag": "actions-tag",
     "reports_image_tag": "reports-tag",
     "notifications_image_tag": "notifications-tag",
+    "analytics_image_tag": "analytics-tag",
 }
 
 
@@ -51,6 +52,7 @@ def test_api_migration_relay_and_consumer_run_the_actions_image(template) -> Non
         "getaudits-dev-actions-relay",
         "getaudits-dev-actions-consumer",
         "getaudits-dev-actions-reminders",  # 006 T28
+        "getaudits-dev-actions-internal",  # 007 T22: the snapshot for the analytics backfill
     }
     for props in found.values():
         assert "actions-tag" in json.dumps(props["Code"])

@@ -4,12 +4,14 @@
 
 The region comes only from context, never a literal (plan A5). Optional context:
 `platform_api_domain`, `forms_api_domain`, `schedules_api_domain`, `audits_api_domain`,
-`actions_api_domain`, `reports_api_domain` and `notifications_api_domain` add the CloudFront
+`actions_api_domain`, `reports_api_domain`, `notifications_api_domain` and
+`analytics_api_domain` add the CloudFront
 behaviours for
 /api/<service>/* once those stacks exist (runbook). Each service stack needs the image tag that
 is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`, `audits_image_tag`,
-`actions_image_tag`, `reports_image_tag`, `notifications_image_tag`. `email_sender` (an address
-the product owner controls) adds the SES identity; without it email is not configured (006 T28).
+`actions_image_tag`, `reports_image_tag`, `notifications_image_tag`, `analytics_image_tag`.
+`email_sender` (an address the product owner controls) adds the SES identity; without it email
+is not configured (006 T28).
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from collections.abc import Mapping
 
 import aws_cdk as cdk
 from stacks.actions import ActionsStack
+from stacks.analytics import AnalyticsStack
 from stacks.audits import AuditsStack
 from stacks.base import BaseStack
 from stacks.email import EmailStack
@@ -49,6 +52,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         "actions",
         "reports",
         "notifications",
+        "analytics",
     )
     for service in services:
         tag = app.node.try_get_context(f"{service}_image_tag")
@@ -70,6 +74,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         actions_api_domain=app.node.try_get_context("actions_api_domain"),
         reports_api_domain=app.node.try_get_context("reports_api_domain"),
         notifications_api_domain=app.node.try_get_context("notifications_api_domain"),
+        analytics_api_domain=app.node.try_get_context("analytics_api_domain"),
         env=env,
     )
     platform = PlatformStack(
@@ -98,7 +103,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         image_tag=tags["forms"],
         env=env,
     )
-    SchedulesStack(
+    schedules = SchedulesStack(
         app,
         f"getaudits-{stage}-schedules",
         base=base,
@@ -118,7 +123,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         image_tag=tags["audits"],
         env=env,
     )
-    ActionsStack(
+    actions = ActionsStack(
         app,
         f"getaudits-{stage}-actions",
         base=base,
@@ -149,6 +154,19 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         email=email,
         stage=stage,
         image_tag=tags["notifications"],
+        env=env,
+    )
+    AnalyticsStack(
+        app,
+        f"getaudits-{stage}-analytics",
+        base=base,
+        platform=platform,
+        audits=audits,
+        schedules=schedules,
+        actions=actions,
+        events=events,
+        stage=stage,
+        image_tag=tags["analytics"],
         env=env,
     )
     cdk.Tags.of(app).add("project", "getaudits")

@@ -53,6 +53,8 @@ class SchedulesStack(ServiceStack):
         # Schedules consumes the audit events and publishes `occurrence.link_refused` (005 T17).
         self.add_relay(events.topic)
         self.add_consumer(events.queues["schedules"])
+        # Occurrence counts and upcoming audits for the analytics service (007 T5, T22).
+        self.add_internal()
         name = f"getaudits-{stage}-schedules"
         app_password = self.app_secret.secret_value_from_json("password").unsafe_unwrap()
 
