@@ -3,7 +3,8 @@
 Built from the shared ServiceStack (003 plan A11): API and migration functions, HTTP API, RDS
 Proxy with the platform_app secret, pinned-connection alarm. The platform adds what is its own:
 the three Cognito admin calls of the users API (002 T11) and the KMS key that signs access
-grants for the other module services (003 plan A4, ADR-005).
+grants for the other module services (003 plan A4, ADR-005), and the internal function the
+actions, reports and notifications services invoke for people and places (006 plan A3, A4).
 """
 
 from __future__ import annotations
@@ -79,4 +80,7 @@ class PlatformStack(ServiceStack):
 
         # Where other services fetch the grant signer's public keys (the JWKS document).
         self.access_keys_url = f"{self.http_api.api_endpoint}{API_PREFIX}/access-keys.json"
+        # People, places and custom fields for the actions, reports and notifications services
+        # (006 plan A3, A4, A20); they are granted invoke in their own stacks.
+        self.add_internal()
         CfnOutput(self, "AccessGrantKeyId", value=self.grant_key.key_id)

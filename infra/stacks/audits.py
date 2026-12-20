@@ -5,6 +5,7 @@ Built from the shared ServiceStack, with a relay for `audit.*` events and a cons
 browser posts files straight to it with a presigned form from the API (5-minute links to read
 them back), so CORS allows POST from the site's own origin only. Files the API marks removed are
 tagged `state=removed` and expire 30 days later; incomplete uploads are cleaned after a day.
+The internal function gives the reports service the submitted audit (006 T28, plan A3, A4).
 """
 
 from __future__ import annotations
@@ -83,4 +84,6 @@ class AuditsStack(ServiceStack):
 
         self.add_relay(events.topic)
         self.add_consumer(events.queues["audits"])
+        # The submitted audit a report is built from (006 plan A3, A4); reports may invoke it.
+        self.add_internal()
         CfnOutput(self, "AttachmentsBucketName", value=self.files_bucket.bucket_name)

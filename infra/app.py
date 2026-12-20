@@ -8,7 +8,8 @@ The region comes only from context, never a literal (plan A5). Optional context:
 behaviours for
 /api/<service>/* once those stacks exist (runbook). Each service stack needs the image tag that
 is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`, `audits_image_tag`,
-`actions_image_tag`, `reports_image_tag`, `notifications_image_tag`.
+`actions_image_tag`, `reports_image_tag`, `notifications_image_tag`. `email_sender` (an address
+the product owner controls) adds the SES identity; without it email is not configured (006 T28).
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ import aws_cdk as cdk
 from stacks.actions import ActionsStack
 from stacks.audits import AuditsStack
 from stacks.base import BaseStack
+from stacks.email import EmailStack
 from stacks.events import EventsStack
 from stacks.forms import FormsStack
 from stacks.notifications import NotificationsStack
@@ -79,6 +81,13 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         env=env,
     )
     events = EventsStack(app, f"getaudits-{stage}-events", stage=stage, env=env)
+    email = EmailStack(
+        app,
+        f"getaudits-{stage}-email",
+        stage=stage,
+        sender=app.node.try_get_context("email_sender"),
+        env=env,
+    )
     FormsStack(
         app,
         f"getaudits-{stage}-forms",
@@ -99,7 +108,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         image_tag=tags["schedules"],
         env=env,
     )
-    AuditsStack(
+    audits = AuditsStack(
         app,
         f"getaudits-{stage}-audits",
         base=base,
@@ -115,6 +124,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         base=base,
         platform=platform,
         events=events,
+        email=email,
         stage=stage,
         image_tag=tags["actions"],
         env=env,
@@ -124,6 +134,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         f"getaudits-{stage}-reports",
         base=base,
         platform=platform,
+        audits=audits,
         events=events,
         stage=stage,
         image_tag=tags["reports"],
@@ -135,6 +146,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         base=base,
         platform=platform,
         events=events,
+        email=email,
         stage=stage,
         image_tag=tags["notifications"],
         env=env,

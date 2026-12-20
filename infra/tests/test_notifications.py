@@ -49,6 +49,8 @@ def test_api_migration_and_consumer_run_the_notifications_image(template) -> Non
         "getaudits-dev-notifications-api",
         "getaudits-dev-notifications-migrate",
         "getaudits-dev-notifications-consumer",
+        "getaudits-dev-notifications-sweeper",  # 006 T28
+        "getaudits-dev-notifications-ses",
     }
     for props in found.values():
         assert "notifications-tag" in json.dumps(props["Code"])
@@ -59,9 +61,9 @@ def test_api_migration_and_consumer_run_the_notifications_image(template) -> Non
 
 def test_consumer_reads_the_notifications_queue(template) -> None:
     mappings = template.find_resources("AWS::Lambda::EventSourceMapping")
-    assert len(mappings) == 1
-    props = next(iter(mappings.values()))["Properties"]
-    assert props["FunctionResponseTypes"] == ["ReportBatchItemFailures"]
+    assert len(mappings) == 2  # domain events and, since T28, SES events
+    for mapping in mappings.values():
+        assert mapping["Properties"]["FunctionResponseTypes"] == ["ReportBatchItemFailures"]
 
 
 def test_api_checks_access_grants_with_platform_keys(template) -> None:

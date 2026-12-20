@@ -49,6 +49,7 @@ def test_api_migration_relay_and_consumer_run_the_audits_image(template) -> None
         "getaudits-dev-audits-migrate",
         "getaudits-dev-audits-relay",
         "getaudits-dev-audits-consumer",
+        "getaudits-dev-audits-internal",  # 006 T28
     }
     for props in found.values():
         assert "audits-tag" in json.dumps(props["Code"])

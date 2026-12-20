@@ -643,6 +643,7 @@ jobs:
       REPOSITORY: ${{ vars.PLATFORM_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.PLATFORM_MIGRATE_FUNCTION }}
       API_FUNCTION: ${{ vars.PLATFORM_API_FUNCTION }}
+      INTERNAL_FUNCTION: ${{ vars.PLATFORM_INTERNAL_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -674,6 +675,10 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$API_FUNCTION"
+      - name: Move the internal function to the new image
+        run: |
+          aws lambda update-function-code --function-name "$INTERNAL_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$INTERNAL_FUNCTION"
 
   deploy-forms:
     needs: [changes, forms, e2e]
@@ -800,6 +805,7 @@ jobs:
       API_FUNCTION: ${{ vars.AUDITS_API_FUNCTION }}
       RELAY_FUNCTION: ${{ vars.AUDITS_RELAY_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.AUDITS_CONSUMER_FUNCTION }}
+      INTERNAL_FUNCTION: ${{ vars.AUDITS_INTERNAL_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -839,6 +845,185 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$CONSUMER_FUNCTION"
+      - name: Move the internal function to the new image
+        run: |
+          aws lambda update-function-code --function-name "$INTERNAL_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$INTERNAL_FUNCTION"
+
+  deploy-actions:
+    needs: [changes, actions, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REPOSITORY: ${{ vars.ACTIONS_ECR_REPOSITORY }}
+      MIGRATE_FUNCTION: ${{ vars.ACTIONS_MIGRATE_FUNCTION }}
+      API_FUNCTION: ${{ vars.ACTIONS_API_FUNCTION }}
+      RELAY_FUNCTION: ${{ vars.ACTIONS_RELAY_FUNCTION }}
+      CONSUMER_FUNCTION: ${{ vars.ACTIONS_CONSUMER_FUNCTION }}
+      REMINDERS_FUNCTION: ${{ vars.ACTIONS_REMINDERS_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the image
+        run: |
+          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
+          docker build -f services/actions/Dockerfile -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Run migrations with the new image
+        run: |
+          aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$MIGRATE_FUNCTION"
+          aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
+            --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
+          cat migrate-result.json
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
+            echo "::error::Migration failed; the API keeps the previous image."
+            exit 1
+          fi
+      - name: Move the API to the new image
+        run: |
+          aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$API_FUNCTION"
+      - name: Move the event relay to the new image
+        run: |
+          aws lambda update-function-code --function-name "$RELAY_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$RELAY_FUNCTION"
+      - name: Move the event consumer to the new image
+        run: |
+          aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$CONSUMER_FUNCTION"
+      - name: Move the reminders sweeper to the new image
+        run: |
+          aws lambda update-function-code --function-name "$REMINDERS_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$REMINDERS_FUNCTION"
+
+  deploy-reports:
+    needs: [changes, reports, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REPOSITORY: ${{ vars.REPORTS_ECR_REPOSITORY }}
+      MIGRATE_FUNCTION: ${{ vars.REPORTS_MIGRATE_FUNCTION }}
+      API_FUNCTION: ${{ vars.REPORTS_API_FUNCTION }}
+      RELAY_FUNCTION: ${{ vars.REPORTS_RELAY_FUNCTION }}
+      CONSUMER_FUNCTION: ${{ vars.REPORTS_CONSUMER_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the image
+        run: |
+          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
+          docker build -f services/reports/Dockerfile -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Run migrations with the new image
+        run: |
+          aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$MIGRATE_FUNCTION"
+          aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
+            --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
+          cat migrate-result.json
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
+            echo "::error::Migration failed; the API keeps the previous image."
+            exit 1
+          fi
+      - name: Move the API to the new image
+        run: |
+          aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$API_FUNCTION"
+      - name: Move the event relay to the new image
+        run: |
+          aws lambda update-function-code --function-name "$RELAY_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$RELAY_FUNCTION"
+      - name: Move the event consumer to the new image
+        run: |
+          aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$CONSUMER_FUNCTION"
+
+  deploy-notifications:
+    needs: [changes, notifications, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REPOSITORY: ${{ vars.NOTIFICATIONS_ECR_REPOSITORY }}
+      MIGRATE_FUNCTION: ${{ vars.NOTIFICATIONS_MIGRATE_FUNCTION }}
+      API_FUNCTION: ${{ vars.NOTIFICATIONS_API_FUNCTION }}
+      CONSUMER_FUNCTION: ${{ vars.NOTIFICATIONS_CONSUMER_FUNCTION }}
+      SWEEPER_FUNCTION: ${{ vars.NOTIFICATIONS_SWEEPER_FUNCTION }}
+      SES_FUNCTION: ${{ vars.NOTIFICATIONS_SES_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the image
+        run: |
+          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
+          docker build -f services/notifications/Dockerfile -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Run migrations with the new image
+        run: |
+          aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$MIGRATE_FUNCTION"
+          aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
+            --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
+          cat migrate-result.json
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
+            echo "::error::Migration failed; the API keeps the previous image."
+            exit 1
+          fi
+      - name: Move the API to the new image
+        run: |
+          aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$API_FUNCTION"
+      - name: Move the event consumer to the new image
+        run: |
+          aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$CONSUMER_FUNCTION"
+      - name: Move the sweeper to the new image
+        run: |
+          aws lambda update-function-code --function-name "$SWEEPER_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$SWEEPER_FUNCTION"
+      - name: Move the email events function to the new image
+        run: |
+          aws lambda update-function-code --function-name "$SES_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$SES_FUNCTION"
 
   deploy-host:
     needs: [changes, web, e2e]
@@ -1069,6 +1254,159 @@ jobs:
         run: |
           node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
           node web/tools/manifest/bin/manifest.mjs set-version audits "$VERSION" --store "s3://$BUCKET"
+      - name: Refresh remotes.json
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
+  deploy-actions-remote:
+    needs: [changes, web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions_remote == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Version for this build
+        run: |
+          version="$(node -p "require('./web/remotes/actions/package.json').version")-${GITHUB_SHA::7}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # This build differs from the web job's: its files are served from the version folder.
+      - name: Build for its versioned folder
+        env:
+          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/actions/${{ env.VERSION }}/
+        run: pnpm --filter @getaudits/remote-actions build
+      - run: pnpm --filter @getaudits/manifest build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload the version folder
+        run: |
+          aws s3 sync web/remotes/actions/dist "s3://$BUCKET/remotes/actions/$VERSION/" \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Add the remote on its first deploy
+        run: |
+          node web/tools/manifest/bin/manifest.mjs add-remote web/remotes/actions/remote.json \
+            "$VERSION" --site "$SITE_URL" --store "s3://$BUCKET"
+      - name: Point remotes.json at the new version
+        run: |
+          node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
+          node web/tools/manifest/bin/manifest.mjs set-version actions "$VERSION" --store "s3://$BUCKET"
+      - name: Refresh remotes.json
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
+  deploy-reports-remote:
+    needs: [changes, web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports_remote == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Version for this build
+        run: |
+          version="$(node -p "require('./web/remotes/reports/package.json').version")-${GITHUB_SHA::7}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # This build differs from the web job's: its files are served from the version folder.
+      - name: Build for its versioned folder
+        env:
+          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/reports/${{ env.VERSION }}/
+        run: pnpm --filter @getaudits/remote-reports build
+      - run: pnpm --filter @getaudits/manifest build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload the version folder
+        run: |
+          aws s3 sync web/remotes/reports/dist "s3://$BUCKET/remotes/reports/$VERSION/" \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Add the remote on its first deploy
+        run: |
+          node web/tools/manifest/bin/manifest.mjs add-remote web/remotes/reports/remote.json \
+            "$VERSION" --site "$SITE_URL" --store "s3://$BUCKET"
+      - name: Point remotes.json at the new version
+        run: |
+          node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
+          node web/tools/manifest/bin/manifest.mjs set-version reports "$VERSION" --store "s3://$BUCKET"
+      - name: Refresh remotes.json
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
+  deploy-notifications-remote:
+    needs: [changes, web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications_remote == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Version for this build
+        run: |
+          version="$(node -p "require('./web/remotes/notifications/package.json').version")-${GITHUB_SHA::7}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # This build differs from the web job's: its files are served from the version folder.
+      - name: Build for its versioned folder
+        env:
+          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/notifications/${{ env.VERSION }}/
+        run: pnpm --filter @getaudits/remote-notifications build
+      - run: pnpm --filter @getaudits/manifest build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload the version folder
+        run: |
+          aws s3 sync web/remotes/notifications/dist "s3://$BUCKET/remotes/notifications/$VERSION/" \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Add the remote on its first deploy
+        run: |
+          node web/tools/manifest/bin/manifest.mjs add-remote web/remotes/notifications/remote.json \
+            "$VERSION" --site "$SITE_URL" --store "s3://$BUCKET"
+      - name: Point remotes.json at the new version
+        run: |
+          node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
+          node web/tools/manifest/bin/manifest.mjs set-version notifications "$VERSION" --store "s3://$BUCKET"
       - name: Refresh remotes.json
         run: |
           aws cloudfront create-invalidation \
