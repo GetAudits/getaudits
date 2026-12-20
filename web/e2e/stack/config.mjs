@@ -16,6 +16,12 @@ export const PLATFORM_PORT = 8702;
 export const FORMS_PORT = 8703;
 export const SCHEDULES_PORT = 8704;
 export const AUDITS_PORT = 8705;
+/** The actions, reports and notifications APIs (tools/local-stack.py; 006 T29). */
+export const ACTIONS_PORT = 8706;
+export const REPORTS_PORT = 8707;
+export const NOTIFICATIONS_PORT = 8708;
+/** Sweeper apps; a spec posts /events to run one pass (tools/local-stack.py SWEEPER_PORTS). */
+export const SWEEPER_PORTS = { actions: 8731, notifications: 8732 };
 /** Event consumer apps (tools/local-stack.py CONSUMER_PORTS). */
 export const CONSUMER_PORTS = {
   audits: 8714,
@@ -38,6 +44,10 @@ export const FORMS_VERSION = "1.0.0";
 export const SCHEDULES_VERSION = "1.0.0";
 /** One build of the audits remote (feature 005). */
 export const AUDITS_VERSION = "1.0.0";
+/** One build each of the actions, reports and notifications remotes (feature 006). */
+export const MODULE_VERSION = "1.0.0";
+/** Emails of the stack, one JSON line each (tools/local-stack.py MAIL_FILE). */
+export const MAIL_FILE = join(STACK_DIR, "mail.jsonl");
 
 export const remoteBase = (name, version) => `${GATEWAY}/remotes/${name}/${version}/`;
 export const remoteEntry = (name, version) => `${remoteBase(name, version)}mf-manifest.json`;

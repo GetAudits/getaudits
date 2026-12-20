@@ -1,6 +1,10 @@
 import { defineConfig } from "@playwright/test";
 import {
+  ACTIONS_PORT,
   AUDITS_PORT,
+  NOTIFICATIONS_PORT,
+  REPORTS_PORT,
+  SWEEPER_PORTS,
   CONSUMER_PORTS,
   FORMS_PORT,
   GATEWAY,
@@ -69,6 +73,26 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 60_000,
     },
+    // Feature 006 APIs (T29).
+    ...[
+      ["actions", ACTIONS_PORT],
+      ["reports", REPORTS_PORT],
+      ["notifications", NOTIFICATIONS_PORT],
+    ].map(([service, port]) => ({
+      command: `uv run python tools/local-stack.py ${service}`,
+      cwd: REPO,
+      url: `http://127.0.0.1:${port}/api/${service}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    })),
+    // Sweepers: a spec posts /events to run one pass, as EventBridge does every 15 minutes.
+    ...Object.entries(SWEEPER_PORTS).map(([service, port]) => ({
+      command: `uv run python tools/local-stack.py sweeper ${service}`,
+      cwd: REPO,
+      url: `http://127.0.0.1:${port}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    })),
     // The platform's internal app, which the actions consumer calls (006 plan A3).
     {
       command: "uv run python tools/local-stack.py internal platform",

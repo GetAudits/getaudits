@@ -3,6 +3,9 @@
 //   /api/forms/*            -> forms service (127.0.0.1:8703)
 //   /api/schedules/*        -> schedules service (127.0.0.1:8704)
 //   /api/audits/*           -> audits service (127.0.0.1:8705), local attachment files included
+//   /api/actions/*          -> actions service (127.0.0.1:8706), local evidence files included
+//   /api/reports/*          -> reports service (127.0.0.1:8707), local report files included
+//   /api/notifications/*    -> notifications service (127.0.0.1:8708)
 //   /api/*                  -> platform service (127.0.0.1:8702)
 //   /issuer/*               -> fake issuer (127.0.0.1:8701), so the browser needs no CORS
 //   /remotes.json           -> local remote store, Cache-Control: no-cache (research Q7)
@@ -12,7 +15,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { Readable } from "node:stream";
-import { AUDITS_PORT, CDN_DIR, FORMS_PORT, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT, SCHEDULES_PORT } from "./config.mjs";
+import { ACTIONS_PORT, AUDITS_PORT, CDN_DIR, NOTIFICATIONS_PORT, REPORTS_PORT, FORMS_PORT, GATEWAY_PORT, HOST_DIR, ISSUER_PORT, PLATFORM_PORT, SCHEDULES_PORT } from "./config.mjs";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -73,6 +76,9 @@ const server = createServer((req, res) => {
   if (path.startsWith("/api/forms/")) return proxy(req, res, `http://127.0.0.1:${FORMS_PORT}${path}${url.search}`);
   if (path.startsWith("/api/schedules/")) return proxy(req, res, `http://127.0.0.1:${SCHEDULES_PORT}${path}${url.search}`);
   if (path.startsWith("/api/audits/")) return proxy(req, res, `http://127.0.0.1:${AUDITS_PORT}${path}${url.search}`);
+  if (path.startsWith("/api/actions/")) return proxy(req, res, `http://127.0.0.1:${ACTIONS_PORT}${path}${url.search}`);
+  if (path.startsWith("/api/reports/")) return proxy(req, res, `http://127.0.0.1:${REPORTS_PORT}${path}${url.search}`);
+  if (path.startsWith("/api/notifications/")) return proxy(req, res, `http://127.0.0.1:${NOTIFICATIONS_PORT}${path}${url.search}`);
   if (path.startsWith("/api/")) return proxy(req, res, `http://127.0.0.1:${PLATFORM_PORT}${path}${url.search}`);
   if (path.startsWith("/issuer/")) {
     return proxy(req, res, `http://127.0.0.1:${ISSUER_PORT}${path.slice("/issuer".length)}${url.search}`);

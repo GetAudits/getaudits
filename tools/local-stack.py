@@ -8,6 +8,14 @@
     uv run python tools/local-stack.py schedules  schedules service (uvicorn) on 127.0.0.1:8704
     uv run python tools/local-stack.py audits     audits service (uvicorn) on 127.0.0.1:8705,
                                                   attachments in web/e2e/.stack/blobs
+    uv run python tools/local-stack.py actions    actions service on 127.0.0.1:8706 (evidence in
+                                                  web/e2e/.stack/blobs, emails to mail.jsonl)
+    uv run python tools/local-stack.py reports    reports service on 127.0.0.1:8707
+    uv run python tools/local-stack.py notifications
+                                                  notifications service on 127.0.0.1:8708
+    uv run python tools/local-stack.py sweeper <actions|notifications>
+                                                  a sweeper app (8731, 8732); POST /events runs
+                                                  one pass, as EventBridge does in AWS
     uv run python tools/local-stack.py consumer <service>
                                                   a service's event consumer app on the port in
                                                   CONSUMER_PORTS (audits 8714, schedules 8715,
@@ -79,6 +87,17 @@ PLATFORM_PORT = 8702
 FORMS_PORT = 8703
 SCHEDULES_PORT = 8704
 AUDITS_PORT = 8705
+# The actions, reports and notifications APIs (006 T29).
+ACTIONS_PORT = 8706
+REPORTS_PORT = 8707
+NOTIFICATIONS_PORT = 8708
+# Sweepers run as apps here; EventBridge starts them every 15 minutes in AWS, and the end to end
+# specs post `/events` to run one pass (006 plan A13).
+SWEEPER_PORTS = {"actions": 8731, "notifications": 8732}
+SWEEPER_APPS = {
+    "actions": "getaudits_actions.reminders_app:app",
+    "notifications": "getaudits_notifications.sweeper_app:app",
+}
 # One consumer app per service that takes events (getaudits_shared.events.SERVICES).
 CONSUMER_PORTS = {
     "audits": 8714,
@@ -97,6 +116,8 @@ PLATFORM_INTERNAL_PORT = 8722
 AUDITS_INTERNAL_PORT = 8721
 # Signs report links in the local stack only; AWS reads its own key (006 plan A16).
 REPORT_LINK_KEY = "report-link-key-local-test"
+# Signs third-party sign-in codes in the local stack only (006 plan A12).
+THIRD_PARTY_SECRET = "third-party-secret-local-test"  # noqa: S105 (local stack only)
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
 RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions", "reports")
 CLIENT_ID = "e2e-client"
@@ -286,6 +307,46 @@ def consumer_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR)
     return env
 
 
+def _platform_invoke() -> dict[str, str]:
+    return {"GETAUDITS_PLATFORM_INVOKE_URL": f"http://127.0.0.1:{PLATFORM_INTERNAL_PORT}/invoke"}
+
+
+def actions_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """Evidence in the stack's folder, people from the platform's internal app, third-party code
+    emails to the mail file (006 T29)."""
+    return {
+        **_module_env(actions_url(url, name)),
+        **_blobs_env(stack_dir),
+        **_platform_invoke(),
+        "GETAUDITS_THIRD_PARTY_SECRET": THIRD_PARTY_SECRET,
+        "GETAUDITS_MAIL_FILE": str(stack_dir / MAIL_FILE),
+    }
+
+
+def reports_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """The same report store, link key and internal apps as the reports consumer (006 T29)."""
+    consumer = consumer_env(url, name, "reports", stack_dir)
+    consumer.pop("GETAUDITS_DATABASE_URL")
+    return {**_module_env(reports_url(url, name)), **consumer}
+
+
+def notifications_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """People from the platform's internal app and emails to the mail file (006 T29)."""
+    return {
+        **_module_env(notifications_url(url, name)),
+        **_platform_invoke(),
+        "GETAUDITS_MAIL_FILE": str(stack_dir / MAIL_FILE),
+    }
+
+
+def sweeper_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """The notifications sweeper sends like its consumer; the reminders sweeper only needs its
+    database (it writes events to the actions outbox)."""
+    if service == "notifications":
+        return consumer_env(url, name, service, stack_dir)
+    return {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
+
+
 def audits_internal_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
     return {"GETAUDITS_DATABASE_URL": audits_url(url, name), **_blobs_env(stack_dir)}
 
@@ -376,6 +437,23 @@ def main(argv: list[str]) -> int:
         )
     if cmd == "audits":
         return serve("getaudits_audits.main:app", AUDITS_PORT, audits_env(admin_url(), DATABASE))
+    if cmd == "actions":
+        return serve("getaudits_actions.main:app", ACTIONS_PORT, actions_env(admin_url(), DATABASE))
+    if cmd == "reports":
+        return serve("getaudits_reports.main:app", REPORTS_PORT, reports_env(admin_url(), DATABASE))
+    if cmd == "notifications":
+        return serve(
+            "getaudits_notifications.main:app",
+            NOTIFICATIONS_PORT,
+            notifications_env(admin_url(), DATABASE),
+        )
+    if cmd == "sweeper" and len(argv) > 2 and argv[2] in SWEEPER_PORTS:
+        service = argv[2]
+        return serve(
+            SWEEPER_APPS[service],
+            SWEEPER_PORTS[service],
+            sweeper_env(admin_url(), DATABASE, service),
+        )
     if cmd == "consumer" and len(argv) > 2 and argv[2] in CONSUMER_PORTS:
         service = argv[2]
         return serve(
