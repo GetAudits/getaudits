@@ -98,6 +98,7 @@ def action_out(row: dict[str, Any], assignees: list[dict[str, Any]], now: dateti
         closed_by=row["closed_by"],
         closed_by_name=row["closed_by_name"],
         rejected_reason=row["rejected_reason"],
+        approval_status=row.get("approval_status", "none"),
         reopened_count=row["reopened_count"],
     )
 

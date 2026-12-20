@@ -94,6 +94,17 @@
             "title": "Actiontype",
             "type": "string"
           },
+          "approvalStatus": {
+            "default": "none",
+            "enum": [
+              "none",
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Approvalstatus",
+            "type": "string"
+          },
           "archived": {
             "title": "Archived",
             "type": "boolean"

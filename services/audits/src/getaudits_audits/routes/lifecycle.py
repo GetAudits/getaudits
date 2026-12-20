@@ -344,7 +344,8 @@ async def list_audits(
             " a.checklist_name, a.version_number, a.department_ids, a.location_id,"
             " a.location_name, a.time_zone, a.audit_date, a.updated_at, a.auditor_id,"
             " a.auditor_name, a.status, a.archived, a.score, a.max_score, a.percentage,"
-            " a.failed_count FROM audits.audits a WHERE {} ORDER BY {} LIMIT %s OFFSET %s"
+            " a.failed_count, a.approval_status FROM audits.audits a WHERE {} ORDER BY {}"
+            " LIMIT %s OFFSET %s"
         ).format(condition, order),
         [*params, size, (page - 1) * size],
     )
@@ -375,6 +376,7 @@ async def list_audits(
                 percentage=pct,
                 rating=rating(pct),
                 failed_count=r["failed_count"],
+                approval_status=r["approval_status"],
             )
         )
     return AuditPage(items=items, total=total, page=page, size=size)
@@ -418,6 +420,8 @@ async def submit(audit_id: str, ctx: Context) -> AuditOut:
     await ctx.cur.execute(
         "UPDATE audits.audits SET status = %s, score = %s, max_score = %s, percentage = %s,"
         " failed_count = %s, submitted_at = %s, submitted_by = %s, submitted_by_name = %s,"
+        # 009 T4: a new submission starts with no approval; workflows may hold it again.
+        " approval_status = 'none', approval_id = NULL,"
         " revision = revision + 1, updated_at = %s WHERE id = %s",
         (
             SUBMITTED,

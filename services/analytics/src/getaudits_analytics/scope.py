@@ -97,9 +97,9 @@ def audit_where(
 ) -> sql.Composable:
     """Rows of `audit_facts` (as `alias`) inside the scope and the filters.
 
-    `in_progress` counts audits in progress too (volume figures when the setting is on); score
-    figures always pass False. `tag_location_ids` is the resolution of the location tag filter
-    (None when no tag is chosen).
+    `in_progress` counts audits in progress, and audits pending approval, too (volume figures
+    when the setting is on); score figures always pass False, which leaves both out.
+    `tag_location_ids` is the resolution of the location tag filter (None when no tag is chosen).
     """
     t = sql.Identifier(alias)
     parts: list[sql.Composable] = [
@@ -110,6 +110,15 @@ def audit_where(
     ]
     if not in_progress:
         parts.append(sql.SQL("{}.status = 'submitted'").format(t))
+        # 009 FR-009-04: an audit pending approval never counts in scores, and counts in volume
+        # figures only with audits in progress (the tenant's setting).
+        parts.append(
+            sql.SQL(
+                "NOT EXISTS (SELECT 1 FROM analytics.approval_states s"
+                " WHERE s.tenant_id = {t}.tenant_id AND s.audit_id = {t}.audit_id"
+                " AND s.status = 'pending')"
+            ).format(t=t)
+        )
     for column, ids in (
         ("company_id", filters.company_ids),
         ("checklist_id", filters.checklist_ids),

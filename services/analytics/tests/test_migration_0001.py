@@ -14,11 +14,12 @@ TABLES = [
     "action_facts",
     "dashboard_layouts",
     "settings",
+    "approval_states",
     "outbox",
     "inbox",
 ]
 # Only fact copies of audits may be removed (plan A8); everything else is updated, never deleted.
-KEPT = ["action_facts", "dashboard_layouts", "settings"]
+KEPT = ["action_facts", "dashboard_layouts", "settings", "approval_states"]
 AT = datetime(2027, 1, 6, 12, 0, tzinfo=UTC)
 
 

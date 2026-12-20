@@ -46,6 +46,7 @@ async def abilities(ctx: Context, action_id: str) -> AbilitiesOut:
         live
         and status == SUBMITTED
         and row["submitted_by"] != ctx.user_id
+        and row["approval_status"] != "pending"
         and (covered(ctx, REVIEW, row) or (settings.raisers_may_review and raiser))
     )
     reopen = (

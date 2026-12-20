@@ -179,6 +179,8 @@ def test_handlers_cover_the_kinds_analytics_consumes():
         "audit.reopened",
         "audit.archived",
         "action.changed",
+        "approval.started",
+        "approval.decided",
     }
 
 

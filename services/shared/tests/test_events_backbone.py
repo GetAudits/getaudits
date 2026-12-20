@@ -103,7 +103,14 @@ def test_routes_name_each_consumer():
     assert ROUTES["checklist.changed"] == ("audits",)
     assert set(kinds_for("schedules")) == {"audit.started", "audit.submitted", "audit.reopened"}
     assert filter_policy("audits") == {
-        "kind": sorted(["checklist.changed", "occurrence.link_refused"])
+        "kind": sorted(
+            [
+                "checklist.changed",
+                "occurrence.link_refused",
+                "approval.started",
+                "approval.decided",
+            ]
+        )
     }
 
 
@@ -116,24 +123,32 @@ def test_006_kinds_are_known_before_their_consumers_exist():
 
 
 def test_009_kinds_are_known_before_their_consumers_exist():
-    """009 T1 (plan A2): approval, media and audit trail events are accepted now, with no
-    consumer until the workflows, media and platform consumers land."""
-    for kind in (
-        "approval.started",
-        "approval.decided",
-        "media.added",
-        "media.removed",
-        "activity.recorded",
-    ):
+    """009 T1 (plan A2): media and audit trail events are accepted now, with no consumer until
+    the media and platform consumers land; approvals reach their consumers from T4."""
+    for kind in ("media.added", "media.removed", "activity.recorded"):
         assert kind in ROUTES
         _event(kind)
         assert consumers_of(kind) == ()
     assert "workflows" not in SERVICES and "media" not in SERVICES
 
 
+def test_approval_events_reach_the_records_notifications_and_analytics():
+    """009 T4 (plan A2, A3): audits and actions hold and release the record, notifications tells
+    approvers and submitters, analytics keeps pending audits out of scores."""
+    for kind in ("approval.started", "approval.decided"):
+        _event(kind)
+        assert set(consumers_of(kind)) == {"audits", "actions", "notifications", "analytics"}
+
+
 def test_actions_takes_the_audit_events():
     """006 T7 (plan A2): actions raises on failure and notes reopen and archive."""
-    assert set(kinds_for("actions")) == {"audit.submitted", "audit.reopened", "audit.archived"}
+    assert set(kinds_for("actions")) == {
+        "audit.submitted",
+        "audit.reopened",
+        "audit.archived",
+        "approval.started",
+        "approval.decided",
+    }
     assert "actions" in SERVICES
 
 
@@ -166,6 +181,8 @@ def test_notifications_takes_reports_actions_occurrences_and_submits():
         "action.changed",
         "occurrence.changed",
         "audit.submitted",
+        "approval.started",
+        "approval.decided",
     }
     assert "notifications" in SERVICES
 

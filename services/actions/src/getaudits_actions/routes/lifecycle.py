@@ -249,7 +249,9 @@ async def submit(ctx: Context, action_id: str) -> ActionOut:
         ctx,
         row,
         "status = %(status)s, submitted_at = %(now)s, submitted_by = %(user)s,"
-        " submitted_by_email = NULL, submitted_by_name = %(name)s",
+        " submitted_by_email = NULL, submitted_by_name = %(name)s,"
+        # 009 T4: a new submission starts with no approval; workflows may hold it again.
+        " approval_status = 'none', approval_id = NULL",
         {"status": SUBMITTED, "user": ctx.user_id, "name": ctx.user_name},
         activity="submit",
         event="submitted",
@@ -267,6 +269,9 @@ async def for_review(ctx: ActionsContext, action_id: str) -> dict[str, Any]:
     in_status(row, SUBMITTED)
     if row["submitted_by"] == ctx.user_id:
         raise ApiError(403, "own_submission", "Someone else must review what you submitted")
+    if row["approval_status"] == "pending":
+        # 009 FR-009-04: while an approval workflow holds it, its approvers decide.
+        raise ApiError(409, "approval_pending", "This action is waiting for approval")
     return row
 
 

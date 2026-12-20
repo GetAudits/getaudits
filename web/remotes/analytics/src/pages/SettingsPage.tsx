@@ -49,7 +49,7 @@ export function SettingsPage({ root }: { root: string }) {
         <form onSubmit={save} className="an-settings" aria-label="Analytics settings">
           <Checkbox
             label="Include audits in progress in volume figures"
-            hint="Audits in progress count in totals, never in average scores. Approved and Rejected statuses arrive with workflow and approvals."
+            hint="Audits in progress, and audits pending approval, count in totals, never in average scores. An approved audit counts as submitted; a rejected one is reopened and counts as in progress."
             checked={include}
             onChange={(e) => setInclude(e.target.checked)}
           />

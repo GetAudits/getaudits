@@ -3,7 +3,9 @@
 One row per tenant: whether audits in progress count in volume figures (default off; never in
 scores). Everyone with analytics access reads it (pages need it to label figures); changing it
 needs the full level. A change writes the activity log and applies on the next page load.
-Approved and Rejected statuses join when 009 workflow and approvals adds them.
+With 009 approvals (FR-009-04, 08): an audit pending approval never counts in scores and
+counts in volume figures only with audits in progress; an approved audit counts as submitted;
+a rejected audit is reopened and counts as in progress.
 """
 
 from __future__ import annotations

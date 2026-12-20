@@ -422,6 +422,8 @@ class ActionOut(_Camel):
     closed_by_name: str | None = None
     rejected_reason: str | None = None
     reopened_count: int = 0
+    # 009 T4 (FR-009-04): "pending" shows as Pending approval; none when no workflow held it.
+    approval_status: Literal["none", "pending", "approved", "rejected"] = "none"
 
 
 class AbilitiesOut(_Camel):

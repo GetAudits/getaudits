@@ -8,7 +8,9 @@ transaction:
   sweeper reads for overdue days and escalations (T25);
 - `occurrence.changed`: schedule missed, skipped, and audit submitted for an occurrence's
   assignees (FR-006-34);
-- `audit.submitted`: custom notifications on score and failed answers (FR-006-35).
+- `audit.submitted`: custom notifications on score and failed answers (FR-006-35);
+- `approval.started` and `approval.decided` (009 T4; FR-009-07): approvers hear an approval waits
+  (and once more when overdue); the submitter hears the outcome.
 
     uvicorn getaudits_notifications.consumer_app:app
         GETAUDITS_DATABASE_URL            the notifications_app connection
@@ -68,7 +70,15 @@ def make_handlers(notifier: Notifier) -> dict[str, Handler]:
     async def audit_submitted(cur: AsyncCursor, event: Event) -> None:
         await notifier.audit_submitted(cur, event.tenant_id, event.id, event.data, event.at)
 
+    async def approval_started(cur: AsyncCursor, event: Event) -> None:
+        await notifier.approval_started(cur, event.tenant_id, event.id, event.data, event.at)
+
+    async def approval_decided(cur: AsyncCursor, event: Event) -> None:
+        await notifier.approval_decided(cur, event.tenant_id, event.id, event.data, event.at)
+
     return {
+        "approval.started": approval_started,
+        "approval.decided": approval_decided,
         "report.ready": report_ready,
         "action.changed": action_changed,
         "occurrence.changed": occurrence_changed,

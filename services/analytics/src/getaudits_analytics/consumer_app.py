@@ -56,6 +56,9 @@ def make_handlers(read: facts.ReadAudit) -> dict[str, Handler]:
         "audit.reopened": reopened,
         "audit.archived": archived,
         "action.changed": facts.apply_action,
+        # 009 T4: audits pending approval stay out of scores (FR-009-04).
+        "approval.started": facts.apply_approval,
+        "approval.decided": facts.apply_approval,
     }
 
 
