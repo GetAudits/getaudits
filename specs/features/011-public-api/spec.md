@@ -52,7 +52,7 @@ Customers run other systems: BI tools, HR and ERP systems, helpdesks, maintenanc
 
 ### Reporting (read)
 
-- **FR-011-12** `GET /v1/audits`: submitted audits with report number, checklist, company, location, auditor, audit date, submitted time, score, maximum, percentage, rating, failed count; filters date range, company, location, checklist, updated since (for incremental loads).
+- **FR-011-12** `GET /v1/audits`: submitted audits with report number, checklist, company, location, auditor, audit date, submitted time, score, maximum, percentage, rating, failed count; filters date range, company, location, checklist, updated since (for incremental loads). Archived audits are listed with `archived: true`, so a copy kept by incremental loads can drop them (011 T6).
 - **FR-011-13** `GET /v1/audits/{id}`: one audit with its answers (question, section, answer, score, failed, comment) and attachment names (files are not served by the API).
 - **FR-011-14** `GET /v1/reporting/actions`: actions with number, title, status, priority, due date, location, checklist, audit, raised and closed times, overdue days; filters as audits plus status and priority.
 - **FR-011-15** `GET /v1/reporting/schedule-completion`: planned, completed on time, completed late, missed and skipped per location or checklist and per day, week or month for a period.

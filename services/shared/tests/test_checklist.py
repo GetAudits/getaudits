@@ -11,6 +11,7 @@ from getaudits_shared.checklist import (
     question_order,
     score,
     validate_for_publish,
+    visible,
 )
 from getaudits_shared.field_types import FIELD_TYPES, PRESETS
 from pydantic import ValidationError
@@ -331,3 +332,14 @@ def test_question_result_counts_one_answer_as_the_score_does():
         None, None, False, False
     )
     assert question_result(text, "free text") == QuestionResult(None, None, False, False)
+
+
+def test_visible_leaves_out_questions_whose_condition_is_not_met():
+    """011 T6: the public API lists only the questions shown for the answers."""
+    first = yes_no(10)
+    follow = yes_no(11, base=200, condition={"questionId": hid(10), "anyOf": [hid(102)]})
+    doc = Content.model_validate(content(first, follow, yes_no(12, base=300)))
+    shown = [p.question.id for p in visible(doc, {hid(10): [hid(101)]})]
+    assert shown == [hid(10), hid(12)]
+    shown = [p.question.id for p in visible(doc, {hid(10): [hid(102)]})]
+    assert shown == [hid(10), hid(11), hid(12)]
