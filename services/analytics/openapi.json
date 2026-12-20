@@ -1892,6 +1892,20 @@
       },
       "Options": {
         "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/NamedChoice"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "auditors": {
+            "items": {
+              "$ref": "#/components/schemas/NamedChoice"
+            },
+            "title": "Auditors",
+            "type": "array"
+          },
           "checklists": {
             "items": {
               "$ref": "#/components/schemas/NamedChoice"
@@ -1925,6 +1939,13 @@
               "$ref": "#/components/schemas/LocationChoice"
             },
             "title": "Locations",
+            "type": "array"
+          },
+          "priorities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Priorities",
             "type": "array"
           },
           "unavailable": {

@@ -1017,6 +1017,14 @@ export type OccurrenceGroup = {
  */
 export type Options = {
     /**
+     * Assignees
+     */
+    assignees?: Array<NamedChoice>;
+    /**
+     * Auditors
+     */
+    auditors?: Array<NamedChoice>;
+    /**
      * Checklists
      */
     checklists: Array<NamedChoice>;
@@ -1036,6 +1044,10 @@ export type Options = {
      * Locations
      */
     locations: Array<LocationChoice>;
+    /**
+     * Priorities
+     */
+    priorities?: Array<string>;
     /**
      * Unavailable
      */

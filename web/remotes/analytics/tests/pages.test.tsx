@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { REQUIRED_FEATURES } from "../src/features";
 import { expectNoAxeViolations } from "./a11y";
-import { fakeAnalytics, hex } from "./fakeAnalytics";
+import { fakeAnalytics, hex, TRENDS } from "./fakeAnalytics";
 
 // 007 T19 (FR-007-09 to 14; AC-007-02): dashboard, summary, trends, performance and
 // performance analysis pages.
@@ -91,6 +91,8 @@ describe("analytics pages", () => {
     await user.click(screen.getByRole("button", { name: "Export CSV" }));
     await waitFor(() => expect(click).toHaveBeenCalled());
     expect(last(fake, "/api/analytics/summary/csv")?.query.get("groupBy")).toBe("checklist");
+    const bytes = new Uint8Array(await (created[0] as Blob).arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // byte order mark kept
     expect(await created[0]?.text()).toContain("North,3");
     expect(await screen.findByText("Summary downloaded.")).toBeTruthy();
   });
@@ -109,6 +111,21 @@ describe("analytics pages", () => {
     await user.click(screen.getByRole("button", { name: "Search" }));
     await waitFor(() => expect(last(fake, "/api/analytics/trends")?.query.get("choiceText")).toBe("No"));
     expect(last(fake, "/api/analytics/trends")?.query.get("pattern")).toBe("failed");
+  });
+
+  it("explains the Other line when more than 10 choices were picked", async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ label: `Choice ${i + 1}`, counts: [12 - i, 1] }));
+    const fake = fakeAnalytics();
+    const base = fake.apiClient.fetch.bind(fake.apiClient);
+    fake.apiClient.fetch = async (path: string, init?: RequestInit) => {
+      if (path.startsWith("/api/analytics/trends")) {
+        const chart = [...many.slice(0, 10), { label: "Other", counts: [3, 2] }];
+        return new Response(JSON.stringify({ ...TRENDS, series: many, chart, truncated: false }), { status: 200 });
+      }
+      return base(path, init);
+    };
+    setup("/analytics/trends", fake);
+    expect(await screen.findByText("The 10 most picked choices are drawn; the rest are grouped as Other.")).toBeTruthy();
   });
 
   it("compares the period with the previous one, with the trend in words (FR-007-13)", async () => {

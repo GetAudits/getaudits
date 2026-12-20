@@ -127,3 +127,66 @@ def test_a_renamed_field_shows_its_newest_name(api, db_rows, tenant, services):
     r = api.client.get("/api/analytics/options", headers=api.as_user(tenant))
     assert r.status_code == 200, r.text
     assert r.json()["fields"] == [{"id": FIELD, "name": "Area", "values": ["East", "West"]}]
+
+
+A1, A2 = "5" * 32, "6" * 32
+U1, U2 = "7" * 32, "8" * 32
+
+
+def action(db_rows, tenant, location, assignees, priority, archived=False):
+    db_rows(
+        tenant,
+        "INSERT INTO analytics.action_facts (tenant_id, action_id, number, title, status, priority,"
+        " company_id, company_name, location_id, location_name, assignee_ids, assignee_names,"
+        " raised_at, archived, changed_at) VALUES (%s, %s, 'ACT-1', 'Fix', 'open', %s, %s,"
+        " 'Acme', %s, 'North', %s, %s, %s, %s, %s)",
+        (
+            tenant,
+            new_id(),
+            priority,
+            C1,
+            location,
+            [a[0] for a in assignees],
+            [a[1] for a in assignees],
+            NOW,
+            archived,
+            NOW,
+        ),
+    )
+
+
+def set_auditor(db_rows, tenant, audit_id, auditor_id, name):
+    db_rows(
+        tenant,
+        "UPDATE analytics.audit_facts SET auditor_id = %s, auditor_name = %s WHERE audit_id = %s",
+        (auditor_id, name, audit_id),
+    )
+
+
+def test_options_list_auditors_assignees_and_priorities(api, db_rows, tenant, services):
+    a1 = audit(db_rows, tenant, C1, L1, K1)
+    a2 = audit(db_rows, tenant, C1, L2, K1)
+    set_auditor(db_rows, tenant, a1, A1, "Asha")
+    set_auditor(db_rows, tenant, a2, A2, "Ben")
+    action(db_rows, tenant, L1, [(U1, "Uma"), (U2, "Vik")], "High")
+    action(db_rows, tenant, L1, [(U1, "Uma")], "Low")
+    action(db_rows, tenant, L1, [(U2, "Vik")], "Urgent", archived=True)  # archived: left out
+    _, platform = services
+    platform.answer = platform_locations
+    body = api.client.get("/api/analytics/options", headers=api.as_user(tenant)).json()
+    assert body["auditors"] == [{"id": A1, "name": "Asha"}, {"id": A2, "name": "Ben"}]
+    assert body["assignees"] == [{"id": U1, "name": "Uma"}, {"id": U2, "name": "Vik"}]
+    assert body["priorities"] == ["High", "Low"]
+
+
+def test_assignees_need_action_access(api, db_rows, tenant, services):
+    audit(db_rows, tenant, C1, L1, K1)
+    action(db_rows, tenant, L1, [(U1, "Uma")], "High")
+    _, platform = services
+    platform.answer = platform_locations
+    headers = api.as_user(tenant, sees=("schedules",))
+    r = api.client.get("/api/analytics/options", headers=headers)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["assignees"] == []
+    assert body["priorities"] == []

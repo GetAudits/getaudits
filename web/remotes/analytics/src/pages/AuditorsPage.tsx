@@ -3,7 +3,7 @@ import { EmptyState, ErrorPanel, Spinner } from "@getaudits/ui-kit";
 import { analyticsFetch } from "../api/client";
 import type { AuditorsOut } from "../api/generated/analytics/types.gen";
 import { MultiPick } from "../filters/FilterPanel";
-import { useFilters } from "../filters/useFilters";
+import { useFilters, useOptions } from "../filters/useFilters";
 import { AnalyticsPage } from "../shared/AnalyticsPage";
 import { duration, num, pct } from "../shared/format";
 import { useListParam } from "../shared/pageParams";
@@ -14,15 +14,16 @@ export function AuditorsPage({ root }: { root: string }) {
   const { apiClient } = useHost();
   const { query } = useFilters();
   const [chosen, setChosen] = useListParam("auditor");
+  // The Auditors list comes from the filter options, so the table is the only request here
+  // (CodeAnt review, PR #366).
   const base = query();
-  // Every auditor for the filters, to offer in the Auditors list.
-  const everyone = useResource((signal) => analyticsFetch<AuditorsOut>(apiClient, "/performance/auditors", { query: base, signal }), base);
   const params = new URLSearchParams(base.replace(/^\?/, ""));
   for (const id of chosen) params.append("auditor", id);
   const q = params.toString() ? `?${params.toString()}` : "";
-  const result = useResource((signal) => analyticsFetch<AuditorsOut>(apiClient, "/performance/auditors", { query: q, signal }), `sel${q}`);
+  const options = useOptions();
+  const result = useResource((signal) => analyticsFetch<AuditorsOut>(apiClient, "/performance/auditors", { query: q, signal }), q);
   const d = result.data;
-  const choices = (everyone.data?.items ?? []).map((a) => ({ id: a.auditorId, name: a.auditorName ?? "Unnamed auditor" }));
+  const choices = options.data?.auditors ?? [];
 
   return (
     <AnalyticsPage root={root} title="Performance analysis" description="How each auditor's audits compare.">
