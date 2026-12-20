@@ -36,7 +36,6 @@ from getaudits_workflows.access import (
     path_id,
 )
 from getaudits_workflows.internal import Platform
-from getaudits_workflows.routes.workflows import LevelOut
 
 router = APIRouter(tags=["approvals"])
 
@@ -79,6 +78,19 @@ class ApprovalPage(_Camel):
     items: list[ApprovalItem]
     total: int
     counts: Counts
+
+
+class LevelOut(_Camel):
+    """The same fields as a workflow's level; a model of its own so the contract keeps its
+    schema name (merging the two would remove a published schema; T5 log)."""
+
+    position: int
+    approver_user_ids: list[str]
+    approver_role_ids: list[str]
+    submitter_manager: bool
+    mode: Literal["one", "all"]
+    due_hours: int
+    require_signature: bool
 
 
 class StepOut(_Camel):

@@ -95,7 +95,7 @@ export type ApprovalOut = {
     /**
      * Chain
      */
-    chain: Array<LevelOut>;
+    chain: Array<GetauditsWorkflowsRoutesApprovalsLevelOut>;
     /**
      * Decidedat
      */
@@ -261,40 +261,6 @@ export type LevelIn = {
      * Submittermanager
      */
     submitterManager?: boolean;
-};
-
-/**
- * LevelOut
- */
-export type LevelOut = {
-    /**
-     * Approverroleids
-     */
-    approverRoleIds: Array<string>;
-    /**
-     * Approveruserids
-     */
-    approverUserIds: Array<string>;
-    /**
-     * Duehours
-     */
-    dueHours: number;
-    /**
-     * Mode
-     */
-    mode: 'one' | 'all';
-    /**
-     * Position
-     */
-    position: number;
-    /**
-     * Requiresignature
-     */
-    requireSignature: boolean;
-    /**
-     * Submittermanager
-     */
-    submitterManager: boolean;
 };
 
 /**
@@ -538,7 +504,7 @@ export type WorkflowOut = {
     /**
      * Levels
      */
-    levels: Array<LevelOut>;
+    levels: Array<GetauditsWorkflowsRoutesWorkflowsLevelOut>;
     /**
      * Locationids
      */
@@ -579,6 +545,77 @@ export type WorkflowOut = {
      * Version
      */
     version: number;
+};
+
+/**
+ * LevelOut
+ *
+ * The same fields as a workflow's level; a model of its own so the contract keeps its
+ * schema name (merging the two would remove a published schema; T5 log).
+ */
+export type GetauditsWorkflowsRoutesApprovalsLevelOut = {
+    /**
+     * Approverroleids
+     */
+    approverRoleIds: Array<string>;
+    /**
+     * Approveruserids
+     */
+    approverUserIds: Array<string>;
+    /**
+     * Duehours
+     */
+    dueHours: number;
+    /**
+     * Mode
+     */
+    mode: 'one' | 'all';
+    /**
+     * Position
+     */
+    position: number;
+    /**
+     * Requiresignature
+     */
+    requireSignature: boolean;
+    /**
+     * Submittermanager
+     */
+    submitterManager: boolean;
+};
+
+/**
+ * LevelOut
+ */
+export type GetauditsWorkflowsRoutesWorkflowsLevelOut = {
+    /**
+     * Approverroleids
+     */
+    approverRoleIds: Array<string>;
+    /**
+     * Approveruserids
+     */
+    approverUserIds: Array<string>;
+    /**
+     * Duehours
+     */
+    dueHours: number;
+    /**
+     * Mode
+     */
+    mode: 'one' | 'all';
+    /**
+     * Position
+     */
+    position: number;
+    /**
+     * Requiresignature
+     */
+    requireSignature: boolean;
+    /**
+     * Submittermanager
+     */
+    submitterManager: boolean;
 };
 
 export type ListApprovalsApiWorkflowsApprovalsGetData = {

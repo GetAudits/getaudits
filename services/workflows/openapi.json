@@ -134,7 +134,7 @@
           },
           "chain": {
             "items": {
-              "$ref": "#/components/schemas/LevelOut"
+              "$ref": "#/components/schemas/getaudits_workflows__routes__approvals__LevelOut"
             },
             "title": "Chain",
             "type": "array"
@@ -425,59 +425,6 @@
           "dueHours"
         ],
         "title": "LevelIn",
-        "type": "object"
-      },
-      "LevelOut": {
-        "properties": {
-          "approverRoleIds": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Approverroleids",
-            "type": "array"
-          },
-          "approverUserIds": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Approveruserids",
-            "type": "array"
-          },
-          "dueHours": {
-            "title": "Duehours",
-            "type": "integer"
-          },
-          "mode": {
-            "enum": [
-              "one",
-              "all"
-            ],
-            "title": "Mode",
-            "type": "string"
-          },
-          "position": {
-            "title": "Position",
-            "type": "integer"
-          },
-          "requireSignature": {
-            "title": "Requiresignature",
-            "type": "boolean"
-          },
-          "submitterManager": {
-            "title": "Submittermanager",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "position",
-          "approverUserIds",
-          "approverRoleIds",
-          "submitterManager",
-          "mode",
-          "dueHours",
-          "requireSignature"
-        ],
-        "title": "LevelOut",
         "type": "object"
       },
       "MeOut": {
@@ -897,7 +844,7 @@
           },
           "levels": {
             "items": {
-              "$ref": "#/components/schemas/LevelOut"
+              "$ref": "#/components/schemas/getaudits_workflows__routes__workflows__LevelOut"
             },
             "title": "Levels",
             "type": "array"
@@ -994,6 +941,113 @@
           "archivedAt"
         ],
         "title": "WorkflowOut",
+        "type": "object"
+      },
+      "getaudits_workflows__routes__approvals__LevelOut": {
+        "description": "The same fields as a workflow's level; a model of its own so the contract keeps its\nschema name (merging the two would remove a published schema; T5 log).",
+        "properties": {
+          "approverRoleIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverroleids",
+            "type": "array"
+          },
+          "approverUserIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approveruserids",
+            "type": "array"
+          },
+          "dueHours": {
+            "title": "Duehours",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "one",
+              "all"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "requireSignature": {
+            "title": "Requiresignature",
+            "type": "boolean"
+          },
+          "submitterManager": {
+            "title": "Submittermanager",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position",
+          "approverUserIds",
+          "approverRoleIds",
+          "submitterManager",
+          "mode",
+          "dueHours",
+          "requireSignature"
+        ],
+        "title": "LevelOut",
+        "type": "object"
+      },
+      "getaudits_workflows__routes__workflows__LevelOut": {
+        "properties": {
+          "approverRoleIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approverroleids",
+            "type": "array"
+          },
+          "approverUserIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Approveruserids",
+            "type": "array"
+          },
+          "dueHours": {
+            "title": "Duehours",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "one",
+              "all"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "requireSignature": {
+            "title": "Requiresignature",
+            "type": "boolean"
+          },
+          "submitterManager": {
+            "title": "Submittermanager",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position",
+          "approverUserIds",
+          "approverRoleIds",
+          "submitterManager",
+          "mode",
+          "dueHours",
+          "requireSignature"
+        ],
+        "title": "LevelOut",
         "type": "object"
       }
     }

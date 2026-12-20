@@ -8,7 +8,7 @@ import {
   getApprovalApiWorkflowsApprovalsApprovalIdGet,
   signatureUploadApiWorkflowsApprovalsApprovalIdSignaturePost,
 } from "../api/generated/workflows/sdk.gen";
-import type { ApprovalOut, LevelOut } from "../api/generated/workflows/types.gen";
+import type { ApprovalOut, GetauditsWorkflowsRoutesApprovalsLevelOut as LevelOut } from "../api/generated/workflows/types.gen";
 import { nameMap, names, usePicks, type Picks } from "../shared/picks";
 import { When } from "../shared/When";
 import { SignaturePad, type SignatureMaker } from "./SignaturePad";
