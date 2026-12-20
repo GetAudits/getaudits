@@ -38,6 +38,7 @@ from getaudits_platform.routes.public.common import (
     lock_external_id,
     log_key_change,
     run_batch,
+    unique_api_error,
 )
 from getaudits_platform.routes.users import _identity as identity_call
 from getaudits_platform.schemas.public import (
@@ -414,7 +415,7 @@ async def put_user(
             content = _json(row)
             await idem.finish(cur, now, status, content)
     except psycopg.errors.UniqueViolation as exc:
-        raise ApiError(409, "duplicate_email", DUPLICATE_EMAIL) from exc
+        raise unique_api_error(exc, ApiError(409, "duplicate_email", DUPLICATE_EMAIL)) from exc
     return JSONResponse(status_code=status, content=content)
 
 
@@ -456,6 +457,7 @@ async def link_user(
         raise ApiError(404, "not_found", NOT_FOUND) from None
     try:
         async with key_transaction(request, grant) as (cur, _, request_id):
+            await lock_external_id(cur, "user", grant.tenant_id, body.external_id)
             before = await _one(cur, "id", wanted, lock=True)
             if before is None:
                 raise ApiError(404, "not_found", NOT_FOUND)

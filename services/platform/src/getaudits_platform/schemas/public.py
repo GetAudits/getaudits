@@ -6,7 +6,7 @@ Separate from the product models, so a product change never changes v1.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from getaudits_shared.public_api import PublicInput, PublicModel
 from pydantic import Field, StringConstraints, field_validator, model_validator
@@ -58,7 +58,7 @@ class LocationBatchItem(LocationPut):
 class BatchIn(PublicInput):
     """Rows are checked one by one, so a bad row fails alone (FR-011-16 to 18)."""
 
-    items: Annotated[list[dict], Field(min_length=1, max_length=MAX_BATCH)]
+    items: Annotated[list[Any], Field(min_length=1, max_length=MAX_BATCH)]
 
 
 class PublicLocation(PublicModel):

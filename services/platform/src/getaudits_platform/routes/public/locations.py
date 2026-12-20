@@ -31,6 +31,7 @@ from getaudits_platform.routes.public.common import (
     lock_external_id,
     log_key_change,
     run_batch,
+    unique_api_error,
 )
 from getaudits_platform.schemas.public import (
     BatchIn,
@@ -294,7 +295,7 @@ async def put_location(
             content = _json(row)
             await idem.finish(cur, now, status, content)
     except psycopg.errors.UniqueViolation as exc:
-        raise ApiError(409, "duplicate_code", DUPLICATE_CODE) from exc
+        raise unique_api_error(exc, ApiError(409, "duplicate_code", DUPLICATE_CODE)) from exc
     return JSONResponse(status_code=status, content=content)
 
 
@@ -338,6 +339,7 @@ async def link_location(
         raise ApiError(404, "not_found", NOT_FOUND) from None
     try:
         async with key_transaction(request, grant) as (cur, _, request_id):
+            await lock_external_id(cur, "location", grant.tenant_id, body.external_id)
             before = await _select(cur, sql.SQL("l.id = %s"), (wanted,), lock=True)
             if before is None or not covers(capsules, before["company_id"], before["id"]):
                 raise ApiError(404, "not_found", NOT_FOUND)

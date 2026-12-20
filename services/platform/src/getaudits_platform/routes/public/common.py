@@ -136,11 +136,31 @@ async def run_batch(
             error = RowError(code=exc.code, message=exc.message, details=exc.details)
             results.append(BatchRow(external_id=external_id, outcome="failed", error=error))
             continue
-        except psycopg.errors.UniqueViolation:
-            results.append(
-                BatchRow(external_id=external_id, outcome="failed", error=unique_violation)
-            )
+        except psycopg.errors.UniqueViolation as exc:
+            error = unique_row_error(exc, unique_violation)
+            results.append(BatchRow(external_id=external_id, outcome="failed", error=error))
             continue
         results.append(BatchRow(external_id=external_id, outcome=outcome, id=row["id"]))
     counts = {k: sum(r.outcome == k for r in results) for k in OUTCOMES}
     return BatchOut(**counts, items=results).model_dump(mode="json", by_alias=True)
+
+
+EXTERNAL_ID_TAKEN = "Another record already has this external id"
+
+
+def _external_id_clash(exc: psycopg.errors.UniqueViolation) -> bool:
+    return (exc.diag.constraint_name or "").endswith("_external_id_unique")
+
+
+def unique_row_error(exc: psycopg.errors.UniqueViolation, fallback: RowError) -> RowError:
+    """Which unique rule a write broke: the external id, or the record's own (code, name or
+    email). Writes to one external id take its lock, so the first is a rare race."""
+    if _external_id_clash(exc):
+        return RowError(code="external_id_taken", message=EXTERNAL_ID_TAKEN)
+    return fallback
+
+
+def unique_api_error(exc: psycopg.errors.UniqueViolation, fallback: ApiError) -> ApiError:
+    if _external_id_clash(exc):
+        return ApiError(409, "external_id_taken", EXTERNAL_ID_TAKEN)
+    return fallback

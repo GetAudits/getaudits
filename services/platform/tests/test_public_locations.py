@@ -240,3 +240,17 @@ def test_a_person_grant_is_refused(world, public, key_signer):
     )
     res = public.get("/v1/locations", headers={HEADER: issue_grant(key_signer, claims)})
     assert (res.status_code, res.json()["error"]["code"]) == (401, "grant_invalid")
+
+
+def test_a_row_that_is_not_an_object_fails_alone(world, make_key):
+    """CodeAnt on #399: one bad row must not stop the others."""
+    key = make_key(world["b"])
+    rows = ["bad", {"externalId": "ALONE-1", **place(world["b"])}]
+    res = key("POST", "/v1/locations/batch", json={"items": rows})
+    assert res.status_code == 200, res.text
+    items = res.json()["items"]
+    assert [(i["externalId"], i["outcome"]) for i in items] == [
+        (None, "failed"),
+        ("ALONE-1", "created"),
+    ]
+    assert items[0]["error"]["code"] == "validation_error"
