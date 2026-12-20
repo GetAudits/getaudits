@@ -652,6 +652,29 @@
         "title": "LocationCount",
         "type": "object"
       },
+      "LocationOption": {
+        "properties": {
+          "companyId": {
+            "title": "Companyid",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "companyId"
+        ],
+        "title": "LocationOption",
+        "type": "object"
+      },
       "Logo": {
         "properties": {
           "logoId": {
@@ -895,6 +918,24 @@
           "tenantId"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "Named": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Named",
         "type": "object"
       },
       "ReportModel": {
@@ -1273,6 +1314,55 @@
           "value"
         ],
         "title": "SetupOut",
+        "type": "object"
+      },
+      "SummaryOptions": {
+        "description": "What the summary filters can offer, from the copies in the caller's scope (T22).",
+        "properties": {
+          "checklists": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Checklists",
+            "type": "array"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/LocationOption"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "priorities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Priorities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies",
+          "locations",
+          "checklists",
+          "priorities",
+          "departmentIds"
+        ],
+        "title": "SummaryOptions",
         "type": "object"
       },
       "TextIn": {
@@ -2969,6 +3059,27 @@
           }
         },
         "summary": "The audit summary as PDF",
+        "tags": [
+          "summaries"
+        ]
+      }
+    },
+    "/api/reports/summaries/options": {
+      "get": {
+        "operationId": "summary_options_api_reports_summaries_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Companies, locations, checklists and priorities the summaries can filter by",
         "tags": [
           "summaries"
         ]

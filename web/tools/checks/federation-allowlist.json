@@ -12,6 +12,9 @@
     "forms": {
       "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; about 20 KB gzip, accepted while the remote fits 50 KB"
     },
+    "reports": {
+      "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; about 20 KB gzip, accepted while the remote fits 50 KB"
+    },
     "schedules": {
       "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; about 20 KB gzip, accepted while the remote fits 50 KB"
     },

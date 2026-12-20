@@ -52,9 +52,9 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
-| Manage reports (export, saved views, report document), configure report settings | live, demo, admin | 006 | In progress (the list itself is 005 T11) |
-| Summary reports (audits and actions) | demo, admin | 006 | In progress |
-| Report styles | admin | 006 | In progress |
+| Manage reports (export, saved views, report document), configure report settings | live, demo, admin | 006 | In progress (report document, PDF, share link and report settings built in T20 to T22; export and saved views to come; the list itself is 005 T11) |
+| Summary reports (audits and actions) | demo, admin | 006 T21, T22 | Built (filters, CSV and PDF downloads) |
+| Report styles | admin | 006 T21, T22 | Built (report settings: parts, order, texts, logos, preview) |
 | Email templates, distribution rules | live, admin | 006 | In progress |
 | Manage actions, assignee, assigned actions, action settings | live, demo, admin (action plan) | 006 | In progress |
 | Action plan extension review | live | 006 | In progress |

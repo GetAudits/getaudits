@@ -1,0 +1,10 @@
+{
+  "name": "reports",
+  "label": "Reports",
+  "path": "reports",
+  "requires": {
+    "anyFeature": [
+      "feat:reports"
+    ]
+  }
+}

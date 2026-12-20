@@ -198,6 +198,17 @@ uv run python -m getaudits_audits.export_openapi
 pnpm --filter @getaudits/remote-audits generate:api
 ```
 
+## Reports module
+
+Feature 006 adds the `reports` remote (`web/remotes/reports`) and the reports service (`services/reports`, schema `reports`). Screens: Summary reports for audits (totals, scores by location and by checklist, the most failed questions) and for actions (totals, overdue, by status, priority and location), each with filters and CSV and PDF downloads; the report of one submitted audit, with its parts in the order the settings give, a PDF and a 7-day link to share; and Report settings, for all checklists or one checklist, with parts and their order, title, description, confidentiality text, logos (PNG or JPEG up to 1 MB) and a preview on an invented sample audit. Without edit access the settings are read only. Reports never claim compliance or certification.
+
+After changing a reports endpoint, regenerate the contract and the remote's clients (reports, platform and forms):
+
+```
+uv run python -m getaudits_reports.export_openapi
+pnpm --filter @getaudits/remote-reports generate:api
+```
+
 ## Release and rollback of a remote
 
 A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job in the remote's workflow uploads the folder, then points `remotes.json` at it. Rollback rewrites only that remote's entry, and the host files stay as they are:

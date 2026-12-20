@@ -112,6 +112,17 @@ def test_forms_contract_change_checks_the_actions_client() -> None:
     assert "audits_remote" in on(["services/actions/openapi.json"])
 
 
+def test_reports_remote_change_runs_web() -> None:
+    assert on(["web/remotes/reports/src/App.tsx"]) == {"web", "reports_remote"}
+
+
+def test_reports_contract_change_checks_the_reports_client() -> None:
+    """006 T22: the reports remote reads the reports, platform and forms contracts."""
+    assert {"reports", "web", "reports_remote"} <= on(["services/reports/openapi.json"])
+    assert "reports_remote" in on(["services/platform/openapi.json"])
+    assert "reports_remote" in on(["services/forms/openapi.json"])
+
+
 def test_checklist_cases_reach_both_services_and_the_web() -> None:
     assert {"forms", "audits", "web"} <= on(["web/packages/checklist/tests/scoreCases.json"])
 
@@ -139,6 +150,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "schedules_remote",
         "audits_remote",
         "actions_remote",
+        "reports_remote",
         "templates",
         "e2e",
     }
