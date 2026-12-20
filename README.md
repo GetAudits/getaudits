@@ -279,3 +279,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 004 | [Schedules: recurring audits and their occurrences](specs/features/004-schedules/spec.md) | Implement | Approved by merge | 001, 002, 003 |
 | 005 | [Audits: start, run, score, evidence, submit and reopen](specs/features/005-audits/spec.md) | Implement | Approved by merge | 001, 002, 003, 004 |
 | 006 | [Reports, actions and notifications](specs/features/006-reports-actions-notifications/spec.md) | Implement | Approved by merge | 001, 002, 003, 004, 005 |
+| 007 | [Analytics and dashboards](specs/features/007-analytics/spec.md) | Implement | Approved by merge | 001 to 006 |

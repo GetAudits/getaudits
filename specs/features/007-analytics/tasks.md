@@ -1,0 +1,54 @@
+# 007. Tasks
+
+RPI phase 2 output. Follow in order; one pull request per task or small group; every task test first.
+
+Board: feature #253; tasks T1 to T25 are #256 to #280 in order (T1 #256, T10 #265, T20 #275, T25 #280).
+
+## Group 1: changes to existing modules
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T1 | Shared: event routes add `analytics` (A2); checklist `kind` and `incident_role` with validation (A10) | FR-007-34, A2, A10 | `services/shared/src/getaudits_shared/events.py`, `checklist.py`, tests | old content still parses as `audit`; a role on an audit checklist, a duplicate role or a role on a non-choice question is refused | todo |
+| T2 | Forms: publish refuses an incident checklist without a category question; OpenAPI regenerated | FR-007-34, A10 | `services/forms/src/getaudits_forms/*`, tests, `openapi.json` | publish test returns `incident_category_missing`; audit checklists publish as before | todo |
+| T3 | Audits: internal `submitted_ids` (A4); `audit.started` carries what an in progress fact row needs (A19) | FR-007-35, A4, A19 | `services/audits/src/getaudits_audits/internal_app.py`, `routes/lifecycle.py`, tests | pages in id order, skips archived and unsubmitted, refuses other tenants | todo |
+| T4 | Actions: `raised_at`, `closed_at`, `pending_due_at` on `action.changed` (A3); `POST /actions/{id}/remind` with the hourly limit (A14); internal app `snapshot` (A16); migration for `last_reminded_at` | FR-007-36, A3, A14, A16, AC-007-04 | `services/actions/*`, tests, `openapi.json` | second reminder within the hour is 429; snapshot enqueues one event per action; cross-tenant refused | todo |
+| T5 | Schedules: internal app with `occurrence_counts` and `upcoming` (A5) | FR-007-37, A5, AC-007-06 | `services/schedules/src/getaudits_schedules/internal_app.py`, tests | AC-007-06 counts from a seeded period; on time versus late by the occurrence end; other tenants refused | todo |
+| T6 | Platform: `feat:analytics` row replacing `feat:dashboards`, service rows and dimensions (A13); internal `locations` (A6) | FR-007-38, 39, 40, A6, A13 | `services/platform/src/getaudits_platform/features.py`, `internal_app.py`, tests | grant for analytics carries the three rows; filters by tag and custom field value; paging | todo |
+
+## Group 2: analytics service
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T7 | Service skeleton from reports: settings, app, access, migration 0001 (A8, A9 tables, row-level security, grants), `migrate_app`, `export_openapi` | A8, A9, A13, AC-007-09 | `services/analytics/*` | migrations up and down; cross-tenant test for every table; health and auth tests | todo |
+| T8 | Consumer: `audit.started`, `audit.submitted` (with `submitted_audit` read), `audit.reopened`, `audit.archived`, `action.changed`; once only; stale action events ignored | FR-007-30, A8, A19, AC-007-03 | `consumer_app.py`, `facts.py`, tests | AC-007-03; resubmit counts once; incident fields filled from roles | todo |
+| T9 | Filters and scope: filter model, scope SQL (A7), location tag and custom field resolution through platform `locations` | FR-007-01 to 05, A7, AC-007-01, 12 | `filters.py`, `scope.py`, tests | AC-007-01, AC-007-12 | todo |
+| T10 | Home API: summaries with growth, bands, trend, checklist scores, locations needing attention, top failures; my upcoming (schedules `upcoming`) and my actions; layout get and put (A12) | FR-007-06 to 08, A12, AC-007-07 | `routes/home.py`, `routes/layout.py`, tests | figures match a seeded data set by hand; layout saved per user; hidden rows for missing access | todo |
+| T11 | Dashboard, summary and trends APIs | FR-007-09 to 12, AC-007-02 | `routes/dashboard.py`, `routes/summary.py`, `routes/trends.py`, tests | AC-007-02; N/A excluded from rates; week and month buckets | todo |
+| T12 | Performance, auditors and action plan APIs | FR-007-13 to 16, AC-007-04 | `routes/performance.py`, `routes/actions.py`, tests | previous period of the same length; Delayed by in whole days in the location's time zone | todo |
+| T13 | Incidents, search and export APIs | FR-007-18 to 24, A11, AC-007-05, 08 | `routes/incidents.py`, `routes/search.py`, `routes/export.py`, tests | AC-007-05, AC-007-08; 50,001 rows refused; export writes the activity log | todo |
+| T14 | Insights and settings APIs | FR-007-25 to 29, AC-007-06, 12 | `routes/insights.py`, `routes/settings.py`, tests | AC-007-06 through a fake schedules transport; settings need the full level | todo |
+| T15 | Backfill command and migration function operation (A15); performance test with 20,000 audits | FR-007-33, A15, AC-007-10 | `backfill.py`, `migrate_app.py`, tests | AC-007-10; each page query under 2 seconds locally on the large set | todo |
+
+## Group 3: screens
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T16 | UI kit: `BarChart`, `LineChart`, `Sparkline` with table equivalents; date range field (A17) | BR-007-07, A17, AC-007-11 | `web/packages/ui-kit/src/charts/*`, tests | axe clean; table has the same numbers; keyboard focus on bars where selectable | todo |
+| T17 | Analytics remote skeleton: routes, generated client, filter bar with address state, exposed `./Home`; host home loads it (A18) | FR-007-01, 02, A1, A18 | `web/remotes/analytics/*`, `web/host/src/shell/pages.tsx`, tests | remote and host size checks pass; filters survive reload and back | todo |
+| T18 | Home page with Customise and Reset layout | FR-007-06 to 08, AC-007-07 | `web/remotes/analytics/src/home/*`, tests | AC-007-07 in component tests; figures link to their pages | todo |
+| T19 | Dashboard, summary, trends, performance and performance analysis pages | FR-007-09 to 14 | `web/remotes/analytics/src/pages/*`, tests | each page axe clean; exports download CSV | todo |
+| T20 | Action plan, incident dashboard, incident summary, smart search, dynamic search, export, insights and settings pages; forms remote: checklist kind and incident role | FR-007-15 to 29, 34 | `web/remotes/analytics/src/pages/*`, `web/remotes/forms/src/*`, tests | each page axe clean; Resend email reports sent and skipped | todo |
+| T21 | Screen coverage and README: 007 rows built, Copilot marked later | spec Out of scope | `specs/screen-coverage.md`, `README.md` | docs tests pass | todo |
+
+## Group 4: AWS, local and end to end
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T22 | Infra: analytics stack, queue, internal functions for schedules and actions, invoke grants, base routes | plan AWS resources | `infra/stacks/*`, `infra/app.py`, `infra/tests/*` | template tests pass; `cdk synth` for dev and pilot passes | todo |
+| T23 | CI: `analytics` area, deploy jobs; runbook rows and steps | plan AWS resources | `.github/workflows/ci.yml`, `tools/ci_changes.py`, `tools/tests/*`, `docs/runbook.md` | workflow and change detection tests pass | todo |
+| T24 | Local and e2e stack: analytics API, consumer, schedules and actions internal apps, gateway route, remote build | plan Local development | `tools/local-stack.py`, `web/e2e/stack/*`, tests | existing e2e suite passes with the new processes | todo |
+| T25 | End to end: home, dashboard failure rate, action plan reminder, incident dashboard, layout kept after sign in | AC-007-01, 02, 04, 05, 07 | `web/e2e/tests/analytics.spec.ts` | full e2e suite passes on a fresh database | todo |
+
+## Implementation log
+
+- 20-12-2026: tasks written with spec, research and plan in one pull request (constitution amendment 1).
