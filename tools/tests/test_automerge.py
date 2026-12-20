@@ -164,3 +164,18 @@ def test_dismissed_review_no_longer_holds_the_merge() -> None:
         {"author": {"login": "codeant-ai[bot]"}, "state": "DISMISSED"},
     ]
     assert am.changes_requested(reviews) == []
+
+
+def test_keeps_waiting_while_changes_are_requested_and_checks_still_run() -> None:
+    running = [{"name": "e2e", "status": "in_progress", "conclusion": None}]
+    assert am.keep_waiting("feature/001-x", [], False, "", running) is True
+
+
+def test_stops_waiting_when_changes_are_requested_and_checks_are_done() -> None:
+    assert am.keep_waiting("feature/001-x", [], False, "", GREEN) is False
+
+
+def test_keeps_waiting_only_for_running_checks_otherwise() -> None:
+    running = [{"name": "e2e", "status": "in_progress", "conclusion": None}]
+    assert am.keep_waiting("feature/001-x", [], False, "", running) is True
+    assert am.keep_waiting("feature/001-x", ["no-automerge"], False, "", running) is False
