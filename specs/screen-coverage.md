@@ -59,7 +59,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Manage actions, assignee, assigned actions, action settings | live, demo, admin (action plan) | 006 | In progress |
 | Action plan extension review | live | 006 | In progress |
 | System notifications, custom notifications, delivery log | demo, admin | 006 T24 to T26 | Built (system on or off, channels and user control; custom triggers, scope and escalation; delivery log with filters and CSV; in-app list and my preferences) |
-| Broadcast, channels | demo, admin | 006 T25, T26 | Built in the remote (email and in-app channels; 006 Decisions Q6); the host banner comes with T27 |
+| Broadcast, channels | demo, admin | 006 T25 to T27 | Built (email and in-app channels, 006 Decisions Q6; broadcasts managed in the notifications module and shown by the host as banners with Acknowledge) |
 | Automations (coming soon) | demo | 009 | Planned (006 Decisions Q8) |
 
 ## Analytics (007)

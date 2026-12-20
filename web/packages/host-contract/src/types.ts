@@ -50,6 +50,8 @@ export interface ApiClient {
 export type HostEvents = {
   "company-changed": { companyId: string };
   "signed-out": Record<string, never>;
+  /** The person's notifications changed (read, all read); the host refreshes the unread count. */
+  "notifications-changed": Record<string, never>;
 };
 
 export type HostEventName = keyof HostEvents;
@@ -69,6 +71,12 @@ export interface HostApi {
    * other than `App`, which the host loads itself. Check the module's `default` before use.
    */
   loadModule(remote: string, exposed: string): Promise<ExposedModule>;
+  /**
+   * Tells the host the person's notifications changed, for example after marking items read
+   * (006 T27), so it refreshes the unread count on the Notifications menu entry at once rather
+   * than at its next poll. Emits `notifications-changed`.
+   */
+  notificationsChanged(): void;
 }
 
 /** What `HostApi.loadModule` resolves to: the exposed module, its default export unchecked. */

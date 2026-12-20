@@ -94,7 +94,8 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
 
   let current: HostApi = build();
   function build(): HostApi {
-    return { session, company, companies, entitlement, apiClient, on: bus.on, loadModule };
+    const notificationsChanged = () => bus.emit("notifications-changed", {});
+    return { session, company, companies, entitlement, apiClient, on: bus.on, loadModule, notificationsChanged };
   }
 
   return {

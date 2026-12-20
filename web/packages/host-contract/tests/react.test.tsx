@@ -40,6 +40,7 @@ function makeHost() {
     apiClient: { fetch: vi.fn() },
     on: bus.on,
     loadModule: vi.fn(),
+    notificationsChanged: vi.fn(),
   };
   return { host, bus };
 }

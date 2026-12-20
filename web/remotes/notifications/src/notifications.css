@@ -73,3 +73,11 @@
 .ga-status--bounced {
   color: var(--ga-color-danger-text);
 }
+.ga-badge {
+  display: inline-block;
+  margin-inline-end: 0.25rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+  font-size: 0.8125rem;
+}

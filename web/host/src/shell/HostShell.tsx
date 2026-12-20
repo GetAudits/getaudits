@@ -2,6 +2,7 @@ import { useHost } from "@getaudits/host-contract";
 import { AppShell, Button, Header, SelectField, Sidebar, type SidebarItem } from "@getaudits/ui-kit";
 import { Link, Outlet, useLocation } from "react-router";
 import { buildMenu, remoteForPath } from "../menu/menu";
+import { BroadcastBanners, NOTIFICATIONS_REMOTE, useUnreadCount } from "../notifications/notifications";
 import { useRemotes } from "../remotes/RemotesProvider";
 import { useCompanySelection } from "../session/CompanyProvider";
 import { useSession } from "../session/SessionProvider";
@@ -32,6 +33,17 @@ export function CompanySwitcher() {
   );
 }
 
+/** The unread count on the Notifications menu entry; read as "3 unread" (FR-006-36). */
+export function UnreadBadge({ count }: { count: number }) {
+  const shown = count > 99 ? "99+" : String(count);
+  return (
+    <span className="ga-badge ga-unread">
+      <span aria-hidden="true">{shown}</span>
+      <span className="ga-visually-hidden">, {count} unread</span>
+    </span>
+  );
+}
+
 /**
  * Header with company switcher and sign out, the menu, and the remote area. The remote area is
  * keyed by company, so a switch re-mounts it and remote state and caches start fresh.
@@ -40,6 +52,7 @@ export function HostShell() {
   const { session, company } = useHost();
   const { signOut } = useSession();
   const { items: menu, activeId } = useMenu();
+  const unread = useUnreadCount();
   return (
     <AppShell
       header={
@@ -59,11 +72,13 @@ export function HostShell() {
           renderLink={(item, props) => (
             <Link to={item.href} {...props}>
               {item.label}
+              {item.id === NOTIFICATIONS_REMOTE && unread ? <UnreadBadge count={unread} /> : null}
             </Link>
           )}
         />
       }
     >
+      <BroadcastBanners />
       <div key={company.id} className="ga-remote-area" data-company-id={company.id}>
         <Outlet />
       </div>

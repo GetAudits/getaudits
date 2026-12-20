@@ -1,3 +1,4 @@
+import { useHost } from "@getaudits/host-contract";
 import { Button, Checkbox, EmptyState, ErrorPanel, PageHeader, Pagination, Spinner, useToast } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
@@ -15,6 +16,7 @@ export function safeLink(link: string | null | undefined): string | null {
 /** The person's in-app notifications: newest first, unread marked, read singly or all (FR-006-36). */
 export function InboxPage() {
   const client = useNotificationsClient();
+  const host = useHost();
   const toast = useToast();
   const [unread, setUnread] = useState(false);
   const [page, setPage] = useState({ page: 1, size: 25 });
@@ -36,6 +38,7 @@ export function InboxPage() {
     try {
       await unwrap(markReadApiNotificationsMeNotificationsItemIdReadPost({ client, path: { item_id: item.id } }));
       setData((d) => (d ? { ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, read: true } : i)) } : d));
+      host.notificationsChanged();
     } catch (err) {
       toast.show({ tone: "error", message: problemOf(err).message });
     }
@@ -47,6 +50,7 @@ export function InboxPage() {
       const res = await unwrap(markAllReadApiNotificationsMeNotificationsReadAllPost({ client }));
       toast.show({ tone: "success", message: res.updated === 1 ? "1 notification marked as read" : `${res.updated} notifications marked as read` });
       setAttempt((n) => n + 1);
+      host.notificationsChanged();
     } catch (err) {
       toast.show({ tone: "error", message: problemOf(err).message });
     } finally {
