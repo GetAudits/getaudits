@@ -1,6 +1,250 @@
 {
   "components": {
     "schemas": {
+      "ActionCounts": {
+        "properties": {
+          "averageDaysToClose": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagedaystoclose"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "inProgress": {
+            "title": "Inprogress",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "submitted": {
+            "title": "Submitted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "inProgress",
+          "submitted",
+          "overdue",
+          "rejected",
+          "closed",
+          "averageDaysToClose"
+        ],
+        "title": "ActionCounts",
+        "type": "object"
+      },
+      "ActionPlanOut": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/ActionCounts"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActionRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "counts",
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "ActionPlanOut",
+        "type": "object"
+      },
+      "ActionRow": {
+        "properties": {
+          "actionId": {
+            "title": "Actionid",
+            "type": "string"
+          },
+          "assignees": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "auditDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditdate"
+          },
+          "auditId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditid"
+          },
+          "delayedBy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delayedby"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueat"
+          },
+          "locationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationname"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "reportNo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportno"
+          },
+          "requestedDueAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requesteddueat"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timeZone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "actionId",
+          "number",
+          "title",
+          "locationName",
+          "auditId",
+          "reportNo",
+          "auditDate",
+          "status",
+          "assignees",
+          "priority",
+          "dueAt",
+          "timeZone",
+          "delayedBy",
+          "requestedDueAt"
+        ],
+        "title": "ActionRow",
+        "type": "object"
+      },
       "AuditCounts": {
         "properties": {
           "completed": {
@@ -44,6 +288,100 @@
           "total"
         ],
         "title": "AuditCounts",
+        "type": "object"
+      },
+      "AuditorRow": {
+        "properties": {
+          "auditorId": {
+            "title": "Auditorid",
+            "type": "string"
+          },
+          "auditorName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditorname"
+          },
+          "averageDurationMinutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagedurationminutes"
+          },
+          "averageFailed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagefailed"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "onScheduledDayShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onscheduleddayshare"
+          }
+        },
+        "required": [
+          "auditorId",
+          "auditorName",
+          "completed",
+          "averageScore",
+          "averageFailed",
+          "averageDurationMinutes",
+          "onScheduledDayShare"
+        ],
+        "title": "AuditorRow",
+        "type": "object"
+      },
+      "AuditorsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditorRow"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AuditorsOut",
         "type": "object"
       },
       "AuditsSummary": {
@@ -578,6 +916,102 @@
         "title": "Page[QuestionRow]",
         "type": "object"
       },
+      "PerformanceOut": {
+        "properties": {
+          "groupBy": {
+            "title": "Groupby",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PerformanceRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "previousPeriod": {
+            "$ref": "#/components/schemas/Period"
+          }
+        },
+        "required": [
+          "groupBy",
+          "period",
+          "previousPeriod",
+          "items"
+        ],
+        "title": "PerformanceOut",
+        "type": "object"
+      },
+      "PerformanceRow": {
+        "properties": {
+          "averageChange": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagechange"
+          },
+          "completedChange": {
+            "title": "Completedchange",
+            "type": "integer"
+          },
+          "current": {
+            "$ref": "#/components/schemas/PeriodFigures"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "failedChange": {
+            "title": "Failedchange",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/PeriodFigures"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "current",
+          "previous",
+          "completedChange",
+          "averageChange",
+          "failedChange",
+          "direction"
+        ],
+        "title": "PerformanceRow",
+        "type": "object"
+      },
       "Period": {
         "properties": {
           "dateFrom": {
@@ -596,6 +1030,36 @@
           "dateTo"
         ],
         "title": "Period",
+        "type": "object"
+      },
+      "PeriodFigures": {
+        "properties": {
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "failedAnswers": {
+            "title": "Failedanswers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "completed",
+          "averageScore",
+          "failedAnswers"
+        ],
+        "title": "PeriodFigures",
         "type": "object"
       },
       "QuestionComment": {
@@ -1285,6 +1749,117 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/analytics/actions": {
+      "get": {
+        "operationId": "action_plan_api_analytics_actions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "assignee",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assignee"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "show",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Show"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Actions for the filter with Delayed by, and the counts above the list (FR-007-15, 16)",
+        "tags": [
+          "action plan"
+        ]
+      }
+    },
     "/api/analytics/dashboard/questions": {
       "get": {
         "operationId": "questions_api_analytics_dashboard_questions_get",
@@ -1593,6 +2168,108 @@
           }
         },
         "summary": "The caller, as the access grant names them"
+      }
+    },
+    "/api/analytics/performance": {
+      "get": {
+        "operationId": "performance_api_analytics_performance_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Groupby"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Each group's figures for the period and the previous one (FR-007-13)",
+        "tags": [
+          "performance"
+        ]
+      }
+    },
+    "/api/analytics/performance/auditors": {
+      "get": {
+        "operationId": "auditors_api_analytics_performance_auditors_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "auditor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Auditor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditorsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Figures per auditor for the filter (FR-007-14)",
+        "tags": [
+          "performance"
+        ]
       }
     },
     "/api/analytics/summary": {

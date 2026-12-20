@@ -22,7 +22,17 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_analytics.internal import Transport, transport_for
-from getaudits_analytics.routes import dashboard, home, layout, summary, trends
+from getaudits_analytics.routes import (
+    actions as action_plan,
+)
+from getaudits_analytics.routes import (
+    dashboard,
+    home,
+    layout,
+    performance,
+    summary,
+    trends,
+)
 from getaudits_analytics.settings import AnalyticsSettings
 
 API_PREFIX = "/api/analytics"
@@ -119,5 +129,7 @@ def create_app(
     router.include_router(dashboard.router)
     router.include_router(summary.router)
     router.include_router(trends.router)
+    router.include_router(performance.router)
+    router.include_router(action_plan.router)
     app.include_router(router)
     return app
