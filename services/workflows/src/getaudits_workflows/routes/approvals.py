@@ -136,6 +136,7 @@ def _scope(row: dict[str, Any]) -> Scope:
         location_ids=one(row["location_id"]),
         checklist_ids=one(row["checklist_id"]),
         department_ids=tuple(row["department_ids"]),
+        checklist_tag_ids=tuple(row["checklist_tag_ids"]),
     )
 
 
@@ -224,7 +225,8 @@ async def list_approvals(
 
 async def _steps(ctx: WorkflowsContext, approval_id: str) -> list[dict[str, Any]]:
     await ctx.cur.execute(
-        "SELECT * FROM workflows.approval_steps WHERE approval_id = %s ORDER BY decided_at, id",
+        "SELECT * FROM workflows.approval_steps WHERE approval_id = %s"
+        " ORDER BY level, decided_at, id",
         (approval_id,),
     )
     return list(await ctx.cur.fetchall())
@@ -258,7 +260,16 @@ async def _out(ctx: WorkflowsContext, request: Request, row: dict[str, Any]) -> 
             )
             for s in steps
         ],
-        can_decide=_approves(ctx, row) and bool(ctx.capsules(DECIDE, APPROVALS)),
+        # Not once the caller approved this level (an "all" level keeps them listed until the
+        # others approve; CodeAnt on #404).
+        can_decide=_approves(ctx, row)
+        and bool(ctx.capsules(DECIDE, APPROVALS))
+        and not any(
+            s["level"] == row["current_level"]
+            and s["approver_id"] == ctx.grant.user_id
+            and s["decision"] == "approved"
+            for s in steps
+        ),
     )
 
 

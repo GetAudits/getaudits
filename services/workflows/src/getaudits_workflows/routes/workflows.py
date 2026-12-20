@@ -327,7 +327,9 @@ async def list_workflows(
     args: list[Any] = [kind, ACTIVE if status == "active" else ARCHIVED]
     if search and search.strip():
         query += " AND name ILIKE %s"
-        args.append("%" + search.strip().replace("\\", "\\\\").replace("%", r"\%") + "%")
+        # A literal match: backslash, % and _ are escaped (CodeAnt on #404).
+        text = search.strip().replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
+        args.append(f"%{text}%")
     await ctx.cur.execute(query + " ORDER BY lower(name), id", tuple(args))
     # Reach depends on each capsule, so it is applied here; a tenant has few workflows.
     rows = [r for r in await ctx.cur.fetchall() if ctx.can_reach(VIEW, _scope_of(r))]

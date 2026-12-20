@@ -56,6 +56,7 @@ class Subject:
     failed_count: int = 0
     priority: str | None = None
     action_type: str | None = None
+    checklist_tag_ids: tuple[str, ...] = ()
 
 
 def _text(value: Any, most: int) -> str:
@@ -76,6 +77,7 @@ def audit_subject(data: dict[str, Any]) -> Subject:
         submitted_by_name=_text(data.get("user_name") or data.get("auditor_name"), 200) or None,
         percentage=float(pct) if pct is not None else None,
         failed_count=int(data.get("failed_count") or 0),
+        checklist_tag_ids=tuple(data.get("tag_ids") or ()),
     )
 
 
@@ -367,9 +369,9 @@ async def start_for(
     await cur.execute(
         "INSERT INTO workflows.approvals (tenant_id, id, workflow_id, workflow_name, kind,"
         " record_id, reference, company_id, location_id, checklist_id, department_ids,"
-        " submitted_by, submitted_by_name, chain, current_level, level_started_at,"
-        " level_due_at, started_at, updated_at)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 1, %s, %s, %s, %s)",
+        " checklist_tag_ids, submitted_by, submitted_by_name, chain, current_level,"
+        " level_started_at, level_due_at, started_at, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 1, %s, %s, %s, %s)",
         (
             tenant_id,
             approval_id,
@@ -382,6 +384,7 @@ async def start_for(
             subject.location_id,
             subject.checklist_id,
             list(subject.department_ids),
+            list(subject.checklist_tag_ids),
             subject.submitted_by,
             subject.submitted_by_name,
             Jsonb(workflow["levels"]),
