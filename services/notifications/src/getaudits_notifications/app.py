@@ -1,8 +1,9 @@
 """Notifications service app (feature 006 T23; ADR-002, ADR-005; plan A18, A19).
 
 All routes sit under `/api/notifications` and take the Cognito token and the platform's access
-grant for this service. T23 adds email templates; distribution rules and the consumer follow in
-T24, in-app notifications, preferences, the delivery log and broadcasts in T25.
+grant for this service. T23 adds email templates; T24 distribution rules, system and custom
+notifications (the consumer is `consumer_app.py`); T25 in-app notifications, preferences, the
+delivery log and broadcasts.
 """
 
 from collections.abc import AsyncIterator, Callable
@@ -22,7 +23,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from getaudits_notifications.routes import templates
+from getaudits_notifications.routes import custom, rules, system, templates
 from getaudits_notifications.settings import NotificationsSettings
 
 API_PREFIX = "/api/notifications"
@@ -102,6 +103,7 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
-    router.include_router(templates.router)
+    for module in (templates, rules, system, custom):
+        router.include_router(module.router)
     app.include_router(router)
     return app

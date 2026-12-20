@@ -518,6 +518,7 @@ jobs:
               -c platform_image_tag=ci -c forms_image_tag=ci -c schedules_image_tag=ci \
               -c audits_image_tag=ci \
               -c actions_image_tag=ci -c reports_image_tag=ci \
+              -c notifications_image_tag=ci \
               --no-notices > /dev/null
           done
 
@@ -540,7 +541,7 @@ jobs:
       - run: uv run python tools/check_templates.py
 
   e2e:
-    needs: [changes, platform, forms, schedules, audits, actions, reports, web]
+    needs: [changes, platform, forms, schedules, audits, actions, reports, notifications, web]
     # After the services and web: skipped ones are fine, failed or cancelled ones stop it.
     if: >-
       always() && needs.changes.outputs.e2e == 'true' &&

@@ -58,7 +58,28 @@ def test_started_submitted_and_reopened_move_the_occurrence(api, tenant, db_rows
     assert status(db_rows, tenant, occ["id"]) == 3
     handle(in_tenant, audit_event(tenant, "audit.reopened", occ["id"]))
     assert status(db_rows, tenant, occ["id"]) == 2
-    assert outbox(db_rows, tenant) == []  # nothing refused
+    # Nothing refused; only the completion told notifications (006 T24).
+    assert [e["data"]["reason"] for e in outbox(db_rows, tenant)] == ["completed"]
+
+
+def test_a_completed_occurrence_tells_notifications_once(api, tenant, db_rows, in_tenant):
+    occ = occurrences(db_rows, tenant, daily(api, tenant)["id"])[0]
+    handle(in_tenant, audit_event(tenant, "audit.started", occ["id"]))
+    submitted = audit_event(tenant, "audit.submitted", occ["id"], at=NOW + timedelta(hours=1))
+    submitted.data["report_no"] = "AUD-000003"
+    handle(in_tenant, submitted)
+    # A repeat changes nothing, so nothing more is sent.
+    handle(in_tenant, submitted)
+    sent = outbox(db_rows, tenant)
+    assert len(sent) == 1
+    event = sent[0]
+    assert event["kind"] == "occurrence.changed" and event["producer"] == "schedules"
+    data = event["data"]
+    assert data["reason"] == "completed" and data["occurrence_id"] == occ["id"]
+    assert data["audit_id"] == AUDIT and data["report_no"] == "AUD-000003"
+    assert data["by_user_id"] == ME
+    assert data["assignee_ids"] == list(occ["assignee_ids"] or [])
+    assert data["schedule_title"] and data["time_zone"]
 
 
 def test_a_repeated_start_for_the_same_audit_is_not_a_refusal(api, tenant, db_rows, in_tenant):

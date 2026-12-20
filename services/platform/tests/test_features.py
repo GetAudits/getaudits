@@ -113,7 +113,7 @@ def test_006_rows_are_live_with_their_ceilings_and_extras():
     ) == [("feat:actions", "action:portal:review", "above_licence")]
     assert SERVICE_ROWS["actions"] == ("feat:actions", "feat:action_settings")
     assert SERVICE_ROWS["reports"] == ("feat:reports", "feat:distribution")
-    assert SERVICE_ROWS["notifications"] == ("feat:notifications_admin",)
+    assert SERVICE_ROWS["notifications"] == ("feat:notifications_admin", "feat:distribution")
     for service in ("actions", "reports", "notifications"):
         assert SERVICE_DIMENSIONS[service] == SERVICE_DIMENSIONS["audits"]
 

@@ -11,7 +11,9 @@
     uv run python tools/local-stack.py consumer <service>
                                                   a service's event consumer app on the port in
                                                   CONSUMER_PORTS (audits 8714, schedules 8715,
-                                                  actions 8716, reports 8717)
+                                                  actions 8716, reports 8717,
+                                                  notifications 8718; emails go to
+                                                  web/e2e/.stack/mail.jsonl)
     uv run python tools/local-stack.py internal platform
                                                   the platform's internal app on 127.0.0.1:8722
                                                   (places and people for actions, 006 plan A3)
@@ -51,6 +53,7 @@ SCHEDULES_DIR = ROOT / "services" / "schedules"
 AUDITS_DIR = ROOT / "services" / "audits"
 ACTIONS_DIR = ROOT / "services" / "actions"
 REPORTS_DIR = ROOT / "services" / "reports"
+NOTIFICATIONS_DIR = ROOT / "services" / "notifications"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -64,6 +67,8 @@ SCHEDULES_PASSWORD = "schedules-app-local-test"  # noqa: S105 (same value as the
 AUDITS_PASSWORD = "audits-app-local-test"  # noqa: S105 (same value as the audits tests)
 ACTIONS_PASSWORD = "actions-app-local-test"  # noqa: S105 (same value as the actions tests)
 REPORTS_PASSWORD = "reports-app-local-test"  # noqa: S105 (same value as the reports tests)
+# Same value as the notifications tests.
+NOTIFICATIONS_PASSWORD = "notifications-app-local-test"  # noqa: S105 (local test cluster only)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 # Attachments of local runs (005 plan A10): a folder and an HMAC secret, both made on prepare.
@@ -75,7 +80,17 @@ FORMS_PORT = 8703
 SCHEDULES_PORT = 8704
 AUDITS_PORT = 8705
 # One consumer app per service that takes events (getaudits_shared.events.SERVICES).
-CONSUMER_PORTS = {"audits": 8714, "schedules": 8715, "actions": 8716, "reports": 8717}
+CONSUMER_PORTS = {
+    "audits": 8714,
+    "schedules": 8715,
+    "actions": 8716,
+    "reports": 8717,
+    "notifications": 8718,
+}
+# Emails of the local stack (006 plan A19): one JSON line each, nothing is sent.
+MAIL_FILE = "mail.jsonl"
+# The browser's address of the stack (web/e2e/stack/config.mjs GATEWAY): links in emails.
+GATEWAY_ORIGIN = "http://127.0.0.1:4300"
 # Internal apps one service calls on another (006 plan A1, A3).
 PLATFORM_INTERNAL_PORT = 8722
 # The audits internal app, which the reports consumer calls (006 plan A4, A16).
@@ -123,12 +138,17 @@ def reports_url(url: str, name: str) -> str:
     return with_database(url, name, "reports_app", REPORTS_PASSWORD)
 
 
+def notifications_url(url: str, name: str) -> str:
+    return with_database(url, name, "notifications_app", NOTIFICATIONS_PASSWORD)
+
+
 SERVICE_URLS = {
     "forms": forms_url,
     "schedules": schedules_url,
     "audits": audits_url,
     "actions": actions_url,
     "reports": reports_url,
+    "notifications": notifications_url,
 }
 
 
@@ -166,6 +186,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     _upgrade(AUDITS_DIR, owner_url)
     _upgrade(ACTIONS_DIR, owner_url)
     _upgrade(REPORTS_DIR, owner_url)
+    _upgrade(NOTIFICATIONS_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
         for role, password in (
             ("platform_app", APP_PASSWORD),
@@ -174,6 +195,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
             ("audits_app", AUDITS_PASSWORD),
             ("actions_app", ACTIONS_PASSWORD),
             ("reports_app", REPORTS_PASSWORD),
+            ("notifications_app", NOTIFICATIONS_PASSWORD),
         ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(
@@ -248,7 +270,7 @@ def _blobs_env(stack_dir: Path) -> dict[str, str]:
 
 def consumer_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
     env = {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
-    if service in ("actions", "reports"):
+    if service in ("actions", "reports", "notifications"):
         env["GETAUDITS_PLATFORM_INVOKE_URL"] = f"http://127.0.0.1:{PLATFORM_INTERNAL_PORT}/invoke"
     if service == "reports":
         # Reports reads the submitted audit, keeps PDFs in the stack's folder and fetches
@@ -257,6 +279,10 @@ def consumer_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR)
         env["GETAUDITS_AUDITS_INVOKE_URL"] = f"http://127.0.0.1:{AUDITS_INTERNAL_PORT}/invoke"
         env["GETAUDITS_REPORT_LINK_KEY"] = REPORT_LINK_KEY
         env["GETAUDITS_LOCAL_FILES_ORIGIN"] = f"http://127.0.0.1:{AUDITS_PORT}"
+    if service == "notifications":
+        # People come from the platform's internal app; emails go to a file (006 T24).
+        env["GETAUDITS_MAIL_FILE"] = str(stack_dir / MAIL_FILE)
+        env["GETAUDITS_PUBLIC_ORIGIN"] = GATEWAY_ORIGIN
     return env
 
 

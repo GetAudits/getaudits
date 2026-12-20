@@ -210,3 +210,5 @@ def test_notifications_changes_run_the_notifications_job() -> None:
     assert "notifications_image" not in found
     assert "notifications_image" in on(["services/notifications/Dockerfile"])
     assert "notifications" in on(["services/shared/src/getaudits_shared/mail.py"])
+    # T24: its consumer runs in the end to end stack.
+    assert "e2e" in found

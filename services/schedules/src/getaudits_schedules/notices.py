@@ -1,7 +1,9 @@
 """`occurrence.changed` events for notifications (006 T3; FR-006-34; plan A2, A13).
 
-Reasons: `skipped` (sent by the skip route in the same transaction as the skip) and `missed`
-(sent by the timed sweeper once an occurrence's window and late period are over). The payload
+Reasons: `skipped` (sent by the skip route in the same transaction as the skip), `missed`
+(sent by the timed sweeper once an occurrence's window and late period are over) and
+`completed` (sent by the consumer when a submitted audit completes the occurrence, so its
+assignees hear of the audit; 006 T24). The payload
 carries what a notification needs to name the occurrence and its people without calling back:
 schedule, location, company, checklist, assignees, window and time zone.
 """
@@ -47,6 +49,26 @@ async def send_skipped(
         "by_user_id": by_user_id,
         "by_user_name": by_user_name,
     }
+    await outbox.enqueue(cur, "schedules", KIND, data, producer=PRODUCER)
+
+
+async def send_completed(
+    cur: AsyncCursor, occurrence_id: str, *, audit_id: str, report_no: str | None, by_user_id: str
+) -> None:
+    """`completed` for an occurrence a submitted audit just completed (current tenant)."""
+    await cur.execute(
+        "SELECT o.id, o.schedule_id, s.title, o.location_id, o.location_name, o.company_id,"
+        " o.company_name, o.checklist_id, o.checklist_name, o.assignee_ids, o.starts_at,"
+        " o.ends_at, o.time_zone"
+        " FROM schedules.occurrences o JOIN schedules.schedules s ON s.id = o.schedule_id"
+        " WHERE o.id = %s",
+        (occurrence_id,),
+    )
+    row = await cur.fetchone()
+    if row is None:
+        return
+    data = occurrence_data(row, "completed")
+    data |= {"audit_id": audit_id, "report_no": report_no, "by_user_id": by_user_id}
     await outbox.enqueue(cur, "schedules", KIND, data, producer=PRODUCER)
 
 
