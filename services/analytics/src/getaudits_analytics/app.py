@@ -27,9 +27,12 @@ from getaudits_analytics.routes import (
 )
 from getaudits_analytics.routes import (
     dashboard,
+    export,
     home,
+    incidents,
     layout,
     performance,
+    search,
     summary,
     trends,
 )
@@ -131,5 +134,8 @@ def create_app(
     router.include_router(trends.router)
     router.include_router(performance.router)
     router.include_router(action_plan.router)
+    router.include_router(incidents.router)
+    router.include_router(search.router)
+    router.include_router(export.router)
     app.include_router(router)
     return app

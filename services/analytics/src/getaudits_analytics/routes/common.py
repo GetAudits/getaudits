@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from decimal import Decimal
 from typing import Any
@@ -14,7 +15,9 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_analytics.access import AnalyticsContext
 from getaudits_analytics.filters import Filters
-from getaudits_analytics.scope import resolve_where
+from getaudits_analytics.scope import audit_where, resolve_where, tagged_locations
+
+_ID = re.compile(r"^[0-9a-f]{32}$")
 
 
 class Camel(BaseModel):
@@ -73,6 +76,27 @@ async def scored_where(
         alias=alias,
         scores=True,
     )
+
+
+async def any_status_where(
+    ctx: AnalyticsContext, request: Request, capsules: list, filters: Filters, alias: str = "a"
+) -> sql.Composable:
+    """Audits in the caller's scope and the filters whatever their status (incidents and
+    search show audits in progress with their status, whatever the volume setting)."""
+    tagged = None
+    if filters.location_tag_ids:
+        tagged = await tagged_locations(
+            request.app.state.platform, ctx.tenant_id, filters.location_tag_ids
+        )
+    return audit_where(capsules, filters, alias=alias, tag_location_ids=tagged, in_progress=True)
+
+
+def ids_param(values: list[str] | None, name: str, limit: int = 200) -> list[str]:
+    """Repeated 32-character id parameters, or 422 `invalid_filter`."""
+    chosen = values or []
+    if len(chosen) > limit or any(not _ID.match(v) for v in chosen):
+        raise ApiError(422, "invalid_filter", f"{name} takes up to {limit} 32-character ids.")
+    return chosen
 
 
 def number(value: Any) -> Any:
