@@ -1,0 +1,387 @@
+{
+  "id": "grain-store-inspection",
+  "industry": "agriculture",
+  "name": "Grain store inspection",
+  "description": "A check of a grain store before and during storage: cleanliness, pests, moisture, temperature and safe access.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "240ca53b2d078a693b68dbc29b1b6e8d",
+        "title": "Grain store inspection",
+        "sections": [
+          {
+            "id": "f6e7481f385cc6e621b3883c98245d35",
+            "title": "Store condition",
+            "questions": [
+              {
+                "id": "80dbd691fae9225048a17fae00762ed1",
+                "type": "single-choice",
+                "text": "Has the store been cleaned of old grain and dust?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5d2ac9f4c519675eb2ceae56521ba1b1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5d11ce7b5e5a954c287e472319cdcc1a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "67052dc38ccf7989c41acb6823f79ace",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9ee59560d2937080f20444566188f6bf",
+                "type": "single-choice",
+                "text": "Is the roof watertight with no signs of leaks?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c9548ee0612b306cdeb2dfca401467dd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "22dccaa4178b80df26cf8b2d2edd6e17",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "9d6e8622dcf79ebde2ddfa9155631a8e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "849c8da0cd5379a9d4ac21c8d79810a3",
+                "type": "single-choice",
+                "text": "Is the store free of signs of rodents, birds and insects?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d51b94f0b3df78d30e4dd83c8ff388ed",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9a52b269e086b4178ed23f560b730f07",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "020643c0ad065323516ee457ec5704b8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "aeb1a8124130af429e2eef75a68d53bf",
+                "type": "single-choice",
+                "text": "Are bait points in place and checked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "694a7728f7cadab7fe7a17470faad1a8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "02f2866ffda5b897c25e7b9ab21fb059",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9aca87a31767a2ab063fc55612fa5dd4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "dafa4aa5933c8948c4a847df1b6d9af6",
+            "title": "Grain quality",
+            "questions": [
+              {
+                "id": "4c1ed53fcf45cc78f88c7a7d4c59eb1e",
+                "type": "single-choice",
+                "text": "Has moisture been measured and recorded for each bin or heap?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ab0be36d126180de4ba0b659c05d823a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8e5c0739197387a9517a2276bac2796e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fd814b5d2f78e567353e013371b1b234",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8a3617828a0955976a581944c395ca4f",
+                "type": "single-choice",
+                "text": "Are temperatures checked and recorded at least weekly?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "689d1da25b35b9261002f92ff1252ca0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8af4287b5716777b7165f9ed5e71016a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "de8c433f3acda45d1ca148b37f649636",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d58c06e671593e97769d410263d7b005",
+                "type": "single-choice",
+                "text": "Smell and look of the grain",
+                "required": true,
+                "options": [
+                  {
+                    "id": "cf401e7bc40c8460710f431ba6d6437c",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "5e44382f8e29b7146186a51c077cbc26",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "562472bf31beeb72c81a10e4e700785f",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "fffa668cbd3319fe358f82687dcfa4cf",
+                "type": "single-choice",
+                "text": "Is drying or cooling equipment working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "87887d5d576abde9b9a5d33b939d02ef",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bd709b7e6ae5b6d006f6a6c11dc6ecfa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "99c9b4266e9a9c78f12ebc476c70df24",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1fb19981696c74f4f6722054e8958796",
+            "title": "Safe access",
+            "questions": [
+              {
+                "id": "ff87f02aba9322c937074a3e7cbcb3f9",
+                "type": "single-choice",
+                "text": "Is entry into bins controlled, with no one working alone?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d8712f8c013577d1db33184a29611fbf",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "27f84aee5869e6522454e963e6a67b42",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "26f28019ec594feb445ed90fd1d21bcb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8c7f0bd58629cf48cc55915a0cfacb65",
+                "type": "single-choice",
+                "text": "Are ladders, walkways and guard rails in good order?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "706acb8a8c19f19bbcb6f084f82f4ab5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "299d884682d27f15cfee8a3e1d14296c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5feac16e7708f299de34c4b5eea2dc39",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5d1670a11fe912cd5d6914e13f9ee2a1",
+                "type": "single-choice",
+                "text": "Are augers and conveyors guarded and isolated when not in use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c842b18e0a6348298fcadd7a75e24443",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e47a5e9911470267159d080715f2a0e3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ff042eea292ad09b10c1ac929d745857",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "7a3b29383959049ff43cd80347925bad",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "952534c24de9a4b4fc2bec49a88513a8",
+                "type": "text",
+                "format": "long",
+                "text": "Readings and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "80dbd691fae9225048a17fae00762ed1": [
+      "5d2ac9f4c519675eb2ceae56521ba1b1"
+    ],
+    "9ee59560d2937080f20444566188f6bf": [
+      "c9548ee0612b306cdeb2dfca401467dd"
+    ],
+    "849c8da0cd5379a9d4ac21c8d79810a3": [
+      "9a52b269e086b4178ed23f560b730f07"
+    ],
+    "aeb1a8124130af429e2eef75a68d53bf": [
+      "694a7728f7cadab7fe7a17470faad1a8"
+    ],
+    "4c1ed53fcf45cc78f88c7a7d4c59eb1e": [
+      "ab0be36d126180de4ba0b659c05d823a"
+    ],
+    "8a3617828a0955976a581944c395ca4f": [
+      "689d1da25b35b9261002f92ff1252ca0"
+    ],
+    "d58c06e671593e97769d410263d7b005": [
+      "cf401e7bc40c8460710f431ba6d6437c"
+    ],
+    "fffa668cbd3319fe358f82687dcfa4cf": [
+      "87887d5d576abde9b9a5d33b939d02ef"
+    ],
+    "ff87f02aba9322c937074a3e7cbcb3f9": [
+      "d8712f8c013577d1db33184a29611fbf"
+    ],
+    "8c7f0bd58629cf48cc55915a0cfacb65": [
+      "706acb8a8c19f19bbcb6f084f82f4ab5"
+    ],
+    "5d1670a11fe912cd5d6914e13f9ee2a1": [
+      "c842b18e0a6348298fcadd7a75e24443"
+    ],
+    "952534c24de9a4b4fc2bec49a88513a8": "Mouse droppings by door two; bait boxes topped up and door seal to be fixed."
+  }
+}

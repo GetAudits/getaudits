@@ -1,0 +1,354 @@
+{
+  "id": "site-welfare-check",
+  "industry": "construction",
+  "name": "Site welfare check",
+  "description": "A check of toilets, washing, drinking water, rest and drying areas for everyone working on site.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "d8b04690c539b4abc55402c303b21904",
+        "title": "Site welfare check",
+        "sections": [
+          {
+            "id": "484198cbdfe7e1cdfb9025d3ea82148c",
+            "title": "Toilets and washing",
+            "questions": [
+              {
+                "id": "0965fed4ec8bbdd1634b9898841bf5ed",
+                "type": "single-choice",
+                "text": "Are there enough toilets for the number of workers?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5a2eef2563c0c206a65b26534dda3f1a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dff05cd0069229405b736ee54d6d2004",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "8e1116de94f333329fdd3c8c7515dfc0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "f395520dca19a0dbd1ae77a56e9203a9",
+                "type": "single-choice",
+                "text": "Cleanliness of toilets",
+                "required": true,
+                "options": [
+                  {
+                    "id": "975246390f9f35a77c5b07eb8797b312",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "ffb20f8a8754b298e73e8d2da5e30c85",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "5ae6066eb88f85b1f12107237d268e89",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "e43c741a4c0cacbf8d30e15bfdfd6dc0",
+                "type": "single-choice",
+                "text": "Is there hot and cold running water, soap and towels?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3e5b28f187f2ce0ff1fadcbd188d12ca",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "56d1e80adb83208bcc9c7141d0be9904",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d68e2e302c5923615ca6d0149e4dba55",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "07a4a13a2cba48b28766046cd8c442bb",
+            "title": "Rest areas",
+            "questions": [
+              {
+                "id": "208ca275c585613e26ee748363a6aac1",
+                "type": "single-choice",
+                "text": "Is there a heated rest area with tables and seats?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8d3ce43e9aa401f2aa26f9a3f4e2332e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "47aa476da0c5aecfd32312e3cb29d265",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f2d955c61526bd2d1d169f8b9ec675f4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d29def446aa4bc6c0736ffbf9d87d15d",
+                "type": "single-choice",
+                "text": "Is drinking water available and labelled?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0a3fed3993e9f0e2fa53565562014d89",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "77d44e20237c4c556507f087bafc2984",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ce46265cdf7842b31f9f43a7f76e7094",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "21e054ac1aa04fdd12825c617b9ae39f",
+                "type": "single-choice",
+                "text": "Is there a way to heat food and boil water?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "11d863f462e02bb802e96fe4575510df",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2aeb484b41ee12c41fc50749625ed84b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "aeea315564779959d0026ddfff2a406f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8753105165c68f9bb173b8dab143b9cd",
+                "type": "single-choice",
+                "text": "Is there a place to dry and store clothing?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0378cc433cfd46473ffc3687d81965cd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7b30fcb26dc9efbfcb962f9d4f797542",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dad0fcc5731cf90f3b7a46706db283a1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "74c8affb60f2b3c4e8d5fd586cf90869",
+            "title": "General",
+            "questions": [
+              {
+                "id": "9ab92bcd144cfbbd48842c0a51697cfb",
+                "type": "single-choice",
+                "text": "Is a first aid kit stocked and a first aider named on site?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "59e34aec8e024ae3a0fc475208626a96",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b39692bb9987f5349c7c98169a69bc64",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5a1b0cf578613a24cfade00a79f47193",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d4ccd8be4c3e9b50ba0b5dd8e7415268",
+                "type": "single-choice",
+                "text": "Are welfare areas free of smoking and vaping?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "37d55f2556a5923dfaf5626d27a751ed",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "908a3f6a8e68042342991381f5d64560",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "253aaae30a24e7cbea1a1e7fe334a1e3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8043a9be22b9df7e7806c3cd10667904",
+                "type": "single-choice",
+                "text": "Is the site induction board up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a683b4798c4987d09b34ab065aa5bbf1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "95e372fe1621fa16ee2f0eafaa5f2b48",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "23f3feb94e569dcafd07e93aa9f259bf",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2c1e7f23d5ba076f9dde7ba24e2c47c1",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "b06ff85efb65195a2aed67eb805ecc71",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "0965fed4ec8bbdd1634b9898841bf5ed": [
+      "5a2eef2563c0c206a65b26534dda3f1a"
+    ],
+    "f395520dca19a0dbd1ae77a56e9203a9": [
+      "5ae6066eb88f85b1f12107237d268e89"
+    ],
+    "e43c741a4c0cacbf8d30e15bfdfd6dc0": [
+      "3e5b28f187f2ce0ff1fadcbd188d12ca"
+    ],
+    "208ca275c585613e26ee748363a6aac1": [
+      "8d3ce43e9aa401f2aa26f9a3f4e2332e"
+    ],
+    "d29def446aa4bc6c0736ffbf9d87d15d": [
+      "0a3fed3993e9f0e2fa53565562014d89"
+    ],
+    "21e054ac1aa04fdd12825c617b9ae39f": [
+      "11d863f462e02bb802e96fe4575510df"
+    ],
+    "8753105165c68f9bb173b8dab143b9cd": [
+      "0378cc433cfd46473ffc3687d81965cd"
+    ],
+    "9ab92bcd144cfbbd48842c0a51697cfb": [
+      "59e34aec8e024ae3a0fc475208626a96"
+    ],
+    "d4ccd8be4c3e9b50ba0b5dd8e7415268": [
+      "37d55f2556a5923dfaf5626d27a751ed"
+    ],
+    "8043a9be22b9df7e7806c3cd10667904": [
+      "a683b4798c4987d09b34ab065aa5bbf1"
+    ],
+    "b06ff85efb65195a2aed67eb805ecc71": "Toilets not cleaned since Monday; cleaning contractor called."
+  }
+}

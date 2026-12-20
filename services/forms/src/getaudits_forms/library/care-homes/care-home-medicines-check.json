@@ -1,0 +1,414 @@
+{
+  "id": "care-home-medicines-check",
+  "industry": "care-homes",
+  "name": "Care home medicines check",
+  "description": "A check of how medicines are ordered, stored, given and recorded, so residents get the right medicine at the right time.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "0a46030f465891d138c0d7b20755578c",
+        "title": "Care home medicines check",
+        "sections": [
+          {
+            "id": "2ef2908fb348378d588e26b4f8bbcae5",
+            "title": "Storage",
+            "questions": [
+              {
+                "id": "ef56f073f3d9951c53c0eba238ad253d",
+                "type": "single-choice",
+                "text": "Is the medicines room or trolley locked when not in use?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ed9a9b1dd7ea686197a176e6a1dc4bde",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b179e4c99ce81ff9d82822ea283be6ab",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2e2273fc912aef837602c1c3e2f57bf5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c9c7054afefdccd713485e2b9882c686",
+                "type": "single-choice",
+                "text": "Are fridge temperatures recorded every day and within range?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6b30ecf9061351a86a20f2fd3a3fed94",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0d3b399628e3c15a885f5d86b1e605e0",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7b4354ca432d97653f1cddf696c0551d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "17fd5ac2614bb5d8e4735ca0f4bf6902",
+                "type": "single-choice",
+                "text": "Is room temperature recorded and within range?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d21c0ab82700c86abab0e77308f16e20",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1c01dc43b7d4f2303dd248050711c08f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0390763f5b9d689ff5c27ef3037f8627",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "45a8c374865972f057f72aa4c920e757",
+                "type": "single-choice",
+                "text": "Are controlled drugs kept in a separate locked cupboard?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6eb4edef26347b4156888aa9b64f212b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "65627b13bc52fb4838aabc575847613b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "52fbd65c95f3642b41f39212337bbe12",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "198312c02e7e16790fee78431fcc9e8f",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "bacce9a97677faf27335dd0c7c7d955e",
+                "type": "single-choice",
+                "text": "Are medicine records complete with no gaps for the last week?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "02088b521e2c2c863bc0fbedc1494e70",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f7e99dd36c1da931e6faf2a3bc3e97af",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "f51a904610d1133ed01cb0315da6af02",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "12b51eb99bdca8993b1491ec1d208f5f",
+                "type": "single-choice",
+                "text": "Does each record show the resident's photo and allergies?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6d2d3bc18b4bc51fc7ae07ebc3f8affa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "984361ee9ab0a4ad0073e6da91222909",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "52ebaade2057aee0bcf29c6458a39abb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c9ca7fbc3490f74399561c198c838a2a",
+                "type": "single-choice",
+                "text": "Are controlled drug balances correct when counted?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8b9ad18dd5828079cad9a6adc54e76bc",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3854c911e5c99dc92d45e80fab907952",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "36582b227759a509aa3e112e1ef23670",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "638009eeaf1a93abecd3e370ec6f600e",
+                "type": "single-choice",
+                "text": "Are 'as needed' medicines given with the reason recorded?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3c49fdd7000e899cb7f58872597ed22a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6474b4190ea405b2df4369121be9bf5e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "22773a032f60da27fde91cc84af8e7e8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4adb4bb3f22d8d9dd0f4453bd0d52a87",
+            "title": "Giving medicines",
+            "questions": [
+              {
+                "id": "b40b555fd86f80b826ac6d213a87c637",
+                "type": "single-choice",
+                "text": "Is the staff member giving medicines trained and checked as able?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "30cfbb6400379677467364eac95d1ea8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2a8f53630a7a9c97a09790a026b9730c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "abf514c22639048ba0f0541cde5b5853",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "de6fc35d71215b6f17b1a7c3fc4b27a9",
+                "type": "single-choice",
+                "text": "Are residents asked for consent and given time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "da3f3ff79f841bc1f6e68862ea31ede0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a9245d3227ddb2bac0ae3592d1746b23",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0b81fc7fed17767257812d70a82e7efe",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b019b39fe9cfeefd23d7a51dd355dc40",
+                "type": "single-choice",
+                "text": "Are creams and eye drops dated when opened?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "20d5bb880b8a6478a701b3724f294d59",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "c8763dcd56ba5c41fffd7d0f724c810c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4834c08c8e35542a9850d96de15e33bc",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d1e99ba57402d0b47e24c67eeb38cda3",
+                "type": "single-choice",
+                "text": "Are unwanted medicines recorded and returned?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "09548413e2832b9aafc155f1112a903d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1d82144238756ef1b0de8c9251e41fef",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bbc166325eb85d06832237b36b676fb0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e47619c1e97b096f81ce32b702ce3036",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "e4a51db98d6b1c88305b0d0cd9a524a1",
+                "type": "text",
+                "format": "long",
+                "text": "Findings and follow-up"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "ef56f073f3d9951c53c0eba238ad253d": [
+      "ed9a9b1dd7ea686197a176e6a1dc4bde"
+    ],
+    "c9c7054afefdccd713485e2b9882c686": [
+      "6b30ecf9061351a86a20f2fd3a3fed94"
+    ],
+    "17fd5ac2614bb5d8e4735ca0f4bf6902": [
+      "d21c0ab82700c86abab0e77308f16e20"
+    ],
+    "45a8c374865972f057f72aa4c920e757": [
+      "6eb4edef26347b4156888aa9b64f212b"
+    ],
+    "bacce9a97677faf27335dd0c7c7d955e": [
+      "f7e99dd36c1da931e6faf2a3bc3e97af"
+    ],
+    "12b51eb99bdca8993b1491ec1d208f5f": [
+      "6d2d3bc18b4bc51fc7ae07ebc3f8affa"
+    ],
+    "c9ca7fbc3490f74399561c198c838a2a": [
+      "8b9ad18dd5828079cad9a6adc54e76bc"
+    ],
+    "638009eeaf1a93abecd3e370ec6f600e": [
+      "3c49fdd7000e899cb7f58872597ed22a"
+    ],
+    "b40b555fd86f80b826ac6d213a87c637": [
+      "30cfbb6400379677467364eac95d1ea8"
+    ],
+    "de6fc35d71215b6f17b1a7c3fc4b27a9": [
+      "da3f3ff79f841bc1f6e68862ea31ede0"
+    ],
+    "b019b39fe9cfeefd23d7a51dd355dc40": [
+      "20d5bb880b8a6478a701b3724f294d59"
+    ],
+    "d1e99ba57402d0b47e24c67eeb38cda3": [
+      "09548413e2832b9aafc155f1112a903d"
+    ],
+    "e4a51db98d6b1c88305b0d0cd9a524a1": "One missed signature on the evening round; nurse in charge to follow up with staff."
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "id": "care-home-fire-safety-walk",
+  "industry": "care-homes",
+  "name": "Care home fire safety walk",
+  "description": "A walk of the home checking escape routes, fire doors, equipment and evacuation plans for each resident.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "a99c1e4f02fd2c73a9519d94294cfad7",
+        "title": "Care home fire safety walk",
+        "sections": [
+          {
+            "id": "2cdb68bef0f545eef983f1c91eee4a6f",
+            "title": "Escape routes",
+            "questions": [
+              {
+                "id": "58747ff44cb6bf16b48c237c4a8f0ed8",
+                "type": "single-choice",
+                "text": "Are corridors and exits clear of obstructions?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "da9753d03342b02759606ae0b8973682",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3fd318977b2afa63e3fa63a2a958f6ae",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "69709914f58e5a91dc43d28aae1924ee",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e0a99dbf3a05a119974c5b03fa00bb81",
+                "type": "single-choice",
+                "text": "Do fire exit signs light up and point the right way?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "196db8ac78f57fdce67ee4ae5af3f85d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a6bb04ce39d14acb9bd284c9afc1ff71",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "22d2b63449378f4812d37f60e567eaed",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cb9081ab701bc7839c46a2ec91f5cc90",
+                "type": "single-choice",
+                "text": "Can final exit doors be opened easily from inside?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "92ff806365cd48806a3f257641005429",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "20182269a979c908ce7850448f7b5655",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3deed05b750ef0b021e996dbac57d84c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "91d11900f21c6f812b3f868f8ca8380d",
+            "title": "Fire doors",
+            "questions": [
+              {
+                "id": "0cbaa38cad7df1dd05bd0836f10fdbbe",
+                "type": "single-choice",
+                "text": "Do fire doors close fully on their own?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "777ce6e3c40933cb2fe03ef4e10f5305",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "92619e170d84d71f725c757fad1a4dba",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "03d4020292a3a0e5c8a2de9e5521a435",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "72d7d074a1c9d7c447fd82521889938b",
+                "type": "single-choice",
+                "text": "Are door guards and hold-open devices working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e67884f2d93faf590d96ca305b358c54",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2411f790124f753fc0f704126f4d26df",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fa3da88144620341764321b5c2d5a8e4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c99724f108221bedfcbd7b04a38b3b66",
+                "type": "single-choice",
+                "text": "Are fire doors free of wedges and damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4b352cc93acbaa1931524e581a3420e7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9acfd10ceb48656253b894d4d28c4703",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "60c31bc057579061179612112bd40ec4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "31bc718c44ae6a55f4c16314f83ae1de",
+            "title": "Equipment",
+            "questions": [
+              {
+                "id": "22f8f3f0a8fc25907e1af510e245a3d1",
+                "type": "single-choice",
+                "text": "Are extinguishers in place, in date and unobstructed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "85911d2c5379779ffc790db7b967ea2b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3991693f29beb19a88d0841573cfbd31",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "63a6044ea0d27a78597e846389fb3414",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "298fe7ed72fc917574b7784b154dabbb",
+                "type": "single-choice",
+                "text": "Was the fire alarm tested this week?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "75fcb59b5d30ea87d1f771993686e002",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5229b64c5ade633b00310200f0b295da",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2214e10df34365093316a62291fe69d3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "889a2846ebacb943d41129bbe43d188e",
+                "type": "single-choice",
+                "text": "Are evacuation aids such as sledges and chairs in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4e149bfb79b63ef1e2fc4b28fb092b32",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5db1d5c5717d5f97a533a6ab1d01a231",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "725272700fae96341b86ea959c661de9",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "eb1000d36f9a161cb26c2a38c868441a",
+            "title": "People",
+            "questions": [
+              {
+                "id": "3de57947bd51ecd1f218e8ee88ee916a",
+                "type": "single-choice",
+                "text": "Does every resident have a personal evacuation plan?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "89a0a0d62534019ed18eea0355d620a9",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9a6b51a9ee15c95333031db5d4842426",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "665c364b2cfa4cf232c4ed11d55d0c26",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "34959c5664aa9e747ef4b4a178ad297c",
+                "type": "single-choice",
+                "text": "Do staff on shift know their role if the alarm sounds?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "89b22b2bd7ff3429ca580bfddaa3ae00",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1b82c7124cdc3b87304f4bcc7907a688",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "63e96ff1338c89a0056b5d6193a3e3fe",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "bc58791daa7350e52e8ae56eac4dac46",
+                "type": "single-choice",
+                "text": "Has a fire drill been held in the last six months?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c7c2fa2f1611a7262fbf2ec0c2f30b87",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6fe97d927831e035cda067bab7f7679b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2166c35e07b4267ea920f09245cdaa9f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6102d39e6c855771fc0188099ee88ae7",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "f2ca943937541e412f8ba3bb3fb0e6bd",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "58747ff44cb6bf16b48c237c4a8f0ed8": [
+      "da9753d03342b02759606ae0b8973682"
+    ],
+    "e0a99dbf3a05a119974c5b03fa00bb81": [
+      "196db8ac78f57fdce67ee4ae5af3f85d"
+    ],
+    "cb9081ab701bc7839c46a2ec91f5cc90": [
+      "92ff806365cd48806a3f257641005429"
+    ],
+    "0cbaa38cad7df1dd05bd0836f10fdbbe": [
+      "92619e170d84d71f725c757fad1a4dba"
+    ],
+    "72d7d074a1c9d7c447fd82521889938b": [
+      "e67884f2d93faf590d96ca305b358c54"
+    ],
+    "c99724f108221bedfcbd7b04a38b3b66": [
+      "4b352cc93acbaa1931524e581a3420e7"
+    ],
+    "22f8f3f0a8fc25907e1af510e245a3d1": [
+      "85911d2c5379779ffc790db7b967ea2b"
+    ],
+    "298fe7ed72fc917574b7784b154dabbb": [
+      "75fcb59b5d30ea87d1f771993686e002"
+    ],
+    "889a2846ebacb943d41129bbe43d188e": [
+      "4e149bfb79b63ef1e2fc4b28fb092b32"
+    ],
+    "3de57947bd51ecd1f218e8ee88ee916a": [
+      "89a0a0d62534019ed18eea0355d620a9"
+    ],
+    "34959c5664aa9e747ef4b4a178ad297c": [
+      "89b22b2bd7ff3429ca580bfddaa3ae00"
+    ],
+    "bc58791daa7350e52e8ae56eac4dac46": [
+      "c7c2fa2f1611a7262fbf2ec0c2f30b87"
+    ],
+    "f2ca943937541e412f8ba3bb3fb0e6bd": "Lounge door catches on the carpet; maintenance booked for tomorrow."
+  }
+}

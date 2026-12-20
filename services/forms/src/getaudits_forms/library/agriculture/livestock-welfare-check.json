@@ -1,0 +1,419 @@
+{
+  "id": "livestock-welfare-check",
+  "industry": "agriculture",
+  "name": "Livestock welfare check",
+  "description": "A routine check of animals, housing, feed and water so problems are spotted and dealt with early.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "6a6c91bf24036f95af9dab92c9285466",
+        "title": "Livestock welfare check",
+        "sections": [
+          {
+            "id": "56049fc4d56aee7c506cadcae4b5b791",
+            "title": "Animals",
+            "questions": [
+              {
+                "id": "33704304be9b3b5d7082229300b798eb",
+                "type": "single-choice",
+                "text": "Are all animals bright, alert and moving freely?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "74d4b6a8f23df7a3572d4144d6f1c4da",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e5e668cbb39f5a18ad8311a5a12b8a03",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "865aaf04fb9acf1a94b7973c320c2a36",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "36422d83dad7b57dbd6e165aa9333f15",
+                "type": "single-choice",
+                "text": "Are animals free from injuries, lameness or signs of illness?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a779ad8746a0470bb5f9dff5262742cb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cf0f88055761286632955e08fce18208",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "298df49dd00dd4b20339359217f717a2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e326c36d34656361638b60e11bf84b2c",
+                "type": "single-choice",
+                "text": "Are sick or injured animals separated and under treatment?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "85ed09c3a3529417bb829f4f18d9cb86",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ba472275f61d7c396ffbe3761f4c1064",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "af6ce394bb6694c56613703d563f1025",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1f331d04cc3f0bb73e490759ab1045ab",
+                "type": "single-choice",
+                "text": "Body condition of the group",
+                "required": true,
+                "options": [
+                  {
+                    "id": "04c5aca8cfd82b7e2d733da3e2774092",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "fb0ea7a69c0c2aa676bb3280220bab17",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "51f6c48ebb0eacb0be1193143295f98b",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "58e28c81ec4cb32121ee04fd9bcf8be1",
+            "title": "Housing and bedding",
+            "questions": [
+              {
+                "id": "f92fcb958070ac1fb96b553d3f75c40a",
+                "type": "single-choice",
+                "text": "Is bedding clean, dry and deep enough?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ce3c1788c4eaa76755ad8437c6841d6d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b06c68753c0c0615ab36713f3c5d2143",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d6d38c472b937fb5ed03735e8a3160b7",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d56281b4ada8ff7707da0a09c717df52",
+                "type": "single-choice",
+                "text": "Are pens, gates and fences free of sharp edges and damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c49bb65387fc9f3f893c57eae5e72aae",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "40d3498e25e58d776433ce0841ab3706",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "5d6f693ec978ee78536ee7ca9d550371",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "679fbafce4d7d48dbb5ac16e61ed6e31",
+                "type": "single-choice",
+                "text": "Air quality and ventilation in the building",
+                "required": true,
+                "options": [
+                  {
+                    "id": "527f45a84170caac01b035b2cdeb6f79",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "c9288b6952fde0eeeed4b4d51c2df0a3",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "33d33d4780363b8b496183de05b6b060",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              },
+              {
+                "id": "ff43d23c85bfc4c54ada9adae0b07be9",
+                "type": "single-choice",
+                "text": "Is there enough space for every animal to lie down at once?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0d14717e1ca32d8cdc5b7489e480d3c7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2cf1e1d998d2ac33d6417fd04f8cce2d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "889bb5cd7e44b66881d9da3fb3f69236",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3edb1aa0c0d6cf3edc8d0b46cb38a871",
+            "title": "Feed and water",
+            "questions": [
+              {
+                "id": "61ff2d1e0c50b117017666c62b812769",
+                "type": "single-choice",
+                "text": "Do all animals have access to clean drinking water?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "926d90a71ef7db8ab3f32a9ded7b3cac",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0726d4015bd7ec2dd103e5d1a91ca694",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9e299c2064e8398ff157338e466f1d27",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6aa4bbd2809ad7894e2ba880b52f1004",
+                "type": "single-choice",
+                "text": "Are troughs and drinkers clean and working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "786e6717b6b9faa2d994e9174b272a90",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2fa2b9a86bd8699e38bfc97986e43592",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e54e7903efb4757a4136bddae83697e5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "fa15985e9d1405bfad9989e414a1dde3",
+                "type": "single-choice",
+                "text": "Is feed stored dry and away from vermin?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "e5129f404713afb3bfe9690aff0372b8",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "ed42cdca6e828bf372cc5f454d597f47",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "afc35bcb5060b976e9693734344af8e5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "506bdaba92093c7236bffc690e09413c",
+                "type": "single-choice",
+                "text": "Are medicines recorded and stored locked away?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b49ddf78902ecd14ff995d26bdb9e1e4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "41cd89d6117f8296872188ddee17857d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "cf016c9f467e0056c16251a46fdb44ec",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "13aa35d110fa08dc9f470bb114c8b37c",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "d6fced3b5f83d5a0750c2eb2ebb08b60",
+                "type": "text",
+                "format": "long",
+                "text": "Animals to watch and actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "33704304be9b3b5d7082229300b798eb": [
+      "74d4b6a8f23df7a3572d4144d6f1c4da"
+    ],
+    "36422d83dad7b57dbd6e165aa9333f15": [
+      "a779ad8746a0470bb5f9dff5262742cb"
+    ],
+    "e326c36d34656361638b60e11bf84b2c": [
+      "85ed09c3a3529417bb829f4f18d9cb86"
+    ],
+    "1f331d04cc3f0bb73e490759ab1045ab": [
+      "04c5aca8cfd82b7e2d733da3e2774092"
+    ],
+    "f92fcb958070ac1fb96b553d3f75c40a": [
+      "ce3c1788c4eaa76755ad8437c6841d6d"
+    ],
+    "d56281b4ada8ff7707da0a09c717df52": [
+      "c49bb65387fc9f3f893c57eae5e72aae"
+    ],
+    "679fbafce4d7d48dbb5ac16e61ed6e31": [
+      "33d33d4780363b8b496183de05b6b060"
+    ],
+    "ff43d23c85bfc4c54ada9adae0b07be9": [
+      "0d14717e1ca32d8cdc5b7489e480d3c7"
+    ],
+    "61ff2d1e0c50b117017666c62b812769": [
+      "926d90a71ef7db8ab3f32a9ded7b3cac"
+    ],
+    "6aa4bbd2809ad7894e2ba880b52f1004": [
+      "786e6717b6b9faa2d994e9174b272a90"
+    ],
+    "fa15985e9d1405bfad9989e414a1dde3": [
+      "e5129f404713afb3bfe9690aff0372b8"
+    ],
+    "506bdaba92093c7236bffc690e09413c": [
+      "b49ddf78902ecd14ff995d26bdb9e1e4"
+    ],
+    "d6fced3b5f83d5a0750c2eb2ebb08b60": "Two lame ewes moved to the hospital pen; vet visit booked."
+  }
+}

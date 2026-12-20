@@ -1,0 +1,391 @@
+{
+  "id": "home-care-office-review",
+  "industry": "home-care",
+  "name": "Home care office review",
+  "description": "A monthly review of rotas, missed visits, training and complaints at a home care branch office.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "361857eabb2084cba6103c15af483cbd",
+        "title": "Home care office review",
+        "sections": [
+          {
+            "id": "1f8cd6a7b3a57a466dbf89d6226bb051",
+            "title": "Visits",
+            "questions": [
+              {
+                "id": "0f1247dba99526c85e1c5213c368aa94",
+                "type": "single-choice",
+                "text": "Were all planned visits covered last month?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fded1f1710ff7de548fec8b8aab1fe26",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "77627cde6624bdd6ddbf3609af4276dc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "bfd19b941f41cdd7362a102a3c5f1e03",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9ba7aa812834b27ab184bbd0fb2791b9",
+                "type": "single-choice",
+                "text": "Were missed or late visits followed up with the person?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4b0a3a275fc0bfe3f9986a5745eb6551",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "942ed53ed21d3d9aeec2010f348cdd19",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "2ced7b0612a3b97afd514dad0a69d476",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2dc926b990971c200d5287607d945791",
+                "type": "single-choice",
+                "text": "Do rotas allow travel time between visits?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1290c3b3836e8522f4632c63fcece1d1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b449105ca565d4d093f3b14e5ab09caa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9c50d1238132a9c11adcbc328f3c9be1",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e35c57af55476deb1489e90873c7bbde",
+            "title": "Staff",
+            "questions": [
+              {
+                "id": "76e1047e41029feae36af952f285ec9e",
+                "type": "single-choice",
+                "text": "Is every care worker's training up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3834e313ab4ebfe35e2b05b07b736e37",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "31de24bc65f2c2aac434626b53facdbf",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "893bdf3dfcbdbb8a377b7b5e95345a0a",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "314c4cb88436cc9a30d2d8d502ef9a2d",
+                "type": "single-choice",
+                "text": "Have supervisions been held as planned?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "563c8919ad655a7744cdaa3dc9daf59b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1bc26842b3c597a99768474e61479747",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "dbe1ae21ededc755f7c3bebc5a9c8d2b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9730c63307e778090d171d1a693197bb",
+                "type": "single-choice",
+                "text": "Are new care workers shadowing before working alone?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "51386e41bc583dc1df370db09ec44cec",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "82b41f85d14c53cabbd7b5e250504f5b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "f3f7302525035be428c4e779e465fab0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a7d967bb3e3916b0e0c7fa9f7b7a6182",
+            "title": "People using the service",
+            "questions": [
+              {
+                "id": "893fb9cb8de68a7eed86f9f8a32958d0",
+                "type": "single-choice",
+                "text": "Have care plans been reviewed on time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "8ccc4c5a1f5bf186b871f4027cf9dc64",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bc5367571df2d296cbf6a6e6e72e9eef",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e3d393bd2f9a08f693231c51eb89ab7f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "cb347ed9f70ce4a7cbe0e4d80cdc9c56",
+                "type": "single-choice",
+                "text": "Are complaints logged and answered within the agreed time?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "613ed39fa80e7af0c6533a650c5c0d9b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "a1bc72ac855b8ffd3bf5906b9ad21fc8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b4f5a14af47fd1c1eae7070e006e3f4f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "973a9712008328dae57efdbc3e7f7551",
+                "type": "single-choice",
+                "text": "Feedback from people and families this month",
+                "required": true,
+                "options": [
+                  {
+                    "id": "7b3a3bf801ee87424d9f25d77e7bc526",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "9f5fd5ec30bf1fb20596b6d313c300d5",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "69f74e3c1e8cb5a7fadfaa1556afbe84",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "be7e759a750af9da017121ae76d9ef80",
+            "title": "Records",
+            "questions": [
+              {
+                "id": "810b832a68a025d56093f0dab949423d",
+                "type": "single-choice",
+                "text": "Are records stored securely?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6a1d6e825662b41d4617dfa13dae5f02",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "76195eca4fc6a00fd7f09f4dcbe5d784",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d711864c3a73265c6e8e38ca22eed687",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "52e2807c590cf646eb80dcfc232630cc",
+                "type": "single-choice",
+                "text": "Are incidents and accidents logged and reviewed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "082a162424c0d6e2190984e7f3d0fa0f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2c2346785c1b58a90b91c39c57e3712f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "5290375924c6d18e806d116dc1206f71",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c7760dac01d80b6079aa57a9c23fb0aa",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "6806bc365b5ca9b0c2e735f4819a9c6a",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "0f1247dba99526c85e1c5213c368aa94": [
+      "fded1f1710ff7de548fec8b8aab1fe26"
+    ],
+    "9ba7aa812834b27ab184bbd0fb2791b9": [
+      "942ed53ed21d3d9aeec2010f348cdd19"
+    ],
+    "2dc926b990971c200d5287607d945791": [
+      "1290c3b3836e8522f4632c63fcece1d1"
+    ],
+    "76e1047e41029feae36af952f285ec9e": [
+      "3834e313ab4ebfe35e2b05b07b736e37"
+    ],
+    "314c4cb88436cc9a30d2d8d502ef9a2d": [
+      "563c8919ad655a7744cdaa3dc9daf59b"
+    ],
+    "9730c63307e778090d171d1a693197bb": [
+      "51386e41bc583dc1df370db09ec44cec"
+    ],
+    "893fb9cb8de68a7eed86f9f8a32958d0": [
+      "8ccc4c5a1f5bf186b871f4027cf9dc64"
+    ],
+    "cb347ed9f70ce4a7cbe0e4d80cdc9c56": [
+      "613ed39fa80e7af0c6533a650c5c0d9b"
+    ],
+    "973a9712008328dae57efdbc3e7f7551": [
+      "7b3a3bf801ee87424d9f25d77e7bc526"
+    ],
+    "810b832a68a025d56093f0dab949423d": [
+      "6a1d6e825662b41d4617dfa13dae5f02"
+    ],
+    "52e2807c590cf646eb80dcfc232630cc": [
+      "082a162424c0d6e2190984e7f3d0fa0f"
+    ],
+    "6806bc365b5ca9b0c2e735f4819a9c6a": "Three late visits on the Tuesday round; rota changed."
+  }
+}

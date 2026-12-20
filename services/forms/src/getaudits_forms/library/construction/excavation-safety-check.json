@@ -1,0 +1,384 @@
+{
+  "id": "excavation-safety-check",
+  "industry": "construction",
+  "name": "Excavation safety check",
+  "description": "A check of trenches and excavations: support, edges, access, services and the atmosphere inside.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "841d544c7eb6dd741e2cb0f4f1fbfd71",
+        "title": "Excavation safety check",
+        "sections": [
+          {
+            "id": "7b96100fa5f061449a455a272fb73954",
+            "title": "Before digging",
+            "questions": [
+              {
+                "id": "6cb3eee9c1cf172053755c287e39dede",
+                "type": "single-choice",
+                "text": "Have underground services been located and marked?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ffdfbb94c2b4f9af7cb4083d6c02dc52",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1dfa926625262191e6c404d76f7e5abd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "07eef27f50bedbca61eef42d5842e5d2",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "32f12ea48ba71178fc43bdb91b54379c",
+                "type": "single-choice",
+                "text": "Is a permit in place where one is needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0b6b30257fa9d5c41970058f44672ae7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "99a7d4c1f9581c10b3277fdc6530553b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0152ba807307ede4d76266835c4a20da",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ac7856e03828827c7d9dcd6db8925546",
+                "type": "single-choice",
+                "text": "Is the dig plan available on site?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fcfc4b3025303c5cb055a3c5d74c4297",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "88c15f1b6cb6a8f642d2c156264c9012",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3af75138d4fed0133486ca252b367f95",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "aef80853bf8cd9cc06984990ff8149fd",
+            "title": "The excavation",
+            "questions": [
+              {
+                "id": "316e6a3491b2bfb7251c25dd22652244",
+                "type": "single-choice",
+                "text": "Are sides supported, stepped or battered to a safe angle?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "505f1bbefcb6b197ffc048e716a9c139",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "bd7d7170c840bbea0f0a68b5a8d94ed1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "b28aaa0ec53db6b848a74b62de20e4f5",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ac71465dc66f8e4bda0928d24a9700f8",
+                "type": "single-choice",
+                "text": "Are spoil and materials kept back from the edge?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "77695695c048528d9970c8c5ff914038",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b67865bed084a1588e4c9856a3f46434",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a51c12c1265172772d0e80ebb8635fca",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a3e2eaf7a4139e06894ed3471ff0547c",
+                "type": "single-choice",
+                "text": "Is there a barrier around the excavation?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "15d5581990fce83bbf868d1d5a4b54cd",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2d991fe9f72cc0827336dfbdbecd288f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "50e636c26fdf50cb3bde880a2df72427",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ee25c8e1308e17d96dfed95ec8af4808",
+                "type": "single-choice",
+                "text": "Is there a safe way in and out, such as a tied ladder?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "110a7e8098d1a33565cdbd3a525298da",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "117ebb340cc6c9371ed069e26eac8aa5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c69776ccc2055c69c37a38a86bc33245",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "abd3adf2c9117defc90b96006134ad10",
+                "type": "single-choice",
+                "text": "Is the excavation free of standing water?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "1395a7f3a40f0a0c1f7dd1bb5f257259",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "28122c19486aaddace588988e3381340",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2a0952792a38548b9a59c6da52a7f04c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "86d896fc84e07de99eff97265e24f2ff",
+            "title": "People and plant",
+            "questions": [
+              {
+                "id": "f7a199af9295168d23e4bb8962767ce5",
+                "type": "single-choice",
+                "text": "Are stop blocks in place for vehicles tipping near the edge?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c2c10982566f62d02822c576d6637b0d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d986e624cc95e579b2fa9a6dba9e2c36",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c716a0a2cbef7a712bca430b6c138c00",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "8f55a85c7cfc8dda7b4aaf7f468814c7",
+                "type": "single-choice",
+                "text": "Has the air been tested where fumes or gas could collect?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f7849febfe91bb589947b9b883f177fa",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9895a67611ffbbf94de17306691f14dd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "abc8e4b198ab14a6bc801c7373f732b8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "a758eeea0a046116fb3348838bcf8a45",
+                "type": "single-choice",
+                "text": "Is someone watching from the top while people work inside?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fd79ace3523fa1a9196313bf12197060",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "45a5e82af13c226c6ef5ce7df3e43e64",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3527d017e12e5fd1c59b62d06cc31b6e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bb6e1356e933aa051e935a51ab385f55",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "de0579cb577d1c25875d96461a891871",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "6cb3eee9c1cf172053755c287e39dede": [
+      "ffdfbb94c2b4f9af7cb4083d6c02dc52"
+    ],
+    "32f12ea48ba71178fc43bdb91b54379c": [
+      "0b6b30257fa9d5c41970058f44672ae7"
+    ],
+    "ac7856e03828827c7d9dcd6db8925546": [
+      "fcfc4b3025303c5cb055a3c5d74c4297"
+    ],
+    "316e6a3491b2bfb7251c25dd22652244": [
+      "bd7d7170c840bbea0f0a68b5a8d94ed1"
+    ],
+    "ac71465dc66f8e4bda0928d24a9700f8": [
+      "77695695c048528d9970c8c5ff914038"
+    ],
+    "a3e2eaf7a4139e06894ed3471ff0547c": [
+      "15d5581990fce83bbf868d1d5a4b54cd"
+    ],
+    "ee25c8e1308e17d96dfed95ec8af4808": [
+      "110a7e8098d1a33565cdbd3a525298da"
+    ],
+    "abd3adf2c9117defc90b96006134ad10": [
+      "1395a7f3a40f0a0c1f7dd1bb5f257259"
+    ],
+    "f7a199af9295168d23e4bb8962767ce5": [
+      "c2c10982566f62d02822c576d6637b0d"
+    ],
+    "8f55a85c7cfc8dda7b4aaf7f468814c7": [
+      "f7849febfe91bb589947b9b883f177fa"
+    ],
+    "a758eeea0a046116fb3348838bcf8a45": [
+      "fd79ace3523fa1a9196313bf12197060"
+    ],
+    "de0579cb577d1c25875d96461a891871": "Trench boxes needed on the north run before work continues."
+  }
+}

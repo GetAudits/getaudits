@@ -1,0 +1,385 @@
+{
+  "id": "resident-dining-experience",
+  "industry": "care-homes",
+  "name": "Resident dining experience",
+  "description": "An observation of a mealtime: choice, support, the dining room and how residents are spoken to.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "1bbef2c827ea791dd2e17088b2410cd2",
+        "title": "Resident dining experience",
+        "sections": [
+          {
+            "id": "95060ad6360d517aa48e109bcce678dd",
+            "title": "Before the meal",
+            "questions": [
+              {
+                "id": "1b50e19f474a075b554926bab035f46f",
+                "type": "single-choice",
+                "text": "Was a menu with choices shown or explained to each resident?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b3cff5f85b2f94520fdcdefb96409d43",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "de3f309af6ac01f9c79d80a10d6dec67",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0203754b48a9c6107397901dad31475c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "46ac5ad24e42c5fa08831744bd180640",
+                "type": "single-choice",
+                "text": "Are special diets and textures known to the staff serving?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0e3cef6f800fc1864992d923e76f4bb7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fce769c8eb3e912fd8bfe2466993bd4c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9188e953d09676ad9836eec4bb49d701",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "96e9ab7ad1261fd673f894787579491d",
+                "type": "single-choice",
+                "text": "Look and feel of the dining room",
+                "required": true,
+                "options": [
+                  {
+                    "id": "769b82689ee3c4a7d1c5282d19919202",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "fb10d74994a73db1d27a621d95d05449",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "8f2a84efc6712813f3a6029d37964b96",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "04a875d744bd0bfeaa823cd8c534a8c3",
+            "title": "During the meal",
+            "questions": [
+              {
+                "id": "d4338a6ee080656a4bdecb9f7e00b130",
+                "type": "single-choice",
+                "text": "Is food served hot and looking appetising?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "96a3f245b3b43e8c6d7acce5cee044a0",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4ee2cebb7cd80bcde51c7ae1d93c026c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "340315afe23fde389118c87ec1c86858",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9f8055ffd6f57cdf2867deae0fb6cbae",
+                "type": "single-choice",
+                "text": "Do residents who need help get it straight away?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d37856379986ed2ccef00e14192dca09",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6d0b3d6c592d5b0e9d8720b64f0c295f",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1493fe13c0e1c73df6d61e94e0a4f6fd",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "716e414717c7b3685561acf83213f5bb",
+                "type": "single-choice",
+                "text": "Do staff sit with residents they are helping and talk with them?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f4f1820619df39eeb10791f6770a7d82",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3e5860abfec2e6b5d7684c30b833010d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "c1ac6c0c06ac15b363dc237deca5a40d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "839c5e29b9b06e9e245f835aa51a3804",
+                "type": "single-choice",
+                "text": "Are drinks offered and topped up?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c160fec0e731ac47be417da086f52902",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "35ca9b9d9ba3b61cbfa9585e2f3d4f2b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4c448146db594b581b740d434cd8381f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "5f1b834ed2b23724bafe561df2afb831",
+                "type": "single-choice",
+                "text": "Can residents eat at their own pace?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d9c013bf0be13674ce1bb9a42aae7538",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "436b10233a457c91057a52436b0646fd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "da8d4e60cb161dcd841926ba4b898ffb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "f8efef0b8bd7776089026f516891285a",
+            "title": "After the meal",
+            "questions": [
+              {
+                "id": "d79928e1a61fa76ef5b05591a390b39a",
+                "type": "single-choice",
+                "text": "Is what each resident ate recorded where needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "db906df8d060e4688fc113cd90db35d4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fe23a341d432f567642c1c1b96dfd563",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c4afcbb7fdc1504d7b8d898802d76aed",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ca21699440f101b0eeee04de8e24dec8",
+                "type": "single-choice",
+                "text": "Are second helpings and snacks offered?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f1afd2e53860d07ac319f5e3559d5d19",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "49a5fae0057fdd35a15f63ff3b71e612",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3f45ee3485fa7f718955859d6ce5982f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "72272b3544f568a06c246c8b0554138a",
+                "type": "single-choice",
+                "text": "Are residents helped to clean hands and faces?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2852bcd14f1a070d377a9bdbbb17e433",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "83508f4f13f6235c3ef18f904a539f87",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7f9a1562bc3696b0f4f692d9ca90e1a8",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3ea0f788f967e8d5e684e4ea1df5a23b",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "c726e3d57d8053beb6a95c1e45cffcf4",
+                "type": "text",
+                "format": "long",
+                "text": "What went well and what to change"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "1b50e19f474a075b554926bab035f46f": [
+      "b3cff5f85b2f94520fdcdefb96409d43"
+    ],
+    "46ac5ad24e42c5fa08831744bd180640": [
+      "0e3cef6f800fc1864992d923e76f4bb7"
+    ],
+    "96e9ab7ad1261fd673f894787579491d": [
+      "769b82689ee3c4a7d1c5282d19919202"
+    ],
+    "d4338a6ee080656a4bdecb9f7e00b130": [
+      "96a3f245b3b43e8c6d7acce5cee044a0"
+    ],
+    "9f8055ffd6f57cdf2867deae0fb6cbae": [
+      "d37856379986ed2ccef00e14192dca09"
+    ],
+    "716e414717c7b3685561acf83213f5bb": [
+      "3e5860abfec2e6b5d7684c30b833010d"
+    ],
+    "839c5e29b9b06e9e245f835aa51a3804": [
+      "c160fec0e731ac47be417da086f52902"
+    ],
+    "5f1b834ed2b23724bafe561df2afb831": [
+      "d9c013bf0be13674ce1bb9a42aae7538"
+    ],
+    "d79928e1a61fa76ef5b05591a390b39a": [
+      "db906df8d060e4688fc113cd90db35d4"
+    ],
+    "ca21699440f101b0eeee04de8e24dec8": [
+      "f1afd2e53860d07ac319f5e3559d5d19"
+    ],
+    "72272b3544f568a06c246c8b0554138a": [
+      "2852bcd14f1a070d377a9bdbbb17e433"
+    ],
+    "c726e3d57d8053beb6a95c1e45cffcf4": "Two staff stood while helping residents; discussed at the handover."
+  }
+}

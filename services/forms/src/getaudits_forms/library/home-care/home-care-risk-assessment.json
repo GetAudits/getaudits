@@ -1,0 +1,385 @@
+{
+  "id": "home-care-risk-assessment",
+  "industry": "home-care",
+  "name": "Home environment risk check",
+  "description": "A check of a person's home for risks to them and to visiting care workers, done at the start of care and when things change.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "81ca1e094eae63e7f877fa2751add74a",
+        "title": "Home environment risk check",
+        "sections": [
+          {
+            "id": "d92fabd327107c8ff8f6a7e9771aba96",
+            "title": "Getting in and around",
+            "questions": [
+              {
+                "id": "cad807298532ece319a01ef8c75714bd",
+                "type": "single-choice",
+                "text": "Is the way into the home well lit and free of trip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a28c23484e25968313c79864520f3e14",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3650dbe53f18d18e96933643cf87240b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "46cd1ca6e3ccaa5c5d52cfff5889c807",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3ccafcc5d1ebd0c53642670ee9ac94dc",
+                "type": "single-choice",
+                "text": "Is there a key safe or agreed way to get in?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c478f86619340a4581882ea4d29806ac",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2396394a605ffa18a7fff26018ad5bbd",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "ca20851bc14dbfda0038451c52177eea",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "d6b17e001499a3d22e777fb07fe6addf",
+                "type": "single-choice",
+                "text": "Are floors and rugs free of trip hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "6293c1f73da9ae0ffb8a256f8f20dd6f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "087e2918a589b5ee11b1defd92c0b408",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "a7fdb294ba7aaa38b4e8ed6c6dd545ec",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "be12e86357f4523778659a8523c47de9",
+                "type": "single-choice",
+                "text": "Are stairs fitted with secure handrails?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "39dafbdc70f51114af90947bc0065e8f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8e2b87eede9b225d91ecb7ec4a5f4fa7",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e842e3aa669166cdb53c698fd9485c01",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e91cba2f2c80395b68bf23d617de990d",
+            "title": "Safety in the home",
+            "questions": [
+              {
+                "id": "a02c3ef177d236f314e8fe5e83191d2d",
+                "type": "single-choice",
+                "text": "Is there a working smoke alarm?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "43f6b5670bc93b3804511d5b1f0390ad",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "01a9a6afb4a6b6a6e98a733045cbb8fc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "32c247e2859c5b13ce55f04a6d243141",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "db463c5e236273cbce397d0858840125",
+                "type": "single-choice",
+                "text": "Are heaters and electrical items in safe condition?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ddfc97fbc8bdef4b09c4a644ba544656",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9193fdd6df6fd44e1662c5ecb579a22d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "da85094b30dd5375e99bcd59d2cd1e50",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "175176775c34fc9f8471af76d329eeec",
+                "type": "single-choice",
+                "text": "Are pets kept away during care where needed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "17fc362e43a15d109081e3243faf78bb",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "fd38bb7d025d570adec5638f901956fa",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "87366f3112ce2dccb587f19e6592d603",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "0ff9a5f17610376a07876489cef0df27",
+                "type": "single-choice",
+                "text": "Is equipment such as hoists and beds serviced?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9c077f43625eff72be6099cd33ebee3e",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "e56f8d8743c4a32061d836c75f28975a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "4235b3d7807814be9fa2f2f66a2f1223",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2a5524419925e7de22c3cf6dbd30700c",
+            "title": "The person",
+            "questions": [
+              {
+                "id": "4c9b57697ee372c043b54181d741097f",
+                "type": "single-choice",
+                "text": "Can the person call for help, for example with a pendant alarm?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "800f7cb813dc1b7cd189de04882b8e3d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "f6cd218e33a9aca0817d5c26afe663b2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "117e21b2290d66311f3fb14eee0ae25b",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "ede83fe6ae928838a36af30a5ff6f016",
+                "type": "single-choice",
+                "text": "Is the risk of falls noted in the care plan?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4ff3142e872e3131788f5ae19746370d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "9e629b46502980582b4b1b55797fdef5",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "90833868384b16125aa2a5df6d18676f",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2c1b0deb8850ee6dcfabb92874fdbf01",
+                "type": "single-choice",
+                "text": "Are contact details for family and the GP up to date?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "0fe362fac82c73ab0d085f153c15c3d7",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "74e74a61485e16b0a308e3341c207333",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "142c63aff062fc9076d7d94a68c17444",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "f3a2c7b507534952a3bfc89334452f05",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "f27862b5ddcaf24feddc4240acd6a1b1",
+                "type": "text",
+                "format": "long",
+                "text": "Risks found and actions"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "cad807298532ece319a01ef8c75714bd": [
+      "a28c23484e25968313c79864520f3e14"
+    ],
+    "3ccafcc5d1ebd0c53642670ee9ac94dc": [
+      "c478f86619340a4581882ea4d29806ac"
+    ],
+    "d6b17e001499a3d22e777fb07fe6addf": [
+      "6293c1f73da9ae0ffb8a256f8f20dd6f"
+    ],
+    "be12e86357f4523778659a8523c47de9": [
+      "39dafbdc70f51114af90947bc0065e8f"
+    ],
+    "a02c3ef177d236f314e8fe5e83191d2d": [
+      "43f6b5670bc93b3804511d5b1f0390ad"
+    ],
+    "db463c5e236273cbce397d0858840125": [
+      "9193fdd6df6fd44e1662c5ecb579a22d"
+    ],
+    "175176775c34fc9f8471af76d329eeec": [
+      "17fc362e43a15d109081e3243faf78bb"
+    ],
+    "0ff9a5f17610376a07876489cef0df27": [
+      "9c077f43625eff72be6099cd33ebee3e"
+    ],
+    "4c9b57697ee372c043b54181d741097f": [
+      "800f7cb813dc1b7cd189de04882b8e3d"
+    ],
+    "ede83fe6ae928838a36af30a5ff6f016": [
+      "4ff3142e872e3131788f5ae19746370d"
+    ],
+    "2c1b0deb8850ee6dcfabb92874fdbf01": [
+      "0fe362fac82c73ab0d085f153c15c3d7"
+    ],
+    "f27862b5ddcaf24feddc4240acd6a1b1": "Fan heater with a damaged lead; family asked to replace it."
+  }
+}

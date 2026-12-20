@@ -1,0 +1,421 @@
+{
+  "id": "visitor-attraction-opening-check",
+  "industry": "entertainment-leisure",
+  "name": "Visitor attraction opening check",
+  "description": "A check before a visitor attraction opens: entrances, rides or exhibits, staff and emergency plans.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "7abfe12d5ddfe2490bb4af1626ec64cb",
+        "title": "Visitor attraction opening check",
+        "sections": [
+          {
+            "id": "ae030f0b77cfc63e0a671c0de1cd65e2",
+            "title": "Entrances and routes",
+            "questions": [
+              {
+                "id": "1c5bbe92cf820ef37002cc4f5659d20e",
+                "type": "single-choice",
+                "text": "Are entrances and car parks open, lit and signed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "163a85706e4b6d563f8713f6c37f0a45",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d7cd444a3a477d108dbe02898323fa33",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "b30d10425c7f42b6e3a8c43187ec6e6e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "6d3d7de4f4859110b2bda575ef836953",
+                "type": "single-choice",
+                "text": "Are paths and stairs free of hazards?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "091036f43d3c24a3c84f6adc639a1e7a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "4226b34fcb94e5862127282e338900be",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fbe7e9d03b04fb50d554f711f0fad851",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b864443c2941ecbc72d246510599030e",
+                "type": "single-choice",
+                "text": "Are accessible routes open and clear?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "2d17997e43fef5beca5e32cf980cd175",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "1dab38059fa8b7a4d1f6b789c97ddd24",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2bea68da717ed479e0780d09074fcd4d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "58ddde48997dfac2b49d4bccebcb7587",
+            "title": "Rides and exhibits",
+            "questions": [
+              {
+                "id": "373c707a50d95bcae8ae3662a52ecb52",
+                "type": "single-choice",
+                "text": "Have daily checks been done and signed for each ride?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4c34d2b6872ef8105a2d9489f32ebb1f",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2c214280fc98cbcbd3ab14d3f884178d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a250c77ddd7afc4cf09867892bee4231",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "958e52c3c05c6e4eb42a5211bb786d1f",
+                "type": "single-choice",
+                "text": "Are barriers and queue lines in place?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "5b7c8dd3c000d4d9bdab7fb5c32b4c5d",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2ba313112ba817fadc18d736fe9742d1",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "e04f449f7fec0d558a76a9020d0d0ca3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3fa8a4925a171c3c97dcf075c773ed49",
+                "type": "single-choice",
+                "text": "Are exhibits and displays secure?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "897e8a9d472dc12afba470a68818e2d5",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0ae8fcbedb51bc15f5be78931dd099af",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "c53d39f87f56c6671b5132c231dacd31",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a6763289e625f737c06ceba6f8784ff1",
+            "title": "Staff",
+            "questions": [
+              {
+                "id": "2e0eca89f77ac9d9d924b560491c8c25",
+                "type": "single-choice",
+                "text": "Are enough staff on duty for expected visitors?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "c816b3076c418c22e66173ebfe179033",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5fdc3fb22dabdc875c8e342ca2e09cdc",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "9ea8441d8bcbcdaa0ac44993721a1a20",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "b67865630ef37c0465e83a3a85bd02d4",
+                "type": "single-choice",
+                "text": "Have staff been briefed on today's events?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "3af769905195b06f6973e208e5c2f7ff",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "cda0fdd30da5b2331b3124308395560b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "fbb0e0a9d3c442f7bbb9c9c36d992f4e",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1a5058ca3c015677e40db5f805022638",
+                "type": "single-choice",
+                "text": "Is a first aider on site and known to staff?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ee4df115fe5bb28ae88f50385424d80b",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "7b5f1f15ad9ed47ffd9ba3728ef18be2",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "73380fb5894f84292b382767fc649286",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3f8cea3fa1333f7362a1fdc45597ac9c",
+            "title": "Emergencies",
+            "questions": [
+              {
+                "id": "d8884ffdd08984111d27c58547083d43",
+                "type": "single-choice",
+                "text": "Are radios charged and working?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "92545879043f4f5797c5c29286e91ac6",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8635c60fb9a7f9c3407d89e972d4c18c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "0a2ddc2097ff0fc1873b38fe1916f823",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "9744d7d1a66c404f6d981d8d845ea6b1",
+                "type": "single-choice",
+                "text": "Is the lost child point staffed?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "9d0fdb406134ea6b3ba0c8b46166cfb4",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "72a0e00ac5e63769c9d114f077103d9c",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "14c072a7dee0d0d92b741e39e286ef25",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "7c13bd7d7e4c36167ae2094f2332ca0a",
+                "type": "single-choice",
+                "text": "Toilets and baby change cleanliness",
+                "required": true,
+                "options": [
+                  {
+                    "id": "a519920e5641f86bdee7bfbe0f059eee",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "7853d64feed8bd8ef7b4fed010bf7a42",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "991ed2b9635af1563fc1eafb7530ec2d",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e7ed10b2f507d16428da0936ef18ccf7",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "c71c58b558bcea685fe22b959c20315d",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "1c5bbe92cf820ef37002cc4f5659d20e": [
+      "163a85706e4b6d563f8713f6c37f0a45"
+    ],
+    "6d3d7de4f4859110b2bda575ef836953": [
+      "091036f43d3c24a3c84f6adc639a1e7a"
+    ],
+    "b864443c2941ecbc72d246510599030e": [
+      "2d17997e43fef5beca5e32cf980cd175"
+    ],
+    "373c707a50d95bcae8ae3662a52ecb52": [
+      "4c34d2b6872ef8105a2d9489f32ebb1f"
+    ],
+    "958e52c3c05c6e4eb42a5211bb786d1f": [
+      "5b7c8dd3c000d4d9bdab7fb5c32b4c5d"
+    ],
+    "3fa8a4925a171c3c97dcf075c773ed49": [
+      "0ae8fcbedb51bc15f5be78931dd099af"
+    ],
+    "2e0eca89f77ac9d9d924b560491c8c25": [
+      "c816b3076c418c22e66173ebfe179033"
+    ],
+    "b67865630ef37c0465e83a3a85bd02d4": [
+      "3af769905195b06f6973e208e5c2f7ff"
+    ],
+    "1a5058ca3c015677e40db5f805022638": [
+      "ee4df115fe5bb28ae88f50385424d80b"
+    ],
+    "d8884ffdd08984111d27c58547083d43": [
+      "92545879043f4f5797c5c29286e91ac6"
+    ],
+    "9744d7d1a66c404f6d981d8d845ea6b1": [
+      "9d0fdb406134ea6b3ba0c8b46166cfb4"
+    ],
+    "7c13bd7d7e4c36167ae2094f2332ca0a": [
+      "a519920e5641f86bdee7bfbe0f059eee"
+    ],
+    "c71c58b558bcea685fe22b959c20315d": "Display case lock loose in the main hall; maintenance fixed it before opening."
+  }
+}

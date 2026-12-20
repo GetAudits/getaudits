@@ -1,0 +1,416 @@
+{
+  "id": "chemical-store-and-spraying-check",
+  "industry": "agriculture",
+  "name": "Chemical store and spraying check",
+  "description": "A check of how pesticides and fertilisers are stored, mixed and applied, and of the sprayer before use.",
+  "version": 1,
+  "standardNamed": false,
+  "content": {
+    "scoring": true,
+    "kind": "audit",
+    "pages": [
+      {
+        "id": "f435bf7bc09f4861be21a6af3d385605",
+        "title": "Chemical store and spraying check",
+        "sections": [
+          {
+            "id": "8b0d340830180379c875cf92abfa4a47",
+            "title": "Chemical store",
+            "questions": [
+              {
+                "id": "e895bfd2f879b396ebfc2b19866a5287",
+                "type": "single-choice",
+                "text": "Is the store locked, signed and away from water courses?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "52be2bdc7be1928c00ce97c5fae5c5d3",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "2e12d287ca47ef2658534ba9502de7ae",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "7d65a5d44ea33529207b6a4776c38e72",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3f016c128ee81eab7ee9e1901e1842a1",
+                "type": "single-choice",
+                "text": "Is the floor bunded so spills are held?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4a59b974ef79d03dde4700b2faa74db1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "dde5ef096a03384ce45f45d5716b0a3e",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "2d199625d64536f2845d9a4ade3388bb",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "dd61790e6c99461d8baea1c1d3780350",
+                "type": "single-choice",
+                "text": "Are products kept in their original, labelled containers?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "4e602f037336dcea19eee7982552e913",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "3a3db0df99cca5a2570117e607a9452d",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "82a3e14e43707179931a5d2dd2f0c3e0",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1bbe15324e9a5e4c96a67348f46c465e",
+                "type": "single-choice",
+                "text": "Is an up to date stock list kept?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f1d99937ec713becfff31a21d11b37e2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "94fd473ac77814e7dd231a2ba3cbc9c3",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  },
+                  {
+                    "id": "b06312664ab57ad702220154378d5ca3",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "645bc6c90d81d707c3129eb56f352b7b",
+                "type": "single-choice",
+                "text": "Is a spill kit stocked and nearby?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "b1e5687080986098341c2f406bee1a83",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "d9d139315c53941ab961a7bdb9c86e1b",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "a268e7a4766d205dc6e2c731ab0dae4d",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b092a26a82618a9c0caa3790545feea3",
+            "title": "Mixing and filling",
+            "questions": [
+              {
+                "id": "fc64f774ad833e1c8e4272956e19b973",
+                "type": "single-choice",
+                "text": "Is protective clothing available, clean and in good repair?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f0d399db719cfd285094f2279dcc461a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "5f4ad2d77601a9b3abfce8602f2fef34",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "d738cf46381e3b4225b9bf0c19fdd199",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "c4930c410b4b6860e8f0f233d68496e6",
+                "type": "single-choice",
+                "text": "Are empty containers rinsed and stored for collection?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f0031e9cbf1ba451cf3d00de4655079a",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "6f4e16e5b570d5d383cce92ecb1d42b8",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "3008370be795e362a395eed1c8346af4",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "3aece16f8c7501443c53d8749efbd44f",
+                "type": "single-choice",
+                "text": "Is washing water available at the filling area?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "fbb80e025addb23871e55224c84c9df2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "b5d19b17a651e6fa82894b418764b45a",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "c9daad03bdf56fc74a76e01ba12114f6",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "094b85bec2d2bad2d0d6d3e2339512d0",
+            "title": "Sprayer",
+            "questions": [
+              {
+                "id": "4ebf3cb25f92df371228affe04d5d94b",
+                "type": "single-choice",
+                "text": "Are hoses and nozzles free of leaks and damage?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "ec81442a10221fd3ad747c7b57adece1",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "90d43acd9398b40f23917620e2bf63ca",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requirePhoto": true
+                  },
+                  {
+                    "id": "b7ed38127efcc5528a437db2efccee45",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "e973c2121a996a2693c869b227ac3ce3",
+                "type": "single-choice",
+                "text": "Has the sprayer been calibrated this season?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "d89bfe40272eb104ca0723e5bb41aff2",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "8b1e83f48ab993dd31ff2c8ca8bb8c80",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "1bb00ea37ba27c8b0230dcd1e8ee502c",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "2e3662e494dc78f93cbb10ea23473513",
+                "type": "single-choice",
+                "text": "Are application records complete for the last job?",
+                "required": true,
+                "options": [
+                  {
+                    "id": "f066f7a694acdc98cce9ab7df3090f60",
+                    "label": "Yes",
+                    "colour": "green",
+                    "score": 1
+                  },
+                  {
+                    "id": "0bb6b7aa449719e444c2fb496e5d40c6",
+                    "label": "No",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true
+                  },
+                  {
+                    "id": "776eafcd7082cd670af26e49f7909822",
+                    "label": "N/A",
+                    "colour": "grey",
+                    "na": true
+                  }
+                ]
+              },
+              {
+                "id": "1ba8cdc988ca3bd935fb0173bcdf3b14",
+                "type": "single-choice",
+                "text": "Weather on the day for spraying",
+                "required": true,
+                "options": [
+                  {
+                    "id": "20539d39dcc75a5088b6476600b5c085",
+                    "label": "Good",
+                    "colour": "green",
+                    "score": 2
+                  },
+                  {
+                    "id": "1a4d853334a1867102b8ca0a1fd4f50e",
+                    "label": "Fair",
+                    "colour": "amber",
+                    "score": 1
+                  },
+                  {
+                    "id": "d4695d183b890b46cac276524476719e",
+                    "label": "Poor",
+                    "colour": "red",
+                    "score": 0,
+                    "failed": true,
+                    "requireComment": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d26932c70116a007490530e192d33224",
+            "title": "Notes",
+            "questions": [
+              {
+                "id": "b93d6d1db2eadd326d9ab96f44ad4f37",
+                "type": "text",
+                "format": "long",
+                "text": "Actions agreed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sampleAnswers": {
+    "e895bfd2f879b396ebfc2b19866a5287": [
+      "52be2bdc7be1928c00ce97c5fae5c5d3"
+    ],
+    "3f016c128ee81eab7ee9e1901e1842a1": [
+      "4a59b974ef79d03dde4700b2faa74db1"
+    ],
+    "dd61790e6c99461d8baea1c1d3780350": [
+      "4e602f037336dcea19eee7982552e913"
+    ],
+    "1bbe15324e9a5e4c96a67348f46c465e": [
+      "94fd473ac77814e7dd231a2ba3cbc9c3"
+    ],
+    "645bc6c90d81d707c3129eb56f352b7b": [
+      "b1e5687080986098341c2f406bee1a83"
+    ],
+    "fc64f774ad833e1c8e4272956e19b973": [
+      "f0d399db719cfd285094f2279dcc461a"
+    ],
+    "c4930c410b4b6860e8f0f233d68496e6": [
+      "f0031e9cbf1ba451cf3d00de4655079a"
+    ],
+    "3aece16f8c7501443c53d8749efbd44f": [
+      "fbb80e025addb23871e55224c84c9df2"
+    ],
+    "4ebf3cb25f92df371228affe04d5d94b": [
+      "ec81442a10221fd3ad747c7b57adece1"
+    ],
+    "e973c2121a996a2693c869b227ac3ce3": [
+      "d89bfe40272eb104ca0723e5bb41aff2"
+    ],
+    "2e3662e494dc78f93cbb10ea23473513": [
+      "f066f7a694acdc98cce9ab7df3090f60"
+    ],
+    "1ba8cdc988ca3bd935fb0173bcdf3b14": [
+      "20539d39dcc75a5088b6476600b5c085"
+    ],
+    "b93d6d1db2eadd326d9ab96f44ad4f37": "Stock list last updated in spring; operator to update it this week."
+  }
+}
