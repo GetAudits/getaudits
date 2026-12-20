@@ -82,6 +82,20 @@ def decide(
     return True, "ready"
 
 
+def keep_waiting(
+    branch: str,
+    labels: list[str],
+    draft: bool,
+    verdict: str,
+    checks: list[dict[str, object]],
+) -> bool:
+    """True while other checks are still running and nothing but those checks or a standing
+    request for changes holds the merge: a reviewer may still approve or be dismissed before the
+    checks finish, so the gate re-reads the reviews instead of stopping at once."""
+    _, reason = decide(branch, labels, draft, verdict, checks, None)
+    return reason.startswith("checks still running")
+
+
 def merge_body(messages: list[str]) -> str:
     lines = []
     for message in messages:
@@ -171,15 +185,11 @@ def main(argv: list[str] | None = None) -> int:
 
     deadline = time.monotonic() + args.wait_minutes * 60
     while True:
-        ok, reason = decide(
-            branch,
-            labels,
-            draft,
-            args.verdict,
-            check_runs(args.repo, args.sha),
-            changes_requested(reviews(args.repo, args.pr)),
-        )
-        if ok or not reason.startswith("checks still running") or time.monotonic() > deadline:
+        checks = check_runs(args.repo, args.sha)
+        requested = changes_requested(reviews(args.repo, args.pr))
+        ok, reason = decide(branch, labels, draft, args.verdict, checks, requested)
+        waiting = keep_waiting(branch, labels, draft, args.verdict, checks)
+        if ok or not waiting or time.monotonic() > deadline:
             break
         time.sleep(30)
 
