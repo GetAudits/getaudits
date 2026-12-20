@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, DataTable, EmptyState, ErrorPanel, SelectField, TextField, type Column } from "@getaudits/ui-kit";
+import { Button, DataTable, EmptyState, ErrorPanel, FormErrors, SelectField, TextField, type Column } from "@getaudits/ui-kit";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -50,16 +50,32 @@ type Draft = { id: number; field: string; op: Op; value: string; value2: string 
 
 const kindOf = (field: string): Kind => FIELDS.find((f) => f.key === field)?.kind ?? "text";
 
-/** What is missing from a condition, in words, or null when it can be sent. */
-export function draftProblem(d: Draft): string | null {
-  if (d.op === "empty") return null;
-  const kind = kindOf(d.field);
-  const values = d.op === "between" ? [d.value, d.value2] : [d.value];
-  if (values.some((v) => !v.trim())) return d.op === "between" ? "Enter both values." : "Enter a value.";
-  if (kind === "number" && values.some((v) => Number.isNaN(Number(v)))) return "Enter a number.";
-  if (kind === "date" && values.some((v) => !/^\d{4}-\d{2}-\d{2}$/.test(v))) return "Choose a date.";
-  return null;
+/** What is wrong with one value, in words, or undefined when it can be sent. */
+function valueProblem(kind: Kind, v: string): string | undefined {
+  if (!v.trim()) return "Enter a value.";
+  if (kind === "number" && Number.isNaN(Number(v))) return "Enter a number.";
+  if (kind === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return "Choose a date.";
+  return undefined;
 }
+
+/**
+ * What is wrong with each value of a condition, so each input shows its own problem (CodeAnt,
+ * PR #370); empty when the condition can be sent.
+ */
+export function draftProblems(d: Draft): { value?: string; value2?: string } {
+  if (d.op === "empty") return {};
+  const kind = kindOf(d.field);
+  const out: { value?: string; value2?: string } = {};
+  const first = valueProblem(kind, d.value);
+  if (first) out.value = first;
+  if (d.op === "between") {
+    const second = valueProblem(kind, d.value2);
+    if (second) out.value2 = second;
+  }
+  return out;
+}
+
+const hasProblem = (p: { value?: string; value2?: string }) => Boolean(p.value || p.value2);
 
 function toCondition(d: Draft): Condition {
   if (d.op === "empty") return { field: d.field, op: d.op };
@@ -71,15 +87,16 @@ function toCondition(d: Draft): Condition {
 }
 
 /** A value input; its label carries the condition number, so each condition's controls are told apart (CodeAnt, PR #369). */
-function ValueInput({ draft, which, n, error, onChange }: { draft: Draft; which: "value" | "value2"; n: number; error?: string; onChange: (v: string) => void }) {
+function ValueInput({ draft, which, n, id, error, onChange }: { draft: Draft; which: "value" | "value2"; n: number; id: string; error?: string; onChange: (v: string) => void }) {
   const kind = kindOf(draft.field);
   const label = which === "value2" ? `Second value ${n}` : `Value ${n}`;
   const value = draft[which];
   if (kind === "status") {
-    return <SelectField label={label} value={value} options={STATUSES} error={error} onChange={(e) => onChange(e.target.value)} />;
+    return <SelectField id={id} label={label} value={value} options={STATUSES} error={error} onChange={(e) => onChange(e.target.value)} />;
   }
   return (
     <TextField
+      id={id}
       label={label}
       type={kind === "date" ? "date" : kind === "number" ? "number" : "text"}
       inputMode={kind === "number" ? "decimal" : undefined}
@@ -135,11 +152,11 @@ export function SearchPage({ root }: { root: string }) {
     setChecked(false);
     setTable((t) => ({ ...t, page: 1 }));
   };
-  const problems = drafts.map(draftProblem);
+  const problems = drafts.map(draftProblems);
   const search = (e: FormEvent) => {
     e.preventDefault();
     setChecked(true);
-    if (problems.some((p) => p !== null)) return;
+    if (problems.some(hasProblem)) return;
     setApplied(drafts.map(toCondition));
     setTable((t) => ({ ...t, page: 1 }));
   };
@@ -157,6 +174,17 @@ export function SearchPage({ root }: { root: string }) {
   return (
     <AnalyticsPage root={root} title="Smart search" description="Find audits that meet every condition you add.">
       <form onSubmit={search} className="an-conditions" aria-label="Search conditions" noValidate>
+        {checked ? (
+          <FormErrors
+            errors={drafts.flatMap((x, i) => {
+              const p = problems[i] ?? {};
+              return [
+                ...(p.value ? [{ message: `Condition ${i + 1}, value: ${p.value}`, field: `cond-${x.id}-value` }] : []),
+                ...(p.value2 ? [{ message: `Condition ${i + 1}, second value: ${p.value2}`, field: `cond-${x.id}-value2` }] : []),
+              ];
+            })}
+          />
+        ) : null}
         {drafts.length === 0 ? <p>No conditions yet. Add a filter, or search to list every audit for the filters above.</p> : null}
         <ol className="an-conditions__list">
           {drafts.map((x, i) => (
@@ -176,9 +204,9 @@ export function SearchPage({ root }: { root: string }) {
                   onChange={(e) => change(x.id, { op: e.target.value as Op })}
                 />
                 {x.op === "empty" ? null : (
-                  <ValueInput draft={x} which="value" n={i + 1} error={checked ? (problems[i] ?? undefined) : undefined} onChange={(v) => change(x.id, { value: v })} />
+                  <ValueInput draft={x} which="value" n={i + 1} id={`cond-${x.id}-value`} error={checked ? problems[i]?.value : undefined} onChange={(v) => change(x.id, { value: v })} />
                 )}
-                {x.op === "between" ? <ValueInput draft={x} which="value2" n={i + 1} onChange={(v) => change(x.id, { value2: v })} /> : null}
+                {x.op === "between" ? <ValueInput draft={x} which="value2" n={i + 1} id={`cond-${x.id}-value2`} error={checked ? problems[i]?.value2 : undefined} onChange={(v) => change(x.id, { value2: v })} /> : null}
                 <Button variant="ghost" size="sm" onClick={() => setDrafts((all) => all.filter((y) => y.id !== x.id))} aria-label={`Remove condition ${i + 1}`}>
                   Remove
                 </Button>
