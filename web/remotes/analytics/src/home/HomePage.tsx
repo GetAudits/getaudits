@@ -1,6 +1,6 @@
 import { useHost } from "@getaudits/host-contract";
 import { Button, Dialog, ErrorPanel, PageHeader, ReorderList, moveItem, Spinner, useToast } from "@getaudits/ui-kit";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { analyticsFetch } from "../api/client";
 import { ApiFailure } from "../api/errors";
 import type { HomeOut, LayoutOut } from "../api/generated/analytics/types.gen";
@@ -19,6 +19,18 @@ function Customise({ layout, onClose, onSaved }: { layout: LayoutOut; onClose: (
   const [hidden, setHidden] = useState(layout.hidden);
   const [busy, setBusy] = useState<"save" | "reset" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Hide and Show remove the pressed button: focus the button that now stands for the same panel,
+  // so focus stays in the dialog (CodeAnt review, PR #363).
+  const box = useRef<HTMLDivElement>(null);
+  const [refocus, setRefocus] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (!refocus || !box.current) return;
+    const target = Array.from(box.current.querySelectorAll<HTMLButtonElement>("button")).find(
+      (b) => b.getAttribute("aria-label") === refocus,
+    );
+    target?.focus();
+    setRefocus(null);
+  }, [refocus, visible, hidden]);
 
   async function run(kind: "save" | "reset") {
     setBusy(kind);
@@ -56,6 +68,7 @@ function Customise({ layout, onClose, onSaved }: { layout: LayoutOut; onClose: (
         </>
       }
     >
+      <div ref={box}>
       {error ? <p className="ga-field__error" role="alert">{error}</p> : null}
       <h3 className="an-subhead">Shown</h3>
       {visible.length ? (
@@ -75,6 +88,7 @@ function Customise({ layout, onClose, onSaved }: { layout: LayoutOut; onClose: (
                 onClick={() => {
                   setVisible((v) => v.filter((x) => x !== id));
                   setHidden((h) => [...h, id]);
+                  setRefocus(`Show ${titleOf(id)}`);
                 }}
               >
                 Hide
@@ -98,6 +112,7 @@ function Customise({ layout, onClose, onSaved }: { layout: LayoutOut; onClose: (
                 onClick={() => {
                   setHidden((h) => h.filter((x) => x !== id));
                   setVisible((v) => [...v, id]);
+                  setRefocus(`Hide ${titleOf(id)}`);
                 }}
               >
                 Show
@@ -108,6 +123,7 @@ function Customise({ layout, onClose, onSaved }: { layout: LayoutOut; onClose: (
       ) : (
         <p>No panels are hidden.</p>
       )}
+      </div>
     </Dialog>
   );
 }

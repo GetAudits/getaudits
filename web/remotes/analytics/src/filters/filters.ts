@@ -65,6 +65,7 @@ export function writeFilters(params: URLSearchParams, filters: Filters, today: s
   }
   for (const key of LIST_KEYS) for (const value of unique(filters[key])) next.append(key, value);
   if (filters.failedOnly) next.set("failedOnly", "true");
+  next.delete("page"); // new filters start at the first page of results
   return next;
 }
 

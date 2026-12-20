@@ -55,13 +55,103 @@ export const OPTIONS = {
   unavailable: [],
 };
 
+
+export const QUESTIONS = {
+  items: [
+    { checklistId: hex(1), checklistName: "Kitchen", questionId: "q1", questionText: "Floor clean?", sectionTitle: "Hygiene", answered: 4, failed: 3, failureRate: 75, averageScore: 2.5, comments: 2 },
+    { checklistId: hex(1), checklistName: "Kitchen", questionId: "q2", questionText: "Fridge below 5 C?", sectionTitle: "Food", answered: 4, failed: 0, failureRate: 0, averageScore: null, comments: 0 },
+  ],
+  total: 2,
+  totalPages: 1,
+  page: 1,
+  size: 20,
+};
+
+export const QUESTION = {
+  checklistId: hex(1),
+  checklistName: "Kitchen",
+  questionId: "q1",
+  questionText: "Floor clean?",
+  sectionTitle: "Hygiene",
+  answered: 4,
+  failed: 3,
+  notApplicable: 0,
+  failureRate: 75,
+  averageScore: 2.5,
+  distribution: [
+    { label: "No", count: 3, share: 75 },
+    { label: "Yes", count: 1, share: 25 },
+  ],
+  comments: {
+    items: [{ auditId: hex(9), reportNo: "AUD-9", locationName: "North", auditDate: "2027-01-05", comment: "Spill near the door" }],
+    total: 1,
+    totalPages: 1,
+    page: 1,
+    size: 20,
+  },
+};
+
+const figures = (completed: number, avg: number | null) => ({
+  completed,
+  averageScore: avg,
+  lowestScore: avg === null ? null : avg - 10,
+  highestScore: avg === null ? null : avg + 5,
+  failedAnswers: 2,
+  above90: 1,
+  from70To89: completed - 1,
+  below70: 0,
+  inProgress: null,
+});
+
+export const SUMMARY = {
+  groupBy: "location",
+  items: [
+    { id: hex(3), name: "North", ...figures(3, 85) },
+    { id: hex(4), name: "South", ...figures(2, 75) },
+  ],
+  total: figures(5, 81),
+};
+
+export const TRENDS = {
+  interval: "month",
+  periods: ["2026-12-01", "2027-01-01"],
+  series: [
+    { label: "Yes", counts: [5, 7] },
+    { label: "No", counts: [2, 1] },
+  ],
+  chart: [
+    { label: "Yes", counts: [5, 7] },
+    { label: "No", counts: [2, 1] },
+  ],
+  truncated: false,
+};
+
+export const PERFORMANCE = {
+  groupBy: "location",
+  period: { dateFrom: "2026-12-08", dateTo: "2027-01-06" },
+  previousPeriod: { dateFrom: "2026-11-08", dateTo: "2026-12-07" },
+  items: [
+    { id: hex(3), name: "North", current: { completed: 3, averageScore: 85, failedAnswers: 2 }, previous: { completed: 2, averageScore: 80, failedAnswers: 4 }, completedChange: 1, averageChange: 5, failedChange: -2, direction: "up" },
+    { id: hex(4), name: "South", current: { completed: 1, averageScore: 70, failedAnswers: 3 }, previous: { completed: 0, averageScore: null, failedAnswers: 0 }, completedChange: 1, averageChange: null, failedChange: 3, direction: null },
+  ],
+};
+
+export const AUDITORS = {
+  items: [
+    { auditorId: hex(5), auditorName: "Asha", completed: 4, averageScore: 88, averageFailed: 0.5, averageDurationMinutes: 65, onScheduledDayShare: 75 },
+    { auditorId: hex(6), auditorName: "Ben", completed: 2, averageScore: 70, averageFailed: 2, averageDurationMinutes: 30, onScheduledDayShare: null },
+  ],
+};
+
+export const SUMMARY_CSV = "\ufeffLocation,Audits completed\r\nNorth,3\r\n";
+
 /** A fake analytics service: home, options and a layout kept per test like the real one. */
-export function fakeAnalytics(options: { home?: () => Response } = {}) {
+export function fakeAnalytics(options: { home?: () => Response; options?: Record<string, unknown> } = {}) {
   const calls: Call[] = [];
   let layout = { visible: [...PANELS], hidden: [] as string[] };
   function handle(c: Call): Response {
     if (c.method === "GET" && c.path === "/api/analytics/home") return options.home ? options.home() : json(200, homeModel());
-    if (c.method === "GET" && c.path === "/api/analytics/options") return json(200, OPTIONS);
+    if (c.method === "GET" && c.path === "/api/analytics/options") return json(200, { ...OPTIONS, ...(options.options ?? {}) });
     if (c.method === "GET" && c.path === "/api/analytics/layout") return json(200, { ...layout, available: PANELS });
     if (c.method === "PUT" && c.path === "/api/analytics/layout") {
       layout = c.body as typeof layout;
@@ -70,6 +160,16 @@ export function fakeAnalytics(options: { home?: () => Response } = {}) {
     if (c.method === "POST" && c.path === "/api/analytics/layout/reset") {
       layout = { visible: [...PANELS], hidden: [] };
       return json(200, { ...layout, available: PANELS });
+    }
+    if (c.method === "GET" && c.path === "/api/analytics/dashboard/questions") return json(200, QUESTIONS);
+    if (c.method === "GET" && c.path === `/api/analytics/dashboard/questions/${hex(1)}/q1`) return json(200, QUESTION);
+    if (c.method === "GET" && c.path === "/api/analytics/summary") return json(200, { ...SUMMARY, groupBy: c.query.get("groupBy") ?? "location" });
+    if (c.method === "GET" && c.path === "/api/analytics/summary/csv") return new Response(SUMMARY_CSV, { status: 200, headers: { "Content-Type": "text/csv" } });
+    if (c.method === "GET" && c.path === "/api/analytics/trends") return json(200, { ...TRENDS, interval: c.query.get("interval") ?? "month" });
+    if (c.method === "GET" && c.path === "/api/analytics/performance") return json(200, PERFORMANCE);
+    if (c.method === "GET" && c.path === "/api/analytics/performance/auditors") {
+      const chosen = c.query.getAll("auditor");
+      return json(200, { items: chosen.length ? AUDITORS.items.filter((a) => chosen.includes(a.auditorId)) : AUDITORS.items });
     }
     return json(404, { error: { code: "not_found", message: `No route ${c.method} ${c.path}`, details: null, requestId: "t" } });
   }
