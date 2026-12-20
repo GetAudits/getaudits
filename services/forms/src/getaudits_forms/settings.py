@@ -14,3 +14,6 @@ class FormsSettings(BaseServiceSettings):
     local_blobs_secret: str | None = None
     # 008 plan A5: where new template requests are emailed; unset means no email is sent.
     support_email: str | None = None
+    # 008 plan A7: the platform's internal function (AWS) or its local app (127.0.0.1 only).
+    platform_function: str | None = None
+    platform_invoke_url: str | None = None

@@ -695,6 +695,40 @@ export type FieldRef = {
 };
 
 /**
+ * GetStartedIn
+ *
+ * Either field may be left out. Done can only be set: Skip to home or finishing the page.
+ */
+export type GetStartedIn = {
+    /**
+     * Done
+     */
+    done?: true | null;
+    /**
+     * Industry
+     */
+    industry?: 'agriculture' | 'care-homes' | 'construction' | 'home-care' | 'entertainment-leisure' | 'facilities-services' | 'fitness-spa' | 'food-hospitality' | 'health-safety' | 'healthcare' | 'hotels-holiday-lets' | 'management-standards' | 'it-data-centres' | 'logistics-supply-chain' | 'manufacturing' | 'workplace-safety-regulations' | 'property-inspection' | 'retail' | 'transport-vehicles' | 'venues-events' | 'warehouses' | null;
+};
+
+/**
+ * GetStartedOut
+ */
+export type GetStartedOut = {
+    /**
+     * Done
+     */
+    done: boolean;
+    /**
+     * Doneat
+     */
+    doneAt: string | null;
+    /**
+     * Industry
+     */
+    industry: string | null;
+};
+
+/**
  * GrantOut
  */
 export type GrantOut = {
@@ -973,6 +1007,20 @@ export type LookupsOut = {
 };
 
 /**
+ * MeGetStarted
+ */
+export type MeGetStarted = {
+    /**
+     * Industry
+     */
+    industry: string | null;
+    /**
+     * Required
+     */
+    required: boolean;
+};
+
+/**
  * MeResponse
  */
 export type MeResponse = {
@@ -981,6 +1029,7 @@ export type MeResponse = {
      */
     companies: Array<CompanyRef>;
     entitlement: EntitlementOut;
+    getStarted?: MeGetStarted | null;
     tenant: MeTenant;
     user: MeUser;
 };
@@ -5117,6 +5166,47 @@ export type TagUsageApiPlatformTagsTagIdUsageGetResponses = {
 };
 
 export type TagUsageApiPlatformTagsTagIdUsageGetResponse = TagUsageApiPlatformTagsTagIdUsageGetResponses[keyof TagUsageApiPlatformTagsTagIdUsageGetResponses];
+
+export type GetGetStartedApiPlatformTenantGetStartedGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/tenant/get-started';
+};
+
+export type GetGetStartedApiPlatformTenantGetStartedGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: GetStartedOut;
+};
+
+export type GetGetStartedApiPlatformTenantGetStartedGetResponse = GetGetStartedApiPlatformTenantGetStartedGetResponses[keyof GetGetStartedApiPlatformTenantGetStartedGetResponses];
+
+export type PutGetStartedApiPlatformTenantGetStartedPutData = {
+    body: GetStartedIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/tenant/get-started';
+};
+
+export type PutGetStartedApiPlatformTenantGetStartedPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PutGetStartedApiPlatformTenantGetStartedPutError = PutGetStartedApiPlatformTenantGetStartedPutErrors[keyof PutGetStartedApiPlatformTenantGetStartedPutErrors];
+
+export type PutGetStartedApiPlatformTenantGetStartedPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: GetStartedOut;
+};
+
+export type PutGetStartedApiPlatformTenantGetStartedPutResponse = PutGetStartedApiPlatformTenantGetStartedPutResponses[keyof PutGetStartedApiPlatformTenantGetStartedPutResponses];
 
 export type ListUsersApiPlatformUsersGetData = {
     body?: never;

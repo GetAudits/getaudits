@@ -67,7 +67,7 @@ def matches(content_type: str, head: bytes) -> bool:
     Word and Excel files are told apart from other files by their container: Office Open XML
     files (.docx, .xlsx) are zip archives and the older formats (.doc, .xls) are compound
     documents, so the claimed type picks which of the two Office formats is meant. A CSV file is
-    text: no NUL byte and valid UTF-8 (a character cut at the end of the sample is allowed).
+    text: no NUL byte and valid UTF-8 (a character cut at the end of a full sample is allowed).
     """
     if content_type in (DOCX, XLSX):
         return head.startswith(b"PK\x03\x04")
@@ -79,7 +79,12 @@ def matches(content_type: str, head: bytes) -> bool:
         try:
             head.decode("utf-8")
         except UnicodeDecodeError as e:
-            return e.start >= len(head) - 3 and e.reason == "unexpected end of data"
+            # A character cut by the sample boundary is fine; a short file must decode whole.
+            return (
+                len(head) >= HEAD_BYTES
+                and e.start >= len(head) - 3
+                and e.reason == "unexpected end of data"
+            )
         return True
     return sniff(head) == content_type
 

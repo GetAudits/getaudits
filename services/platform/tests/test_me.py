@@ -25,7 +25,7 @@ def me(api, tenant, kind):
 def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
     a = seeded["a"]
     body = me(api, a, "admin")
-    assert set(body) == {"user", "tenant", "companies", "entitlement"}
+    assert set(body) == {"user", "tenant", "companies", "entitlement", "getStarted"}
     user = body["user"]
     assert user["id"] == a["users"]["admin"]["id"]
     assert user["licenseType"] == "FULL"

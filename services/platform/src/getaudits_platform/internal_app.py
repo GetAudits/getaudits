@@ -10,6 +10,7 @@ every lookup inside that tenant.
   people with a current licence, each once, as `{id, name, email}` in name order.
 - `user`: one person, `{id, name, email, active}`; refused with `not_found` when not in the tenant.
 - `place`: a location with its company and time zone; `custom_fields`: definitions by id.
+- `get_started_done` (008 plan A7, for forms): marks the tenant's get started page done once.
 - `locations` (007 plan A6, for analytics): `ids`, `tag_ids`, `status` (active, archived, all),
   `after` and `limit` (up to 5,000); each with code, name, company, time zone, tags (catalogue id
   and label) and whether it is active; `next` is the last id when the page was full.
@@ -220,7 +221,21 @@ async def locations(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+async def get_started_done(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    """008 plan A7: forms marks get started done on the first publish or template use; a
+    tenant already done is left as it was."""
+    user_id = _one_id(args, "user_id", required=True)
+    await cur.execute(
+        "UPDATE platform.tenants SET get_started_done_at = now(), get_started_done_by = %s,"
+        " updated_at = now() WHERE get_started_done_at IS NULL RETURNING id",
+        (user_id,),
+    )
+    changed = await cur.fetchone() is not None
+    return {"done": True, "changed": changed}
+
+
 OPS = {
+    "get_started_done": get_started_done,
     "locations": locations,
     "recipients": recipients,
     "user": user,

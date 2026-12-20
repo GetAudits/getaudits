@@ -19,7 +19,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 from getaudits_shared.checklist import (
     AnswerError,
@@ -30,59 +30,12 @@ from getaudits_shared.checklist import (
     walk,
 )
 from getaudits_shared.field_types import CHOICE_TYPES
+from getaudits_shared.industries import INDUSTRIES, IndustryId
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from pydantic.alias_generators import to_camel
 
 LIBRARY_ROOT = Path(__file__).parent / "library"
 
-# Plan A3: the 21 industries, in the order the library lists them.
-INDUSTRIES: dict[str, str] = {
-    "agriculture": "Agriculture",
-    "care-homes": "Care homes",
-    "construction": "Construction",
-    "home-care": "Home care",
-    "entertainment-leisure": "Entertainment and leisure",
-    "facilities-services": "Facilities and services",
-    "fitness-spa": "Fitness and spa",
-    "food-hospitality": "Food and hospitality",
-    "health-safety": "Health and safety",
-    "healthcare": "Healthcare",
-    "hotels-holiday-lets": "Hotels and holiday lets",
-    "management-standards": "Management standards",
-    "it-data-centres": "IT and data centres",
-    "logistics-supply-chain": "Logistics and supply chain",
-    "manufacturing": "Manufacturing",
-    "workplace-safety-regulations": "Workplace safety regulations",
-    "property-inspection": "Property inspection",
-    "retail": "Retail",
-    "transport-vehicles": "Transport and vehicles",
-    "venues-events": "Venues and events",
-    "warehouses": "Warehouses",
-}
-IndustryId = Literal[
-    "agriculture",
-    "care-homes",
-    "construction",
-    "home-care",
-    "entertainment-leisure",
-    "facilities-services",
-    "fitness-spa",
-    "food-hospitality",
-    "health-safety",
-    "healthcare",
-    "hotels-holiday-lets",
-    "management-standards",
-    "it-data-centres",
-    "logistics-supply-chain",
-    "manufacturing",
-    "workplace-safety-regulations",
-    "property-inspection",
-    "retail",
-    "transport-vehicles",
-    "venues-events",
-    "warehouses",
-]
-assert set(IndustryId.__args__) == set(INDUSTRIES)  # noqa: S101  (kept in step with INDUSTRIES)
 
 # Plan A10 and the constitution: templates never claim compliance or certification.
 CLAIM_WORDS = re.compile(

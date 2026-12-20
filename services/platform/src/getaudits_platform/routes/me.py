@@ -8,6 +8,7 @@ from getaudits_shared.entitlement import visible_company_ids
 
 from getaudits_platform.context import request_context
 from getaudits_platform.entitlements import active_companies, load_roles
+from getaudits_platform.routes.get_started import me_get_started
 from getaudits_platform.schemas.me import (
     CompanyRef,
     EntitlementOut,
@@ -31,7 +32,9 @@ async def get_me(
             (ctx.user["id"],),
         )
         roles = await load_roles(ctx.cur, ctx.user["id"])
-        await ctx.cur.execute("SELECT id, name, code FROM platform.tenants")
+        await ctx.cur.execute(
+            "SELECT id, name, code, industry, get_started_done_at FROM platform.tenants"
+        )
         tenant = await ctx.cur.fetchone()
         companies = await active_companies(ctx.cur)
     visible = set(
@@ -50,7 +53,7 @@ async def get_me(
             tags=list(user["tags"] or []),
             hierarchy_node_id=user["hierarchy_node_id"],
         ),
-        tenant=MeTenant(**tenant),
+        tenant=MeTenant(id=tenant["id"], name=tenant["name"], code=tenant["code"]),
         companies=[
             CompanyRef(id=c["id"], name=c["name"], code=c["code"])
             for c in companies
@@ -63,4 +66,5 @@ async def get_me(
             action_plan_limit=None,
             user_flags={},
         ),
+        get_started=me_get_started(ctx.access, tenant),
     )

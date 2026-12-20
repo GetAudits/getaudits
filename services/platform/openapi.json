@@ -1123,6 +1123,97 @@
         "title": "FieldRef",
         "type": "object"
       },
+      "GetStartedIn": {
+        "description": "Either field may be left out. Done can only be set: Skip to home or finishing the page.",
+        "properties": {
+          "done": {
+            "anyOf": [
+              {
+                "const": true,
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "enum": [
+                  "agriculture",
+                  "care-homes",
+                  "construction",
+                  "home-care",
+                  "entertainment-leisure",
+                  "facilities-services",
+                  "fitness-spa",
+                  "food-hospitality",
+                  "health-safety",
+                  "healthcare",
+                  "hotels-holiday-lets",
+                  "management-standards",
+                  "it-data-centres",
+                  "logistics-supply-chain",
+                  "manufacturing",
+                  "workplace-safety-regulations",
+                  "property-inspection",
+                  "retail",
+                  "transport-vehicles",
+                  "venues-events",
+                  "warehouses"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          }
+        },
+        "title": "GetStartedIn",
+        "type": "object"
+      },
+      "GetStartedOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "doneAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doneat"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          }
+        },
+        "required": [
+          "industry",
+          "done",
+          "doneAt"
+        ],
+        "title": "GetStartedOut",
+        "type": "object"
+      },
       "GrantOut": {
         "properties": {
           "expiresAt": {
@@ -1616,6 +1707,31 @@
         "title": "LookupsOut",
         "type": "object"
       },
+      "MeGetStarted": {
+        "properties": {
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "required",
+          "industry"
+        ],
+        "title": "MeGetStarted",
+        "type": "object"
+      },
       "MeResponse": {
         "properties": {
           "companies": {
@@ -1627,6 +1743,16 @@
           },
           "entitlement": {
             "$ref": "#/components/schemas/EntitlementOut"
+          },
+          "getStarted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeGetStarted"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "tenant": {
             "$ref": "#/components/schemas/MeTenant"
@@ -8882,6 +9008,66 @@
         "summary": "Where a tag is applied",
         "tags": [
           "tags"
+        ]
+      }
+    },
+    "/api/platform/tenant/get-started": {
+      "get": {
+        "operationId": "get_get_started_api_platform_tenant_get_started_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetStartedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Get Started",
+        "tags": [
+          "get started"
+        ]
+      },
+      "put": {
+        "operationId": "put_get_started_api_platform_tenant_get_started_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetStartedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetStartedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Get Started",
+        "tags": [
+          "get started"
         ]
       }
     },

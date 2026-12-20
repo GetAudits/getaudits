@@ -13,7 +13,7 @@ import re
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Query, Request
 from getaudits_shared.activity import write_activity
 from getaudits_shared.blobs import MAX_SIZE, BlobStore, allowed, matches
 from getaudits_shared.errors import ApiError
@@ -192,7 +192,9 @@ def _support_lines(row: dict[str, Any], tenant_id: str) -> list[str]:
 
 
 @router.post("", status_code=201, response_model=RequestOut, response_model_by_alias=True)
-async def create_request(ctx: Context, body: RequestIn, request: Request) -> RequestOut:
+async def create_request(
+    ctx: Context, body: RequestIn, request: Request, background: BackgroundTasks
+) -> RequestOut:
     """Save a request, email GetAudits support and return it with its reference."""
     ctx.require(CREATE)
     file = body.file
@@ -255,7 +257,9 @@ async def create_request(ctx: Context, body: RequestIn, request: Request) -> Req
     )
     row = await ctx.cur.fetchone()
     await _log(ctx, "request_create", row)
-    _notify_support(request, row, ctx.tenant_id)
+    # After the response: the tenant transaction has committed by then, so support is never
+    # emailed about a request that was rolled back (CodeAnt on #375).
+    background.add_task(_notify_support, request, dict(row), ctx.tenant_id)
     return request_out(row)
 
 

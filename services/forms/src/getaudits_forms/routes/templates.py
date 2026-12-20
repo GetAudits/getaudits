@@ -8,7 +8,7 @@ from recorded on the checklist and in the activity log.
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Query, Request
 from getaudits_shared.checklist import (
     Content,
     Question,
@@ -26,6 +26,7 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_forms.access import CREATE, VIEW, Context
 from getaudits_forms.library_files import INDUSTRIES, Library, Template
+from getaudits_forms.platform import mark_get_started_done
 from getaudits_forms.repo import checklists as repo
 from getaudits_forms.routes.checklists import DUPLICATE, _insert
 from getaudits_forms.schemas import ChecklistIn, ChecklistOut
@@ -262,7 +263,11 @@ async def sample_report(ctx: Context, request: Request, template_id: str) -> Sam
     response_model_by_alias=True,
 )
 async def use_template(
-    ctx: Context, request: Request, template_id: str, body: ChecklistIn
+    ctx: Context,
+    request: Request,
+    template_id: str,
+    body: ChecklistIn,
+    background: BackgroundTasks,
 ) -> ChecklistOut:
     """A new draft checklist holding a copy of the template with new ids, recording the template
     and version it came from (FR-008-12, 13, AC-008-04). The library file is never changed."""
@@ -274,6 +279,9 @@ async def use_template(
     if not details["description"]:
         details["description"] = t.file.description
     source = {"source_template_id": t.file.id, "source_template_version": t.file.version}
-    return await _insert(
+    made = await _insert(
         ctx, {**details, **source}, remap_ids(t.file.content), "create_from_template"
     )
+    # 008 T4 (plan A7): using a template marks get started done, after the commit.
+    background.add_task(mark_get_started_done, request, ctx.tenant_id, ctx.user_id)
+    return made
