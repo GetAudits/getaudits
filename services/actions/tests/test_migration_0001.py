@@ -25,6 +25,7 @@ TABLES = [
     "outbox",
     "inbox",
     "saved_views",
+    "idempotency_records",
 ]
 # Business tables: nothing in them is ever deleted (constitution Article 4).
 KEPT = TABLES[:12]

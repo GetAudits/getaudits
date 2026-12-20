@@ -111,8 +111,9 @@ async def _one(cur: AsyncCursor, column: str, value: str, *, lock: bool = False)
     return await cur.fetchone()
 
 
-async def _role(cur: AsyncCursor, body: UserPut) -> str:
-    """The role by id or name: active, not Owner, for the user's licence."""
+async def _role(cur: AsyncCursor, body: UserPut, current_role_id: str | None = None) -> str:
+    """The role by id or name: active, for the user's licence, and not Owner unless it is the
+    person's role already (so the Owner's own details can still be updated)."""
     if body.role_id is not None:
         try:
             role_id = normalize_id(body.role_id)
@@ -121,8 +122,8 @@ async def _role(cur: AsyncCursor, body: UserPut) -> str:
     else:
         await cur.execute(
             "SELECT id FROM platform.roles WHERE lower(name) = lower(%s) AND status = 1"
-            " ORDER BY id LIMIT 1",
-            (body.role_name,),
+            " ORDER BY (licence_type = %s) DESC, id LIMIT 1",
+            (body.role_name, body.licence_type),
         )
         found = await cur.fetchone()
         if found is None:
@@ -131,7 +132,7 @@ async def _role(cur: AsyncCursor, body: UserPut) -> str:
     role = await repo.role(cur, role_id)
     if role is None or role["status"] != 1:
         raise ApiError(422, "invalid_role", "Role not found")
-    if role["is_system"] and role["name"] == "Owner":
+    if role["is_system"] and role["name"] == "Owner" and role_id != current_role_id:
         raise ApiError(422, "role_not_assignable", "The Owner role is given by support only")
     if role["licence_type"] != body.licence_type:
         raise ApiError(
@@ -205,7 +206,7 @@ async def upsert(
 ) -> tuple[str, dict[str, Any]]:
     await lock_external_id(cur, "user", grant.tenant_id, external_id)
     before = await _one(cur, "external_id", external_id, lock=True)
-    role_id = await _role(cur, body)
+    role_id = await _role(cur, body, before["role_id"] if before else None)
     locations = await _locations(cur, capsules, body)
     manager_id = await _manager(cur, body, before["id"] if before else None)
     fields: dict[str, Any] = {
