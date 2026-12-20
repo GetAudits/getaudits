@@ -219,8 +219,8 @@ def test_readme_has_the_analytics_section(text: str) -> None:
 def test_screen_coverage_marks_the_analytics_screens_built() -> None:
     coverage = (ROOT / "specs" / "screen-coverage.md").read_text(encoding="utf-8")
     rows = coverage.split("## Analytics (007)", 1)[1].split("\n## ", 1)[0]
-    screens = [line for line in rows.splitlines() if line.startswith("| ") and "---" not in line][1:]
+    table = [line for line in rows.splitlines() if line.startswith("| ") and "---" not in line]
+    screens = table[1:]
     assert len(screens) >= 5
     for row in screens:
         assert "| Built" in row, row
-
