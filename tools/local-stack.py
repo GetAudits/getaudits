@@ -29,6 +29,10 @@
     uv run python tools/local-stack.py internal audits
                                                   the audits internal app on 127.0.0.1:8721
                                                   (submitted audits for reports, 006 plan A4)
+    uv run python tools/local-stack.py internal <schedules|actions>
+                                                  the schedules (8723) or actions (8724)
+                                                  internal app (figures for analytics, 007)
+    uv run python tools/local-stack.py analytics  analytics service on 127.0.0.1:8709
     uv run python tools/local-stack.py relay      every second, sends each outbox's pending
                                                   events to the consumers (005 plan A3)
 
@@ -94,6 +98,8 @@ AUDITS_PORT = 8705
 ACTIONS_PORT = 8706
 REPORTS_PORT = 8707
 NOTIFICATIONS_PORT = 8708
+# The analytics API (feature 007).
+ANALYTICS_PORT = 8709
 # Sweepers run as apps here; EventBridge starts them every 15 minutes in AWS, and the end to end
 # specs post `/events` to run one pass (006 plan A13).
 SWEEPER_PORTS = {"actions": 8731, "notifications": 8732}
@@ -118,6 +124,9 @@ GATEWAY_ORIGIN = "http://127.0.0.1:4300"
 PLATFORM_INTERNAL_PORT = 8722
 # The audits internal app, which the reports consumer calls (006 plan A4, A16).
 AUDITS_INTERNAL_PORT = 8721
+# The schedules and actions internal apps, which the analytics API reads (007 plan A4).
+SCHEDULES_INTERNAL_PORT = 8723
+ACTIONS_INTERNAL_PORT = 8724
 # Signs report links in the local stack only; AWS reads its own key (006 plan A16).
 REPORT_LINK_KEY = "report-link-key-local-test"
 # Signs third-party sign-in codes in the local stack only (006 plan A12).
@@ -369,6 +378,23 @@ def platform_internal_env(url: str, name: str) -> dict[str, str]:
     return {"GETAUDITS_DATABASE_URL": app_url(url, name)}
 
 
+def internal_env(url: str, name: str, service: str) -> dict[str, str]:
+    """The schedules or actions internal app, as its own service's app role (007 T24)."""
+    return {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
+
+
+def analytics_env(url: str, name: str) -> dict[str, str]:
+    """The analytics API reads the other services through their internal apps (007 plan A4)."""
+    invoke = "http://127.0.0.1:{}/invoke"
+    return {
+        **_module_env(analytics_url(url, name)),
+        "GETAUDITS_AUDITS_INVOKE_URL": invoke.format(AUDITS_INTERNAL_PORT),
+        "GETAUDITS_SCHEDULES_INVOKE_URL": invoke.format(SCHEDULES_INTERNAL_PORT),
+        "GETAUDITS_ACTIONS_INVOKE_URL": invoke.format(ACTIONS_INTERNAL_PORT),
+        "GETAUDITS_PLATFORM_INVOKE_URL": invoke.format(PLATFORM_INTERNAL_PORT),
+    }
+
+
 def consumer_urls() -> dict[str, str]:
     return {service: f"http://127.0.0.1:{port}/events" for service, port in CONSUMER_PORTS.items()}
 
@@ -461,6 +487,10 @@ def main(argv: list[str]) -> int:
             NOTIFICATIONS_PORT,
             notifications_env(admin_url(), DATABASE),
         )
+    if cmd == "analytics":
+        return serve(
+            "getaudits_analytics.main:app", ANALYTICS_PORT, analytics_env(admin_url(), DATABASE)
+        )
     if cmd == "sweeper" and len(argv) > 2 and argv[2] in SWEEPER_PORTS:
         service = argv[2]
         return serve(
@@ -486,6 +516,14 @@ def main(argv: list[str]) -> int:
             "getaudits_audits.internal_app:app",
             AUDITS_INTERNAL_PORT,
             audits_internal_env(admin_url(), DATABASE),
+        )
+    internal_ports = {"schedules": SCHEDULES_INTERNAL_PORT, "actions": ACTIONS_INTERNAL_PORT}
+    if cmd == "internal" and len(argv) == 3 and argv[2] in internal_ports:
+        service = argv[2]
+        return serve(
+            f"getaudits_{service}.internal_app:app",
+            internal_ports[service],
+            internal_env(admin_url(), DATABASE, service),
         )
     if cmd == "relay":
         import logging

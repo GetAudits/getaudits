@@ -105,7 +105,8 @@ run(`build audits ${AUDITS_VERSION}`, "pnpm", [
 
 // Feature 006: the actions, reports and notifications remotes, one build each; their
 // remotes.json entries come from their own remote.json, as `manifest.mjs add-remote` does.
-const MODULES = ["actions", "reports", "notifications"];
+// Feature 007: the analytics remote the same way; it is listed first, so the host's home opens it.
+const MODULES = ["actions", "reports", "notifications", "analytics"];
 for (const name of MODULES) {
   const cwd = join(REPO, "web/remotes", name);
   run(`build ${name} ${MODULE_VERSION}`, "pnpm", [
@@ -120,15 +121,22 @@ for (const name of MODULES) {
     env: { ...process.env, REMOTE_BASE_URL: remoteBase(name, MODULE_VERSION) },
   });
 }
-const moduleEntries = MODULES.map((name) => ({
+const moduleEntries = MODULES.filter((name) => name !== "analytics").map((name) => ({
   ...JSON.parse(readFileSync(join(REPO, "web/remotes", name, "remote.json"), "utf8")),
   version: MODULE_VERSION,
   entry: remoteEntry(name, MODULE_VERSION),
 }));
 
+const analyticsEntry = {
+  ...JSON.parse(readFileSync(join(REPO, "web/remotes/analytics", "remote.json"), "utf8")),
+  version: MODULE_VERSION,
+  entry: remoteEntry("analytics", MODULE_VERSION),
+};
+
 const manifest = {
   schema: 1,
   remotes: [
+    analyticsEntry,
     {
       name: "configuration",
       version: VERSIONS[0],

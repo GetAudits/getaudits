@@ -40,10 +40,11 @@ describe("smart search (FR-007-21)", () => {
     await user.click(await screen.findByRole("button", { name: "Add filter" }));
     await user.click(screen.getByRole("button", { name: "Search" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Condition 1, value: Enter a value.");
-    expect(screen.getByLabelText("Value 1").getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByLabelText("Value 1 (required)").getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByLabelText("Value 1 (required)")).toHaveProperty("required", true);
     expect(last(fake, "/api/analytics/search/audits")).toBeUndefined();
 
-    await user.type(screen.getByLabelText("Value 1"), "60");
+    await user.type(screen.getByLabelText("Value 1 (required)"), "60");
     await user.click(screen.getByRole("button", { name: "Search" }));
     await waitFor(() => expect(last(fake, "/api/analytics/search/audits")).toBeDefined());
     expect(last(fake, "/api/analytics/search/audits")?.body).toEqual({ conditions: [{ field: "score", op: "lt", value: 60 }] });

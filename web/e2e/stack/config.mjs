@@ -20,6 +20,8 @@ export const AUDITS_PORT = 8705;
 export const ACTIONS_PORT = 8706;
 export const REPORTS_PORT = 8707;
 export const NOTIFICATIONS_PORT = 8708;
+/** The analytics API (tools/local-stack.py; 007 T24). */
+export const ANALYTICS_PORT = 8709;
 /** Sweeper apps; a spec posts /events to run one pass (tools/local-stack.py SWEEPER_PORTS). */
 export const SWEEPER_PORTS = { actions: 8731, notifications: 8732 };
 /** Event consumer apps (tools/local-stack.py CONSUMER_PORTS). */
@@ -35,6 +37,8 @@ export const CONSUMER_PORTS = {
 export const PLATFORM_INTERNAL_PORT = 8722;
 /** The audits internal app, which the reports consumer calls (006 plan A4). */
 export const AUDITS_INTERNAL_PORT = 8721;
+/** The schedules and actions internal apps, which the analytics API reads (007 plan A4). */
+export const INTERNAL_PORTS = { schedules: 8723, actions: 8724 };
 export const GATEWAY = `http://127.0.0.1:${GATEWAY_PORT}`;
 
 /** Two builds of the configuration remote, for the rollback spec. */

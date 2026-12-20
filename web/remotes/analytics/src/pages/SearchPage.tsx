@@ -98,6 +98,7 @@ function ValueInput({ draft, which, n, id, error, onChange }: { draft: Draft; wh
     <TextField
       id={id}
       label={label}
+      required
       type={kind === "date" ? "date" : kind === "number" ? "number" : "text"}
       inputMode={kind === "number" ? "decimal" : undefined}
       maxLength={kind === "text" ? 200 : undefined}

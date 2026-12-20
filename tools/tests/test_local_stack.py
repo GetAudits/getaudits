@@ -285,3 +285,44 @@ def test_notifications_api_and_sweeper_resolve_people_and_mail_to_a_file(tmp_pat
         "actions": "getaudits_actions.reminders_app:app",
         "notifications": "getaudits_notifications.sweeper_app:app",
     }
+
+
+def test_analytics_api_reaches_the_internal_apps_it_reads() -> None:
+    """007 T24: analytics reads audits, schedules, actions and platform internal apps (plan A4)."""
+    env = stack.analytics_env("postgresql://u:p@127.0.0.1:5433/postgres", "getaudits_e2e")
+    assert "analytics_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_ACCESS_JWKS_URL"].endswith("/api/platform/access-keys.json")
+    for name, port in (
+        ("AUDITS", stack.AUDITS_INTERNAL_PORT),
+        ("SCHEDULES", stack.SCHEDULES_INTERNAL_PORT),
+        ("ACTIONS", stack.ACTIONS_INTERNAL_PORT),
+        ("PLATFORM", stack.PLATFORM_INTERNAL_PORT),
+    ):
+        assert env[f"GETAUDITS_{name}_INVOKE_URL"] == f"http://127.0.0.1:{port}/invoke"
+
+
+def test_007_processes_have_their_own_ports() -> None:
+    ports = [stack.ANALYTICS_PORT, stack.SCHEDULES_INTERNAL_PORT, stack.ACTIONS_INTERNAL_PORT]
+    assert ports == [8709, 8723, 8724]
+    taken = {
+        stack.ISSUER_PORT,
+        stack.PLATFORM_PORT,
+        stack.FORMS_PORT,
+        stack.SCHEDULES_PORT,
+        stack.AUDITS_PORT,
+        stack.ACTIONS_PORT,
+        stack.REPORTS_PORT,
+        stack.NOTIFICATIONS_PORT,
+        stack.PLATFORM_INTERNAL_PORT,
+        stack.AUDITS_INTERNAL_PORT,
+        *stack.SWEEPER_PORTS.values(),
+        *stack.CONSUMER_PORTS.values(),
+    }
+    assert not taken & set(ports)
+
+
+def test_schedules_and_actions_internal_apps_use_their_own_roles() -> None:
+    url = "postgresql://u:p@127.0.0.1:5433/postgres"
+    for service in ("schedules", "actions"):
+        env = stack.internal_env(url, "getaudits_e2e", service)
+        assert f"{service}_app" in env["GETAUDITS_DATABASE_URL"]

@@ -3,6 +3,8 @@ import {
   ACTIONS_PORT,
   AUDITS_PORT,
   NOTIFICATIONS_PORT,
+  ANALYTICS_PORT,
+  INTERNAL_PORTS,
   REPORTS_PORT,
   SWEEPER_PORTS,
   CONSUMER_PORTS,
@@ -78,6 +80,8 @@ export default defineConfig({
       ["actions", ACTIONS_PORT],
       ["reports", REPORTS_PORT],
       ["notifications", NOTIFICATIONS_PORT],
+      // Feature 007 (T24).
+      ["analytics", ANALYTICS_PORT],
     ].map(([service, port]) => ({
       command: `uv run python tools/local-stack.py ${service}`,
       cwd: REPO,
@@ -109,6 +113,14 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 60_000,
     },
+    // The schedules and actions internal apps, which the analytics API reads (007 plan A4).
+    ...Object.entries(INTERNAL_PORTS).map(([service, port]) => ({
+      command: `uv run python tools/local-stack.py internal ${service}`,
+      cwd: REPO,
+      url: `http://127.0.0.1:${port}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    })),
     // Events between services (005 plan A3): one consumer app per consuming service, and the
     // relay loop that reads every outbox once a second.
     ...Object.entries(CONSUMER_PORTS).map(([service, port]) => ({

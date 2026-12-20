@@ -224,3 +224,17 @@ def test_screen_coverage_marks_the_analytics_screens_built() -> None:
     assert len(screens) >= 5
     for row in screens:
         assert "| Built" in row, row
+
+
+def test_runbook_first_deploy_covers_every_service_stack() -> None:
+    """CodeAnt on #371: every service stack is deployed, migrated and routed in section 3."""
+    stacks = sorted(
+        p.name
+        for p in (ROOT / "services").iterdir()
+        if (p / "Dockerfile").exists() and not p.name.startswith("_")
+    )
+    first = RUNBOOK.split("## 3. First deploy", 1)[1].split("## 4.", 1)[0]
+    for name in stacks:
+        assert f"{name}_image_tag" in first, name
+        assert f"getaudits-dev-{name}-migrate" in first or name == "platform", name
+        assert f"{name}_api_domain=<{name} ApiDomain>" in first, name
