@@ -241,3 +241,45 @@ def test_custom_fields_are_returned_by_id(client, migrated_db, tenants):
     assert by_id[archived]["active"] is False
     assert by_id[text]["active"] is True
     assert _call(client, "custom_fields", tenants["b"]["tenant_id"], ids=[text])["result"] == []
+
+
+def test_audience_counts_everyone_roles_and_the_people_of_locations(client, tenants, area):
+    """006 T25 (FR-006-39): broadcast audiences; only active people with a current licence."""
+    t = tenants["a"]
+    tid = t["tenant_id"]
+    everyone = _call(client, "audience", tid)
+    assert everyone["ok"] is True, everyone
+    users = set(everyone["result"]["user_ids"])
+    assert t["users"]["owner"]["id"] in users and area["people"]["lead"] in users
+    assert area["people"]["gone"] not in users and area["people"]["expired"] not in users
+    assert everyone["result"]["count"] == len(users)
+
+    role = _call(client, "audience", tid, roles=[t["roles"]["Company One editor"]])
+    assert t["users"]["scoped"]["id"] in role["result"]["user_ids"]
+    assert area["people"]["lead"] not in role["result"]["user_ids"]
+
+    # Site One sits on the area node under the region: both their people are its people.
+    site = _call(client, "audience", tid, location_ids=[t["locations"][0]])
+    assert sorted(site["result"]["user_ids"]) == sorted(
+        [area["people"]["lead"], area["people"]["area"]]
+    )
+    elsewhere = _call(client, "audience", tid, location_ids=[t["locations"][1]])
+    assert area["people"]["lead"] not in elsewhere["result"]["user_ids"]
+
+    # One person: is this user in the audience?
+    one = _call(
+        client, "audience", tid, location_ids=[t["locations"][0]], user_id=area["people"]["area"]
+    )
+    assert one["result"] == {"user_ids": [area["people"]["area"]], "count": 1}
+    out = _call(
+        client,
+        "audience",
+        tid,
+        roles=[t["roles"]["Company One editor"]],
+        user_id=area["people"]["area"],
+    )
+    assert out["result"] == {"user_ids": [], "count": 0}
+
+    # Another tenant's roles and locations match nobody there.
+    b = tenants["b"]["tenant_id"]
+    assert _call(client, "audience", b, location_ids=[t["locations"][0]])["result"]["count"] == 0

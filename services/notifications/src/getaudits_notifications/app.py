@@ -2,8 +2,8 @@
 
 All routes sit under `/api/notifications` and take the Cognito token and the platform's access
 grant for this service. T23 adds email templates; T24 distribution rules, system and custom
-notifications (the consumer is `consumer_app.py`); T25 in-app notifications, preferences, the
-delivery log and broadcasts.
+notifications (the consumer is `consumer_app.py`); T25 the person's in-app notifications,
+preferences and broadcast banner, the delivery log, channels and broadcasts.
 """
 
 from collections.abc import AsyncIterator, Callable
@@ -23,7 +23,16 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from getaudits_notifications.routes import custom, rules, system, templates
+from getaudits_notifications.internal import Platform, transport_for
+from getaudits_notifications.routes import (
+    broadcasts,
+    custom,
+    deliveries,
+    rules,
+    system,
+    templates,
+)
+from getaudits_notifications.routes import me as my_routes
 from getaudits_notifications.settings import NotificationsSettings
 
 API_PREFIX = "/api/notifications"
@@ -48,6 +57,7 @@ def create_app(
     pool: AsyncConnectionPool | None = None,
     clock: Callable[[], datetime] = utc_now,
     mail: EmailTransport | None = None,
+    platform: Platform | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -79,6 +89,10 @@ def create_app(
     if mail is None and isinstance(settings, NotificationsSettings):
         mail = transport_from_env()
     app.state.mail = mail
+    # Broadcast audiences come from the platform's internal function (T25).
+    if platform is None and isinstance(settings, NotificationsSettings):
+        platform = Platform(transport_for(settings.platform_function, settings.platform_invoke_url))
+    app.state.platform = platform or Platform(None)
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -103,7 +117,7 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
-    for module in (templates, rules, system, custom):
+    for module in (templates, rules, system, custom, deliveries, broadcasts, my_routes):
         router.include_router(module.router)
     app.include_router(router)
     return app

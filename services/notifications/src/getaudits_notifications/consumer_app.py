@@ -4,7 +4,8 @@ An SQS event source delivers, each applied once (the shared inbox) in the event'
 transaction:
 
 - `report.ready`: distribution rules send the report (FR-006-31, 33);
-- `action.changed`: the action system notifications (FR-006-34);
+- `action.changed`: the action system notifications (FR-006-34), and the action's copy that the
+  sweeper reads for overdue days and escalations (T25);
 - `occurrence.changed`: schedule missed, skipped, and audit submitted for an occurrence's
   assignees (FR-006-34);
 - `audit.submitted`: custom notifications on score and failed answers (FR-006-35).
@@ -31,6 +32,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from getaudits_notifications.internal import Platform, transport_for
 from getaudits_notifications.notices import Notifier
 from getaudits_notifications.send import Sender
+from getaudits_notifications.sweep import keep_action
 
 
 class ConsumerSettings(BaseSettings):
@@ -56,6 +58,8 @@ def make_handlers(notifier: Notifier) -> dict[str, Handler]:
         await notifier.report_ready(cur, event.tenant_id, event.id, event.data, event.at)
 
     async def action_changed(cur: AsyncCursor, event: Event) -> None:
+        # The sweeper's copy for overdue days and escalations (T25), then the system notice.
+        await keep_action(cur, event.tenant_id, event.data, event.at)
         await notifier.action_changed(cur, event.tenant_id, event.id, event.data, event.at)
 
     async def occurrence_changed(cur: AsyncCursor, event: Event) -> None:

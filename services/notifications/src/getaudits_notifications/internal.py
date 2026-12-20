@@ -68,3 +68,29 @@ class Platform:
                 503, "platform_unavailable", "The platform service cannot be reached"
             ) from exc
         return [Person(user_id=r["id"], name=r["name"], email=r.get("email")) for r in rows]
+
+    async def audience(
+        self,
+        tenant_id: str,
+        *,
+        roles: list[str] | None = None,
+        location_ids: list[str] | None = None,
+        user_id: str | None = None,
+    ) -> list[str]:
+        """Active people in a broadcast's audience (no roles and no locations: everyone); with
+        `user_id`, that person if they are in it (006 T25; FR-006-39)."""
+        if self.transport is None:
+            raise ApiError(503, "platform_unavailable", "The platform service cannot be reached")
+        args: dict[str, Any] = {
+            "roles": list(roles or []),
+            "location_ids": list(location_ids or []),
+        }
+        if user_id:
+            args["user_id"] = user_id
+        try:
+            answer = await self.transport.call("audience", tenant_id, **args)
+        except InternalCallError as exc:
+            raise ApiError(
+                503, "platform_unavailable", "The platform service cannot be reached"
+            ) from exc
+        return list(answer["user_ids"])
