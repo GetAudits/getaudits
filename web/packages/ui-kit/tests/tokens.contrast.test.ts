@@ -15,6 +15,8 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--ga-color-success-text", "--ga-color-bg"],
   ["--ga-color-text", "--ga-color-sidebar-bg"],
   ["--ga-color-sidebar-active-text", "--ga-color-sidebar-active-bg"],
+  ["--ga-color-text", "--ga-color-row-hover"],
+  ["--ga-color-link", "--ga-color-row-hover"],
 ];
 // Non-text parts (focus ring, borders of inputs) need 3:1 (WCAG 1.4.11).
 const UI_PAIRS: Array<[string, string]> = [

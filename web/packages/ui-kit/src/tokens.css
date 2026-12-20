@@ -27,6 +27,10 @@
   --ga-color-sidebar-active-bg: #dbe4fb;
   --ga-color-sidebar-active-text: #1e3a8a;
   --ga-color-overlay: rgba(15, 20, 27, 0.5);
+  --ga-color-row-hover: #f0f4fe;
+  --ga-shadow-raised: 0 1px 2px rgba(15, 20, 27, 0.06), 0 4px 12px rgba(15, 20, 27, 0.08);
+  --ga-shadow-overlay: 0 12px 32px rgba(15, 20, 27, 0.18);
+  --ga-glow-primary: 0 4px 14px rgba(29, 78, 216, 0.28);
 }
 
 [data-theme="dark"] {
@@ -52,6 +56,10 @@
   --ga-color-sidebar-active-bg: #23304a;
   --ga-color-sidebar-active-text: #dbe4ff;
   --ga-color-overlay: rgba(0, 0, 0, 0.6);
+  --ga-color-row-hover: #1c2433;
+  --ga-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --ga-shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --ga-glow-primary: 0 4px 14px rgba(143, 176, 255, 0.25);
 }
 
 :root {
@@ -69,4 +77,10 @@
   --ga-focus-ring: 0 0 0 3px var(--ga-color-focus);
   --ga-sidebar-width: 15rem;
   --ga-header-height: 3.5rem;
+  /* Motion (board item 374): short and calm; all of it stops under prefers-reduced-motion. */
+  --ga-motion-fast: 120ms;
+  --ga-motion-base: 200ms;
+  --ga-motion-slow: 480ms;
+  --ga-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ga-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }

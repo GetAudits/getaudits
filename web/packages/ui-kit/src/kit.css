@@ -1240,3 +1240,87 @@
   flex-direction: column;
   gap: var(--ga-space-1);
 }
+
+/* Motion and polish (board item 374). Durations and easings are tokens; the last block turns
+   all of it off for people who ask their system for reduced motion. */
+@keyframes ga-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ga-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes ga-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.ga-shell__main > *,
+.ga-card,
+.ga-chart,
+.ga-side-panel,
+.ga-empty-state,
+.ga-toast {
+  animation: ga-rise var(--ga-motion-slow) var(--ga-ease-out) both;
+}
+
+.ga-dialog__overlay,
+.ga-dialog,
+.ga-brand__shield {
+  animation: ga-pop var(--ga-motion-base) var(--ga-ease-spring) both;
+}
+
+.ga-dialog,
+.ga-toast {
+  box-shadow: var(--ga-shadow-overlay);
+}
+
+.ga-bar__fill {
+  transform-origin: left;
+  animation: ga-grow-x var(--ga-motion-slow) var(--ga-ease-out) both;
+}
+
+.ga-button,
+.ga-card,
+.ga-tab,
+.ga-input,
+.ga-table tbody tr,
+.ga-theme .ga-sidebar__link {
+  transition-property: background-color, border-color, box-shadow, transform, color;
+  transition-duration: var(--ga-motion-fast);
+  transition-timing-function: var(--ga-ease-out);
+}
+
+.ga-button:hover:not(:disabled),
+.ga-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ga-shadow-raised);
+}
+
+.ga-button--primary:hover:not(:disabled) {
+  box-shadow: var(--ga-glow-primary);
+}
+
+.ga-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ga-table tbody tr:hover {
+  background: var(--ga-color-row-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-theme [class*="ga-"]:not(.ga-spinner__circle):not(.ga-button__spinner) {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
