@@ -1,6 +1,6 @@
 import { Checkbox } from "@getaudits/ui-kit";
 
-export const FEATURE_LABEL: Record<string, string> = { actions: "Actions", audits: "Audits", schedules: "Schedules", reports: "Reports" };
+export const FEATURE_LABEL: Record<string, string> = { actions: "Actions", audits: "Audits", schedules: "Schedules", reports: "Reports", webhooks: "Webhooks" };
 
 export type Channel = "in_app" | "email";
 export const CHANNEL_LABEL: Record<string, string> = { in_app: "In-app", email: "Email" };

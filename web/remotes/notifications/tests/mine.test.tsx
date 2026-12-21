@@ -101,7 +101,8 @@ describe("module navigation", () => {
   it("shows every area to an administrator", async () => {
     setup(<App />);
     const nav = screen.getByRole("navigation", { name: "Notifications" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(9);
+    expect(within(nav).getAllByRole("link")).toHaveLength(10);
+    expect(within(nav).getByRole("link", { name: "Webhooks" }).getAttribute("href")).toBe("/notifications/webhooks");
     expect(within(nav).getByRole("link", { name: "Distribution rules" }).getAttribute("href")).toBe("/notifications/rules");
     await screen.findByRole("heading", { name: "My notifications" });
   });
