@@ -112,6 +112,33 @@
         "title": "AiStatusOut",
         "type": "object"
       },
+      "ChatIn": {
+        "properties": {
+          "conversationId": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversationid"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ChatIn",
+        "type": "object"
+      },
       "Compare": {
         "additionalProperties": false,
         "properties": {
@@ -1929,6 +1956,52 @@
         "summary": "Whether AI features are on for the caller's organisation",
         "tags": [
           "ai settings"
+        ]
+      }
+    },
+    "/api/copilot/chat": {
+      "post": {
+        "operationId": "chat_api_copilot_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-ndjson": {}
+            },
+            "description": "Answer events"
+          },
+          "403": {
+            "description": "No Copilot access, or AI is off"
+          },
+          "404": {
+            "description": "The conversation is not the person's"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "The allowance is used or the per person limit reached"
+          }
+        },
+        "summary": "Ask Copilot; the answer streams as JSON lines (FR-010-10, 11)",
+        "tags": [
+          "copilot"
         ]
       }
     },

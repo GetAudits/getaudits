@@ -2,13 +2,13 @@
 
 All routes sit under `/api/copilot` and take the Cognito token and the platform's access grant
 for this service. T1 serves health and `/me`; T2 the AI status and settings; T4 Create with AI;
-T6 Convert document; later tasks Copilot answers and insights.
+T6 Convert document; T7 Copilot answers; later tasks insights.
 """
 
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
@@ -16,6 +16,7 @@ from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.internal import HttpInvokeTransport, InvokeTransport
 from getaudits_shared.local_files import local_router
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
@@ -24,6 +25,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_copilot.model import ModelClient, client_for
+from getaudits_copilot.routes import chat as chat_routes
 from getaudits_copilot.routes import conversions as conversion_routes
 from getaudits_copilot.routes import drafts as draft_routes
 from getaudits_copilot.routes import settings as settings_routes
@@ -41,6 +43,15 @@ class MeOut(BaseModel):
     user_id: str
     user_name: str
     tenant_id: str
+
+
+def analytics_for(settings: CopilotSettings):
+    """The analytics internal function (AWS), its local app, or none (figures unavailable)."""
+    if settings.analytics_function:
+        return InvokeTransport(settings.analytics_function)
+    if settings.analytics_invoke_url:
+        return HttpInvokeTransport(settings.analytics_invoke_url)
+    return None
 
 
 def blob_store_for(settings: CopilotSettings) -> BlobStore | None:
@@ -65,6 +76,7 @@ def create_app(
     monthly_tokens: int | None = None,
     ai_region: str | None = None,
     blob_store: BlobStore | None = None,
+    analytics: Any = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -112,7 +124,10 @@ def create_app(
             ai_region = settings.model_region()
         if blob_store is None:
             blob_store = blob_store_for(settings)
+        if analytics is None:
+            analytics = analytics_for(settings)
     app.state.blobs = blob_store
+    app.state.analytics = analytics
     app.state.model = model
     # 0 is a real allowance (no model calls); only a missing value takes the default.
     app.state.monthly_tokens = DEFAULT_MONTHLY_TOKENS if monthly_tokens is None else monthly_tokens
@@ -139,6 +154,7 @@ def create_app(
     router.include_router(settings_routes.router)
     router.include_router(draft_routes.router)
     router.include_router(conversion_routes.router)
+    router.include_router(chat_routes.router)
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(local_router)
     app.include_router(router)

@@ -30,6 +30,10 @@ class CopilotSettings(BaseServiceSettings):
     # `uploads/` expire after a day). Without it, local runs may use a folder and an HMAC secret
     # (`GETAUDITS_LOCAL_BLOBS_*`).
     uploads_bucket: str | None = None
+    # 010 T7 (plan A13, research R10): the analytics internal function the read tools ask (AWS),
+    # or its local app (127.0.0.1 only).
+    analytics_function: str | None = None
+    analytics_invoke_url: str | None = None
     local_blobs_dir: str | None = None
     local_blobs_secret: str | None = None
 

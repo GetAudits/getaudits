@@ -185,6 +185,40 @@ def add_probe(app) -> None:
         return {"used": usage.used}
 
 
+class FakeAnalytics:
+    """The analytics internal function: `answers[op]` is a value or a function of the call's
+    arguments, or an exception to raise; every call is kept."""
+
+    def __init__(self) -> None:
+        self.answers: dict = {}
+        self.calls: list[tuple[str, str, dict]] = []
+
+    async def call(self, op: str, tenant_id: str, **args):
+        from getaudits_shared.internal import InternalCallError
+
+        self.calls.append((op, tenant_id, args))
+        if op not in self.answers:
+            if op == "people_names":
+                return []
+            raise InternalCallError(f"{op} unavailable in this test")
+        answer = self.answers[op]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer(args) if callable(answer) else answer
+
+
+@pytest.fixture(scope="session")
+def analytics_fake():
+    return FakeAnalytics()
+
+
+@pytest.fixture
+def analytics(analytics_fake):
+    analytics_fake.answers.clear()
+    analytics_fake.calls.clear()
+    return analytics_fake
+
+
 @pytest.fixture(scope="session")
 def model():
     from getaudits_copilot.model import ScriptedModelClient
@@ -193,7 +227,7 @@ def model():
 
 
 @pytest.fixture(scope="session")
-def stack(migrated_db, fake_issuer, model, tmp_path_factory):
+def stack(migrated_db, fake_issuer, model, tmp_path_factory, analytics_fake):
     """The API app on the migrated database, with the scripted model client."""
     import asyncio
 
@@ -223,6 +257,7 @@ def stack(migrated_db, fake_issuer, model, tmp_path_factory):
         monthly_tokens=10_000,
         ai_region=AI_REGION,
         blob_store=blobs,
+        analytics=analytics_fake,
     )
     add_probe(app)
     options = {"backend_options": {"loop_factory": asyncio.SelectorEventLoop}}
