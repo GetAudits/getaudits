@@ -66,6 +66,9 @@ CONFIGURATION_ROWS: tuple[Row, ...] = (
     Row("feat:policies", "policy", "Permissions", "configuration"),
     # 011 T1, FR-011-01: public API keys are managed with configuration full access.
     Row("feat:api_keys", "api_key", "API keys", "configuration"),
+    # 009 T14, FR-009-18: governance (location capture, photo stamps, date format) is set with
+    # configuration access; Full users only, like every configuration row.
+    Row("feat:governance", "governance", "Governance", "configuration"),
 )
 
 

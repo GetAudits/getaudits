@@ -4,6 +4,7 @@ from typing import Any
 
 from getaudits_platform.schemas.base import ApiModel
 from getaudits_platform.schemas.get_started import MeGetStarted
+from getaudits_platform.schemas.governance import MeGovernance
 
 
 class MeUser(ApiModel):
@@ -66,3 +67,5 @@ class MeResponse(ApiModel):
     entitlement: EntitlementOut
     # Feature 008 T4 (plan A7): whether the host sends this person to the get started page.
     get_started: MeGetStarted | None = None
+    # Feature 009 T14 (plan A10): location capture, photo stamps and the tenant's date format.
+    governance: MeGovernance | None = None

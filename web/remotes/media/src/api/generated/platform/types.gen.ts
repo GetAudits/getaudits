@@ -863,6 +863,78 @@ export type GetStartedOut = {
 };
 
 /**
+ * GovernanceIn
+ */
+export type GovernanceIn = {
+    /**
+     * Accuracy
+     */
+    accuracy: 'standard' | 'strict';
+    /**
+     * Captureatcompletion
+     */
+    captureAtCompletion: 'off' | 'optional' | 'required';
+    /**
+     * Captureatstart
+     */
+    captureAtStart: 'off' | 'optional' | 'required';
+    /**
+     * Dateformat
+     */
+    dateFormat: 'D MMM YYYY' | 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
+    /**
+     * Galleryphotodetails
+     */
+    galleryPhotoDetails: boolean;
+    /**
+     * Stampphotos
+     */
+    stampPhotos: boolean;
+};
+
+/**
+ * GovernanceOut
+ */
+export type GovernanceOut = {
+    /**
+     * Accuracy
+     */
+    accuracy: 'standard' | 'strict';
+    /**
+     * Accuracymeters
+     */
+    accuracyMeters: number;
+    /**
+     * Captureatcompletion
+     */
+    captureAtCompletion: 'off' | 'optional' | 'required';
+    /**
+     * Captureatstart
+     */
+    captureAtStart: 'off' | 'optional' | 'required';
+    /**
+     * Dateformat
+     */
+    dateFormat: 'D MMM YYYY' | 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
+    /**
+     * Galleryphotodetails
+     */
+    galleryPhotoDetails: boolean;
+    /**
+     * Stampphotos
+     */
+    stampPhotos: boolean;
+    /**
+     * Updatedat
+     */
+    updatedAt: string | null;
+    /**
+     * Updatedby
+     */
+    updatedBy: string | null;
+};
+
+/**
  * GrantOut
  */
 export type GrantOut = {
@@ -1155,6 +1227,38 @@ export type MeGetStarted = {
 };
 
 /**
+ * MeGovernance
+ *
+ * What every screen needs: capture rules for audits and the tenant's date format.
+ */
+export type MeGovernance = {
+    /**
+     * Accuracymeters
+     */
+    accuracyMeters: number;
+    /**
+     * Captureatcompletion
+     */
+    captureAtCompletion: 'off' | 'optional' | 'required';
+    /**
+     * Captureatstart
+     */
+    captureAtStart: 'off' | 'optional' | 'required';
+    /**
+     * Dateformat
+     */
+    dateFormat: 'D MMM YYYY' | 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
+    /**
+     * Galleryphotodetails
+     */
+    galleryPhotoDetails: boolean;
+    /**
+     * Stampphotos
+     */
+    stampPhotos: boolean;
+};
+
+/**
  * MeResponse
  */
 export type MeResponse = {
@@ -1164,6 +1268,7 @@ export type MeResponse = {
     companies: Array<CompanyRef>;
     entitlement: EntitlementOut;
     getStarted?: MeGetStarted | null;
+    governance?: MeGovernance | null;
     tenant: MeTenant;
     user: MeUser;
 };
@@ -3845,6 +3950,63 @@ export type RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostRespon
 };
 
 export type RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostResponse = RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostResponses[keyof RestoreDepartmentApiPlatformDepartmentsDepartmentIdRestorePostResponses];
+
+export type GetGovernanceApiPlatformGovernanceGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/governance';
+};
+
+export type GetGovernanceApiPlatformGovernanceGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: GovernanceOut;
+};
+
+export type GetGovernanceApiPlatformGovernanceGetResponse = GetGovernanceApiPlatformGovernanceGetResponses[keyof GetGovernanceApiPlatformGovernanceGetResponses];
+
+export type PutGovernanceApiPlatformGovernancePutData = {
+    body: GovernanceIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/governance';
+};
+
+export type PutGovernanceApiPlatformGovernancePutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PutGovernanceApiPlatformGovernancePutError = PutGovernanceApiPlatformGovernancePutErrors[keyof PutGovernanceApiPlatformGovernancePutErrors];
+
+export type PutGovernanceApiPlatformGovernancePutResponses = {
+    /**
+     * Successful Response
+     */
+    200: GovernanceOut;
+};
+
+export type PutGovernanceApiPlatformGovernancePutResponse = PutGovernanceApiPlatformGovernancePutResponses[keyof PutGovernanceApiPlatformGovernancePutResponses];
+
+export type ResetGovernanceApiPlatformGovernanceResetPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/governance/reset';
+};
+
+export type ResetGovernanceApiPlatformGovernanceResetPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: GovernanceOut;
+};
+
+export type ResetGovernanceApiPlatformGovernanceResetPostResponse = ResetGovernanceApiPlatformGovernanceResetPostResponses[keyof ResetGovernanceApiPlatformGovernanceResetPostResponses];
 
 export type HealthApiPlatformHealthGetData = {
     body?: never;

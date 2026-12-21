@@ -45,6 +45,7 @@ TABLE_CASES: dict[str, Case] = {
     "custom_fields": Case(key=("id",)),
     "associations": Case(key=("id",)),
     "api_keys": Case(key=("id",)),
+    "governance_settings": Case(key=("tenant_id",)),
     "idempotency_records": Case(key=("key_id", "idempotency_key")),
 }
 
@@ -150,6 +151,7 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "permissions": ["reporting:read"],
             "created_by": refs.get("user", ""),
         },
+        "governance_settings": {"tenant_id": tenant_id, "date_format": "YYYY-MM-DD"},
         "idempotency_records": {
             "tenant_id": tenant_id,
             "key_id": new_id(),
@@ -193,6 +195,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 "tags",
                 "associations",
                 "api_keys",
+                "governance_settings",
                 "idempotency_records",
             ],
         ]
