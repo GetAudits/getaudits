@@ -57,6 +57,36 @@ export type BulkResult = {
 };
 
 /**
+ * ChecklistCreateIn
+ *
+ * Details for a new checklist; `origin: "ai"` with `content` creates it from a Copilot
+ * draft, labelled AI draft until a person edits or publishes it (010 T5; FR-010-07).
+ */
+export type ChecklistCreateIn = {
+    content?: Content | null;
+    /**
+     * Departmentids
+     */
+    departmentIds?: Array<string>;
+    /**
+     * Description
+     */
+    description?: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Origin
+     */
+    origin?: 'ai' | null;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
+};
+
+/**
  * ChecklistIn
  *
  * Checklist details (not its content, which the draft API edits).
@@ -84,6 +114,10 @@ export type ChecklistIn = {
  * ChecklistOut
  */
 export type ChecklistOut = {
+    /**
+     * Aidrafted
+     */
+    aiDrafted?: boolean;
     /**
      * Archived
      */
@@ -1738,7 +1772,7 @@ export type ListChecklistsApiFormsChecklistsGetResponses = {
 export type ListChecklistsApiFormsChecklistsGetResponse = ListChecklistsApiFormsChecklistsGetResponses[keyof ListChecklistsApiFormsChecklistsGetResponses];
 
 export type CreateChecklistApiFormsChecklistsPostData = {
-    body: ChecklistIn;
+    body: ChecklistCreateIn;
     path?: never;
     query?: never;
     url: '/api/forms/checklists';

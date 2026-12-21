@@ -217,5 +217,7 @@ describe("Audit trail page", () => {
     expect(q.module).toBeUndefined();
     expect(words("audit_trail_export")).toBe("Audit trail export");
     expect(words("workflows")).toBe("Approvals");
+    expect(words("copilot")).toBe("Copilot");
+    expect(words("create_from_ai_draft")).toBe("Created from an AI draft");
   });
 });

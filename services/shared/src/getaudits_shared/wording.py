@@ -10,9 +10,11 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Iterator
 
+# Every form of the words (CodeAnt on #429: "guaranteeing" and "comply" were missed): comply,
+# compliant, compliance; certify, certified, certifying, certificate, certification; accredit,
+# accredited, accreditation; guarantee, guaranteed, guaranteeing.
 CLAIM_WORDS = re.compile(
-    r"\b(complian(?:t|ce)|certif(?:y|ied|ies|ication|icate)|accredit(?:ed|ation)?|"
-    r"guarantee(?:s|d)?)\b",
+    r"\b(compl(?:y|ies|ied|ying|ian\w*)|certif\w*|accredit\w*|guarantee\w*)\b",
     re.IGNORECASE,
 )
 OTHER_PRODUCT = re.compile(r"g[o]audit", re.IGNORECASE)
