@@ -87,7 +87,7 @@ These modules were shown in the demo and the older admin portal and the product 
 
 - **FR-009-35** Governance offers sign-in methods per tenant: email and password (default), and mobile number with a one-time code. An owner turns each on or off; at least one stays on. Users sign in at a tenant specific address (the tenant code), so the right methods show.
 - **FR-009-36** Mobile and one-time code: a 6 digit code sent by SMS, valid 5 minutes, at most 5 attempts per code and 5 codes per hour per number; users need a verified mobile number on their profile (002 users gain mobile and its verification).
-- **FR-009-37** Governance sets password expiry for its email and password users (off, 90 or 180 days) with a forced change at the next sign in. Minimum password length and lockout after failed attempts follow the sign-in service's rules for every tenant (plan A17) and are shown read only, so the page never offers a setting that does nothing.
+- **FR-009-37** Governance sets password expiry for its email and password users (off, 90 or 180 days) with a forced change at the next sign in. Minimum password length follows the sign-in service's rule for every tenant (plan A17) and is shown read only. The sign-in service has no lockout setting (research R14), so governance shows none; one-time codes have their own limits (FR-009-36). The page never offers a setting that does nothing.
 
 ### Group 6: people seen and group audits
 
