@@ -106,7 +106,8 @@ export async function saveTrailCsv(apiClient: ApiClient, f: TrailFilters): Promi
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Later, not at once: revoking straight after the click can cancel the download.
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 const WORDS: Record<string, string> = {

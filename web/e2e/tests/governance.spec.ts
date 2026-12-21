@@ -28,7 +28,7 @@ test("a saved date format shows on every date, and the change is in the audit tr
 
   // The session carries the format; after a reload every kit date uses it.
   await page.reload();
-  await expect(page.getByText(/^Last saved \d{4}-\d{2}-\d{2} \d{2}:\d{2}/)).toBeVisible(SLOW);
+  await expect(page.getByText(/^Last saved \d{4}-\d{2}-\d{2}, \d{2}:\d{2}/)).toBeVisible(SLOW);
 
   await page.goto("/configuration/audit-trail");
   await expect(page.getByRole("heading", { name: "Audit trail" })).toBeVisible();
@@ -41,7 +41,7 @@ test("a saved date format shows on every date, and the change is in the audit tr
   await expect(row).toBeVisible(SLOW);
   await expect(row).toContainText("Configuration");
   await expect(row).toContainText(/date format/i);
-  await expect(row.getByRole("cell").first()).toHaveText(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+  await expect(row.getByRole("cell").first()).toHaveText(/^\d{4}-\d{2}-\d{2}, \d{2}:\d{2}/);
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export CSV" }).click();
