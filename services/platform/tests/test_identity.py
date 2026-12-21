@@ -91,7 +91,7 @@ def test_cognito_existing_user_maps_to_identity_exists(cognito):
 
 def test_cognito_other_errors_map_to_identity_unavailable(cognito):
     ident, stub = cognito
-    stub.add_client_error("admin_disable_user", service_error_code="TooManyRequestsException")
+    stub.add_client_error("admin_disable_user", service_error_code="InternalErrorException")
     with pytest.raises(IdentityError) as err:
         ident.disable(email="p@example.test")
     assert err.value.code == "identity_unavailable"

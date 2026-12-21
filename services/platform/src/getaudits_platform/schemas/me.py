@@ -20,6 +20,10 @@ class MeUser(ApiModel):
     hierarchy_node_id: str | None
     # 009 T18: the account Owner sees billing and the renewal banner.
     is_owner: bool = False
+    # 009 T29 (FR-009-36, 37): a verified mobile signs in by code; an expired password is changed
+    # before anything else.
+    mobile_verified: bool = False
+    must_change_password: bool = False
 
 
 class MeTenant(ApiModel):

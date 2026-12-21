@@ -30,11 +30,13 @@ from getaudits_platform.routes import (
     hierarchy,
     locations,
     me,
+    my_sign_in,
     notification_picks,
     policies,
     preview,
     roles,
     schedule_picks,
+    sign_in,
     tags,
     users,
     workflow_picks,
@@ -47,7 +49,9 @@ from getaudits_platform.settings import (
     gateway_keys_from,
     grant_signer_from,
     identity_from,
+    sms_from,
 )
+from getaudits_platform.sms import SmsSender
 
 API_PREFIX = "/api/platform"
 
@@ -63,6 +67,7 @@ def create_app(
     billing: BillingSetup | None = None,
     mail: EmailTransport | None = None,
     support_email: str | None = None,
+    sms: SmsSender | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -98,6 +103,8 @@ def create_app(
     )
     # 009 T18: Razorpay and the plan catalogue; email for Contact support (008 plan A5).
     app.state.billing = billing if billing is not None else billing_from(settings)
+    # 009 T29: text messages for mobile codes; None when SMS is not set up.
+    app.state.sms = sms if sms is not None else sms_from(settings)
     app.state.mail = mail if mail is not None else (transport_from_env() if settings else None)
     app.state.support_email = support_email or (
         settings.support_email if isinstance(settings, PlatformSettings) else None
@@ -115,6 +122,8 @@ def create_app(
         return {"status": "ok"}
 
     router.include_router(me.router)
+    router.include_router(sign_in.router)
+    router.include_router(my_sign_in.router)
     router.include_router(get_started.router)
     router.include_router(billing_routes.router)
     router.include_router(governance.router)

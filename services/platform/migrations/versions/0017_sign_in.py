@@ -150,8 +150,7 @@ def downgrade() -> None:
     op.execute("DROP TABLE platform.mobile_codes")
     op.execute("DROP INDEX platform.users_by_mobile")
     op.execute(
-        "ALTER TABLE platform.users DROP COLUMN password_changed_at,"
-        " DROP COLUMN mobile_verified_at"
+        "ALTER TABLE platform.users DROP COLUMN password_changed_at, DROP COLUMN mobile_verified_at"
     )
     op.execute(
         "ALTER TABLE platform.governance_settings DROP CONSTRAINT governance_one_sign_in_method,"

@@ -12,6 +12,7 @@ from getaudits_platform.api_keys import ApiGatewayKeys, GatewayKeys, NoGatewayKe
 from getaudits_platform.billing import Catalogue, parse_catalogue
 from getaudits_platform.identity import CognitoIdentity, FakeIdentity, IdentityProvider
 from getaudits_platform.razorpay import Provider, Razorpay
+from getaudits_platform.sms import FakeSms, SmsSender, SnsSms
 
 log = logging.getLogger(__name__)
 
@@ -20,6 +21,15 @@ class PlatformSettings(BaseServiceSettings):
     user_pool_id: str = ""
     identity: str = "cognito"  # "cognito" or "fake" (local stack and tests only)
     fake_identity_log: str = ""
+    # 009 T29 (plan A17): the local fake issuer that mints tokens for code sign-ins.
+    fake_issuer_url: str = ""
+    # 009 T29: text messages for mobile codes. "sns" in AWS once the runbook's SMS steps are done,
+    # "fake" on the local stack and in tests, empty when SMS is not set up (mobile sign-in off).
+    sms: str = ""
+    fake_sms_log: str = ""
+    sms_sender_id: str = ""
+    sms_entity_id: str = ""
+    sms_template_id: str = ""
     # Access grants (003 plan A4): "kms" in AWS, "local" with a PEM key file on the local stack.
     access_signer: str = ""
     access_key_file: str = ""
@@ -47,13 +57,32 @@ def identity_from(settings: BaseServiceSettings | None) -> IdentityProvider | No
         return None
     if settings.identity == "fake":
         return FakeIdentity(
-            Path(settings.fake_identity_log) if settings.fake_identity_log else None
+            Path(settings.fake_identity_log) if settings.fake_identity_log else None,
+            issuer_url=settings.fake_issuer_url,
         )
     if settings.user_pool_id:
         import boto3
 
         client = boto3.client("cognito-idp", region_name=settings.region)
         return CognitoIdentity(client, settings.user_pool_id)
+    return None
+
+
+def sms_from(settings: BaseServiceSettings | None) -> SmsSender | None:
+    """The SMS sender the settings ask for, or None when SMS is not set up."""
+    if not isinstance(settings, PlatformSettings):
+        return None
+    if settings.sms == "fake":
+        return FakeSms(Path(settings.fake_sms_log) if settings.fake_sms_log else None)
+    if settings.sms == "sns":
+        import boto3
+
+        return SnsSms(
+            boto3.client("sns", region_name=settings.region),
+            sender_id=settings.sms_sender_id,
+            entity_id=settings.sms_entity_id,
+            template_id=settings.sms_template_id,
+        )
     return None
 
 

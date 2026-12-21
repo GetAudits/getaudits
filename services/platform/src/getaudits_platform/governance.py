@@ -4,6 +4,7 @@ A tenant without a stored row uses DEFAULTS; Reset to defaults stores them. The 
 the internal `governance` operation all read through `read_governance`.
 """
 
+from datetime import datetime, timedelta
 from typing import Any
 
 from psycopg import AsyncCursor
@@ -49,13 +50,30 @@ async def read_governance(cur: AsyncCursor) -> dict[str, Any]:
     return out
 
 
-def me_fields(settings: dict[str, Any]) -> dict[str, Any]:
-    keys = (
-        "capture_at_start",
-        "capture_at_completion",
-        "stamp_photos",
-        "gallery_photo_details",
-        "accuracy_meters",
-        "date_format",
+def password_expired(settings: dict[str, Any], changed_at: datetime, now: datetime) -> bool:
+    """FR-009-37: a password older than the tenant's expiry must be changed before going on.
+    Only where people sign in with a password; off (0 days) never expires."""
+    days = settings["password_expiry_days"]
+    return (
+        bool(settings["password_sign_in"]) and days > 0 and changed_at + timedelta(days=days) <= now
     )
+
+
+# What audits apply (the platform internal `governance` operation, 009 plan A10).
+AUDIT_FIELDS = (
+    "capture_at_start",
+    "capture_at_completion",
+    "stamp_photos",
+    "gallery_photo_details",
+    "accuracy_meters",
+    "date_format",
+)
+
+
+def audit_fields(settings: dict[str, Any]) -> dict[str, Any]:
+    return {key: settings[key] for key in AUDIT_FIELDS}
+
+
+def me_fields(settings: dict[str, Any]) -> dict[str, Any]:
+    keys = (*AUDIT_FIELDS, "password_sign_in", "mobile_sign_in", "min_password_length")
     return {key: settings[key] for key in keys}

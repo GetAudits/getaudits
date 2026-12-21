@@ -58,3 +58,7 @@ class MeGovernance(ApiModel):
     gallery_photo_details: bool
     accuracy_meters: int
     date_format: DateFormat
+    # 009 T29: how people sign in here, and the password rule the change password screen shows.
+    password_sign_in: bool = True
+    mobile_sign_in: bool = False
+    min_password_length: int = 10

@@ -3,11 +3,18 @@
 `CognitoIdentity` calls the Cognito admin operations through boto3 (research R3, R4). `FakeIdentity`
 keeps accounts in memory, and can append each invitation to a JSON lines file so the local stack
 and end-to-end tests can read it. Both are synchronous; routes call them in a worker thread.
+
+009 T29 (plan A17) adds two calls. `sign_in_with_proof` finishes a mobile code sign-in: the
+platform has checked the code and answers Cognito's custom challenge with a one-time proof that
+the verify trigger redeems. `change_password` changes a signed-in person's own password with their
+access token, so Cognito checks the current one.
 """
 
 import json
 import threading
+import urllib.request
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -15,7 +22,8 @@ from botocore.exceptions import ClientError
 
 
 class IdentityError(Exception):
-    """`code` is one of identity_exists, identity_not_found, identity_unavailable."""
+    """`code` is one of identity_exists, identity_not_found, identity_unavailable,
+    identity_refused (a wrong password or proof), identity_weak_password, identity_busy."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -33,11 +41,41 @@ class IdentityProvider(Protocol):
 
     def enable(self, *, email: str) -> None: ...
 
+    def sign_in_with_proof(
+        self, *, email: str, subject: str, proof: str, client_id: str
+    ) -> "Tokens": ...
+
+    def change_password(self, *, access_token: str, previous: str, proposed: str) -> None: ...
+
+
+@dataclass(frozen=True)
+class Tokens:
+    id_token: str
+    access_token: str
+    refresh_token: str
+    expires_in: int
+
+
+def _post_local(url: str, body: dict[str, Any]) -> dict[str, Any]:
+    if not url.startswith(("http://127.0.0.1:", "http://localhost:")):
+        raise IdentityError("identity_unavailable", "The fake issuer must be on this machine")
+    request = urllib.request.Request(  # noqa: S310  (this machine only, checked above)
+        url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(request, timeout=10) as answer:  # noqa: S310  (as above)
+        return json.loads(answer.read())
+
 
 class FakeIdentity:
-    def __init__(self, log_path: Path | None = None) -> None:
+    """Accounts in memory. Code sign-ins mint a token from the local fake issuer when one is
+    given (local stack), else return placeholder tokens (unit tests)."""
+
+    def __init__(self, log_path: Path | None = None, issuer_url: str = "") -> None:
         self.users: dict[str, dict[str, Any]] = {}
+        self.passwords: dict[str, str] = {}
+        self.proofs: list[dict[str, str]] = []
         self._log_path = log_path
+        self._issuer_url = issuer_url
         self._lock = threading.Lock()
 
     def _log(self, event: dict[str, Any]) -> None:
@@ -72,11 +110,39 @@ class FakeIdentity:
         with self._lock:
             self._get(email)["enabled"] = True
 
+    def sign_in_with_proof(self, *, email: str, subject: str, proof: str, client_id: str) -> Tokens:
+        with self._lock:
+            self.proofs.append({"email": email, "proof": proof, "client_id": client_id})
+        if self._issuer_url:
+            access = _post_local(f"{self._issuer_url}/token", {"sub": subject})["access_token"]
+            return Tokens(access, access, f"fake-refresh-{uuid.uuid4().hex}", 3600)
+        return Tokens(f"fake-id-{subject}", f"fake-access-{subject}", "fake-refresh", 3600)
+
+    def change_password(self, *, access_token: str, previous: str, proposed: str) -> None:
+        with self._lock:
+            if self.passwords.get(access_token, previous) != previous:
+                raise IdentityError("identity_refused", "The current password is wrong")
+            if len(proposed) < 10:
+                raise IdentityError("identity_weak_password", "The new password is too weak")
+            self.passwords[access_token] = proposed
+
 
 _KNOWN_ERRORS = {
     "UsernameExistsException": "identity_exists",
     "UserNotFoundException": "identity_not_found",
+    "NotAuthorizedException": "identity_refused",
+    "InvalidPasswordException": "identity_weak_password",
+    "LimitExceededException": "identity_busy",
+    "TooManyRequestsException": "identity_busy",
 }
+
+
+def _error(exc: ClientError) -> IdentityError:
+    code = exc.response.get("Error", {}).get("Code", "")
+    return IdentityError(
+        _KNOWN_ERRORS.get(code, "identity_unavailable"),
+        "The sign-in service refused or failed the request",
+    )
 
 
 class CognitoIdentity:
@@ -88,11 +154,7 @@ class CognitoIdentity:
         try:
             return getattr(self._client, operation)(UserPoolId=self._pool, **params)
         except ClientError as exc:
-            code = exc.response.get("Error", {}).get("Code", "")
-            raise IdentityError(
-                _KNOWN_ERRORS.get(code, "identity_unavailable"),
-                "The sign-in service refused or failed the request",
-            ) from exc
+            raise _error(exc) from exc
 
     def invite(self, *, email: str, first_name: str, last_name: str, tenant_id: str) -> str:
         result = self._call(
@@ -121,3 +183,41 @@ class CognitoIdentity:
 
     def enable(self, *, email: str) -> None:
         self._call("admin_enable_user", Username=email)
+
+    def sign_in_with_proof(self, *, email: str, subject: str, proof: str, client_id: str) -> Tokens:
+        # Marked as the mobile flow for the pre-authentication trigger (research R14 (d)).
+        started = self._call(
+            "admin_initiate_auth",
+            ClientId=client_id,
+            AuthFlow="CUSTOM_AUTH",
+            AuthParameters={"USERNAME": email},
+            ClientMetadata={"flow": "mobile"},
+        )
+        if started.get("ChallengeName") != "CUSTOM_CHALLENGE":
+            raise IdentityError("identity_unavailable", "The sign-in service sent no challenge")
+        answered = self._call(
+            "admin_respond_to_auth_challenge",
+            ClientId=client_id,
+            ChallengeName="CUSTOM_CHALLENGE",
+            Session=started["Session"],
+            ChallengeResponses={"USERNAME": email, "ANSWER": proof},
+            ClientMetadata={"flow": "mobile"},
+        )
+        result = answered.get("AuthenticationResult")
+        if not result:
+            raise IdentityError("identity_refused", "The sign-in service did not accept the code")
+        return Tokens(
+            id_token=result["IdToken"],
+            access_token=result["AccessToken"],
+            refresh_token=result["RefreshToken"],
+            expires_in=int(result["ExpiresIn"]),
+        )
+
+    def change_password(self, *, access_token: str, previous: str, proposed: str) -> None:
+        # Cognito checks the current password; needs the aws.cognito.signin.user.admin scope.
+        try:
+            self._client.change_password(
+                AccessToken=access_token, PreviousPassword=previous, ProposedPassword=proposed
+            )
+        except ClientError as exc:
+            raise _error(exc) from exc

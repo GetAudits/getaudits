@@ -10,7 +10,7 @@ from getaudits_shared.entitlement import visible_company_ids
 from getaudits_platform.billing import read_only, read_plan, renewal_notice
 from getaudits_platform.context import request_context
 from getaudits_platform.entitlements import active_companies, load_roles
-from getaudits_platform.governance import me_fields, read_governance
+from getaudits_platform.governance import me_fields, password_expired, read_governance
 from getaudits_platform.routes.get_started import me_get_started
 from getaudits_platform.schemas.billing import MeBilling
 from getaudits_platform.schemas.governance import MeGovernance
@@ -61,6 +61,8 @@ async def get_me(
             tags=list(user["tags"] or []),
             hierarchy_node_id=user["hierarchy_node_id"],
             is_owner=bool(user["is_owner"]),
+            mobile_verified=user["mobile_verified_at"] is not None,
+            must_change_password=password_expired(governance, user["password_changed_at"], now),
         ),
         tenant=MeTenant(id=tenant["id"], name=tenant["name"], code=tenant["code"]),
         companies=[

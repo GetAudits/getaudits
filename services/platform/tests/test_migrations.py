@@ -30,6 +30,7 @@ TABLES = {
     "subscriptions",
     "payment_events",
     "billing_profiles",
+    "mobile_codes",
 }
 
 
