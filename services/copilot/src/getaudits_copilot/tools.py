@@ -128,8 +128,8 @@ class TooManyIdsError(ValueError):
 
 def query_of(args: dict[str, Any]) -> dict[str, list[str]]:
     """The tool's filters as analytics page query parameters (also the figure link's). More than
-    MAX_IDS ids in one filter raises TooManyIdsError rather than reading figures for only some of them
-    (CodeAnt on #432)."""
+    MAX_IDS ids in one filter raises TooManyIdsError rather than reading figures for only some
+    of them (CodeAnt on #432)."""
     query: dict[str, list[str]] = {}
     for key in ("from", "to"):
         value = args.get(key)
