@@ -138,6 +138,8 @@ class _Builder:
             ["Audit date", f"{h.audit_date.day} {h.audit_date:%B %Y}"],
             ["Submitted", f"{_local(h.submitted_local, self.zone)} ({self.zone})"],
             ["Auditor", h.auditor_name],
+            *([["Person seen", h.person_seen_name]] if h.person_seen_name else []),
+            *([["Group audit", h.group_name]] if h.group_name else []),
             [
                 "Score",
                 f"{s.score:g} of {s.max_score:g} ({_pct(s.percentage)}), {s.rating_label}",

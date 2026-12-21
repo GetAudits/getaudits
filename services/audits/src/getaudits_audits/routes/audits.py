@@ -44,7 +44,8 @@ AUDIT_COLUMNS = (
     " a.occurrence_id, a.auditor_id, a.auditor_name, a.audit_date, a.revision, a.score,"
     " a.max_score, a.percentage, a.failed_count, a.setup, a.answers, a.started_at,"
     " a.submitted_at, a.submitted_by_name, a.reopened_count, a.updated_at, a.approval_status,"
-    " a.start_position, a.submit_position"
+    " a.start_position, a.submit_position, a.person_seen_id, a.person_seen_name, a.group_id,"
+    " a.group_ref, a.group_name"
 )
 
 
@@ -152,6 +153,11 @@ def to_out(row: dict[str, Any], attachments: list[AttachmentOut] | None = None) 
         approval_status=row["approval_status"],
         start_position=row.get("start_position"),
         submit_position=row.get("submit_position"),
+        person_seen_id=row.get("person_seen_id"),
+        person_seen_name=row.get("person_seen_name"),
+        group_id=row.get("group_id"),
+        group_ref=row.get("group_ref"),
+        group_name=row.get("group_name"),
         content=row["content"],
         attachments=attachments or [],
     )
@@ -190,7 +196,8 @@ async def startable(ctx: Context) -> list[StartableChecklist]:
     ctx.require(CREATE)
     await ctx.cur.execute(
         sql.SQL(
-            "SELECT c.id, c.name, c.department_ids, c.tag_ids, c.version_id, v.number"
+            "SELECT c.id, c.name, c.department_ids, c.tag_ids, c.version_id, v.number,"
+            " coalesce(v.content->>'personSeen', 'off') AS person_seen"
             " FROM audits.checklists c JOIN audits.checklist_versions v"
             " ON v.tenant_id = c.tenant_id AND v.version_id = c.version_id"
             " WHERE c.status = 'active' AND c.in_use AND {} ORDER BY lower(c.name), c.id"
@@ -204,9 +211,179 @@ async def startable(ctx: Context) -> list[StartableChecklist]:
             tag_ids=list(r["tag_ids"]),
             version_id=r["version_id"],
             version_number=r["number"],
+            person_seen=person_seen_setting(r["person_seen"]),
         )
         for r in await ctx.cur.fetchall()
     ]
+
+
+def person_seen_setting(value: Any) -> str:
+    """The checklist's person seen setting; anything else reads as off (FR-009-26)."""
+    return value if value in ("optional", "required") else "off"
+
+
+async def startable_checklist(ctx: AuditsContext, checklist_id: str) -> dict[str, Any]:
+    """The checklist's current published version, or 422 when audits cannot use it."""
+    await ctx.cur.execute(
+        "SELECT c.id, c.name, c.department_ids, c.tag_ids, c.version_id, v.number, v.content"
+        " FROM audits.checklists c JOIN audits.checklist_versions v"
+        " ON v.tenant_id = c.tenant_id AND v.version_id = c.version_id"
+        " WHERE c.id = %s AND c.status = 'active' AND c.in_use",
+        (checklist_id,),
+    )
+    checklist = await ctx.cur.fetchone()
+    if checklist is None:
+        raise ApiError(
+            422,
+            "checklist_not_available",
+            "This checklist is not published or not available for audits",
+            {"field": "checklistId", "checklistId": checklist_id},
+        )
+    return checklist
+
+
+async def person_seen(
+    ctx: AuditsContext, person_id: str | None, location_id: str, setting: str
+) -> tuple[str | None, str | None]:
+    """The person seen to record (id, name), checked against the checklist's setting and the
+    location (FR-009-26): an active person listed for every location or for this one."""
+    if setting == "off" or not person_id:
+        if setting == "required":
+            raise ApiError(
+                422, "person_seen_required", "Choose the person seen", {"field": "personSeenId"}
+            )
+        return None, None
+    await ctx.cur.execute(
+        "SELECT id, name FROM audits.people_seen WHERE id = %s AND status = 1"
+        " AND (cardinality(location_ids) = 0 OR %s = ANY(location_ids))",
+        (person_id, location_id),
+    )
+    row = await ctx.cur.fetchone()
+    if row is None:
+        raise ApiError(
+            422,
+            "person_seen_not_available",
+            "This person is archived or not listed for this location",
+            {"field": "personSeenId"},
+        )
+    return row["id"], row["name"]
+
+
+async def begin(
+    ctx: AuditsContext,
+    *,
+    body: StartIn,
+    time_zone: str,
+    checklist: dict[str, Any],
+    auditor_id: str,
+    auditor_name: str,
+    audit_date: Any,
+    position: dict[str, Any] | None,
+    person: tuple[str | None, str | None],
+    group: tuple[str, str, str] | None = None,
+) -> str:
+    """Inserts one audit with its log row and `audit.started` event; returns its id.
+
+    `group` is (group id, group name, group reference) when a group audit started it.
+    """
+    content = Content.model_validate(checklist["content"])
+    score = result(content, {})
+    audit_id = new_id()
+    row = {
+        "id": audit_id,
+        "report_no": await next_report_no(ctx),
+        "occurrence_id": body.occurrence_id,
+    }
+    group_id, group_name, group_ref = group or (None, None, None)
+    await ctx.cur.execute(
+        "INSERT INTO audits.audits (id, tenant_id, report_no, company_id, company_name,"
+        " location_id, location_code, location_name, time_zone, checklist_id, checklist_name,"
+        " department_ids, tag_ids, version_id, version_number, occurrence_id, auditor_id,"
+        " auditor_name, audit_date, setup, score, max_score, percentage, failed_count,"
+        " started_at, started_by, created_at, updated_at, start_position, person_seen_id,"
+        " person_seen_name, group_id, group_name, group_ref) VALUES (%s, %s, %s, %s, %s, %s,"
+        " %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
+        " %s, %s, %s, %s, %s, %s, %s)",
+        (
+            audit_id,
+            ctx.tenant_id,
+            row["report_no"],
+            body.company_id,
+            body.company_name,
+            body.location.id,
+            body.location.code,
+            body.location.name,
+            time_zone,
+            checklist["id"],
+            checklist["name"],
+            list(checklist["department_ids"]),
+            list(checklist["tag_ids"]),
+            checklist["version_id"],
+            checklist["number"],
+            body.occurrence_id,
+            auditor_id,
+            auditor_name,
+            audit_date,
+            Jsonb([s.model_dump(by_alias=True) for s in body.setup]),
+            score["score"],
+            score["max_score"],
+            score["percentage"],
+            score["failed_count"],
+            ctx.now,
+            ctx.user_id,
+            ctx.now,
+            ctx.now,
+            Jsonb(position) if position else None,
+            person[0],
+            person[1],
+            group_id,
+            group_name,
+            group_ref,
+        ),
+    )
+    await log(
+        ctx,
+        "start",
+        audit_id,
+        {
+            "reportNo": row["report_no"],
+            "checklistId": checklist["id"],
+            "versionNumber": checklist["number"],
+            "locationId": body.location.id,
+            "auditorId": auditor_id,
+            "occurrenceId": body.occurrence_id,
+            "positionCaptured": position is not None,
+            "personSeenId": person[0],
+            "groupId": group_id,
+            "groupRef": group_ref,
+        },
+    )
+    # 007 plan A19: analytics keeps an in progress row, so the event says what the audit is.
+    started = {
+        "report_no": row["report_no"],
+        "checklist_id": checklist["id"],
+        "checklist_name": checklist["name"],
+        "version_id": checklist["version_id"],
+        "version_number": checklist["number"],
+        "department_ids": list(checklist["department_ids"]),
+        "tag_ids": list(checklist["tag_ids"]),
+        "company_id": body.company_id,
+        "company_name": body.company_name,
+        "location_id": body.location.id,
+        "location_name": body.location.name,
+        "time_zone": time_zone,
+        "audit_date": audit_date.isoformat(),
+        "auditor_id": auditor_id,
+        "auditor_name": auditor_name,
+        "started_at": ctx.now.isoformat(),
+        # 009 T21 (FR-009-26, 28): the person seen is an analytics filter.
+        "person_seen_id": person[0],
+        "person_seen_name": person[1],
+        "group_ref": group_ref,
+        "group_name": group_name,
+    }
+    await event(ctx, "audit.started", row, started)
+    return audit_id
 
 
 async def next_report_no(ctx: AuditsContext) -> str:
@@ -235,21 +412,7 @@ async def start_audit(body: StartIn, ctx: Context, request: Request) -> AuditOut
         raise ApiError(
             422, "invalid_time_zone", "Unknown time zone", {"field": "location.timeZone"}
         ) from exc
-    await ctx.cur.execute(
-        "SELECT c.name, c.department_ids, c.tag_ids, c.version_id, v.number, v.content"
-        " FROM audits.checklists c JOIN audits.checklist_versions v"
-        " ON v.tenant_id = c.tenant_id AND v.version_id = c.version_id"
-        " WHERE c.id = %s AND c.status = 'active' AND c.in_use",
-        (body.checklist_id,),
-    )
-    checklist = await ctx.cur.fetchone()
-    if checklist is None:
-        raise ApiError(
-            422,
-            "checklist_not_available",
-            "This checklist is not published or not available for audits",
-            {"field": "checklistId"},
-        )
+    checklist = await startable_checklist(ctx, body.checklist_id)
     ctx.require_covered(
         CREATE,
         body.company_id,
@@ -268,88 +431,20 @@ async def start_audit(body: StartIn, ctx: Context, request: Request) -> AuditOut
     position = governance.checked(
         await governance.rules(request, ctx.tenant_id), "start", body.position
     )
-    content = Content.model_validate(checklist["content"])
-    score = result(content, {})
-    audit_id = new_id()
-    row = {
-        "id": audit_id,
-        "report_no": await next_report_no(ctx),
-        "occurrence_id": body.occurrence_id,
-    }
-    await ctx.cur.execute(
-        "INSERT INTO audits.audits (id, tenant_id, report_no, company_id, company_name,"
-        " location_id, location_code, location_name, time_zone, checklist_id, checklist_name,"
-        " department_ids, tag_ids, version_id, version_number, occurrence_id, auditor_id,"
-        " auditor_name, audit_date, setup, score, max_score, percentage, failed_count,"
-        " started_at, started_by, created_at, updated_at, start_position) VALUES (%s, %s, %s,"
-        " %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
-        " %s, %s, %s, %s, %s)",
-        (
-            audit_id,
-            ctx.tenant_id,
-            row["report_no"],
-            body.company_id,
-            body.company_name,
-            body.location.id,
-            body.location.code,
-            body.location.name,
-            time_zone,
-            body.checklist_id,
-            checklist["name"],
-            list(checklist["department_ids"]),
-            list(checklist["tag_ids"]),
-            checklist["version_id"],
-            checklist["number"],
-            body.occurrence_id,
-            auditor_id,
-            auditor_name,
-            audit_date,
-            Jsonb([s.model_dump(by_alias=True) for s in body.setup]),
-            score["score"],
-            score["max_score"],
-            score["percentage"],
-            score["failed_count"],
-            ctx.now,
-            ctx.user_id,
-            ctx.now,
-            ctx.now,
-            Jsonb(position) if position else None,
-        ),
-    )
-    await log(
+    # 009 T21 (FR-009-26): the person seen, as the checklist asks.
+    setting = person_seen_setting((checklist["content"] or {}).get("personSeen"))
+    person = await person_seen(ctx, body.person_seen_id, body.location.id, setting)
+    audit_id = await begin(
         ctx,
-        "start",
-        audit_id,
-        {
-            "reportNo": row["report_no"],
-            "checklistId": body.checklist_id,
-            "versionNumber": checklist["number"],
-            "locationId": body.location.id,
-            "auditorId": auditor_id,
-            "occurrenceId": body.occurrence_id,
-            "positionCaptured": position is not None,
-        },
+        body=body,
+        time_zone=time_zone,
+        checklist=checklist,
+        auditor_id=auditor_id,
+        auditor_name=auditor_name,
+        audit_date=audit_date,
+        position=position,
+        person=person,
     )
-    # 007 plan A19: analytics keeps an in progress row, so the event says what the audit is.
-    started = {
-        "report_no": row["report_no"],
-        "checklist_id": body.checklist_id,
-        "checklist_name": checklist["name"],
-        "version_id": checklist["version_id"],
-        "version_number": checklist["number"],
-        "department_ids": list(checklist["department_ids"]),
-        "tag_ids": list(checklist["tag_ids"]),
-        "company_id": body.company_id,
-        "company_name": body.company_name,
-        "location_id": body.location.id,
-        "location_name": body.location.name,
-        "time_zone": time_zone,
-        "audit_date": audit_date.isoformat(),
-        "auditor_id": auditor_id,
-        "auditor_name": auditor_name,
-        "started_at": ctx.now.isoformat(),
-    }
-    await event(ctx, "audit.started", row, started)
     return await full(ctx, audit_id)
 
 

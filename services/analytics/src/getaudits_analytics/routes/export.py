@@ -240,6 +240,7 @@ def _filters_record(filters: Filters) -> dict[str, Any]:
         "locationTag": list(filters.location_tag_ids),
         "field": [{"id": f.field_id, "values": list(f.values)} for f in filters.fields],
         "failedOnly": filters.failed_only,
+        "personSeen": list(filters.person_seen_ids),
     }
 
 

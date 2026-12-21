@@ -112,6 +112,9 @@ class Header(_Camel):
     submitted_local: datetime
     auditor_name: str
     submitted_by_name: str | None
+    # 009 T21 (FR-009-26, 28): the person seen and the group audit, when the audit has them.
+    person_seen_name: str | None = None
+    group_name: str | None = None
 
 
 class ScoreOut(_Camel):
@@ -407,6 +410,8 @@ async def build_report(
         submitted_local=submitted_at.astimezone(_zone(zone)),
         auditor_name=audit["auditorName"],
         submitted_by_name=audit.get("submittedByName"),
+        person_seen_name=audit.get("personSeenName"),
+        group_name=audit.get("groupName"),
     )
     rating = audit["rating"]
     score = ScoreOut(

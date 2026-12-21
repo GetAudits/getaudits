@@ -123,6 +123,7 @@ def audit_where(
         ("company_id", filters.company_ids),
         ("checklist_id", filters.checklist_ids),
         ("location_id", filters.location_ids),
+        ("person_seen_id", filters.person_seen_ids),
     ):
         if ids:
             parts.append(

@@ -55,9 +55,10 @@ async def apply_started(cur: AsyncCursor, event: Event) -> None:
         "INSERT INTO analytics.audit_facts (tenant_id, audit_id, status, report_no, company_id,"
         " company_name, location_id, location_name, checklist_id, checklist_name, version_id,"
         " version_number, department_ids, checklist_tag_ids, auditor_id, auditor_name,"
-        " audit_date, time_zone, started_at, occurrence_id, changed_at)"
+        " audit_date, time_zone, started_at, occurrence_id, changed_at, person_seen_id,"
+        " person_seen_name)"
         " VALUES (%s, %s, 'in_progress', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
-        " %s, %s, %s, %s, %s)"
+        " %s, %s, %s, %s, %s, %s, %s)"
         # Only an in progress row is refreshed; a submitted one is never turned back.
         " ON CONFLICT (tenant_id, audit_id) DO UPDATE SET changed_at = excluded.changed_at"
         " WHERE analytics.audit_facts.status = 'in_progress'"
@@ -83,6 +84,9 @@ async def apply_started(cur: AsyncCursor, event: Event) -> None:
             _when(d.get("started_at")),
             d.get("occurrence_id"),
             event.at,
+            # 009 T21 (FR-009-26): the person seen, a filter.
+            d.get("person_seen_id"),
+            d.get("person_seen_name"),
         ),
     )
 
@@ -216,7 +220,8 @@ async def apply_submitted(cur: AsyncCursor, event: Event, read: ReadAudit) -> No
         " auditor_name, audit_date, time_zone, started_at, submitted_at, occurrence_id,"
         " percentage, score, max_score, rating, failed_count, incident_category,"
         " incident_category_id, incident_severity, incident_severity_id,"
-        " incident_classification, incident_classification_id, changed_at)"
+        " incident_classification, incident_classification_id, changed_at, person_seen_id,"
+        " person_seen_name)"
         " VALUES (%(tenant)s, %(id)s, 'submitted', %(report_no)s, %(company_id)s,"
         " %(company_name)s, %(location_id)s, %(location_name)s, %(checklist_id)s,"
         " %(checklist_name)s, %(version_id)s, %(version_number)s, %(kind)s, %(departments)s,"
@@ -224,7 +229,8 @@ async def apply_submitted(cur: AsyncCursor, event: Event, read: ReadAudit) -> No
         " %(started_at)s, %(submitted_at)s, %(occurrence_id)s, %(percentage)s, %(score)s,"
         " %(max_score)s, %(rating)s, %(failed_count)s, %(incident_category)s,"
         " %(incident_category_id)s, %(incident_severity)s, %(incident_severity_id)s,"
-        " %(incident_classification)s, %(incident_classification_id)s, %(at)s)",
+        " %(incident_classification)s, %(incident_classification_id)s, %(at)s,"
+        " %(person_seen_id)s, %(person_seen_name)s)",
         {
             "tenant": event.tenant_id,
             "id": audit_id,
@@ -254,6 +260,8 @@ async def apply_submitted(cur: AsyncCursor, event: Event, read: ReadAudit) -> No
             "failed_count": int(audit.get("failedCount") or 0),
             **incident,
             "at": event.at,
+            "person_seen_id": audit.get("personSeenId"),
+            "person_seen_name": audit.get("personSeenName"),
         },
     )
     for field_id, field_name, value in field_rows(audit.get("setup") or []):

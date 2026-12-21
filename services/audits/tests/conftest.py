@@ -115,6 +115,7 @@ class Api:
         user_id: str | None = None,
         name: str = "Ada Lovelace",
         licence: str = "FULL",
+        extra: dict[str, list[str]] | None = None,
     ) -> dict:
         from getaudits_shared.access_grant import GrantCapsule, GrantClaims, issue_grant
 
@@ -132,7 +133,7 @@ class Api:
                 capsules=[
                     GrantCapsule(
                         policy_id="p" * 32,
-                        grants={FEATURE: list(actions)},
+                        grants={FEATURE: list(actions), **(extra or {})},
                         entity_ids=entity_ids or [],
                         location_ids=location_ids or [],
                         checklist_ids=checklist_ids or [],

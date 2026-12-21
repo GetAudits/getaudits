@@ -65,6 +65,7 @@ def test_startable_lists_active_published_checklists_in_reach(api, tenant, in_te
         "tagIds": [TAG],
         "versionId": shown["version_id"],
         "versionNumber": 1,
+        "personSeen": "off",
     }
     limited = api.as_user(tenant, departments=[DEPARTMENT])
     r = api.client.get(f"{URL}/checklists/startable", headers=limited)

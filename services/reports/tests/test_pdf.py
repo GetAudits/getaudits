@@ -132,3 +132,24 @@ def test_summary_tables_pdf_escapes_and_names_empty_tables():
     assert b"Audit summary" in text and b"Audits: 2" in text
     assert b"<b>North</b> & Co" in text
     assert b"None" in text
+
+
+def test_the_person_seen_and_group_audit_show_only_when_recorded(api, tenant, in_tenant, internal):
+    """009 T21 (FR-009-26, 28): the report carries the person seen and the group audit."""
+    model = model_of(api, tenant, in_tenant, internal)
+    assert (model.header.person_seen_name, model.header.group_name) == (None, None)
+    plain = render(model, images=no_images, logos={}, compress=False)
+    assert b"Person seen" not in plain and b"Group audit" not in plain
+    model.header.person_seen_name = "Priya Shah"
+    model.header.group_name = "Opening checks"
+    pdf = render(model, images=no_images, logos={}, compress=False)
+    assert b"Priya Shah" in pdf and b"Opening checks" in pdf
+
+
+def test_the_report_reads_the_person_seen_from_the_audit(api, tenant, in_tenant, internal):
+    audit_id = seed(in_tenant, internal, tenant)
+    audits = internal[0]
+    read = audits.answers[(tenant, audit_id)]
+    read["audit"] |= {"personSeenName": "Priya Shah", "groupName": "Opening checks"}
+    header = get(api, tenant, audit_id).json()["header"]
+    assert (header["personSeenName"], header["groupName"]) == ("Priya Shah", "Opening checks")

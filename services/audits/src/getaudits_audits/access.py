@@ -128,6 +128,14 @@ class AuditsContext:
     def has(self, action: str) -> bool:
         return bool(self.capsules(action))
 
+    def allows(self, feature: str, action: str) -> bool:
+        """009 T21: an action on another row the grant carries (people seen, group audits)."""
+        return any(action in c.grants.get(feature, ()) for c in self.grant.capsules)
+
+    def require_feature(self, feature: str, action: str) -> None:
+        if not self.allows(feature, action):
+            raise ApiError(403, "forbidden", f"Not allowed: {action}")
+
     def require(self, action: str) -> list[GrantCapsule]:
         """403 `forbidden` unless some capsule grants the action; the capsules that do."""
         capsules = self.capsules(action)

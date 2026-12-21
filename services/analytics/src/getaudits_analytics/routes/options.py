@@ -54,6 +54,8 @@ class Options(Camel):
     auditors: list[NamedChoice] = Field(default_factory=list)
     assignees: list[NamedChoice] = Field(default_factory=list)
     priorities: list[str] = Field(default_factory=list)
+    # 009 T21 (FR-009-26): the people seen on the user's audits.
+    people_seen: list[NamedChoice] = Field(default_factory=list)
 
 
 @router.get(
@@ -179,7 +181,20 @@ async def options(ctx: Context, request: Request) -> Options:
             ).format(src=ACTIONS_FROM, where=action_scope)
         )
         priorities = sorted((r["priority"] for r in await cur.fetchall()), key=str.lower)
+    await cur.execute(
+        sql.SQL(
+            "SELECT DISTINCT ON (a.person_seen_id) a.person_seen_id AS id,"
+            " a.person_seen_name AS name FROM analytics.audit_facts a"
+            " WHERE a.person_seen_id IS NOT NULL AND {scope}"
+            " ORDER BY a.person_seen_id, a.changed_at DESC"
+        ).format(scope=scope)
+    )
+    people_seen = sorted(
+        (NamedChoice(id=r["id"], name=r["name"]) for r in await cur.fetchall()),
+        key=lambda c: ((c.name or "").lower(), c.id),
+    )
     return Options(
+        people_seen=people_seen,
         auditors=auditors,
         assignees=assignees,
         priorities=priorities,
