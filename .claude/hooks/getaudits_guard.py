@@ -21,9 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GA = ROOT  # this repository is the GetAudits build
 EM_DASH = "\u2014"
-# Another product's name must not appear anywhere in the repository (product owner, 18-12-2026).
-# Written with a character class so this file does not contain the word itself.
-BANNED_NAME = re.compile(r"g[o]audit", re.IGNORECASE)
+# Other products' names must not appear anywhere in the repository (product owner, 18-12-2026
+# and 21-12-2026). Written with character classes so this file does not contain the words.
+BANNED_NAME = re.compile(r"g[o]audit|g[r]anite", re.IGNORECASE)
 
 # Shell commands that publish, deploy or destroy.
 BLOCKED_SHELL = [

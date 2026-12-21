@@ -68,3 +68,10 @@ def test_blocked(cmd: str) -> None:
     with pytest.raises(SystemExit) as exit_info:
         guard.check_shell(cmd)
     assert exit_info.value.code == 2
+
+
+@pytest.mark.parametrize("word", ["Gr" + "anite", "GR" + "ANITE", "gr" + "anite-app"])
+def test_other_product_names_are_refused_in_content_and_paths(word: str) -> None:
+    assert guard.content_problems("README.md", f"see {word} here")
+    assert guard.content_problems(f"docs/{word}.md", "text")
+    assert not guard.content_problems("README.md", "GetAudits only")
