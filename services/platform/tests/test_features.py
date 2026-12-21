@@ -276,5 +276,6 @@ def test_010_copilot_rows_and_grant():
         "feat:analytics",
         "feat:actions",
         "feat:schedules",
+        "feat:checklists",  # 010 T4
     )
     assert SERVICE_DIMENSIONS["copilot"] == SERVICE_DIMENSIONS["audits"]

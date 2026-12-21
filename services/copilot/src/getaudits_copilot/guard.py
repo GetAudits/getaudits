@@ -10,9 +10,10 @@ used (plan A9).
 from __future__ import annotations
 
 from fastapi import Request
-from getaudits_shared.errors import ApiError
+from fastapi.responses import JSONResponse
+from getaudits_shared.errors import ApiError, error_body
 
-from getaudits_copilot.access import CopilotContext
+from getaudits_copilot.access import CopilotContext, request_id_of
 from getaudits_copilot.model import ModelReply
 from getaudits_copilot.routes.settings import ensure_ai_on
 from getaudits_copilot.usage import Usage, read_usage, record_usage
@@ -65,4 +66,15 @@ async def after_model(ctx: CopilotContext, request: Request, reply: ModelReply) 
         request.app.state.monthly_tokens,
         input_tokens=reply.input_tokens,
         output_tokens=reply.output_tokens,
+    )
+
+
+def refuse(request: Request, status: int, code: str, message: str) -> JSONResponse:
+    """An error answer that keeps the request's transaction: the tokens a refused call used
+    are still counted (FR-010-17). Same body as a raised ApiError."""
+    rid = request_id_of(request)
+    return JSONResponse(
+        status_code=status,
+        content=error_body(code, message, None, rid),
+        headers={"x-request-id": rid},
     )

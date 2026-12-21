@@ -107,6 +107,7 @@ class Api:
         tenant_id: str,
         copilot=("view",),
         ai_settings=(),
+        checklists=("view", "create", "edit"),
         *,
         entity_ids: list[str] | None = None,
         location_ids: list[str] | None = None,
@@ -124,6 +125,8 @@ class Api:
             grants["feat:copilot"] = [f"copilot:portal:{v}" for v in copilot]
         if ai_settings:
             grants["feat:ai_settings"] = [f"ai_setting:portal:{v}" for v in ai_settings]
+        if checklists:
+            grants["feat:checklists"] = [f"checklist:portal:{v}" for v in checklists]
         grant = issue_grant(
             self.signer,
             GrantClaims(

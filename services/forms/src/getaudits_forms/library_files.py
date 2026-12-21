@@ -14,8 +14,6 @@ no other product's name).
 from __future__ import annotations
 
 import json
-import re
-from collections.abc import Iterator
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -31,20 +29,15 @@ from getaudits_shared.checklist import (
 )
 from getaudits_shared.field_types import CHOICE_TYPES
 from getaudits_shared.industries import INDUSTRIES, IndustryId
+from getaudits_shared.wording import texts, wording_problems
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from pydantic.alias_generators import to_camel
 
 LIBRARY_ROOT = Path(__file__).parent / "library"
 
 
-# Plan A10 and the constitution: templates never claim compliance or certification.
-CLAIM_WORDS = re.compile(
-    r"\b(complian(?:t|ce)|certif(?:y|ied|ies|ication|icate)|accredit(?:ed|ation)?|"
-    r"guarantee(?:s|d)?)\b",
-    re.IGNORECASE,
-)
-OTHER_PRODUCT = re.compile(r"g[o]audit", re.IGNORECASE)
-EM_DASH = "\u2014"
+# Plan A10 and the constitution: templates never claim compliance or certification (the
+# rules live in getaudits_shared.wording since 010 T4, shared with AI drafts).
 MAX_SAMPLE_FAILS = 3
 
 
@@ -100,19 +93,7 @@ class Library:
         raise KeyError(template_id)
 
 
-def _texts(value: object) -> Iterator[str]:
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, dict):
-        for item in value.values():
-            yield from _texts(item)
-    elif isinstance(value, list):
-        for item in value:
-            yield from _texts(item)
-
-
 def _wording(raw: dict[str, Any]) -> list[tuple[str, str]]:
-    out: list[tuple[str, str]] = []
     words = [
         raw.get("id"),
         raw.get("name"),
@@ -120,15 +101,7 @@ def _wording(raw: dict[str, Any]) -> list[tuple[str, str]]:
         raw.get("content"),
         raw.get("sampleAnswers"),
     ]
-    for text in _texts(words):
-        hit = CLAIM_WORDS.search(text)
-        if hit:
-            out.append(("claim_word", f"no compliance claims: {hit.group(0)!r} in {text!r}"))
-        if EM_DASH in text:
-            out.append(("em_dash", f"no em dash: {text!r}"))
-        if OTHER_PRODUCT.search(text):
-            out.append(("other_product", "no other product's name"))
-    return out
+    return wording_problems(texts(words))
 
 
 def _check(

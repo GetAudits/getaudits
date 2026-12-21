@@ -269,6 +269,8 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
         "feat:analytics",
         "feat:actions",
         "feat:schedules",
+        # 010 T4: Create with AI and Convert document need checklist create access.
+        "feat:checklists",
     ),
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
