@@ -230,7 +230,9 @@ def main(argv: list[str]) -> int:
     limit = seats.add_mutually_exclusive_group(required=True)
     limit.add_argument("--seats", type=int)
     limit.add_argument("--unlimited", action="store_true")
-    plan = commands.add_parser("plan-set", help="Set the plan, expiry and seat limits by hand")
+    plan = commands.add_parser(
+        "plan-set", help="Give a tenant a plan, expiry and seat limits by hand"
+    )
     plan.add_argument("--tenant", required=True)
     plan.add_argument("--plan", required=True, help="Catalogue code or plan name")
     plan.add_argument("--expires", required=True, type=date.fromisoformat, help="YYYY-MM-DD")

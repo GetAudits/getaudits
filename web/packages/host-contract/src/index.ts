@@ -2,6 +2,7 @@
 export type {
   ActionScope,
   ApiClient,
+  Billing,
   CompanyRef,
   ExposedModule,
   Entitlement,

@@ -55,6 +55,14 @@ def signature_ok(body: bytes, signature: str | None, secret: str) -> bool:
     return hmac.compare_digest(expected, signature.strip().lower())
 
 
+def _allowed(url: str) -> bool:
+    """https anywhere; plain http only to this machine (the local stack's fake)."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme == "https":
+        return bool(parts.hostname)
+    return parts.scheme == "http" and parts.hostname in ("127.0.0.1", "localhost")
+
+
 class Provider(Protocol):
     async def create_subscription(
         self, *, plan_id: str, quantity: int, total_count: int, notes: dict[str, str]
@@ -79,7 +87,7 @@ class Razorpay:
 
     def _call(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         url = f"{self.base_url.rstrip('/')}{path}"
-        if not url.startswith(("https://", "http://127.0.0.1", "http://localhost")):
+        if not _allowed(url):
             raise ProviderError(0, "bad_url", "The provider URL must use https")
         data = json.dumps(body).encode() if body is not None else None
         auth = base64.b64encode(f"{self.key_id}:{self.key_secret}".encode()).decode()

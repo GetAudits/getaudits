@@ -160,6 +160,25 @@ ACTIONS_INTERNAL_PORT = 8724
 FORMS_INTERNAL_PORT = 8727
 # The public API: the key authorizer and every public app in one process (011 plan A13).
 PUBLIC_PORT = 8740
+# The fake Razorpay (009 T19): the platform's billing calls and the checkout page it opens.
+RAZORPAY_PORT = 8741
+RAZORPAY_KEY_ID = "rzp_test_local"
+RAZORPAY_KEY_SECRET = "razorpay-key-secret-local-test"  # noqa: S105 (local stack only)
+RAZORPAY_WEBHOOK_SECRET = "razorpay-webhook-secret-local-test"  # noqa: S105 (local stack only)
+# Made-up plans on the fake Razorpay; the amounts are shown only.
+BILLING_PLANS = [
+    {
+        "code": "standard",
+        "name": "Standard",
+        "features": [],
+        "liteSeats": 20,
+        "guestSeats": None,
+        "cycles": {
+            "monthly": {"providerPlanId": "plan_local_std_m", "amountPaise": 49900},
+            "yearly": {"providerPlanId": "plan_local_std_y", "amountPaise": 499000},
+        },
+    },
+]
 # Signs report links in the local stack only; AWS reads its own key (006 plan A16).
 REPORT_LINK_KEY = "report-link-key-local-test"
 # Signs third-party sign-in codes in the local stack only (006 plan A12).
@@ -306,8 +325,9 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     from getaudits_platform.seed import seed_demo
 
     # Tenant c is touched by no test but the first sign in one (008 T12): the others publish
-    # checklists, which marks their tenant's get started done.
-    seed = seed_demo(owner_url, prefix=SEED_PREFIX, letters=("a", "b", "c"))
+    # checklists, which marks their tenant's get started done. Tenant d is the billing spec's
+    # (009 T19): a seat limit it buys would refuse other specs' invitations on tenant a.
+    seed = seed_demo(owner_url, prefix=SEED_PREFIX, letters=("a", "b", "c", "d"))
     users = {
         person["sub"]: tenant["tenant_id"]
         for tenant in seed.values()
@@ -339,7 +359,43 @@ def platform_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, 
         "GETAUDITS_FAKE_IDENTITY_LOG": str(stack_dir / INVITES),
         "GETAUDITS_ACCESS_SIGNER": "local",
         "GETAUDITS_ACCESS_KEY_FILE": str(stack_dir / ACCESS_KEY),
+        # 009 T19: billing against the fake Razorpay, which sends its webhooks back here.
+        "GETAUDITS_RAZORPAY_KEY_ID": RAZORPAY_KEY_ID,
+        "GETAUDITS_RAZORPAY_KEY_SECRET": RAZORPAY_KEY_SECRET,
+        "GETAUDITS_RAZORPAY_WEBHOOK_SECRET": RAZORPAY_WEBHOOK_SECRET,
+        "GETAUDITS_RAZORPAY_BASE_URL": f"http://127.0.0.1:{RAZORPAY_PORT}/v1",
+        "GETAUDITS_BILLING_PLANS": json.dumps(BILLING_PLANS),
     }
+
+
+def razorpay_args() -> list[str]:
+    """The fake Razorpay's command line (009 T19)."""
+    yearly = [
+        price["providerPlanId"]
+        for plan in BILLING_PLANS
+        for cycle, price in plan["cycles"].items()
+        if cycle == "yearly"
+    ]
+    return [
+        "--port",
+        str(RAZORPAY_PORT),
+        "--key-id",
+        RAZORPAY_KEY_ID,
+        "--key-secret",
+        RAZORPAY_KEY_SECRET,
+        "--webhook-url",
+        f"http://127.0.0.1:{PLATFORM_PORT}/api/platform/billing/webhook",
+        "--webhook-secret",
+        RAZORPAY_WEBHOOK_SECRET,
+        "--yearly-plans",
+        ",".join(yearly),
+        "--prices",
+        ",".join(
+            f"{price['providerPlanId']}={price['amountPaise']}"
+            for plan in BILLING_PLANS
+            for price in plan["cycles"].values()
+        ),
+    ]
 
 
 def forms_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
@@ -671,6 +727,10 @@ def main(argv: list[str]) -> int:
                 "--invites",
                 str(STACK_DIR / INVITES),
             ]
+        )
+    if cmd == "razorpay":
+        return _run(
+            [sys.executable, "-m", "getaudits_shared.testing.fake_razorpay", *razorpay_args()]
         )
     if cmd == "platform":
         return serve(

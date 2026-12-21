@@ -7,6 +7,8 @@ import { ISSUER_PORT, MAIL_FILE, STACK_DIR } from "../stack/config.mjs";
 export const USERS = {
   admin: "e2e-a-admin",
   auditor: "e2e-a-auditor",
+  /** Tenant d's Owner: only the billing spec uses tenant d (009 T19). */
+  billingOwner: "e2e-d-owner",
 } as const;
 
 /** Signs in through the host's fake sign-in page and waits for the shell. */
