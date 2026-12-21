@@ -69,7 +69,7 @@ describe("my actions", () => {
   it("lists only my actions, with To do and Closed tabs", async () => {
     const { fake, user } = renderAt("/actions/mine");
     const table = await screen.findByRole("table", { name: "My actions to do" });
-    await waitFor(() => expect(within(table).getByText("Fix the gate")).toBeTruthy());
+    expect(await within(table).findByText("Fix the gate")).toBeTruthy();
     expect(within(table).getByText("Mop the floor")).toBeTruthy();
     expect(within(table).queryByText("Paint the wall")).toBeNull();
     expect(within(table).queryByText("Someone else's")).toBeNull();
@@ -77,7 +77,7 @@ describe("my actions", () => {
 
     await user.click(screen.getByRole("tab", { name: "Closed" }));
     const closed = await screen.findByRole("table", { name: "My closed actions" });
-    await waitFor(() => expect(within(closed).getByText("Paint the wall")).toBeTruthy());
+    expect(await within(closed).findByText("Paint the wall")).toBeTruthy();
     expect(within(closed).queryByText("Fix the gate")).toBeNull();
     expect(screen.getByRole("tab", { name: "Closed" }).getAttribute("aria-selected")).toBe("true");
   });

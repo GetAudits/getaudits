@@ -144,7 +144,7 @@ describe("Associations (FR-002-40 to 43)", () => {
   it("lists name, company, locations, scope and custom fields, and filters", async () => {
     const { platform, user, container } = setup();
     const table = await screen.findByRole("table", { name: "Associations" });
-    const first = within(table).getByText("Association 1").closest("tr")!;
+    const first = (await within(table).findByText("Association 1")).closest("tr")!;
     expect(first.textContent).toContain("Company One");
     expect(first.textContent).toContain("Bakery Street");
     expect(first.textContent).toContain("Checklists and locations");
@@ -225,7 +225,7 @@ describe("Associations (FR-002-40 to 43)", () => {
   it("shows how each picks checklists and filters by a checklist, its departments and tags", async () => {
     const { platform, user } = setup();
     const table = await screen.findByRole("table", { name: "Associations" });
-    expect(within(table).getByText("Association 1").closest("tr")!.textContent).toContain("1 checklist");
+    expect((await within(table).findByText("Association 1")).closest("tr")!.textContent).toContain("1 checklist");
     await user.selectOptions(await screen.findByRole("combobox", { name: "Checklist" }), hex(0xc001));
     await waitFor(() => {
       const q = platform.calls.filter((c) => c.path === "/api/platform/associations").at(-1)!.query;

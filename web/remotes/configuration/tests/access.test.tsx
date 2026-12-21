@@ -38,7 +38,7 @@ describe("Roles", () => {
   it("lists roles with system roles marked and creates a role from sets", async () => {
     const { platform, user, container } = setup(<RolesPage />);
     const table = await screen.findByRole("table", { name: "Roles" });
-    expect(within(table).getByText("Admin").closest("tr")?.textContent).toContain("System");
+    expect((await within(table).findByText("Admin")).closest("tr")?.textContent).toContain("System");
     expect(screen.queryByRole("button", { name: "Edit Admin" })).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole("button", { name: "New role" }));

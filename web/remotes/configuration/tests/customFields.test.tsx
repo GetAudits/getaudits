@@ -116,7 +116,7 @@ describe("Custom fields", () => {
   it("lists fields with display name or field name, type, mandatory and in app, and filters", async () => {
     const { platform, user, container } = setup();
     const table = await screen.findByRole("table", { name: "Custom fields" });
-    const first = within(table).getByText("field_1").closest("tr")!;
+    const first = (await within(table).findByText("field_1")).closest("tr")!;
     expect(first.textContent).toContain("Shift lead");
     expect(first.textContent).toContain("Text");
     expect(first.textContent).toContain("Yes");
@@ -203,7 +203,7 @@ describe("Custom fields", () => {
   it("names each field's associations and filters by one (002 T20)", async () => {
     const { platform, user } = setup();
     const table = await screen.findByRole("table", { name: "Custom fields" });
-    expect(within(table).getByText("Shift lead").closest("tr")!.textContent).toContain("Night shift");
+    expect((await within(table).findByText("Shift lead")).closest("tr")!.textContent).toContain("Night shift");
     await user.selectOptions(await screen.findByRole("combobox", { name: "Association" }), hex(901));
     await waitFor(() => expect(platform.calls.at(-1)?.query.get("associationId")).toBe(hex(901)));
     await waitFor(() => expect(within(table).queryByText("field_2")).toBeNull());

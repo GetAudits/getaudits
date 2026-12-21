@@ -78,7 +78,7 @@ describe("action plan, incidents and incident summary", () => {
   it("counts incidents by category and severity, and a category bar filters the list (AC-007-05)", async () => {
     const { view, user, fake } = setup("/analytics/incidents");
     const category = await screen.findByRole("table", { name: "By category" });
-    expect(within(category).getByText("Fire")).toBeTruthy();
+    expect(await within(category).findByText("Fire")).toBeTruthy();
     const severity = screen.getByRole("table", { name: "By severity" });
     expect(within(severity).getByText("Low")).toBeTruthy();
     expect(screen.getAllByRole("link", { name: /^INC-/ })).toHaveLength(3);

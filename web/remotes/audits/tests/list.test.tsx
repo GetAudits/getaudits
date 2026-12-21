@@ -135,7 +135,7 @@ describe("audits list", () => {
     await screen.findByRole("table", { name: "Audits" });
     await user.click(screen.getByLabelText("Archived"));
     const table = await screen.findByRole("table", { name: "Archived audits" });
-    await waitFor(() => expect(within(table).getByText("Old walk")).toBeTruthy());
+    expect(await within(table).findByText("Old walk")).toBeTruthy();
     await user.click(within(table).getByRole("button", { name: "Restore AUD-000003" }));
     await waitFor(() => expect(fake.calls.some((c) => c.method === "POST" && c.path.endsWith("/restore"))).toBe(true));
     expect(await screen.findByText("AUD-000003 restored")).toBeTruthy();
@@ -147,7 +147,7 @@ describe("audits list", () => {
     await screen.findByRole("table", { name: "Audits" });
     await user.click(screen.getByLabelText("Archived"));
     const table = await screen.findByRole("table", { name: "Archived audits" });
-    await waitFor(() => expect(within(table).getByText("Old walk")).toBeTruthy());
+    expect(await within(table).findByText("Old walk")).toBeTruthy();
     expect(within(table).queryByRole("button", { name: /Restore/ })).toBeNull();
   });
 
