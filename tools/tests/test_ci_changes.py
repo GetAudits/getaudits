@@ -276,3 +276,9 @@ def test_media_remote_and_contract() -> None:
     assert on(["web/remotes/media/src/App.tsx"]) == {"web", "media_remote", "e2e"}
     assert {"media", "web", "media_remote"} <= on(["services/media/openapi.json"])
     assert "media" in on(["services/shared/src/getaudits_shared/consumer.py"])
+
+
+def test_copilot_service_change_runs_its_job() -> None:
+    # 010 T1: the copilot service has its own job; T10 adds its image, deploys and e2e
+    assert on(["services/copilot/src/getaudits_copilot/app.py"]) == {"copilot"}
+    assert "copilot" in on(["services/shared/src/getaudits_shared/consumer.py"])

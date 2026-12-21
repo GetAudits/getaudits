@@ -1,0 +1,26 @@
+"""Copilot service settings: the shared ones plus the access grant keys and the model (plan A2,
+A3, A9)."""
+
+from getaudits_shared.settings import BaseServiceSettings
+
+# 010 T1 (plan A2, research R2, R3): Claude Opus 5.5 on the Bedrock Messages API endpoint, held
+# in one setting so the product owner can change the model without code (spec Q4). The region is
+# where inference runs: `eu-west-1` is an EU region with in-region only routing, so requests sent
+# to its endpoint stay in that region rather than taking the global route (spec Q3).
+DEFAULT_MODEL = "anthropic.claude-opus-5-5"
+DEFAULT_REGION = "eu-west-1"
+DEFAULT_MONTHLY_TOKENS = 2_000_000
+
+
+class CopilotSettings(BaseServiceSettings):
+    # Public keys of the platform's access grant signer (`/api/platform/access-keys.json`).
+    access_jwks_url: str
+
+    # "bedrock" in AWS; "scripted" on the local stack and in tests, which never call a model.
+    ai_backend: str = "scripted"
+    ai_model: str = DEFAULT_MODEL
+    ai_region: str = DEFAULT_REGION
+    # Model tokens a tenant may use in a calendar month (UTC), input and output together.
+    ai_monthly_tokens: int = DEFAULT_MONTHLY_TOKENS
+    # Answers the scripted client gives, as a JSON file (local stack and e2e only).
+    ai_script_file: str | None = None

@@ -1,0 +1,26 @@
+[project]
+name = "getaudits-copilot"
+version = "0.1.0"
+description = "GetAudits copilot service: AI settings, drafts, Copilot answers and insights on Amazon Bedrock (feature 010)."
+requires-python = ">=3.12"
+dependencies = [
+  "alembic",
+  "anthropic[bedrock]",
+  "fastapi",
+  "getaudits-shared",
+  "psycopg[binary]",
+  "uvicorn",
+]
+
+[tool.uv.sources]
+getaudits-shared = { workspace = true }
+
+[dependency-groups]
+dev = ["httpx2", "pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/getaudits_copilot"]

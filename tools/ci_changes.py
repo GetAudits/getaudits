@@ -120,6 +120,8 @@ AREAS: dict[str, list[str]] = {
     ],
     # 009 T8: the media service; T10 added its image, deploys and e2e
     "media": ["services/media/", "services/shared/", *_PYTHON_ROOT],
+    # 010 T1: the copilot service; T10 adds its image, deploys and e2e
+    "copilot": ["services/copilot/", "services/shared/", *_PYTHON_ROOT],
     "media_image": [
         "services/media/Dockerfile",
         "services/media/pyproject.toml",
