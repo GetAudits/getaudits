@@ -73,6 +73,7 @@ jobs:
       media: ${{ steps.areas.outputs.media }}
       copilot: ${{ steps.areas.outputs.copilot }}
       media_image: ${{ steps.areas.outputs.media_image }}
+      copilot_image: ${{ steps.areas.outputs.copilot_image }}
       web: ${{ steps.areas.outputs.web }}
       web_all: ${{ steps.areas.outputs.web_all }}
       host: ${{ steps.areas.outputs.host }}
@@ -560,7 +561,7 @@ jobs:
         run: docker build -f services/media/Dockerfile -t getaudits-media:ci .
 
   copilot:
-    # 010 T1: the copilot service; T10 adds its image, deploys and e2e
+    # 010 T1: the copilot service; T10 added its image and deploy job, T13 its e2e
     needs: changes
     if: needs.changes.outputs.copilot == 'true'
     runs-on: ubuntu-latest
@@ -598,6 +599,9 @@ jobs:
           else
             echo "No copilot OpenAPI file on the base branch yet."
           fi
+      - name: Build the image
+        if: needs.changes.outputs.copilot_image == 'true'
+        run: docker build -f services/copilot/Dockerfile -t getaudits-copilot:ci .
 
   web:
     needs: changes
@@ -745,6 +749,7 @@ jobs:
               -c notifications_image_tag=ci -c analytics_image_tag=ci \
               -c workflows_image_tag=ci \
               -c media_image_tag=ci \
+              -c copilot_image_tag=ci \
               --no-notices > /dev/null
           done
 
@@ -1716,6 +1721,7 @@ jobs:
       PUBLIC_FUNCTION: ${{ vars.ANALYTICS_PUBLIC_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.ANALYTICS_CONSUMER_FUNCTION }}
       RELAY_FUNCTION: ${{ vars.ANALYTICS_RELAY_FUNCTION }}
+      INTERNAL_FUNCTION: ${{ vars.ANALYTICS_INTERNAL_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -1761,6 +1767,10 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$RELAY_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$RELAY_FUNCTION"
+      - name: Move the internal function for Copilot (010 T10) to the new image
+        run: |
+          aws lambda update-function-code --function-name "$INTERNAL_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$INTERNAL_FUNCTION"
 
   deploy-analytics-remote:
     needs: [changes, web, e2e]
@@ -2022,6 +2032,59 @@ jobs:
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
+  deploy-copilot:
+    needs: [changes, copilot, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REPOSITORY: ${{ vars.COPILOT_ECR_REPOSITORY }}
+      MIGRATE_FUNCTION: ${{ vars.COPILOT_MIGRATE_FUNCTION }}
+      API_FUNCTION: ${{ vars.COPILOT_API_FUNCTION }}
+      RELAY_FUNCTION: ${{ vars.COPILOT_RELAY_FUNCTION }}
+      SWEEPER_FUNCTION: ${{ vars.COPILOT_SWEEPER_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the image
+        run: |
+          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
+          docker build -f services/copilot/Dockerfile -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Run migrations with the new image
+        run: |
+          aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$MIGRATE_FUNCTION"
+          aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
+            --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
+          cat migrate-result.json
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
+            echo "::error::Migration failed; the API keeps the previous image."
+            exit 1
+          fi
+      - name: Move the API to the new image
+        run: |
+          aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$API_FUNCTION"
+      - name: Move the relay and the daily sweeper to the new image
+        run: |
+          for fn in "$RELAY_FUNCTION" "$SWEEPER_FUNCTION"; do
+            aws lambda update-function-code --function-name "$fn" --image-uri "$IMAGE" > /dev/null
+            aws lambda wait function-updated --function-name "$fn"
+          done
 
   deploy-copilot-remote:
     needs: [changes, web, e2e]

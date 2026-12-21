@@ -61,8 +61,9 @@ DEPLOY_JOBS = {
     # 009 T10: the media service and remote.
     "deploy-media": "media",
     "deploy-media-remote": "media_remote",
-    # 010 T9: the copilot remote (its service deploy comes with T10).
+    # 010 T9, T10: the copilot remote and service.
     "deploy-copilot-remote": "copilot_remote",
+    "deploy-copilot": "copilot",
 }
 
 # job -> commands that must appear in it
@@ -259,6 +260,7 @@ COMMANDS: dict[str, list[str]] = {
         "ANALYTICS_API_FUNCTION",
         "ANALYTICS_CONSUMER_FUNCTION",
         "ANALYTICS_RELAY_FUNCTION",  # 009 T16
+        "ANALYTICS_INTERNAL_FUNCTION",  # 010 T10
     ],
     "deploy-analytics-remote": [
         "REMOTE_BASE_URL",
@@ -289,6 +291,16 @@ COMMANDS: dict[str, list[str]] = {
         "MEDIA_API_FUNCTION",
         "MEDIA_RELAY_FUNCTION",
         "MEDIA_CONSUMER_FUNCTION",
+    ],
+    # 010 T10: copilot has a relay and a daily sweeper, no consumer.
+    "deploy-copilot": [
+        "docker build -f services/copilot/Dockerfile",
+        "COPILOT_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "COPILOT_API_FUNCTION",
+        "COPILOT_RELAY_FUNCTION",
+        "COPILOT_SWEEPER_FUNCTION",
     ],
     "deploy-copilot-remote": [
         "REMOTE_BASE_URL",
@@ -532,6 +544,7 @@ def test_service_deploys_migrate_before_the_api_moves() -> None:
         "deploy-analytics",
         "deploy-workflows",
         "deploy-media",
+        "deploy-copilot",
     ):
         block = JOBS[job]
         assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job

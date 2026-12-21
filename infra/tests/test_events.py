@@ -22,6 +22,7 @@ CONTEXT = {
     "analytics_image_tag": "analytics-tag",
     "workflows_image_tag": "workflows-tag",
     "media_image_tag": "media-tag",
+    "copilot_image_tag": "copilot-tag",
 }
 
 

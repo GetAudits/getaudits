@@ -31,6 +31,7 @@ def base_template(stage: str = "dev", **context: str) -> assertions.Template:
             "analytics_image_tag": "analytics-tag",
             "workflows_image_tag": "workflows-tag",
             "media_image_tag": "media-tag",
+            "copilot_image_tag": "copilot-tag",
             **context,
         }
     )
@@ -58,6 +59,7 @@ def test_both_stages_synthesise() -> None:
                 "analytics_image_tag": "analytics-tag",
                 "workflows_image_tag": "workflows-tag",
                 "media_image_tag": "media-tag",
+                "copilot_image_tag": "copilot-tag",
             }
         ).synth()
         assert assembly.get_stack_by_name(f"getaudits-{stage}-base").template
@@ -78,6 +80,7 @@ def test_region_comes_only_from_context() -> None:
                 "analytics_image_tag": "analytics-tag",
                 "workflows_image_tag": "workflows-tag",
                 "media_image_tag": "media-tag",
+                "copilot_image_tag": "copilot-tag",
             }
         )
 
@@ -98,6 +101,7 @@ def test_unknown_stage_is_refused() -> None:
                 "analytics_image_tag": "analytics-tag",
                 "workflows_image_tag": "workflows-tag",
                 "media_image_tag": "media-tag",
+                "copilot_image_tag": "copilot-tag",
             }
         )
 
@@ -117,6 +121,7 @@ def test_base_stack_has_termination_protection() -> None:
             "analytics_image_tag": "analytics-tag",
             "workflows_image_tag": "workflows-tag",
             "media_image_tag": "media-tag",
+            "copilot_image_tag": "copilot-tag",
         }
     )
     stack = app.node.find_child("getaudits-dev-base")

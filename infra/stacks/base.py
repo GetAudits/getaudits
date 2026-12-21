@@ -53,6 +53,7 @@ class BaseStack(Stack):
         analytics_api_domain: str | None = None,
         workflows_api_domain: str | None = None,
         media_api_domain: str | None = None,
+        copilot_api_domain: str | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, termination_protection=True, **kwargs)
@@ -211,6 +212,17 @@ class BaseStack(Stack):
         self.database.connections.allow_default_port_from(
             self.media_proxy_group, "media proxy to database"
         )
+        # And for the copilot service's proxy (010 T10).
+        self.copilot_proxy_group = ec2.SecurityGroup(
+            self,
+            "CopilotProxyGroup",
+            vpc=self.vpc,
+            description="copilot RDS Proxy",
+            allow_all_outbound=True,
+        )
+        self.database.connections.allow_default_port_from(
+            self.copilot_proxy_group, "copilot proxy to database"
+        )
 
         # The platform service's images. Here rather than in the platform stack, so the first
         # image can be pushed before the platform stack's functions are created (runbook).
@@ -294,6 +306,14 @@ class BaseStack(Stack):
             lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
             removal_policy=RemovalPolicy.RETAIN,
         )
+        self.copilot_repository = ecr.Repository(
+            self,
+            "CopilotImages",
+            repository_name=f"getaudits-{stage}-copilot",
+            image_scan_on_push=True,
+            lifecycle_rules=[ecr.LifecycleRule(max_image_count=20)],
+            removal_policy=RemovalPolicy.RETAIN,
+        )
 
         self.web_bucket = s3.Bucket(
             self,
@@ -315,6 +335,7 @@ class BaseStack(Stack):
                 "analytics": analytics_api_domain,
                 "workflows": workflows_api_domain,
                 "media": media_api_domain,
+                "copilot": copilot_api_domain,
             }
         )
 
@@ -339,6 +360,7 @@ class BaseStack(Stack):
         CfnOutput(self, "AnalyticsImageRepository", value=self.analytics_repository.repository_name)
         CfnOutput(self, "WorkflowsImageRepository", value=self.workflows_repository.repository_name)
         CfnOutput(self, "MediaImageRepository", value=self.media_repository.repository_name)
+        CfnOutput(self, "CopilotImageRepository", value=self.copilot_repository.repository_name)
 
     def _distribution(self, api_domains: dict[str, str | None]) -> cloudfront.Distribution:
         bucket_origin = origins.S3BucketOrigin.with_origin_access_control(self.web_bucket)
@@ -377,7 +399,13 @@ class BaseStack(Stack):
             if not domain:
                 continue
             behaviours[f"/api/{service}/*"] = cloudfront.BehaviorOptions(
-                origin=origins.HttpOrigin(domain),
+                # Copilot streams answers from a function URL; the gap between two parts of an
+                # answer may pass the 30 second default, so it waits the most CloudFront allows
+                # without a quota increase (010 T10).
+                origin=origins.HttpOrigin(
+                    domain,
+                    **({"read_timeout": Duration.seconds(60)} if service == "copilot" else {}),
+                ),
                 cache_policy=cloudfront.CachePolicy.CACHING_DISABLED,
                 origin_request_policy=cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
                 allowed_methods=cloudfront.AllowedMethods.ALLOW_ALL,

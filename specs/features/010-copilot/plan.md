@@ -49,7 +49,7 @@ A new module `copilot`: `services/copilot` is the only code that calls a model. 
 
 ## AWS resources
 
-New stack `copilot`: the service image with api, migrate and sweeper functions; an uploads bucket (`private_upload_bucket`, 24 hour expiry); IAM `bedrock-mantle:CreateInference` on the configured model ARNs only, an explicit deny on `bedrock-mantle:CallWithBearerToken`; invoke permission on the analytics internal function; email for the allowance notice through the existing email stack. Analytics stack: the new internal function. Synth and template tests only; no deploy.
+New stack `copilot`: the service image with api, migrate, relay and sweeper (once a day) functions; the API answers through a Lambda function URL in response streaming mode, with a 5 minute timeout, and CloudFront waits up to 60 seconds between parts of an answer (T10: an HTTP API buffers the whole response and stops at 30 seconds, so answers would not stream and long drafts would fail); an uploads bucket (private, POST from the site only, files under `uploads/` expire after a day); IAM `bedrock-mantle:CreateInference` in the AI region and account only (the model ARN format is not confirmed, research R3; the runbook checks it before AI is turned on), an explicit deny on `bedrock-mantle:CallWithBearerToken`; invoke permission on the analytics internal function; the allowance email goes through the notifications service (`ai.allowance_warning`), so the stack needs no email permission. Context `ai_region`, `ai_model`, `ai_monthly_tokens`. Analytics stack: the new internal function, invoked by the copilot API only. Synth and template tests only; no deploy.
 
 ## Test plan
 
