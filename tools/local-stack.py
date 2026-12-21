@@ -18,9 +18,13 @@
     uv run python tools/local-stack.py workflows  workflows service on 127.0.0.1:8710
     uv run python tools/local-stack.py media      media service on 127.0.0.1:8711 (report PDFs
                                                   in web/e2e/.stack/blobs)
+    uv run python tools/local-stack.py copilot    copilot service on 127.0.0.1:8712 with the
+                                                  scripted model (replies from
+                                                  web/e2e/.stack/copilot-script.json when it
+                                                  exists), uploads in web/e2e/.stack/blobs
     uv run python tools/local-stack.py sweeper <actions|notifications|workflows|
-                                                action-schedules|webhooks>
-                                                  a sweeper app (8731 to 8735); POST
+                                                action-schedules|webhooks|copilot>
+                                                  a sweeper app (8731 to 8736); POST
                                                   /events runs one pass, as EventBridge
                                                   does in AWS
     uv run python tools/local-stack.py consumer <service>
@@ -43,6 +47,9 @@
                                                   forms (8727) internal app (figures and
                                                   configuration health for analytics, 007,
                                                   009 T12)
+    uv run python tools/local-stack.py internal analytics
+                                                  the analytics internal app on 127.0.0.1:8729
+                                                  (Copilot's read tools, 010 T7)
     uv run python tools/local-stack.py analytics  analytics service on 127.0.0.1:8709
     uv run python tools/local-stack.py public     the public API on 127.0.0.1:8740: the key
                                                   authorizer at /events and every service's
@@ -84,6 +91,7 @@ NOTIFICATIONS_DIR = ROOT / "services" / "notifications"
 ANALYTICS_DIR = ROOT / "services" / "analytics"
 WORKFLOWS_DIR = ROOT / "services" / "workflows"
 MEDIA_DIR = ROOT / "services" / "media"
+COPILOT_DIR = ROOT / "services" / "copilot"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -104,6 +112,7 @@ NOTIFICATIONS_PASSWORD = "notifications-app-local-test"  # noqa: S105 (local tes
 ANALYTICS_PASSWORD = "analytics-app-local-test"  # noqa: S105 (same value as the analytics tests)
 WORKFLOWS_PASSWORD = "workflows-app-local-test"  # noqa: S105 (same value as the workflows tests)
 MEDIA_PASSWORD = "media-app-local-test"  # noqa: S105 (same value as the media tests)
+COPILOT_PASSWORD = "copilot-app-local-test"  # noqa: S105 (same value as the copilot tests)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 # Attachments of local runs (005 plan A10): a folder and an HMAC secret, both made on prepare.
@@ -124,6 +133,11 @@ ANALYTICS_PORT = 8709
 WORKFLOWS_PORT = 8710
 # The media API (feature 009 T10).
 MEDIA_PORT = 8711
+# The copilot API (feature 010 T10), with the scripted model: nothing calls a real model here.
+COPILOT_PORT = 8712
+# The scripted model's replies (`{"replies": [...]}`, used in turn); the end to end specs
+# write it (010 T13).
+COPILOT_SCRIPT = "copilot-script.json"
 # Sweepers run as apps here; EventBridge starts them every 15 minutes in AWS, and the end to end
 # specs post `/events` to run one pass (006 plan A13).
 SWEEPER_PORTS = {
@@ -132,6 +146,8 @@ SWEEPER_PORTS = {
     "workflows": 8733,
     "action-schedules": 8734,
     "webhooks": 8735,
+    # Old conversations and expired uploads (010 T8); once a day in AWS.
+    "copilot": 8736,
 }
 SWEEPER_APPS = {
     "actions": "getaudits_actions.reminders_app:app",
@@ -142,6 +158,7 @@ SWEEPER_APPS = {
     "action-schedules": "getaudits_actions.schedules_app:app",
     # Sends due webhook deliveries (009 plan A15); every minute in AWS.
     "webhooks": "getaudits_notifications.webhooks_app:app",
+    "copilot": "getaudits_copilot.sweeper_app:app",
 }
 # One consumer app per service that takes events (getaudits_shared.events.SERVICES).
 CONSUMER_PORTS = {
@@ -171,6 +188,8 @@ SCHEDULES_INTERNAL_PORT = 8723
 ACTIONS_INTERNAL_PORT = 8724
 # The forms internal app, which analytics reads for configuration health (009 T12).
 FORMS_INTERNAL_PORT = 8727
+# The analytics internal app, which Copilot's read tools ask (010 T7).
+ANALYTICS_INTERNAL_PORT = 8729
 # The public API: the key authorizer and every public app in one process (011 plan A13).
 PUBLIC_PORT = 8740
 # The fake Razorpay (009 T19): the platform's billing calls and the checkout page it opens.
@@ -207,6 +226,8 @@ RELAY_SCHEMAS = (
     "reports",
     "workflows",
     "media",
+    # 010 T10: the AI switch for the menu, the allowance warning and the activity log.
+    "copilot",
     # 009 T16: their outboxes carry only the audit trail feed.
     "analytics",
     "notifications",
@@ -266,6 +287,10 @@ def media_url(url: str, name: str) -> str:
     return with_database(url, name, "media_app", MEDIA_PASSWORD)
 
 
+def copilot_url(url: str, name: str) -> str:
+    return with_database(url, name, "copilot_app", COPILOT_PASSWORD)
+
+
 SERVICE_URLS = {
     "platform": app_url,
     "forms": forms_url,
@@ -277,6 +302,7 @@ SERVICE_URLS = {
     "analytics": analytics_url,
     "workflows": workflows_url,
     "media": media_url,
+    "copilot": copilot_url,
 }
 
 
@@ -318,6 +344,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     _upgrade(ANALYTICS_DIR, owner_url)
     _upgrade(WORKFLOWS_DIR, owner_url)
     _upgrade(MEDIA_DIR, owner_url)
+    _upgrade(COPILOT_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
         for role, password in (
             ("platform_app", APP_PASSWORD),
@@ -330,6 +357,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
             ("analytics_app", ANALYTICS_PASSWORD),
             ("workflows_app", WORKFLOWS_PASSWORD),
             ("media_app", MEDIA_PASSWORD),
+            ("copilot_app", COPILOT_PASSWORD),
         ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(
@@ -529,6 +557,9 @@ def sweeper_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) 
         }
     if service == "action-schedules":
         return {"GETAUDITS_DATABASE_URL": actions_url(url, name), **_platform_invoke()}
+    if service == "copilot":
+        # Deletes expired uploads from the stack's folder (010 T8).
+        return {"GETAUDITS_DATABASE_URL": copilot_url(url, name), **_blobs_env(stack_dir)}
     return {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
 
 
@@ -585,6 +616,32 @@ def media_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str
     """File links from the audits and actions internal apps and report PDFs in the stack's
     folder (009 T10)."""
     return {**_module_env(media_url(url, name)), **_media_files(stack_dir)}
+
+
+def analytics_internal_env(url: str, name: str) -> dict[str, str]:
+    """Copilot's read tools (010 T7): the analytics app role, the platform's access grant keys
+    for the forwarded grant, and the platform and schedules internal apps."""
+    invoke = "http://127.0.0.1:{}/invoke"
+    return {
+        **_module_env(analytics_url(url, name)),
+        "GETAUDITS_PLATFORM_INVOKE_URL": invoke.format(PLATFORM_INTERNAL_PORT),
+        "GETAUDITS_SCHEDULES_INVOKE_URL": invoke.format(SCHEDULES_INTERNAL_PORT),
+    }
+
+
+def copilot_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """The scripted model (never a real one), uploads in the stack's folder and figures from the
+    analytics internal app (010 T10)."""
+    env = {
+        **_module_env(copilot_url(url, name)),
+        **_blobs_env(stack_dir),
+        "GETAUDITS_AI_BACKEND": "scripted",
+        "GETAUDITS_ANALYTICS_INVOKE_URL": f"http://127.0.0.1:{ANALYTICS_INTERNAL_PORT}/invoke",
+    }
+    script = stack_dir / COPILOT_SCRIPT
+    if script.exists():
+        env["GETAUDITS_AI_SCRIPT_FILE"] = str(script)
+    return env
 
 
 def public_envs(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, dict[str, str]]:
@@ -794,6 +851,8 @@ def main(argv: list[str]) -> int:
         )
     if cmd == "media":
         return serve("getaudits_media.main:app", MEDIA_PORT, media_env(admin_url(), DATABASE))
+    if cmd == "copilot":
+        return serve("getaudits_copilot.main:app", COPILOT_PORT, copilot_env(admin_url(), DATABASE))
     if cmd == "sweeper" and len(argv) > 2 and argv[2] in SWEEPER_PORTS:
         service = argv[2]
         return serve(
@@ -819,6 +878,12 @@ def main(argv: list[str]) -> int:
             "getaudits_audits.internal_app:app",
             AUDITS_INTERNAL_PORT,
             audits_internal_env(admin_url(), DATABASE),
+        )
+    if cmd == "internal" and argv[2:] == ["analytics"]:
+        return serve(
+            "getaudits_analytics.internal_app:app",
+            ANALYTICS_INTERNAL_PORT,
+            analytics_internal_env(admin_url(), DATABASE),
         )
     internal_ports = {
         "schedules": SCHEDULES_INTERNAL_PORT,

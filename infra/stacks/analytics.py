@@ -7,6 +7,8 @@ events, so it has no relay. It adds invoke on the other services' internal funct
 - audits (`submitted_audit`, `submitted_ids`) for the consumer and the backfill (plan A4, A8);
 - schedules (`occurrence_counts`, `upcoming`) and actions (`snapshot`) for the API (plan A5);
 - platform (`locations`) for the API's location filters (plan A6);
+- its own internal function for Copilot's read tools (010 T7, T10), which reads platform and
+  schedules;
 - for the management view and configuration health (009 T11, T12): platform (`team`,
   `users_without_role`), actions (`assignee_gaps`, `configuration_gaps`), schedules
   (`unscheduled`, `unassigned`) and forms (`published_checklists`).
@@ -64,6 +66,13 @@ class AnalyticsStack(ServiceStack):
         self.use_internal(actions.internal_function, "GETAUDITS_ACTIONS_FUNCTION", api)
         self.use_internal(platform.internal_function, "GETAUDITS_PLATFORM_FUNCTION", api)
         self.use_internal(forms.internal_function, "GETAUDITS_FORMS_FUNCTION", api)
+
+        # 010 T7, T10 (plan A13): Copilot's read tools. Only the copilot stack is granted invoke;
+        # the function checks the forwarded grant against the platform's access keys.
+        internal = self.add_internal()
+        internal.add_environment("GETAUDITS_ACCESS_JWKS_URL", platform.access_keys_url)
+        self.use_internal(platform.internal_function, "GETAUDITS_PLATFORM_FUNCTION", [internal])
+        self.use_internal(schedules.internal_function, "GETAUDITS_SCHEDULES_FUNCTION", [internal])
 
         # Backfill (007 T15, plan A15): `{"op": "backfill"}` on the migration function runs as
         # the app role through the proxy and reads the audits and actions internal functions.

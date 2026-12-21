@@ -26,6 +26,7 @@ SERVICES = [
     "analytics",
     "workflows",
     "media",
+    "copilot",
 ]
 
 

@@ -22,6 +22,7 @@ CONTEXT = {
     "analytics_image_tag": "analytics-tag",
     "workflows_image_tag": "workflows-tag",
     "media_image_tag": "media-tag",
+    "copilot_image_tag": "copilot-tag",
 }
 
 
@@ -57,6 +58,7 @@ def test_api_migration_and_consumer_run_the_analytics_image(template) -> None:
         "getaudits-dev-analytics-migrate",
         "getaudits-dev-analytics-consumer",
         "getaudits-dev-analytics-relay",  # 009 T16: the audit trail feed
+        "getaudits-dev-analytics-internal",  # 010 T10: Copilot's read tools
     }
     for props in found.values():
         assert "analytics-tag" in json.dumps(props["Code"])

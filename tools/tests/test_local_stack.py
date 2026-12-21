@@ -208,6 +208,7 @@ def test_the_relay_reads_each_outbox_as_its_own_service() -> None:
         "reports",
         "workflows",
         "media",
+        "copilot",
         "analytics",
         "notifications",
     ]
@@ -336,6 +337,7 @@ def test_notifications_api_and_sweeper_resolve_people_and_mail_to_a_file(tmp_pat
         "workflows": "getaudits_workflows.sweeper_app:app",
         "action-schedules": "getaudits_actions.schedules_app:app",
         "webhooks": "getaudits_notifications.webhooks_app:app",
+        "copilot": "getaudits_copilot.sweeper_app:app",
     }
 
 
@@ -556,5 +558,62 @@ def test_media_processes_have_their_own_ports() -> None:
         stack.PUBLIC_PORT,
         *stack.SWEEPER_PORTS.values(),
         *(p for s, p in stack.CONSUMER_PORTS.items() if s != "media"),
+    }
+    assert not others & set(ports)
+
+
+def test_copilot_runs_the_scripted_model_and_reads_figures_from_analytics(tmp_path: Path) -> None:
+    """010 T10: the copilot API, its sweeper and relay and the analytics internal app run in the
+    local stack, never with a real model."""
+    (tmp_path / "blobs-secret.txt").write_text("s", encoding="utf-8")
+    url = "postgresql://u:p@127.0.0.1:5433/postgres"
+    env = stack.copilot_env(url, "getaudits_e2e", tmp_path)
+    assert "copilot_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_AI_BACKEND"] == "scripted"
+    assert "GETAUDITS_AI_SCRIPT_FILE" not in env  # no script written yet
+    assert env["GETAUDITS_ANALYTICS_INVOKE_URL"] == "http://127.0.0.1:8729/invoke"
+    assert env["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / "blobs")
+    (tmp_path / stack.COPILOT_SCRIPT).write_text('{"replies": ["Hello"]}', encoding="utf-8")
+    env = stack.copilot_env(url, "getaudits_e2e", tmp_path)
+    assert env["GETAUDITS_AI_SCRIPT_FILE"] == str(tmp_path / stack.COPILOT_SCRIPT)
+    internal = stack.analytics_internal_env(url, "getaudits_e2e")
+    assert "analytics_app" in internal["GETAUDITS_DATABASE_URL"]
+    assert internal["GETAUDITS_ACCESS_JWKS_URL"].endswith("/api/platform/access-keys.json")
+    assert internal["GETAUDITS_PLATFORM_INVOKE_URL"].endswith(
+        f":{stack.PLATFORM_INTERNAL_PORT}/invoke"
+    )
+    assert internal["GETAUDITS_SCHEDULES_INVOKE_URL"].endswith(
+        f":{stack.SCHEDULES_INTERNAL_PORT}/invoke"
+    )
+    sweeper = stack.sweeper_env(url, "getaudits_e2e", "copilot", tmp_path)
+    assert "copilot_app" in sweeper["GETAUDITS_DATABASE_URL"]
+    assert sweeper["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / "blobs")
+    assert stack.SWEEPER_APPS["copilot"] == "getaudits_copilot.sweeper_app:app"
+
+
+def test_copilot_processes_have_their_own_ports() -> None:
+    ports = [stack.COPILOT_PORT, stack.ANALYTICS_INTERNAL_PORT, stack.SWEEPER_PORTS["copilot"]]
+    assert ports == [8712, 8729, 8736]
+    others = {
+        stack.ISSUER_PORT,
+        stack.PLATFORM_PORT,
+        stack.FORMS_PORT,
+        stack.SCHEDULES_PORT,
+        stack.AUDITS_PORT,
+        stack.ACTIONS_PORT,
+        stack.REPORTS_PORT,
+        stack.NOTIFICATIONS_PORT,
+        stack.ANALYTICS_PORT,
+        stack.WORKFLOWS_PORT,
+        stack.MEDIA_PORT,
+        stack.PLATFORM_INTERNAL_PORT,
+        stack.AUDITS_INTERNAL_PORT,
+        stack.SCHEDULES_INTERNAL_PORT,
+        stack.ACTIONS_INTERNAL_PORT,
+        stack.FORMS_INTERNAL_PORT,
+        stack.PUBLIC_PORT,
+        stack.RAZORPAY_PORT,
+        *(p for s, p in stack.SWEEPER_PORTS.items() if s != "copilot"),
+        *stack.CONSUMER_PORTS.values(),
     }
     assert not others & set(ports)

@@ -5,11 +5,13 @@
 The region comes only from context, never a literal (plan A5). Optional context:
 `platform_api_domain`, `forms_api_domain`, `schedules_api_domain`, `audits_api_domain`,
 `actions_api_domain`, `reports_api_domain`, `notifications_api_domain`, `analytics_api_domain`,
-`workflows_api_domain` and `media_api_domain` add the CloudFront behaviours for
-/api/<service>/* once those stacks exist (runbook). Each service stack needs the image tag
-that is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`,
+`workflows_api_domain`, `media_api_domain` and `copilot_api_domain` add the CloudFront
+behaviours for /api/<service>/* once those stacks exist (runbook). Each service stack needs the
+image tag that is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`,
 `audits_image_tag`, `actions_image_tag`, `reports_image_tag`, `notifications_image_tag`,
-`analytics_image_tag`, `workflows_image_tag`, `media_image_tag`.
+`analytics_image_tag`, `workflows_image_tag`, `media_image_tag`, `copilot_image_tag`.
+`ai_region` (where Copilot's model runs; default the stage's region), `ai_model` and
+`ai_monthly_tokens` set the copilot service's model settings (010 T10).
 `sms_enabled` ("true" once the runbook's SMS steps are done) with `sms_sender_id`,
 `sms_entity_id`, `sms_template_id` and `sms_verify_template_id` lets the platform send mobile
 codes (009 T31).
@@ -27,6 +29,7 @@ from stacks.actions import ActionsStack
 from stacks.analytics import AnalyticsStack
 from stacks.audits import AuditsStack
 from stacks.base import BaseStack
+from stacks.copilot import CopilotStack
 from stacks.email import EmailStack
 from stacks.events import EventsStack
 from stacks.forms import FormsStack
@@ -62,6 +65,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         "analytics",
         "workflows",
         "media",
+        "copilot",
     )
     for service in services:
         tag = app.node.try_get_context(f"{service}_image_tag")
@@ -86,6 +90,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         analytics_api_domain=app.node.try_get_context("analytics_api_domain"),
         workflows_api_domain=app.node.try_get_context("workflows_api_domain"),
         media_api_domain=app.node.try_get_context("media_api_domain"),
+        copilot_api_domain=app.node.try_get_context("copilot_api_domain"),
         env=env,
     )
     events = EventsStack(app, f"getaudits-{stage}-events", stage=stage, env=env)
@@ -210,6 +215,21 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         events=events,
         stage=stage,
         image_tag=tags["media"],
+        env=env,
+    )
+    # Copilot on Amazon Bedrock (010 T10).
+    CopilotStack(
+        app,
+        f"getaudits-{stage}-copilot",
+        base=base,
+        platform=platform,
+        analytics=analytics,
+        events=events,
+        stage=stage,
+        image_tag=tags["copilot"],
+        ai_region=app.node.try_get_context("ai_region"),
+        ai_model=app.node.try_get_context("ai_model"),
+        ai_monthly_tokens=app.node.try_get_context("ai_monthly_tokens"),
         env=env,
     )
     # Public API v1 (011 T10): its own REST API, authorizer and a function per service.

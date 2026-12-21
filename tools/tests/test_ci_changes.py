@@ -270,6 +270,7 @@ def test_media_service_change_runs_its_job_and_e2e_not_the_image() -> None:
     # 009 T8: the media service has its own job; T10 added its image, deploys and e2e
     assert on(["services/media/src/getaudits_media/app.py"]) == {"media", "e2e"}
     assert {"media", "media_image"} <= on(["services/media/Dockerfile"])
+    assert {"copilot", "copilot_image"} <= on(["services/copilot/Dockerfile"])
 
 
 def test_media_remote_and_contract() -> None:

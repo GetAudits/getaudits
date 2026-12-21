@@ -36,6 +36,9 @@ from stacks.base import BaseStack
 from stacks.email import EmailStack
 from stacks.events import CONSUMER_TIMEOUT
 
+# A streamed API (copilot, 010 T10): long enough for a model to draft a checklist.
+STREAM_TIMEOUT = Duration.minutes(5)
+
 
 class ServiceStack(Stack):
     def __init__(
@@ -50,6 +53,7 @@ class ServiceStack(Stack):
         repository: ecr.IRepository,
         proxy_group: ec2.ISecurityGroup,
         api_environment: dict[str, str] | None = None,
+        streaming: bool = False,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -105,10 +109,13 @@ class ServiceStack(Stack):
             function_name=f"{name}-api",
             code=lambda_.DockerImageCode.from_ecr(self.repository, tag_or_digest=image_tag),
             memory_size=1024,
-            timeout=Duration.seconds(29),
+            # An HTTP API waits 30 seconds at most; a streamed API answers through its function
+            # URL, where a model's answer may take minutes (010 T10).
+            timeout=STREAM_TIMEOUT if streaming else Duration.seconds(29),
             vpc=base.vpc,
             vpc_subnets=private,
             environment={
+                **({"AWS_LWA_INVOKE_MODE": "response_stream"} if streaming else {}),
                 "GETAUDITS_DATABASE_URL": (
                     f"postgresql://{role}:{app_password}@{self.proxy.endpoint}:5432/"
                     "getaudits?sslmode=require"
@@ -161,12 +168,25 @@ class ServiceStack(Stack):
             f"{service} migration",
         )
 
-        self.http_api = apigw.HttpApi(self, "Api", api_name=name)
-        self.http_api.add_routes(
-            path=f"/api/{service}/{{proxy+}}",
-            methods=[apigw.HttpMethod.ANY],
-            integration=integrations.HttpLambdaIntegration(service.capitalize(), self.api_function),
-        )
+        if streaming:
+            # 010 T10: the response streams through a function URL (an HTTP API buffers the
+            # whole response); the app checks every token itself, as behind the HTTP API.
+            self.http_api = None
+            self.function_url = self.api_function.add_function_url(
+                auth_type=lambda_.FunctionUrlAuthType.NONE,
+                invoke_mode=lambda_.InvokeMode.RESPONSE_STREAM,
+            )
+            api_endpoint = self.function_url.url
+        else:
+            self.http_api = apigw.HttpApi(self, "Api", api_name=name)
+            self.http_api.add_routes(
+                path=f"/api/{service}/{{proxy+}}",
+                methods=[apigw.HttpMethod.ANY],
+                integration=integrations.HttpLambdaIntegration(
+                    service.capitalize(), self.api_function
+                ),
+            )
+            api_endpoint = self.http_api.api_endpoint
 
         cloudwatch.Alarm(
             self,
@@ -188,7 +208,7 @@ class ServiceStack(Stack):
             treat_missing_data=cloudwatch.TreatMissingData.NOT_BREACHING,
         )
 
-        api_domain = Fn.select(2, Fn.split("/", self.http_api.api_endpoint))
+        api_domain = Fn.select(2, Fn.split("/", api_endpoint))
         CfnOutput(self, "ApiDomain", value=api_domain)
         CfnOutput(self, "ApiFunctionName", value=self.api_function.function_name)
         CfnOutput(self, "MigrateFunctionName", value=self.migrate_function.function_name)
@@ -316,7 +336,7 @@ class ServiceStack(Stack):
         default, 006 plan A13; webhooks every minute, 009 plan A15); a missed run is caught up by
         the next, so there are no retries."""
         construct_id = suffix.capitalize()
-        gap = "a minute" if minutes == 1 else f"{minutes} minutes"
+        gap = {1: "a minute", 1440: "a day"}.get(minutes, f"{minutes} minutes")
         function = self._event_function(
             construct_id,
             suffix,
