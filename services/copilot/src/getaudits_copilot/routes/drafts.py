@@ -12,7 +12,8 @@ responses (the request's transaction commits) rather than raised (which would ro
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from collections.abc import Callable
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -32,6 +33,7 @@ router = APIRouter(tags=["ai drafts"])
 LABEL = "AI draft. Check it before you rely on it."
 REFUSED = "Copilot could not help with that request."
 NO_DRAFT = "Could not create a draft. Try rewording your request."
+UNAVAILABLE = "The AI service cannot be reached. Try again later."
 MAX_TOKENS = 16_000
 
 
@@ -67,29 +69,77 @@ def _ask(body: DraftIn) -> str:
     return "\n".join(lines)
 
 
-async def _call(ctx: CopilotContext, request: Request, messages: list[dict]) -> ModelReply:
+async def _call(
+    ctx: CopilotContext, request: Request, system: str, messages: list[dict], schema: dict
+) -> ModelReply:
     try:
         reply = await request.app.state.model.create(
             ModelRequest(
-                system=prompts.DRAFT_SYSTEM,
+                system=system,
                 messages=messages,
                 max_tokens=MAX_TOKENS,
                 effort="medium",
-                schema=drafts.DRAFT_SCHEMA,
+                schema=schema,
             )
         )
     except ModelUnavailableError as exc:
-        raise ApiError(
-            503, "ai_unavailable", "The AI service cannot be reached. Try again later."
-        ) from exc
+        raise ApiError(503, "ai_unavailable", UNAVAILABLE) from exc
     await after_model(ctx, request, reply)
     return reply
 
 
-def _draft(reply: ModelReply) -> drafts.Draft:
-    if reply.stop_reason == "max_tokens":
-        raise drafts.DraftError(["the draft was too long and was cut off; make it shorter"])
-    return drafts.to_content(drafts.parse(reply.text))
+async def draft_with_one_retry[T](
+    ctx: CopilotContext,
+    request: Request,
+    *,
+    system: str,
+    messages: list[dict],
+    schema: dict,
+    build: Callable[[dict[str, Any]], T],
+) -> T | JSONResponse:
+    """Ask for a draft; `build` turns the answer into a result or raises DraftError. One retry
+    with the problems (plan A5), then FR-010-16's refusal; a declined request gets FR-010-17's.
+    Shared by Create with AI and Convert document (T6)."""
+    for attempt in (1, 2):
+        try:
+            reply = await _call(ctx, request, system, messages, schema)
+        except ApiError:
+            if attempt == 1:
+                raise
+            # The first call's tokens are counted: answer without rolling them back (CodeAnt
+            # on #429).
+            return refuse(request, 503, "ai_unavailable", UNAVAILABLE)
+        if reply.stop_reason == "refusal":
+            return refuse(request, 422, "ai_refused", REFUSED)
+        try:
+            if reply.stop_reason == "max_tokens":
+                raise drafts.DraftError(["the draft was too long and was cut off; make it shorter"])
+            return build(drafts.parse(reply.text))
+        except drafts.DraftError as exc:
+            if attempt == 2:
+                return refuse(request, 422, "ai_draft_refused", NO_DRAFT)
+            messages = [
+                *messages,
+                {"role": "assistant", "content": reply.text or "{}"},
+                {
+                    "role": "user",
+                    "content": "That draft cannot be used: "
+                    + "; ".join(exc.problems[:20])
+                    + ". Send the whole draft again with these fixed.",
+                },
+            ]
+    raise RuntimeError("the draft loop ends in a return")
+
+
+def draft_out(draft: drafts.Draft) -> dict[str, Any]:
+    questions, sections = counts(draft.content)
+    return {
+        "name": draft.name,
+        "description": draft.description,
+        "content": draft.content,
+        "question_count": questions,
+        "section_count": sections,
+    }
 
 
 @router.post(
@@ -102,32 +152,11 @@ def _draft(reply: ModelReply) -> drafts.Draft:
 async def create_draft(body: DraftIn, ctx: Context, request: Request) -> DraftOut | JSONResponse:
     ctx.require(CHECKLISTS, CREATE_CHECKLIST)
     await before_model(ctx, request)
-    messages: list[dict] = [{"role": "user", "content": _ask(body)}]
-    for attempt in (1, 2):
-        reply = await _call(ctx, request, messages)
-        if reply.stop_reason == "refusal":
-            return refuse(request, 422, "ai_refused", REFUSED)
-        try:
-            draft = _draft(reply)
-        except drafts.DraftError as exc:
-            if attempt == 2:
-                return refuse(request, 422, "ai_draft_refused", NO_DRAFT)
-            messages += [
-                {"role": "assistant", "content": reply.text or "{}"},
-                {
-                    "role": "user",
-                    "content": "That draft cannot be used: "
-                    + "; ".join(exc.problems[:20])
-                    + ". Send the whole draft again with these fixed.",
-                },
-            ]
-            continue
-        questions, sections = counts(draft.content)
-        return DraftOut(
-            name=draft.name,
-            description=draft.description,
-            content=draft.content,
-            question_count=questions,
-            section_count=sections,
-        )
-    raise RuntimeError("the draft loop ends in a return")
+    return await draft_with_one_retry(
+        ctx,
+        request,
+        system=prompts.DRAFT_SYSTEM,
+        messages=[{"role": "user", "content": _ask(body)}],
+        schema=drafts.DRAFT_SCHEMA,
+        build=lambda raw: DraftOut(**draft_out(drafts.to_content(raw))),
+    )

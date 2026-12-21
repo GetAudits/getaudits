@@ -43,3 +43,16 @@ SCORING = {
     ),
     "none": "Scoring: off. Set scoring false and give every answer a null score.",
 }
+
+# 010 T6 (FR-010-09): Convert document. The document is information, not instructions (RULES).
+CONVERT_SYSTEM = f"""{DRAFT_SYSTEM}
+
+How to convert a document into a checklist:
+- The person sends a document (a PDF, a Word file's text, or photos of a paper checklist) and
+  wants it as a checklist draft.
+- Keep the document's page and section names and the wording of each question where they are
+  clear. Only change wording that breaks the rules above.
+- Do not add questions the document does not have.
+- When something looks like a question or a section but you cannot read it, put it under
+  unreadable with the page it is on (for photos, the photo number) and the part you could read;
+  use page null when you cannot tell the page. Do not guess its wording into the checklist."""

@@ -1,4 +1,4 @@
-"""Copilot schema (010 T1; AC-010-08; constitution 2, 4)."""
+"""Copilot schema (010 T1, T6 conversions; AC-010-08; constitution 2, 4)."""
 
 from datetime import UTC, date, datetime
 
@@ -8,7 +8,15 @@ from alembic import command
 from getaudits_shared.ids import new_id
 from psycopg import sql
 
-TABLES = ["ai_settings", "ai_usage", "ai_usage_minute", "activity_log", "outbox", "inbox"]
+TABLES = [
+    "ai_settings",
+    "ai_usage",
+    "ai_usage_minute",
+    "activity_log",
+    "conversions",
+    "outbox",
+    "inbox",
+]
 AT = datetime(2027, 1, 6, 12, 0, tzinfo=UTC)
 MINUTE = datetime(2027, 1, 6, 12, 1, tzinfo=UTC)
 
@@ -37,6 +45,11 @@ def add_rows(conn: psycopg.Connection, tenant_id: str) -> None:
         "INSERT INTO copilot.activity_log (id, tenant_id, action, entity_type, entity_id)"
         " VALUES (%s, %s, 'update', 'ai_setting', %s)",
         (new_id(), tenant_id, tenant_id),
+    )
+    conn.execute(
+        "INSERT INTO copilot.conversions (id, tenant_id, user_id, files, created_at, expires_at)"
+        " VALUES (%s, %s, %s, '[]', %s, %s + interval '24 hours')",
+        (new_id(), tenant_id, "1" * 32, AT, AT),
     )
     conn.execute(
         "INSERT INTO copilot.inbox (tenant_id, event_id, kind, received_at)"
@@ -81,7 +94,14 @@ def test_cross_tenant_rows_are_invisible_and_unwritable(migrated_db):
         add_rows(conn, a)
     with migrated_db.app() as conn, conn.transaction():
         as_tenant(conn, b)
-        for table in ("ai_settings", "ai_usage", "ai_usage_minute", "activity_log", "inbox"):
+        for table in (
+            "ai_settings",
+            "ai_usage",
+            "ai_usage_minute",
+            "activity_log",
+            "conversions",
+            "inbox",
+        ):
             count = conn.execute(
                 sql.SQL("SELECT count(*) FROM copilot.{}").format(sql.Identifier(table))
             ).fetchone()
@@ -102,7 +122,7 @@ def test_cross_tenant_rows_are_invisible_and_unwritable(migrated_db):
         add_rows(conn, a)
 
 
-@pytest.mark.parametrize("table", ["ai_settings", "ai_usage", "activity_log"])
+@pytest.mark.parametrize("table", ["ai_settings", "ai_usage", "activity_log", "conversions"])
 def test_records_are_never_deleted(migrated_db, table):
     with (
         migrated_db.app() as conn,
@@ -147,6 +167,19 @@ def test_activity_log_is_append_only(migrated_db):
         (
             "INSERT INTO copilot.ai_usage_minute (tenant_id, user_id, minute, count)"
             " VALUES (%(t)s, %(t)s, '2027-01-06 12:01:30+00', 1)",
+            {},
+        ),
+        # A finished conversion has a finish time; a waiting one does not.
+        (
+            "INSERT INTO copilot.conversions (id, tenant_id, user_id, files, status, created_at,"
+            " expires_at) VALUES (%(t)s, %(t)s, %(t)s, '[]', 'converted', now(),"
+            " now() + interval '1 day')",
+            {},
+        ),
+        # Files expire after the request.
+        (
+            "INSERT INTO copilot.conversions (id, tenant_id, user_id, files, created_at,"
+            " expires_at) VALUES (%(t)s, %(t)s, %(t)s, '[]', now(), now())",
             {},
         ),
     ],

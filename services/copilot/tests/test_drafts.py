@@ -220,6 +220,19 @@ def test_unavailable_model_answers_503(stack, script):
     assert r.status_code == 503 and r.json()["error"]["code"] == "ai_unavailable"
 
 
+def test_an_unreachable_retry_keeps_the_first_calls_tokens(stack, model, script):
+    """CodeAnt on #429: the first call's tokens were rolled back with the 503."""
+    api = stack["api"]
+    tenant = ai_on(api)
+    script.append(json_reply({**GOOD, "name": ""}, tokens=(900, 100)))  # needs a retry
+    r = api.client.post(DRAFTS, json=ASK, headers=api.as_user(tenant))  # no second reply
+    assert r.status_code == 503 and r.json()["error"]["code"] == "ai_unavailable"
+    assert used(stack, tenant) == 1000
+    # Each request kept the messages it was sent with (the retry adds to a new list).
+    first, second = model.requests
+    assert len(first.messages) == 1 and len(second.messages) == 3
+
+
 def test_to_content_rules():
     draft = to_content(copy.deepcopy(GOOD))
     assert draft.question_count == 4
