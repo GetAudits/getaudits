@@ -100,7 +100,8 @@ export function PendingApprovalsPage({ root }: { root: string }) {
         }}
       />
       <div id="approvals-panel" role="tabpanel" aria-labelledby={`approvals-tab-${tab}`}>
-        {picksError ? <PicksProblem error={picksError} onRetry={retryPicks} /> : null}
+        {/* One alert at a time: the names matter only when the list itself loaded (CodeAnt on #408). */}
+        {picksError && !error ? <PicksProblem error={picksError} onRetry={retryPicks} /> : null}
         {error ? (
           <ErrorPanel title="Could not load pending approvals" message={error.message} code={error.code} onRetry={() => setAttempt((n) => n + 1)} />
         ) : (

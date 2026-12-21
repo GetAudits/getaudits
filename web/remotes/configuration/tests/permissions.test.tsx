@@ -46,7 +46,7 @@ describe("Permission sets list (FR-002-21)", () => {
       }),
     ]);
     const table = await screen.findByRole("table", { name: "Permission sets" });
-    const row = within(table).getByText("Northern sites").closest("tr")!;
+    const row = (await within(table).findByText("Northern sites")).closest("tr")!;
     expect(row.textContent).toContain("1 full, 1 read only");
     expect(row.textContent).toContain("Tags: north");
     expect(row.textContent).toContain("1 hierarchy node");

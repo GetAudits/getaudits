@@ -75,6 +75,20 @@ describe("Pending approvals (FR-009-05)", () => {
     await waitFor(() => expect(fake.calls.filter((c) => c.path === "/api/platform/workflow-picks").length).toBe(before + 1));
   });
 
+  it("shows one alert when both the list and the names fail (CodeAnt on #408)", async () => {
+    setup(<App />, {
+      path: "/workflows/approvals",
+      approvals: [approval(1)],
+      fail: {
+        "GET /api/platform/workflow-picks": { status: 503, code: "unavailable", message: "Try later" },
+        "GET /approvals": { status: 503, code: "unavailable", message: "Try later" },
+      },
+    });
+    expect(await screen.findByText("Could not load pending approvals")).toBeTruthy();
+    expect(screen.queryByText(/Could not load the names/)).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(1);
+  });
+
   it("says when nothing waits for you", async () => {
     setup(<App />, { path: "/workflows/approvals", approvals: [] });
     expect(await screen.findByText("Nothing is waiting for you.")).toBeTruthy();

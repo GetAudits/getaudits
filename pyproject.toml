@@ -19,6 +19,7 @@ dev = [
   "getaudits-audits",
   "getaudits-analytics",
   "getaudits-workflows",
+  "getaudits-media",
   "getaudits-infra",
   "httpx2",
 ]
@@ -37,6 +38,7 @@ getaudits-notifications = { workspace = true }
 getaudits-audits = { workspace = true }
 getaudits-analytics = { workspace = true }
 getaudits-workflows = { workspace = true }
+getaudits-media = { workspace = true }
 getaudits-infra = { workspace = true }
 
 [tool.uv.workspace]
