@@ -169,6 +169,8 @@ AREAS: dict[str, list[str]] = {
         "web/tools/manifest/",
         "services/forms/openapi.json",
         "services/platform/openapi.json",
+        # 010 T11: Create with AI and Convert document
+        "services/copilot/openapi.json",
         *_WEB_ROOT,
     ],
     # the schedules remote (feature 004); deployed by deploy-schedules-remote

@@ -41,6 +41,8 @@ export type FakeHostOptions = {
   apiClient?: ApiClient;
   /** What `loadModule` returns, keyed `<remote>/<exposed>`; anything else is refused. */
   modules?: Record<string, ExposedModule>;
+  /** The tenant's flags in `/me`, for example `{ ai: true }` while AI is on (010 T9). */
+  flags?: Record<string, unknown>;
 };
 
 export function entitlementFor(features: Record<string, string[]>): Entitlement {
@@ -79,7 +81,7 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
     licenceType: options.licenceType ?? DEV_SESSION.licenceType,
     ...(options.governance ? { governance: options.governance } : {}),
   };
-  const entitlement = entitlementFor(options.features ?? {});
+  const entitlement = { ...entitlementFor(options.features ?? {}), flags: options.flags ?? {} };
   const apiBase = (options.apiBase ?? "").replace(/\/$/, "");
   const apiClient: ApiClient = options.apiClient ?? {
     fetch(path, init = {}) {

@@ -505,3 +505,41 @@
 .ga-preview__score {
   font-weight: 600;
 }
+
+/* 010 T11: AI drafts. The label is always written out, never colour alone. */
+.ga-forms-badge--ai {
+  border-style: dashed;
+}
+.ga-forms-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+}
+.ga-forms-ai-label {
+  margin: 0 0 var(--ga-space-3);
+  padding: var(--ga-space-2) var(--ga-space-3);
+  border: 1px dashed var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+}
+.ga-forms-ai-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ga-space-3);
+}
+.ga-forms-ai-files {
+  display: grid;
+  gap: var(--ga-space-1);
+}
+.ga-forms-ai-hint {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+.ga-forms-ai-step:empty {
+  display: none;
+}
+.ga-forms-ai-problem {
+  color: var(--ga-color-danger-text);
+}

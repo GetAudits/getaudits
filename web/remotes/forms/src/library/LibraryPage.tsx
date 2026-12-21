@@ -16,7 +16,7 @@ import {
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useFormsClient } from "../api/client";
 import { problemOf } from "../api/errors";
@@ -41,6 +41,9 @@ import {
 } from "./checklistsApi";
 import { countsText, LOCAL_ZONE } from "./format";
 import { PreviewDialog } from "./PreviewDialog";
+
+// Create with AI and Convert document load only when opened (010 T11).
+const AiStart = lazy(() => import("../ai/AiStart"));
 
 type View = "cards" | "list";
 const VIEW_KEY = "ga.forms.libraryView";
@@ -69,7 +72,22 @@ function savedView(): View {
 
 function StatusBadge({ c }: { c: ChecklistOut }) {
   const live = c.status !== "draft";
-  return <span className={live ? "ga-forms-badge ga-forms-badge--published" : "ga-forms-badge"}>{STATUS_LABEL[c.status]}</span>;
+  return (
+    <>
+      <span className={live ? "ga-forms-badge ga-forms-badge--published" : "ga-forms-badge"}>{STATUS_LABEL[c.status]}</span>
+      {c.aiDrafted ? (
+        <>
+          {" "}
+          <AiDraftBadge />
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** Created from AI output and not yet edited or published (FR-010-07). */
+export function AiDraftBadge() {
+  return <span className="ga-forms-badge ga-forms-badge--ai">AI draft</span>;
 }
 
 function versionText(c: ChecklistOut): string {
@@ -88,7 +106,7 @@ type Props = {
  */
 export function LibraryPage({ builderPath }: Props) {
   const client = useFormsClient();
-  const { session } = useHost();
+  const { session, entitlement } = useHost();
   const toast = useToast();
   const navigate = useNavigate();
   const lookups = useLookups();
@@ -103,6 +121,9 @@ export function LibraryPage({ builderPath }: Props) {
   const [view, setView] = useState<View>(savedView);
   const [filterKey, setFilterKey] = useState(0);
   const [creating, setCreating] = useState(false);
+  const [aiStart, setAiStart] = useState<"create" | "convert" | null>(null);
+  // AI features show only while an administrator has them on (FR-010-02, 05, 08).
+  const aiOn = entitlement.flags.ai === true;
   const [previewing, setPreviewing] = useState<ChecklistOut | null>(null);
   const [archiving, setArchiving] = useState<ChecklistOut | null>(null);
   const [busy, setBusy] = useState(false);
@@ -334,9 +355,21 @@ export function LibraryPage({ builderPath }: Props) {
         description="Build, publish and manage the checklists auditors use."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              Start from scratch
-            </Button>
+            <div className="ga-forms-start">
+              <Button variant="primary" onClick={() => setCreating(true)}>
+                Start from scratch
+              </Button>
+              {aiOn ? (
+                <>
+                  <Button variant="secondary" onClick={() => setAiStart("create")}>
+                    Create with AI
+                  </Button>
+                  <Button variant="secondary" onClick={() => setAiStart("convert")}>
+                    Convert document
+                  </Button>
+                </>
+              ) : null}
+            </div>
           ) : undefined
         }
       />
@@ -401,6 +434,11 @@ export function LibraryPage({ builderPath }: Props) {
             navigate(builderPath(made.id));
           }}
         />
+      ) : null}
+      {aiStart ? (
+        <Suspense fallback={null}>
+          <AiStart key={aiStart} mode={aiStart} onClose={() => setAiStart(null)} builderPath={builderPath} />
+        </Suspense>
       ) : null}
       {previewing ? <PreviewDialog checklist={previewing} onClose={() => setPreviewing(null)} /> : null}
       <ConfirmDialog

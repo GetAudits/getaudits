@@ -61,6 +61,9 @@ export function toProblem(body: unknown, response: Response | undefined): ApiPro
   if (code === "out_of_scope") message = "This checklist is outside your access.";
   if (status === 409 || status === 422) message = serverMessage || "Please check the values entered.";
   if (code === "stale_draft") message = serverMessage || message;
+  // Copilot's refusals for Create with AI and Convert document say what to do: AI off, allowance
+  // used, too many requests, an expired upload (010 T11, FR-010-02, 04).
+  if (code.startsWith("ai_") || status === 410 || status === 429) message = serverMessage || message;
   if (!message) message = serverMessage || "Something went wrong.";
   return { status, code, message, fieldErrors, requestId, details: error?.details };
 }
