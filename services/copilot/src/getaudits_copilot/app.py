@@ -85,7 +85,7 @@ def create_app(
             model = client_for(
                 settings.ai_backend,
                 model=settings.ai_model,
-                region=settings.ai_region,
+                region=settings.model_region(),
                 script_file=settings.ai_script_file,
             )
         if monthly_tokens is None:

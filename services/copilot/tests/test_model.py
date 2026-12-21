@@ -15,10 +15,13 @@ from getaudits_copilot.model import (
     request_body,
     text_reply,
 )
-from getaudits_copilot.settings import DEFAULT_MODEL, DEFAULT_REGION, CopilotSettings
+from getaudits_copilot.settings import DEFAULT_MODEL, CopilotSettings
 
 pytestmark = pytest.mark.anyio
 
+# Placeholders, not real regions: real ones are deployment configuration (infra test rule).
+REGION = "zz-service-1"
+AI_REGION = "zz-model-1"
 SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}}, "required": ["title"]}
 
 
@@ -32,19 +35,19 @@ def ask(**over) -> ModelRequest:
 
 
 def test_defaults_are_opus_5_5_in_an_eu_in_region_only_region():
-    """Plan A2 settled in T1: Opus 5.5 (spec Q4), on the eu-west-1 endpoint (spec Q3)."""
+    """Plan A2 settled in T1: Opus 5.5 (spec Q4); the region is deployment configuration."""
     assert DEFAULT_MODEL == "anthropic.claude-opus-5-5"
-    assert DEFAULT_REGION == "eu-west-1"
     settings = CopilotSettings(
         database_url="postgresql://x/y",
-        region="eu-west-2",
+        region=REGION,
         cognito_issuer="i",
         cognito_client_id="c",
         jwks_url="j",
         access_jwks_url="k",
     )
     assert settings.ai_backend == "scripted"
-    assert (settings.ai_model, settings.ai_region) == (DEFAULT_MODEL, DEFAULT_REGION)
+    assert (settings.ai_model, settings.model_region()) == (DEFAULT_MODEL, REGION)
+    assert settings.model_copy(update={"ai_region": AI_REGION}).model_region() == AI_REGION
 
 
 def test_request_body_caches_the_system_prompt_and_sets_effort():
@@ -101,7 +104,7 @@ async def test_bedrock_client_sends_the_body_and_counts_cached_tokens():
     fake = FakeMessages(message())
     client = BedrockModelClient(
         model="anthropic.claude-opus-5-5",
-        region="eu-west-1",
+        region=AI_REGION,
         client=SimpleNamespace(messages=fake),
     )
     reply = await client.create(ask())
@@ -114,9 +117,7 @@ async def test_bedrock_client_sends_the_body_and_counts_cached_tokens():
 
 async def test_bedrock_client_returns_a_refusal_as_such():
     fake = FakeMessages(message("refusal"))
-    client = BedrockModelClient(
-        model="m", region="eu-west-1", client=SimpleNamespace(messages=fake)
-    )
+    client = BedrockModelClient(model="m", region=AI_REGION, client=SimpleNamespace(messages=fake))
     assert (await client.create(ask())).stop_reason == "refusal"
 
 
@@ -125,17 +126,15 @@ async def test_bedrock_client_failure_is_unavailable():
 
     error = APIConnectionError(request=httpx2.Request("POST", "https://example.invalid"))
     fake = FakeMessages(error=error)
-    client = BedrockModelClient(
-        model="m", region="eu-west-1", client=SimpleNamespace(messages=fake)
-    )
+    client = BedrockModelClient(model="m", region=AI_REGION, client=SimpleNamespace(messages=fake))
     with pytest.raises(ModelUnavailableError):
         await client.create(ask())
 
 
 def test_the_real_client_targets_the_regional_endpoint():
     """The Messages API endpoint of the configured region, signed with the AWS credentials."""
-    client = BedrockModelClient(model="m", region="eu-west-1")
-    assert str(client._client.base_url) == "https://bedrock-mantle.eu-west-1.api.aws/anthropic/"
+    client = BedrockModelClient(model="m", region=AI_REGION)
+    assert str(client._client.base_url) == f"https://bedrock-mantle.{AI_REGION}.api.aws/anthropic/"
 
 
 async def test_scripted_client_keeps_requests_and_streams_words():
