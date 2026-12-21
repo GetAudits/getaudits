@@ -26,8 +26,12 @@ export const ANALYTICS_PORT = 8709;
 export const WORKFLOWS_PORT = 8710;
 /** The media API (tools/local-stack.py; 009 T10). */
 export const MEDIA_PORT = 8711;
+/** The copilot API with the scripted model (tools/local-stack.py; 010 T13). */
+export const COPILOT_PORT = 8712;
+/** The scripted model's answers, read by the copilot API when it starts (prepare.mjs writes it). */
+export const COPILOT_SCRIPT = join(STACK_DIR, "copilot-script.json");
 /** Sweeper apps; a spec posts /events to run one pass (tools/local-stack.py SWEEPER_PORTS). */
-export const SWEEPER_PORTS = { actions: 8731, notifications: 8732, workflows: 8733, "action-schedules": 8734, webhooks: 8735 };
+export const SWEEPER_PORTS = { actions: 8731, notifications: 8732, workflows: 8733, "action-schedules": 8734, webhooks: 8735, copilot: 8736 };
 /** Event consumer apps (tools/local-stack.py CONSUMER_PORTS). */
 export const CONSUMER_PORTS = {
   audits: 8714,
@@ -45,7 +49,7 @@ export const PLATFORM_INTERNAL_PORT = 8722;
 /** The audits internal app, which the reports consumer calls (006 plan A4). */
 export const AUDITS_INTERNAL_PORT = 8721;
 /** The schedules and actions internal apps, which the analytics API reads (007 plan A4). */
-export const INTERNAL_PORTS = { schedules: 8723, actions: 8724, forms: 8727 };
+export const INTERNAL_PORTS = { schedules: 8723, actions: 8724, forms: 8727, analytics: 8729 };
 /** The public API: key authorizer at /events and every public app under /v1 (011 plan A13). */
 export const PUBLIC_PORT = 8740;
 /** The fake Razorpay: billing calls and its checkout page (tools/local-stack.py; 009 T19). */

@@ -255,7 +255,24 @@ uv run python -m getaudits_analytics.export_openapi
 pnpm --filter @getaudits/remote-analytics generate:api
 ```
 
-Copilot and AI insights are not part of 007; they come with feature 010 on Amazon Bedrock, with AI output labelled as a draft.
+Copilot and AI insights are not part of 007; they come with feature 010 (see Copilot and AI below).
+
+## Copilot and AI (010)
+
+Feature 010 adds the `copilot` remote (`web/remotes/copilot`: the Copilot page and AI settings) and the copilot service (`services/copilot`, schema `copilot`), the only code that calls a model: Claude on Amazon Bedrock through the Messages API endpoint, from the Lambda role. AI is off for every organisation until an administrator with AI settings access reads the notice and turns it on; while it is off the AI buttons, the Copilot menu item and the AI insights tab do not show, and the API answers 403 `ai_disabled`.
+
+- **Copilot** answers questions about audits, actions and schedules from the analytics figures the person can see (read through the analytics internal function with the person's access grant), streamed as written, with each figure linked to its analytics page. Conversations are kept for 90 days of no use.
+- **Create with AI and Convert document** in the forms library draft a checklist (from a description, or a PDF, Word file or photos) that opens in preview; Use this draft creates it labelled AI draft until the first saved edit. Uploaded files are deleted within a day.
+- **AI insights** on the management view: three to five observations for the page's period and filters, kept for the day per person and filter set, with at most 5 refreshes a day per organisation.
+
+Every AI result is labelled "AI draft. Check it before you rely on it.", never claims compliance or certification (answers that do are asked for once more, then refused), and names, emails and phone numbers are taken out before anything is sent. Each organisation has a monthly token allowance (`GETAUDITS_AI_MONTHLY_TOKENS`, 2,000,000 by default) and each person at most 20 AI requests a minute.
+
+On the local stack and in tests the model is scripted (`GETAUDITS_AI_BACKEND=scripted`, the default): `tools/local-stack.py copilot` reads its answers from `web/e2e/.stack/copilot-script.json`, which `web/e2e/stack/prepare.mjs` writes from `web/e2e/stack/copilotScript.mjs`. Nothing local calls a real model. The end to end spec is `web/e2e/tests/copilot.spec.ts`. In AWS the copilot stack sets `GETAUDITS_AI_BACKEND=bedrock`; the model, region and allowance come from the `ai_model`, `ai_region` and `ai_monthly_tokens` CDK context (runbook, step 3 and section 4). After changing a copilot endpoint, regenerate the contract and the clients of the remotes that use it:
+
+```
+uv run python -m getaudits_copilot.export_openapi
+pnpm --filter @getaudits/remote-copilot --filter @getaudits/remote-forms --filter @getaudits/remote-analytics generate:api
+```
 
 ## Demo-only modules (009)
 
