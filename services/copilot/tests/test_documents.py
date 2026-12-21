@@ -266,3 +266,23 @@ def test_codeant_431_an_object_stream_too_large_to_unpack_is_unreadable(monkeypa
     with pytest.raises(d.DocumentError) as err:
         d.check_pdf(spec("application/pdf", len(data)), data)
     assert err.value.code == "unreadable_file"
+
+
+def _one_page_and_a_packed_stream() -> bytes:
+    packed = pdf(3, packed=True)
+    at = packed.index(b"9 0 obj")
+    stream = packed[at : packed.index(b"endobj", at) + len(b"endobj")]
+    return pdf(1).replace(b"trailer", stream + b"\ntrailer")
+
+
+@pytest.mark.parametrize("damage", ["truncated", "corrupt"])
+def test_codeant_432_a_damaged_object_stream_is_unreadable(damage):
+    data = _one_page_and_a_packed_stream()
+    assert d.pdf_pages(data) == 4
+    start = data.index(b"stream\n") + len(b"stream\n")
+    if damage == "truncated":
+        data = data[: data.index(b"endstream")]
+    else:
+        data = data[:start] + b"not deflate data" + data[data.index(b"\nendstream") :]
+    # One page is visible, but the rest cannot be counted: not accepted on a partial count.
+    assert d.pdf_pages(data) == 0

@@ -93,27 +93,28 @@ _STREAM = re.compile(rb"<<(?P<dict>(?:(?!>>\s*stream).){0,2000}?)>>\s*stream\r?\
 MAX_UNPACKED = 50 * MB
 
 
-class _TooLarge(Exception):  # noqa: N818  (a signal inside pdf_pages)
+class _Uncountable(Exception):  # noqa: N818  (a signal inside pdf_pages)
     pass
 
 
 def _object_streams(data: bytes):
-    """The unpacked content of each compressed object stream in a PDF. A stream that unpacks
-    past MAX_UNPACKED raises _TooLarge: its pages could not all be counted (CodeAnt on #431)."""
+    """The unpacked content of each compressed object stream in a PDF. A stream that has no end,
+    does not unpack or unpacks past MAX_UNPACKED raises _Uncountable: its pages could not all be
+    counted (CodeAnt on #431 and #432)."""
     for m in _STREAM.finditer(data):
         head = m.group("dict")
         if b"/ObjStm" not in head or b"/FlateDecode" not in head:
             continue
         end = data.find(b"endstream", m.end())
         if end < 0:
-            continue
+            raise _Uncountable
         unpack = zlib.decompressobj()
         try:
             unpacked = unpack.decompress(data[m.end() : end], MAX_UNPACKED)
-        except zlib.error:
-            continue
+        except zlib.error as exc:
+            raise _Uncountable from exc
         if unpack.unconsumed_tail:
-            raise _TooLarge
+            raise _Uncountable
         yield unpacked
 
 
@@ -126,7 +127,7 @@ def pdf_pages(data: bytes) -> int:
     try:
         for unpacked in _object_streams(data):
             count += len(_PAGE.findall(unpacked))
-    except _TooLarge:
+    except _Uncountable:
         return 0
     return count
 

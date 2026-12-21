@@ -43,3 +43,28 @@ def test_ten_or_more_people_are_told_apart():
     assert len(labels) == 12
     back = {label: name for name, label in r.labels.items()}
     assert r.restore("Person 1 and Person 10") == f"{back['Person 1']} and {back['Person 10']}"
+
+
+def test_codeant_432_more_than_50_ids_in_a_filter_is_refused_not_cut():
+    import asyncio
+
+    from getaudits_copilot.tools import run_tool
+
+    class Analytics:
+        calls = 0
+
+        async def call(self, *args, **kwargs):
+            Analytics.calls += 1
+            return {}
+
+    args = {
+        "groupBy": "location",
+        "from": None,
+        "to": None,
+        "companyIds": [],
+        "locationIds": [f"{i:032x}" for i in range(51)],
+        "checklistIds": [],
+    }
+    result = asyncio.run(run_tool(Analytics(), "a" * 32, "g", "audit_results", args, Redactor([])))
+    assert result.is_error and "at most 50" in result.content
+    assert Analytics.calls == 0

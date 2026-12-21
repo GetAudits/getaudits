@@ -119,8 +119,17 @@ class ToolResult:
     figure: dict[str, Any] | None
 
 
+MAX_IDS = 50
+
+
+class TooManyIdsError(ValueError):
+    pass
+
+
 def query_of(args: dict[str, Any]) -> dict[str, list[str]]:
-    """The tool's filters as analytics page query parameters (also the figure link's)."""
+    """The tool's filters as analytics page query parameters (also the figure link's). More than
+    MAX_IDS ids in one filter raises TooManyIdsError rather than reading figures for only some of them
+    (CodeAnt on #432)."""
     query: dict[str, list[str]] = {}
     for key in ("from", "to"):
         value = args.get(key)
@@ -132,8 +141,10 @@ def query_of(args: dict[str, Any]) -> dict[str, list[str]]:
         ("checklistIds", "checklist"),
     ):
         values = [v for v in args.get(key) or [] if isinstance(v, str) and _ID.match(v)]
+        if len(values) > MAX_IDS:
+            raise TooManyIdsError(key)
         if values:
-            query[name] = values[:50]
+            query[name] = values
     return query
 
 
@@ -161,7 +172,14 @@ async def run_tool(
         return ToolResult(f"There is no tool {name!r}.", True, None)
     if analytics is None:
         return ToolResult("The figures are not available right now.", True, None)
-    query = query_of(args)
+    try:
+        query = query_of(args)
+    except TooManyIdsError as exc:
+        return ToolResult(
+            f"{exc} may hold at most {MAX_IDS} ids. Leave it empty for all, or ask for fewer.",
+            True,
+            None,
+        )
     extra: dict[str, Any] = {}
     if name == "audit_results":
         extra["groupBy"] = args.get("groupBy") or "location"
