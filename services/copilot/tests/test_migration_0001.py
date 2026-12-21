@@ -1,4 +1,4 @@
-"""Copilot schema (010 T1, T6 conversions, T7 conversations; AC-010-08; constitution 2, 4)."""
+"""Copilot schema (010 T1, T6, T7, T8; AC-010-08; constitution 2, 4)."""
 
 from datetime import UTC, date, datetime
 
@@ -197,6 +197,14 @@ def test_activity_log_is_append_only(migrated_db):
             " expires_at) VALUES (%(t)s, %(t)s, %(t)s, '[]', now(), now())",
             {},
         ),
+        # An answer's draft cards are a list (T8).
+        (
+            "WITH c AS (INSERT INTO copilot.conversations (id, tenant_id, user_id, title,"
+            " created_at, updated_at) VALUES (%(t)s, %(t)s, %(t)s, 'q', now(), now()))"
+            " INSERT INTO copilot.messages (id, tenant_id, conversation_id, role, text, drafts,"
+            " created_at) VALUES (%(t)s, %(t)s, %(t)s, 'assistant', 'a', '{}', now())",
+            {},
+        ),
     ],
 )
 def test_constraints_hold(migrated_db, query, params):
@@ -218,3 +226,24 @@ def test_deleting_a_conversation_removes_its_messages(migrated_db):
         add_rows(conn, tenant)
         conn.execute("DELETE FROM copilot.conversations")
         assert conn.execute("SELECT count(*) FROM copilot.messages").fetchone() == (0,)
+
+
+def test_t8_the_sweep_list_is_the_only_cross_tenant_read(migrated_db):
+    """The sweeper's tenant list sees every tenant; the app role still sees only its own."""
+    tenant = new_id()
+    with migrated_db.app() as conn, conn.transaction():
+        as_tenant(conn, tenant)
+        conn.execute(
+            "INSERT INTO copilot.conversations (id, tenant_id, user_id, title, created_at,"
+            " updated_at) VALUES (%s, %s, %s, 'q', %s, %s)",
+            (new_id(), tenant, "1" * 32, datetime(2020, 1, 1, tzinfo=UTC), AT),
+        )
+        conn.execute(
+            "UPDATE copilot.conversations SET updated_at = %s WHERE tenant_id = %s",
+            (datetime(2020, 1, 1, tzinfo=UTC), tenant),
+        )
+    with migrated_db.app() as conn, conn.transaction():
+        as_tenant(conn, new_id())
+        assert conn.execute("SELECT count(*) FROM copilot.conversations").fetchone()[0] == 0
+        tenants = [r[0] for r in conn.execute("SELECT copilot.tenants_with_sweep_work(%s)", (AT,))]
+        assert tenant in tenants

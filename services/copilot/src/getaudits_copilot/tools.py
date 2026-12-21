@@ -97,6 +97,28 @@ TOOLS: list[dict[str, Any]] = [
 ]
 NAMES = {t["name"] for t in TOOLS}
 
+# FR-010-13: offered only to people who may create checklists. It makes a draft the person sees
+# as a card; nothing is saved until they press Use this draft.
+DRAFT_TOOL: dict[str, Any] = {
+    "name": "draft_checklist",
+    "description": "Draft a new checklist for the person to check and open. Use it only when the"
+    " person asks for a checklist, template or inspection form. The draft is shown to them as a"
+    " card; it is not saved.",
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "request": {
+                "type": "string",
+                "description": "What the checklist is for, in the person's words, with any"
+                " industry, scoring and number of questions they gave.",
+            }
+        },
+        "required": ["request"],
+        "additionalProperties": False,
+    },
+}
+
 # Where each tool's figures are on the analytics pages (the remote's routes).
 PAGES = {
     "audit_results": "/analytics/summary",

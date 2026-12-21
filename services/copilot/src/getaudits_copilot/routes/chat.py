@@ -8,8 +8,9 @@ stream of JSON lines (`application/x-ndjson`):
 - `{"type": "text", "text"}` pieces as the answer is written; `{"type": "tool", "name"}` when
   Copilot reads figures; `{"type": "reset"}` when the text so far is withdrawn (it broke the
   wording rules, so it is written again once, then replaced with the refusal text);
-- `{"type": "done", "messageId", "status", "text", "figures", "label"}` last: the whole answer
-  with the figures used (each a label and a link to the page with the same filters), or
+- `{"type": "done", "messageId", "status", "text", "figures", "drafts", "label"}` last: the
+  whole answer with the figures used (each a label and a link to the page with the same filters)
+  and any checklist draft cards (T8, FR-010-13), or
   `{"type": "error", "code", "message"}` when the model cannot be reached.
 
 Before anything is sent, emails, phone numbers and people's names are taken out (FR-010-03,
@@ -42,13 +43,22 @@ from getaudits_shared.wording import wording_problems
 from psycopg.types.json import Jsonb
 from pydantic import Field, StringConstraints
 
-from getaudits_copilot import prompts
-from getaudits_copilot.access import COPILOT, USE, Context, CopilotContext
+from getaudits_copilot import drafts, prompts
+from getaudits_copilot.access import (
+    CHECKLISTS,
+    COPILOT,
+    CREATE_CHECKLIST,
+    USE,
+    Context,
+    CopilotContext,
+)
 from getaudits_copilot.guard import before_model
 from getaudits_copilot.model import ModelReply, ModelRequest, ModelUnavailableError
 from getaudits_copilot.privacy import Redactor
-from getaudits_copilot.routes.drafts import LABEL, REFUSED, Camel
-from getaudits_copilot.tools import TOOLS, ToolResult, run_tool
+from getaudits_copilot.routes.conversations import NO_FIGURES, ChatDraft
+from getaudits_copilot.routes.drafts import LABEL, NO_DRAFT, REFUSED, Camel, draft_out
+from getaudits_copilot.routes.drafts import MAX_TOKENS as DRAFT_TOKENS
+from getaudits_copilot.tools import DRAFT_TOOL, TOOLS, ToolResult, run_tool
 from getaudits_copilot.usage import record_usage
 
 log = logging.getLogger("getaudits_copilot.chat")
@@ -60,7 +70,6 @@ MAX_MODEL_CALLS = MAX_TOOL_CALLS + 2
 HISTORY = 20  # earlier messages sent with a question
 TITLE = 120
 UNAVAILABLE = "The AI service cannot be reached. Try again later."
-NO_FIGURES = "This answer used no figures."
 _SENTENCE = re.compile(r"[.!?:](\s)|\n")
 
 
@@ -196,7 +205,10 @@ async def chat(body: ChatIn, ctx: Context, request: Request) -> StreamingRespons
             "content": f"Today is {ctx.now.date().isoformat()}.\n\n" + redactor.text(body.text),
         }
     )
-    answer = _Answer(request, ctx.tenant_id, grant, cid, redactor, asked_at)
+    tools = TOOLS
+    if ctx.capsules(CHECKLISTS, CREATE_CHECKLIST):
+        tools = [*TOOLS, DRAFT_TOOL]
+    answer = _Answer(request, ctx.tenant_id, grant, cid, redactor, asked_at, tools)
     return StreamingResponse(
         answer.events(title, messages),
         media_type="application/x-ndjson",
@@ -215,6 +227,7 @@ class _Answer:
         conversation_id: str,
         redactor: Redactor,
         asked_at: datetime,
+        tools: list[dict[str, Any]],
     ) -> None:
         state = request.app.state
         self.model = state.model
@@ -228,7 +241,9 @@ class _Answer:
         self.conversation_id = conversation_id
         self.redactor = redactor
         self.message_id = new_id()
+        self.tools = tools
         self.figures: list[dict[str, Any]] = []
+        self.drafts: list[dict[str, Any]] = []
         self.input_tokens = 0
         self.output_tokens = 0
         self.tool_calls = 0
@@ -251,6 +266,8 @@ class _Answer:
         self.tool_calls += 1
         if self.tool_calls > MAX_TOOL_CALLS:
             result = ToolResult("No more figures can be read for this answer.", True, None)
+        elif use.get("name") == DRAFT_TOOL["name"] and DRAFT_TOOL in self.tools:
+            result = await self._draft(use.get("input"))
         else:
             result = await run_tool(
                 self.analytics,
@@ -267,6 +284,49 @@ class _Answer:
             block["is_error"] = True
         return block
 
+    async def _draft(self, args: Any) -> ToolResult:
+        """A checklist draft card (FR-010-13), made and checked as Create with AI makes it (T4),
+        one per answer. Its tokens count with the answer's."""
+        if self.drafts:
+            return ToolResult("This answer already has a draft; one draft per answer.", True, None)
+        text = args.get("request") if isinstance(args, dict) else None
+        if not isinstance(text, str) or not 10 <= len(text.strip()) <= 2000:
+            return ToolResult("Describe the checklist in 10 to 2000 characters.", True, None)
+
+        async def create(sent: list[dict[str, Any]]) -> ModelReply:
+            reply = await self.model.create(
+                ModelRequest(
+                    system=prompts.DRAFT_SYSTEM,
+                    messages=sent,
+                    max_tokens=DRAFT_TOKENS,
+                    effort="medium",
+                    schema=drafts.DRAFT_SCHEMA,
+                )
+            )
+            self._count(reply)
+            return reply
+
+        ask = f"Draft a checklist for this: {text.strip()}\n{prompts.SCORING['pass_fail']}"
+        try:
+            result = await drafts.ask_with_one_retry(
+                create, [{"role": "user", "content": ask}], drafts.to_content
+            )
+        except ModelUnavailableError:
+            return ToolResult("Drafts are not available right now.", True, None)
+        if result == drafts.DECLINED:
+            return ToolResult("That checklist cannot be drafted.", True, None)
+        if result == drafts.NO_DRAFT:
+            return ToolResult(NO_DRAFT, True, None)
+        card = ChatDraft(**draft_out(result)).model_dump(by_alias=True, mode="json")
+        self.drafts.append(card)
+        return ToolResult(
+            f'The draft "{card["name"]}" with {card["questionCount"]} questions in'
+            f" {card['sectionCount']} sections is ready; the person sees it as a card with Open"
+            " as draft.",
+            False,
+            None,
+        )
+
     async def _rewrite(self, messages: list[dict[str, Any]], problems: list[str]) -> str | None:
         """The answer written again once without the words it broke the rules with; None when
         the second one breaks them too (A7)."""
@@ -281,7 +341,7 @@ class _Answer:
                 messages=[*messages, {"role": "user", "content": note}],
                 max_tokens=MAX_TOKENS,
                 effort="low",
-                tools=TOOLS,
+                tools=self.tools,
             )
         )
         self._count(reply)
@@ -303,7 +363,7 @@ class _Answer:
                     messages=messages,
                     max_tokens=MAX_TOKENS,
                     effort="low",
-                    tools=TOOLS,
+                    tools=self.tools,
                 )
             ):
                 if isinstance(piece, ModelReply):
@@ -386,6 +446,7 @@ class _Answer:
                     "text": self.text,
                     "figures": self.figures,
                     "figuresNote": None if self.figures else NO_FIGURES,
+                    "drafts": self.drafts,
                     "label": LABEL,
                 }
             )
@@ -396,13 +457,15 @@ class _Answer:
         async with tenant_transaction(self.pool, self.tenant_id) as cur:
             await cur.execute(
                 "INSERT INTO copilot.messages (id, tenant_id, conversation_id, role, text,"
-                " figures, status, created_at) VALUES (%s, %s, %s, 'assistant', %s, %s, %s, %s)",
+                " figures, drafts, status, created_at)"
+                " VALUES (%s, %s, %s, 'assistant', %s, %s, %s, %s, %s)",
                 (
                     self.message_id,
                     self.tenant_id,
                     self.conversation_id,
                     self.text,
                     Jsonb(self.figures),
+                    Jsonb(self.drafts),
                     self.status,
                     now,
                 ),

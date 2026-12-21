@@ -97,38 +97,35 @@ async def draft_with_one_retry[T](
     schema: dict,
     build: Callable[[dict[str, Any]], T],
 ) -> T | JSONResponse:
-    """Ask for a draft; `build` turns the answer into a result or raises DraftError. One retry
-    with the problems (plan A5), then FR-010-16's refusal; a declined request gets FR-010-17's.
-    Shared by Create with AI and Convert document (T6)."""
-    for attempt in (1, 2):
+    """Ask for a draft with one retry (`drafts.ask_with_one_retry`), answering FR-010-16's or
+    FR-010-17's refusal. Shared by Create with AI and Convert document (T6)."""
+    calls = 0
+
+    async def create(sent: list[dict[str, Any]]) -> ModelReply:
+        nonlocal calls
+        calls += 1
         try:
-            reply = await _call(ctx, request, system, messages, schema)
+            return await _call(ctx, request, system, sent, schema)
         except ApiError:
-            if attempt == 1:
+            if calls == 1:
                 raise
             # The first call's tokens are counted: answer without rolling them back (CodeAnt
             # on #429).
-            return refuse(request, 503, "ai_unavailable", UNAVAILABLE)
-        if reply.stop_reason == "refusal":
-            return refuse(request, 422, "ai_refused", REFUSED)
-        try:
-            if reply.stop_reason == "max_tokens":
-                raise drafts.DraftError(["the draft was too long and was cut off; make it shorter"])
-            return build(drafts.parse(reply.text))
-        except drafts.DraftError as exc:
-            if attempt == 2:
-                return refuse(request, 422, "ai_draft_refused", NO_DRAFT)
-            messages = [
-                *messages,
-                {"role": "assistant", "content": reply.text or "{}"},
-                {
-                    "role": "user",
-                    "content": "That draft cannot be used: "
-                    + "; ".join(exc.problems[:20])
-                    + ". Send the whole draft again with these fixed.",
-                },
-            ]
-    raise RuntimeError("the draft loop ends in a return")
+            raise _Unreachable from None
+
+    try:
+        result = await drafts.ask_with_one_retry(create, messages, build)
+    except _Unreachable:
+        return refuse(request, 503, "ai_unavailable", UNAVAILABLE)
+    if result == drafts.DECLINED:
+        return refuse(request, 422, "ai_refused", REFUSED)
+    if result == drafts.NO_DRAFT:
+        return refuse(request, 422, "ai_draft_refused", NO_DRAFT)
+    return result
+
+
+class _Unreachable(Exception):  # noqa: N818  (a signal inside draft_with_one_retry)
+    pass
 
 
 def draft_out(draft: drafts.Draft) -> dict[str, Any]:

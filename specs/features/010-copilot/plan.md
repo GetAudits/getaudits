@@ -30,7 +30,7 @@ A new module `copilot`: `services/copilot` is the only code that calls a model. 
 | A12 | Host: no host code; the copilot remote is added to the remotes manifest with its menu entry, so the host stays within its 180 KB budget (spec Q8). If T9 finds a host change is needed and it does not fit, T9 stops and asks the product owner. | Decided |
 | A13 | Analytics: new `internal_app.py` with read routes for the tools (A6) behind the existing access grant check, and a new internal Lambda function in the analytics stack. | Decided |
 | A14 | Insights: one structured output call per (tenant, date, filter hash), stored in `insights`; Refresh replaces it, at most 5 refreshes a day per tenant. | Decided |
-| A15 | Conversations older than 90 days and deleted conversations are removed by a daily sweep (existing sweeper pattern); this is not business data under article 4 (spec Q7). | Decided |
+| A15 | A deleted conversation is removed at once (FR-010-12); conversations untouched for 90 days are removed by a daily sweep (existing sweeper pattern), which also deletes the files of conversions whose 24 hours passed and marks them deleted (FR-010-09). Conversations are not business data under article 4 (spec Q7); conversion records stay. Updated in T8. | Decided |
 
 ## Constitution check
 

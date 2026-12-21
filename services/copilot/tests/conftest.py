@@ -278,3 +278,26 @@ def db_rows(migrated_db):
             return cur.fetchall() if cur.description else []
 
     return run
+
+
+@pytest.fixture
+def in_tenant(migrated_db):
+    """Run `await fn(cur)` inside one tenant transaction as the app role, as the sweeper would,
+    and return its result."""
+    import asyncio
+
+    from getaudits_shared.db import make_pool, tenant_transaction
+
+    def run(tenant_id: str, fn):
+        async def main():
+            pool = make_pool(conninfo=migrated_db.app_url, min_size=1, max_size=1)
+            await pool.open()
+            try:
+                async with tenant_transaction(pool, tenant_id) as cur:
+                    return await fn(cur)
+            finally:
+                await pool.close()
+
+        return asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop)
+
+    return run
