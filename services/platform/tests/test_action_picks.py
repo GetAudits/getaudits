@@ -176,3 +176,39 @@ def test_setting_picks_refused_without_settings_view(api, world, actions_user):
     res = _setting_picks(api, api.headers(raiser["sub"], tenant["tenant_id"]))
     assert res.status_code == 403
     assert res.json()["error"]["code"] == "forbidden"
+
+
+# Action schedules (009 T24; FR-009-29): the schedule editor picks a location in scope of
+# adding or changing schedules, and people. Gated on schedule create or edit.
+
+
+def _schedule_picks(api, headers):
+    return api.client.get(f"{BASE}/action-schedule-picks", headers=headers)
+
+
+def test_schedule_editors_get_locations_in_their_scope_and_people(api, world, schedules_user):
+    tenant = world["a"]
+    person = schedules_user(
+        tenant,
+        ("action_schedule:portal:edit",),
+        entity_ids=[tenant["companies"][1]],
+        location_ids=[tenant["locations"][1]],
+        feature="feat:action_schedules",
+    )
+    res = _schedule_picks(api, api.headers(person["sub"], tenant["tenant_id"]))
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert [p["id"] for p in body["locations"]] == [tenant["locations"][1]]
+    assert body["locations"][0]["companyName"]
+    assert tenant["users"]["admin"]["id"] in {p["id"] for p in body["users"]}
+    assert "fields" not in body
+
+
+def test_schedule_picks_refused_to_viewers(api, world, schedules_user):
+    tenant = world["a"]
+    viewer = schedules_user(
+        tenant, ("action_schedule:portal:view",), feature="feat:action_schedules"
+    )
+    res = _schedule_picks(api, api.headers(viewer["sub"], tenant["tenant_id"]))
+    assert res.status_code == 403
+    assert res.json()["error"]["code"] == "forbidden"

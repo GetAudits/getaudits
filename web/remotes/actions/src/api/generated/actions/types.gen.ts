@@ -218,9 +218,17 @@ export type ActionOut = {
      */
     revision: number;
     /**
+     * Scheduleid
+     */
+    scheduleId?: string | null;
+    /**
+     * Scheduledfor
+     */
+    scheduledFor?: string | null;
+    /**
      * Source
      */
-    source: 'audit' | 'ad_hoc' | 'automatic';
+    source: 'audit' | 'ad_hoc' | 'automatic' | 'schedule';
     /**
      * Startedat
      */
@@ -1654,7 +1662,7 @@ export type ListActionsApiActionsActionsGetData = {
         /**
          * Source
          */
-        source?: Array<'audit' | 'ad_hoc' | 'automatic'> | null;
+        source?: Array<'audit' | 'ad_hoc' | 'automatic' | 'schedule'> | null;
         /**
          * Companyid
          */
@@ -1813,7 +1821,7 @@ export type ExportActionsApiActionsActionsExportGetData = {
         /**
          * Source
          */
-        source?: Array<'audit' | 'ad_hoc' | 'automatic'> | null;
+        source?: Array<'audit' | 'ad_hoc' | 'automatic' | 'schedule'> | null;
         /**
          * Companyid
          */
@@ -1949,7 +1957,7 @@ export type OverviewApiActionsActionsOverviewGetData = {
         /**
          * Source
          */
-        source?: Array<'audit' | 'ad_hoc' | 'automatic'> | null;
+        source?: Array<'audit' | 'ad_hoc' | 'automatic' | 'schedule'> | null;
         /**
          * Companyid
          */

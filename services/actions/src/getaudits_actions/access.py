@@ -34,7 +34,17 @@ SETTINGS_VIEW, SETTINGS_CREATE, SETTINGS_EDIT, SETTINGS_ARCHIVE = (
     f"action_setting:portal:{v}" for v in ("view", "create", "edit", "archive")
 )
 ALL_SETTINGS = (SETTINGS_VIEW, SETTINGS_CREATE, SETTINGS_EDIT, SETTINGS_ARCHIVE)
-FEATURE_OF = {a: FEATURE for a in ALL_ACTIONS} | {a: SETTINGS_FEATURE for a in ALL_SETTINGS}
+# 009 T23 (FR-009-29): action schedules have their own catalogue row.
+SCHEDULES_FEATURE = "feat:action_schedules"
+SCHEDULE_VIEW, SCHEDULE_CREATE, SCHEDULE_EDIT, SCHEDULE_ARCHIVE = (
+    f"action_schedule:portal:{v}" for v in ("view", "create", "edit", "archive")
+)
+ALL_SCHEDULE = (SCHEDULE_VIEW, SCHEDULE_CREATE, SCHEDULE_EDIT, SCHEDULE_ARCHIVE)
+FEATURE_OF = (
+    {a: FEATURE for a in ALL_ACTIONS}
+    | {a: SETTINGS_FEATURE for a in ALL_SETTINGS}
+    | {a: SCHEDULES_FEATURE for a in ALL_SCHEDULE}
+)
 
 
 def covers(

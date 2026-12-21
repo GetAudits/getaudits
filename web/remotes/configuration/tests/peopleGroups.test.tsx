@@ -252,6 +252,20 @@ describe("Group audits (FR-009-27)", () => {
     expect(await screen.findByText("Group audit created")).toBeTruthy();
   });
 
+  it("keeps focus in the checklist list after Add and Remove (CodeAnt on #419)", async () => {
+    const { user } = setup(GroupAuditsPage);
+    await screen.findByText("Morning round");
+    await user.click(screen.getByRole("button", { name: "New group audit" }));
+    const dialog = await screen.findByRole("dialog", { name: "New group audit" });
+    await user.click(await within(dialog).findByRole("button", { name: "Add Opening checks" }));
+    await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toMatch(/^Add /));
+    await user.click(within(dialog).getByRole("button", { name: "Add Fire safety" }));
+    await user.click(within(dialog).getByRole("button", { name: "Remove Opening checks" }));
+    await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove Fire safety"));
+    await user.click(within(dialog).getByRole("button", { name: "Remove Fire safety" }));
+    await waitFor(() => expect(document.activeElement).toBe(within(dialog).getByRole("searchbox", { name: "Search published checklists" })));
+  });
+
   it("shows a taken name and a checklist the server refuses on the right field", async () => {
     const { audits, user } = setup(GroupAuditsPage);
     await screen.findByText("Morning round");

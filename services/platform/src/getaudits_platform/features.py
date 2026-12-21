@@ -186,6 +186,15 @@ MODULE_ROWS: tuple[Row, ...] = (
     # users in Configuration; starting audits with them needs only the audits row.
     Row("feat:people_seen", "person_seen", "People seen", "audits"),
     Row("feat:group_audits", "group_audit", "Group audits", "audits"),
+    # 009 T23 (FR-009-29): action schedules raise task actions on a pattern; Full users set
+    # them up, Lite users see them.
+    Row(
+        "feat:action_schedules",
+        "action_schedule",
+        "Action schedules",
+        "actions",
+        ceiling={"FULL": "full", "LITE": "read", "GUEST": "off"},
+    ),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -228,7 +237,8 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "schedules": ("feat:schedules",),  # 004 plan A7
     # 005 plan A7; 009 T21: people seen and group audits live in the audits service.
     "audits": ("feat:audits", "feat:people_seen", "feat:group_audits"),
-    "actions": ("feat:actions", "feat:action_settings"),  # 006 plan A22
+    # 006 plan A22; 009 T23: action schedules live in the actions service.
+    "actions": ("feat:actions", "feat:action_settings", "feat:action_schedules"),
     "reports": ("feat:reports", "feat:distribution"),
     # 006 T24: distribution rules live in the notifications service, which sends them.
     "notifications": ("feat:notifications_admin", "feat:distribution"),

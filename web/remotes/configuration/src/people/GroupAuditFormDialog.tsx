@@ -1,5 +1,5 @@
 import { Button, Dialog, FormErrors, ReorderList, SearchBox, Spinner, TextField } from "@getaudits/ui-kit";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { isAbort, problemOf } from "../api/errors";
 import { LocationPicker } from "../access/DataPickers";
 import { listChecklists, useFormsClient } from "../shared/checklists";
@@ -87,6 +87,31 @@ export function GroupAuditFormDialog({ group, onClose, onSave }: Props) {
 
   const full = chosen.length >= MAX_CHECKLISTS;
   const offered = (results ?? []).filter((r) => !chosen.some((c) => c.id === r.id));
+  // The Add or Remove button pressed leaves the page, so focus moves to the next one of its
+  // kind, or to the search box when none is left (CodeAnt on #419).
+  const checklistsRef = useRef<HTMLFieldSetElement>(null);
+  const focusAfter = useRef<string | null>(null);
+  useEffect(() => {
+    const label = focusAfter.current;
+    if (label === null) return;
+    focusAfter.current = null;
+    const root = checklistsRef.current;
+    const button = [...(root?.querySelectorAll("button") ?? [])].find((b) => b.getAttribute("aria-label") === label);
+    (button ?? root?.querySelector<HTMLInputElement>('input[type="search"]'))?.focus();
+  }, [chosen]);
+
+  function remove(index: number) {
+    const next = chosen[index + 1] ?? chosen[index - 1];
+    focusAfter.current = next ? `Remove ${next.name}` : "";
+    setChosen((list) => list.filter((_, i) => i !== index));
+  }
+
+  function add(c: { id: string; name: string }) {
+    const at = offered.findIndex((o) => o.id === c.id);
+    const next = offered[at + 1] ?? offered[at - 1];
+    focusAfter.current = next && chosen.length + 1 < MAX_CHECKLISTS ? `Add ${next.name}` : "";
+    setChosen((list) => [...list, { ...c, available: true }]);
+  }
   return (
     <Dialog
       open
@@ -108,7 +133,7 @@ export function GroupAuditFormDialog({ group, onClose, onSave }: Props) {
       <form id={formId} onSubmit={submit} noValidate>
         <FormErrors errors={errors} />
         <TextField label="Name" required maxLength={100} value={name} error={nameError} onChange={(e) => setName(e.target.value)} />
-        <fieldset className="ga-fieldset">
+        <fieldset className="ga-fieldset" ref={checklistsRef}>
           <legend>Checklists, in order</legend>
           <p className="ga-hint">
             {MIN_CHECKLISTS} to {MAX_CHECKLISTS} published checklists. Starting the group starts one audit for each.
@@ -125,7 +150,7 @@ export function GroupAuditFormDialog({ group, onClose, onSave }: Props) {
               getKey={(c) => c.id}
               getLabel={(c) => c.name}
               onMove={move}
-              renderItem={(c) => (
+              renderItem={(c, index) => (
                 <>
                   <span>
                     {c.name}
@@ -134,7 +159,7 @@ export function GroupAuditFormDialog({ group, onClose, onSave }: Props) {
                   <Button
                     size="sm"
                     aria-label={`Remove ${c.name}`}
-                    onClick={() => setChosen((list) => list.filter((x) => x.id !== c.id))}
+                    onClick={() => remove(index)}
                   >
                     Remove
                   </Button>
@@ -156,7 +181,7 @@ export function GroupAuditFormDialog({ group, onClose, onSave }: Props) {
                   size="sm"
                   aria-label={`Add ${c.name}`}
                   disabled={full}
-                  onClick={() => setChosen((list) => [...list, { ...c, available: true }])}
+                  onClick={() => add(c)}
                 >
                   Add
                 </Button>

@@ -25,6 +25,8 @@ ACTIONS = "feat:actions"
 CREATE = "action:portal:create"
 SETTINGS = "feat:action_settings"
 SETTINGS_VIEW = "action_setting:portal:view"
+SCHEDULES = "feat:action_schedules"
+SCHEDULE_EDITS = ("action_schedule:portal:create", "action_schedule:portal:edit")
 # A settings screen offers every active custom field; more than this is refused, not cut short.
 MAX_FIELDS = 500
 
@@ -126,6 +128,39 @@ class ActionSettingPicksOut(ApiModel):
     fields: list[SetupField]
 
 
+async def _locations_and_people(ctx, capsules) -> tuple[list[SettingLocation], list[PickPerson]]:
+    """Active locations of every company the capsules cover, and every active person."""
+    await ctx.cur.execute(
+        "SELECT l.id, l.name, l.code, l.time_zone, l.company_id, l.tags,"
+        " c.name AS company_name FROM platform.locations l"
+        " JOIN platform.companies c ON c.id = l.company_id"
+        " WHERE l.status = 1 AND c.status = 1 ORDER BY c.name, l.name, l.id"
+    )
+    locations = [
+        SettingLocation(
+            id=r["id"],
+            name=r["name"],
+            code=r["code"],
+            time_zone=r["time_zone"],
+            company_id=r["company_id"],
+            company_name=r["company_name"],
+            tags=list(r["tags"] or []),
+        )
+        for r in await ctx.cur.fetchall()
+        if any(c.covers_location(r["company_id"], r["id"]) for c in capsules)
+    ]
+    await ctx.cur.execute(
+        "SELECT id, name, email, tags FROM platform.users"
+        " WHERE status = 1 AND (licence_expires_at IS NULL OR licence_expires_at > now())"
+        " ORDER BY name, id"
+    )
+    people = [
+        PickPerson(id=r["id"], name=r["name"], email=r["email"], tags=list(r["tags"] or []))
+        for r in await ctx.cur.fetchall()
+    ]
+    return locations, people
+
+
 @router.get(
     "/action-setting-picks",
     response_model=ActionSettingPicksOut,
@@ -139,34 +174,7 @@ async def action_setting_picks(request: Request, claims: ClaimsDep) -> ActionSet
         ]
         if not capsules:
             raise ApiError(403, "forbidden", f"Not allowed: {SETTINGS_VIEW}")
-        await ctx.cur.execute(
-            "SELECT l.id, l.name, l.code, l.time_zone, l.company_id, l.tags,"
-            " c.name AS company_name FROM platform.locations l"
-            " JOIN platform.companies c ON c.id = l.company_id"
-            " WHERE l.status = 1 AND c.status = 1 ORDER BY c.name, l.name, l.id"
-        )
-        locations = [
-            SettingLocation(
-                id=r["id"],
-                name=r["name"],
-                code=r["code"],
-                time_zone=r["time_zone"],
-                company_id=r["company_id"],
-                company_name=r["company_name"],
-                tags=list(r["tags"] or []),
-            )
-            for r in await ctx.cur.fetchall()
-            if any(c.covers_location(r["company_id"], r["id"]) for c in capsules)
-        ]
-        await ctx.cur.execute(
-            "SELECT id, name, email, tags FROM platform.users"
-            " WHERE status = 1 AND (licence_expires_at IS NULL OR licence_expires_at > now())"
-            " ORDER BY name, id"
-        )
-        people = [
-            PickPerson(id=r["id"], name=r["name"], email=r["email"], tags=list(r["tags"] or []))
-            for r in await ctx.cur.fetchall()
-        ]
+        locations, people = await _locations_and_people(ctx, capsules)
         await ctx.cur.execute(
             "SELECT id, field_name, display_name, field_type, options, default_value, mandatory"
             " FROM platform.custom_fields WHERE status = 1 ORDER BY field_name, id LIMIT %s",
@@ -190,3 +198,30 @@ async def action_setting_picks(request: Request, claims: ClaimsDep) -> ActionSet
             for r in rows
         ]
     return ActionSettingPicksOut(locations=locations, users=people, fields=fields)
+
+
+class ActionSchedulePicksOut(ApiModel):
+    """Active locations in the caller's scope to add or change action schedules, and every
+    active person (009 T24; FR-009-29)."""
+
+    locations: list[SettingLocation]
+    users: list[PickPerson]
+
+
+@router.get(
+    "/action-schedule-picks",
+    response_model=ActionSchedulePicksOut,
+    response_model_by_alias=True,
+    summary="Locations and people for the action schedule editor (FR-009-29)",
+)
+async def action_schedule_picks(request: Request, claims: ClaimsDep) -> ActionSchedulePicksOut:
+    async with request_context(request, claims) as ctx:
+        capsules = [
+            c
+            for c in ctx.access.entitlement.capsules
+            if any(c.grants_action(SCHEDULES, a) for a in SCHEDULE_EDITS)
+        ]
+        if not capsules:
+            raise ApiError(403, "forbidden", f"Not allowed: {SCHEDULE_EDITS[0]}")
+        locations, people = await _locations_and_people(ctx, capsules)
+    return ActionSchedulePicksOut(locations=locations, users=people)

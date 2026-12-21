@@ -26,6 +26,23 @@ export type ActionPicksOut = {
 };
 
 /**
+ * ActionSchedulePicksOut
+ *
+ * Active locations in the caller's scope to add or change action schedules, and every
+ * active person (009 T24; FR-009-29).
+ */
+export type ActionSchedulePicksOut = {
+    /**
+     * Locations
+     */
+    locations: Array<SettingLocation>;
+    /**
+     * Users
+     */
+    users: Array<PickPerson>;
+};
+
+/**
  * ActionScope
  */
 export type ActionScope = {
@@ -3311,6 +3328,22 @@ export type ActionPicksApiPlatformActionPicksGetResponses = {
 };
 
 export type ActionPicksApiPlatformActionPicksGetResponse = ActionPicksApiPlatformActionPicksGetResponses[keyof ActionPicksApiPlatformActionPicksGetResponses];
+
+export type ActionSchedulePicksApiPlatformActionSchedulePicksGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/action-schedule-picks';
+};
+
+export type ActionSchedulePicksApiPlatformActionSchedulePicksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ActionSchedulePicksOut;
+};
+
+export type ActionSchedulePicksApiPlatformActionSchedulePicksGetResponse = ActionSchedulePicksApiPlatformActionSchedulePicksGetResponses[keyof ActionSchedulePicksApiPlatformActionSchedulePicksGetResponses];
 
 export type ActionSettingPicksApiPlatformActionSettingPicksGetData = {
     body?: never;

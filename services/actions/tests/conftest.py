@@ -9,7 +9,7 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
-from getaudits_actions.access import ALL_ACTIONS, ALL_SETTINGS, FEATURE_OF
+from getaudits_actions.access import ALL_ACTIONS, ALL_SCHEDULE, ALL_SETTINGS, FEATURE_OF
 from getaudits_shared.ids import new_id
 from getaudits_shared.testing import fixtures as shared_fixtures
 from psycopg import sql
@@ -23,7 +23,7 @@ ACTIONS_DIR = Path(__file__).resolve().parents[1]
 # The API tests run at a fixed time: Wednesday 6 January 2027, 12:00 UTC.
 NOW = datetime(2027, 1, 6, 12, 0, tzinfo=UTC)
 APP_PASSWORD = "actions-app-local-test"  # throwaway, local test cluster only
-EVERY_ACTION = ALL_ACTIONS + ALL_SETTINGS
+EVERY_ACTION = ALL_ACTIONS + ALL_SETTINGS + ALL_SCHEDULE
 
 
 def grants_of(actions) -> dict[str, list[str]]:

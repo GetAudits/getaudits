@@ -1,0 +1,45 @@
+/* Action schedules (009 T24): loaded with the screen, not with the remote's first load. */
+.ga-schedule-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--ga-space-3);
+  margin: var(--ga-space-4) 0;
+}
+.ga-schedule-summary > div {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  padding: var(--ga-space-3);
+}
+.ga-schedule-summary dt {
+  color: var(--ga-color-text-muted);
+}
+.ga-schedule-summary dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.ga-schedule-month {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-3);
+  margin: var(--ga-space-3) 0;
+}
+.ga-schedule-month h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  min-width: 10rem;
+  text-align: center;
+}
+.ga-weekdays {
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2) var(--ga-space-4);
+}
+.ga-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ga-space-3);
+}

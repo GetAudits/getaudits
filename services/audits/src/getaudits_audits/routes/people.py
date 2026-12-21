@@ -287,10 +287,11 @@ GROUP_BY_ID = (
     "SELECT id, name, checklist_ids, location_ids, status, updated_at"
     " FROM audits.group_audits WHERE id = %s"
 )
-LOCKED_GROUP = (
-    "SELECT id, name, checklist_ids, location_ids, status, updated_at"
-    " FROM audits.group_audits WHERE id = %s FOR UPDATE"
-)
+LOCKED_GROUP = GROUP_BY_ID + " FOR UPDATE"
+# Starting a group holds its row until the audits are created, so an edit or archive waits for the
+# start instead of changing the checklists under it; starts of one group do not wait for each
+# other (CodeAnt on #419).
+SHARED_GROUP = GROUP_BY_ID + " FOR SHARE"
 
 
 async def _checklists(ctx: AuditsContext, ids: list[str]) -> dict[str, dict[str, Any]]:
@@ -335,9 +336,9 @@ async def _groups_out(ctx: AuditsContext, rows: list[dict[str, Any]]) -> list[Gr
     return [_group(r, known) for r in rows]
 
 
-async def _load_group(ctx: AuditsContext, group_id: str, *, lock: bool = True) -> dict[str, Any]:
+async def _load_group(ctx: AuditsContext, group_id: str, *, lock: str = "update") -> dict[str, Any]:
     await ctx.cur.execute(
-        LOCKED_GROUP if lock else GROUP_BY_ID,
+        {"update": LOCKED_GROUP, "share": SHARED_GROUP}.get(lock, GROUP_BY_ID),
         (path_id(group_id, "Group audit"),),
     )
     row = await ctx.cur.fetchone()
@@ -582,7 +583,7 @@ async def start_group(
     group_id: str, body: GroupStartIn, ctx: Context, request: Request
 ) -> GroupRunOut:
     ctx.require(CREATE)
-    group = await _load_group(ctx, group_id, lock=False)
+    group = await _load_group(ctx, group_id, lock="share")
     if group["status"] != ACTIVE:
         raise ApiError(422, "group_archived", "This group audit is archived")
     if group["location_ids"] and body.location.id not in group["location_ids"]:

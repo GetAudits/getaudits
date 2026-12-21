@@ -218,9 +218,17 @@ export type ActionOut = {
      */
     revision: number;
     /**
+     * Scheduleid
+     */
+    scheduleId?: string | null;
+    /**
+     * Scheduledfor
+     */
+    scheduledFor?: string | null;
+    /**
      * Source
      */
-    source: 'audit' | 'ad_hoc' | 'automatic';
+    source: 'audit' | 'ad_hoc' | 'automatic' | 'schedule';
     /**
      * Startedat
      */
@@ -257,6 +265,180 @@ export type ActionOut = {
      * Versionid
      */
     versionId: string | null;
+};
+
+/**
+ * ActionScheduleIn
+ *
+ * A schedule: what to raise, where, for whom and on which pattern (FR-009-29).
+ */
+export type ActionScheduleIn = {
+    /**
+     * Assigneeids
+     */
+    assigneeIds?: Array<string>;
+    /**
+     * Configurationid
+     */
+    configurationId: string;
+    /**
+     * Description
+     */
+    description?: string;
+    /**
+     * Enddate
+     */
+    endDate?: string | null;
+    /**
+     * Frequency
+     */
+    frequency: 'daily' | 'weekly' | 'monthly';
+    /**
+     * Leaddays
+     */
+    leadDays?: number;
+    /**
+     * Locationid
+     */
+    locationId: string;
+    /**
+     * Monthday
+     */
+    monthDay?: number | null;
+    /**
+     * Priorityid
+     */
+    priorityId?: string | null;
+    /**
+     * Startdate
+     */
+    startDate: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Weekdays
+     */
+    weekdays?: Array<number>;
+};
+
+/**
+ * ActionScheduleOut
+ */
+export type ActionScheduleOut = {
+    /**
+     * Actiontype
+     */
+    actionType: string;
+    /**
+     * Assignees
+     */
+    assignees: Array<ScheduleAssignee>;
+    /**
+     * Companyid
+     */
+    companyId: string;
+    /**
+     * Companyname
+     */
+    companyName: string;
+    /**
+     * Configurationid
+     */
+    configurationId: string;
+    /**
+     * Configurationname
+     */
+    configurationName: string;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Createdbyname
+     */
+    createdByName: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Enddate
+     */
+    endDate: string | null;
+    /**
+     * Frequency
+     */
+    frequency: 'daily' | 'weekly' | 'monthly';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Lastraisedfor
+     */
+    lastRaisedFor: string | null;
+    /**
+     * Leaddays
+     */
+    leadDays: number;
+    /**
+     * Locationid
+     */
+    locationId: string;
+    /**
+     * Locationname
+     */
+    locationName: string;
+    /**
+     * Monthday
+     */
+    monthDay: number | null;
+    /**
+     * Nextdue
+     */
+    nextDue: string | null;
+    /**
+     * Pattern
+     */
+    pattern: string;
+    /**
+     * Priorityid
+     */
+    priorityId: string | null;
+    /**
+     * Prioritylabel
+     */
+    priorityLabel: string | null;
+    /**
+     * Raisedcount
+     */
+    raisedCount: number;
+    /**
+     * Startdate
+     */
+    startDate: string;
+    /**
+     * Status
+     */
+    status: 'active' | 'archived';
+    /**
+     * Timezone
+     */
+    timeZone: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+    /**
+     * Weekdays
+     */
+    weekdays: Array<number>;
 };
 
 /**
@@ -936,6 +1118,32 @@ export type PageActionOut = {
 };
 
 /**
+ * Page[ActionScheduleOut]
+ */
+export type PageActionScheduleOut = {
+    /**
+     * Items
+     */
+    items: Array<ActionScheduleOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * Page[ActivityOut]
  */
 export type PageActivityOut = {
@@ -1377,6 +1585,164 @@ export type RuleOut = {
 };
 
 /**
+ * ScheduleAssignee
+ */
+export type ScheduleAssignee = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * ScheduleCalendarOut
+ */
+export type ScheduleCalendarOut = {
+    /**
+     * Fromdate
+     */
+    fromDate: string;
+    /**
+     * Items
+     */
+    items: Array<ScheduleOccurrence>;
+    /**
+     * Todate
+     */
+    toDate: string;
+};
+
+/**
+ * ScheduleConfigurationOut
+ *
+ * An active action configuration a schedule may raise with, and its priorities (FR-009-29).
+ */
+export type ScheduleConfigurationOut = {
+    /**
+     * Actiontype
+     */
+    actionType: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Priorities
+     */
+    priorities: Array<SchedulePriority>;
+};
+
+/**
+ * ScheduleOccurrence
+ *
+ * One due date of a schedule, raised or still to come (the calendar, FR-009-29).
+ */
+export type ScheduleOccurrence = {
+    /**
+     * Actionid
+     */
+    actionId?: string | null;
+    /**
+     * Actionnumber
+     */
+    actionNumber?: string | null;
+    /**
+     * Actionstatus
+     */
+    actionStatus?: string | null;
+    /**
+     * Duedate
+     */
+    dueDate: string;
+    /**
+     * Locationname
+     */
+    locationName: string;
+    /**
+     * Scheduleid
+     */
+    scheduleId: string;
+    /**
+     * Skipped
+     */
+    skipped?: string | null;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * SchedulePriority
+ */
+export type SchedulePriority = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Isdefault
+     */
+    isDefault: boolean;
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
+ * ScheduleSummaryOut
+ *
+ * Counts for the summary view (FR-009-29).
+ */
+export type ScheduleSummaryOut = {
+    /**
+     * Active
+     */
+    active: number;
+    /**
+     * Archived
+     */
+    archived: number;
+    /**
+     * Daily
+     */
+    daily: number;
+    /**
+     * Duenext7Days
+     */
+    dueNext7Days: number;
+    /**
+     * Monthly
+     */
+    monthly: number;
+    /**
+     * Openfromschedules
+     */
+    openFromSchedules: number;
+    /**
+     * Overduefromschedules
+     */
+    overdueFromSchedules: number;
+    /**
+     * Raisedlast30Days
+     */
+    raisedLast30Days: number;
+    /**
+     * Weekly
+     */
+    weekly: number;
+};
+
+/**
  * SessionIn
  */
 export type SessionIn = {
@@ -1611,6 +1977,273 @@ export type ViewOut = {
     updatedAt: string;
 };
 
+export type ListSchedulesApiActionsActionSchedulesGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'active' | 'archived';
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Locationid
+         */
+        locationId?: string | null;
+        /**
+         * Frequency
+         */
+        frequency?: 'daily' | 'weekly' | 'monthly' | null;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/actions/action-schedules';
+};
+
+export type ListSchedulesApiActionsActionSchedulesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListSchedulesApiActionsActionSchedulesGetError = ListSchedulesApiActionsActionSchedulesGetErrors[keyof ListSchedulesApiActionsActionSchedulesGetErrors];
+
+export type ListSchedulesApiActionsActionSchedulesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageActionScheduleOut;
+};
+
+export type ListSchedulesApiActionsActionSchedulesGetResponse = ListSchedulesApiActionsActionSchedulesGetResponses[keyof ListSchedulesApiActionsActionSchedulesGetResponses];
+
+export type CreateScheduleApiActionsActionSchedulesPostData = {
+    body: ActionScheduleIn;
+    path?: never;
+    query?: never;
+    url: '/api/actions/action-schedules';
+};
+
+export type CreateScheduleApiActionsActionSchedulesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateScheduleApiActionsActionSchedulesPostError = CreateScheduleApiActionsActionSchedulesPostErrors[keyof CreateScheduleApiActionsActionSchedulesPostErrors];
+
+export type CreateScheduleApiActionsActionSchedulesPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: ActionScheduleOut;
+};
+
+export type CreateScheduleApiActionsActionSchedulesPostResponse = CreateScheduleApiActionsActionSchedulesPostResponses[keyof CreateScheduleApiActionsActionSchedulesPostResponses];
+
+export type ScheduleCalendarApiActionsActionSchedulesCalendarGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * From
+         */
+        from: string;
+        /**
+         * To
+         */
+        to: string;
+        /**
+         * Locationid
+         */
+        locationId?: string | null;
+    };
+    url: '/api/actions/action-schedules/calendar';
+};
+
+export type ScheduleCalendarApiActionsActionSchedulesCalendarGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ScheduleCalendarApiActionsActionSchedulesCalendarGetError = ScheduleCalendarApiActionsActionSchedulesCalendarGetErrors[keyof ScheduleCalendarApiActionsActionSchedulesCalendarGetErrors];
+
+export type ScheduleCalendarApiActionsActionSchedulesCalendarGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduleCalendarOut;
+};
+
+export type ScheduleCalendarApiActionsActionSchedulesCalendarGetResponse = ScheduleCalendarApiActionsActionSchedulesCalendarGetResponses[keyof ScheduleCalendarApiActionsActionSchedulesCalendarGetResponses];
+
+export type ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/actions/action-schedules/configurations';
+};
+
+export type ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetResponses = {
+    /**
+     * Response Schedule Configurations Api Actions Action Schedules Configurations Get
+     *
+     * Successful Response
+     */
+    200: Array<ScheduleConfigurationOut>;
+};
+
+export type ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetResponse = ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetResponses[keyof ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetResponses];
+
+export type SummaryApiActionsActionSchedulesSummaryGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/actions/action-schedules/summary';
+};
+
+export type SummaryApiActionsActionSchedulesSummaryGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduleSummaryOut;
+};
+
+export type SummaryApiActionsActionSchedulesSummaryGetResponse = SummaryApiActionsActionSchedulesSummaryGetResponses[keyof SummaryApiActionsActionSchedulesSummaryGetResponses];
+
+export type GetScheduleApiActionsActionSchedulesScheduleIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Schedule Id
+         */
+        schedule_id: string;
+    };
+    query?: never;
+    url: '/api/actions/action-schedules/{schedule_id}';
+};
+
+export type GetScheduleApiActionsActionSchedulesScheduleIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetScheduleApiActionsActionSchedulesScheduleIdGetError = GetScheduleApiActionsActionSchedulesScheduleIdGetErrors[keyof GetScheduleApiActionsActionSchedulesScheduleIdGetErrors];
+
+export type GetScheduleApiActionsActionSchedulesScheduleIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ActionScheduleOut;
+};
+
+export type GetScheduleApiActionsActionSchedulesScheduleIdGetResponse = GetScheduleApiActionsActionSchedulesScheduleIdGetResponses[keyof GetScheduleApiActionsActionSchedulesScheduleIdGetResponses];
+
+export type UpdateScheduleApiActionsActionSchedulesScheduleIdPutData = {
+    body: ActionScheduleIn;
+    path: {
+        /**
+         * Schedule Id
+         */
+        schedule_id: string;
+    };
+    query?: never;
+    url: '/api/actions/action-schedules/{schedule_id}';
+};
+
+export type UpdateScheduleApiActionsActionSchedulesScheduleIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateScheduleApiActionsActionSchedulesScheduleIdPutError = UpdateScheduleApiActionsActionSchedulesScheduleIdPutErrors[keyof UpdateScheduleApiActionsActionSchedulesScheduleIdPutErrors];
+
+export type UpdateScheduleApiActionsActionSchedulesScheduleIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: ActionScheduleOut;
+};
+
+export type UpdateScheduleApiActionsActionSchedulesScheduleIdPutResponse = UpdateScheduleApiActionsActionSchedulesScheduleIdPutResponses[keyof UpdateScheduleApiActionsActionSchedulesScheduleIdPutResponses];
+
+export type ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostData = {
+    body?: never;
+    path: {
+        /**
+         * Schedule Id
+         */
+        schedule_id: string;
+    };
+    query?: never;
+    url: '/api/actions/action-schedules/{schedule_id}/archive';
+};
+
+export type ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostError = ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostErrors[keyof ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostErrors];
+
+export type ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ActionScheduleOut;
+};
+
+export type ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostResponse = ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostResponses[keyof ArchiveScheduleApiActionsActionSchedulesScheduleIdArchivePostResponses];
+
+export type RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostData = {
+    body?: never;
+    path: {
+        /**
+         * Schedule Id
+         */
+        schedule_id: string;
+    };
+    query?: never;
+    url: '/api/actions/action-schedules/{schedule_id}/restore';
+};
+
+export type RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostError = RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostErrors[keyof RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostErrors];
+
+export type RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ActionScheduleOut;
+};
+
+export type RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostResponse = RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostResponses[keyof RestoreScheduleApiActionsActionSchedulesScheduleIdRestorePostResponses];
+
 export type ListActionsApiActionsActionsGetData = {
     body?: never;
     path?: never;
@@ -1654,7 +2287,7 @@ export type ListActionsApiActionsActionsGetData = {
         /**
          * Source
          */
-        source?: Array<'audit' | 'ad_hoc' | 'automatic'> | null;
+        source?: Array<'audit' | 'ad_hoc' | 'automatic' | 'schedule'> | null;
         /**
          * Companyid
          */
@@ -1813,7 +2446,7 @@ export type ExportActionsApiActionsActionsExportGetData = {
         /**
          * Source
          */
-        source?: Array<'audit' | 'ad_hoc' | 'automatic'> | null;
+        source?: Array<'audit' | 'ad_hoc' | 'automatic' | 'schedule'> | null;
         /**
          * Companyid
          */
@@ -1949,7 +2582,7 @@ export type OverviewApiActionsActionsOverviewGetData = {
         /**
          * Source
          */
-        source?: Array<'audit' | 'ad_hoc' | 'automatic'> | null;
+        source?: Array<'audit' | 'ad_hoc' | 'automatic' | 'schedule'> | null;
         /**
          * Companyid
          */
