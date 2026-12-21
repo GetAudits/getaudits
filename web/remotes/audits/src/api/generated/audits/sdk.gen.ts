@@ -24,7 +24,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 export const completeAttachmentApiAuditsAttachmentsAttachmentIdCompletePost = <ThrowOnError extends boolean = false>(options: Options<CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostData, ThrowOnError>): RequestResult<CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostResponses, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostErrors, ThrowOnError> => (options.client ?? client).post<CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostResponses, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostErrors, ThrowOnError>({ url: '/api/audits/attachments/{attachment_id}/complete', ...options });
 
 /**
- * A 5-minute link to a stored file
+ * A 5-minute link to a stored file, or to the original of a stamped photo
  */
 export const attachmentLinkApiAuditsAttachmentsAttachmentIdLinkGet = <ThrowOnError extends boolean = false>(options: Options<AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetData, ThrowOnError>): RequestResult<AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetResponses, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetErrors, ThrowOnError> => (options.client ?? client).get<AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetResponses, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetErrors, ThrowOnError>({ url: '/api/audits/attachments/{attachment_id}/link', ...options });
 
@@ -131,7 +131,14 @@ export const restoreApiAuditsAuditsAuditIdRestorePost = <ThrowOnError extends bo
 /**
  * Submit: check, score of record, read only (FR-005-17, 18)
  */
-export const submitApiAuditsAuditsAuditIdSubmitPost = <ThrowOnError extends boolean = false>(options: Options<SubmitApiAuditsAuditsAuditIdSubmitPostData, ThrowOnError>): RequestResult<SubmitApiAuditsAuditsAuditIdSubmitPostResponses, SubmitApiAuditsAuditsAuditIdSubmitPostErrors, ThrowOnError> => (options.client ?? client).post<SubmitApiAuditsAuditsAuditIdSubmitPostResponses, SubmitApiAuditsAuditsAuditIdSubmitPostErrors, ThrowOnError>({ url: '/api/audits/audits/{audit_id}/submit', ...options });
+export const submitApiAuditsAuditsAuditIdSubmitPost = <ThrowOnError extends boolean = false>(options: Options<SubmitApiAuditsAuditsAuditIdSubmitPostData, ThrowOnError>): RequestResult<SubmitApiAuditsAuditsAuditIdSubmitPostResponses, SubmitApiAuditsAuditsAuditIdSubmitPostErrors, ThrowOnError> => (options.client ?? client).post<SubmitApiAuditsAuditsAuditIdSubmitPostResponses, SubmitApiAuditsAuditsAuditIdSubmitPostErrors, ThrowOnError>({
+    url: '/api/audits/audits/{audit_id}/submit',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Published checklists the caller may start an audit on (FR-005-02)

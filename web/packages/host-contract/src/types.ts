@@ -5,11 +5,24 @@
 
 export type LicenceType = "FULL" | "LITE" | "GUEST";
 
+/** The tenant's governance settings every screen needs (009 T14, `MeGovernance` in /me). */
+export type Governance = {
+  captureAtStart: "off" | "optional" | "required";
+  captureAtCompletion: "off" | "optional" | "required";
+  stampPhotos: boolean;
+  galleryPhotoDetails: boolean;
+  /** Metres a position may be off by and still count (standard 100, strict 25). */
+  accuracyMeters: number;
+  dateFormat: "D MMM YYYY" | "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD";
+};
+
 export type Session = {
   userId: string;
   name: string;
   tenantId: string;
   licenceType: LicenceType;
+  /** 009 T15, T17: absent with an older platform; read it as the defaults then. */
+  governance?: Governance;
 };
 
 export type CompanyRef = { id: string; name: string; code: string };

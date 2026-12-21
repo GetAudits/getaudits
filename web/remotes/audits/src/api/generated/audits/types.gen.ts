@@ -139,6 +139,10 @@ export type ArchiveIn = {
  */
 export type AttachmentCreated = {
     attachment: AttachmentOut;
+    /**
+     * Post the original photo here when one was declared
+     */
+    originalUpload?: UploadForm | null;
     upload: UploadForm;
 };
 
@@ -158,6 +162,7 @@ export type AttachmentIn = {
      * Kind
      */
     kind: 'photo' | 'file';
+    original?: OriginalIn | null;
     /**
      * Questionid
      */
@@ -186,6 +191,12 @@ export type AttachmentOut = {
      * Filename
      */
     fileName: string;
+    /**
+     * Hasoriginal
+     *
+     * A stamped photo whose original is kept (009 T15)
+     */
+    hasOriginal?: boolean;
     /**
      * Id
      */
@@ -317,6 +328,7 @@ export type AuditOut = {
      * Setup
      */
     setup: Array<SetupAnswer>;
+    startPosition?: Position | null;
     /**
      * Startedat
      */
@@ -325,6 +337,7 @@ export type AuditOut = {
      * Status
      */
     status: 'in_progress' | 'submitted';
+    submitPosition?: Position | null;
     /**
      * Submittedat
      */
@@ -596,6 +609,46 @@ export type Named = {
 };
 
 /**
+ * OriginalIn
+ *
+ * The unstamped photo, kept for the record when the browser stamps a photo (009 T15).
+ */
+export type OriginalIn = {
+    /**
+     * Contenttype
+     */
+    contentType: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * Position
+ *
+ * Where the device was, as it reported it (009 T15; FR-009-19).
+ */
+export type Position = {
+    /**
+     * Accuracymeters
+     */
+    accuracyMeters: number;
+    /**
+     * Capturedat
+     */
+    capturedAt?: string | null;
+    /**
+     * Latitude
+     */
+    latitude: number;
+    /**
+     * Longitude
+     */
+    longitude: number;
+};
+
+/**
  * ReasonIn
  */
 export type ReasonIn = {
@@ -688,6 +741,7 @@ export type StartIn = {
      * Occurrenceid
      */
     occurrenceId?: string | null;
+    position?: Position | null;
     /**
      * Setup
      */
@@ -722,6 +776,16 @@ export type StartableChecklist = {
      * Versionnumber
      */
     versionNumber: number;
+};
+
+/**
+ * SubmitIn
+ *
+ * 009 T15: the position at completion, required when governance requires it. Other
+ * fields are ignored, as before T15, when the submit had no body.
+ */
+export type SubmitIn = {
+    position?: Position | null;
 };
 
 /**
@@ -890,7 +954,14 @@ export type AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetData = {
          */
         attachment_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Original
+         *
+         * The photo as taken, before stamping
+         */
+        original?: boolean;
+    };
     url: '/api/audits/attachments/{attachment_id}/link';
 };
 
@@ -1434,7 +1505,10 @@ export type RestoreApiAuditsAuditsAuditIdRestorePostResponses = {
 export type RestoreApiAuditsAuditsAuditIdRestorePostResponse = RestoreApiAuditsAuditsAuditIdRestorePostResponses[keyof RestoreApiAuditsAuditsAuditIdRestorePostResponses];
 
 export type SubmitApiAuditsAuditsAuditIdSubmitPostData = {
-    body?: never;
+    /**
+     * Body
+     */
+    body?: SubmitIn | null;
     path: {
         /**
          * Audit Id

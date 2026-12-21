@@ -144,6 +144,10 @@ def test_audits_environment_uses_a_local_folder_for_files(tmp_path: Path) -> Non
     assert env["GETAUDITS_LOCAL_BLOBS_SECRET"] == "ab" * 32
     # Never the bucket: local runs keep files on this machine.
     assert "GETAUDITS_AUDIT_FILES_BUCKET" not in env
+    # 009 T15: governance's location rules come from the platform's internal app.
+    assert env["GETAUDITS_PLATFORM_INVOKE_URL"] == (
+        f"http://127.0.0.1:{stack.PLATFORM_INTERNAL_PORT}/invoke"
+    )
     assert stack.AUDITS_PORT == 8705
 
 

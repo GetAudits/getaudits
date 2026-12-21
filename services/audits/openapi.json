@@ -230,6 +230,17 @@
           "attachment": {
             "$ref": "#/components/schemas/AttachmentOut"
           },
+          "originalUpload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UploadForm"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Post the original photo here when one was declared"
+          },
           "upload": {
             "$ref": "#/components/schemas/UploadForm"
           }
@@ -263,6 +274,16 @@
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OriginalIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "questionId": {
             "maxLength": 64,
@@ -302,6 +323,12 @@
           "fileName": {
             "title": "Filename",
             "type": "string"
+          },
+          "hasOriginal": {
+            "default": false,
+            "description": "A stamped photo whose original is kept (009 T15)",
+            "title": "Hasoriginal",
+            "type": "boolean"
           },
           "id": {
             "title": "Id",
@@ -500,6 +527,16 @@
             "title": "Setup",
             "type": "array"
           },
+          "startPosition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "startedAt": {
             "format": "date-time",
             "title": "Startedat",
@@ -512,6 +549,16 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "submitPosition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "submittedAt": {
             "anyOf": [
@@ -945,6 +992,73 @@
         "title": "Named",
         "type": "object"
       },
+      "OriginalIn": {
+        "additionalProperties": false,
+        "description": "The unstamped photo, kept for the record when the browser stamps a photo (009 T15).",
+        "properties": {
+          "contentType": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "size": {
+            "maximum": 10485760.0,
+            "minimum": 1.0,
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contentType",
+          "size"
+        ],
+        "title": "OriginalIn",
+        "type": "object"
+      },
+      "Position": {
+        "additionalProperties": false,
+        "description": "Where the device was, as it reported it (009 T15; FR-009-19).",
+        "properties": {
+          "accuracyMeters": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000.0,
+            "title": "Accuracymeters",
+            "type": "number"
+          },
+          "capturedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capturedat"
+          },
+          "latitude": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracyMeters"
+        ],
+        "title": "Position",
+        "type": "object"
+      },
       "ReasonIn": {
         "additionalProperties": false,
         "properties": {
@@ -1130,6 +1244,16 @@
             ],
             "title": "Occurrenceid"
           },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "setup": {
             "items": {
               "$ref": "#/components/schemas/SetupAnswer"
@@ -1190,6 +1314,23 @@
           "versionNumber"
         ],
         "title": "StartableChecklist",
+        "type": "object"
+      },
+      "SubmitIn": {
+        "description": "009 T15: the position at completion, required when governance requires it. Other\nfields are ignored, as before T15, when the submit had no body.",
+        "properties": {
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "SubmitIn",
         "type": "object"
       },
       "UploadForm": {
@@ -1417,6 +1558,18 @@
               "title": "Attachment Id",
               "type": "string"
             }
+          },
+          {
+            "description": "The photo as taken, before stamping",
+            "in": "query",
+            "name": "original",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "The photo as taken, before stamping",
+              "title": "Original",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -1441,7 +1594,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "A 5-minute link to a stored file",
+        "summary": "A 5-minute link to a stored file, or to the original of a stamped photo",
         "tags": [
           "attachments"
         ]
@@ -2661,6 +2814,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SubmitIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

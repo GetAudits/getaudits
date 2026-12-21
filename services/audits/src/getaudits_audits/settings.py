@@ -12,3 +12,6 @@ class AuditsSettings(BaseServiceSettings):
     # Local runs and tests only: a folder and an HMAC secret (`GETAUDITS_LOCAL_BLOBS_*`).
     local_blobs_dir: str | None = None
     local_blobs_secret: str | None = None
+    # 009 T15 (plan A10): the platform's internal function (AWS) or its local app (127.0.0.1).
+    platform_function: str | None = None
+    platform_invoke_url: str | None = None

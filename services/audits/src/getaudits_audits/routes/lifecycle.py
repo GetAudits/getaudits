@@ -7,13 +7,14 @@ from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from getaudits_shared.checklist import Content, failed_questions, walk
 from getaudits_shared.csvexport import MAX_ROWS, csv_text
 from getaudits_shared.errors import ApiError
 from psycopg import sql
+from psycopg.types.json import Jsonb
 
-from getaudits_audits import media
+from getaudits_audits import governance, media
 from getaudits_audits.access import ARCHIVE, EDIT, REOPEN, VIEW, AuditsContext, Context
 from getaudits_audits.answers import rating, result, values_of
 from getaudits_audits.routes.audits import (
@@ -34,6 +35,7 @@ from getaudits_audits.schemas import (
     AuditRow,
     FilterOptionsOut,
     ReasonIn,
+    SubmitIn,
 )
 from getaudits_audits.submit import problems
 
@@ -407,7 +409,9 @@ async def _reload(ctx: AuditsContext, audit_id: str) -> AuditOut:
     response_model_by_alias=True,
     summary="Submit: check, score of record, read only (FR-005-17, 18)",
 )
-async def submit(audit_id: str, ctx: Context) -> AuditOut:
+async def submit(
+    audit_id: str, ctx: Context, request: Request, body: SubmitIn | None = None
+) -> AuditOut:
     ctx.require(EDIT)
     row = await load(ctx, audit_id, EDIT, lock=True)
     if row["status"] != IN_PROGRESS or row["archived"]:
@@ -417,12 +421,18 @@ async def submit(audit_id: str, ctx: Context) -> AuditOut:
     found = problems(content, row["answers"], photos, pending)
     if found:
         raise ApiError(422, "incomplete", "The audit is not complete", {"problems": found})
+    # 009 T15 (FR-009-19): governance may require a position within its accuracy at submit.
+    position = governance.checked(
+        await governance.rules(request, ctx.tenant_id),
+        "completion",
+        body.position if body else None,
+    )
     score = result(content, row["answers"])
     await ctx.cur.execute(
         "UPDATE audits.audits SET status = %s, score = %s, max_score = %s, percentage = %s,"
         " failed_count = %s, submitted_at = %s, submitted_by = %s, submitted_by_name = %s,"
         # 009 T4: a new submission starts with no approval; workflows may hold it again.
-        " approval_status = 'none', approval_id = NULL,"
+        " approval_status = 'none', approval_id = NULL, submit_position = %s,"
         " revision = revision + 1, updated_at = %s WHERE id = %s",
         (
             SUBMITTED,
@@ -433,6 +443,7 @@ async def submit(audit_id: str, ctx: Context) -> AuditOut:
             ctx.now,
             ctx.user_id,
             ctx.user_name,
+            Jsonb(position) if position else None,
             ctx.now,
             row["id"],
         ),
@@ -446,6 +457,7 @@ async def submit(audit_id: str, ctx: Context) -> AuditOut:
             "maxScore": score["max_score"],
             "percentage": score["percentage"],
             "failedCount": score["failed_count"],
+            "positionCaptured": position is not None,
         },
     )
     await event(ctx, "audit.submitted", row, submitted_data(row, content, score, ctx.now))

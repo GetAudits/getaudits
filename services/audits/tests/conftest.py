@@ -148,6 +148,43 @@ class Api:
         }
 
 
+OFF = {
+    "captureAtStart": "off",
+    "captureAtCompletion": "off",
+    "stampPhotos": False,
+    "galleryPhotoDetails": False,
+    "accuracyMeters": 100,
+    "dateFormat": "D MMM YYYY",
+}
+
+
+class FakePlatform:
+    """The platform's internal `governance` (009 T15): `rules` answers it; `down` makes the
+    call fail as an unreachable function would."""
+
+    def __init__(self) -> None:
+        self.rules = dict(OFF)
+        self.down = False
+
+    async def call(self, op: str, tenant_id: str, **args):
+        from getaudits_shared.internal import InternalCallError
+
+        if self.down or op != "governance":
+            raise InternalCallError(f"{op} unavailable in this test")
+        return dict(self.rules)
+
+
+PLATFORM = FakePlatform()
+
+
+@pytest.fixture(autouse=True)
+def governance_rules():
+    """Capture off unless a test sets other rules; reset after each test."""
+    PLATFORM.rules, PLATFORM.down = dict(OFF), False
+    yield PLATFORM
+    PLATFORM.rules, PLATFORM.down = dict(OFF), False
+
+
 @pytest.fixture(scope="session")
 def api(migrated_db, fake_issuer, tmp_path_factory):
     import asyncio
@@ -178,6 +215,7 @@ def api(migrated_db, fake_issuer, tmp_path_factory):
         pool=pool,
         clock=lambda: NOW,
         blob_store=blobs,
+        platform=PLATFORM,
     )
     with TestClient(
         app,

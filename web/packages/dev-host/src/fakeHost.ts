@@ -5,6 +5,7 @@ import {
   type CompanyRef,
   type Entitlement,
   type ExposedModule,
+  type Governance,
   type HostApi,
   type LicenceType,
   type Session,
@@ -29,6 +30,8 @@ export type FakeHostOptions = {
   /** Feature key to the actions it grants, for example `{ "feat:companies": ["company:portal:view"] }`. */
   features?: Record<string, string[]>;
   licenceType?: LicenceType;
+  /** The tenant's governance settings in the session (009 T15, T17); none by default. */
+  governance?: Governance;
   companies?: CompanyRef[];
   /** API origin for real calls, for example `http://localhost:8000`. */
   apiBase?: string;
@@ -71,7 +74,11 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
   const companies = options.companies ?? DEV_COMPANIES;
   if (companies.length === 0) throw new Error("The fake host needs at least one company");
   let company = companies[0]!;
-  const session = { ...DEV_SESSION, licenceType: options.licenceType ?? DEV_SESSION.licenceType };
+  const session = {
+    ...DEV_SESSION,
+    licenceType: options.licenceType ?? DEV_SESSION.licenceType,
+    ...(options.governance ? { governance: options.governance } : {}),
+  };
   const entitlement = entitlementFor(options.features ?? {});
   const apiBase = (options.apiBase ?? "").replace(/\/$/, "");
   const apiClient: ApiClient = options.apiClient ?? {

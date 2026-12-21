@@ -1,10 +1,10 @@
 import { createFakeHost } from "@getaudits/dev-host";
-import { HostProvider } from "@getaudits/host-contract";
+import { HostProvider, type Governance } from "@getaudits/host-contract";
 import { ToastProvider } from "@getaudits/ui-kit";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { REQUIRED_FEATURES } from "../src/features";
 import {
   available,
@@ -40,12 +40,13 @@ function Where() {
   return <p data-testid="where">{loc.pathname}</p>;
 }
 
-function setup(entry = "/audits/start", picks = PICKS) {
+function setup(entry = "/audits/start", picks = PICKS, governance?: Governance) {
   const fake = fakeAudits([], { picks });
   const host = createFakeHost({
     features: REQUIRED_FEATURES,
     apiClient: fake.apiClient,
     companies: [{ id: CO_A, name: "Company A", code: "A" }],
+    ...(governance ? { governance } : {}),
   }).host();
   const user = userEvent.setup();
   const view = render(
@@ -135,6 +136,34 @@ describe("start screen, by location", () => {
     await user.click(await screen.findByRole("radio", { name: /Food Hygiene/ }));
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(await screen.findByText("This checklist is no longer published")).toBeTruthy();
+  });
+
+  it("sends the position when the rules ask for one at start, and shows the service's refusal (009 T15)", async () => {
+    const geo = { getCurrentPosition: vi.fn((ok: PositionCallback) => ok({ coords: { latitude: 22.57, longitude: 88.36, accuracy: 30 }, timestamp: Date.parse("2026-12-18T09:00:00Z") } as GeolocationPosition)) };
+    Object.defineProperty(navigator, "geolocation", { value: geo, configurable: true });
+    try {
+      const governance: Governance = { captureAtStart: "required", captureAtCompletion: "off", stampPhotos: false, galleryPhotoDetails: false, accuracyMeters: 25, dateFormat: "D MMM YYYY" };
+      const { user, fake, started } = setup("/audits/start", PICKS, governance);
+      fake.failNext("POST", "/api/audits/audits", () =>
+        problem(422, "location_not_accurate", "Your location is accurate to 30 m; this audit needs 25 m or better to start. Move to open sky and try again."),
+      );
+      await user.selectOptions(await screen.findByRole("combobox", { name: /Location/ }), "London site (LON-1)");
+      await user.click(await screen.findByRole("radio", { name: /Food Hygiene/ }));
+      await user.click(screen.getByRole("button", { name: "Start" }));
+      expect(await screen.findByText(/Your location is accurate to 30 m/)).toBeTruthy();
+      expect(started()).toMatchObject({ position: { latitude: 22.57, longitude: 88.36, accuracyMeters: 30, capturedAt: "2026-12-18T09:00:00.000Z" } });
+    } finally {
+      Reflect.deleteProperty(navigator, "geolocation");
+    }
+  });
+
+  it("asks for no position when capture at start is off", async () => {
+    const { user, started } = setup();
+    await user.selectOptions(await screen.findByRole("combobox", { name: /Location/ }), "London site (LON-1)");
+    await user.click(await screen.findByRole("radio", { name: /Food Hygiene/ }));
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    await waitFor(() => expect(started()).toBeTruthy());
+    expect(started()).not.toHaveProperty("position");
   });
 
   it("has no accessibility violations", async () => {

@@ -1,7 +1,7 @@
 /**
  * Sends one waiting file (005 T15; plan A10): ask the service for an upload form, post the file
  * to the store it names (S3, or the local file store in development), then ask the service to
- * check it. A failure part way removes the half-made record, so a retry starts clean and the
+ * check it. A stamped photo sends its original to a second form (009 T15). A failure part way removes the half-made record, so a retry starts clean and the
  * question's limit of 20 is not used up by records with no file.
  */
 import type { AttachmentCreated, AttachmentOut } from "../../api/generated/audits/types.gen";
@@ -14,7 +14,17 @@ export type UploadFailure =
   | { kind: "refused"; message: string };
 
 export type UploadDeps = {
-  add: (auditId: string, body: { questionId: string; kind: "photo" | "file"; fileName: string; contentType: string; size: number }) => Promise<AttachmentCreated>;
+  add: (
+    auditId: string,
+    body: {
+      questionId: string;
+      kind: "photo" | "file";
+      fileName: string;
+      contentType: string;
+      size: number;
+      original?: { contentType: string; size: number };
+    },
+  ) => Promise<AttachmentCreated>;
   /** Posts the form to the store; resolves when the store accepted it. */
   post: (url: string, fields: Record<string, string>, file: Blob, fileName: string) => Promise<void>;
   complete: (attachmentId: string) => Promise<AttachmentOut>;
@@ -38,12 +48,17 @@ export async function upload(deps: UploadDeps, file: WaitingFile): Promise<Attac
       fileName: file.fileName,
       contentType: file.contentType,
       size: file.blob.size,
+      ...(file.original ? { original: { contentType: file.original.contentType, size: file.original.blob.size } } : {}),
     });
   } catch (err) {
     throw failure(err);
   }
   try {
     await deps.post(created.upload.url, created.upload.fields, file.blob, file.fileName);
+    if (file.original) {
+      if (!created.originalUpload) throw { kind: "refused", message: "The original photo could not be kept." } satisfies UploadFailure;
+      await deps.post(created.originalUpload.url, created.originalUpload.fields, file.original.blob, `original-${file.fileName}`);
+    }
     return await deps.complete(created.attachment.id);
   } catch (err) {
     const why = failure(err);

@@ -8,7 +8,7 @@ caller may not see is a 404, so ids of other people's audits are never confirmed
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from getaudits_shared import outbox
 from getaudits_shared.activity import write_activity
 from getaudits_shared.checklist import Content
@@ -18,6 +18,7 @@ from getaudits_shared.timeutil import validate_timezone
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
+from getaudits_audits import governance
 from getaudits_audits.access import CREATE, EDIT, VIEW, AuditsContext, Context, path_id
 from getaudits_audits.answers import apply_changes, rating, result
 from getaudits_audits.schemas import (
@@ -42,7 +43,8 @@ AUDIT_COLUMNS = (
     " a.checklist_name, a.department_ids, a.tag_ids, a.version_id, a.version_number,"
     " a.occurrence_id, a.auditor_id, a.auditor_name, a.audit_date, a.revision, a.score,"
     " a.max_score, a.percentage, a.failed_count, a.setup, a.answers, a.started_at,"
-    " a.submitted_at, a.submitted_by_name, a.reopened_count, a.updated_at, a.approval_status"
+    " a.submitted_at, a.submitted_by_name, a.reopened_count, a.updated_at, a.approval_status,"
+    " a.start_position, a.submit_position"
 )
 
 
@@ -148,16 +150,21 @@ def to_out(row: dict[str, Any], attachments: list[AttachmentOut] | None = None) 
         reopened_count=row["reopened_count"],
         updated_at=row["updated_at"],
         approval_status=row["approval_status"],
+        start_position=row.get("start_position"),
+        submit_position=row.get("submit_position"),
         content=row["content"],
         attachments=attachments or [],
     )
 
 
-ATTACHMENT_COLUMNS = "id, question_id, kind, file_name, content_type, size, state, added_at"
+_ATTACHMENT_FIELDS = ("id", "question_id", "kind", "file_name", "content_type", "size", "state")
+ATTACHMENT_COLUMNS = (
+    ", ".join(_ATTACHMENT_FIELDS) + ", added_at, (original_key IS NOT NULL) AS has_original"
+)
 
 
 def attachment_out(row: dict[str, Any]) -> AttachmentOut:
-    return AttachmentOut(**{k: row[k] for k in ATTACHMENT_COLUMNS.split(", ")})
+    return AttachmentOut(**{k: row[k] for k in (*_ATTACHMENT_FIELDS, "added_at", "has_original")})
 
 
 async def full(ctx: AuditsContext, audit_id: str) -> AuditOut:
@@ -220,7 +227,7 @@ async def next_report_no(ctx: AuditsContext) -> str:
     response_model_by_alias=True,
     summary="Start an audit from a checklist's current published version (FR-005-05)",
 )
-async def start_audit(body: StartIn, ctx: Context) -> AuditOut:
+async def start_audit(body: StartIn, ctx: Context, request: Request) -> AuditOut:
     ctx.require(CREATE)
     try:
         time_zone = validate_timezone(body.location.time_zone)
@@ -257,6 +264,10 @@ async def start_audit(body: StartIn, ctx: Context) -> AuditOut:
     if not auditor_name:
         raise ApiError(422, "auditor_name_required", "Name the auditor", {"field": "auditorName"})
     audit_date = body.audit_date or ctx.now.astimezone(ZoneInfo(time_zone)).date()
+    # 009 T15 (FR-009-19, AC-009-06): governance may require a position within its accuracy.
+    position = governance.checked(
+        await governance.rules(request, ctx.tenant_id), "start", body.position
+    )
     content = Content.model_validate(checklist["content"])
     score = result(content, {})
     audit_id = new_id()
@@ -270,8 +281,9 @@ async def start_audit(body: StartIn, ctx: Context) -> AuditOut:
         " location_id, location_code, location_name, time_zone, checklist_id, checklist_name,"
         " department_ids, tag_ids, version_id, version_number, occurrence_id, auditor_id,"
         " auditor_name, audit_date, setup, score, max_score, percentage, failed_count,"
-        " started_at, started_by, created_at, updated_at) VALUES (%s, %s, %s, %s, %s, %s, %s,"
-        " %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        " started_at, started_by, created_at, updated_at, start_position) VALUES (%s, %s, %s,"
+        " %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
+        " %s, %s, %s, %s, %s)",
         (
             audit_id,
             ctx.tenant_id,
@@ -301,6 +313,7 @@ async def start_audit(body: StartIn, ctx: Context) -> AuditOut:
             ctx.user_id,
             ctx.now,
             ctx.now,
+            Jsonb(position) if position else None,
         ),
     )
     await log(
@@ -314,6 +327,7 @@ async def start_audit(body: StartIn, ctx: Context) -> AuditOut:
             "locationId": body.location.id,
             "auditorId": auditor_id,
             "occurrenceId": body.occurrence_id,
+            "positionCaptured": position is not None,
         },
     )
     # 007 plan A19: analytics keeps an in progress row, so the event says what the audit is.

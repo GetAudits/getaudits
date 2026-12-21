@@ -8,6 +8,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AttachmentOut } from "../../api/generated/audits/types.gen";
 import type { FileStore, WaitingFile } from "../store";
 import { contentTypeOf, downscale, fileProblem, kindOf, localId, renamed } from "./files";
+
+/** Draws the governance stamp on a photo (009 T15); null when the photo cannot be stamped. */
+export type Stamp = (photo: Blob) => Promise<Blob | null>;
 import { upload, type UploadDeps, type UploadFailure } from "./uploader";
 
 export type AttachmentsApi = {
@@ -19,7 +22,8 @@ export type AttachmentsApi = {
   add: (questionId: string, files: File[]) => Promise<string[]>;
   removeStored: (id: string) => Promise<void>;
   removeWaiting: (id: string) => Promise<void>;
-  link: (id: string) => Promise<string>;
+  /** A five minute link to a stored file, or with `original` to the photo as taken (009 T15). */
+  link: (id: string, original?: boolean) => Promise<string>;
   /** Waiting files that last failed because the connection was down. */
   offline: boolean;
 };
@@ -28,8 +32,9 @@ export function useAttachments(
   auditId: string,
   initial: AttachmentOut[],
   files: FileStore | null,
-  deps: UploadDeps & { link: (id: string) => Promise<string> },
+  deps: UploadDeps & { link: (id: string, original?: boolean) => Promise<string> },
   onRefused: (message: string) => void,
+  stamp?: Stamp,
 ): AttachmentsApi {
   const [stored, setStored] = useState<AttachmentOut[]>(initial);
   const [waiting, setWaiting] = useState<WaitingFile[]>([]);
@@ -111,16 +116,28 @@ export function useAttachments(
           continue;
         }
         const declared = contentTypeOf(file);
-        const small = await downscale(file, declared);
+        const kind = kindOf(declared) ?? "file";
+        let small = await downscale(file, declared);
+        let original: WaitingFile["original"];
+        if (stamp && kind === "photo") {
+          const stamped = await stamp(small.blob);
+          if (stamped) {
+            original = { blob: file, contentType: declared };
+            small = { blob: stamped, contentType: "image/jpeg" };
+          } else {
+            problems.push(`${file.name} could not be stamped on this device, so it was added without the date and place.`);
+          }
+        }
         const entry: WaitingFile = {
           id: localId(),
           auditId,
           questionId,
-          kind: kindOf(declared) ?? "file",
+          kind,
           fileName: renamed(file.name, small.contentType),
           contentType: small.contentType,
           blob: small.blob,
           addedAt: new Date().toISOString(),
+          ...(original ? { original } : {}),
         };
         await files.put(entry);
         added.push(entry);
@@ -132,7 +149,7 @@ export function useAttachments(
       }
       return problems;
     },
-    [auditId, files, countFor, pump],
+    [auditId, files, countFor, pump, stamp],
   );
 
   const removeStored = useCallback(async (id: string) => {
@@ -149,14 +166,15 @@ export function useAttachments(
   );
 
   const links = useRef(new Map<string, Promise<string>>());
-  const link = useCallback((id: string) => {
-    let found = links.current.get(id);
+  const link = useCallback((id: string, original = false) => {
+    const key = original ? `${id}:original` : id;
+    let found = links.current.get(key);
     if (!found) {
-      found = depsRef.current.link(id);
-      links.current.set(id, found);
+      found = depsRef.current.link(id, original);
+      links.current.set(key, found);
       // Links last five minutes; ask again after four.
-      setTimeout(() => links.current.delete(id), 4 * 60 * 1000);
-      found.catch(() => links.current.delete(id));
+      setTimeout(() => links.current.delete(key), 4 * 60 * 1000);
+      found.catch(() => links.current.delete(key));
     }
     return found;
   }, []);
