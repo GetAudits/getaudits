@@ -110,9 +110,9 @@ def test_channels_count_enabled_notifications(api, tenant):
         c["channel"]: c
         for c in api.client.get("/api/notifications/channels", headers=h).json()["items"]
     }
-    # Thirteen system notifications (009 adds two) on both channels; the test app has email.
-    assert items["in_app"] == {"channel": "in_app", "enabled": True, "notifications": 13}
-    assert items["email"]["enabled"] is True and items["email"]["notifications"] == 13
+    # Fourteen system notifications (009 adds two, 010 one) on both channels; email is on.
+    assert items["in_app"] == {"channel": "in_app", "enabled": True, "notifications": 14}
+    assert items["email"]["enabled"] is True and items["email"]["notifications"] == 14
     api.client.put(
         "/api/notifications/system-notifications/action_closed",
         json={"enabled": False, "channels": [], "userControlled": True},
@@ -133,4 +133,4 @@ def test_channels_count_enabled_notifications(api, tenant):
         c["channel"]: c
         for c in api.client.get("/api/notifications/channels", headers=h).json()["items"]
     }
-    assert items["in_app"]["notifications"] == 12 and items["email"]["notifications"] == 13
+    assert items["in_app"]["notifications"] == 13 and items["email"]["notifications"] == 14

@@ -88,6 +88,29 @@ def test_turning_off_stops_ai_at_once_and_is_logged(stack, db_rows):
     assert len(db_rows(tenant, "SELECT id FROM copilot.activity_log")) == 2
 
 
+def test_a_changed_notice_turns_ai_off_until_accepted_again(stack, db_rows, monkeypatch):
+    """CodeAnt on #427: accepting a newer notice while AI is on was ignored."""
+    api = stack["api"]
+    tenant = new_id()
+    author = api.as_user(tenant)
+    turn_on(api, tenant)
+    monkeypatch.setattr(notice, "VERSION", "2")
+    # The notice changed: AI is off for everyone until an administrator accepts it.
+    assert api.client.get(STATUS, headers=author).json() == {"enabled": False}
+    assert api.client.post(PROBE, headers=author).json()["error"]["code"] == "ai_disabled"
+    body = api.client.get(SETTINGS, headers=admin(api, tenant)).json()
+    assert (body["enabled"], body["acceptedVersion"], body["noticeVersion"]) == (False, "1", "2")
+    on = turn_on(api, tenant)
+    assert (on["enabled"], on["acceptedVersion"]) == (True, "2")
+    assert api.client.post(PROBE, headers=author).status_code == 200
+    logs = db_rows(tenant, "SELECT before, after FROM copilot.activity_log ORDER BY at, id")
+    assert [x["after"]["noticeVersion"] for x in logs] == ["1", "2"]
+    assert logs[1]["before"] == {"enabled": False, "noticeVersion": "1"}
+    # Accepting the same notice again changes nothing.
+    turn_on(api, tenant)
+    assert len(db_rows(tenant, "SELECT id FROM copilot.activity_log")) == 2
+
+
 def test_settings_need_configuration_access(stack):
     api = stack["api"]
     tenant = new_id()

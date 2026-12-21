@@ -66,6 +66,12 @@ SYSTEM: dict[str, tuple[str, str, str]] = {
         "Approval decided",
         "Your audit or action is approved or rejected (to the submitter)",
     ),
+    # 010 T3 (FR-010-04): once a month, to the administrator who turned AI on.
+    "ai_allowance": (
+        "copilot",
+        "AI allowance",
+        "80 percent of this month's AI allowance is used (to the administrator who turned AI on)",
+    ),
 }
 ALL_CHANNELS = (IN_APP, EMAIL)
 # action.changed `change` to the system key and who is told.
@@ -271,6 +277,34 @@ class Notifier:
             _record_link(data),
             now,
             feature="audits" if kind == "audit" else "actions",
+        )
+
+    async def ai_allowance(
+        self, cur: AsyncCursor, tenant_id: str, event_id: str, data: dict[str, Any], now: datetime
+    ) -> Result:
+        """FR-010-04: the administrator who turned AI on hears 80 percent is used, once a month."""
+        admin = data.get("administrator_id")
+        if not admin:
+            return Result()
+        resets = str(data.get("resets_at", ""))[:10]
+        title = f"AI allowance {data.get('percent', 80)} percent used"
+        used, allowance = data.get("used", 0), data.get("allowance", 0)
+        lines = [
+            f"Your organisation has used {used:,} of its {allowance:,}"
+            f" AI tokens this month. AI stops when the allowance is used up and starts again on"
+            f" {resets}.",
+        ]
+        return await self._system(
+            cur,
+            tenant_id,
+            event_id,
+            "ai_allowance",
+            [admin],
+            None,
+            title,
+            lines,
+            "/configuration/ai-settings",
+            now,
         )
 
     async def occurrence_changed(

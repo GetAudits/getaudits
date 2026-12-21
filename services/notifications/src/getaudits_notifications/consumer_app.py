@@ -10,7 +10,9 @@ transaction:
   assignees (FR-006-34);
 - `audit.submitted`: custom notifications on score and failed answers (FR-006-35);
 - `approval.started` and `approval.decided` (009 T4; FR-009-07): approvers hear an approval waits
-  (and once more when overdue); the submitter hears the outcome.
+  (and once more when overdue); the submitter hears the outcome;
+- `ai.allowance_warning` (010 T3; FR-010-04): the administrator who turned AI on hears that 80
+  percent of the month's AI allowance is used.
 
 Each of these events also becomes one delivery for every active webhook that takes it (009 T25;
 FR-009-31); the webhook sweeper (`webhooks_app.py`) sends them.
@@ -80,9 +82,13 @@ def make_handlers(notifier: Notifier) -> dict[str, Handler]:
     async def approval_decided(cur: AsyncCursor, event: Event) -> None:
         await notifier.approval_decided(cur, event.tenant_id, event.id, event.data, event.at)
 
+    async def ai_allowance(cur: AsyncCursor, event: Event) -> None:
+        await notifier.ai_allowance(cur, event.tenant_id, event.id, event.data, event.at)
+
     handlers: dict[str, Handler] = {
         "approval.started": approval_started,
         "approval.decided": approval_decided,
+        "ai.allowance_warning": ai_allowance,  # 010 T3
         "report.ready": report_ready,
         "action.changed": action_changed,
         "occurrence.changed": occurrence_changed,

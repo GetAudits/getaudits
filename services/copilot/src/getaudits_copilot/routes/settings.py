@@ -72,9 +72,14 @@ async def _row(ctx: CopilotContext) -> dict[str, Any] | None:
     return await ctx.cur.fetchone()
 
 
+def _on(row: dict | None) -> bool:
+    """AI is on only while the notice accepted is the current one: a changed notice must be
+    accepted again (FR-010-01; CodeAnt on #427)."""
+    return bool(row and row["enabled"] and row["notice_version"] == notice.VERSION)
+
+
 async def ai_enabled(ctx: CopilotContext) -> bool:
-    row = await _row(ctx)
-    return bool(row and row["enabled"])
+    return _on(await _row(ctx))
 
 
 async def ensure_ai_on(ctx: CopilotContext) -> None:
@@ -92,7 +97,7 @@ async def _settings_out(ctx: CopilotContext, request: Request) -> AiSettingsOut:
     usage = await read_usage(ctx.cur, ctx.now, request.app.state.monthly_tokens)
     region = _region(request)
     return AiSettingsOut(
-        enabled=bool(row and row["enabled"]),
+        enabled=_on(row),
         provider="Amazon Bedrock (models by Anthropic)",
         region=region,
         notice_version=notice.VERSION,
@@ -149,7 +154,10 @@ async def put_ai_settings(body: AiSettingsIn, ctx: Context, request: Request) ->
         " FOR UPDATE"
     )
     before = await ctx.cur.fetchone()
-    if before is not None and before["enabled"] == body.enabled:
+    # Nothing to do only when the state asked for is already in place: on means the current
+    # notice was accepted, so a newer notice is recorded even while AI is on.
+    unchanged = _on(before) if body.enabled else not (before and before["enabled"])
+    if unchanged:
         return await _settings_out(ctx, request)
     user = ctx.grant.user_id
     if body.enabled:
@@ -180,7 +188,10 @@ async def put_ai_settings(body: AiSettingsIn, ctx: Context, request: Request) ->
         action="update",
         entity_type="ai_setting",
         entity_id=ctx.tenant_id,
-        before={"enabled": bool(before and before["enabled"])},
+        before={
+            "enabled": _on(before),
+            "noticeVersion": before["notice_version"] if before else None,
+        },
         after=after,
         request_id=ctx.request_id,
         schema="copilot",
