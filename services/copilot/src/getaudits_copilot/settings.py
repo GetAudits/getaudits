@@ -26,6 +26,12 @@ class CopilotSettings(BaseServiceSettings):
     ai_monthly_tokens: int = Field(default=DEFAULT_MONTHLY_TOKENS, ge=0)
     # Answers the scripted client gives, as a JSON file (local stack and e2e only).
     ai_script_file: str | None = None
+    # 010 T6 (plan A8): private bucket for Convert document uploads (AWS; files under
+    # `uploads/` expire after a day). Without it, local runs may use a folder and an HMAC secret
+    # (`GETAUDITS_LOCAL_BLOBS_*`).
+    uploads_bucket: str | None = None
+    local_blobs_dir: str | None = None
+    local_blobs_secret: str | None = None
 
     def model_region(self) -> str:
         """Where the model runs: the AI region if set, else the service's own region."""

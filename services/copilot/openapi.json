@@ -216,6 +216,156 @@
         "title": "Content",
         "type": "object"
       },
+      "ConversionIn": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileIn"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Files",
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "ConversionIn",
+        "type": "object"
+      },
+      "ConversionOut": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "pdf",
+              "word",
+              "photos"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "uploads": {
+            "items": {
+              "$ref": "#/components/schemas/UploadOut"
+            },
+            "title": "Uploads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "expiresAt",
+          "uploads"
+        ],
+        "title": "ConversionOut",
+        "type": "object"
+      },
+      "ConvertIn": {
+        "properties": {
+          "industry": {
+            "anyOf": [
+              {
+                "enum": [
+                  "agriculture",
+                  "care-homes",
+                  "construction",
+                  "home-care",
+                  "entertainment-leisure",
+                  "facilities-services",
+                  "fitness-spa",
+                  "food-hospitality",
+                  "health-safety",
+                  "healthcare",
+                  "hotels-holiday-lets",
+                  "management-standards",
+                  "it-data-centres",
+                  "logistics-supply-chain",
+                  "manufacturing",
+                  "workplace-safety-regulations",
+                  "property-inspection",
+                  "retail",
+                  "transport-vehicles",
+                  "venues-events",
+                  "warehouses"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "scoring": {
+            "default": "pass_fail",
+            "enum": [
+              "pass_fail",
+              "graded",
+              "none"
+            ],
+            "title": "Scoring",
+            "type": "string"
+          }
+        },
+        "title": "ConvertIn",
+        "type": "object"
+      },
+      "ConvertedOut": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "label": {
+            "default": "AI draft. Check it before you rely on it.",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questionCount": {
+            "title": "Questioncount",
+            "type": "integer"
+          },
+          "sectionCount": {
+            "title": "Sectioncount",
+            "type": "integer"
+          },
+          "unreadable": {
+            "items": {
+              "$ref": "#/components/schemas/UnreadableOut"
+            },
+            "title": "Unreadable",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "content",
+          "questionCount",
+          "sectionCount",
+          "unreadable"
+        ],
+        "title": "ConvertedOut",
+        "type": "object"
+      },
       "DateTimeQuestion": {
         "additionalProperties": false,
         "properties": {
@@ -552,6 +702,32 @@
           "type"
         ],
         "title": "EmailQuestion",
+        "type": "object"
+      },
+      "FileIn": {
+        "properties": {
+          "contentType": {
+            "maxLength": 200,
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "fileName": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType",
+          "size"
+        ],
+        "title": "FileIn",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1549,6 +1725,55 @@
         "title": "TextQuestion",
         "type": "object"
       },
+      "UnreadableOut": {
+        "properties": {
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text"
+        ],
+        "title": "UnreadableOut",
+        "type": "object"
+      },
+      "UploadOut": {
+        "properties": {
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "upload": {
+            "additionalProperties": true,
+            "title": "Upload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "fileName",
+          "upload"
+        ],
+        "title": "UploadOut",
+        "type": "object"
+      },
       "UsageOut": {
         "properties": {
           "allowance": {
@@ -1704,6 +1929,99 @@
         "summary": "Whether AI features are on for the caller's organisation",
         "tags": [
           "ai settings"
+        ]
+      }
+    },
+    "/api/copilot/conversions": {
+      "post": {
+        "operationId": "start_conversion_api_copilot_conversions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start converting a document: check the files and get upload forms",
+        "tags": [
+          "ai conversions"
+        ]
+      }
+    },
+    "/api/copilot/conversions/{conversion_id}/draft": {
+      "post": {
+        "operationId": "convert_api_copilot_conversions__conversion_id__draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversion_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Conversion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConvertedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "A file is not uploaded yet, or the conversion has finished"
+          },
+          "410": {
+            "description": "The conversion expired; its files are gone"
+          },
+          "422": {
+            "description": "A file cannot be converted, or no draft passed the checks"
+          }
+        },
+        "summary": "Convert the uploaded document into a checklist draft (nothing is saved)",
+        "tags": [
+          "ai conversions"
         ]
       }
     },

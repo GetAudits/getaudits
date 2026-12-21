@@ -2,7 +2,7 @@
 
 All routes sit under `/api/copilot` and take the Cognito token and the platform's access grant
 for this service. T1 serves health and `/me`; T2 the AI status and settings; T4 Create with AI;
-later tasks conversions, Copilot answers and insights.
+T6 Convert document; later tasks Copilot answers and insights.
 """
 
 from collections.abc import AsyncIterator, Callable
@@ -13,8 +13,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
 from getaudits_shared.auth import TokenVerifier
+from getaudits_shared.blobs import BlobStore, LocalBlobStore, S3BlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.local_files import local_router
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
@@ -22,6 +24,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_copilot.model import ModelClient, client_for
+from getaudits_copilot.routes import conversions as conversion_routes
 from getaudits_copilot.routes import drafts as draft_routes
 from getaudits_copilot.routes import settings as settings_routes
 from getaudits_copilot.settings import DEFAULT_MONTHLY_TOKENS, CopilotSettings
@@ -40,6 +43,17 @@ class MeOut(BaseModel):
     tenant_id: str
 
 
+def blob_store_for(settings: CopilotSettings) -> BlobStore | None:
+    """The uploads bucket in AWS; a local folder only when one is set and no bucket is."""
+    if settings.uploads_bucket:
+        return S3BlobStore(settings.uploads_bucket)
+    if settings.local_blobs_dir and settings.local_blobs_secret:
+        return LocalBlobStore(
+            settings.local_blobs_dir, settings.local_blobs_secret.encode(), prefix=API_PREFIX
+        )
+    return None
+
+
 def create_app(
     settings: BaseServiceSettings | None = None,
     *,
@@ -50,6 +64,7 @@ def create_app(
     model: ModelClient | None = None,
     monthly_tokens: int | None = None,
     ai_region: str | None = None,
+    blob_store: BlobStore | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -95,6 +110,9 @@ def create_app(
             monthly_tokens = settings.ai_monthly_tokens
         if ai_region is None:
             ai_region = settings.model_region()
+        if blob_store is None:
+            blob_store = blob_store_for(settings)
+    app.state.blobs = blob_store
     app.state.model = model
     # 0 is a real allowance (no model calls); only a missing value takes the default.
     app.state.monthly_tokens = DEFAULT_MONTHLY_TOKENS if monthly_tokens is None else monthly_tokens
@@ -120,5 +138,8 @@ def create_app(
 
     router.include_router(settings_routes.router)
     router.include_router(draft_routes.router)
+    router.include_router(conversion_routes.router)
+    if isinstance(blob_store, LocalBlobStore):
+        router.include_router(local_router)
     app.include_router(router)
     return app

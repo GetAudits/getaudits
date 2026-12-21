@@ -193,7 +193,7 @@ def model():
 
 
 @pytest.fixture(scope="session")
-def stack(migrated_db, fake_issuer, model):
+def stack(migrated_db, fake_issuer, model, tmp_path_factory):
     """The API app on the migrated database, with the scripted model client."""
     import asyncio
 
@@ -201,8 +201,10 @@ def stack(migrated_db, fake_issuer, model):
     from getaudits_copilot.app import create_app
     from getaudits_shared.access_grant import GrantVerifier, LocalSigner, jwks_of
     from getaudits_shared.auth import TokenVerifier
+    from getaudits_shared.blobs import LocalBlobStore
     from getaudits_shared.db import make_pool
 
+    blobs = LocalBlobStore(tmp_path_factory.mktemp("blobs"), b"test-secret", prefix="/api/copilot")
     verifier = TokenVerifier(
         fake_issuer.issuer,
         fake_issuer.client_id,
@@ -220,11 +222,12 @@ def stack(migrated_db, fake_issuer, model):
         model=model,
         monthly_tokens=10_000,
         ai_region=AI_REGION,
+        blob_store=blobs,
     )
     add_probe(app)
     options = {"backend_options": {"loop_factory": asyncio.SelectorEventLoop}}
     with TestClient(app, raise_server_exceptions=False, **options) as api_client:
-        yield {"api": Api(api_client, fake_issuer, signer), "app": app}
+        yield {"api": Api(api_client, fake_issuer, signer), "app": app, "blobs": blobs}
 
 
 @pytest.fixture
