@@ -1,8 +1,8 @@
 """Copilot service app (feature 010 T1; ADR-002, ADR-005; plan A3, A10).
 
 All routes sit under `/api/copilot` and take the Cognito token and the platform's access grant
-for this service. T1 serves health and `/me`; T2 the AI status and settings; later tasks the drafts,
-conversions, Copilot answers and insights.
+for this service. T1 serves health and `/me`; T2 the AI status and settings; T4 Create with AI;
+later tasks conversions, Copilot answers and insights.
 """
 
 from collections.abc import AsyncIterator, Callable
@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_copilot.model import ModelClient, client_for
+from getaudits_copilot.routes import drafts as draft_routes
 from getaudits_copilot.routes import settings as settings_routes
 from getaudits_copilot.settings import DEFAULT_MONTHLY_TOKENS, CopilotSettings
 
@@ -118,5 +119,6 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(settings_routes.router)
+    router.include_router(draft_routes.router)
     app.include_router(router)
     return app

@@ -112,6 +112,448 @@
         "title": "AiStatusOut",
         "type": "object"
       },
+      "Compare": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "eq",
+              "gt",
+              "lt"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "op",
+          "value"
+        ],
+        "title": "Compare",
+        "type": "object"
+      },
+      "Condition": {
+        "additionalProperties": false,
+        "properties": {
+          "anyOf": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anyof"
+          },
+          "compare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Compare"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "questionId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Questionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId"
+        ],
+        "title": "Condition",
+        "type": "object"
+      },
+      "Content": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "default": "audit",
+            "enum": [
+              "audit",
+              "incident"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/Page"
+            },
+            "maxItems": 50,
+            "title": "Pages",
+            "type": "array"
+          },
+          "personSeen": {
+            "default": "off",
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "title": "Personseen",
+            "type": "string"
+          },
+          "scoring": {
+            "default": true,
+            "title": "Scoring",
+            "type": "boolean"
+          }
+        },
+        "title": "Content",
+        "type": "object"
+      },
+      "DateTimeQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "mode": {
+            "default": "datetime",
+            "enum": [
+              "date",
+              "datetime",
+              "time"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "datetime",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "DateTimeQuestion",
+        "type": "object"
+      },
+      "DraftIn": {
+        "properties": {
+          "description": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Description",
+            "type": "string"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "enum": [
+                  "agriculture",
+                  "care-homes",
+                  "construction",
+                  "home-care",
+                  "entertainment-leisure",
+                  "facilities-services",
+                  "fitness-spa",
+                  "food-hospitality",
+                  "health-safety",
+                  "healthcare",
+                  "hotels-holiday-lets",
+                  "management-standards",
+                  "it-data-centres",
+                  "logistics-supply-chain",
+                  "manufacturing",
+                  "workplace-safety-regulations",
+                  "property-inspection",
+                  "retail",
+                  "transport-vehicles",
+                  "venues-events",
+                  "warehouses"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "questions": {
+            "default": 20,
+            "maximum": 60.0,
+            "minimum": 10.0,
+            "title": "Questions",
+            "type": "integer"
+          },
+          "scoring": {
+            "default": "pass_fail",
+            "enum": [
+              "pass_fail",
+              "graded",
+              "none"
+            ],
+            "title": "Scoring",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "title": "DraftIn",
+        "type": "object"
+      },
+      "DraftOut": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "label": {
+            "default": "AI draft. Check it before you rely on it.",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questionCount": {
+            "title": "Questioncount",
+            "type": "integer"
+          },
+          "sectionCount": {
+            "title": "Sectioncount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "content",
+          "questionCount",
+          "sectionCount"
+        ],
+        "title": "DraftOut",
+        "type": "object"
+      },
+      "DropdownQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "incidentRole": {
+            "anyOf": [
+              {
+                "enum": [
+                  "category",
+                  "severity",
+                  "classification"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incidentrole"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "dropdown",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "DropdownQuestion",
+        "type": "object"
+      },
+      "EmailQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "placeholder": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Placeholder",
+            "type": "string"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "email",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "EmailQuestion",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -123,6 +565,29 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Link": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 2000,
+            "pattern": "^https://[^\\s]+$",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ],
+        "title": "Link",
         "type": "object"
       },
       "MeOut": {
@@ -147,6 +612,941 @@
           "tenantId"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "MultipleChoiceQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "maxSelections": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxselections"
+          },
+          "minSelections": {
+            "default": 0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Minselections",
+            "type": "integer"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "multiple-choice",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "MultipleChoiceQuestion",
+        "type": "object"
+      },
+      "NumberQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default"
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "format": {
+            "default": "decimal",
+            "enum": [
+              "integer",
+              "decimal",
+              "currency",
+              "percentage"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "number",
+            "title": "Type",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "NumberQuestion",
+        "type": "object"
+      },
+      "Option": {
+        "additionalProperties": false,
+        "properties": {
+          "colour": {
+            "default": "grey",
+            "enum": [
+              "green",
+              "red",
+              "amber",
+              "blue",
+              "purple",
+              "grey"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "failed": {
+            "default": false,
+            "title": "Failed",
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Label",
+            "type": "string"
+          },
+          "na": {
+            "default": false,
+            "title": "Na",
+            "type": "boolean"
+          },
+          "requireComment": {
+            "default": false,
+            "title": "Requirecomment",
+            "type": "boolean"
+          },
+          "requirePhoto": {
+            "default": false,
+            "title": "Requirephoto",
+            "type": "boolean"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Option",
+        "type": "object"
+      },
+      "Page": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "maxItems": 100,
+            "title": "Sections",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Page",
+        "type": "object"
+      },
+      "PhoneQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "countryCode": {
+            "anyOf": [
+              {
+                "pattern": "^\\+[0-9]{1,4}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Countrycode"
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "placeholder": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Placeholder",
+            "type": "string"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "phone",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "PhoneQuestion",
+        "type": "object"
+      },
+      "RatingQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Labels",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "scale": {
+            "default": 5,
+            "enum": [
+              3,
+              5,
+              10
+            ],
+            "title": "Scale",
+            "type": "integer"
+          },
+          "style": {
+            "default": "stars",
+            "enum": [
+              "stars",
+              "faces",
+              "thumbs",
+              "numeric",
+              "hearts"
+            ],
+            "title": "Style",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "rating",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "RatingQuestion",
+        "type": "object"
+      },
+      "Section": {
+        "additionalProperties": false,
+        "properties": {
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "datetime": "#/components/schemas/DateTimeQuestion",
+                  "dropdown": "#/components/schemas/DropdownQuestion",
+                  "email": "#/components/schemas/EmailQuestion",
+                  "multiple-choice": "#/components/schemas/MultipleChoiceQuestion",
+                  "number": "#/components/schemas/NumberQuestion",
+                  "phone": "#/components/schemas/PhoneQuestion",
+                  "rating": "#/components/schemas/RatingQuestion",
+                  "single-choice": "#/components/schemas/SingleChoiceQuestion",
+                  "slider": "#/components/schemas/SliderQuestion",
+                  "text": "#/components/schemas/TextQuestion"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DateTimeQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/TextQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/NumberQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/EmailQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/PhoneQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/RatingQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/SliderQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/DropdownQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/SingleChoiceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/MultipleChoiceQuestion"
+                }
+              ]
+            },
+            "maxItems": 1000,
+            "title": "Questions",
+            "type": "array"
+          },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/Subsection"
+            },
+            "maxItems": 100,
+            "title": "Subsections",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Section",
+        "type": "object"
+      },
+      "SingleChoiceQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "display": {
+            "default": "button",
+            "enum": [
+              "button",
+              "radio"
+            ],
+            "title": "Display",
+            "type": "string"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "incidentRole": {
+            "anyOf": [
+              {
+                "enum": [
+                  "category",
+                  "severity",
+                  "classification"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incidentrole"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "maxItems": 100,
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "single-choice",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "SingleChoiceQuestion",
+        "type": "object"
+      },
+      "SliderQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default"
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "max": {
+            "default": 100,
+            "title": "Max",
+            "type": "number"
+          },
+          "min": {
+            "default": 0,
+            "title": "Min",
+            "type": "number"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "step": {
+            "default": 1,
+            "title": "Step",
+            "type": "number"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "slider",
+            "title": "Type",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "SliderQuestion",
+        "type": "object"
+      },
+      "Subsection": {
+        "additionalProperties": false,
+        "properties": {
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "datetime": "#/components/schemas/DateTimeQuestion",
+                  "dropdown": "#/components/schemas/DropdownQuestion",
+                  "email": "#/components/schemas/EmailQuestion",
+                  "multiple-choice": "#/components/schemas/MultipleChoiceQuestion",
+                  "number": "#/components/schemas/NumberQuestion",
+                  "phone": "#/components/schemas/PhoneQuestion",
+                  "rating": "#/components/schemas/RatingQuestion",
+                  "single-choice": "#/components/schemas/SingleChoiceQuestion",
+                  "slider": "#/components/schemas/SliderQuestion",
+                  "text": "#/components/schemas/TextQuestion"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DateTimeQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/TextQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/NumberQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/EmailQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/PhoneQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/RatingQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/SliderQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/DropdownQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/SingleChoiceQuestion"
+                },
+                {
+                  "$ref": "#/components/schemas/MultipleChoiceQuestion"
+                }
+              ]
+            },
+            "maxItems": 1000,
+            "title": "Questions",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Subsection",
+        "type": "object"
+      },
+      "TextQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultComments": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Defaultcomments",
+            "type": "array"
+          },
+          "defaultText": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Defaulttext",
+            "type": "string"
+          },
+          "format": {
+            "default": "short",
+            "enum": [
+              "short",
+              "long"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "help": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "maxItems": 5,
+            "title": "Links",
+            "type": "array"
+          },
+          "maxLength": {
+            "default": 2000,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Maxlength",
+            "type": "integer"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "text",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "TextQuestion",
         "type": "object"
       },
       "UsageOut": {
@@ -304,6 +1704,40 @@
         "summary": "Whether AI features are on for the caller's organisation",
         "tags": [
           "ai settings"
+        ]
+      }
+    },
+    "/api/copilot/drafts": {
+      "post": {
+        "operationId": "create_draft_api_copilot_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The model declined, or no draft passed the checks"
+          }
+        },
+        "summary": "Draft a checklist with AI (nothing is saved)",
+        "tags": [
+          "ai drafts"
         ]
       }
     },

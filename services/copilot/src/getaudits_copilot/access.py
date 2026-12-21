@@ -22,6 +22,9 @@ AI_SETTINGS = "feat:ai_settings"
 USE = "copilot:portal:view"
 SETTINGS_VIEW = "ai_setting:portal:view"
 SETTINGS_EDIT = "ai_setting:portal:edit"
+# 010 T4 (FR-010-05): Create with AI and Convert document need forms create access.
+CHECKLISTS = "feat:checklists"
+CREATE_CHECKLIST = "checklist:portal:create"
 
 
 @dataclass
