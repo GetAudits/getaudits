@@ -33,6 +33,7 @@ router = APIRouter(tags=["ai drafts"])
 LABEL = "AI draft. Check it before you rely on it."
 REFUSED = "Copilot could not help with that request."
 NO_DRAFT = "Could not create a draft. Try rewording your request."
+UNAVAILABLE = "The AI service cannot be reached. Try again later."
 MAX_TOKENS = 16_000
 
 
@@ -82,9 +83,7 @@ async def _call(
             )
         )
     except ModelUnavailableError as exc:
-        raise ApiError(
-            503, "ai_unavailable", "The AI service cannot be reached. Try again later."
-        ) from exc
+        raise ApiError(503, "ai_unavailable", UNAVAILABLE) from exc
     await after_model(ctx, request, reply)
     return reply
 
@@ -102,7 +101,14 @@ async def draft_with_one_retry[T](
     with the problems (plan A5), then FR-010-16's refusal; a declined request gets FR-010-17's.
     Shared by Create with AI and Convert document (T6)."""
     for attempt in (1, 2):
-        reply = await _call(ctx, request, system, messages, schema)
+        try:
+            reply = await _call(ctx, request, system, messages, schema)
+        except ApiError:
+            if attempt == 1:
+                raise
+            # The first call's tokens are counted: answer without rolling them back (CodeAnt
+            # on #429).
+            return refuse(request, 503, "ai_unavailable", UNAVAILABLE)
         if reply.stop_reason == "refusal":
             return refuse(request, 422, "ai_refused", REFUSED)
         try:

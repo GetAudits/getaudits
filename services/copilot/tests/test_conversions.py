@@ -334,3 +334,16 @@ def test_conversions_need_ai_on_create_access_and_the_same_person(stack, script)
     assert convert(api, elsewhere, started["id"]).status_code in (403, 404)
     assert convert(api, api.as_user(tenant), "not-an-id").status_code == 422
     assert script == []
+
+
+def test_an_unreachable_model_keeps_the_files_for_another_try(stack, migrated_db, script):
+    api = stack["api"]
+    tenant = ai_on(api)
+    author = api.as_user(tenant)
+    started = uploaded(api, author, ("k.pdf", "application/pdf", pdf(1)))
+    r = convert(api, author, started["id"])  # nothing scripted
+    assert r.status_code == 503 and r.json()["error"]["code"] == "ai_unavailable"
+    assert stack["blobs"].get(started["uploads"][0]["key"]) is not None
+    assert row(stack, migrated_db, started["id"])["status"] == "waiting"
+    script.append(json_reply(converted(unreadable=[])))
+    assert convert(api, author, started["id"]).status_code == 200

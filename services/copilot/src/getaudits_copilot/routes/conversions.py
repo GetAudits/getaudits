@@ -303,5 +303,8 @@ async def convert(
         schema=CONVERT_SCHEMA,
         build=build,
     )
+    if isinstance(result, JSONResponse) and result.status_code == 503:
+        # The model could not be reached: the files stay so the person can try again.
+        return result
     await _finish(ctx, store, row, "failed" if isinstance(result, JSONResponse) else "converted")
     return result
