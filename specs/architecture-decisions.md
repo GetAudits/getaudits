@@ -81,3 +81,12 @@ Started 18-12-2026. Each record states what was decided, by whom, and what it ru
 **Decision.** The platform service issues an access grant: a JWT signed with ES256 (a KMS asymmetric key in AWS), valid for 5 minutes, for one named service. It carries the subject, tenant, user id and name, licence type, and the usable capsules reduced to that service's feature rows and scope dimensions. The host fetches a grant per service, caches it and sends it as `X-Access-Grant`; remotes never see it. Each service verifies the Cognito token, then the grant (signature from the platform's public JWKS, audience, expiry, and that subject and tenant match the token), and checks actions and scope from it.
 
 **Consequences.** No call chains and no copied permission tables. Permission changes reach module services within 5 minutes. Grant size grows with scope lists; per-service reduction keeps it small, and copying access through the outbox remains the fallback.
+
+## ADR-006. Infrastructure as code in Terraform
+
+**Status:** Accepted by the product owner, 21-12-2026 (#456). Replaces the AWS CDK choice in ADR-003; the hosting choices there stand.
+
+**Decision.** The AWS infrastructure is written in Terraform under `deploy/terraform/dev`, one file per area (network, database, identity, web, one per service). Terraform is applied from the product owner's machine through `cd/tf-dev.sh`, which proves the dev account first and applies only a saved plan that deletes or replaces nothing. CI keeps building, testing and deploying code (images, functions, web files); it does not apply Terraform. The database has a switch between Aurora PostgreSQL Serverless v2 and a single RDS PostgreSQL instance, because the dev account is on the AWS free plan, which refuses Aurora clusters without its express configuration (CloudFormation error on the first dev deploy, 21-12-2026).
+
+**Consequences.** `infra/` (CDK) stays until every stack has a Terraform equivalent that has been applied to dev, then it is removed. Terraform state is local to the product owner's machine until a shared backend is chosen (feature 013 plan). Deletes are never automatic.
+

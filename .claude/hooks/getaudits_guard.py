@@ -46,7 +46,13 @@ CDK_DESTROY = re.compile(r"\bcdk(@\S+)?\s+(\S+\s+)*?destroy\b", re.IGNORECASE)
 CDK_DEPLOY = re.compile(r"\bcdk(@\S+)?\s+(\S+\s+)*?(deploy|bootstrap)\b", re.IGNORECASE)
 DEV_STAGE = re.compile(r"(-c|--context)[\s=]+stage=dev\b")
 OTHER_STAGE = re.compile(r"\bstage=(?!dev\b)\w+")
-OTHER_TOOLS = re.compile(r"\b(sam|terraform|pulumi)\b(\s+\S+)*?\s+(deploy|apply|destroy|up)\b")
+OTHER_TOOLS = re.compile(r"\b(sam|pulumi)\b(\s+\S+)*?\s+(deploy|apply|destroy|up)\b")
+# Terraform (product owner, 21-12-2026, #456): plan and the read commands run directly; anything
+# that changes AWS or the state goes through cd/tf-dev.sh, which applies only a saved dev plan
+# that deletes nothing.
+TERRAFORM_CHANGES = re.compile(
+    r"\bterraform(\.exe)?\b(\s+\S+)*?\s+(apply|destroy|import|state|taint|untaint|force-unlock)\b"
+)
 AWS = re.compile(r"(^|\s)aws(\.exe)?\s", re.IGNORECASE)
 # Any word of an aws command that deletes: an operation such as delete-function or
 # remove-tags, `s3 rm` and `s3 rb`, or a flag such as `s3 sync --delete`.
@@ -61,7 +67,9 @@ def check_segment(cmd: str) -> None:
     if CDK_DEPLOY.search(cmd) and (not DEV_STAGE.search(cmd) or OTHER_STAGE.search(cmd)):
         block("cdk deploy and bootstrap are allowed for the dev stage only: pass -c stage=dev.")
     if OTHER_TOOLS.search(cmd):
-        block("The infrastructure is CDK; other deploy tools are not used (ADR, plan).")
+        block("SAM and Pulumi are not used; the infrastructure is Terraform (#456).")
+    if TERRAFORM_CHANGES.search(cmd):
+        block("Apply Terraform through cd/tf-dev.sh (dev only, a saved plan with no deletes).")
     found = AWS.search(cmd)
     if found and any(AWS_DELETES.search(word) for word in cmd[found.end() :].split()):
         block("Deleting AWS resources or data is for the product owner.")

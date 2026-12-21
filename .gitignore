@@ -31,3 +31,11 @@ cdk.context.json
 .DS_Store
 Thumbs.db
 .idea/
+
+# Terraform (ADR-006): providers, plans and local state never go in the repository
+deploy/terraform/**/.terraform/
+deploy/terraform/**/tfplan
+deploy/terraform/**/tfplan.json
+deploy/terraform/**/*.tfstate
+deploy/terraform/**/*.tfstate.*
+deploy/terraform/**/*.tfvars
