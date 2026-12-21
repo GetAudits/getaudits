@@ -140,7 +140,7 @@ describe("Copilot page", () => {
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(screen.queryByRole("link", { name: "Conversation 1" })).toBeNull());
     expect(fake.conversations.map((c) => c.id)).toEqual([hex(202)]);
-    expect((screen.getByTestId("where")).textContent).toMatch(/^\/copilot\/$/);
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toMatch(/^\/copilot\/$/));
     expect(await screen.findByText("Conversation deleted")).toBeTruthy();
   });
 
@@ -182,7 +182,7 @@ describe("Copilot module access", () => {
   it("opens AI settings for an administrator while AI is off", async () => {
     setup({ features: { "feat:ai_settings": ["ai_setting:portal:view", "ai_setting:portal:edit"] } });
     expect(await screen.findByRole("heading", { name: "AI settings" })).toBeTruthy();
-    expect((screen.getByTestId("where")).textContent).toContain("/copilot/settings");
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toContain("/copilot/settings"));
   });
 
   it("refuses AI settings to a person with Copilot only", async () => {
