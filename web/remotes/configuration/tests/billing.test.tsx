@@ -147,7 +147,7 @@ describe("Billing page", () => {
     expect(platform.calls.find((c) => c.path === "/api/platform/billing/checkout")!.body).toEqual({ planCode: "standard", cycle: "monthly", fullLicences: 15 });
   });
 
-  it("offers no Add licences when Full licences have no limit, only Change plan (CodeAnt on #418)", async () => {
+  it("counts added licences from those in use when Full licences have no limit (CodeAnt on #418)", async () => {
     const unlimited = billingBody({
       seats: [
         { licenceType: "FULL", used: 8, limit: null },
@@ -155,9 +155,10 @@ describe("Billing page", () => {
         { licenceType: "GUEST", used: 0, limit: null },
       ],
     });
-    setup(fakePlatform(unlimited));
-    expect(await screen.findByRole("button", { name: "Change plan" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Add licences" })).toBeNull();
+    const { user } = setup(fakePlatform(unlimited));
+    await user.click(await screen.findByRole("button", { name: "Add licences" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add Full licences" });
+    expect(within(dialog).getByText(/13 Full licences on/)).toBeTruthy();
   });
 
   it("changes the plan in place when Razorpay can update the subscription", async () => {

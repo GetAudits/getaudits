@@ -133,8 +133,8 @@ export function BillingPage() {
   const chosen = change ? plans.find((p) => p.code === change.planCode) : undefined;
   const wanted = change
     ? change.kind === "licences"
-      ? // Add licences is offered only when Full seats have a limit (CodeAnt on #418).
-        (full?.limit ?? 0) + Number(change.add || 0)
+      ? // Without a limit yet, the licences in use are the base (CodeAnt on #418).
+        (full?.limit ?? full?.used ?? 0) + Number(change.add || 0)
       : Number(change.licences || 0)
     : 0;
   const price = chosen?.prices.find((p) => p.cycle === change?.cycle);
@@ -275,7 +275,7 @@ export function BillingPage() {
         ) : null}
         {billing.checkoutAvailable ? (
           <div className="ga-actions">
-            {full && full.limit !== null ? <Button onClick={() => openChange("licences")}>Add licences</Button> : null}
+            {full ? <Button onClick={() => openChange("licences")}>Add licences</Button> : null}
             <Button variant="secondary" onClick={() => openChange("plan")}>
               Change plan
             </Button>
