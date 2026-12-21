@@ -270,6 +270,7 @@ def test_benchmarking_against_tenant_and_region(api, tenant, data):
     body = res.json()
     # Tenant: scores (80 + 60 + 90 + 40) / 4; failed 4 of 10 answered; on time 2 of 3 closed.
     assert body["tenant"] == {"averageScore": 67.5, "failureRate": 40.0, "onTimeClosure": 66.67}
+    assert body["total"] == 3
     north, south, west = body["items"]
     assert north == {
         "locationId": NORTH,
@@ -339,3 +340,16 @@ def test_platform_down_is_503(api, tenant, data):
     res = get(api, tenant, "/managers")
     assert res.status_code == 503
     assert res.json()["error"]["code"] == "platform_unavailable"
+
+
+def test_benchmarking_figures_cover_every_location_when_rows_are_capped(
+    api, tenant, data, monkeypatch
+):
+    """CodeAnt on #412: tenant figures were summed from at most 5,000 unordered locations."""
+    import getaudits_analytics.routes.management as management
+
+    monkeypatch.setattr(management, "MAX_LOCATIONS", 2)
+    body = get(api, tenant, "/benchmarking").json()
+    assert body["total"] == 3
+    assert [r["locationName"] for r in body["items"]] == ["North", "South"]
+    assert body["tenant"] == {"averageScore": 67.5, "failureRate": 40.0, "onTimeClosure": 66.67}

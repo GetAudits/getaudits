@@ -834,11 +834,16 @@
           },
           "tenant": {
             "$ref": "#/components/schemas/Figures"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
           }
         },
         "required": [
           "tenant",
-          "items"
+          "items",
+          "total"
         ],
         "title": "BenchmarkingOut",
         "type": "object"

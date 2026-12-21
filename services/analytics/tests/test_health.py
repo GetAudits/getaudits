@@ -171,3 +171,42 @@ def test_results_stay_inside_their_tenant(api, tenant, seeded):
     other = uuid.uuid4().hex
     body = api.client.get(URL, headers=api.as_user(other, FULL)).json()
     assert [c["status"] for c in body["checks"]] == ["not_run"] * 5
+
+
+def test_large_tenants_are_read_in_pages_and_asked_in_chunks(api, tenant, seeded):
+    """CodeAnt on #412: 6,000 locations come in two pages and go to actions in two chunks."""
+    _, platform, actions, _ = seeded
+    ids = [f"{i:032x}" for i in range(1, 6001)]
+
+    def platform_answer(op, t, args):
+        if op == "users_without_role":
+            return {"users": []}
+        start = ids.index(args["after"]) + 1 if args.get("after") else 0
+        page = ids[start : start + args["limit"]]
+        more = start + args["limit"] < len(ids)
+        return {
+            "locations": [{"id": i, "name": f"Site {i[-4:]}"} for i in page],
+            "next": page[-1] if more else None,
+        }
+
+    platform.answer = platform_answer
+    actions.answer = lambda op, t, a: {
+        "locationIds": a.get("location_ids", [])[:1],
+        "checklistIds": [],
+    }
+    checks = _by_key(api.client.post(f"{URL}/run", headers=api.as_user(tenant, FULL)).json())
+    sizes = [len(a["location_ids"]) for op, a in actions.calls if op == "assignee_gaps"]
+    assert sizes == [5000, 1000]
+    assert [a.get("after") for op, a in platform.calls if op == "locations"] == [None, ids[4999]]
+    assert checks["locations_without_assignee"]["found"] == 2
+
+
+def test_a_check_that_cannot_read_everything_says_so(api, tenant, seeded):
+    """A check never reports on part of the data: past its page limit it could not run."""
+    forms = seeded[3]
+    forms.answer = lambda op, t, a: {"checklists": [], "next": "f" * 32}
+    checks = _by_key(api.client.post(f"{URL}/run", headers=api.as_user(tenant, FULL)).json())
+    for key in ("checklists_without_configuration", "checklists_not_scheduled"):
+        assert checks[key]["status"] == "unavailable"
+        assert checks[key]["message"] == "There are too many records in forms to check at once."
+    assert checks["users_without_role"]["status"] == "attention"

@@ -176,6 +176,9 @@ function Benchmarking() {
       <h2 className="an-subhead">All locations</h2>
       <FigureList label="All locations" figures={d.tenant} />
       {d.tenant.onTimeClosure === null && d.items.every((r) => r.figures.onTimeClosure === null) ? <p className="an-notice">{NO_ACTIONS}</p> : null}
+      {d.total > d.items.length ? (
+        <p className="an-notice">{`Showing ${d.items.length.toLocaleString("en-GB")} of ${d.total.toLocaleString("en-GB")} locations, in name order. The figures for all locations and each region include every location.`}</p>
+      ) : null}
       {!d.items.length ? (
         <EmptyState title="No audits for these filters" description="Change the filters to compare locations." />
       ) : (

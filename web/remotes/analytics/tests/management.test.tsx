@@ -1,5 +1,5 @@
 import { createFakeHost } from "@getaudits/dev-host";
-import { HostProvider } from "@getaudits/host-contract";
+import { HostProvider, type ApiClient } from "@getaudits/host-contract";
 import { ToastProvider } from "@getaudits/ui-kit";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -18,9 +18,9 @@ function Where() {
   return <output data-testid="where">{`${pathname}${search}`}</output>;
 }
 
-function setup(path: string, features: Record<string, string[]> = REQUIRED_FEATURES) {
+function setup(path: string, features: Record<string, string[]> = REQUIRED_FEATURES, client?: ApiClient) {
   const fake = fakeAnalytics();
-  const host = createFakeHost({ features, apiClient: fake.apiClient }).host();
+  const host = createFakeHost({ features, apiClient: client ?? fake.apiClient }).host();
   const user = userEvent.setup();
   const view = render(
     <MemoryRouter initialEntries={[path]}>
@@ -80,7 +80,22 @@ describe("management view", () => {
     expect(north.textContent).toContain("+2.5 (above)");
     expect(north.textContent).toContain("-10 (below)");
     expect(within(screen.getByRole("group", { name: "All locations" })).getByText("67.5%")).toBeTruthy();
+    expect(screen.queryByText(/^Showing /)).toBeNull();
     await expectNoAxeViolations(view.container);
+  });
+
+  it("says when only the first locations are listed (CodeAnt on #412)", async () => {
+    const fake = fakeAnalytics();
+    const apiClient = {
+      fetch: async (path: string, init?: RequestInit) => {
+        const res = await fake.apiClient.fetch(path, init);
+        if (!path.includes("/management/benchmarking")) return res;
+        const body = (await res.json()) as Record<string, unknown>;
+        return new Response(JSON.stringify({ ...body, total: 6200 }), { status: 200, headers: { "Content-Type": "application/json" } });
+      },
+    };
+    setup("/analytics/management?tab=benchmarking", REQUIRED_FEATURES, apiClient);
+    expect(await screen.findByText(/^Showing 1 of 6,200 locations, in name order\./)).toBeTruthy();
   });
 
   it("is only for Full licences, and the menu hides it from others", async () => {

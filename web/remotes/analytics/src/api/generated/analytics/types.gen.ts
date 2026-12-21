@@ -424,6 +424,10 @@ export type BenchmarkingOut = {
      */
     items: Array<BenchmarkRow>;
     tenant: Figures;
+    /**
+     * Total
+     */
+    total: number;
 };
 
 /**

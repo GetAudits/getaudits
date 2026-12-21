@@ -189,12 +189,13 @@ async def audience(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
 
 
 MAX_LOCATIONS = 5000
-# The node of the analytics spine type at or above a node `{node}` (paths list the ancestors' ids).
+# The node of the analytics spine type at or above a node `{node}`: an ancestor's path is a prefix
+# of the node's path (the root's path is '/', a prefix of every path; CodeAnt on #412).
 SPINE_OF = (
     "LEFT JOIN LATERAL (SELECT s.id, s.name FROM platform.hierarchy_nodes s"
     " JOIN platform.hierarchy_types st ON st.id = s.hierarchy_type_id AND st.is_analytics_spine"
     " JOIN platform.hierarchy_nodes n ON n.id = {node}"
-    " WHERE s.status = 1 AND (s.id = n.id OR position('/' || s.id || '/' IN n.path) > 0)"
+    " WHERE s.status = 1 AND starts_with(n.path, s.path)"
     " ORDER BY length(s.path) DESC LIMIT 1) {alias} ON true"
 )
 

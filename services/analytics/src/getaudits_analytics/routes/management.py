@@ -119,6 +119,7 @@ class BenchmarkRow(Camel):
 class BenchmarkingOut(Camel):
     tenant: Figures
     items: list[BenchmarkRow]
+    total: int
 
 
 # Figures ----------------------------------------------------------------------------------
@@ -418,8 +419,8 @@ async def benchmarking(ctx: Context, filters: FilterQuery, request: Request) -> 
             " SELECT count(*) FILTER (WHERE n.failed) AS failed, count(*) AS answered"
             " FROM analytics.answer_facts n WHERE n.tenant_id = a.tenant_id"
             " AND n.audit_id = a.audit_id AND NOT n.not_applicable) x ON true"
-            " WHERE {where} GROUP BY a.location_id LIMIT {limit}"
-        ).format(where=where, limit=sql.Literal(MAX_LOCATIONS))
+            " WHERE {where} GROUP BY a.location_id"
+        ).format(where=where)
     )
     for r in await ctx.cur.fetchall():
         s = sums[r["location_id"]]
@@ -438,13 +439,8 @@ async def benchmarking(ctx: Context, filters: FilterQuery, request: Request) -> 
                 " count(*) FILTER (WHERE f.status = 'closed') AS closed,"
                 " count(*) FILTER (WHERE {on_time}) AS on_time"
                 " FROM {source} WHERE {where} AND f.location_id IS NOT NULL"
-                " GROUP BY f.location_id LIMIT {limit}"
-            ).format(
-                on_time=_on_time(),
-                source=ACTIONS_FROM,
-                where=action_where_,
-                limit=sql.Literal(MAX_LOCATIONS),
-            )
+                " GROUP BY f.location_id"
+            ).format(on_time=_on_time(), source=ACTIONS_FROM, where=action_where_)
         )
         for r in await ctx.cur.fetchall():
             s = sums[r["location_id"]]
@@ -479,4 +475,6 @@ async def benchmarking(ctx: Context, filters: FilterQuery, request: Request) -> 
             )
         )
     items.sort(key=lambda r: ((r.location_name or "").lower(), r.location_id))
-    return BenchmarkingOut(tenant=tenant_figures, items=items)
+    # Tenant and region figures cover every location; the rows stop at MAX_LOCATIONS, and
+    # `total` says how many there are (CodeAnt on #412).
+    return BenchmarkingOut(tenant=tenant_figures, items=items[:MAX_LOCATIONS], total=len(items))

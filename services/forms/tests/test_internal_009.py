@@ -49,9 +49,17 @@ def test_published_checklists_say_whether_a_choice_fails(api, tenant, internal):
     ready(api, tenant, "Draft only")  # never published: not listed
     out = invoke(internal, tenant, "published_checklists")
     assert out["ok"], out
-    assert out["result"]["checklists"] == [
+    expected = [
         {"id": failing, "name": "Bakery check", "departmentIds": [], "failingChoices": True},
         {"id": plain, "name": "Cold room log", "departmentIds": [], "failingChoices": False},
     ]
+    # In id order, a page at a time; one page here (CodeAnt on #412: no silent cap).
+    assert out["result"]["checklists"] == sorted(expected, key=lambda c: c["id"])
+    assert out["result"]["next"] is None
+    first = min(failing, plain)
+    after = invoke(internal, tenant, "published_checklists", after=first)
+    assert [c["id"] for c in after["result"]["checklists"]] == [max(failing, plain)]
+    bad = invoke(internal, tenant, "published_checklists", after="nope")
+    assert bad["ok"] is False
     other = invoke(internal, hexid(), "published_checklists")
     assert other["result"]["checklists"] == []

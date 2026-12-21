@@ -261,6 +261,7 @@ export const CONTRACTS = {
 };
 export const BENCHMARKING = {
   tenant: FIG(67.5, 40, 50),
+  total: 1,
   items: [
     {
       locationId: hex(3),
