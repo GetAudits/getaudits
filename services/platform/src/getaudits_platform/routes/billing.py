@@ -54,7 +54,7 @@ from getaudits_platform.schemas.billing import (
     PlanFeature,
     PlanOut,
     PlanPrice,
-    SeatsOut,
+    BillingSeatsOut,
     SupportIn,
     SupportOut,
 )
@@ -133,7 +133,9 @@ async def _billing(ctx: RequestContext, setup: BillingSetup) -> BillingOut:
         source=plan_row["source"] if plan_row else None,
         read_only=read_only(expires, now),
         read_only_from=expires + READ_ONLY_AFTER if expires else None,
-        seats=[SeatsOut(licence_type=t, used=used.get(t, 0), limit=limits[t]) for t in TIERS],
+        seats=[
+            BillingSeatsOut(licence_type=t, used=used.get(t, 0), limit=limits[t]) for t in TIERS
+        ],
         features=_features(plan),
         checkout_available=setup.provider is not None and bool(setup.catalogue.plans),
         pending_checkout_url=pending["checkout_url"] if pending else None,

@@ -472,7 +472,7 @@ export type BillingOut = {
     /**
      * Seats
      */
-    seats: Array<GetauditsPlatformSchemasBillingSeatsOut>;
+    seats: Array<BillingSeatsOut>;
     /**
      * Source
      */
@@ -565,6 +565,24 @@ export type BillingProfileOut = {
      * Updatedat
      */
     updatedAt: string;
+};
+
+/**
+ * BillingSeatsOut
+ */
+export type BillingSeatsOut = {
+    /**
+     * Licencetype
+     */
+    licenceType: 'FULL' | 'LITE' | 'GUEST';
+    /**
+     * Limit
+     */
+    limit: number | null;
+    /**
+     * Used
+     */
+    used: number;
 };
 
 /**
@@ -1280,7 +1298,7 @@ export type LicenceSeatsOut = {
     /**
      * Tiers
      */
-    tiers: Array<GetauditsPlatformSchemasUsersSeatsOut>;
+    tiers: Array<SeatsOut>;
 };
 
 /**
@@ -2629,6 +2647,30 @@ export type SchedulePicksOut = {
 };
 
 /**
+ * SeatsOut
+ */
+export type SeatsOut = {
+    /**
+     * Available
+     */
+    available: number | null;
+    /**
+     * Licencetype
+     */
+    licenceType: string;
+    /**
+     * Seats
+     *
+     * null when the tier has no limit
+     */
+    seats: number | null;
+    /**
+     * Used
+     */
+    used: number;
+};
+
+/**
  * SettingLocation
  */
 export type SettingLocation = {
@@ -3183,48 +3225,6 @@ export type WorkflowPicksOut = {
      * Users
      */
     users: Array<PickPerson>;
-};
-
-/**
- * SeatsOut
- */
-export type GetauditsPlatformSchemasBillingSeatsOut = {
-    /**
-     * Licencetype
-     */
-    licenceType: 'FULL' | 'LITE' | 'GUEST';
-    /**
-     * Limit
-     */
-    limit: number | null;
-    /**
-     * Used
-     */
-    used: number;
-};
-
-/**
- * SeatsOut
- */
-export type GetauditsPlatformSchemasUsersSeatsOut = {
-    /**
-     * Available
-     */
-    available: number | null;
-    /**
-     * Licencetype
-     */
-    licenceType: string;
-    /**
-     * Seats
-     *
-     * null when the tier has no limit
-     */
-    seats: number | null;
-    /**
-     * Used
-     */
-    used: number;
 };
 
 export type AccessKeysApiPlatformAccessKeysJsonGetData = {

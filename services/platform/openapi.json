@@ -855,7 +855,7 @@
           },
           "seats": {
             "items": {
-              "$ref": "#/components/schemas/getaudits_platform__schemas__billing__SeatsOut"
+              "$ref": "#/components/schemas/BillingSeatsOut"
             },
             "title": "Seats",
             "type": "array"
@@ -1059,6 +1059,41 @@
           "updatedAt"
         ],
         "title": "BillingProfileOut",
+        "type": "object"
+      },
+      "BillingSeatsOut": {
+        "properties": {
+          "licenceType": {
+            "enum": [
+              "FULL",
+              "LITE",
+              "GUEST"
+            ],
+            "title": "Licencetype",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "licenceType",
+          "used",
+          "limit"
+        ],
+        "title": "BillingSeatsOut",
         "type": "object"
       },
       "CatalogueExtraOut": {
@@ -2235,7 +2270,7 @@
           },
           "tiers": {
             "items": {
-              "$ref": "#/components/schemas/getaudits_platform__schemas__users__SeatsOut"
+              "$ref": "#/components/schemas/SeatsOut"
             },
             "title": "Tiers",
             "type": "array"
@@ -4438,6 +4473,49 @@
         "title": "SchedulePicksOut",
         "type": "object"
       },
+      "SeatsOut": {
+        "properties": {
+          "available": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
+          },
+          "licenceType": {
+            "title": "Licencetype",
+            "type": "string"
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the tier has no limit",
+            "title": "Seats"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "licenceType",
+          "used",
+          "seats",
+          "available"
+        ],
+        "title": "SeatsOut",
+        "type": "object"
+      },
       "SettingLocation": {
         "properties": {
           "code": {
@@ -5450,84 +5528,6 @@
           "departments"
         ],
         "title": "WorkflowPicksOut",
-        "type": "object"
-      },
-      "getaudits_platform__schemas__billing__SeatsOut": {
-        "properties": {
-          "licenceType": {
-            "enum": [
-              "FULL",
-              "LITE",
-              "GUEST"
-            ],
-            "title": "Licencetype",
-            "type": "string"
-          },
-          "limit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Limit"
-          },
-          "used": {
-            "title": "Used",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "licenceType",
-          "used",
-          "limit"
-        ],
-        "title": "SeatsOut",
-        "type": "object"
-      },
-      "getaudits_platform__schemas__users__SeatsOut": {
-        "properties": {
-          "available": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Available"
-          },
-          "licenceType": {
-            "title": "Licencetype",
-            "type": "string"
-          },
-          "seats": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "null when the tier has no limit",
-            "title": "Seats"
-          },
-          "used": {
-            "title": "Used",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "licenceType",
-          "used",
-          "seats",
-          "available"
-        ],
-        "title": "SeatsOut",
         "type": "object"
       }
     }

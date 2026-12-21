@@ -32,7 +32,7 @@ class PlanOut(ApiModel):
     prices: list[PlanPrice]
 
 
-class SeatsOut(ApiModel):
+class BillingSeatsOut(ApiModel):
     licence_type: Literal["FULL", "LITE", "GUEST"]
     used: int
     # null is no limit.
@@ -69,7 +69,7 @@ class BillingOut(ApiModel):
     read_only: bool
     # Seven days after expiry the tenant becomes read only (A20); null without an expiry.
     read_only_from: datetime | None
-    seats: list[SeatsOut]
+    seats: list[BillingSeatsOut]
     features: list[PlanFeature]
     # False when this environment has no Razorpay keys or plans: checkout is then off.
     checkout_available: bool
