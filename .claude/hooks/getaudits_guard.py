@@ -36,22 +36,36 @@ BLOCKED_SHELL = [
     ),
     # Product owner, 21-12-2026 (#440): Claude may deploy the dev stage with CDK, from the product
     # owner's local AWS profile. Destroying, other stages and other deploy tools stay blocked.
-    (r"\bcdk(@\S+)?\s+destroy\b", "cdk destroy is for the product owner."),
-    (
-        r"\b(sam|terraform|pulumi)\s+(deploy|apply|destroy|up)\b",
-        "The infrastructure is CDK; other deploy tools are not used (ADR, plan).",
-    ),
-    (
-        r"\baws\s+\S+\s+(delete|remove|terminate|deregister|purge|rb\b|rm\b)",
-        "Deleting AWS resources or data is for the product owner.",
-    ),
-    (r"\baws\s+cloudformation\s+delete-stack\b", "Deleting stacks is for the product owner."),
 ]
 
+# Each command of a chain (`&&`, `||`, `;`, `|`, new line) is checked on its own, so one
+# command's options never count for another (CodeAnt on #441).
+SEGMENTS = re.compile(r"&&|\|\||;|\||\n")
+CDK_DESTROY = re.compile(r"\bcdk(@\S+)?\s+(\S+\s+)*?destroy\b", re.IGNORECASE)
 # cdk deploy and bootstrap: the dev stage only (#440).
-CDK_DEPLOY = re.compile(r"\bcdk(@\S+)?\s+(deploy|bootstrap)\b", re.IGNORECASE)
-DEV_STAGE = re.compile(r"(-c|--context)\s+stage=dev\b")
+CDK_DEPLOY = re.compile(r"\bcdk(@\S+)?\s+(\S+\s+)*?(deploy|bootstrap)\b", re.IGNORECASE)
+DEV_STAGE = re.compile(r"(-c|--context)[\s=]+stage=dev\b")
 OTHER_STAGE = re.compile(r"\bstage=(?!dev\b)\w+")
+OTHER_TOOLS = re.compile(r"\b(sam|terraform|pulumi)\b(\s+\S+)*?\s+(deploy|apply|destroy|up)\b")
+AWS = re.compile(r"(^|\s)aws(\.exe)?\s", re.IGNORECASE)
+# Any word of an aws command that deletes: an operation such as delete-function or
+# remove-tags, `s3 rm` and `s3 rb`, or a flag such as `s3 sync --delete`.
+AWS_DELETES = re.compile(
+    r"^(--)?(delete|remove|terminate|deregister|purge)\b|^(rm|rb)$", re.IGNORECASE
+)
+
+
+def check_segment(cmd: str) -> None:
+    if CDK_DESTROY.search(cmd):
+        block("cdk destroy is for the product owner.")
+    if CDK_DEPLOY.search(cmd) and (not DEV_STAGE.search(cmd) or OTHER_STAGE.search(cmd)):
+        block("cdk deploy and bootstrap are allowed for the dev stage only: pass -c stage=dev.")
+    if OTHER_TOOLS.search(cmd):
+        block("The infrastructure is CDK; other deploy tools are not used (ADR, plan).")
+    found = AWS.search(cmd)
+    if found and any(AWS_DELETES.search(word) for word in cmd[found.end() :].split()):
+        block("Deleting AWS resources or data is for the product owner.")
+
 
 CODE_DIRS = ("web/", "services/", "infra/")
 CODE_EXT = (".py", ".sql", ".ts", ".tsx", ".js", ".mjs", ".jsx")
@@ -89,8 +103,8 @@ def check_shell(cmd: str) -> None:
     for pattern, msg in BLOCKED_SHELL:
         if re.search(pattern, cmd, re.IGNORECASE):
             block(msg)
-    if CDK_DEPLOY.search(cmd) and (not DEV_STAGE.search(cmd) or OTHER_STAGE.search(cmd)):
-        block("cdk deploy and bootstrap are allowed for the dev stage only: pass -c stage=dev.")
+    for segment in SEGMENTS.split(cmd):
+        check_segment(segment)
 
 
 def content_problems(rel: str, text: str) -> list[str]:
