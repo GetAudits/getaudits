@@ -95,7 +95,8 @@ def create_app(
         if ai_region is None:
             ai_region = settings.model_region()
     app.state.model = model
-    app.state.monthly_tokens = monthly_tokens or DEFAULT_MONTHLY_TOKENS
+    # 0 is a real allowance (no model calls); only a missing value takes the default.
+    app.state.monthly_tokens = DEFAULT_MONTHLY_TOKENS if monthly_tokens is None else monthly_tokens
     # Shown in the AI notice; deployment configuration, never a literal (plan A2).
     app.state.ai_region = ai_region or "not set"
     app.state.token_verifier = token_verifier
