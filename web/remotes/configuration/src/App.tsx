@@ -81,6 +81,18 @@ const SCREENS: Screen[] = [
     Page: lazy(() => import("./api-keys/ApiKeysPage").then((m) => ({ default: m.ApiKeysPage }))),
   },
   {
+    path: "governance",
+    label: "Governance",
+    action: ACTIONS.governance.view,
+    Page: lazy(() => import("./governance/GovernancePage").then((m) => ({ default: m.GovernancePage }))),
+  },
+  {
+    path: "audit-trail",
+    label: "Audit trail",
+    action: ACTIONS.auditTrail.view,
+    Page: lazy(() => import("./governance/AuditTrailPage").then((m) => ({ default: m.AuditTrailPage }))),
+  },
+  {
     path: "api-reference",
     label: "API reference",
     action: ACTIONS.apiKey.view,

@@ -1,4 +1,5 @@
 import { HostProvider, type CompanyRef, type ExposedModule, type HostApi, type Session } from "@getaudits/host-contract";
+import { setDateFormat } from "@getaudits/ui-kit";
 import {
   createContext,
   useCallback,
@@ -107,6 +108,8 @@ export function CompanyProvider({ me, session, children }: CompanyProviderProps)
     [company, me.companies, selectCompany],
   );
 
+  // 009 T17 (FR-009-20): every date the kit writes follows the tenant's format.
+  setDateFormat(session.governance?.dateFormat);
   return (
     <CompanyContext.Provider value={selection}>
       <HostProvider value={host}>{children}</HostProvider>

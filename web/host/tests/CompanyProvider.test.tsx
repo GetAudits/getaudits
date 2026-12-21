@@ -1,5 +1,5 @@
 import { useHost, useHostEvent } from "@getaudits/host-contract";
-import { ToastProvider } from "@getaudits/ui-kit";
+import { dateFormat, setDateFormat, ToastProvider } from "@getaudits/ui-kit";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -35,8 +35,7 @@ function Ready({ children }: { children: React.ReactNode }) {
   );
 }
 
-async function renderShell() {
-  const me = makeMe();
+async function renderShell(me = makeMe()) {
   const fetchImpl = makeFetch({ me });
   const onEvent = vi.fn();
   render(
@@ -67,6 +66,24 @@ function lastCompanyHeader(fetchImpl: ReturnType<typeof vi.fn>): string | null {
 }
 
 describe("CompanyProvider and company switcher", () => {
+  it("writes every kit date in the tenant's format from the session (009 T17; FR-009-20)", async () => {
+    setDateFormat(undefined);
+    await renderShell(
+      makeMe({
+        governance: {
+          captureAtStart: "off",
+          captureAtCompletion: "off",
+          stampPhotos: false,
+          galleryPhotoDetails: false,
+          accuracyMeters: 100,
+          dateFormat: "MM/DD/YYYY",
+        },
+      }),
+    );
+    expect(dateFormat()).toBe("MM/DD/YYYY");
+    setDateFormat(undefined);
+  });
+
   it("lists the user's companies and starts on the first", async () => {
     await renderShell();
     const select = screen.getByLabelText("Company") as HTMLSelectElement;

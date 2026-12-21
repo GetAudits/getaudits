@@ -40,9 +40,14 @@ export const REQUIRED_FEATURES: Record<string, string[]> = {
   ],
   /** Public API keys (feature 011): view lists, create makes, edit rotates, archive revokes. */
   "feat:api_keys": ["api_key:portal:view", "api_key:portal:create", "api_key:portal:edit", "api_key:portal:archive"],
+  /** 009 T17: governance settings and the audit trail (Full users with configuration access). */
+  "feat:governance": ["governance:portal:view", "governance:portal:create", "governance:portal:edit", "governance:portal:archive"],
+  "feat:audit_trail": ["audit_trail:portal:view", "audit_trail:portal:create", "audit_trail:portal:edit", "audit_trail:portal:archive"],
 };
 
 export const ACTIONS = {
+  auditTrail: { view: "audit_trail:portal:view" },
+  governance: { view: "governance:portal:view", edit: "governance:portal:edit" },
   apiKey: {
     view: "api_key:portal:view",
     create: "api_key:portal:create",

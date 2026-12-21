@@ -1,3 +1,4 @@
+import { formatDate } from "@getaudits/ui-kit";
 /** Figures as people read them; a missing value says so instead of showing 0. */
 export const NO_DATA = "No data";
 
@@ -13,12 +14,10 @@ export function duration(minutes: number | null | undefined): string {
   return h ? `${h} h ${m} min` : `${m} min`;
 }
 
-/** A YYYY-MM-DD date as "6 Jan 2027"; dates are calendar days, so no time zone applies. */
+/** A YYYY-MM-DD date in the tenant's format (009 T17), "6 Jan 2027" by default; dates are
+ * calendar days, so no time zone applies. */
 export function day(iso: string): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return formatDate(iso);
 }
 
 /** A period start as "Jan 2027" (month) or "w/c 4 Jan 2027" (week). */

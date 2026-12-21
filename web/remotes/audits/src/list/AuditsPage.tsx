@@ -1,21 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import {
-  Button,
-  Checkbox,
-  ColumnChooser,
-  DataTable,
-  EmptyState,
-  ErrorPanel,
-  FilterBar,
-  formatInZone,
-  PageHeader,
-  SearchBox,
-  SelectField,
-  TextField,
-  useToast,
-  type Column,
-  type TableQuery,
-} from "@getaudits/ui-kit";
+import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, formatDate, formatInZone, PageHeader, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useAuditsClient } from "../api/client";
@@ -69,12 +53,8 @@ const SORT_COLUMN = Object.fromEntries(Object.entries(SORTABLE).map(([col, key])
   string
 >;
 
-function dateText(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
-    new Date(Date.UTC(y!, (m ?? 1) - 1, d ?? 1)),
-  );
-}
+/** A calendar date in the tenant's format (009 T17; FR-009-20). */
+const dateText = (iso: string): string => formatDate(iso);
 
 const options = (items: { id: string; name: string }[]) => items.map((i) => ({ value: i.id, label: i.name }));
 
