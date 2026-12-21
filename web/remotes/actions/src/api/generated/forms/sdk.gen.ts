@@ -28,7 +28,8 @@ export const listChecklistsApiFormsChecklistsGet = <ThrowOnError extends boolean
 /**
  * Create Checklist
  *
- * Start from scratch: a draft with one page and one section (AC-003-01).
+ * Start from scratch: a draft with one page and one section (AC-003-01). With
+ * `origin: "ai"`, the draft is the Copilot draft the person chose to use (010 T5; FR-010-07).
  */
 export const createChecklistApiFormsChecklistsPost = <ThrowOnError extends boolean = false>(options: Options<CreateChecklistApiFormsChecklistsPostData, ThrowOnError>): RequestResult<CreateChecklistApiFormsChecklistsPostResponses, CreateChecklistApiFormsChecklistsPostErrors, ThrowOnError> => (options.client ?? client).post<CreateChecklistApiFormsChecklistsPostResponses, CreateChecklistApiFormsChecklistsPostErrors, ThrowOnError>({
     url: '/api/forms/checklists',
