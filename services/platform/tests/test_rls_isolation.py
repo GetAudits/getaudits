@@ -53,6 +53,7 @@ TABLE_CASES: dict[str, Case] = {
     "tenant_plans": Case(key=("tenant_id",)),
     "payment_events": Case(key=("event_id",)),
     "billing_profiles": Case(key=("tenant_id",)),
+    "mobile_codes": Case(key=("id",)),
 }
 
 
@@ -158,6 +159,15 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "created_by": refs.get("user", ""),
         },
         "governance_settings": {"tenant_id": tenant_id, "date_format": "YYYY-MM-DD"},
+        "mobile_codes": {
+            "tenant_id": tenant_id,
+            "id": new_id(),
+            "user_id": refs.get("user", ""),
+            "purpose": "verify",
+            "phone": "+919876543210",
+            "code_hash": "0" * 64,
+            "expires_at": datetime(2027, 1, 1, tzinfo=UTC),
+        },
         "idempotency_records": {
             "tenant_id": tenant_id,
             "key_id": new_id(),
@@ -264,6 +274,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 "idempotency_records",
                 "subscriptions",
                 "billing_profiles",
+                "mobile_codes",
             ],
             ["tenant_plans"],
         ]

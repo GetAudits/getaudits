@@ -23,6 +23,11 @@ every lookup inside that tenant.
   `{"users": [{id, name}]}` in name order, at most 500.
 - `governance` (009 plan A10, for audits): `{captureAtStart, captureAtCompletion, stampPhotos,
   galleryPhotoDetails, accuracyMeters, dateFormat}`, the defaults when nothing is stored.
+- `sign_in_rules` (009 T29, plan A17, for Cognito's pre-authentication trigger): `{passwordSignIn,
+  mobileSignIn}`, the tenant's sign-in methods.
+- `redeem_sign_in_proof` (009 T29, plan A17, for Cognito's verify trigger): `email` and `proof`;
+  `{"right": true}` only for the person's live one-time proof, which it uses up. A wrong proof
+  answers `{"right": false}` rather than a refusal, so the used answer is kept.
 
     uvicorn getaudits_platform.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -37,7 +42,8 @@ from getaudits_shared.internal import InternalRefusal, create_internal_app
 from psycopg import AsyncCursor
 from pydantic.alias_generators import to_camel
 
-from getaudits_platform.governance import me_fields, read_governance
+from getaudits_platform import mobile_codes
+from getaudits_platform.governance import audit_fields, read_governance
 from getaudits_platform.repo.tags import label as tag_label
 
 _ID = re.compile(r"^[0-9a-f]{32}$")
@@ -311,7 +317,30 @@ async def users_without_role(cur: AsyncCursor, args: dict[str, Any]) -> dict[str
 async def governance(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
     """009 plan A10: the capture rules audits apply at start and submit, and the date format."""
     settings = await read_governance(cur)
-    return {to_camel(k): v for k, v in me_fields(settings).items()}
+    return {to_camel(k): v for k, v in audit_fields(settings).items()}
+
+
+async def sign_in_rules(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    settings = await read_governance(cur)
+    return {
+        "passwordSignIn": bool(settings["password_sign_in"]),
+        "mobileSignIn": bool(settings["mobile_sign_in"]),
+    }
+
+
+async def redeem_sign_in_proof(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    email, proof = args.get("email"), args.get("proof")
+    if not isinstance(email, str) or not isinstance(proof, str) or not email:
+        raise InternalRefusal("invalid_args", "email and proof are required")
+    await cur.execute(
+        "SELECT id FROM platform.users WHERE lower(email) = lower(%s) AND status = 1",
+        (email,),
+    )
+    row = await cur.fetchone()
+    if row is None:
+        return {"right": False}
+    phone = await mobile_codes.check(cur, user_id=row["id"], purpose="proof", answer=proof)
+    return {"right": phone is not None}
 
 
 OPS = {
@@ -325,6 +354,8 @@ OPS = {
     "team": team,
     "users_without_role": users_without_role,
     "governance": governance,
+    "sign_in_rules": sign_in_rules,
+    "redeem_sign_in_proof": redeem_sign_in_proof,
 }
 
 

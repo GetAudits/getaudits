@@ -1,0 +1,187 @@
+"""Sign-in before a token exists (feature 009 T29; FR-009-35, 36; AC-009-13; plan A17).
+
+- `GET /sign-in/{tenantCode}`: which methods the sign-in page at the tenant's address shows.
+- `POST /sign-in/code`: send a six digit code by SMS to a verified mobile number in the tenant.
+- `POST /sign-in/code/answer`: check the code; a right one becomes a one-time proof that answers
+  Cognito's custom challenge, and the tokens come back to the browser.
+
+No token is needed, so these routes say nothing about who has an account: asking for a code for
+a number nobody has verified answers like any other, and only sends nothing. Every answer counts
+towards the code's five, so a wrong answer is committed before it is refused.
+"""
+
+import asyncio
+import logging
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Path, Request, Response
+from getaudits_shared.db import tenant_transaction
+from getaudits_shared.errors import ApiError
+from psycopg.rows import dict_row
+from pydantic import Field
+
+from getaudits_platform import mobile_codes
+from getaudits_platform.context import ACTIVE
+from getaudits_platform.identity import IdentityError
+from getaudits_platform.schemas.base import ApiModel
+from getaudits_platform.sms import SmsError
+
+log = logging.getLogger(__name__)
+router = APIRouter(tags=["sign-in"])
+
+TenantCode = Annotated[str, Path(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
+
+
+class SignInMethods(ApiModel):
+    password_sign_in: bool
+    mobile_sign_in: bool
+
+
+class CodeRequest(ApiModel):
+    tenant_code: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+    mobile_country_code: str = Field(pattern=r"^\+[0-9]{1,4}$")
+    phone: str = Field(pattern=r"^[0-9 ]{4,20}$")
+
+
+class CodeAnswer(CodeRequest):
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+class SignInTokens(ApiModel):
+    id_token: str
+    access_token: str
+    refresh_token: str
+    expires_in: int
+
+
+async def _tenant(request: Request, code: str) -> dict[str, Any]:
+    """The tenant and its switches by code, read through `platform.sign_in_tenant` (no tenant
+    is set yet); 404 when there is no active tenant with that code."""
+    pool = request.app.state.pool
+    if pool is None:
+        raise ApiError(503, "no_database", "Database is not configured")
+    async with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        await cur.execute(
+            "SELECT tenant_id, password_sign_in, mobile_sign_in FROM platform.sign_in_tenant(%s)",
+            (code,),
+        )
+        row = await cur.fetchone()
+    if row is None:
+        raise ApiError(404, "tenant_not_found", "No organisation has this sign-in address")
+    return row
+
+
+def _mobile_on(request: Request, tenant: dict[str, Any]) -> bool:
+    return bool(tenant["mobile_sign_in"]) and request.app.state.sms is not None
+
+
+async def _user_with_number(cur: Any, country_code: str, phone: str) -> dict[str, Any] | None:
+    """The active user in this tenant who verified this number, if any."""
+    await cur.execute(
+        "SELECT id, email, auth_subject FROM platform.users"
+        " WHERE mobile_verified_at IS NOT NULL AND status = %s AND mobile_country_code = %s"
+        " AND regexp_replace(phone, '[^0-9]', '', 'g') = %s"
+        " AND (licence_expires_at IS NULL OR licence_expires_at > now())"
+        " ORDER BY mobile_verified_at DESC LIMIT 1",
+        (ACTIVE, country_code, "".join(ch for ch in phone if ch.isdigit())),
+    )
+    return await cur.fetchone()
+
+
+@router.get(
+    "/sign-in/{tenant_code}",
+    response_model=SignInMethods,
+    response_model_by_alias=True,
+    summary="Sign-in methods at a tenant's address (FR-009-35); no token needed",
+)
+async def sign_in_methods(request: Request, tenant_code: TenantCode) -> SignInMethods:
+    tenant = await _tenant(request, tenant_code)
+    return SignInMethods(
+        password_sign_in=bool(tenant["password_sign_in"]),
+        mobile_sign_in=_mobile_on(request, tenant),
+    )
+
+
+@router.post(
+    "/sign-in/code",
+    status_code=202,
+    response_class=Response,
+    summary="Send a sign-in code by SMS (FR-009-36); no token needed",
+)
+async def send_sign_in_code(request: Request, body: CodeRequest) -> Response:
+    tenant = await _tenant(request, body.tenant_code)
+    if not _mobile_on(request, tenant):
+        raise ApiError(409, "mobile_sign_in_off", "This organisation does not sign in by mobile")
+    number = mobile_codes.e164(body.mobile_country_code, body.phone)
+    if number is None:
+        raise ApiError(422, "invalid_phone", "Enter a full mobile number")
+    async with tenant_transaction(request.app.state.pool, tenant["tenant_id"]) as cur:
+        user = await _user_with_number(cur, body.mobile_country_code, body.phone)
+        if user is None:
+            # Nothing is sent, and the answer is the same as when a code is sent.
+            return Response(status_code=202)
+        try:
+            code = await mobile_codes.issue(
+                cur,
+                tenant_id=tenant["tenant_id"],
+                user_id=user["id"],
+                purpose="sign_in",
+                phone=number,
+            )
+        except mobile_codes.TooManyCodesError as exc:
+            raise ApiError(
+                429, "too_many_codes", "Too many codes for this number. Try again in an hour."
+            ) from exc
+        try:
+            await asyncio.to_thread(
+                request.app.state.sms.send, phone=number, message=sign_in_message(code)
+            )
+        except SmsError as exc:
+            log.exception("a sign-in code could not be sent")
+            raise ApiError(
+                503, "sms_unavailable", "The code could not be sent. Try again."
+            ) from exc
+    return Response(status_code=202)
+
+
+def sign_in_message(code: str) -> str:
+    """The text the DLT template registers (runbook, T31); change both together."""
+    return f"{code} is your GetAudits sign-in code. It expires in 5 minutes."
+
+
+@router.post(
+    "/sign-in/code/answer",
+    response_model=SignInTokens,
+    response_model_by_alias=True,
+    summary="Answer a sign-in code and get tokens (FR-009-36, AC-009-13); no token needed",
+)
+async def answer_sign_in_code(request: Request, body: CodeAnswer) -> SignInTokens:
+    tenant = await _tenant(request, body.tenant_code)
+    if not _mobile_on(request, tenant):
+        raise ApiError(409, "mobile_sign_in_off", "This organisation does not sign in by mobile")
+    identity = request.app.state.identity
+    if identity is None:
+        raise ApiError(503, "identity_unavailable", "Sign-in is not available now")
+    proof = None
+    async with tenant_transaction(request.app.state.pool, tenant["tenant_id"]) as cur:
+        user = await _user_with_number(cur, body.mobile_country_code, body.phone)
+        if user is not None:
+            proof = await mobile_codes.prove(
+                cur, tenant_id=tenant["tenant_id"], user_id=user["id"], answer=body.code
+            )
+    # Refused only now, after the answer was counted.
+    if user is None or proof is None:
+        raise ApiError(401, "code_wrong", "The code is wrong or has expired")
+    try:
+        tokens = await asyncio.to_thread(
+            identity.sign_in_with_proof,
+            email=user["email"],
+            subject=user["auth_subject"],
+            proof=proof,
+            client_id=getattr(request.app.state.settings, "cognito_client_id", ""),
+        )
+    except IdentityError as exc:
+        if exc.code == "identity_refused":
+            raise ApiError(401, "code_wrong", "The code is wrong or has expired") from exc
+        raise ApiError(503, "identity_unavailable", "Sign-in is not available now") from exc
+    return SignInTokens(**tokens.__dict__)

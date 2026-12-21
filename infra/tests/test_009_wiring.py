@@ -8,7 +8,7 @@ import json
 import pytest
 from app import build_app
 from aws_cdk import assertions
-from tests.test_006_wiring import CONTEXT, SENDER, env, functions, policies_of, rules
+from tests.test_006_wiring import CONTEXT, SENDER, env, functions, rules
 
 
 @pytest.fixture(scope="module")
@@ -73,8 +73,27 @@ def test_webhook_key_is_a_generated_64_hex_character_secret_for_the_api_and_swee
     assert allowed == set("0123456789abcdef")
     for name in ("notifications-api", "notifications-webhooks"):
         assert "resolve:secretsmanager" in json.dumps(env(template, name)["GETAUDITS_WEBHOOK_KEY"])
-    # The consumer only queues deliveries and never needs the key.
-    assert "GETAUDITS_WEBHOOK_KEY" not in env(template, "notifications-consumer")
+    # No other function of the stack (consumer, relay, sweepers, migrate) gets the key.
+    others = [
+        name.removeprefix("getaudits-dev-")
+        for name in functions(template)
+        if name.startswith("getaudits-dev-notifications-")
+        and name not in ("getaudits-dev-notifications-api", "getaudits-dev-notifications-webhooks")
+    ]
+    assert "notifications-consumer" in others
+    for name in others:
+        assert "GETAUDITS_WEBHOOK_KEY" not in env(template, name), name
+
+
+def may_invoke(template: assertions.Template, function_name: str) -> bool:
+    """Whether a policy on the named function's own role allows lambda:InvokeFunction."""
+    props = functions(template)[function_name]
+    role = props["Role"]["Fn::GetAtt"][0]
+    for policy in template.find_resources("AWS::IAM::Policy").values():
+        attached = json.dumps(policy["Properties"].get("Roles", []))
+        if f'"{role}"' in attached and "lambda:InvokeFunction" in json.dumps(policy):
+            return True
+    return False
 
 
 def test_new_sweepers_have_errors_alarms_and_may_invoke_the_platform(app):
@@ -82,4 +101,4 @@ def test_new_sweepers_have_errors_alarms_and_may_invoke_the_platform(app):
         template = stack(app, service)
         alarms = json.dumps(template.find_resources("AWS::CloudWatch::Alarm"))
         assert f"{service} {suffix} function" in alarms
-        assert "lambda:InvokeFunction" in policies_of(template)
+        assert may_invoke(template, f"getaudits-dev-{service}-{suffix}")

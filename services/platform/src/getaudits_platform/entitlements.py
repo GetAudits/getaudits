@@ -149,7 +149,8 @@ def build_entitlement(
 
 USER_SQL = (
     "SELECT id, name, email, phone, status, tags, hierarchy_node_id, licence_type,"
-    " licence_expires_at, is_owner, last_active_at"
+    " licence_expires_at, is_owner, last_active_at, mobile_country_code, mobile_verified_at,"
+    " password_changed_at"
     " FROM platform.users WHERE auth_subject = %s"
 )
 ROLES_SQL = (

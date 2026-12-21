@@ -1351,6 +1351,64 @@
         "title": "CheckoutOut",
         "type": "object"
       },
+      "CodeAnswer": {
+        "properties": {
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "mobileCountryCode": {
+            "pattern": "^\\+[0-9]{1,4}$",
+            "title": "Mobilecountrycode",
+            "type": "string"
+          },
+          "phone": {
+            "pattern": "^[0-9 ]{4,20}$",
+            "title": "Phone",
+            "type": "string"
+          },
+          "tenantCode": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+            "title": "Tenantcode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenantCode",
+          "mobileCountryCode",
+          "phone",
+          "code"
+        ],
+        "title": "CodeAnswer",
+        "type": "object"
+      },
+      "CodeRequest": {
+        "properties": {
+          "mobileCountryCode": {
+            "pattern": "^\\+[0-9]{1,4}$",
+            "title": "Mobilecountrycode",
+            "type": "string"
+          },
+          "phone": {
+            "pattern": "^[0-9 ]{4,20}$",
+            "title": "Phone",
+            "type": "string"
+          },
+          "tenantCode": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+            "title": "Tenantcode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenantCode",
+          "mobileCountryCode",
+          "phone"
+        ],
+        "title": "CodeRequest",
+        "type": "object"
+      },
       "CompanyIn": {
         "properties": {
           "code": {
@@ -2018,6 +2076,31 @@
           },
           "galleryPhotoDetails": {
             "title": "Galleryphotodetails",
+            "type": "boolean"
+          },
+          "minPasswordLength": {
+            "default": 10,
+            "title": "Minpasswordlength",
+            "type": "integer"
+          },
+          "mobileSignIn": {
+            "default": false,
+            "title": "Mobilesignin",
+            "type": "boolean"
+          },
+          "passwordExpiryDays": {
+            "default": 0,
+            "title": "Passwordexpirydays",
+            "type": "integer"
+          },
+          "passwordSignIn": {
+            "default": true,
+            "title": "Passwordsignin",
+            "type": "boolean"
+          },
+          "smsAvailable": {
+            "default": false,
+            "title": "Smsavailable",
             "type": "boolean"
           },
           "stampPhotos": {
@@ -2741,6 +2824,21 @@
             "title": "Galleryphotodetails",
             "type": "boolean"
           },
+          "minPasswordLength": {
+            "default": 10,
+            "title": "Minpasswordlength",
+            "type": "integer"
+          },
+          "mobileSignIn": {
+            "default": false,
+            "title": "Mobilesignin",
+            "type": "boolean"
+          },
+          "passwordSignIn": {
+            "default": true,
+            "title": "Passwordsignin",
+            "type": "boolean"
+          },
           "stampPhotos": {
             "title": "Stampphotos",
             "type": "boolean"
@@ -2875,6 +2973,16 @@
             "title": "Licensetype",
             "type": "string"
           },
+          "mobileVerified": {
+            "default": false,
+            "title": "Mobileverified",
+            "type": "boolean"
+          },
+          "mustChangePassword": {
+            "default": false,
+            "title": "Mustchangepassword",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2924,6 +3032,20 @@
           "hierarchyNodeId"
         ],
         "title": "MeUser",
+        "type": "object"
+      },
+      "MobileCode": {
+        "properties": {
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "MobileCode",
         "type": "object"
       },
       "NameLookup": {
@@ -3578,6 +3700,28 @@
           "size"
         ],
         "title": "Page[UserOut]",
+        "type": "object"
+      },
+      "PasswordChange": {
+        "properties": {
+          "currentPassword": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Currentpassword",
+            "type": "string"
+          },
+          "newPassword": {
+            "maxLength": 256,
+            "minLength": 10,
+            "title": "Newpassword",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "title": "PasswordChange",
         "type": "object"
       },
       "PeopleTreeOut": {
@@ -4643,6 +4787,81 @@
           "mandatory"
         ],
         "title": "SetupField",
+        "type": "object"
+      },
+      "SignInIn": {
+        "description": "Sign-in methods and password expiry (009 T29; FR-009-35, 37): at least one method on.",
+        "properties": {
+          "mobileSignIn": {
+            "title": "Mobilesignin",
+            "type": "boolean"
+          },
+          "passwordExpiryDays": {
+            "enum": [
+              0,
+              90,
+              180
+            ],
+            "title": "Passwordexpirydays",
+            "type": "integer"
+          },
+          "passwordSignIn": {
+            "title": "Passwordsignin",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "passwordSignIn",
+          "mobileSignIn",
+          "passwordExpiryDays"
+        ],
+        "title": "SignInIn",
+        "type": "object"
+      },
+      "SignInMethods": {
+        "properties": {
+          "mobileSignIn": {
+            "title": "Mobilesignin",
+            "type": "boolean"
+          },
+          "passwordSignIn": {
+            "title": "Passwordsignin",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "passwordSignIn",
+          "mobileSignIn"
+        ],
+        "title": "SignInMethods",
+        "type": "object"
+      },
+      "SignInTokens": {
+        "properties": {
+          "accessToken": {
+            "title": "Accesstoken",
+            "type": "string"
+          },
+          "expiresIn": {
+            "title": "Expiresin",
+            "type": "integer"
+          },
+          "idToken": {
+            "title": "Idtoken",
+            "type": "string"
+          },
+          "refreshToken": {
+            "title": "Refreshtoken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idToken",
+          "accessToken",
+          "refreshToken",
+          "expiresIn"
+        ],
+        "title": "SignInTokens",
         "type": "object"
       },
       "SupportIn": {
@@ -8414,6 +8633,47 @@
         ]
       }
     },
+    "/api/platform/governance/sign-in": {
+      "put": {
+        "operationId": "put_sign_in_api_platform_governance_sign_in_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save the sign-in methods and password expiry (FR-009-35, 37); Owner only",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
     "/api/platform/health": {
       "get": {
         "operationId": "health_api_platform_health_get",
@@ -9572,6 +9832,88 @@
         "summary": "A short-lived access grant for one module service (ADR-005)"
       }
     },
+    "/api/platform/me/mobile/code": {
+      "post": {
+        "operationId": "send_verify_code_api_platform_me_mobile_code_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Send a code to verify the mobile number on my profile (FR-009-36)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/platform/me/mobile/verify": {
+      "post": {
+        "operationId": "verify_mobile_api_platform_me_mobile_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify my mobile number with the code sent to it (FR-009-36)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/platform/me/password": {
+      "post": {
+        "operationId": "change_password_api_platform_me_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change my password (FR-009-37); restarts the expiry clock",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/platform/notification-picks": {
       "get": {
         "operationId": "notification_picks_api_platform_notification_picks_get",
@@ -10581,6 +10923,124 @@
         "summary": "Locations and people a schedule's author may pick (FR-004-03)",
         "tags": [
           "schedules"
+        ]
+      }
+    },
+    "/api/platform/sign-in/code": {
+      "post": {
+        "operationId": "send_sign_in_code_api_platform_sign_in_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send a sign-in code by SMS (FR-009-36); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/code/answer": {
+      "post": {
+        "operationId": "answer_sign_in_code_api_platform_sign_in_code_answer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer a sign-in code and get tokens (FR-009-36, AC-009-13); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/{tenant_code}": {
+      "get": {
+        "operationId": "sign_in_methods_api_platform_sign_in__tenant_code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_code",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+              "title": "Tenant Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInMethods"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign-in methods at a tenant's address (FR-009-35); no token needed",
+        "tags": [
+          "sign-in"
         ]
       }
     },

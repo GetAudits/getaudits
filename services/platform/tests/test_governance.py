@@ -75,6 +75,9 @@ def test_defaults_until_saved(api, tenants):
         "galleryPhotoDetails": False,
         "accuracyMeters": 100,
         "dateFormat": "D MMM YYYY",
+        "passwordSignIn": True,
+        "mobileSignIn": False,
+        "minPasswordLength": 10,
     }
 
 

@@ -753,6 +753,46 @@ export type CheckoutOut = {
 };
 
 /**
+ * CodeAnswer
+ */
+export type CodeAnswer = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Mobilecountrycode
+     */
+    mobileCountryCode: string;
+    /**
+     * Phone
+     */
+    phone: string;
+    /**
+     * Tenantcode
+     */
+    tenantCode: string;
+};
+
+/**
+ * CodeRequest
+ */
+export type CodeRequest = {
+    /**
+     * Mobilecountrycode
+     */
+    mobileCountryCode: string;
+    /**
+     * Phone
+     */
+    phone: string;
+    /**
+     * Tenantcode
+     */
+    tenantCode: string;
+};
+
+/**
  * CompanyIn
  */
 export type CompanyIn = {
@@ -1134,6 +1174,26 @@ export type GovernanceOut = {
      * Galleryphotodetails
      */
     galleryPhotoDetails: boolean;
+    /**
+     * Minpasswordlength
+     */
+    minPasswordLength?: number;
+    /**
+     * Mobilesignin
+     */
+    mobileSignIn?: boolean;
+    /**
+     * Passwordexpirydays
+     */
+    passwordExpiryDays?: number;
+    /**
+     * Passwordsignin
+     */
+    passwordSignIn?: boolean;
+    /**
+     * Smsavailable
+     */
+    smsAvailable?: boolean;
     /**
      * Stampphotos
      */
@@ -1535,6 +1595,18 @@ export type MeGovernance = {
      */
     galleryPhotoDetails: boolean;
     /**
+     * Minpasswordlength
+     */
+    minPasswordLength?: number;
+    /**
+     * Mobilesignin
+     */
+    mobileSignIn?: boolean;
+    /**
+     * Passwordsignin
+     */
+    passwordSignIn?: boolean;
+    /**
      * Stampphotos
      */
     stampPhotos: boolean;
@@ -1599,6 +1671,14 @@ export type MeUser = {
      */
     licenseType: string;
     /**
+     * Mobileverified
+     */
+    mobileVerified?: boolean;
+    /**
+     * Mustchangepassword
+     */
+    mustChangePassword?: boolean;
+    /**
      * Name
      */
     name: string;
@@ -1618,6 +1698,16 @@ export type MeUser = {
      * Tags
      */
     tags: Array<string>;
+};
+
+/**
+ * MobileCode
+ */
+export type MobileCode = {
+    /**
+     * Code
+     */
+    code: string;
 };
 
 /**
@@ -2074,6 +2164,20 @@ export type PageUserOut = {
      * Totalpages
      */
     totalPages: number;
+};
+
+/**
+ * PasswordChange
+ */
+export type PasswordChange = {
+    /**
+     * Currentpassword
+     */
+    currentPassword: string;
+    /**
+     * Newpassword
+     */
+    newPassword: string;
 };
 
 /**
@@ -2753,6 +2857,62 @@ export type SetupField = {
      * Options
      */
     options: Array<string>;
+};
+
+/**
+ * SignInIn
+ *
+ * Sign-in methods and password expiry (009 T29; FR-009-35, 37): at least one method on.
+ */
+export type SignInIn = {
+    /**
+     * Mobilesignin
+     */
+    mobileSignIn: boolean;
+    /**
+     * Passwordexpirydays
+     */
+    passwordExpiryDays: 0 | 90 | 180;
+    /**
+     * Passwordsignin
+     */
+    passwordSignIn: boolean;
+};
+
+/**
+ * SignInMethods
+ */
+export type SignInMethods = {
+    /**
+     * Mobilesignin
+     */
+    mobileSignIn: boolean;
+    /**
+     * Passwordsignin
+     */
+    passwordSignIn: boolean;
+};
+
+/**
+ * SignInTokens
+ */
+export type SignInTokens = {
+    /**
+     * Accesstoken
+     */
+    accessToken: string;
+    /**
+     * Expiresin
+     */
+    expiresIn: number;
+    /**
+     * Idtoken
+     */
+    idToken: string;
+    /**
+     * Refreshtoken
+     */
+    refreshToken: string;
 };
 
 /**
@@ -4785,6 +4945,31 @@ export type ResetGovernanceApiPlatformGovernanceResetPostResponses = {
 
 export type ResetGovernanceApiPlatformGovernanceResetPostResponse = ResetGovernanceApiPlatformGovernanceResetPostResponses[keyof ResetGovernanceApiPlatformGovernanceResetPostResponses];
 
+export type PutSignInApiPlatformGovernanceSignInPutData = {
+    body: SignInIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/governance/sign-in';
+};
+
+export type PutSignInApiPlatformGovernanceSignInPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PutSignInApiPlatformGovernanceSignInPutError = PutSignInApiPlatformGovernanceSignInPutErrors[keyof PutSignInApiPlatformGovernanceSignInPutErrors];
+
+export type PutSignInApiPlatformGovernanceSignInPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: GovernanceOut;
+};
+
+export type PutSignInApiPlatformGovernanceSignInPutResponse = PutSignInApiPlatformGovernanceSignInPutResponses[keyof PutSignInApiPlatformGovernanceSignInPutResponses];
+
 export type HealthApiPlatformHealthGetData = {
     body?: never;
     path?: never;
@@ -5447,6 +5632,70 @@ export type AccessGrantApiPlatformMeAccessGrantGetResponses = {
 
 export type AccessGrantApiPlatformMeAccessGrantGetResponse = AccessGrantApiPlatformMeAccessGrantGetResponses[keyof AccessGrantApiPlatformMeAccessGrantGetResponses];
 
+export type SendVerifyCodeApiPlatformMeMobileCodePostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/mobile/code';
+};
+
+export type SendVerifyCodeApiPlatformMeMobileCodePostResponses = {
+    /**
+     * Successful Response
+     */
+    202: unknown;
+};
+
+export type VerifyMobileApiPlatformMeMobileVerifyPostData = {
+    body: MobileCode;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/mobile/verify';
+};
+
+export type VerifyMobileApiPlatformMeMobileVerifyPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type VerifyMobileApiPlatformMeMobileVerifyPostError = VerifyMobileApiPlatformMeMobileVerifyPostErrors[keyof VerifyMobileApiPlatformMeMobileVerifyPostErrors];
+
+export type VerifyMobileApiPlatformMeMobileVerifyPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type VerifyMobileApiPlatformMeMobileVerifyPostResponse = VerifyMobileApiPlatformMeMobileVerifyPostResponses[keyof VerifyMobileApiPlatformMeMobileVerifyPostResponses];
+
+export type ChangePasswordApiPlatformMePasswordPostData = {
+    body: PasswordChange;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/password';
+};
+
+export type ChangePasswordApiPlatformMePasswordPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangePasswordApiPlatformMePasswordPostError = ChangePasswordApiPlatformMePasswordPostErrors[keyof ChangePasswordApiPlatformMePasswordPostErrors];
+
+export type ChangePasswordApiPlatformMePasswordPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ChangePasswordApiPlatformMePasswordPostResponse = ChangePasswordApiPlatformMePasswordPostResponses[keyof ChangePasswordApiPlatformMePasswordPostResponses];
+
 export type NotificationPicksApiPlatformNotificationPicksGetData = {
     body?: never;
     path?: never;
@@ -5999,6 +6248,84 @@ export type SchedulePicksApiPlatformSchedulePicksGetResponses = {
 };
 
 export type SchedulePicksApiPlatformSchedulePicksGetResponse = SchedulePicksApiPlatformSchedulePicksGetResponses[keyof SchedulePicksApiPlatformSchedulePicksGetResponses];
+
+export type SendSignInCodeApiPlatformSignInCodePostData = {
+    body: CodeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/code';
+};
+
+export type SendSignInCodeApiPlatformSignInCodePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SendSignInCodeApiPlatformSignInCodePostError = SendSignInCodeApiPlatformSignInCodePostErrors[keyof SendSignInCodeApiPlatformSignInCodePostErrors];
+
+export type SendSignInCodeApiPlatformSignInCodePostResponses = {
+    /**
+     * Successful Response
+     */
+    202: unknown;
+};
+
+export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostData = {
+    body: CodeAnswer;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/code/answer';
+};
+
+export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostError = AnswerSignInCodeApiPlatformSignInCodeAnswerPostErrors[keyof AnswerSignInCodeApiPlatformSignInCodeAnswerPostErrors];
+
+export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignInTokens;
+};
+
+export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponse = AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses[keyof AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses];
+
+export type SignInMethodsApiPlatformSignInTenantCodeGetData = {
+    body?: never;
+    path: {
+        /**
+         * Tenant Code
+         */
+        tenant_code: string;
+    };
+    query?: never;
+    url: '/api/platform/sign-in/{tenant_code}';
+};
+
+export type SignInMethodsApiPlatformSignInTenantCodeGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SignInMethodsApiPlatformSignInTenantCodeGetError = SignInMethodsApiPlatformSignInTenantCodeGetErrors[keyof SignInMethodsApiPlatformSignInTenantCodeGetErrors];
+
+export type SignInMethodsApiPlatformSignInTenantCodeGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignInMethods;
+};
+
+export type SignInMethodsApiPlatformSignInTenantCodeGetResponse = SignInMethodsApiPlatformSignInTenantCodeGetResponses[keyof SignInMethodsApiPlatformSignInTenantCodeGetResponses];
 
 export type ListCategoriesApiPlatformTagCategoriesGetData = {
     body?: never;

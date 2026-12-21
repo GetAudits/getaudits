@@ -149,9 +149,20 @@ async def insert(cur: AsyncCursor, row: dict[str, Any]) -> None:
 async def update(cur: AsyncCursor, user_id: str, fields: dict[str, Any]) -> None:
     if not fields:
         return
-    sets = sql.SQL(", ").join(
-        sql.SQL("{} = {}").format(sql.Identifier(k), sql.Placeholder(k)) for k in fields
-    )
+    parts = [sql.SQL("{} = {}").format(sql.Identifier(k), sql.Placeholder(k)) for k in fields]
+    if "mobile_country_code" in fields or "phone" in fields:
+        # 009 T29 (FR-009-36): a changed number must be verified again before it signs anyone in.
+        # SET reads the old row, so this compares the stored number with the new one.
+        def new(column: str) -> sql.Composable:
+            return sql.Placeholder(column) if column in fields else sql.Identifier(column)
+
+        parts.append(
+            sql.SQL(
+                "mobile_verified_at = CASE WHEN (mobile_country_code, phone) IS DISTINCT FROM"
+                " ({code}, {phone}) THEN NULL ELSE mobile_verified_at END"
+            ).format(code=new("mobile_country_code"), phone=new("phone"))
+        )
+    sets = sql.SQL(", ").join(parts)
     await cur.execute(
         sql.SQL("UPDATE platform.users SET {sets}, updated_at = now() WHERE id = %(id)s").format(
             sets=sets
