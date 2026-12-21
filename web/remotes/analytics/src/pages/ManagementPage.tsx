@@ -31,7 +31,9 @@ export function difference(v: number | null | undefined): string {
   return `${v > 0 ? "+" : ""}${v} (${v > 0 ? "above" : "below"})`;
 }
 
-const days = (v: number | null | undefined) => (v === null || v === undefined ? "No data" : `${v} days`);
+const days = (v: number | null | undefined) =>
+  v === null || v === undefined ? "No data" : `${v} ${v === 1 ? "day" : "days"}`;
+const NO_ON_TIME = "Closed on time figures need closed actions and access to Actions.";
 
 function FullOnly({ root, title, children }: { root: string; title: string; children: React.ReactNode }) {
   const full = useCan(ANALYTICS.full);
@@ -175,7 +177,7 @@ function Benchmarking() {
     <>
       <h2 className="an-subhead">All locations</h2>
       <FigureList label="All locations" figures={d.tenant} />
-      {d.tenant.onTimeClosure === null && d.items.every((r) => r.figures.onTimeClosure === null) ? <p className="an-notice">{NO_ACTIONS}</p> : null}
+      {d.tenant.onTimeClosure === null && d.items.every((r) => r.figures.onTimeClosure === null) ? <p className="an-notice">{NO_ON_TIME}</p> : null}
       {(d.total ?? 0) > d.items.length ? (
         <p className="an-notice">{`Showing ${d.items.length.toLocaleString("en-GB")} of ${(d.total ?? 0).toLocaleString("en-GB")} locations, in name order. The figures for all locations and each region include every location.`}</p>
       ) : null}
@@ -191,12 +193,12 @@ function Benchmarking() {
                 <th scope="col">Region</th>
                 <th scope="col" className="an-num">Audits</th>
                 <th scope="col" className="an-num">Average score</th>
-                <th scope="col" className="an-num">Against all</th>
-                <th scope="col" className="an-num">Against region</th>
+                <th scope="col" className="an-num">Average score against all</th>
+                <th scope="col" className="an-num">Average score against region</th>
                 <th scope="col" className="an-num">Failure rate</th>
-                <th scope="col" className="an-num">Against all</th>
+                <th scope="col" className="an-num">Failure rate against all</th>
                 <th scope="col" className="an-num">Closed on time</th>
-                <th scope="col" className="an-num">Against all</th>
+                <th scope="col" className="an-num">Closed on time against all</th>
               </tr>
             </thead>
             <tbody>
@@ -251,6 +253,7 @@ export function ManagerPage({ root }: { root: string }) {
         <EmptyState title="No audits by this team for these filters" />
       ) : (
         <div className="an-table-wrap">
+          {d.items.every((r) => r.overdueActions === null) ? <p className="an-notice">{NO_ACTIONS}</p> : null}
           <table className="ga-table" aria-busy={result.status === "loading" || undefined}>
             <caption className="ga-visually-hidden">{`${d.managerName}'s team figures by location`}</caption>
             <thead>
