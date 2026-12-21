@@ -165,6 +165,45 @@ async def test_scripted_client_from_file_repeats_the_last_reply(tmp_path):
     assert json_reply({"a": 1}).text == '{"a": 1}'
 
 
+async def test_t13_scripted_client_answers_by_kind(tmp_path):
+    """The end to end script: drafts, insights and each step of a Copilot answer, in any order."""
+    from getaudits_copilot.routes.insights import SCHEMA as INSIGHTS_SCHEMA
+
+    path = tmp_path / "script.json"
+    kinds = {
+        "draft": {"name": "Fire safety"},
+        "insights": {"observations": []},
+        "chat": [{"toolUse": {"name": "audit_results", "input": {"groupBy": "location"}}}, "Done."],
+    }
+    path.write_text(json.dumps({"kinds": kinds}))
+    scripted = client_for("scripted", model="m", region="r", script_file=str(path))
+
+    def asked(schema=None, messages=None) -> ModelRequest:
+        return ModelRequest(
+            system="s",
+            messages=messages or [{"role": "user", "content": "Lowest scores?"}],
+            max_tokens=100,
+            schema=schema,
+        )
+
+    assert json.loads((await scripted.create(asked(INSIGHTS_SCHEMA))).text) == kinds["insights"]
+    assert json.loads((await scripted.create(asked({"properties": {}}))).text) == kinds["draft"]
+    first = await scripted.create(asked())
+    [use] = first.tool_uses
+    assert first.stop_reason == "tool_use"
+    assert (use["name"], use["input"]) == ("audit_results", {"groupBy": "location"})
+    after = [
+        {"role": "user", "content": "Lowest scores?"},
+        {"role": "assistant", "content": first.content},
+        {"role": "user", "content": [{"type": "tool_result", "tool_use_id": use["id"]}]},
+    ]
+    assert (await scripted.create(asked(messages=after))).text == "Done."
+    # Past the last step the last reply is used again; a new question starts at the first.
+    assert (await scripted.create(asked(messages=[*after, *after[1:]]))).text == "Done."
+    later = [*after, {"role": "assistant", "content": "Done."}, after[0]]
+    assert (await scripted.create(asked(messages=later))).stop_reason == "tool_use"
+
+
 def test_unknown_backend_is_refused():
     with pytest.raises(ValueError, match="unknown AI backend"):
         client_for("other", model="m", region="r", script_file=None)

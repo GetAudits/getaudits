@@ -209,11 +209,45 @@ def test_screen_coverage_marks_the_audits_screens_built() -> None:
         "python -m getaudits_analytics.export_openapi",
         "remote-analytics generate:api",
         "Checklist kind to Incident",
-        "feature 010 on Amazon Bedrock",
+        "feature 010 (see Copilot and AI below)",
     ],
 )
 def test_readme_has_the_analytics_section(text: str) -> None:
     assert text in README
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## Copilot and AI (010)",
+        "AI draft. Check it before you rely on it.",
+        "GETAUDITS_AI_BACKEND=scripted",
+        "web/e2e/stack/copilotScript.mjs",
+        "web/e2e/tests/copilot.spec.ts",
+        "python -m getaudits_copilot.export_openapi",
+        "`ai_model`, `ai_region` and `ai_monthly_tokens`",
+    ],
+)
+def test_readme_has_the_copilot_section(text: str) -> None:
+    """010 T13."""
+    assert text in README
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "**Copilot on Amazon Bedrock (feature 010).**",
+        "`ai_region`",
+        "`ai_model`",
+        "ai_monthly_tokens=<tokens>",
+        "`bedrock-mantle:CallWithBearerToken`",
+        "`inference_geo`",
+    ],
+)
+def test_runbook_checks_copilot_on_a_real_account(text: str) -> None:
+    """010 T13: model access, region and allowance."""
+    runbook = (ROOT / "docs" / "runbook.md").read_text(encoding="utf-8")
+    assert text in runbook.split("## 4. Checks that need a real account", 1)[1]
 
 
 def test_screen_coverage_marks_the_analytics_screens_built() -> None:

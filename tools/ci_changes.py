@@ -284,6 +284,8 @@ AREAS: dict[str, list[str]] = {
         "web/remotes/audits/",
         "web/remotes/workflows/",
         "web/remotes/media/",
+        # 010 T13: Copilot on the local stack with the scripted model.
+        "web/remotes/copilot/",
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/",
@@ -295,6 +297,7 @@ AREAS: dict[str, list[str]] = {
         "services/notifications/",
         "services/workflows/",
         "services/media/",
+        "services/copilot/",
         "services/shared/",
         "tools/local-stack.py",
         "pnpm-lock.yaml",

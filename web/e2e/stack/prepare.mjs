@@ -20,7 +20,9 @@ import {
   VERSIONS,
   remoteBase,
   remoteEntry,
+  COPILOT_SCRIPT,
 } from "./config.mjs";
+import { copilotScript } from "./copilotScript.mjs";
 
 function run(label, command, args, options = {}) {
   console.log(`\n> ${label}`);
@@ -107,7 +109,8 @@ run(`build audits ${AUDITS_VERSION}`, "pnpm", [
 // remotes.json entries come from their own remote.json, as `manifest.mjs add-remote` does.
 // Feature 007: the analytics remote the same way; it is listed first, so the host's home opens it.
 // Feature 009: the workflows remote (workflows and approvals) and the media remote, the same way.
-const MODULES = ["actions", "reports", "notifications", "analytics", "workflows", "media"];
+// Feature 010: the copilot remote (Copilot page and AI settings).
+const MODULES = ["actions", "reports", "notifications", "analytics", "workflows", "media", "copilot"];
 for (const name of MODULES) {
   const cwd = join(REPO, "web/remotes", name);
   run(`build ${name} ${MODULE_VERSION}`, "pnpm", [
@@ -174,6 +177,10 @@ const manifest = {
   ],
 };
 writeFileSync(join(CDN_DIR, "remotes.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+
+// Feature 010 (T13): the scripted model's answers, by kind, so the specs never call a real model
+// and do not depend on the order of calls (services/copilot model.py `from_file`).
+writeFileSync(COPILOT_SCRIPT, `${JSON.stringify(copilotScript(), null, 2)}\n`, "utf8");
 
 run("recreate the seeded database", "uv", ["run", "python", "tools/local-stack.py", "prepare"], { cwd: REPO });
 console.log(`\nStack ready in ${STACK_DIR}`);

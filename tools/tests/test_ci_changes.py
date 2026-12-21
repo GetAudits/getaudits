@@ -281,15 +281,16 @@ def test_media_remote_and_contract() -> None:
 
 
 def test_copilot_service_change_runs_its_job() -> None:
-    # 010 T1: the copilot service has its own job; T10 adds its image, deploys and e2e
-    assert on(["services/copilot/src/getaudits_copilot/app.py"]) == {"copilot"}
+    # 010 T1: the copilot service has its own job; T13 adds the e2e stack.
+    assert on(["services/copilot/src/getaudits_copilot/app.py"]) == {"copilot", "e2e"}
     assert "copilot" in on(["services/shared/src/getaudits_shared/consumer.py"])
 
 
 def test_copilot_remote_and_contract() -> None:
     """010 T9: the copilot remote, and its client when the copilot contract changes."""
-    # The e2e stack takes the copilot remote and service with T13.
-    assert on(["web/remotes/copilot/src/App.tsx"]) == {"web", "copilot_remote"}
+    # 010 T13: the e2e stack runs the copilot remote and service.
+    assert on(["web/remotes/copilot/src/App.tsx"]) == {"web", "copilot_remote", "e2e"}
+    assert "e2e" in on(["services/copilot/src/getaudits_copilot/routes/chat.py"])
     assert {"copilot", "web", "copilot_remote"} <= on(["services/copilot/openapi.json"])
     # 010 T11, T12: forms and analytics generate copilot clients too.
     assert {"forms_remote", "analytics_remote"} <= on(["services/copilot/openapi.json"])

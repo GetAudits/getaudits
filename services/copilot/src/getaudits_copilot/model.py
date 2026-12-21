@@ -202,9 +202,21 @@ class ScriptedModelClient:
 
     @classmethod
     def from_file(cls, path: Path) -> ScriptedModelClient:
-        """The local stack's script: `{"replies": [<text or JSON value>, ...]}` used in turn,
-        then the last one again (so a demo never runs out)."""
-        values = json.loads(path.read_text(encoding="utf-8"))["replies"]
+        """The local stack's script, one of:
+
+        - `{"replies": [<text or JSON value>, ...]}`: used in turn, then the last one again (so a
+          demo never runs out);
+        - `{"kinds": {"draft": <JSON>, "insights": <JSON>, "chat": [<reply>, ...]}}`: answers by
+          what is asked (010 T13), so the end to end specs do not depend on call order. A draft
+          (Create with AI, Convert document, a chat draft card) gets `draft`, AI insights get
+          `insights`, and a Copilot answer gets the chat reply for its step: the first after the
+          question, the next after each tool result. A chat reply is text or
+          `{"toolUse": {"name": ..., "input": {...}}}`.
+        """
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if "kinds" in data:
+            return cls(script=_by_kind(data["kinds"]))
+        values = data["replies"]
         replies = [text_reply(v) if isinstance(v, str) else json_reply(v) for v in values]
         last = replies[-1] if replies else text_reply("No answer is scripted.")
         state = {"i": 0}
@@ -215,6 +227,50 @@ class ScriptedModelClient:
             return replies[i] if i < len(replies) else last
 
         return cls(script=script)
+
+
+def _chat_reply(value: Any, n: int) -> ModelReply:
+    if isinstance(value, dict) and "toolUse" in value:
+        use = value["toolUse"]
+        block = {
+            "type": "tool_use",
+            "id": f"scripted-{n}",
+            "name": use["name"],
+            "input": use["input"],
+        }
+        return ModelReply([block], "tool_use", 100, 50)
+    return text_reply(value) if isinstance(value, str) else json_reply(value)
+
+
+def _chat_step(messages: list[dict[str, Any]]) -> int:
+    """How many tool results follow the person's question: 0 for the first call."""
+    step = 0
+    for message in reversed(messages):
+        content = message.get("content")
+        if message.get("role") != "user":
+            continue
+        if isinstance(content, list) and any(
+            isinstance(b, dict) and b.get("type") == "tool_result" for b in content
+        ):
+            step += 1
+            continue
+        break
+    return step
+
+
+def _by_kind(kinds: dict[str, Any]) -> Script:
+    chat = list(kinds.get("chat") or ["No answer is scripted."])
+
+    def script(request: ModelRequest) -> ModelReply:
+        if request.schema is not None:
+            kind = "insights" if "observations" in request.schema.get("properties", {}) else "draft"
+            if kind not in kinds:
+                return text_reply(f"No {kind} is scripted.")
+            return json_reply(kinds[kind])
+        step = min(_chat_step(request.messages), len(chat) - 1)
+        return _chat_reply(chat[step], step)
+
+    return script
 
 
 def client_for(backend: str, *, model: str, region: str, script_file: str | None) -> ModelClient:
