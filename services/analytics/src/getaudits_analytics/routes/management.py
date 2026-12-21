@@ -119,7 +119,9 @@ class BenchmarkRow(Camel):
 class BenchmarkingOut(Camel):
     tenant: Figures
     items: list[BenchmarkRow]
-    total: int
+    # How many locations there are; `items` stops at MAX_LOCATIONS. Always sent; optional in
+    # the schema so the change is not breaking for clients of the earlier version.
+    total: int | None = None
 
 
 # Figures ----------------------------------------------------------------------------------

@@ -427,7 +427,7 @@ export type BenchmarkingOut = {
     /**
      * Total
      */
-    total: number;
+    total?: number | null;
 };
 
 /**
