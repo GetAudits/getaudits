@@ -182,15 +182,21 @@ export function TenantLoginPage() {
   return (
     <Centered>
       <h1>Sign in to GetAudits</h1>
-      {failure ? <ErrorPanel title="Sign-in is not available" message={failure} /> : null}
+      {failure ? (
+        <>
+          <ErrorPanel title="Sign-in is not available" message={failure} />
+          <Link to="/login">Back to sign in</Link>
+        </>
+      ) : null}
       {!methods && !failure ? <Spinner label="Loading" /> : null}
       {error ? <ErrorPanel title="Sign-in failed" message={error} /> : null}
       {methods?.mobileSignIn ? (
         sent ? (
-          <form onSubmit={answer} aria-label="Enter your code">
+          <form key="code" onSubmit={answer} aria-label="Enter your code">
             <p role="status">{`If ${country} ${phone} can sign in here, a code is on its way. It expires in 5 minutes.`}</p>
             <TextField
               label="Code"
+              autoFocus
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]{6}"
@@ -206,7 +212,7 @@ export function TenantLoginPage() {
             </Button>
           </form>
         ) : (
-          <form onSubmit={sendCode} aria-label="Sign in with your mobile number">
+          <form key="send" onSubmit={sendCode} aria-label="Sign in with your mobile number">
             <TextField
               label="Country code"
               autoComplete="tel-country-code"

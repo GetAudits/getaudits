@@ -55,6 +55,8 @@ describe("host app", () => {
     const user = userEvent.setup();
     const { auth } = renderHost();
     await screen.findByRole("heading", { name: "configuration remote" });
+    // CodeAnt #424: the header name says where it leads.
+    expect(screen.getByRole("link", { name: "My account, Test Admin" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole("heading", { name: "Sign in to GetAudits" })).toBeTruthy();

@@ -1,8 +1,19 @@
 import { useHost, type Session } from "@getaudits/host-contract";
-import { AppShell, Button, Header, SelectField, Sidebar, type SidebarItem } from "@getaudits/ui-kit";
+import {
+  AppShell,
+  Button,
+  Header,
+  SelectField,
+  Sidebar,
+  type SidebarItem,
+} from "@getaudits/ui-kit";
 import { Link, Outlet, useLocation } from "react-router";
 import { buildMenu, remoteForPath } from "../menu/menu";
-import { BroadcastBanners, NOTIFICATIONS_REMOTE, useUnreadCount } from "../notifications/notifications";
+import {
+  BroadcastBanners,
+  NOTIFICATIONS_REMOTE,
+  useUnreadCount,
+} from "../notifications/notifications";
 import { useRemotes } from "../remotes/RemotesProvider";
 import { useCompanySelection } from "../session/CompanyProvider";
 import { useSession } from "../session/SessionProvider";
@@ -73,7 +84,7 @@ export function HostShell() {
       header={
         <Header>
           <CompanySwitcher />
-          <Link className="ga-user-name" to="/account">
+          <Link className="ga-user-name" to="/account" aria-label={`My account, ${session.name}`}>
             {session.name}
           </Link>
           <Button size="sm" onClick={() => void signOut()}>

@@ -67,6 +67,8 @@ describe("tenant sign-in address", () => {
       mobileCountryCode: "+91",
       phone: "98765 43210",
     });
+    // CodeAnt #424: focus moves to the field the person needs next.
+    expect(document.activeElement).toBe(await screen.findByLabelText(/^Code/));
     await user.type(await screen.findByLabelText(/^Code/), "123456");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(auth.useTokens).toHaveBeenCalledWith(TOKENS));
@@ -111,6 +113,9 @@ describe("tenant sign-in address", () => {
     const missing = () => json({ error: { code: "tenant_not_found", message: "no" } }, 404);
     renderHost(makeAuth(false), signInFetch({}, { "/sign-in/nobody": missing }), "/login/nobody");
     expect(await screen.findByText(/This sign-in address is not in use/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to sign in" }).getAttribute("href")).toBe(
+      "/login",
+    );
   });
 });
 
@@ -183,11 +188,12 @@ describe("password expiry and my account", () => {
     const { container } = renderHost(makeAuth(), fetchImpl, "/account");
     expect(await screen.findByRole("heading", { name: "My account" })).toBeTruthy();
     await user.click(await screen.findByRole("button", { name: "Send code" }));
+    expect(document.activeElement).toBe(await screen.findByLabelText(/^Code/));
     await user.type(await screen.findByLabelText(/^Code/), "123456");
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole("button", { name: "Verify" }));
     expect(bodyOf(fetchImpl, "/me/mobile/verify")).toEqual({ code: "123456" });
-    expect(await screen.findByText(/is verified/)).toBeTruthy();
+    expect((await screen.findByRole("status")).textContent).toMatch(/is verified/);
   });
 
   it("hides the mobile section where the tenant does not sign in by mobile", async () => {
