@@ -125,7 +125,7 @@ def test_006_kinds_are_known_before_their_consumers_exist():
 def test_009_kinds_are_known_before_their_consumers_exist():
     """009 T1 (plan A2): media and audit trail events are accepted now, with no consumer until
     the media and platform consumers land; approvals reach their consumers from T4."""
-    for kind in ("media.added", "media.removed", "activity.recorded"):
+    for kind in ("media.added", "media.removed", "media.report_requested", "activity.recorded"):
         assert kind in ROUTES
         _event(kind)
         assert consumers_of(kind) == ()

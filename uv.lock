@@ -727,6 +727,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "getaudits-shared" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "reportlab" },
     { name = "uvicorn" },
 ]
 
@@ -742,6 +743,7 @@ requires-dist = [
     { name = "fastapi" },
     { name = "getaudits-shared", editable = "services/shared" },
     { name = "psycopg", extras = ["binary"] },
+    { name = "reportlab", specifier = "==5.1.3" },
     { name = "uvicorn" },
 ]
 

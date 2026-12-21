@@ -1,4 +1,4 @@
-"""Media schema (009 T8; AC-009-10; constitution 2, 4)."""
+"""Media schema (009 T8, T9; AC-009-10; constitution 2, 4)."""
 
 from datetime import UTC, datetime
 
@@ -8,7 +8,7 @@ from alembic import command
 from getaudits_shared.ids import new_id
 from psycopg import sql
 
-TABLES = ["items", "outbox", "inbox"]
+TABLES = ["items", "reports", "activity_log", "outbox", "inbox"]
 AT = datetime(2027, 1, 6, 12, 0, tzinfo=UTC)
 
 
@@ -79,7 +79,7 @@ def test_every_table_forces_row_security(migrated_db, table):
 
 
 def test_cross_tenant_rows_are_invisible_and_unwritable(migrated_db):
-    """AC-009-10: one tenant never sees or writes another tenant's items or inbox rows."""
+    """AC-009-10: one tenant never sees or writes another tenant's rows, in every table."""
     a, b = new_id(), new_id()
     with migrated_db.app() as conn, conn.transaction():
         as_tenant(conn, a)
@@ -89,9 +89,19 @@ def test_cross_tenant_rows_are_invisible_and_unwritable(migrated_db):
             " VALUES (%s, %s, 'media.added', now())",
             (a, new_id()),
         )
+        conn.execute(
+            "INSERT INTO media.reports (tenant_id, id, title, item_ids, created_at, expires_at)"
+            " VALUES (%s, %s, 'Doors', %s, %s, %s)",
+            (a, new_id(), [new_id()], AT, AT),
+        )
+        conn.execute(
+            "INSERT INTO media.activity_log (id, tenant_id, action, entity_type, entity_id)"
+            " VALUES (%s, %s, 'create', 'media_report', %s)",
+            (new_id(), a, new_id()),
+        )
     with migrated_db.app() as conn, conn.transaction():
         as_tenant(conn, b)
-        for table in ("items", "inbox"):
+        for table in ("items", "reports", "activity_log", "inbox"):
             count = conn.execute(
                 sql.SQL("SELECT count(*) FROM media.{}").format(sql.Identifier(table))
             ).fetchone()
@@ -105,14 +115,25 @@ def test_cross_tenant_rows_are_invisible_and_unwritable(migrated_db):
         add_item(conn, a)
 
 
-def test_items_are_never_deleted(migrated_db):
+@pytest.mark.parametrize("table", ["items", "reports", "activity_log"])
+def test_nothing_is_deleted(migrated_db, table):
     with (
         migrated_db.app() as conn,
         pytest.raises(psycopg.errors.InsufficientPrivilege),
         conn.transaction(),
     ):
         as_tenant(conn, new_id())
-        conn.execute("DELETE FROM media.items")
+        conn.execute(sql.SQL("DELETE FROM media.{}").format(sql.Identifier(table)))
+
+
+def test_activity_log_is_append_only(migrated_db):
+    with (
+        migrated_db.app() as conn,
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        conn.transaction(),
+    ):
+        as_tenant(conn, new_id())
+        conn.execute("UPDATE media.activity_log SET action = 'x'")
 
 
 def test_constraints_hold(migrated_db):
