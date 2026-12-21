@@ -137,7 +137,8 @@ def test_tier_ceilings_refuse_reopen_and_archive_below_full():
 
 
 def test_audits_service_gets_its_row_and_the_schedule_dimensions():
-    assert SERVICE_ROWS["audits"] == ("feat:audits",)
+    # 009 T21: people seen and group audits travel in the audits grant too.
+    assert SERVICE_ROWS["audits"] == ("feat:audits", "feat:people_seen", "feat:group_audits")
     assert SERVICE_DIMENSIONS["audits"] == SERVICE_DIMENSIONS["schedules"]
 
 
