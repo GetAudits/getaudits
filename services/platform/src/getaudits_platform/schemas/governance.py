@@ -38,11 +38,12 @@ class SignInIn(ApiModel):
 class GovernanceOut(GovernanceIn):
     # Metres a position may be off by and still count (standard 100, strict 25).
     accuracy_meters: int
-    password_sign_in: bool
-    mobile_sign_in: bool
-    password_expiry_days: int
+    # 009 T29; defaults keep the response compatible for clients built before them.
+    password_sign_in: bool = True
+    mobile_sign_in: bool = False
+    password_expiry_days: int = 0
     # The sign-in service's rule for every tenant, shown read only (FR-009-37).
-    min_password_length: int
+    min_password_length: int = 10
     # Whether this deployment can send SMS; mobile sign-in cannot be turned on without it.
     sms_available: bool = False
     updated_at: datetime | None

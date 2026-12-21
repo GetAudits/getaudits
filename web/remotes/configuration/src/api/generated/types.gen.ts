@@ -1177,19 +1177,19 @@ export type GovernanceOut = {
     /**
      * Minpasswordlength
      */
-    minPasswordLength: number;
+    minPasswordLength?: number;
     /**
      * Mobilesignin
      */
-    mobileSignIn: boolean;
+    mobileSignIn?: boolean;
     /**
      * Passwordexpirydays
      */
-    passwordExpiryDays: number;
+    passwordExpiryDays?: number;
     /**
      * Passwordsignin
      */
-    passwordSignIn: boolean;
+    passwordSignIn?: boolean;
     /**
      * Smsavailable
      */

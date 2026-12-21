@@ -2079,18 +2079,22 @@
             "type": "boolean"
           },
           "minPasswordLength": {
+            "default": 10,
             "title": "Minpasswordlength",
             "type": "integer"
           },
           "mobileSignIn": {
+            "default": false,
             "title": "Mobilesignin",
             "type": "boolean"
           },
           "passwordExpiryDays": {
+            "default": 0,
             "title": "Passwordexpirydays",
             "type": "integer"
           },
           "passwordSignIn": {
+            "default": true,
             "title": "Passwordsignin",
             "type": "boolean"
           },
@@ -2135,10 +2139,6 @@
           "accuracy",
           "dateFormat",
           "accuracyMeters",
-          "passwordSignIn",
-          "mobileSignIn",
-          "passwordExpiryDays",
-          "minPasswordLength",
           "updatedAt",
           "updatedBy"
         ],
