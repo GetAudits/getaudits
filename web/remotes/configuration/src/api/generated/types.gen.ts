@@ -421,6 +421,153 @@ export type AvailabilityRule = {
 };
 
 /**
+ * BillingOut
+ */
+export type BillingOut = {
+    /**
+     * Checkoutavailable
+     */
+    checkoutAvailable: boolean;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'yearly' | null;
+    /**
+     * Expiresat
+     */
+    expiresAt: string | null;
+    /**
+     * Features
+     */
+    features: Array<PlanFeature>;
+    /**
+     * Paymentstate
+     */
+    paymentState: 'ok' | 'failing' | 'halted';
+    /**
+     * Pendingcheckouturl
+     */
+    pendingCheckoutUrl: string | null;
+    /**
+     * Plancode
+     */
+    planCode: string | null;
+    /**
+     * Planname
+     */
+    planName: string | null;
+    profile: BillingProfileOut | null;
+    /**
+     * Readonly
+     */
+    readOnly: boolean;
+    /**
+     * Readonlyfrom
+     */
+    readOnlyFrom: string | null;
+    /**
+     * Renewalamountpaise
+     */
+    renewalAmountPaise: number | null;
+    /**
+     * Seats
+     */
+    seats: Array<GetauditsPlatformSchemasBillingSeatsOut>;
+    /**
+     * Source
+     */
+    source: 'provider' | 'support' | null;
+};
+
+/**
+ * BillingProfileIn
+ */
+export type BillingProfileIn = {
+    /**
+     * Addressline1
+     */
+    addressLine1: string;
+    /**
+     * Addressline2
+     */
+    addressLine2?: string | null;
+    /**
+     * City
+     */
+    city: string;
+    /**
+     * Country
+     */
+    country?: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Gstin
+     */
+    gstin?: string | null;
+    /**
+     * Legalname
+     */
+    legalName: string;
+    /**
+     * Postcode
+     */
+    postcode: string;
+    /**
+     * State
+     */
+    state: string;
+};
+
+/**
+ * BillingProfileOut
+ */
+export type BillingProfileOut = {
+    /**
+     * Addressline1
+     */
+    addressLine1: string;
+    /**
+     * Addressline2
+     */
+    addressLine2?: string | null;
+    /**
+     * City
+     */
+    city: string;
+    /**
+     * Country
+     */
+    country?: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Gstin
+     */
+    gstin?: string | null;
+    /**
+     * Legalname
+     */
+    legalName: string;
+    /**
+     * Postcode
+     */
+    postcode: string;
+    /**
+     * State
+     */
+    state: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
  * CatalogueExtraOut
  */
 export type CatalogueExtraOut = {
@@ -536,6 +683,38 @@ export type CategoryOut = {
      * Updatedat
      */
     updatedAt: string;
+};
+
+/**
+ * CheckoutIn
+ */
+export type CheckoutIn = {
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'yearly';
+    /**
+     * Fulllicences
+     */
+    fullLicences: number;
+    /**
+     * Plancode
+     */
+    planCode: string;
+};
+
+/**
+ * CheckoutOut
+ */
+export type CheckoutOut = {
+    /**
+     * Checkouturl
+     */
+    checkoutUrl: string | null;
+    /**
+     * Mode
+     */
+    mode: 'checkout' | 'updated';
 };
 
 /**
@@ -1045,6 +1224,50 @@ export type HierarchyTypeOut = {
 };
 
 /**
+ * InvoiceOut
+ */
+export type InvoiceOut = {
+    /**
+     * Amountpaise
+     */
+    amountPaise: number;
+    /**
+     * Currency
+     */
+    currency: string;
+    /**
+     * Date
+     */
+    date: string | null;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Url
+     */
+    url: string | null;
+};
+
+/**
+ * InvoicesOut
+ */
+export type InvoicesOut = {
+    /**
+     * Items
+     */
+    items: Array<InvoiceOut>;
+};
+
+/**
  * LicenceSeatsOut
  */
 export type LicenceSeatsOut = {
@@ -1057,7 +1280,7 @@ export type LicenceSeatsOut = {
     /**
      * Tiers
      */
-    tiers: Array<SeatsOut>;
+    tiers: Array<GetauditsPlatformSchemasUsersSeatsOut>;
 };
 
 /**
@@ -1213,6 +1436,30 @@ export type LookupsOut = {
 };
 
 /**
+ * MeBilling
+ *
+ * What the host needs for the renewal banner and the read only notice (FR-009-33).
+ */
+export type MeBilling = {
+    /**
+     * Expiresat
+     */
+    expiresAt: string | null;
+    /**
+     * Notice
+     */
+    notice?: string | null;
+    /**
+     * Paymentstate
+     */
+    paymentState: 'ok' | 'failing' | 'halted';
+    /**
+     * Readonly
+     */
+    readOnly: boolean;
+};
+
+/**
  * MeGetStarted
  */
 export type MeGetStarted = {
@@ -1262,6 +1509,7 @@ export type MeGovernance = {
  * MeResponse
  */
 export type MeResponse = {
+    billing?: MeBilling | null;
     /**
      * Companies
      */
@@ -1307,6 +1555,10 @@ export type MeUser = {
      * Id
      */
     id: string;
+    /**
+     * Isowner
+     */
+    isOwner?: boolean;
     /**
      * Licensetype
      */
@@ -1888,6 +2140,64 @@ export type PickPerson = {
 };
 
 /**
+ * PlanFeature
+ */
+export type PlanFeature = {
+    /**
+     * Feature
+     */
+    feature: string;
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
+ * PlanOut
+ */
+export type PlanOut = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Features
+     */
+    features: Array<PlanFeature>;
+    /**
+     * Guestseats
+     */
+    guestSeats: number | null;
+    /**
+     * Liteseats
+     */
+    liteSeats: number | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Prices
+     */
+    prices: Array<PlanPrice>;
+};
+
+/**
+ * PlanPrice
+ */
+export type PlanPrice = {
+    /**
+     * Amountpaise
+     */
+    amountPaise: number;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'yearly';
+};
+
+/**
  * PolicyCapsuleOut
  */
 export type PolicyCapsuleOut = {
@@ -2319,30 +2629,6 @@ export type SchedulePicksOut = {
 };
 
 /**
- * SeatsOut
- */
-export type SeatsOut = {
-    /**
-     * Available
-     */
-    available: number | null;
-    /**
-     * Licencetype
-     */
-    licenceType: string;
-    /**
-     * Seats
-     *
-     * null when the tier has no limit
-     */
-    seats: number | null;
-    /**
-     * Used
-     */
-    used: number;
-};
-
-/**
  * SettingLocation
  */
 export type SettingLocation = {
@@ -2408,6 +2694,26 @@ export type SetupField = {
      * Options
      */
     options: Array<string>;
+};
+
+/**
+ * SupportIn
+ */
+export type SupportIn = {
+    /**
+     * Message
+     */
+    message: string;
+};
+
+/**
+ * SupportOut
+ */
+export type SupportOut = {
+    /**
+     * Sent
+     */
+    sent: boolean;
 };
 
 /**
@@ -2877,6 +3183,48 @@ export type WorkflowPicksOut = {
      * Users
      */
     users: Array<PickPerson>;
+};
+
+/**
+ * SeatsOut
+ */
+export type GetauditsPlatformSchemasBillingSeatsOut = {
+    /**
+     * Licencetype
+     */
+    licenceType: 'FULL' | 'LITE' | 'GUEST';
+    /**
+     * Limit
+     */
+    limit: number | null;
+    /**
+     * Used
+     */
+    used: number;
+};
+
+/**
+ * SeatsOut
+ */
+export type GetauditsPlatformSchemasUsersSeatsOut = {
+    /**
+     * Available
+     */
+    available: number | null;
+    /**
+     * Licencetype
+     */
+    licenceType: string;
+    /**
+     * Seats
+     *
+     * null when the tier has no limit
+     */
+    seats: number | null;
+    /**
+     * Used
+     */
+    used: number;
 };
 
 export type AccessKeysApiPlatformAccessKeysJsonGetData = {
@@ -3571,6 +3919,166 @@ export type TrailFacetsApiPlatformAuditTrailFacetsGetResponses = {
 };
 
 export type TrailFacetsApiPlatformAuditTrailFacetsGetResponse = TrailFacetsApiPlatformAuditTrailFacetsGetResponses[keyof TrailFacetsApiPlatformAuditTrailFacetsGetResponses];
+
+export type GetBillingApiPlatformBillingGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/billing';
+};
+
+export type GetBillingApiPlatformBillingGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: BillingOut;
+};
+
+export type GetBillingApiPlatformBillingGetResponse = GetBillingApiPlatformBillingGetResponses[keyof GetBillingApiPlatformBillingGetResponses];
+
+export type CheckoutApiPlatformBillingCheckoutPostData = {
+    body: CheckoutIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/billing/checkout';
+};
+
+export type CheckoutApiPlatformBillingCheckoutPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CheckoutApiPlatformBillingCheckoutPostError = CheckoutApiPlatformBillingCheckoutPostErrors[keyof CheckoutApiPlatformBillingCheckoutPostErrors];
+
+export type CheckoutApiPlatformBillingCheckoutPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: CheckoutOut;
+};
+
+export type CheckoutApiPlatformBillingCheckoutPostResponse = CheckoutApiPlatformBillingCheckoutPostResponses[keyof CheckoutApiPlatformBillingCheckoutPostResponses];
+
+export type ListInvoicesApiPlatformBillingInvoicesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/billing/invoices';
+};
+
+export type ListInvoicesApiPlatformBillingInvoicesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvoicesOut;
+};
+
+export type ListInvoicesApiPlatformBillingInvoicesGetResponse = ListInvoicesApiPlatformBillingInvoicesGetResponses[keyof ListInvoicesApiPlatformBillingInvoicesGetResponses];
+
+export type ExportInvoicesApiPlatformBillingInvoicesCsvGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/billing/invoices/csv';
+};
+
+export type ExportInvoicesApiPlatformBillingInvoicesCsvGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ListPlansApiPlatformBillingPlansGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/billing/plans';
+};
+
+export type ListPlansApiPlatformBillingPlansGetResponses = {
+    /**
+     * Response List Plans Api Platform Billing Plans Get
+     *
+     * Successful Response
+     */
+    200: Array<PlanOut>;
+};
+
+export type ListPlansApiPlatformBillingPlansGetResponse = ListPlansApiPlatformBillingPlansGetResponses[keyof ListPlansApiPlatformBillingPlansGetResponses];
+
+export type PutProfileApiPlatformBillingProfilePutData = {
+    body: BillingProfileIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/billing/profile';
+};
+
+export type PutProfileApiPlatformBillingProfilePutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PutProfileApiPlatformBillingProfilePutError = PutProfileApiPlatformBillingProfilePutErrors[keyof PutProfileApiPlatformBillingProfilePutErrors];
+
+export type PutProfileApiPlatformBillingProfilePutResponses = {
+    /**
+     * Successful Response
+     */
+    200: BillingProfileOut;
+};
+
+export type PutProfileApiPlatformBillingProfilePutResponse = PutProfileApiPlatformBillingProfilePutResponses[keyof PutProfileApiPlatformBillingProfilePutResponses];
+
+export type ContactSupportApiPlatformBillingSupportPostData = {
+    body: SupportIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/billing/support';
+};
+
+export type ContactSupportApiPlatformBillingSupportPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ContactSupportApiPlatformBillingSupportPostError = ContactSupportApiPlatformBillingSupportPostErrors[keyof ContactSupportApiPlatformBillingSupportPostErrors];
+
+export type ContactSupportApiPlatformBillingSupportPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SupportOut;
+};
+
+export type ContactSupportApiPlatformBillingSupportPostResponse = ContactSupportApiPlatformBillingSupportPostResponses[keyof ContactSupportApiPlatformBillingSupportPostResponses];
+
+export type WebhookApiPlatformBillingWebhookPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/billing/webhook';
+};
+
+export type WebhookApiPlatformBillingWebhookPostErrors = {
+    /**
+     * Bad signature or body
+     */
+    400: unknown;
+};
+
+export type WebhookApiPlatformBillingWebhookPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type ListCompaniesApiPlatformCompaniesGetData = {
     body?: never;

@@ -26,6 +26,7 @@ from getaudits_platform.api_keys import (
     matches,
     parse_prefix,
 )
+from getaudits_platform.billing import read_grants, tenant_read_only
 
 log = logging.getLogger(__name__)
 
@@ -69,6 +70,13 @@ def grants_for(permissions: list[str]) -> dict[str, list[str]]:
         for action in PERMISSION_ACTIONS.get(permission, ()):
             out.setdefault(ENTITY_FEATURES[action.split(":", 1)[0]], set()).add(action)
     return {feature: sorted(actions) for feature, actions in sorted(out.items())}
+
+
+def _grants(permissions: list[str], locked: bool) -> dict[str, list[str]]:
+    grants = grants_for(permissions)
+    if not locked:
+        return grants
+    return {feature: sorted(actions) for feature, actions in read_grants(grants).items()}
 
 
 def _bearer(event: dict[str, Any]) -> str:
@@ -137,6 +145,8 @@ async def authorize(
         tenant = await cur.fetchone()
         if tenant is None or tenant["status"] != ACTIVE or tenant["deleted_at"] is not None:
             return deny(method_arn, "tenant_inactive")
+        # 009 T18 (plan A20): a read only tenant's keys read and export only.
+        locked = await tenant_read_only(cur, now)
         # At most one write a minute per key (plan A5).
         await cur.execute(
             "UPDATE platform.api_keys SET last_used_at = %s WHERE id = %s"
@@ -154,7 +164,7 @@ async def authorize(
         capsules=[
             GrantCapsule(
                 policy_id=row["id"],
-                grants=grants_for(list(row["permissions"])),
+                grants=_grants(list(row["permissions"]), locked),
                 entity_ids=list(row["company_ids"]),
                 location_ids=list(row["location_ids"]),
             )

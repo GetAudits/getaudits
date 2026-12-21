@@ -49,6 +49,10 @@ TABLE_CASES: dict[str, Case] = {
     "idempotency_records": Case(key=("key_id", "idempotency_key")),
     "audit_trail": Case(key=("module", "id")),
     "inbox": Case(key=("event_id",)),
+    "subscriptions": Case(key=("id",)),
+    "tenant_plans": Case(key=("tenant_id",)),
+    "payment_events": Case(key=("event_id",)),
+    "billing_profiles": Case(key=("tenant_id",)),
 }
 
 
@@ -179,6 +183,42 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "kind": "activity.recorded",
             "received_at": datetime(2027, 1, 1, tzinfo=UTC),
         },
+        "subscriptions": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "provider_id": f"sub_{new_id()[:14]}",
+            "plan_code": "standard",
+            "cycle": "monthly",
+            "full_licences": 3,
+            "status": "active",
+            "requested_by": refs.get("user"),
+        },
+        "tenant_plans": {
+            "tenant_id": tenant_id,
+            "plan_code": "standard",
+            "cycle": "monthly",
+            "expires_at": datetime(2027, 1, 1, tzinfo=UTC),
+            "source": "provider",
+            "subscription_id": refs.get("subscription"),
+            "updated_by": refs.get("user"),
+        },
+        "payment_events": {
+            "tenant_id": tenant_id,
+            "event_id": f"evt_{new_id()[:14]}",
+            "event": "subscription.activated",
+            "payload": Jsonb({"event": "subscription.activated"}),
+        },
+        "billing_profiles": {
+            "tenant_id": tenant_id,
+            "legal_name": "North Ltd",
+            "email": "accounts@example.test",
+            "address_line1": "1 High Street",
+            "city": "Pune",
+            "state": "Maharashtra",
+            "postcode": "411001",
+            "gstin": "27AAAAA0000A1Z5",
+            "updated_by": refs.get("user"),
+        },
         "activity_log": {
             "id": new_id(),
             "tenant_id": tenant_id,
@@ -208,6 +248,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 "tag_categories",
                 "audit_trail",
                 "inbox",
+                "payment_events",
             ],
             ["locations", "users", "roles", "policies", "departments", "custom_fields"],
             [
@@ -221,7 +262,10 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 "api_keys",
                 "governance_settings",
                 "idempotency_records",
+                "subscriptions",
+                "billing_profiles",
             ],
+            ["tenant_plans"],
         ]
         for wave in waves:
             built = _rows_for(tenant_id, refs)
@@ -231,6 +275,8 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
             if "companies" in rows:
                 refs["company"] = rows["companies"]["id"]
                 refs["tag_category"] = rows["tag_categories"]["id"]
+            if "subscriptions" in rows:
+                refs["subscription"] = rows["subscriptions"]["id"]
             if "users" in rows:
                 refs.update(user=rows["users"]["id"], role=rows["roles"]["id"])
                 refs["policy"] = rows["policies"]["id"]

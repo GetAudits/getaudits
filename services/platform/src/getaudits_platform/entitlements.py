@@ -22,6 +22,7 @@ from typing import Any
 from getaudits_shared.entitlement import Capsule, Entitlement
 from psycopg import AsyncCursor
 
+from getaudits_platform.billing import read_grants, tenant_read_only
 from getaudits_platform.features import ceiling_grants, full_grants
 from getaudits_platform.policy_payload import with_dynamic
 
@@ -182,10 +183,34 @@ async def load_roles(cur: AsyncCursor, user_id: str) -> list[dict[str, Any]]:
     return list(await cur.fetchall())
 
 
+def read_only_entitlement(access: UserEntitlement) -> UserEntitlement:
+    """The same access with only view and export actions (009 T18, plan A20): a tenant seven
+    days past its plan's expiry reads and exports and changes nothing until it pays."""
+    views = []
+    for view in access.views:
+        grants = read_grants(view.capsule.grants)
+        scopes = {
+            feature: {a: s for a, s in actions.items() if a in grants.get(feature, frozenset())}
+            for feature, actions in view.action_scopes.items()
+        }
+        views.append(
+            PolicyView(
+                capsule=view.capsule.model_copy(update={"grants": grants}),
+                flags=view.flags,
+                action_scopes={f: a for f, a in scopes.items() if a},
+            )
+        )
+    entitlement = Entitlement.from_capsules(
+        [v.capsule for v in views], licence_type=access.entitlement.licence_type
+    )
+    return UserEntitlement(entitlement=entitlement, views=views)
+
+
 async def load_user_entitlement(cur: AsyncCursor, user: Mapping[str, Any]) -> UserEntitlement:
     await cur.execute(POLICIES_SQL, (user["id"],))
     rows = [await with_dynamic(cur, row) for row in await cur.fetchall()]
-    return build_entitlement(user["licence_type"], rows)
+    access = build_entitlement(user["licence_type"], rows)
+    return read_only_entitlement(access) if await tenant_read_only(cur) else access
 
 
 async def active_companies(cur: AsyncCursor) -> list[dict[str, Any]]:

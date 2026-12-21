@@ -734,6 +734,333 @@
         "title": "AvailabilityRule",
         "type": "object"
       },
+      "BillingOut": {
+        "properties": {
+          "checkoutAvailable": {
+            "title": "Checkoutavailable",
+            "type": "boolean"
+          },
+          "cycle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "monthly",
+                  "yearly"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycle"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/PlanFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "paymentState": {
+            "enum": [
+              "ok",
+              "failing",
+              "halted"
+            ],
+            "title": "Paymentstate",
+            "type": "string"
+          },
+          "pendingCheckoutUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pendingcheckouturl"
+          },
+          "planCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plancode"
+          },
+          "planName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planname"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingProfileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readOnly": {
+            "title": "Readonly",
+            "type": "boolean"
+          },
+          "readOnlyFrom": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readonlyfrom"
+          },
+          "renewalAmountPaise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renewalamountpaise"
+          },
+          "seats": {
+            "items": {
+              "$ref": "#/components/schemas/getaudits_platform__schemas__billing__SeatsOut"
+            },
+            "title": "Seats",
+            "type": "array"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "provider",
+                  "support"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "planCode",
+          "planName",
+          "cycle",
+          "expiresAt",
+          "renewalAmountPaise",
+          "paymentState",
+          "source",
+          "readOnly",
+          "readOnlyFrom",
+          "seats",
+          "features",
+          "checkoutAvailable",
+          "pendingCheckoutUrl",
+          "profile"
+        ],
+        "title": "BillingOut",
+        "type": "object"
+      },
+      "BillingProfileIn": {
+        "properties": {
+          "addressLine1": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Addressline1",
+            "type": "string"
+          },
+          "addressLine2": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addressline2"
+          },
+          "city": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          },
+          "country": {
+            "default": "IN",
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s<>,;]+@[^@\\s<>,;]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "gstin": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{2}[A-Z0-9]{13}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gstin"
+          },
+          "legalName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Legalname",
+            "type": "string"
+          },
+          "postcode": {
+            "pattern": "^[0-9A-Za-z -]{3,12}$",
+            "title": "Postcode",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "legalName",
+          "email",
+          "addressLine1",
+          "city",
+          "state",
+          "postcode"
+        ],
+        "title": "BillingProfileIn",
+        "type": "object"
+      },
+      "BillingProfileOut": {
+        "properties": {
+          "addressLine1": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Addressline1",
+            "type": "string"
+          },
+          "addressLine2": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addressline2"
+          },
+          "city": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          },
+          "country": {
+            "default": "IN",
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s<>,;]+@[^@\\s<>,;]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "gstin": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{2}[A-Z0-9]{13}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gstin"
+          },
+          "legalName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Legalname",
+            "type": "string"
+          },
+          "postcode": {
+            "pattern": "^[0-9A-Za-z -]{3,12}$",
+            "title": "Postcode",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "State",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "legalName",
+          "email",
+          "addressLine1",
+          "city",
+          "state",
+          "postcode",
+          "updatedAt"
+        ],
+        "title": "BillingProfileOut",
+        "type": "object"
+      },
       "CatalogueExtraOut": {
         "properties": {
           "action": {
@@ -902,6 +1229,66 @@
           "updatedAt"
         ],
         "title": "CategoryOut",
+        "type": "object"
+      },
+      "CheckoutIn": {
+        "properties": {
+          "cycle": {
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "title": "Cycle",
+            "type": "string"
+          },
+          "fullLicences": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Fulllicences",
+            "type": "integer"
+          },
+          "planCode": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Plancode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planCode",
+          "cycle",
+          "fullLicences"
+        ],
+        "title": "CheckoutIn",
+        "type": "object"
+      },
+      "CheckoutOut": {
+        "properties": {
+          "checkoutUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkouturl"
+          },
+          "mode": {
+            "enum": [
+              "checkout",
+              "updated"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "checkoutUrl"
+        ],
+        "title": "CheckoutOut",
         "type": "object"
       },
       "CompanyIn": {
@@ -1765,6 +2152,80 @@
         "title": "HierarchyTypeOut",
         "type": "object"
       },
+      "InvoiceOut": {
+        "properties": {
+          "amountPaise": {
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "description",
+          "amountPaise",
+          "currency",
+          "status",
+          "url"
+        ],
+        "title": "InvoiceOut",
+        "type": "object"
+      },
+      "InvoicesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InvoicesOut",
+        "type": "object"
+      },
       "LicenceSeatsOut": {
         "properties": {
           "noAccessCount": {
@@ -1774,7 +2235,7 @@
           },
           "tiers": {
             "items": {
-              "$ref": "#/components/schemas/SeatsOut"
+              "$ref": "#/components/schemas/getaudits_platform__schemas__users__SeatsOut"
             },
             "title": "Tiers",
             "type": "array"
@@ -2108,6 +2569,54 @@
         "title": "LookupsOut",
         "type": "object"
       },
+      "MeBilling": {
+        "description": "What the host needs for the renewal banner and the read only notice (FR-009-33).",
+        "properties": {
+          "expiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "paymentState": {
+            "enum": [
+              "ok",
+              "failing",
+              "halted"
+            ],
+            "title": "Paymentstate",
+            "type": "string"
+          },
+          "readOnly": {
+            "title": "Readonly",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expiresAt",
+          "paymentState",
+          "readOnly"
+        ],
+        "title": "MeBilling",
+        "type": "object"
+      },
       "MeGetStarted": {
         "properties": {
           "industry": {
@@ -2190,6 +2699,16 @@
       },
       "MeResponse": {
         "properties": {
+          "billing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeBilling"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "companies": {
             "items": {
               "$ref": "#/components/schemas/CompanyRef"
@@ -2286,6 +2805,11 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "isOwner": {
+            "default": false,
+            "title": "Isowner",
+            "type": "boolean"
           },
           "licenseType": {
             "title": "Licensetype",
@@ -3143,6 +3667,104 @@
         "title": "PickPerson",
         "type": "object"
       },
+      "PlanFeature": {
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "label"
+        ],
+        "title": "PlanFeature",
+        "type": "object"
+      },
+      "PlanOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/PlanFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "guestSeats": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guestseats"
+          },
+          "liteSeats": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liteseats"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPrice"
+            },
+            "title": "Prices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "features",
+          "liteSeats",
+          "guestSeats",
+          "prices"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanPrice": {
+        "properties": {
+          "amountPaise": {
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "cycle": {
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "title": "Cycle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cycle",
+          "amountPaise"
+        ],
+        "title": "PlanPrice",
+        "type": "object"
+      },
       "PolicyCapsuleOut": {
         "properties": {
           "checklistIds": {
@@ -3816,49 +4438,6 @@
         "title": "SchedulePicksOut",
         "type": "object"
       },
-      "SeatsOut": {
-        "properties": {
-          "available": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Available"
-          },
-          "licenceType": {
-            "title": "Licencetype",
-            "type": "string"
-          },
-          "seats": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "null when the tier has no limit",
-            "title": "Seats"
-          },
-          "used": {
-            "title": "Used",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "licenceType",
-          "used",
-          "seats",
-          "available"
-        ],
-        "title": "SeatsOut",
-        "type": "object"
-      },
       "SettingLocation": {
         "properties": {
           "code": {
@@ -3961,6 +4540,34 @@
           "mandatory"
         ],
         "title": "SetupField",
+        "type": "object"
+      },
+      "SupportIn": {
+        "properties": {
+          "message": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "SupportIn",
+        "type": "object"
+      },
+      "SupportOut": {
+        "properties": {
+          "sent": {
+            "title": "Sent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent"
+        ],
+        "title": "SupportOut",
         "type": "object"
       },
       "TagIn": {
@@ -4843,6 +5450,84 @@
           "departments"
         ],
         "title": "WorkflowPicksOut",
+        "type": "object"
+      },
+      "getaudits_platform__schemas__billing__SeatsOut": {
+        "properties": {
+          "licenceType": {
+            "enum": [
+              "FULL",
+              "LITE",
+              "GUEST"
+            ],
+            "title": "Licencetype",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "licenceType",
+          "used",
+          "limit"
+        ],
+        "title": "SeatsOut",
+        "type": "object"
+      },
+      "getaudits_platform__schemas__users__SeatsOut": {
+        "properties": {
+          "available": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
+          },
+          "licenceType": {
+            "title": "Licencetype",
+            "type": "string"
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the tier has no limit",
+            "title": "Seats"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "licenceType",
+          "used",
+          "seats",
+          "available"
+        ],
+        "title": "SeatsOut",
         "type": "object"
       }
     }
@@ -6196,6 +6881,235 @@
         "summary": "The modules, record types and actions in the trail, for its filters",
         "tags": [
           "audit trail"
+        ]
+      }
+    },
+    "/api/platform/billing": {
+      "get": {
+        "operationId": "get_billing_api_platform_billing_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The plan, licences and renewal",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/platform/billing/checkout": {
+      "post": {
+        "operationId": "checkout_api_platform_billing_checkout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change plan or licences through Razorpay (hosted checkout or a change it charges)",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/platform/billing/invoices": {
+      "get": {
+        "operationId": "list_invoices_api_platform_billing_invoices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Invoices from Razorpay",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/platform/billing/invoices/csv": {
+      "get": {
+        "operationId": "export_invoices_api_platform_billing_invoices_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Every invoice as CSV",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/platform/billing/plans": {
+      "get": {
+        "operationId": "list_plans_api_platform_billing_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "title": "Response List Plans Api Platform Billing Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Plans that can be bought",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/platform/billing/profile": {
+      "put": {
+        "operationId": "put_profile_api_platform_billing_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save the billing address and GSTIN sent with invoices",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/platform/billing/support": {
+      "post": {
+        "operationId": "contact_support_api_platform_billing_support_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Contact support",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/platform/billing/webhook": {
+      "post": {
+        "operationId": "webhook_api_platform_billing_webhook_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Bad signature or body"
+          }
+        },
+        "summary": "Razorpay webhook (signed; no sign-in)",
+        "tags": [
+          "billing"
         ]
       }
     },

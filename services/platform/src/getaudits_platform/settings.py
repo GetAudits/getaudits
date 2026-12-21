@@ -1,12 +1,19 @@
 """Platform service settings: the shared ones plus the identity provider (plan A11)."""
 
+import json
+import logging
+from dataclasses import dataclass
 from pathlib import Path
 
 from getaudits_shared.access_grant import KmsSigner, LocalSigner, Signer
 from getaudits_shared.settings import BaseServiceSettings
 
 from getaudits_platform.api_keys import ApiGatewayKeys, GatewayKeys, NoGatewayKeys
+from getaudits_platform.billing import Catalogue, parse_catalogue
 from getaudits_platform.identity import CognitoIdentity, FakeIdentity, IdentityProvider
+from getaudits_platform.razorpay import Provider, Razorpay
+
+log = logging.getLogger(__name__)
 
 
 class PlatformSettings(BaseServiceSettings):
@@ -20,6 +27,18 @@ class PlatformSettings(BaseServiceSettings):
     # 011 plan A6: the name of the public API usage plan new keys join (`getaudits-<stage>-public`,
     # made by the public-api stack); empty on the local stack and in tests.
     public_api_usage_plan: str = ""
+    # 009 T18 (plan A19): Razorpay. In AWS the keys and the plan catalogue come from the Secrets
+    # Manager secret `getaudits-<stage>-razorpay` (JSON: keyId, keySecret, webhookSecret, plans),
+    # set by the product owner; locally and in tests they are given directly. None set: billing
+    # shows the plan and says checkout is not set up.
+    razorpay_secret_name: str = ""
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    razorpay_base_url: str = "https://api.razorpay.com/v1"
+    billing_plans: str = ""
+    # 008 plan A5, 009 FR-009-34: where Contact support on the billing page writes to.
+    support_email: str | None = None
 
 
 def identity_from(settings: BaseServiceSettings | None) -> IdentityProvider | None:
@@ -60,3 +79,44 @@ def gateway_keys_from(settings: BaseServiceSettings | None) -> GatewayKeys:
         client = boto3.client("apigateway", region_name=settings.region)
         return ApiGatewayKeys(client, settings.public_api_usage_plan)
     return NoGatewayKeys()
+
+
+@dataclass(frozen=True)
+class BillingSetup:
+    """Razorpay and the plan catalogue (009 T18); `provider` is None when checkout is not set up."""
+
+    provider: Provider | None
+    webhook_secret: str
+    catalogue: Catalogue
+
+
+def billing_from(settings: BaseServiceSettings | None) -> BillingSetup:
+    """Billing as the settings give it; a missing or unreadable secret leaves checkout off."""
+    if not isinstance(settings, PlatformSettings):
+        return BillingSetup(None, "", Catalogue())
+    values = {
+        "keyId": settings.razorpay_key_id,
+        "keySecret": settings.razorpay_key_secret,
+        "webhookSecret": settings.razorpay_webhook_secret,
+        "plans": settings.billing_plans,
+    }
+    if settings.razorpay_secret_name:
+        import boto3
+
+        client = boto3.client("secretsmanager", region_name=settings.region)
+        try:
+            stored = json.loads(
+                client.get_secret_value(SecretId=settings.razorpay_secret_name)["SecretString"]
+            )
+        except Exception:
+            log.exception("the Razorpay secret could not be read; checkout is off")
+            return BillingSetup(None, "", Catalogue())
+        values = {key: stored.get(key, "") for key in values}
+    plans = values["plans"]
+    catalogue = parse_catalogue(plans if isinstance(plans, str) else json.dumps(plans))
+    provider = (
+        Razorpay(values["keyId"], values["keySecret"], settings.razorpay_base_url)
+        if values["keyId"] and values["keySecret"]
+        else None
+    )
+    return BillingSetup(provider, values["webhookSecret"] or "", catalogue)

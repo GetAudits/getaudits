@@ -196,7 +196,10 @@ async def seats_used(cur: AsyncCursor) -> dict[str, int]:
 
 
 async def seat_limits(cur: AsyncCursor) -> dict[str, int]:
-    await cur.execute("SELECT licence_type, seats FROM platform.licence_seats")
+    """Limits per tier; a tier with no row or a NULL limit has no limit (009 T18)."""
+    await cur.execute(
+        "SELECT licence_type, seats FROM platform.licence_seats WHERE seats IS NOT NULL"
+    )
     return {row["licence_type"]: row["seats"] for row in await cur.fetchall()}
 
 
