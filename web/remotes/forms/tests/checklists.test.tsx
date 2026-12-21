@@ -40,7 +40,7 @@ describe("Checklists screen", () => {
   it("lists checklists with their tags and departments by name", async () => {
     setup();
     const table = await screen.findByRole("table", { name: "Checklists" });
-    const row = within(table).getByRole("row", { name: /Kitchen hygiene/ });
+    const row = await within(table).findByRole("row", { name: /Kitchen hygiene/ });
     await waitFor(() => expect(within(row).getByText("Kitchen")).toBeTruthy());
     expect(within(row).getByText("Frequency: Daily")).toBeTruthy();
     expect(within(table).getByRole("row", { name: /Pool safety/ })).toBeTruthy();
