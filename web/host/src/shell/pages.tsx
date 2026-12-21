@@ -1,10 +1,20 @@
 import { Button, EmptyState, ErrorPanel, PageHeader, Spinner } from "@getaudits/ui-kit";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { Centered } from "./Centered";
 import { CompanyProvider } from "../session/CompanyProvider";
 import { useSession } from "../session/SessionProvider";
 import { HostShell, useMenu } from "./HostShell";
+
+const PasswordDuePage = lazy(() => import("./account").then((m) => ({ default: m.PasswordDuePage })));
+
+function PasswordDue() {
+  return (
+    <Suspense fallback={<Spinner label="Loading" />}>
+      <PasswordDuePage />
+    </Suspense>
+  );
+}
 
 const ERROR_TEXT: Record<string, string> = {
   unknown_user: "Your sign-in worked, but there is no GetAudits user for it. Ask an administrator to add you.",
@@ -51,6 +61,8 @@ export function RequireSession() {
       </Centered>
     );
   }
+  // 009 T30 (FR-009-37): an expired password is changed before anything else.
+  if (state.me.user.mustChangePassword) return <PasswordDue />;
   return (
     <CompanyProvider me={state.me} session={state.session}>
       <HostShell />

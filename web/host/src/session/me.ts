@@ -14,6 +14,9 @@ export type MeResponse = {
     hierarchyNodeId: string | null;
     /** 009 T18. */
     isOwner?: boolean;
+    /** 009 T29: a verified mobile signs in by code; an expired password is changed first. */
+    mobileVerified?: boolean;
+    mustChangePassword?: boolean;
   };
   tenant: { id: string; name: string; code: string };
   companies: CompanyRef[];

@@ -95,6 +95,9 @@ export function makeAuth(signedIn = true) {
       state = true;
     }),
     completeSignIn: vi.fn(async () => "/"),
+    useTokens: vi.fn(async () => {
+      state = true;
+    }),
     getAccessToken: vi.fn(async () => (state ? "test-token" : null)),
     signOut: vi.fn(async () => {
       state = false;

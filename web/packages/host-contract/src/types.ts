@@ -14,6 +14,10 @@ export type Governance = {
   /** Metres a position may be off by and still count (standard 100, strict 25). */
   accuracyMeters: number;
   dateFormat: "D MMM YYYY" | "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD";
+  /** 009 T29: how people sign in here, and the password rule the change password screen shows. */
+  passwordSignIn?: boolean;
+  mobileSignIn?: boolean;
+  minPasswordLength?: number;
 };
 
 export type Session = {

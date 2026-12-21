@@ -1,4 +1,4 @@
-import { safeReturnTo, type AuthProvider, type SignInOptions } from "./types";
+import { jwtClaims, safeReturnTo, type AuthProvider, type CodeTokens, type SignInOptions } from "./types";
 
 /**
  * Text that only the fake sign-in contains. The production build check
@@ -48,6 +48,15 @@ export class FakeAuthProvider implements AuthProvider {
 
   async completeSignIn(url: string): Promise<string> {
     return safeReturnTo(new URL(url).searchParams.get("returnTo"));
+  }
+
+  /** The platform's fake identity mints the token from this issuer; its subject keeps a reload signed in. */
+  async useTokens(tokens: CodeTokens): Promise<void> {
+    const subject = jwtClaims(tokens.accessToken).sub;
+    if (typeof subject !== "string" || !subject) throw new Error("The token has no subject");
+    this.token = tokens.accessToken;
+    this.expiresAt = Date.now() + Math.max(tokens.expiresIn - 30, 1) * 1000;
+    this.storage.setItem(SUBJECT_KEY, subject);
   }
 
   async getAccessToken(): Promise<string | null> {
