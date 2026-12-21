@@ -1,4 +1,10 @@
-import { jwtClaims, safeReturnTo, type AuthProvider, type CodeTokens, type SignInOptions } from "./types";
+import {
+  jwtClaims,
+  safeReturnTo,
+  type AuthProvider,
+  type CodeTokens,
+  type SignInOptions,
+} from "./types";
 
 /**
  * Text that only the fake sign-in contains. The production build check

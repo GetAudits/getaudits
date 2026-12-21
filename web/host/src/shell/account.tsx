@@ -49,7 +49,10 @@ export function ChangePasswordForm({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await post(api, "/api/platform/me/password", { currentPassword: current, newPassword: next });
+      const res = await post(api, "/api/platform/me/password", {
+        currentPassword: current,
+        newPassword: next,
+      });
       if (!res.ok) {
         setError((await readApiError(res)).message || "The password could not be changed");
         return;

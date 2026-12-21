@@ -6,7 +6,8 @@
   Cognito's custom challenge, and the tokens come back to the browser.
 
 No token is needed, so these routes say nothing about who has an account: asking for a code for
-a number nobody has verified answers like any other, and only sends nothing. Every answer counts
+a number nobody has verified, or for a number past its five codes this hour, answers like any
+other and only sends nothing (CodeAnt on #423). Every answer counts
 towards the code's five, so a wrong answer is committed before it is refused.
 """
 
@@ -128,10 +129,9 @@ async def send_sign_in_code(request: Request, body: CodeRequest) -> Response:
                 purpose="sign_in",
                 phone=number,
             )
-        except mobile_codes.TooManyCodesError as exc:
-            raise ApiError(
-                429, "too_many_codes", "Too many codes for this number. Try again in an hour."
-            ) from exc
+        except mobile_codes.TooManyCodesError:
+            log.info("a sign-in code was not sent: the number had its codes this hour")
+            return Response(status_code=202)
         try:
             await asyncio.to_thread(
                 request.app.state.sms.send, phone=number, message=sign_in_message(code)

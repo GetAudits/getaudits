@@ -10,11 +10,17 @@ import { HomePage, NotAllowedPage, NotFoundPage, RequireSession } from "./shell/
 
 // Only someone signed out needs these; they load on demand (001 plan R1).
 const LoginPage = lazy(() => import("./shell/signIn").then((m) => ({ default: m.LoginPage })));
-const CallbackPage = lazy(() => import("./shell/signIn").then((m) => ({ default: m.CallbackPage })));
-const TenantLoginPage = lazy(() => import("./shell/signIn").then((m) => ({ default: m.TenantLoginPage })));
+const CallbackPage = lazy(() =>
+  import("./shell/signIn").then((m) => ({ default: m.CallbackPage })),
+);
+const TenantLoginPage = lazy(() =>
+  import("./shell/signIn").then((m) => ({ default: m.TenantLoginPage })),
+);
 const AccountPage = lazy(() => import("./shell/account").then((m) => ({ default: m.AccountPage })));
 // Lazy since 009 T30, to keep the first load in budget: only outside assignees open it.
-const AssigneeRoute = lazy(() => import("./remotes/AssigneeRoute").then((m) => ({ default: m.AssigneeRoute })));
+const AssigneeRoute = lazy(() =>
+  import("./remotes/AssigneeRoute").then((m) => ({ default: m.AssigneeRoute })),
+);
 const wait = <Spinner label="Loading" />;
 
 export function HostRoutes() {
@@ -80,7 +86,13 @@ export type HostAppProps = {
 };
 
 /** The host without its router, so tests can use a memory router. */
-export function HostApp({ auth, apiBase, fetchImpl, loader = federationLoader, manifestUrl }: HostAppProps) {
+export function HostApp({
+  auth,
+  apiBase,
+  fetchImpl,
+  loader = federationLoader,
+  manifestUrl,
+}: HostAppProps) {
   return (
     <ThemeProvider>
       <ToastProvider>

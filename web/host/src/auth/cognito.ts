@@ -1,5 +1,11 @@
 import type { HostConfig } from "../config";
-import { jwtClaims, safeReturnTo, type AuthProvider, type CodeTokens, type SignInOptions } from "./types";
+import {
+  jwtClaims,
+  safeReturnTo,
+  type AuthProvider,
+  type CodeTokens,
+  type SignInOptions,
+} from "./types";
 
 type OidcModule = typeof import("oidc-client-ts");
 

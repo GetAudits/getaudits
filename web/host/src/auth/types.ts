@@ -6,12 +6,22 @@ export type SignInOptions = {
 };
 
 /** Tokens from a mobile code sign-in, answered through the platform (009 plan A17). */
-export type CodeTokens = { idToken: string; accessToken: string; refreshToken: string; expiresIn: number };
+export type CodeTokens = {
+  idToken: string;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+};
 
 /** The claims of a JWT, unverified: only for the holder's own display and storage needs. */
 export function jwtClaims(token: string): Record<string, unknown> {
   const part = token.split(".")[1] ?? "";
-  const json = atob(part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "="));
+  const json = atob(
+    part
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+      .padEnd(Math.ceil(part.length / 4) * 4, "="),
+  );
   return JSON.parse(json) as Record<string, unknown>;
 }
 
@@ -35,5 +45,7 @@ export interface AuthProvider {
 
 /** Only same-site paths are followed after sign-in, never another origin. */
 export function safeReturnTo(value: unknown): string {
-  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : "/";
+  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//")
+    ? value
+    : "/";
 }

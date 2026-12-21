@@ -114,11 +114,18 @@ export function TenantLoginPage() {
 
   useEffect(() => {
     let live = true;
-    fetchImpl(`${base}/${encodeURIComponent(tenantCode)}`, { headers: { Accept: "application/json" } })
+    fetchImpl(`${base}/${encodeURIComponent(tenantCode)}`, {
+      headers: { Accept: "application/json" },
+    })
       .then(async (res) => {
         if (!live) return;
         if (res.ok) setMethods((await res.json()) as Methods);
-        else setFailure(res.status === 404 ? "This sign-in address is not in use. Check it with your administrator." : (await readApiError(res)).message);
+        else
+          setFailure(
+            res.status === 404
+              ? "This sign-in address is not in use. Check it with your administrator."
+              : (await readApiError(res)).message,
+          );
       })
       .catch(() => live && setFailure("Could not reach GetAudits. Try again."));
     return () => {
@@ -181,7 +188,7 @@ export function TenantLoginPage() {
       {methods?.mobileSignIn ? (
         sent ? (
           <form onSubmit={answer} aria-label="Enter your code">
-            <p role="status">{`We sent a code to ${country} ${phone}. It expires in 5 minutes.`}</p>
+            <p role="status">{`If ${country} ${phone} can sign in here, a code is on its way. It expires in 5 minutes.`}</p>
             <TextField
               label="Code"
               inputMode="numeric"

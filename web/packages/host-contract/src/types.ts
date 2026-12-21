@@ -29,6 +29,8 @@ export type Session = {
   governance?: Governance;
   /** 009 T18, T19: the account Owner, who alone sees billing. */
   owner?: boolean;
+  /** 009 T30 (FR-009-35): the tenant code in the tenant's sign-in address, `/login/<code>`. */
+  tenantCode?: string;
   /** 009 T18, T19 (FR-009-33): renewal state for the banner; absent with an older platform. */
   billing?: Billing;
 };

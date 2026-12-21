@@ -9,7 +9,10 @@ describe("FakeAuthProvider", () => {
   function setup() {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetchImpl = vi.fn(async () => json({ access_token: "fake-token", expires_in: 3600 }));
-    return { fetchImpl, auth: new FakeAuthProvider("http://localhost:8099/", fetchImpl, sessionStorage) };
+    return {
+      fetchImpl,
+      auth: new FakeAuthProvider("http://localhost:8099/", fetchImpl, sessionStorage),
+    };
   }
 
   it("signs in against the fake issuer and keeps the token in memory", async () => {
@@ -80,6 +83,45 @@ describe("Cognito sign-in", () => {
     expect(signinRedirect).toHaveBeenCalledWith({ state: { returnTo: "/configuration" } });
     expect(await auth.completeSignIn("https://app.example.test/auth/callback?code=x")).toBe("/");
   });
+
+  it("keeps a mobile code sign-in's tokens as the session and asks for the admin scope", async () => {
+    const stored: unknown[] = [];
+    const loaded: unknown[] = [];
+    let scope = "";
+    class InMemoryWebStorage {}
+    class WebStorageStateStore {
+      constructor(public args: { store: unknown }) {}
+    }
+    class User {
+      constructor(public args: Record<string, unknown>) {}
+    }
+    class UserManager {
+      constructor(s: Record<string, unknown>) {
+        scope = String(s.scope);
+      }
+      storeUser = vi.fn(async (user: unknown) => void stored.push(user));
+      events = { load: vi.fn(async (user: unknown) => void loaded.push(user)) };
+    }
+    const load = async () =>
+      ({ User, UserManager, WebStorageStateStore, InMemoryWebStorage }) as never;
+    const auth = await createCognitoAuth(
+      { authority: "https://i.example.test/p", clientId: "c", logoutUrl: "" },
+      "https://app.example.test",
+      load,
+    );
+    expect(scope.split(" ")).toContain("aws.cognito.signin.user.admin");
+    const idToken = `h.${btoa(JSON.stringify({ sub: "s-1", email: "ana@example.test" }))}.s`;
+    await auth.useTokens({ idToken, accessToken: "a", refreshToken: "r", expiresIn: 3600 });
+    const user = stored[0] as User;
+    expect(loaded[0]).toBe(user);
+    expect(user.args).toMatchObject({
+      access_token: "a",
+      refresh_token: "r",
+      token_type: "Bearer",
+    });
+    expect(user.args.profile).toEqual({ sub: "s-1", email: "ana@example.test" });
+    expect(Number(user.args.expires_at)).toBeGreaterThan(Date.now() / 1000 + 3500);
+  });
 });
 
 describe("helpers", () => {
@@ -99,9 +141,12 @@ describe("helpers", () => {
       licenceType: "FULL",
       governance: undefined,
       owner: false,
+      tenantCode: "T1",
       billing: undefined,
     });
-    expect(() => toSession(makeMe({ user: { ...me.user, licenseType: "ADMIN" } }))).toThrow(/ADMIN/);
+    expect(() => toSession(makeMe({ user: { ...me.user, licenseType: "ADMIN" } }))).toThrow(
+      /ADMIN/,
+    );
     // 009 T15, T17: governance passes through to remotes unchanged.
     const governance = {
       captureAtStart: "required",
@@ -113,7 +158,12 @@ describe("helpers", () => {
     } as const;
     expect(toSession(makeMe({ governance })).governance).toEqual(governance);
     // 009 T19: the Owner flag and the renewal state pass through too.
-    const billing = { expiresAt: "2027-02-01T00:00:00Z", paymentState: "ok", readOnly: false, notice: "Your plan renews on 1 Feb 2027." } as const;
+    const billing = {
+      expiresAt: "2027-02-01T00:00:00Z",
+      paymentState: "ok",
+      readOnly: false,
+      notice: "Your plan renews on 1 Feb 2027.",
+    } as const;
     const owned = toSession(makeMe({ user: { ...me.user, isOwner: true }, billing }));
     expect(owned.owner).toBe(true);
     expect(owned.billing).toEqual(billing);

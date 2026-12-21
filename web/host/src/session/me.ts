@@ -42,6 +42,7 @@ export function toSession(me: MeResponse): Session {
     licenceType: licence,
     governance: me.governance,
     owner: me.user.isOwner === true,
+    tenantCode: me.tenant.code,
     billing: me.billing,
   };
 }
