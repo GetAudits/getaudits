@@ -167,6 +167,7 @@ def _with_dates(filters: Filters, start: date, end: date) -> Filters:
         location_tag_ids=filters.location_tag_ids,
         fields=filters.fields,
         failed_only=filters.failed_only,
+        person_seen_ids=filters.person_seen_ids,
     )
 
 

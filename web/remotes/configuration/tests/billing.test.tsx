@@ -142,7 +142,23 @@ describe("Billing page", () => {
     await user.click(within(dialog).getByRole("button", { name: "Continue to payment" }));
     await screen.findByText(/Razorpay's checkout opened in a new tab/);
     expect(open).toHaveBeenCalledWith("https://checkout.example/sub_1", "_blank", "noopener");
+    // A blocked or closed tab can be reopened from the page (CodeAnt on #418).
+    expect(screen.getByRole("link", { name: "open the checkout" }).getAttribute("href")).toBe("https://checkout.example/sub_1");
     expect(platform.calls.find((c) => c.path === "/api/platform/billing/checkout")!.body).toEqual({ planCode: "standard", cycle: "monthly", fullLicences: 15 });
+  });
+
+  it("counts added licences from those in use when Full licences have no limit (CodeAnt on #418)", async () => {
+    const unlimited = billingBody({
+      seats: [
+        { licenceType: "FULL", used: 8, limit: null },
+        { licenceType: "LITE", used: 2, limit: null },
+        { licenceType: "GUEST", used: 0, limit: null },
+      ],
+    });
+    const { user } = setup(fakePlatform(unlimited));
+    await user.click(await screen.findByRole("button", { name: "Add licences" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add Full licences" });
+    expect(within(dialog).getByText(/13 Full licences on/)).toBeTruthy();
   });
 
   it("changes the plan in place when Razorpay can update the subscription", async () => {

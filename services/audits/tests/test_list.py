@@ -70,6 +70,10 @@ def test_list_shows_the_columns_and_hides_archived(api, tenant, in_tenant):
         "rating": "good",
         "failedCount": 0,
         "approvalStatus": "none",
+        "personSeenId": None,
+        "personSeenName": None,
+        "groupRef": None,
+        "groupName": None,
     }
     assert ids(listed(api, tenant, archived="true")) == [w["c"]]
 

@@ -53,6 +53,18 @@ const SCREENS: Screen[] = [
     Page: lazy(() => import("./departments/DepartmentsPage").then((m) => ({ default: m.DepartmentsPage }))),
   },
   {
+    path: "people-seen",
+    label: "People seen",
+    action: ACTIONS.personSeen.view,
+    Page: lazy(() => import("./people/PeopleSeenPage").then((m) => ({ default: m.PeopleSeenPage }))),
+  },
+  {
+    path: "group-audits",
+    label: "Group audits",
+    action: ACTIONS.groupAudit.view,
+    Page: lazy(() => import("./people/GroupAuditsPage").then((m) => ({ default: m.GroupAuditsPage }))),
+  },
+  {
     path: "custom-fields",
     label: "Custom fields",
     action: ACTIONS.customField.view,

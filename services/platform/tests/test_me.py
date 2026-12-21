@@ -79,6 +79,8 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
         "feat:workflows",  # 009 T1
         "feat:approvals",
         "feat:media",  # 009 T8
+        "feat:people_seen",  # 009 T21
+        "feat:group_audits",
     }
     company_scopes = ent["policies"]["feat:companies"]["actionScopes"]
     assert set(company_scopes) == set(COMPANY_ACTIONS)

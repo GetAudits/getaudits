@@ -133,6 +133,9 @@ class AuditFilters:
     status: str | None
     score_min: float | None
     score_max: float | None
+    # 009 T21 (FR-009-26, 28): the audits of one group start, and the person seen.
+    group_ref: str | None = None
+    person_seen_id: list[str] | None = None
 
 
 def audit_filters(
@@ -151,6 +154,8 @@ def audit_filters(
     status: Annotated[Literal["in_progress", "submitted"] | None, Query()] = None,
     score_min: Annotated[float | None, Query(alias="scoreMin", ge=0, le=100)] = None,
     score_max: Annotated[float | None, Query(alias="scoreMax", ge=0, le=100)] = None,
+    group_ref: Annotated[str | None, Query(alias="groupRef", pattern=r"^[0-9a-f]{32}$")] = None,
+    person_seen_id: Annotated[list[str] | None, Query(alias="personSeenId")] = None,
 ) -> AuditFilters:
     if date_from and date_to and date_to < date_from:
         raise ApiError(422, "invalid_range", "The end date is before the start date")
@@ -170,6 +175,8 @@ def audit_filters(
         status,
         score_min,
         score_max,
+        group_ref,
+        person_seen_id,
     )
 
 
@@ -198,11 +205,14 @@ def filter_sql(ctx: AuditsContext, f: AuditFilters) -> tuple[sql.Composable, lis
         ("checklist_id", f.checklist_id),
         ("location_id", f.location_id),
         ("auditor_id", f.auditor_id),
+        ("person_seen_id", f.person_seen_id),
     ):
         if values:
             add(f"a.{column}::text = ANY(%s::text[])", values)
     if f.department_id:
         add("a.department_ids && %s::text[]", f.department_id)
+    if f.group_ref:
+        add("a.group_ref = %s", f.group_ref)
     if f.version_number is not None:
         add("a.version_number = %s", f.version_number)
     if f.status:
@@ -347,7 +357,8 @@ async def list_audits(
             " a.checklist_name, a.version_number, a.department_ids, a.location_id,"
             " a.location_name, a.time_zone, a.audit_date, a.updated_at, a.auditor_id,"
             " a.auditor_name, a.status, a.archived, a.score, a.max_score, a.percentage,"
-            " a.failed_count, a.approval_status FROM audits.audits a WHERE {} ORDER BY {}"
+            " a.failed_count, a.approval_status, a.person_seen_id, a.person_seen_name,"
+            " a.group_ref, a.group_name FROM audits.audits a WHERE {} ORDER BY {}"
             " LIMIT %s OFFSET %s"
         ).format(condition, order),
         [*params, size, (page - 1) * size],
@@ -380,6 +391,10 @@ async def list_audits(
                 rating=rating(pct),
                 failed_count=r["failed_count"],
                 approval_status=r["approval_status"],
+                person_seen_id=r["person_seen_id"],
+                person_seen_name=r["person_seen_name"],
+                group_ref=r["group_ref"],
+                group_name=r["group_name"],
             )
         )
     return AuditPage(items=items, total=total, page=page, size=size)

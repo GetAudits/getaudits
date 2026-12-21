@@ -296,6 +296,10 @@ export type Header = {
      */
     companyName: string;
     /**
+     * Groupname
+     */
+    groupName?: string | null;
+    /**
      * Locationcode
      */
     locationCode: string;
@@ -303,6 +307,10 @@ export type Header = {
      * Locationname
      */
     locationName: string;
+    /**
+     * Personseenname
+     */
+    personSeenName?: string | null;
     /**
      * Submittedat
      */

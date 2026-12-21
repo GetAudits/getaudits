@@ -67,6 +67,8 @@ class StartIn(_Strict):
         default_factory=list
     )
     occurrence_id: Id | None = None
+    # 009 T21 (FR-009-26): who was seen, when the checklist asks.
+    person_seen_id: Id | None = None
 
 
 class AnswerChange(_Strict):
@@ -105,6 +107,8 @@ class StartableChecklist(_Camel):
     tag_ids: list[str]
     version_id: str
     version_number: int
+    # 009 T21 (FR-009-26): whether starting asks for the person seen.
+    person_seen: Literal["off", "optional", "required"] = "off"
 
 
 AttachmentKind = Literal["photo", "file"]
@@ -202,6 +206,12 @@ class AuditOut(_Camel):
     # 009 T15 (FR-009-19): where the audit was started and submitted, when captured.
     start_position: Position | None = None
     submit_position: Position | None = None
+    # 009 T21 (FR-009-26, 28).
+    person_seen_id: str | None = None
+    person_seen_name: str | None = None
+    group_id: str | None = None
+    group_ref: str | None = None
+    group_name: str | None = None
     content: dict[str, Any]
     attachments: list[AttachmentOut] = []
 
@@ -236,6 +246,11 @@ class AuditRow(_Camel):
     rating: Rating
     failed_count: int
     approval_status: ApprovalStatus = "none"
+    # 009 T21 (FR-009-26, 28).
+    person_seen_id: str | None = None
+    person_seen_name: str | None = None
+    group_ref: str | None = None
+    group_name: str | None = None
 
 
 class AuditPage(_Camel):
@@ -294,3 +309,100 @@ class FilterOptionsOut(_Camel):
     locations: list[Named]
     auditors: list[Named]
     department_ids: list[str]
+
+
+# 009 T21 (FR-009-25, 27, 28; plan A13): people seen and group audits.
+ShortName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Ids = Annotated[list[Id], Field(max_length=500)]
+
+
+class PersonSeenIn(_Strict):
+    name: ShortName
+    reference: Annotated[str, StringConstraints(strip_whitespace=True, max_length=50)] = ""
+    role: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] = ""
+    # Empty means every location.
+    location_ids: Ids = Field(default_factory=list)
+
+
+class PersonSeenOut(_Camel):
+    id: str
+    name: str
+    reference: str
+    role: str
+    location_ids: list[str]
+    archived: bool
+    updated_at: datetime
+
+
+class PersonSeenPage(_Camel):
+    items: list[PersonSeenOut]
+    total: int
+    page: int
+    size: int
+
+
+class GroupAuditIn(_Strict):
+    name: ShortName
+    # In the order they are started and shown; 2 to 10, each once.
+    checklist_ids: Annotated[list[Id], Field(min_length=2, max_length=10)]
+    location_ids: Ids = Field(default_factory=list)
+
+
+class GroupChecklist(_Camel):
+    id: str
+    name: str
+    # False when the checklist is no longer published or in use: the group cannot start.
+    available: bool
+    person_seen: Literal["off", "optional", "required"] = "off"
+
+
+class GroupAuditOut(_Camel):
+    id: str
+    name: str
+    checklists: list[GroupChecklist]
+    location_ids: list[str]
+    archived: bool
+    updated_at: datetime
+
+
+class GroupAuditPage(_Camel):
+    items: list[GroupAuditOut]
+    total: int
+    page: int
+    size: int
+
+
+class GroupStartIn(_Strict):
+    company_id: Id
+    company_name: Name
+    location: Location
+    audit_date: date | None = None
+    position: Position | None = None
+    setup: Annotated[list[SetupAnswer], Field(max_length=MAX_SETUP_FIELDS)] = Field(
+        default_factory=list
+    )
+    # Recorded on each checklist of the group that asks for it.
+    person_seen_id: Id | None = None
+
+
+class GroupRunAudit(_Camel):
+    id: str
+    report_no: str
+    checklist_id: str
+    checklist_name: str
+    status: Status
+    archived: bool
+    percentage: float | None
+
+
+class GroupRunOut(_Camel):
+    """The audits of one group start, in the group's order (FR-009-28)."""
+
+    group_ref: str
+    group_id: str
+    group_name: str
+    location_name: str
+    audit_date: date
+    audits: list[GroupRunAudit]
+    # True when every audit that is not archived is submitted.
+    done: bool

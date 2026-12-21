@@ -496,6 +496,21 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
               draft.edit((c) => setKind(c, kind));
             }}
           />
+          <SelectField
+            label="Person seen"
+            hint="Starting an audit asks who was seen, from the people seen at that location. It shows on the audit, the report and in analytics."
+            value={content.personSeen ?? "off"}
+            disabled={!editable}
+            options={[
+              { value: "off", label: "Do not ask" },
+              { value: "optional", label: "Ask, optional" },
+              { value: "required", label: "Ask, required" },
+            ]}
+            onChange={(e) => {
+              const personSeen = e.target.value as "off" | "optional" | "required";
+              draft.edit((c) => ({ ...c, personSeen }));
+            }}
+          />
           <dl className="ga-details">
             <dt>Description</dt>
             <dd>{checklist.description || "No description"}</dd>

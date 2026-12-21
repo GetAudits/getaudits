@@ -198,6 +198,9 @@ class Content(_Model):
     scoring: bool = True
     # 007 FR-007-34: an incident checklist records incidents through the audit flow.
     kind: Literal["audit", "incident"] = "audit"
+    # 009 FR-009-26 (plan A13): whether starting an audit asks who was seen; content saved before
+    # it reads as off.
+    person_seen: Literal["off", "optional", "required"] = "off"
     pages: Annotated[list[Page], Field(max_length=MAX_PAGES)] = Field(default_factory=list)
 
     @model_validator(mode="after")

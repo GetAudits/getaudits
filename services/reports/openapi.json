@@ -489,6 +489,17 @@
             "title": "Companyname",
             "type": "string"
           },
+          "groupName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groupname"
+          },
           "locationCode": {
             "title": "Locationcode",
             "type": "string"
@@ -496,6 +507,17 @@
           "locationName": {
             "title": "Locationname",
             "type": "string"
+          },
+          "personSeenName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personseenname"
           },
           "submittedAt": {
             "format": "date-time",

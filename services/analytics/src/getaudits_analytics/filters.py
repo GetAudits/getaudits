@@ -9,7 +9,8 @@ Filters travel in the page address as query parameters, so a filtered page can b
 - `company`, `checklist`, `location`, `locationTag`: ids, repeated for several (any of them);
 - `field`: `<custom field id>:<value>`, repeated; values of one field match any of them, and
   different fields must all match;
-- `failedOnly`: `true` for audits with at least one failed answer (the recording's "Auto Fail").
+- `failedOnly`: `true` for audits with at least one failed answer (the recording's "Auto Fail");
+- `personSeen`: ids of people seen, repeated for several (009 FR-009-26).
 """
 
 from __future__ import annotations
@@ -49,6 +50,7 @@ class Filters:
     location_tag_ids: tuple[str, ...] = ()
     fields: tuple[FieldFilter, ...] = ()
     failed_only: bool = False
+    person_seen_ids: tuple[str, ...] = ()
 
 
 def _refuse(message: str) -> ApiError:
@@ -119,6 +121,7 @@ def parse_filters(query: Mapping[str, Sequence[str]], today: date) -> Filters:
         location_tag_ids=_ids(query.get("locationTag") or [], "locationTag"),
         fields=_fields(query.get("field") or []),
         failed_only=_TRUE.get((failed or "false").lower(), False),
+        person_seen_ids=_ids(query.get("personSeen") or [], "personSeen"),
     )
 
 

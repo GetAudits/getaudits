@@ -1,7 +1,6 @@
 import { useHost } from "@getaudits/host-contract";
 import {
   Button,
-  Checkbox,
   EmptyState,
   ErrorPanel,
   FormErrors,
@@ -16,23 +15,29 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useAuditsClient, usePlatformClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
-import { startableApiAuditsChecklistsStartableGet, startAuditApiAuditsAuditsPost } from "../api/generated/audits/sdk.gen";
+import {
+  peopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGet,
+  startableApiAuditsChecklistsStartableGet,
+  startAuditApiAuditsAuditsPost,
+} from "../api/generated/audits/sdk.gen";
+import type { PersonSeenOut } from "../api/generated/audits/types.gen";
 import type { AuditPicksOut } from "../api/generated/platform/types.gen";
 import { auditPicksApiPlatformAuditPicksGet, auditSetupApiPlatformAuditSetupGet } from "../api/generated/platform/sdk.gen";
 import { governanceOf, positionFor } from "../shared/governance";
+import { SetupInput } from "./SetupInput";
 import { useDepartments } from "../shared/useDepartments";
 import {
   checklistsFor,
   choicesFromLink,
   groupByDepartment,
   locationsFor,
+  personSeenProblem,
   setupDefault,
   setupErrors,
   startBody,
   todayIn,
   type Mode,
   type SetupField,
-  type SetupValue,
   type StartableChecklist,
   type StartChoices,
 } from "./startModel";
@@ -46,67 +51,6 @@ function savedDraft(): Partial<StartChoices> {
   } catch {
     return {};
   }
-}
-
-function SetupInput({
-  field,
-  value,
-  error,
-  onChange,
-}: {
-  field: SetupField;
-  value: SetupValue | undefined;
-  error?: string;
-  onChange: (value: SetupValue) => void;
-}) {
-  const label = field.displayName || field.fieldName;
-  if (field.fieldType === "single_choice") {
-    return (
-      <SelectField
-        label={label}
-        required={field.mandatory}
-        placeholder="Choose"
-        value={typeof value === "string" ? value : ""}
-        options={field.options.map((o) => ({ value: o, label: o }))}
-        error={error}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    );
-  }
-  if (field.fieldType === "multi_choice") {
-    const chosen = Array.isArray(value) ? value : [];
-    return (
-      <fieldset className="ga-audits-setup__group">
-        <legend>
-          {label}
-          {field.mandatory ? " (required)" : ""}
-        </legend>
-        {field.options.map((o) => (
-          <Checkbox
-            key={o}
-            label={o}
-            checked={chosen.includes(o)}
-            onChange={(e) => onChange(e.target.checked ? [...chosen, o] : chosen.filter((c) => c !== o))}
-          />
-        ))}
-        {error ? (
-          <p className="ga-field__error" role="alert">
-            {error}
-          </p>
-        ) : null}
-      </fieldset>
-    );
-  }
-  return (
-    <TextField
-      label={label}
-      required={field.mandatory}
-      type={field.fieldType === "number" ? "number" : field.fieldType === "email" ? "email" : "text"}
-      value={typeof value === "string" ? value : ""}
-      error={error}
-      onChange={(e) => onChange(e.target.value)}
-    />
-  );
 }
 
 export type StartPageProps = { root: string };
@@ -131,6 +75,7 @@ export function StartPage({ root }: StartPageProps) {
       auditorId: host.session.userId,
       setup: {},
       occurrenceId: "",
+      personSeenId: "",
     };
     // A link from a schedule occurrence starts fresh; otherwise pick up where the user left off.
     return link.occurrenceId ? { ...base, ...link } : { ...base, ...savedDraft(), ...link };
@@ -138,6 +83,7 @@ export function StartPage({ root }: StartPageProps) {
   const [picks, setPicks] = useState<AuditPicksOut | null>(null);
   const [checklists, setChecklists] = useState<StartableChecklist[] | null>(null);
   const [fields, setFields] = useState<SetupField[]>([]);
+  const [people, setPeople] = useState<PersonSeenOut[] | null>(null);
   const [loadError, setLoadError] = useState<ApiProblem | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
@@ -209,6 +155,22 @@ export function StartPage({ root }: StartPageProps) {
     return () => abort.abort();
   }, [platform, location, checklist]);
 
+  // 009 FR-009-26: people seen at the location, when the checklist asks for one.
+  const asksPerson = checklist?.personSeen === "optional" || checklist?.personSeen === "required";
+  useEffect(() => {
+    if (!location || !asksPerson) {
+      setPeople(null);
+      return;
+    }
+    const abort = new AbortController();
+    unwrap(
+      peopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGet({ client: audits, signal: abort.signal, path: { location_id: location.id } }),
+    ).then(setPeople, (err) => {
+      if (!isAbort(err)) setLoadError(problemOf(err));
+    });
+    return () => abort.abort();
+  }, [audits, location, asksPerson]);
+
   const locationOptions = useMemo(
     () => (picks ? locationsFor(choices.mode === "checklist" ? checklist : undefined, picks.locations, rules) : []),
     [picks, choices.mode, checklist, rules],
@@ -231,6 +193,8 @@ export function StartPage({ root }: StartPageProps) {
   if (!checklist) problems.push({ message: "Choose a checklist" });
   if (notAvailable) problems.push({ message: notAvailable });
   if (!auditor) problems.push({ message: "Choose an auditor" });
+  const personProblem = asksPerson && people ? personSeenProblem(checklist?.personSeen, choices.personSeenId, people) : null;
+  if (personProblem) problems.push({ message: personProblem });
   for (const message of Object.values(errors)) problems.push({ message });
 
   const start = async () => {
@@ -244,7 +208,10 @@ export function StartPage({ root }: StartPageProps) {
       const audit = await unwrap(
         startAuditApiAuditsAuditsPost({
           client: audits,
-          body: { ...startBody(choices, { companyName: company.name, location, auditorName: auditor.name, fields }), ...(position ? { position } : {}) },
+          body: {
+            ...startBody(asksPerson ? choices : { ...choices, personSeenId: "" }, { companyName: company.name, location, auditorName: auditor.name, fields }),
+            ...(position ? { position } : {}),
+          },
         }),
       );
       sessionStorage.removeItem(DRAFT_KEY);
@@ -272,7 +239,7 @@ export function StartPage({ root }: StartPageProps) {
       placeholder={locationOptions.length ? "Choose a location" : "No locations available"}
       value={choices.locationId}
       options={locationOptions.map((l) => ({ value: l.id, label: l.code ? `${l.name} (${l.code})` : l.name }))}
-      onChange={(e) => set({ locationId: e.target.value })}
+      onChange={(e) => set({ locationId: e.target.value, personSeenId: "" })}
     />
   );
 
@@ -313,7 +280,14 @@ export function StartPage({ root }: StartPageProps) {
 
   return (
     <>
-      <PageHeader title="Start a new audit" actions={<Link to={root}>Back to audits</Link>} />
+      <PageHeader
+        title="Start a new audit"
+        actions={
+          <>
+            <Link to={`${root}start-group`}>Start a group audit</Link> <Link to={root}>Back to audits</Link>
+          </>
+        }
+      />
       <div role="group" aria-label="Start mode" className="ga-audits-tabs">
         {modes.map((m) => (
           <button key={m.key} type="button" className="ga-audits-tabs__tab" aria-pressed={choices.mode === m.key} onClick={() => set({ mode: m.key })}>
@@ -337,7 +311,7 @@ export function StartPage({ root }: StartPageProps) {
           required
           value={choices.companyId}
           options={host.companies.map((c) => ({ value: c.id, label: c.name }))}
-          onChange={(e) => set({ companyId: e.target.value, locationId: "", auditorId: host.session.userId })}
+          onChange={(e) => set({ companyId: e.target.value, locationId: "", auditorId: host.session.userId, personSeenId: "" })}
         />
         {choices.mode === "location" ? locationField : checklistField}
         {choices.mode === "location" ? checklistField : locationField}
@@ -357,6 +331,21 @@ export function StartPage({ root }: StartPageProps) {
           options={picks.users.map((u) => ({ value: u.id, label: u.name }))}
           onChange={(e) => set({ auditorId: e.target.value })}
         />
+        {asksPerson ? (
+          people === null ? (
+            <Spinner label="Loading people seen" />
+          ) : (
+            <SelectField
+              label="Person seen"
+              required={checklist?.personSeen === "required"}
+              placeholder={people.length ? (checklist?.personSeen === "required" ? "Choose a person" : "No one") : "No people seen at this location"}
+              value={choices.personSeenId}
+              options={people.map((p) => ({ value: p.id, label: p.role ? `${p.name} (${p.role})` : p.name }))}
+              error={shown && personProblem ? personProblem : undefined}
+              onChange={(e) => set({ personSeenId: e.target.value })}
+            />
+          )
+        ) : null}
         {fields.length ? (
           <fieldset className="ga-audits-setup">
             <legend>Setup</legend>

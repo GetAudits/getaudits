@@ -93,10 +93,53 @@ export const SETUP_FIELDS = [
   { id: SHIFT_FIELD, fieldName: "shift", displayName: null, fieldType: "single_choice", options: ["Day", "Night"], defaultValue: "Day", mandatory: false },
 ];
 
+/** 009 T22: people seen, a group audit and one start of it (FR-009-25 to 28). */
+export const ANA = hex(61);
+export const BEN = hex(62);
+export const PEOPLE = [
+  { id: ANA, name: "Ana Diaz", reference: "S-1", role: "Chef", locationIds: [LONDON], archived: false, updatedAt: "2026-12-01T09:00:00Z" },
+  { id: BEN, name: "Ben Ross", reference: "", role: "", locationIds: [], archived: false, updatedAt: "2026-12-01T09:00:00Z" },
+];
+export const ROUND = hex(91);
+export const GROUP_REF = hex(95);
+export const GROUPS = [
+  {
+    id: ROUND,
+    name: "Morning round",
+    checklists: [
+      { id: SAFETY, name: "Fire Safety", available: true, personSeen: "optional" as const },
+      { id: FOOD, name: "Food Hygiene", available: true, personSeen: "off" as const },
+    ],
+    locationIds: [LONDON],
+    archived: false,
+    updatedAt: "2026-12-01T09:00:00Z",
+  },
+];
+export function groupRun(submitted: number) {
+  return {
+    groupRef: GROUP_REF,
+    groupId: ROUND,
+    groupName: "Morning round",
+    locationName: "London site",
+    auditDate: "2026-12-21",
+    done: submitted >= 2,
+    audits: [
+      { id: hex(2101), reportNo: "R-0101", checklistId: SAFETY, checklistName: "Fire Safety", status: submitted >= 1 ? "submitted" : "in_progress", archived: false, percentage: submitted >= 1 ? 92.4 : null },
+      { id: hex(2102), reportNo: "R-0102", checklistId: FOOD, checklistName: "Food Hygiene", status: submitted >= 2 ? "submitted" : "in_progress", archived: false, percentage: submitted >= 2 ? 80 : null },
+    ],
+  };
+}
+
 /** A fake of the audits service (and the platform picks and lookups) behind the host's API client. */
 export function fakeAudits(
   initial: AuditRow[],
-  options: { picks?: typeof PICKS; audit?: Record<string, unknown>; views?: ViewOut[] } = {},
+  options: {
+    picks?: typeof PICKS;
+    audit?: Record<string, unknown>;
+    views?: ViewOut[];
+    startable?: Record<string, unknown>[];
+    submittedInRun?: number;
+  } = {},
 ) {
   const rows = structuredClone(initial);
   const views: ViewOut[] = structuredClone(options.views ?? []);
@@ -217,7 +260,15 @@ export function fakeAudits(
       return json(200, { tags: [], departments: [{ id: DEPT, name: "Kitchen" }] });
     }
     if (method === "GET" && path === "/api/audits/audits/filters") return json(200, FILTERS);
-    if (method === "GET" && path === "/api/audits/checklists/startable") return json(200, STARTABLE);
+    if (method === "GET" && path === "/api/audits/checklists/startable") return json(200, options.startable ?? STARTABLE);
+    const at = path.match(/^\/api\/audits\/people-seen\/at-location\/([0-9a-f]{32})$/);
+    if (method === "GET" && at) return json(200, PEOPLE.filter((p) => !p.locationIds.length || p.locationIds.includes(at[1]!)));
+    if (method === "GET" && path === "/api/audits/group-audits/startable") {
+      const where = query.get("locationId") ?? "";
+      return json(200, GROUPS.filter((g) => !g.locationIds.length || g.locationIds.includes(where)));
+    }
+    if (method === "POST" && path === `/api/audits/group-audits/${ROUND}/start`) return json(201, groupRun(0));
+    if (method === "GET" && path === `/api/audits/group-runs/${GROUP_REF}`) return json(200, groupRun(options.submittedInRun ?? 0));
     if (method === "GET" && path === "/api/platform/audit-picks") {
       return json(200, query.get("companyId") === CO_A ? (options.picks ?? PICKS) : { locations: [], users: [], rules: [] });
     }

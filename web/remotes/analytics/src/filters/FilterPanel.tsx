@@ -177,6 +177,9 @@ export function FilterPanel() {
               <MultiPick label="Location tag" choices={data.locationTags} chosen={draft.locationTag} onChange={set("locationTag")} />
             ) : null}
             {tagsDown ? <p className="an-notice">Location tags could not be loaded. Chosen tags still apply.</p> : null}
+            {data.peopleSeen?.length || draft.personSeen.length ? (
+              <MultiPick label="Person seen" choices={data.peopleSeen ?? []} chosen={draft.personSeen} onChange={set("personSeen")} />
+            ) : null}
             <FieldPick options={data} chosen={draft.field} onChange={set("field")} />
           </>
         ) : null}

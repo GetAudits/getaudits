@@ -268,6 +268,56 @@ def test_a_subscription_razorpay_cannot_change_gets_a_new_checkout_and_is_replac
     assert billing.calls[-1] == ("cancel", {"id": old})
 
 
+def test_a_late_webhook_for_a_replaced_subscription_changes_nothing(
+    api, tenants, billing, migrated_db
+):
+    # CodeAnt on #418: a delayed activation of the old subscription must not take the plan back.
+    t = tenants["a"]
+    checkout(api, t, 2)
+    old = billing.calls[0][1]["id"]
+    hook(api, "subscription.activated", entity(old, t, quantity=2, current_end=1_950_000_000))
+    billing.update_error = ProviderError(
+        400, "BAD_REQUEST_ERROR", "UPI subscriptions cannot change"
+    )
+    checkout(api, t, 4)
+    new = billing.calls[-1][1]["id"]
+    hook(api, "subscription.activated", entity(new, t, quantity=4, current_end=1_960_000_000))
+    with migrated_db.admin() as conn:
+        before = conn.execute(
+            "SELECT subscription_id, expires_at FROM platform.tenant_plans WHERE tenant_id = %s",
+            (t["tenant_id"],),
+        ).fetchone()
+    late = hook(api, "subscription.charged", entity(old, t, quantity=2, current_end=1_990_000_000))
+    assert late.status_code == 200, late.text
+    with migrated_db.admin() as conn:
+        after = conn.execute(
+            "SELECT subscription_id, expires_at FROM platform.tenant_plans WHERE tenant_id = %s",
+            (t["tenant_id"],),
+        ).fetchone()
+    assert after == before
+    assert seats(migrated_db, t["tenant_id"])["FULL"] == 4
+    assert billing.calls[-1] == ("cancel", {"id": old})
+
+
+def test_a_new_subscription_never_moves_the_expiry_back(api, tenants, billing, migrated_db):
+    t = tenants["a"]
+    checkout(api, t, 2)
+    old = billing.calls[0][1]["id"]
+    hook(api, "subscription.activated", entity(old, t, quantity=2, current_end=1_990_000_000))
+    billing.update_error = ProviderError(400, "BAD_REQUEST_ERROR", "eMandate")
+    checkout(api, t, 3)
+    new = billing.calls[-1][1]["id"]
+    hook(api, "subscription.activated", entity(new, t, quantity=3, current_end=1_900_000_000))
+    with migrated_db.admin() as conn:
+        expires = conn.execute(
+            "SELECT extract(epoch FROM expires_at)::bigint FROM platform.tenant_plans"
+            " WHERE tenant_id = %s",
+            (t["tenant_id"],),
+        ).fetchone()[0]
+    assert expires == 1_990_000_000
+    assert seats(migrated_db, t["tenant_id"])["FULL"] == 3
+
+
 def test_a_failed_cancel_is_left_for_support_in_the_activity_log(
     api, tenants, billing, migrated_db
 ):

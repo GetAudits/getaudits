@@ -200,6 +200,10 @@ export type Content = {
      */
     pages?: Array<Page>;
     /**
+     * Personseen
+     */
+    personSeen?: 'off' | 'optional' | 'required';
+    /**
      * Scoring
      */
     scoring?: boolean;

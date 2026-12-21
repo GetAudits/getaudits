@@ -182,6 +182,10 @@ MODULE_ROWS: tuple[Row, ...] = (
         "media",
         ceiling={"FULL": "full", "LITE": "read", "GUEST": "off"},
     ),
+    # 009 T21 (FR-009-25, 27): the lists of people seen and group audits are set up by Full
+    # users in Configuration; starting audits with them needs only the audits row.
+    Row("feat:people_seen", "person_seen", "People seen", "audits"),
+    Row("feat:group_audits", "group_audit", "Group audits", "audits"),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -222,7 +226,8 @@ def ceiling_grants(tier: str) -> dict[str, tuple[str, ...]]:
 SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "forms": ("feat:checklists",),
     "schedules": ("feat:schedules",),  # 004 plan A7
-    "audits": ("feat:audits",),  # 005 plan A7
+    # 005 plan A7; 009 T21: people seen and group audits live in the audits service.
+    "audits": ("feat:audits", "feat:people_seen", "feat:group_audits"),
     "actions": ("feat:actions", "feat:action_settings"),  # 006 plan A22
     "reports": ("feat:reports", "feat:distribution"),
     # 006 T24: distribution rules live in the notifications service, which sends them.

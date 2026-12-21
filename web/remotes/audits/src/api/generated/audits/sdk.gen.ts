@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ActivityApiAuditsAuditsAuditIdActivityGetData, ActivityApiAuditsAuditsAuditIdActivityGetErrors, ActivityApiAuditsAuditsAuditIdActivityGetResponses, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostData, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostErrors, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostResponses, ArchiveApiAuditsAuditsAuditIdArchivePostData, ArchiveApiAuditsAuditsAuditIdArchivePostErrors, ArchiveApiAuditsAuditsAuditIdArchivePostResponses, ArchiveViewApiAuditsViewsViewIdArchivePostData, ArchiveViewApiAuditsViewsViewIdArchivePostErrors, ArchiveViewApiAuditsViewsViewIdArchivePostResponses, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetData, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetErrors, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetResponses, CancelApiAuditsAuditsAuditIdCancelPostData, CancelApiAuditsAuditsAuditIdCancelPostErrors, CancelApiAuditsAuditsAuditIdCancelPostResponses, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostData, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostErrors, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostResponses, CreateViewApiAuditsViewsPostData, CreateViewApiAuditsViewsPostErrors, CreateViewApiAuditsViewsPostResponses, ExportAuditsApiAuditsAuditsExportGetData, ExportAuditsApiAuditsAuditsExportGetErrors, ExportAuditsApiAuditsAuditsExportGetResponses, FilterOptionsApiAuditsAuditsFiltersGetData, FilterOptionsApiAuditsAuditsFiltersGetResponses, GetAuditApiAuditsAuditsAuditIdGetData, GetAuditApiAuditsAuditsAuditIdGetErrors, GetAuditApiAuditsAuditsAuditIdGetResponses, HealthApiAuditsHealthGetData, HealthApiAuditsHealthGetResponses, ListAuditsApiAuditsAuditsGetData, ListAuditsApiAuditsAuditsGetErrors, ListAuditsApiAuditsAuditsGetResponses, ListViewsApiAuditsViewsGetData, ListViewsApiAuditsViewsGetErrors, ListViewsApiAuditsViewsGetResponses, MeApiAuditsMeGetData, MeApiAuditsMeGetResponses, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostData, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostErrors, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostResponses, ReopenApiAuditsAuditsAuditIdReopenPostData, ReopenApiAuditsAuditsAuditIdReopenPostErrors, ReopenApiAuditsAuditsAuditIdReopenPostResponses, RestoreApiAuditsAuditsAuditIdRestorePostData, RestoreApiAuditsAuditsAuditIdRestorePostErrors, RestoreApiAuditsAuditsAuditIdRestorePostResponses, SaveAnswersApiAuditsAuditsAuditIdAnswersPutData, SaveAnswersApiAuditsAuditsAuditIdAnswersPutErrors, SaveAnswersApiAuditsAuditsAuditIdAnswersPutResponses, StartableApiAuditsChecklistsStartableGetData, StartableApiAuditsChecklistsStartableGetResponses, StartAuditApiAuditsAuditsPostData, StartAuditApiAuditsAuditsPostErrors, StartAuditApiAuditsAuditsPostResponses, SubmitApiAuditsAuditsAuditIdSubmitPostData, SubmitApiAuditsAuditsAuditIdSubmitPostErrors, SubmitApiAuditsAuditsAuditIdSubmitPostResponses, UpdateViewApiAuditsViewsViewIdPutData, UpdateViewApiAuditsViewsViewIdPutErrors, UpdateViewApiAuditsViewsViewIdPutResponses } from './types.gen';
+import type { ActivityApiAuditsAuditsAuditIdActivityGetData, ActivityApiAuditsAuditsAuditIdActivityGetErrors, ActivityApiAuditsAuditsAuditIdActivityGetResponses, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostData, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostErrors, AddAttachmentApiAuditsAuditsAuditIdAttachmentsPostResponses, AddGroupApiAuditsGroupAuditsPostData, AddGroupApiAuditsGroupAuditsPostErrors, AddGroupApiAuditsGroupAuditsPostResponses, AddPersonApiAuditsPeopleSeenPostData, AddPersonApiAuditsPeopleSeenPostErrors, AddPersonApiAuditsPeopleSeenPostResponses, ArchiveApiAuditsAuditsAuditIdArchivePostData, ArchiveApiAuditsAuditsAuditIdArchivePostErrors, ArchiveApiAuditsAuditsAuditIdArchivePostResponses, ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostData, ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostErrors, ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostResponses, ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostData, ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostErrors, ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostResponses, ArchiveViewApiAuditsViewsViewIdArchivePostData, ArchiveViewApiAuditsViewsViewIdArchivePostErrors, ArchiveViewApiAuditsViewsViewIdArchivePostResponses, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetData, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetErrors, AttachmentLinkApiAuditsAttachmentsAttachmentIdLinkGetResponses, CancelApiAuditsAuditsAuditIdCancelPostData, CancelApiAuditsAuditsAuditIdCancelPostErrors, CancelApiAuditsAuditsAuditIdCancelPostResponses, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostData, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostErrors, CompleteAttachmentApiAuditsAttachmentsAttachmentIdCompletePostResponses, CreateViewApiAuditsViewsPostData, CreateViewApiAuditsViewsPostErrors, CreateViewApiAuditsViewsPostResponses, EditGroupApiAuditsGroupAuditsGroupIdPutData, EditGroupApiAuditsGroupAuditsGroupIdPutErrors, EditGroupApiAuditsGroupAuditsGroupIdPutResponses, EditPersonApiAuditsPeopleSeenPersonIdPutData, EditPersonApiAuditsPeopleSeenPersonIdPutErrors, EditPersonApiAuditsPeopleSeenPersonIdPutResponses, ExportAuditsApiAuditsAuditsExportGetData, ExportAuditsApiAuditsAuditsExportGetErrors, ExportAuditsApiAuditsAuditsExportGetResponses, FilterOptionsApiAuditsAuditsFiltersGetData, FilterOptionsApiAuditsAuditsFiltersGetResponses, GetAuditApiAuditsAuditsAuditIdGetData, GetAuditApiAuditsAuditsAuditIdGetErrors, GetAuditApiAuditsAuditsAuditIdGetResponses, GroupRunApiAuditsGroupRunsGroupRefGetData, GroupRunApiAuditsGroupRunsGroupRefGetErrors, GroupRunApiAuditsGroupRunsGroupRefGetResponses, HealthApiAuditsHealthGetData, HealthApiAuditsHealthGetResponses, ListAuditsApiAuditsAuditsGetData, ListAuditsApiAuditsAuditsGetErrors, ListAuditsApiAuditsAuditsGetResponses, ListGroupsApiAuditsGroupAuditsGetData, ListGroupsApiAuditsGroupAuditsGetErrors, ListGroupsApiAuditsGroupAuditsGetResponses, ListPeopleApiAuditsPeopleSeenGetData, ListPeopleApiAuditsPeopleSeenGetErrors, ListPeopleApiAuditsPeopleSeenGetResponses, ListViewsApiAuditsViewsGetData, ListViewsApiAuditsViewsGetErrors, ListViewsApiAuditsViewsGetResponses, MeApiAuditsMeGetData, MeApiAuditsMeGetResponses, PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetData, PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetErrors, PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetResponses, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostData, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostErrors, RemoveAttachmentApiAuditsAttachmentsAttachmentIdRemovePostResponses, ReopenApiAuditsAuditsAuditIdReopenPostData, ReopenApiAuditsAuditsAuditIdReopenPostErrors, ReopenApiAuditsAuditsAuditIdReopenPostResponses, RestoreApiAuditsAuditsAuditIdRestorePostData, RestoreApiAuditsAuditsAuditIdRestorePostErrors, RestoreApiAuditsAuditsAuditIdRestorePostResponses, RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostData, RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostErrors, RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostResponses, RestorePersonApiAuditsPeopleSeenPersonIdRestorePostData, RestorePersonApiAuditsPeopleSeenPersonIdRestorePostErrors, RestorePersonApiAuditsPeopleSeenPersonIdRestorePostResponses, SaveAnswersApiAuditsAuditsAuditIdAnswersPutData, SaveAnswersApiAuditsAuditsAuditIdAnswersPutErrors, SaveAnswersApiAuditsAuditsAuditIdAnswersPutResponses, StartableApiAuditsChecklistsStartableGetData, StartableApiAuditsChecklistsStartableGetResponses, StartableGroupsApiAuditsGroupAuditsStartableGetData, StartableGroupsApiAuditsGroupAuditsStartableGetErrors, StartableGroupsApiAuditsGroupAuditsStartableGetResponses, StartAuditApiAuditsAuditsPostData, StartAuditApiAuditsAuditsPostErrors, StartAuditApiAuditsAuditsPostResponses, StartGroupApiAuditsGroupAuditsGroupIdStartPostData, StartGroupApiAuditsGroupAuditsGroupIdStartPostErrors, StartGroupApiAuditsGroupAuditsGroupIdStartPostResponses, SubmitApiAuditsAuditsAuditIdSubmitPostData, SubmitApiAuditsAuditsAuditIdSubmitPostErrors, SubmitApiAuditsAuditsAuditIdSubmitPostResponses, UpdateViewApiAuditsViewsViewIdPutData, UpdateViewApiAuditsViewsViewIdPutErrors, UpdateViewApiAuditsViewsViewIdPutResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -146,6 +146,67 @@ export const submitApiAuditsAuditsAuditIdSubmitPost = <ThrowOnError extends bool
 export const startableApiAuditsChecklistsStartableGet = <ThrowOnError extends boolean = false>(options?: Options<StartableApiAuditsChecklistsStartableGetData, ThrowOnError>): RequestResult<StartableApiAuditsChecklistsStartableGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<StartableApiAuditsChecklistsStartableGetResponses, unknown, ThrowOnError>({ url: '/api/audits/checklists/startable', ...options });
 
 /**
+ * Group audits, searched by name (FR-009-27)
+ */
+export const listGroupsApiAuditsGroupAuditsGet = <ThrowOnError extends boolean = false>(options?: Options<ListGroupsApiAuditsGroupAuditsGetData, ThrowOnError>): RequestResult<ListGroupsApiAuditsGroupAuditsGetResponses, ListGroupsApiAuditsGroupAuditsGetErrors, ThrowOnError> => (options?.client ?? client).get<ListGroupsApiAuditsGroupAuditsGetResponses, ListGroupsApiAuditsGroupAuditsGetErrors, ThrowOnError>({ url: '/api/audits/group-audits', ...options });
+
+/**
+ * Add a group audit of 2 to 10 published checklists (FR-009-27)
+ */
+export const addGroupApiAuditsGroupAuditsPost = <ThrowOnError extends boolean = false>(options: Options<AddGroupApiAuditsGroupAuditsPostData, ThrowOnError>): RequestResult<AddGroupApiAuditsGroupAuditsPostResponses, AddGroupApiAuditsGroupAuditsPostErrors, ThrowOnError> => (options.client ?? client).post<AddGroupApiAuditsGroupAuditsPostResponses, AddGroupApiAuditsGroupAuditsPostErrors, ThrowOnError>({
+    url: '/api/audits/group-audits',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Active group audits the caller can start at this location (FR-009-28)
+ */
+export const startableGroupsApiAuditsGroupAuditsStartableGet = <ThrowOnError extends boolean = false>(options: Options<StartableGroupsApiAuditsGroupAuditsStartableGetData, ThrowOnError>): RequestResult<StartableGroupsApiAuditsGroupAuditsStartableGetResponses, StartableGroupsApiAuditsGroupAuditsStartableGetErrors, ThrowOnError> => (options.client ?? client).get<StartableGroupsApiAuditsGroupAuditsStartableGetResponses, StartableGroupsApiAuditsGroupAuditsStartableGetErrors, ThrowOnError>({ url: '/api/audits/group-audits/startable', ...options });
+
+/**
+ * Change a group audit's name, checklists, order or locations (FR-009-27)
+ */
+export const editGroupApiAuditsGroupAuditsGroupIdPut = <ThrowOnError extends boolean = false>(options: Options<EditGroupApiAuditsGroupAuditsGroupIdPutData, ThrowOnError>): RequestResult<EditGroupApiAuditsGroupAuditsGroupIdPutResponses, EditGroupApiAuditsGroupAuditsGroupIdPutErrors, ThrowOnError> => (options.client ?? client).put<EditGroupApiAuditsGroupAuditsGroupIdPutResponses, EditGroupApiAuditsGroupAuditsGroupIdPutErrors, ThrowOnError>({
+    url: '/api/audits/group-audits/{group_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Archive a group audit; audits it started are kept
+ */
+export const archiveGroupApiAuditsGroupAuditsGroupIdArchivePost = <ThrowOnError extends boolean = false>(options: Options<ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostData, ThrowOnError>): RequestResult<ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostResponses, ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostErrors, ThrowOnError> => (options.client ?? client).post<ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostResponses, ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostErrors, ThrowOnError>({ url: '/api/audits/group-audits/{group_id}/archive', ...options });
+
+/**
+ * Restore an archived group audit
+ */
+export const restoreGroupApiAuditsGroupAuditsGroupIdRestorePost = <ThrowOnError extends boolean = false>(options: Options<RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostData, ThrowOnError>): RequestResult<RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostResponses, RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostErrors, ThrowOnError> => (options.client ?? client).post<RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostResponses, RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostErrors, ThrowOnError>({ url: '/api/audits/group-audits/{group_id}/restore', ...options });
+
+/**
+ * Start one audit per checklist of the group at a location, all or none (FR-009-28)
+ */
+export const startGroupApiAuditsGroupAuditsGroupIdStartPost = <ThrowOnError extends boolean = false>(options: Options<StartGroupApiAuditsGroupAuditsGroupIdStartPostData, ThrowOnError>): RequestResult<StartGroupApiAuditsGroupAuditsGroupIdStartPostResponses, StartGroupApiAuditsGroupAuditsGroupIdStartPostErrors, ThrowOnError> => (options.client ?? client).post<StartGroupApiAuditsGroupAuditsGroupIdStartPostResponses, StartGroupApiAuditsGroupAuditsGroupIdStartPostErrors, ThrowOnError>({
+    url: '/api/audits/group-audits/{group_id}/start',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The audits of one group start, in the group's order, and whether all are done
+ */
+export const groupRunApiAuditsGroupRunsGroupRefGet = <ThrowOnError extends boolean = false>(options: Options<GroupRunApiAuditsGroupRunsGroupRefGetData, ThrowOnError>): RequestResult<GroupRunApiAuditsGroupRunsGroupRefGetResponses, GroupRunApiAuditsGroupRunsGroupRefGetErrors, ThrowOnError> => (options.client ?? client).get<GroupRunApiAuditsGroupRunsGroupRefGetResponses, GroupRunApiAuditsGroupRunsGroupRefGetErrors, ThrowOnError>({ url: '/api/audits/group-runs/{group_ref}', ...options });
+
+/**
  * Liveness check, no auth and no database
  */
 export const healthApiAuditsHealthGet = <ThrowOnError extends boolean = false>(options?: Options<HealthApiAuditsHealthGetData, ThrowOnError>): RequestResult<HealthApiAuditsHealthGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthApiAuditsHealthGetResponses, unknown, ThrowOnError>({ url: '/api/audits/health', ...options });
@@ -154,6 +215,50 @@ export const healthApiAuditsHealthGet = <ThrowOnError extends boolean = false>(o
  * The caller, as the access grant names them
  */
 export const meApiAuditsMeGet = <ThrowOnError extends boolean = false>(options?: Options<MeApiAuditsMeGetData, ThrowOnError>): RequestResult<MeApiAuditsMeGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MeApiAuditsMeGetResponses, unknown, ThrowOnError>({ url: '/api/audits/me', ...options });
+
+/**
+ * People seen, searched by name, reference or role (FR-009-25)
+ */
+export const listPeopleApiAuditsPeopleSeenGet = <ThrowOnError extends boolean = false>(options?: Options<ListPeopleApiAuditsPeopleSeenGetData, ThrowOnError>): RequestResult<ListPeopleApiAuditsPeopleSeenGetResponses, ListPeopleApiAuditsPeopleSeenGetErrors, ThrowOnError> => (options?.client ?? client).get<ListPeopleApiAuditsPeopleSeenGetResponses, ListPeopleApiAuditsPeopleSeenGetErrors, ThrowOnError>({ url: '/api/audits/people-seen', ...options });
+
+/**
+ * Add a person seen (FR-009-25)
+ */
+export const addPersonApiAuditsPeopleSeenPost = <ThrowOnError extends boolean = false>(options: Options<AddPersonApiAuditsPeopleSeenPostData, ThrowOnError>): RequestResult<AddPersonApiAuditsPeopleSeenPostResponses, AddPersonApiAuditsPeopleSeenPostErrors, ThrowOnError> => (options.client ?? client).post<AddPersonApiAuditsPeopleSeenPostResponses, AddPersonApiAuditsPeopleSeenPostErrors, ThrowOnError>({
+    url: '/api/audits/people-seen',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Active people seen an audit at this location can record (FR-009-26)
+ */
+export const peopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGet = <ThrowOnError extends boolean = false>(options: Options<PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetData, ThrowOnError>): RequestResult<PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetResponses, PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetErrors, ThrowOnError> => (options.client ?? client).get<PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetResponses, PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetErrors, ThrowOnError>({ url: '/api/audits/people-seen/at-location/{location_id}', ...options });
+
+/**
+ * Change a person seen (FR-009-25)
+ */
+export const editPersonApiAuditsPeopleSeenPersonIdPut = <ThrowOnError extends boolean = false>(options: Options<EditPersonApiAuditsPeopleSeenPersonIdPutData, ThrowOnError>): RequestResult<EditPersonApiAuditsPeopleSeenPersonIdPutResponses, EditPersonApiAuditsPeopleSeenPersonIdPutErrors, ThrowOnError> => (options.client ?? client).put<EditPersonApiAuditsPeopleSeenPersonIdPutResponses, EditPersonApiAuditsPeopleSeenPersonIdPutErrors, ThrowOnError>({
+    url: '/api/audits/people-seen/{person_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Archive a person seen; audits keep the name they recorded
+ */
+export const archivePersonApiAuditsPeopleSeenPersonIdArchivePost = <ThrowOnError extends boolean = false>(options: Options<ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostData, ThrowOnError>): RequestResult<ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostResponses, ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostErrors, ThrowOnError> => (options.client ?? client).post<ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostResponses, ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostErrors, ThrowOnError>({ url: '/api/audits/people-seen/{person_id}/archive', ...options });
+
+/**
+ * Restore an archived person seen
+ */
+export const restorePersonApiAuditsPeopleSeenPersonIdRestorePost = <ThrowOnError extends boolean = false>(options: Options<RestorePersonApiAuditsPeopleSeenPersonIdRestorePostData, ThrowOnError>): RequestResult<RestorePersonApiAuditsPeopleSeenPersonIdRestorePostResponses, RestorePersonApiAuditsPeopleSeenPersonIdRestorePostErrors, ThrowOnError> => (options.client ?? client).post<RestorePersonApiAuditsPeopleSeenPersonIdRestorePostResponses, RestorePersonApiAuditsPeopleSeenPersonIdRestorePostErrors, ThrowOnError>({ url: '/api/audits/people-seen/{person_id}/restore', ...options });
 
 /**
  * List Views

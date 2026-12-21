@@ -229,6 +229,19 @@ def _plan_view(plan: Mapping[str, Any] | None, seats: Mapping[str, int | None]) 
     }
 
 
+async def _replaced(
+    cur: AsyncCursor, plan: Mapping[str, Any] | None, row: Mapping[str, Any]
+) -> bool:
+    """True when the tenant's plan follows a subscription created after this one."""
+    if plan is None or not plan["subscription_id"]:
+        return False
+    await cur.execute(
+        "SELECT created_at FROM platform.subscriptions WHERE id = %s", (plan["subscription_id"],)
+    )
+    holder = await cur.fetchone()
+    return holder is not None and holder["created_at"] > row["created_at"]
+
+
 async def apply_subscription(
     cur: AsyncCursor,
     *,
@@ -244,6 +257,8 @@ async def apply_subscription(
     active its plan becomes the tenant's: plan, cycle, expiry (never moved back), Full seats from
     the quantity and Lite and Guest seats from the plan. Pending and halted mark the payment as
     failing. Any other live subscription of the tenant is then superseded and returned to cancel.
+    A late activation of a subscription a newer one replaced changes nothing and is returned to
+    cancel.
     """
     provider_id = str(entity.get("id") or "")
     await cur.execute(
@@ -267,11 +282,15 @@ async def apply_subscription(
     )
     plan_before = await read_plan(cur)
     is_current = plan_before is not None and plan_before["subscription_id"] == row["id"]
+    if status == "active" and not is_current and await _replaced(cur, plan_before, row):
+        # A late webhook for a subscription a newer one already replaced: the newer one keeps
+        # the plan, and this one is cancelled again (CodeAnt on #418).
+        return [provider_id]
 
     if status == "active":
         seats_before = await read_seats(cur)
         expires = current_end
-        if is_current and plan_before["expires_at"] and expires:
+        if plan_before is not None and plan_before["expires_at"] and expires:
             expires = max(expires, plan_before["expires_at"])
         await cur.execute(
             "INSERT INTO platform.tenant_plans (tenant_id, plan_code, cycle, expires_at, source,"

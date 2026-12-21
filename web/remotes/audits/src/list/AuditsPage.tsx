@@ -116,7 +116,22 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         render: (a) => <Link to={`${root}${a.id}`}>{a.reportNo}</Link>,
       },
       { key: "company", header: "Company", sortable: true, render: (a) => a.companyName },
-      { key: "checklist", header: "Checklist", sortable: true, locked: true, render: (a) => a.checklistName },
+      {
+        key: "checklist",
+        header: "Checklist",
+        sortable: true,
+        locked: true,
+        // FR-009-28: an audit started with a group links to the group's other audits.
+        render: (a) =>
+          a.groupRef ? (
+            <>
+              {a.checklistName}{" "}
+              <Link to={`${root}groups/${a.groupRef}`}>Group: {a.groupName ?? "open"}</Link>
+            </>
+          ) : (
+            a.checklistName
+          ),
+      },
       { key: "version", header: "Version", sortable: true, render: (a) => `Version ${a.versionNumber}` },
       {
         key: "department",

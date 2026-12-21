@@ -2506,6 +2506,13 @@
             "title": "Locations",
             "type": "array"
           },
+          "peopleSeen": {
+            "items": {
+              "$ref": "#/components/schemas/NamedChoice"
+            },
+            "title": "Peopleseen",
+            "type": "array"
+          },
           "priorities": {
             "items": {
               "type": "string"
