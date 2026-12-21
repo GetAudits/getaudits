@@ -62,6 +62,8 @@ export function toProblem(body: unknown, response: Response | undefined): ApiPro
   if (code === "out_of_scope") message = serverMessage || "This is outside your access.";
   if (status === 409 || status === 422) message = serverMessage || "Please check the values entered.";
   if (code === "stale_draft") message = serverMessage || message;
+  // 010 T12: the copilot service's AI answers (AI off, allowance, limits, refusals) say what happened.
+  if (code.startsWith("ai_")) message = serverMessage || message;
   if (!message) message = serverMessage || "Something went wrong.";
   return { status, code, message, fieldErrors, requestId, details: error?.details };
 }

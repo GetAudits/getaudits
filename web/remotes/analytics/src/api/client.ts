@@ -8,16 +8,24 @@ import { ApiFailure, toProblem } from "./errors";
  * from the generated types and the query is passed as built by `apiQuery`.
  */
 export const ANALYTICS_API = "/api/analytics";
+/** The copilot service, for the management view's AI insights tab (010 T12). */
+export const COPILOT_API = "/api/copilot";
 
-export async function analyticsFetch<T>(
-  apiClient: ApiClient,
-  path: string,
-  init: { query?: string; method?: string; body?: unknown; signal?: AbortSignal } = {},
-): Promise<T> {
+type FetchInit = { query?: string; method?: string; body?: unknown; signal?: AbortSignal };
+
+export function analyticsFetch<T>(apiClient: ApiClient, path: string, init: FetchInit = {}): Promise<T> {
+  return serviceFetch<T>(apiClient, `${ANALYTICS_API}${path}`, init);
+}
+
+export function copilotFetch<T>(apiClient: ApiClient, path: string, init: FetchInit = {}): Promise<T> {
+  return serviceFetch<T>(apiClient, `${COPILOT_API}${path}`, init);
+}
+
+async function serviceFetch<T>(apiClient: ApiClient, url: string, init: FetchInit): Promise<T> {
   const { query = "", method = "GET", body, signal } = init;
   let res: Response;
   try {
-    res = await apiClient.fetch(`${ANALYTICS_API}${path}${query}`, {
+    res = await apiClient.fetch(`${url}${query}`, {
       method,
       signal,
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },

@@ -26,7 +26,7 @@ from pydantic.alias_generators import to_camel
 from getaudits_copilot import drafts, prompts
 from getaudits_copilot.access import CHECKLISTS, CREATE_CHECKLIST, Context, CopilotContext
 from getaudits_copilot.guard import after_model, before_model, refuse
-from getaudits_copilot.model import ModelReply, ModelRequest, ModelUnavailableError
+from getaudits_copilot.model import Effort, ModelReply, ModelRequest, ModelUnavailableError
 
 router = APIRouter(tags=["ai drafts"])
 
@@ -70,15 +70,22 @@ def _ask(body: DraftIn) -> str:
 
 
 async def _call(
-    ctx: CopilotContext, request: Request, system: str, messages: list[dict], schema: dict
+    ctx: CopilotContext,
+    request: Request,
+    system: str,
+    messages: list[dict],
+    schema: dict,
+    *,
+    max_tokens: int,
+    effort: Effort,
 ) -> ModelReply:
     try:
         reply = await request.app.state.model.create(
             ModelRequest(
                 system=system,
                 messages=messages,
-                max_tokens=MAX_TOKENS,
-                effort="medium",
+                max_tokens=max_tokens,
+                effort=effort,
                 schema=schema,
             )
         )
@@ -96,16 +103,22 @@ async def draft_with_one_retry[T](
     messages: list[dict],
     schema: dict,
     build: Callable[[dict[str, Any]], T],
+    max_tokens: int = MAX_TOKENS,
+    effort: Effort = "medium",
+    no_result: str = NO_DRAFT,
 ) -> T | JSONResponse:
     """Ask for a draft with one retry (`drafts.ask_with_one_retry`), answering FR-010-16's or
-    FR-010-17's refusal. Shared by Create with AI and Convert document (T6)."""
+    FR-010-17's refusal. Shared by Create with AI, Convert document (T6) and AI insights (T12,
+    with its own size, effort and message)."""
     calls = 0
 
     async def create(sent: list[dict[str, Any]]) -> ModelReply:
         nonlocal calls
         calls += 1
         try:
-            return await _call(ctx, request, system, sent, schema)
+            return await _call(
+                ctx, request, system, sent, schema, max_tokens=max_tokens, effort=effort
+            )
         except ApiError:
             if calls == 1:
                 raise
@@ -120,7 +133,7 @@ async def draft_with_one_retry[T](
     if result == drafts.DECLINED:
         return refuse(request, 422, "ai_refused", REFUSED)
     if result == drafts.NO_DRAFT:
-        return refuse(request, 422, "ai_draft_refused", NO_DRAFT)
+        return refuse(request, 422, "ai_draft_refused", no_result)
     return result
 
 

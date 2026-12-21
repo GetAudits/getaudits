@@ -2,7 +2,7 @@
 
 All routes sit under `/api/copilot` and take the Cognito token and the platform's access grant
 for this service. T1 serves health and `/me`; T2 the AI status and settings; T4 Create with AI;
-T6 Convert document; T7 Copilot answers; later tasks insights.
+T6 Convert document; T7 Copilot answers; T8 conversations; T12 AI insights.
 """
 
 from collections.abc import AsyncIterator, Callable
@@ -29,6 +29,7 @@ from getaudits_copilot.routes import chat as chat_routes
 from getaudits_copilot.routes import conversations as conversation_routes
 from getaudits_copilot.routes import conversions as conversion_routes
 from getaudits_copilot.routes import drafts as draft_routes
+from getaudits_copilot.routes import insights as insight_routes
 from getaudits_copilot.routes import settings as settings_routes
 from getaudits_copilot.settings import DEFAULT_MONTHLY_TOKENS, CopilotSettings
 
@@ -157,6 +158,7 @@ def create_app(
     router.include_router(conversion_routes.router)
     router.include_router(chat_routes.router)
     router.include_router(conversation_routes.router)
+    router.include_router(insight_routes.router)
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(local_router)
     app.include_router(router)

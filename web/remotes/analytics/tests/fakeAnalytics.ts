@@ -299,11 +299,39 @@ export function healthModel(ran: boolean) {
   };
 }
 
-export function fakeAnalytics(options: { home?: () => Response; options?: Record<string, unknown> } = {}) {
+/** 010 T12: the copilot service's AI insights for the management view. */
+export function insightsAnswer(refreshed: boolean, refreshesLeft: number) {
+  return {
+    insight: {
+      day: "2027-01-06",
+      createdAt: "2027-01-06T12:00:00Z",
+      label: "AI draft. Check it before you rely on it.",
+      observations: [
+        {
+          text: refreshed ? "North's average score is the lowest this period." : "North has the lowest average score.",
+          figures: "North 62%, South 88%",
+          label: "Audit results by location, 2026-12-08 to 2027-01-06",
+          link: "/analytics/summary?groupBy=location&from=2026-12-08&to=2027-01-06",
+        },
+        {
+          text: "Three corrective actions are overdue.",
+          figures: "7 open, 3 overdue",
+          label: "Actions, 2026-12-08 to 2027-01-06",
+          link: "/analytics/insights/actions?from=2026-12-08&to=2027-01-06",
+        },
+      ],
+    },
+    refreshesLeft,
+    note: null,
+  };
+}
+
+export function fakeAnalytics(options: { home?: () => Response; options?: Record<string, unknown>; refreshesLeft?: number } = {}) {
   const calls: Call[] = [];
   let health = healthModel(false);
   let layout = { visible: [...PANELS], hidden: [] as string[] };
   const reminded = new Set<string>();
+  let refreshesLeft = options.refreshesLeft ?? 5;
   let settings: { includeInProgress: boolean; updatedAt: string | null; updatedBy: string | null } = { includeInProgress: false, updatedAt: null, updatedBy: null };
   function handle(c: Call): Response {
     if (c.method === "GET" && c.path === "/api/analytics/home") return options.home ? options.home() : json(200, homeModel());
@@ -367,6 +395,14 @@ export function fakeAnalytics(options: { home?: () => Response; options?: Record
     if (c.method === "GET" && c.path === `/api/analytics/management/managers/${hex(70)}/locations`) return json(200, MANAGER_LOCATIONS);
     if (c.method === "GET" && c.path === "/api/analytics/management/contracts") return json(200, CONTRACTS);
     if (c.method === "GET" && c.path === "/api/analytics/management/benchmarking") return json(200, BENCHMARKING);
+    if (c.method === "POST" && c.path === "/api/copilot/insights") {
+      const refresh = (c.body as { refresh?: boolean }).refresh === true;
+      if (refresh && refreshesLeft === 0) {
+        return json(429, { error: { code: "ai_insights_refresh_limit", message: "Insights can be refreshed 5 times a day for your organisation. Try again tomorrow.", details: null, requestId: "t" } });
+      }
+      if (refresh) refreshesLeft -= 1;
+      return json(200, insightsAnswer(refresh, refreshesLeft));
+    }
     if (c.method === "GET" && c.path === "/api/analytics/configuration-health") return json(200, health);
     if (c.method === "POST" && c.path === "/api/analytics/configuration-health/run") {
       health = healthModel(true);

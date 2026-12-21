@@ -33,7 +33,8 @@ describe("Copilot page", () => {
     expect((within(log).getByRole("link", { name: "Audit scores, this month" })).getAttribute("href")).toBe("/analytics/scores?period=month");
     expect(within(log).getByText(LABEL)).toBeTruthy();
     // A new conversation takes its own address and joins the list.
-    expect((screen.getByTestId("where")).textContent).toContain(`/copilot/c/${NEW_ID}`);
+    // The address moves to the new conversation once the stream has started; wait for it.
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toContain(`/copilot/c/${NEW_ID}`));
     const nav = screen.getByRole("navigation", { name: "Conversations" });
     expect(await within(nav).findByRole("link", { name: "Which site scored lowest?" })).toBeTruthy();
     expect(fake.calls.find((c) => c.path === "/api/copilot/chat")?.body).toEqual({ text: "Which site scored lowest?" });
@@ -139,7 +140,7 @@ describe("Copilot page", () => {
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(screen.queryByRole("link", { name: "Conversation 1" })).toBeNull());
     expect(fake.conversations.map((c) => c.id)).toEqual([hex(202)]);
-    expect((screen.getByTestId("where")).textContent).toMatch(/^\/copilot\/$/);
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toMatch(/^\/copilot\/$/));
     expect(await screen.findByText("Conversation deleted")).toBeTruthy();
   });
 
@@ -181,7 +182,7 @@ describe("Copilot module access", () => {
   it("opens AI settings for an administrator while AI is off", async () => {
     setup({ features: { "feat:ai_settings": ["ai_setting:portal:view", "ai_setting:portal:edit"] } });
     expect(await screen.findByRole("heading", { name: "AI settings" })).toBeTruthy();
-    expect((screen.getByTestId("where")).textContent).toContain("/copilot/settings");
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toContain("/copilot/settings"));
   });
 
   it("refuses AI settings to a person with Copilot only", async () => {
