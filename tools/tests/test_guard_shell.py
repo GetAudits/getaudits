@@ -32,6 +32,11 @@ SYNTH = "npx --yes aws-cdk@2.1151.0"
         f"{SYNTH} synth -c stage=prod && {SYNTH} deploy getaudits-dev-base -c stage=dev",
         "aws --profile x s3 sync ./out s3://bucket",
         "aws lambda invoke --function-name getaudits-dev-forms-migrate --payload '{}' out.json",
+        # Terraform (#456): read and plan directly, changes only through the dev wrapper.
+        "terraform -chdir=deploy/terraform/dev init",
+        "terraform -chdir=deploy/terraform/dev validate",
+        "terraform -chdir=deploy/terraform/dev plan",
+        "GETAUDITS_DEV_ACCOUNT=x bash cd/tf-dev.sh apply",
     ],
 )
 def test_allowed(cmd: str) -> None:
@@ -62,6 +67,12 @@ def test_allowed(cmd: str) -> None:
         f"{SYNTH} deploy -c stage=dev; {SYNTH} deploy -c stage=prod",
         f"{SYNTH} --profile x destroy -c stage=dev",
         f"{SYNTH} --profile x deploy",
+        "terraform destroy",
+        "terraform -chdir=deploy/terraform/dev apply tfplan",
+        "terraform.exe apply -auto-approve",
+        "terraform state rm aws_db_instance.main",
+        "terraform import aws_s3_bucket.web x",
+        "pulumi up",
     ],
 )
 def test_blocked(cmd: str) -> None:
