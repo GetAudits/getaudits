@@ -59,6 +59,8 @@ class NotificationsStack(ServiceStack):
         )
         site = {"GETAUDITS_PUBLIC_ORIGIN": f"https://{base.distribution.distribution_domain_name}"}
         consumer = self.add_consumer(events.queues["notifications"])
+        # 009 T16: its activity log feeds the audit trail through its outbox.
+        self.add_relay(events.topic)
         for name, value in site.items():
             consumer.add_environment(name, value)
         sweeper = self.add_sweeper("sweeper", "sweeper_app", site)

@@ -56,6 +56,8 @@ class AnalyticsStack(ServiceStack):
             **kwargs,
         )
         consumer = self.add_consumer(events.queues["analytics"])
+        # 009 T16: its activity log feeds the audit trail through its outbox.
+        self.add_relay(events.topic)
         api = [self.api_function]
         self.use_internal(audits.internal_function, "GETAUDITS_AUDITS_FUNCTION", [*api, consumer])
         self.use_internal(schedules.internal_function, "GETAUDITS_SCHEDULES_FUNCTION", api)

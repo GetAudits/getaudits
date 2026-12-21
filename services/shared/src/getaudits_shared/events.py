@@ -61,7 +61,7 @@ ROUTES: dict[str, tuple[str, ...]] = {
     # A media report to make (009 T9): the media service queues it and its consumer builds it.
     "media.report_requested": ("media",),
     # Every service's activity log entry, to the platform's audit trail (group 4).
-    "activity.recorded": (),
+    "activity.recorded": ("platform",),
 }
 SERVICES: tuple[str, ...] = tuple(sorted({s for targets in ROUTES.values() for s in targets}))
 

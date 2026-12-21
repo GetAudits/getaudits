@@ -2514,6 +2514,100 @@ export type TagUsage = {
 };
 
 /**
+ * TrailEntry
+ *
+ * One change in one module: who, what record, which action, when, and which fields.
+ */
+export type TrailEntry = {
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Module
+     */
+    module: string;
+    /**
+     * Recordid
+     */
+    recordId: string;
+    /**
+     * Recordtype
+     */
+    recordType: string;
+    /**
+     * Reference
+     */
+    reference: string | null;
+    /**
+     * Summary
+     */
+    summary: Array<string>;
+    /**
+     * Userid
+     */
+    userId: string | null;
+    /**
+     * Username
+     */
+    userName: string | null;
+};
+
+/**
+ * TrailFacets
+ *
+ * The modules, record types and actions the tenant's trail holds, for the filters.
+ */
+export type TrailFacets = {
+    /**
+     * Actions
+     */
+    actions: Array<string>;
+    /**
+     * Modules
+     */
+    modules: Array<string>;
+    /**
+     * Recordtypes
+     */
+    recordTypes: Array<string>;
+};
+
+/**
+ * TrailPage
+ */
+export type TrailPage = {
+    /**
+     * Items
+     */
+    items: Array<TrailEntry>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * Usage
  */
 export type Usage = {
@@ -3335,6 +3429,148 @@ export type AuditSetupApiPlatformAuditSetupGetResponses = {
 };
 
 export type AuditSetupApiPlatformAuditSetupGetResponse = AuditSetupApiPlatformAuditSetupGetResponses[keyof AuditSetupApiPlatformAuditSetupGetResponses];
+
+export type ListTrailApiPlatformAuditTrailGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Userid
+         */
+        userId?: string | null;
+        /**
+         * Module
+         */
+        module?: string | null;
+        /**
+         * Recordtype
+         */
+        recordType?: string | null;
+        /**
+         * Action
+         */
+        action?: string | null;
+        /**
+         * Reference
+         *
+         * Part of the record reference
+         */
+        reference?: string | null;
+        /**
+         * From
+         *
+         * From this time
+         */
+        from?: string | null;
+        /**
+         * To
+         *
+         * Before this time
+         */
+        to?: string | null;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/audit-trail';
+};
+
+export type ListTrailApiPlatformAuditTrailGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListTrailApiPlatformAuditTrailGetError = ListTrailApiPlatformAuditTrailGetErrors[keyof ListTrailApiPlatformAuditTrailGetErrors];
+
+export type ListTrailApiPlatformAuditTrailGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrailPage;
+};
+
+export type ListTrailApiPlatformAuditTrailGetResponse = ListTrailApiPlatformAuditTrailGetResponses[keyof ListTrailApiPlatformAuditTrailGetResponses];
+
+export type ExportTrailApiPlatformAuditTrailCsvGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Userid
+         */
+        userId?: string | null;
+        /**
+         * Module
+         */
+        module?: string | null;
+        /**
+         * Recordtype
+         */
+        recordType?: string | null;
+        /**
+         * Action
+         */
+        action?: string | null;
+        /**
+         * Reference
+         *
+         * Part of the record reference
+         */
+        reference?: string | null;
+        /**
+         * From
+         *
+         * From this time
+         */
+        from?: string | null;
+        /**
+         * To
+         *
+         * Before this time
+         */
+        to?: string | null;
+    };
+    url: '/api/platform/audit-trail/csv';
+};
+
+export type ExportTrailApiPlatformAuditTrailCsvGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportTrailApiPlatformAuditTrailCsvGetError = ExportTrailApiPlatformAuditTrailCsvGetErrors[keyof ExportTrailApiPlatformAuditTrailCsvGetErrors];
+
+export type ExportTrailApiPlatformAuditTrailCsvGetResponses = {
+    /**
+     * The filtered trail as CSV
+     */
+    200: unknown;
+};
+
+export type TrailFacetsApiPlatformAuditTrailFacetsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/audit-trail/facets';
+};
+
+export type TrailFacetsApiPlatformAuditTrailFacetsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrailFacets;
+};
+
+export type TrailFacetsApiPlatformAuditTrailFacetsGetResponse = TrailFacetsApiPlatformAuditTrailFacetsGetResponses[keyof TrailFacetsApiPlatformAuditTrailFacetsGetResponses];
 
 export type ListCompaniesApiPlatformCompaniesGetData = {
     body?: never;

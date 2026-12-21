@@ -38,7 +38,7 @@ import {
 } from "./runModel";
 import { Attachments } from "./attachments/Attachments";
 import { OFFLINE, postForm, type UploadDeps } from "./attachments/uploader";
-import { capturePosition, drawStamp, governanceOf, positionFor, stampLines } from "../shared/governance";
+import { drawStamp, governanceOf, positionFor, sharedPosition, stampLines } from "../shared/governance";
 import { useAttachments } from "./attachments/useAttachments";
 import { deviceStores, type FileStore } from "./store";
 
@@ -137,13 +137,13 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
   const initialAttachments = useMemo(() => audit?.attachments ?? [], [audit]);
   const governance = governanceOf(session);
   // 009 T15 (FR-009-19): photos carry the date, time and place drawn in, with the original kept.
+  const stampPosition = useMemo(() => sharedPosition(), []);
   const stamp = useMemo(
     () =>
       governance.stampPhotos
-        ? async (photo: Blob) =>
-            drawStamp(photo, stampLines(new Date(), governance.dateFormat, await capturePosition(undefined, { timeoutMs: 8000, maximumAgeMs: 60000 })))
+        ? async (photo: Blob) => drawStamp(photo, stampLines(new Date(), governance.dateFormat, await stampPosition()))
         : undefined,
-    [governance.stampPhotos, governance.dateFormat],
+    [governance.stampPhotos, governance.dateFormat, stampPosition],
   );
   const attachments = useAttachments(
     auditId,

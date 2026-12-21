@@ -24,6 +24,8 @@ TABLES = {
     "api_keys",
     "governance_settings",
     "idempotency_records",
+    "audit_trail",
+    "inbox",
 }
 
 

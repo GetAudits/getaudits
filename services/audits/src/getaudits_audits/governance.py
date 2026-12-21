@@ -8,6 +8,7 @@ and the refusal says why). A platform that cannot be reached refuses the start o
 503: a required rule is never skipped on a guess.
 """
 
+import math
 import os
 from typing import Any, Literal, Protocol
 
@@ -82,8 +83,8 @@ def checked(rule_set: dict[str, Any], point: Point, position: Position | None) -
         raise ApiError(
             422,
             "location_not_accurate",
-            f"Your location is accurate to {round(position.accuracy_meters)} m; this audit needs"
-            f" {meters} m or better to {WORDS[point]}. Move to open sky and try again.",
+            f"Your location is accurate to {math.ceil(position.accuracy_meters)} m; this audit"
+            f" needs {meters} m or better to {WORDS[point]}. Move to open sky and try again.",
             {"field": "position", "accuracyMeters": meters},
         )
     return position.model_dump(by_alias=True, mode="json")

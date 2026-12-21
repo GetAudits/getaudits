@@ -174,6 +174,8 @@ def test_the_relay_reads_each_outbox_as_its_own_service() -> None:
         "reports",
         "workflows",
         "media",
+        "analytics",
+        "notifications",
     ]
     for schema, url in targets:
         assert f"{schema}_app" in url

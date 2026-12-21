@@ -53,6 +53,26 @@ export function capturePosition(
   });
 }
 
+/**
+ * One position shared by photos taken close together: a batch waits for the device once, and a
+ * fix stays in use for `ttlMs` (CodeAnt on #415).
+ */
+export function sharedPosition(
+  capture: () => Promise<Position | null> = () => capturePosition(undefined, { timeoutMs: 8000, maximumAgeMs: 60000 }),
+  ttlMs = 60000,
+  now: () => number = Date.now,
+): () => Promise<Position | null> {
+  let at = Number.NEGATIVE_INFINITY;
+  let pending: Promise<Position | null> | null = null;
+  return () => {
+    if (!pending || now() - at > ttlMs) {
+      at = now();
+      pending = capture();
+    }
+    return pending;
+  };
+}
+
 /** The position to send for a moment the rules cover: none when capture is off. */
 export async function positionFor(mode: Governance["captureAtStart"], geo?: Geo): Promise<Position | undefined> {
   if (mode === "off") return undefined;

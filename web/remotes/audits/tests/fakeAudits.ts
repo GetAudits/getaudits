@@ -104,7 +104,7 @@ export function fakeAudits(
   const audit = options.audit ? structuredClone(options.audit) : null;
   const activity: Record<string, unknown>[] = [];
   const calls: Call[] = [];
-  const failures: { method: string; prefix: string; response: () => Response }[] = [];
+  const failures: { method: string; prefix: string; response: () => Response; when?: (call: Call) => boolean }[] = [];
   let networkUp = true;
 
   /** The rows the list filters choose, as the service's filter does for the fields the tests use. */
@@ -124,7 +124,7 @@ export function fakeAudits(
 
   function handle(call: Call): Response {
     const { method, path, query } = call;
-    const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
+    const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix) && (!f.when || f.when(call)));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
     if (audit && path === `/api/audits/audits/${audit.id as string}`) {
       if (method === "GET") return json(200, audit);
@@ -315,8 +315,8 @@ export function fakeAudits(
       return found[found.length - 1]!.query;
     },
     /** The next request matching method and path prefix gets this response instead. */
-    failNext(method: string, prefix: string, response: () => Response) {
-      failures.push({ method, prefix, response });
+    failNext(method: string, prefix: string, response: () => Response, when?: (call: Call) => boolean) {
+      failures.push({ method, prefix, response, ...(when ? { when } : {}) });
     },
   };
 }

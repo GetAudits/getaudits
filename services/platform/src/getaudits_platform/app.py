@@ -18,6 +18,7 @@ from getaudits_platform.routes import (
     api_keys,
     associations,
     audit_picks,
+    audit_trail,
     catalogue,
     companies,
     custom_fields,
@@ -98,6 +99,7 @@ def create_app(
     router.include_router(me.router)
     router.include_router(get_started.router)
     router.include_router(governance.router)
+    router.include_router(audit_trail.router)
     router.include_router(companies.router)
     router.include_router(locations.router)
     router.include_router(hierarchy.router)

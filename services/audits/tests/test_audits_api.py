@@ -122,7 +122,11 @@ def test_start_creates_the_audit_from_the_published_version(api, tenant, in_tena
         (audit["id"],),
     )
     assert (log["action"], log["user_id"]) == ("start", ME)
-    events = db_rows(tenant, "SELECT kind, data FROM audits.outbox ORDER BY created_at, id")
+    events = db_rows(
+        tenant,
+        "SELECT kind, data FROM audits.outbox WHERE kind <> 'activity.recorded'"
+        " ORDER BY created_at, id",
+    )
     assert [e["kind"] for e in events] == ["audit.started", "audit.started"]
     # What schedules reads is unchanged; 007 T3 adds the audit's details (test_events_007).
     data = events[0]["data"]["data"]

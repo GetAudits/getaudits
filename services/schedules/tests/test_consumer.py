@@ -34,7 +34,11 @@ def handle(in_tenant, ev: Event):
 
 
 def outbox(db_rows, tenant) -> list[dict]:
-    rows = db_rows(tenant, "SELECT data FROM schedules.outbox ORDER BY created_at, id")
+    rows = db_rows(
+        tenant,
+        "SELECT data FROM schedules.outbox WHERE kind <> 'activity.recorded'"
+        " ORDER BY created_at, id",
+    )
     return [r["data"] for r in rows]
 
 

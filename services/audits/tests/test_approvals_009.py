@@ -116,7 +116,9 @@ def test_rejection_reopens_with_the_comment_and_sends_audit_reopened(tenant, in_
         tenant, "SELECT user_id, after FROM audits.activity_log WHERE action = 'reopen'"
     )
     assert (reopen["user_id"], reopen["after"]) == (APPROVER, {"reason": "Photos missing"})
-    [sent] = db_rows(tenant, "SELECT kind, data FROM audits.outbox")
+    [sent] = db_rows(
+        tenant, "SELECT kind, data FROM audits.outbox WHERE kind <> 'activity.recorded'"
+    )
     assert sent["kind"] == "audit.reopened"
     assert (sent["data"]["data"]["audit_id"], sent["data"]["data"]["user_id"]) == (
         audit,

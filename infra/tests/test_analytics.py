@@ -56,6 +56,7 @@ def test_api_migration_and_consumer_run_the_analytics_image(template) -> None:
         "getaudits-dev-analytics-api",
         "getaudits-dev-analytics-migrate",
         "getaudits-dev-analytics-consumer",
+        "getaudits-dev-analytics-relay",  # 009 T16: the audit trail feed
     }
     for props in found.values():
         assert "analytics-tag" in json.dumps(props["Code"])

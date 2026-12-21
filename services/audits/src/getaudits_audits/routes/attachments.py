@@ -204,9 +204,12 @@ async def complete_attachment(
     heads = [store.head(key) for key, _ in files]
     if not all(heads):
         raise ApiError(409, "upload_missing", "The file has not been uploaded yet")
-    if any(
-        sniff(head) != content_type for head, (_, content_type) in zip(heads, files, strict=True)
-    ):
+    wrong = [
+        content_type
+        for head, (_, content_type) in zip(heads, files, strict=True)
+        if sniff(head) != content_type
+    ]
+    if wrong:
         # Keep the refusal: mark the record removed and drop the files, then answer 422.
         for key, _ in files:
             store.delete(key)
@@ -220,7 +223,7 @@ async def complete_attachment(
             content=error_body(
                 "unsupported_file",
                 "The file's content does not match its type",
-                {"attachmentId": row["id"], "contentType": row["content_type"]},
+                {"attachmentId": row["id"], "contentType": wrong[0]},
                 ctx.request_id,
             ),
         )
