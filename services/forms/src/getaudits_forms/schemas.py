@@ -48,6 +48,20 @@ class ChecklistIn(_Camel):
         return _unique(ids)
 
 
+class ChecklistCreateIn(ChecklistIn):
+    """Details for a new checklist; `origin: "ai"` with `content` creates it from a Copilot
+    draft, labelled AI draft until a person edits or publishes it (010 T5; FR-010-07)."""
+
+    origin: Literal["ai"] | None = None
+    content: Content | None = None
+
+    @model_validator(mode="after")
+    def _content_only_from_ai(self) -> "ChecklistCreateIn":
+        if (self.origin == "ai") != (self.content is not None):
+            raise ValueError("content is given only with origin ai, and origin ai needs content")
+        return self
+
+
 class ChecklistOut(_Camel):
     id: str
     name: str
@@ -68,6 +82,8 @@ class ChecklistOut(_Camel):
     # 008 FR-008-12: the library template and version it was made from, if any.
     source_template_id: str | None = None
     source_template_version: int | None = None
+    # Created from a Copilot draft and not yet edited or published by a person (FR-010-07).
+    ai_drafted: bool = False
 
 
 class ChecklistQuery(PageParams):

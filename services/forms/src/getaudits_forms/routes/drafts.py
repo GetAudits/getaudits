@@ -129,6 +129,7 @@ async def save_draft(ctx: Context, checklist_id: str, body: DraftIn) -> DraftOut
             {"problems": _problems(broken)},
         )
     before, after = await _replace_draft(ctx, cid, row, body.revision, body.content)
+    await repo.clear_ai_drafted(ctx.cur, cid)
     await _log(ctx, cid, "update_draft", {"revision": before}, {"revision": after})
     row = await repo.lock_checklist(ctx.cur, cid)
     return await _draft_out(ctx, cid, row)
@@ -199,6 +200,7 @@ async def publish_checklist(
     first = not (await ctx.cur.fetchone())["any"] and row["published_version_id"] is None
     number = await repo.next_number(ctx.cur, cid)
     await repo.publish_version(ctx.cur, draft["id"], number, ctx.user_id, ctx.grant.user_name)
+    await repo.clear_ai_drafted(ctx.cur, cid)
     await repo.set_versions(
         ctx.cur,
         cid,

@@ -15,7 +15,7 @@ DRAFT, PUBLISHED = 1, 2
 _SELECT = """
 SELECT c.id, c.name, c.description, c.tag_ids, c.department_ids, c.owner_user_id, c.owner_name,
        c.status, c.in_use, c.published_version_id, c.draft_version_id, c.created_at, c.updated_at,
-       c.source_template_id, c.source_template_version,
+       c.source_template_id, c.source_template_version, c.ai_drafted,
        p.number AS published_number,
        coalesce(d.question_count, p.question_count, 0) AS question_count,
        coalesce(d.section_count, p.section_count, 0) AS section_count,
@@ -141,7 +141,8 @@ async def insert_checklist(
     await cur.execute(
         "INSERT INTO forms.checklists (id, tenant_id, name, description, tag_ids, department_ids,"
         " owner_user_id, owner_name, draft_version_id, created_by, updated_by, source_template_id,"
-        " source_template_version) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        " source_template_version, ai_drafted)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
         (
             checklist_id,
             tenant_id,
@@ -156,6 +157,7 @@ async def insert_checklist(
             owner_id,
             details.get("source_template_id"),
             details.get("source_template_version"),
+            bool(details.get("ai_drafted")),
         ),
     )
     await insert_draft(cur, tenant_id, checklist_id, version_id, content)
@@ -235,6 +237,14 @@ async def insert_draft(
         "INSERT INTO forms.checklist_versions (id, tenant_id, checklist_id, content,"
         " question_count, section_count, max_score) VALUES (%s, %s, %s, %s, %s, %s, %s)",
         (version_id, tenant_id, checklist_id, *_stored(content)),
+    )
+
+
+async def clear_ai_drafted(cur: AsyncCursor, checklist_id: str) -> None:
+    """A person saved an edit or published: the AI draft label goes (FR-010-07)."""
+    await cur.execute(
+        "UPDATE forms.checklists SET ai_drafted = false WHERE id = %s AND ai_drafted",
+        (checklist_id,),
     )
 
 

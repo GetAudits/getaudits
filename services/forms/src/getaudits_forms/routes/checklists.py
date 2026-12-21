@@ -9,7 +9,7 @@ from typing import Annotated, Any
 import psycopg
 from fastapi import APIRouter, Query
 from getaudits_shared.activity import write_activity
-from getaudits_shared.checklist import starter
+from getaudits_shared.checklist import move_problems, starter
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 from getaudits_shared.pagination import Page
@@ -17,7 +17,14 @@ from getaudits_shared.pagination import Page
 from getaudits_forms.access import ARCHIVE, CREATE, EDIT, VIEW, Context, FormsContext, path_id
 from getaudits_forms.events import checklist_changed
 from getaudits_forms.repo import checklists as repo
-from getaudits_forms.schemas import ChecklistIn, ChecklistOut, ChecklistQuery
+from getaudits_forms.schemas import (
+    MAX_CONTENT_BYTES,
+    ChecklistCreateIn,
+    ChecklistIn,
+    ChecklistOut,
+    ChecklistQuery,
+    ProblemOut,
+)
 
 router = APIRouter(prefix="/checklists", tags=["checklists"])
 DUPLICATE = "An active checklist with this name already exists"
@@ -109,12 +116,31 @@ async def list_checklists(
 
 
 @router.post("", status_code=201, response_model=ChecklistOut, response_model_by_alias=True)
-async def create_checklist(ctx: Context, body: ChecklistIn) -> ChecklistOut:
-    """Start from scratch: a draft with one page and one section (AC-003-01)."""
+async def create_checklist(ctx: Context, body: ChecklistCreateIn) -> ChecklistOut:
+    """Start from scratch: a draft with one page and one section (AC-003-01). With
+    `origin: "ai"`, the draft is the Copilot draft the person chose to use (010 T5; FR-010-07)."""
     ctx.require_unscoped(CREATE)
     if await repo.name_taken(ctx.cur, body.name):
         raise ApiError(409, "duplicate_name", DUPLICATE)
-    return await _insert(ctx, body.model_dump(), starter(), "create")
+    details = body.model_dump(exclude={"origin", "content"})
+    if body.content is None:
+        return await _insert(ctx, details, starter(), "create")
+    size = len(body.content.model_dump_json(by_alias=True).encode())
+    if size > MAX_CONTENT_BYTES:
+        raise ApiError(422, "too_large", "A checklist can hold at most 2 MB", {"bytes": size})
+    broken = move_problems(body.content)
+    if broken:
+        problems = [
+            ProblemOut.model_validate(p, from_attributes=True).model_dump(by_alias=True)
+            for p in broken
+        ]
+        raise ApiError(
+            422,
+            "condition_order",
+            "A question can only depend on an earlier question",
+            {"problems": problems},
+        )
+    return await _insert(ctx, {**details, "ai_drafted": True}, body.content, "create_from_ai_draft")
 
 
 @router.get("/{checklist_id}", response_model=ChecklistOut, response_model_by_alias=True)

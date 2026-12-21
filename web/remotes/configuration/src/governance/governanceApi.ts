@@ -168,6 +168,9 @@ const WORDS: Record<string, string> = {
   analytics: "Analytics",
   workflows: "Approvals",
   media: "Media",
+  copilot: "Copilot",
+  // 010 T5 (FR-010-07): a checklist made from a Copilot draft.
+  create_from_ai_draft: "Created from an AI draft",
 };
 
 /** A module or code in words: `forms` gives "Checklists", `audit_trail_export` "Audit trail export". */

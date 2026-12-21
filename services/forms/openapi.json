@@ -101,6 +101,69 @@
         "title": "BulkResult",
         "type": "object"
       },
+      "ChecklistCreateIn": {
+        "additionalProperties": false,
+        "description": "Details for a new checklist; `origin: \"ai\"` with `content` creates it from a Copilot\ndraft, labelled AI draft until a person edits or publishes it (010 T5; FR-010-07).",
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Content"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "departmentIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Departmentids",
+            "type": "array"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "const": "ai",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tagids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ChecklistCreateIn",
+        "type": "object"
+      },
       "ChecklistIn": {
         "additionalProperties": false,
         "description": "Checklist details (not its content, which the draft API edits).",
@@ -144,6 +207,11 @@
       },
       "ChecklistOut": {
         "properties": {
+          "aiDrafted": {
+            "default": false,
+            "title": "Aidrafted",
+            "type": "boolean"
+          },
           "archived": {
             "title": "Archived",
             "type": "boolean"
@@ -3038,13 +3106,13 @@
         ]
       },
       "post": {
-        "description": "Start from scratch: a draft with one page and one section (AC-003-01).",
+        "description": "Start from scratch: a draft with one page and one section (AC-003-01). With\n`origin: \"ai\"`, the draft is the Copilot draft the person chose to use (010 T5; FR-010-07).",
         "operationId": "create_checklist_api_forms_checklists_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChecklistIn"
+                "$ref": "#/components/schemas/ChecklistCreateIn"
               }
             }
           },
