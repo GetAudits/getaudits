@@ -349,6 +349,8 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         <div className="ga-builder__title-row">
           <h1>{checklist.name}</h1>
           <span className={status === "draft" ? "ga-forms-badge" : "ga-forms-badge ga-forms-badge--published"}>{STATUS_LABEL[status]}</span>
+          {/* Until a person saves an edit or publishes it (FR-010-07); the service clears the flag. */}
+          {checklist.aiDrafted && draft.saved === 0 ? <span className="ga-forms-badge ga-forms-badge--ai">AI draft</span> : null}
           {editable && <InlineName key={checklist.name} checklist={checklist} onSave={(name) => saveDetails({ name, description: checklist.description, tagIds: checklist.tagIds, departmentIds: checklist.departmentIds })} />}
           <p className="ga-builder__save" role="status" aria-label="Save status">
             {editable ? SAVE_TEXT[draft.status] : ""}

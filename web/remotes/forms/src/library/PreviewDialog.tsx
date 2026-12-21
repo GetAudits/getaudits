@@ -34,6 +34,11 @@ export function PreviewDialog({ checklist, onClose }: { checklist: ChecklistOut;
       size="lg"
       footer={<Button onClick={onClose}>Close</Button>}
     >
+      {checklist.aiDrafted ? (
+        <p className="ga-forms-ai-label">
+          <strong>AI draft.</strong> Check it before you rely on it.
+        </p>
+      ) : null}
       {error ? (
         <ErrorPanel title="Could not load the checklist" message={error.message} onRetry={() => setAttempt((a) => a + 1)} />
       ) : content ? (
