@@ -5,6 +5,8 @@ Proxy with the platform_app secret, pinned-connection alarm. The platform adds w
 the three Cognito admin calls of the users API (002 T11) and the KMS key that signs access
 grants for the other module services (003 plan A4, ADR-005), and the internal function the
 actions, reports and notifications services invoke for people and places (006 plan A3, A4).
+Its consumer stores every module's `activity.recorded` events in the audit trail (009 T16,
+plan A11).
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from aws_cdk import aws_kms as kms
 from constructs import Construct
 
 from stacks.base import BaseStack
+from stacks.events import EventsStack
 from stacks.service import ServiceStack
 
 API_PREFIX = "/api/platform"
@@ -29,6 +32,7 @@ class PlatformStack(ServiceStack):
         base: BaseStack,
         stage: str,
         image_tag: str,
+        events: EventsStack,
         **kwargs,
     ) -> None:
         super().__init__(
@@ -47,6 +51,7 @@ class PlatformStack(ServiceStack):
             },
             **kwargs,
         )
+        self.add_consumer(events.queues["platform"])
         # Only the three admin calls the identity adapter makes, on this stage's pool only.
         self.api_function.add_to_role_policy(
             iam.PolicyStatement(

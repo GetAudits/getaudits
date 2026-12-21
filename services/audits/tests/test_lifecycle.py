@@ -65,7 +65,10 @@ def test_submit_scores_and_closes_the_audit(api, tenant, in_tenant, db_rows):
     assert (body["rating"], body["failedCount"]) == ("poor", 1)
     assert body["submittedAt"] is not None
     assert body["submittedByName"] == "Ada Lovelace"
-    events = db_rows(tenant, "SELECT kind FROM audits.outbox ORDER BY created_at, id")
+    events = db_rows(
+        tenant,
+        "SELECT kind FROM audits.outbox WHERE kind <> 'activity.recorded' ORDER BY created_at, id",
+    )
     assert [e["kind"] for e in events] == ["audit.started", "audit.submitted"]
     again = post(api, tenant, audit, "submit")
     assert again.status_code == 409
@@ -143,7 +146,10 @@ def test_reopen_needs_the_capability_and_a_reason(api, tenant, in_tenant, db_row
         (audit["id"],),
     )
     assert log["after"]["reason"] == "Wrong site"
-    events = db_rows(tenant, "SELECT kind FROM audits.outbox ORDER BY created_at, id")
+    events = db_rows(
+        tenant,
+        "SELECT kind FROM audits.outbox WHERE kind <> 'activity.recorded' ORDER BY created_at, id",
+    )
     assert events[-1]["kind"] == "audit.reopened"
     resubmitted = post(api, tenant, audit, "submit")
     assert resubmitted.status_code == 200

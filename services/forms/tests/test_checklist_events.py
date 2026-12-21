@@ -53,7 +53,8 @@ def publish_ready(api, tenant, name: str) -> tuple[str, int]:
 def events(db, tenant) -> list[Event]:
     with db.admin() as conn:
         rows = conn.execute(
-            "SELECT data FROM forms.outbox WHERE tenant_id = %s ORDER BY created_at, id",
+            "SELECT data FROM forms.outbox WHERE tenant_id = %s"
+            " AND kind <> 'activity.recorded' ORDER BY created_at, id",
             (tenant,),
         ).fetchall()
     return [Event.model_validate(row[0]) for row in rows]
@@ -180,7 +181,7 @@ def test_the_relay_sends_forms_events_as_the_app_role(api, migrated_db, tenant):
             await pool.close()
 
     assert asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop) >= 1
-    assert any(e.tenant_id == tenant and e.data["name"] == "Relayed" for e in sent)
+    assert any(e.tenant_id == tenant and e.data.get("name") == "Relayed" for e in sent)
     with migrated_db.admin() as conn:
         left = conn.execute(
             "SELECT count(*) FROM forms.outbox WHERE tenant_id = %s AND sent_at IS NULL", (tenant,)

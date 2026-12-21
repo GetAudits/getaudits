@@ -27,7 +27,8 @@
                                                   CONSUMER_PORTS (audits 8714, schedules 8715,
                                                   actions 8716, reports 8717,
                                                   notifications 8718, analytics 8719,
-                                                  workflows 8725, media 8726;
+                                                  workflows 8725, media 8726,
+                                                  platform 8728 for the audit trail;
                                                   emails go to
                                                   web/e2e/.stack/mail.jsonl)
     uv run python tools/local-stack.py internal platform
@@ -139,6 +140,8 @@ CONSUMER_PORTS = {
     "analytics": 8719,
     "workflows": 8725,
     "media": 8726,
+    # 009 T16: every module's activity log rows, into the platform's audit trail.
+    "platform": 8728,
 }
 # Emails of the local stack (006 plan A19): one JSON line each, nothing is sent.
 MAIL_FILE = "mail.jsonl"
@@ -162,7 +165,18 @@ REPORT_LINK_KEY = "report-link-key-local-test"
 # Signs third-party sign-in codes in the local stack only (006 plan A12).
 THIRD_PARTY_SECRET = "third-party-secret-local-test"  # noqa: S105 (local stack only)
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
-RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions", "reports", "workflows", "media")
+RELAY_SCHEMAS = (
+    "forms",
+    "schedules",
+    "audits",
+    "actions",
+    "reports",
+    "workflows",
+    "media",
+    # 009 T16: their outboxes carry only the audit trail feed.
+    "analytics",
+    "notifications",
+)
 CLIENT_ID = "e2e-client"
 SEED_PREFIX = "E2E"
 
@@ -219,6 +233,7 @@ def media_url(url: str, name: str) -> str:
 
 
 SERVICE_URLS = {
+    "platform": app_url,
     "forms": forms_url,
     "schedules": schedules_url,
     "audits": audits_url,

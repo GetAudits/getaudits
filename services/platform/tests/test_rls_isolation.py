@@ -47,6 +47,8 @@ TABLE_CASES: dict[str, Case] = {
     "api_keys": Case(key=("id",)),
     "governance_settings": Case(key=("tenant_id",)),
     "idempotency_records": Case(key=("key_id", "idempotency_key")),
+    "audit_trail": Case(key=("module", "id")),
+    "inbox": Case(key=("event_id",)),
 }
 
 
@@ -162,6 +164,21 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "created_at": datetime(2027, 1, 1, tzinfo=UTC),
             "expires_at": datetime(2027, 1, 2, tzinfo=UTC),
         },
+        "audit_trail": {
+            "tenant_id": tenant_id,
+            "module": "forms",
+            "id": new_id(),
+            "at": datetime(2027, 1, 1, tzinfo=UTC),
+            "record_type": "checklist",
+            "record_id": new_id(),
+            "action": "create",
+        },
+        "inbox": {
+            "tenant_id": tenant_id,
+            "event_id": new_id(),
+            "kind": "activity.recorded",
+            "received_at": datetime(2027, 1, 1, tzinfo=UTC),
+        },
         "activity_log": {
             "id": new_id(),
             "tenant_id": tenant_id,
@@ -184,7 +201,14 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
         rows: dict[str, dict[str, Any]] = {}
         # Rows are built in three waves because later rows refer to ids of earlier ones.
         waves = [
-            ["hierarchy_types", "hierarchy_nodes", "companies", "tag_categories"],
+            [
+                "hierarchy_types",
+                "hierarchy_nodes",
+                "companies",
+                "tag_categories",
+                "audit_trail",
+                "inbox",
+            ],
             ["locations", "users", "roles", "policies", "departments", "custom_fields"],
             [
                 "user_roles",

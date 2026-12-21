@@ -59,6 +59,7 @@ When migrating a recorded grant, pick the lowest level that holds every migrated
 | Approvals | none (new in GetAudits) | `feat:approvals` | `approval:portal:view`, `approval:portal:create`, `approval:portal:edit`, `approval:portal:archive` | In progress (feature 009; Full and Lite decide approvals a level names them on, Guest off) |
 | Media gallery | none (new in GetAudits) | `feat:media` | `media:portal:view`, `media:portal:create`, `media:portal:edit`, `media:portal:archive` | In progress (feature 009; Full browse and make media reports, Lite browse, Guest off) |
 | Governance | none (part of the recorded `settings` screen) | `feat:governance` | `governance:portal:view`, `governance:portal:create`, `governance:portal:edit`, `governance:portal:archive` | In progress (feature 009; Full only: view reads the settings, edit saves and resets them) |
+| Audit trail | none (new in GetAudits) | `feat:audit_trail` | `audit_trail:portal:view`, `audit_trail:portal:create`, `audit_trail:portal:edit`, `audit_trail:portal:archive` | In progress (feature 009; Full only: view reads and exports the trail of every module; nothing in it changes) |
 | API keys | none (new in GetAudits) | `feat:api_keys` | `api_key:portal:view`, `api_key:portal:create`, `api_key:portal:edit`, `api_key:portal:archive` | Built (feature 011; Full only: view lists keys, create makes one, edit rotates, archive revokes) |
 | Settings | `settings` | `feat:settings` | `setting:portal:view`, `setting:portal:create`, `setting:portal:edit`, `setting:portal:archive` | Coming soon |
 

@@ -85,15 +85,16 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         media_api_domain=app.node.try_get_context("media_api_domain"),
         env=env,
     )
+    events = EventsStack(app, f"getaudits-{stage}-events", stage=stage, env=env)
     platform = PlatformStack(
         app,
         f"getaudits-{stage}-platform",
         base=base,
         stage=stage,
         image_tag=tags["platform"],
+        events=events,
         env=env,
     )
-    events = EventsStack(app, f"getaudits-{stage}-events", stage=stage, env=env)
     email = EmailStack(
         app,
         f"getaudits-{stage}-email",

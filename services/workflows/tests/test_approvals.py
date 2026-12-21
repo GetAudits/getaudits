@@ -196,7 +196,11 @@ def decide(stack, tenant, approval_id, user, **body):
 
 def events(db_rows, tenant) -> list[tuple[str, dict]]:
     """The tenant's events in the order they were made (the test clock does not move)."""
-    rows = db_rows(tenant, "SELECT kind, data -> 'data' AS data FROM workflows.outbox")
+    rows = db_rows(
+        tenant,
+        "SELECT kind, data -> 'data' AS data FROM workflows.outbox"
+        " WHERE kind <> 'activity.recorded'",
+    )
     order = {"started": 0, "level": 1, "overdue": 2}
     return sorted(
         ((r["kind"], r["data"]) for r in rows),

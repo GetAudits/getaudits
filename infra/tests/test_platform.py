@@ -86,6 +86,7 @@ def test_api_and_migration_functions_run_the_image_in_private_subnets(
         "getaudits-dev-platform-api",
         "getaudits-dev-platform-migrate",
         "getaudits-dev-platform-internal",  # 006 T28
+        "getaudits-dev-platform-consumer",  # 009 T16: the audit trail
     }
     for props in found.values():
         assert props["PackageType"] == "Image"

@@ -38,6 +38,7 @@ export const CONSUMER_PORTS = {
   analytics: 8719,
   workflows: 8725,
   media: 8726,
+  platform: 8728,
 };
 /** The platform's internal app (tools/local-stack.py PLATFORM_INTERNAL_PORT; 006 plan A3). */
 export const PLATFORM_INTERNAL_PORT = 8722;

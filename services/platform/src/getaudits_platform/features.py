@@ -69,6 +69,9 @@ CONFIGURATION_ROWS: tuple[Row, ...] = (
     # 009 T14, FR-009-18: governance (location capture, photo stamps, date format) is set with
     # configuration access; Full users only, like every configuration row.
     Row("feat:governance", "governance", "Governance", "configuration"),
+    # 009 T16, FR-009-21: the audit trail of every module, read and exported with configuration
+    # access (Full users only); nothing in it is ever changed.
+    Row("feat:audit_trail", "audit_trail", "Audit trail", "configuration"),
 )
 
 
