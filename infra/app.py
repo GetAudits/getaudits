@@ -4,11 +4,12 @@
 
 The region comes only from context, never a literal (plan A5). Optional context:
 `platform_api_domain`, `forms_api_domain`, `schedules_api_domain`, `audits_api_domain`,
-`actions_api_domain`, `reports_api_domain`, `notifications_api_domain`, `analytics_api_domain`
-and `workflows_api_domain` add the CloudFront behaviours for /api/<service>/* once those stacks
-exist (runbook). Each service stack needs the image tag that is live: `platform_image_tag`,
-`forms_image_tag`, `schedules_image_tag`, `audits_image_tag`, `actions_image_tag`,
-`reports_image_tag`, `notifications_image_tag`, `analytics_image_tag`, `workflows_image_tag`.
+`actions_api_domain`, `reports_api_domain`, `notifications_api_domain`, `analytics_api_domain`,
+`workflows_api_domain` and `media_api_domain` add the CloudFront behaviours for
+/api/<service>/* once those stacks exist (runbook). Each service stack needs the image tag
+that is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`,
+`audits_image_tag`, `actions_image_tag`, `reports_image_tag`, `notifications_image_tag`,
+`analytics_image_tag`, `workflows_image_tag`, `media_image_tag`.
 `email_sender` (an address the product owner controls) adds the SES identity; without it email
 is not configured (006 T28). `support_email` is where new template requests are emailed (008
 T11); without it requests are saved and no email is sent.
@@ -26,6 +27,7 @@ from stacks.base import BaseStack
 from stacks.email import EmailStack
 from stacks.events import EventsStack
 from stacks.forms import FormsStack
+from stacks.media import MediaStack
 from stacks.notifications import NotificationsStack
 from stacks.platform import PlatformStack
 from stacks.public_api import PublicApiStack
@@ -56,6 +58,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         "notifications",
         "analytics",
         "workflows",
+        "media",
     )
     for service in services:
         tag = app.node.try_get_context(f"{service}_image_tag")
@@ -79,6 +82,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         notifications_api_domain=app.node.try_get_context("notifications_api_domain"),
         analytics_api_domain=app.node.try_get_context("analytics_api_domain"),
         workflows_api_domain=app.node.try_get_context("workflows_api_domain"),
+        media_api_domain=app.node.try_get_context("media_api_domain"),
         env=env,
     )
     platform = PlatformStack(
@@ -184,6 +188,19 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         events=events,
         stage=stage,
         image_tag=tags["workflows"],
+        env=env,
+    )
+    # The media gallery and media reports (009 T10).
+    MediaStack(
+        app,
+        f"getaudits-{stage}-media",
+        base=base,
+        platform=platform,
+        audits=audits,
+        actions=actions,
+        events=events,
+        stage=stage,
+        image_tag=tags["media"],
         env=env,
     )
     # Public API v1 (011 T10): its own REST API, authorizer and a function per service.

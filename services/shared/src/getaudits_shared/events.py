@@ -54,11 +54,12 @@ ROUTES: dict[str, tuple[str, ...]] = {
     # audits out of scores.
     "approval.started": ("audits", "actions", "notifications", "analytics"),
     "approval.decided": ("audits", "actions", "notifications", "analytics"),
-    # Evidence files: audits and actions to the media gallery (group 2).
-    "media.added": (),
-    "media.removed": (),
+    # Evidence files: audits and actions to the media gallery (group 2); the media consumer keeps
+    # the gallery index (009 T10).
+    "media.added": ("media",),
+    "media.removed": ("media",),
     # A media report to make (009 T9): the media service queues it and its consumer builds it.
-    "media.report_requested": (),
+    "media.report_requested": ("media",),
     # Every service's activity log entry, to the platform's audit trail (group 4).
     "activity.recorded": (),
 }

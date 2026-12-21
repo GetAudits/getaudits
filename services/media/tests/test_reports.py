@@ -95,6 +95,9 @@ def test_three_items_make_a_pdf_with_a_cover_and_three_pages(
     assert [r["id"] for r in listed["items"]] == [report["id"]]
     link = get(stack, tenant, f"/api/media/reports/{report['id']}/link").json()
     assert link["expiresIn"] == 300
+    # On this machine the link is served by the media app itself (found by the e2e run).
+    served = stack["api"].client.get(link["url"])
+    assert served.status_code == 200 and served.content.startswith(b"%PDF")
     [key] = db_rows(tenant, "SELECT storage_key FROM media.reports WHERE id = %s", (report["id"],))
     pdf = files.get(key["storage_key"])
     assert pdf.startswith(b"%PDF")

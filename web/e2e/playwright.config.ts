@@ -18,6 +18,7 @@ import {
   REPO,
   SCHEDULES_PORT,
   WORKFLOWS_PORT,
+  MEDIA_PORT,
 } from "./stack/config.mjs";
 
 // Headless Edge by default (installed on Windows, no browser download); CI sets
@@ -86,6 +87,8 @@ export default defineConfig({
       ["analytics", ANALYTICS_PORT],
       // Feature 009 (T6).
       ["workflows", WORKFLOWS_PORT],
+      // Feature 009 (T10).
+      ["media", MEDIA_PORT],
     ].map(([service, port]) => ({
       command: `uv run python tools/local-stack.py ${service}`,
       cwd: REPO,

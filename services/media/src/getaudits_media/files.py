@@ -75,7 +75,9 @@ def fetcher(local_origin: str | None) -> Fetch:
             # Only https or loopback http, checked above (S310).
             with urllib.request.urlopen(target, timeout=FETCH_SECONDS) as answer:  # noqa: S310
                 data = answer.read(MAX_IMAGE_BYTES + 1)
-        except OSError:
+        except (OSError, ValueError):
+            # A malformed link (bad port, odd host) leaves that photo out, not the report
+            # (CodeAnt on #410).
             return None
         return data if len(data) <= MAX_IMAGE_BYTES else None
 
