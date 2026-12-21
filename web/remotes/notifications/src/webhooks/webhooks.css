@@ -1,0 +1,18 @@
+.ga-webhook-url {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-webhook-events {
+  display: grid;
+  gap: var(--ga-space-2);
+  margin: var(--ga-space-3) 0;
+  padding: 0;
+  border: 0;
+}
+
+.ga-webhook-events legend {
+  margin-bottom: var(--ga-space-2);
+  font-weight: 600;
+}

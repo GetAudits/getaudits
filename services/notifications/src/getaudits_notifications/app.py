@@ -31,9 +31,17 @@ from getaudits_notifications.routes import (
     rules,
     system,
     templates,
+    webhooks,
 )
 from getaudits_notifications.routes import me as my_routes
 from getaudits_notifications.settings import NotificationsSettings
+from getaudits_notifications.webhooks import (
+    HttpsTransport,
+    Resolver,
+    Transport,
+    Vault,
+    system_resolver,
+)
 
 API_PREFIX = "/api/notifications"
 SERVICE = "notifications"
@@ -58,6 +66,9 @@ def create_app(
     clock: Callable[[], datetime] = utc_now,
     mail: EmailTransport | None = None,
     platform: Platform | None = None,
+    webhook_vault: Vault | None = None,
+    webhook_resolver: Resolver | None = None,
+    webhook_transport: Transport | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -93,6 +104,12 @@ def create_app(
     if platform is None and isinstance(settings, NotificationsSettings):
         platform = Platform(transport_for(settings.platform_function, settings.platform_invoke_url))
     app.state.platform = platform or Platform(None)
+    # Webhooks (009 T25): the secret key, and the address checks and sender for Send test.
+    if webhook_vault is None and isinstance(settings, NotificationsSettings):
+        webhook_vault = Vault.from_env()
+    app.state.webhook_vault = webhook_vault
+    app.state.webhook_resolver = webhook_resolver or system_resolver
+    app.state.webhook_transport = webhook_transport or HttpsTransport(app.state.webhook_resolver)
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -117,7 +134,7 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
-    for module in (templates, rules, system, custom, deliveries, broadcasts, my_routes):
+    for module in (templates, rules, system, custom, deliveries, broadcasts, webhooks, my_routes):
         router.include_router(module.router)
     app.include_router(router)
     return app

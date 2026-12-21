@@ -24,7 +24,7 @@ from getaudits_notifications.routes.common import Camel
 
 router = APIRouter(tags=["delivery log"])
 
-Feature = Literal["audits", "actions", "schedules", "reports"]
+Feature = Literal["audits", "actions", "schedules", "reports", "webhooks"]
 Channel = Literal["in_app", "email"]
 Status = Literal["sent", "delivered", "bounced", "failed", "skipped"]
 PERIODS = (7, 30, 90)

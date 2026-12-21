@@ -14,6 +14,8 @@ const TemplatesPage = lazy(() => import("./templates/TemplatesPage").then((m) =>
 const RulesPage = lazy(() => import("./rules/RulesPage").then((m) => ({ default: m.RulesPage })));
 const ChannelsPage = lazy(() => import("./channels/ChannelsPage").then((m) => ({ default: m.ChannelsPage })));
 const DeliveriesPage = lazy(() => import("./deliveries/DeliveriesPage").then((m) => ({ default: m.DeliveriesPage })));
+const WebhooksPage = lazy(() => import("./webhooks/WebhooksPage").then((m) => ({ default: m.WebhooksPage })));
+const WebhookLogPage = lazy(() => import("./webhooks/WebhooksPage").then((m) => ({ default: m.WebhookLogPage })));
 const BroadcastsPage = lazy(() => import("./broadcasts/BroadcastsPage").then((m) => ({ default: m.BroadcastsPage })));
 
 /**
@@ -52,6 +54,7 @@ export default function App() {
     ["channels", "Channels", canSettings],
     ["deliveries", "Delivery log", canSettings],
     ["broadcasts", "Broadcasts", canSettings],
+    ["webhooks", "Webhooks", canSettings],
   ];
   const guard = (allowed: boolean, page: ReactNode) => (allowed ? <Lazy>{page}</Lazy> : NO_ACCESS);
   return (
@@ -75,6 +78,8 @@ export default function App() {
         <Route path="channels" element={guard(canSettings, <ChannelsPage />)} />
         <Route path="deliveries" element={guard(canSettings, <DeliveriesPage />)} />
         <Route path="broadcasts" element={guard(canSettings, <BroadcastsPage />)} />
+        <Route path="webhooks" element={guard(canSettings, <WebhooksPage root={root} />)} />
+        <Route path="webhooks/:webhookId" element={guard(canSettings, <WebhookLogPage root={root} />)} />
         <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to my notifications</Link>} />} />
       </Routes>
     </>

@@ -12,6 +12,9 @@ transaction:
 - `approval.started` and `approval.decided` (009 T4; FR-009-07): approvers hear an approval waits
   (and once more when overdue); the submitter hears the outcome.
 
+Each of these events also becomes one delivery for every active webhook that takes it (009 T25;
+FR-009-31); the webhook sweeper (`webhooks_app.py`) sends them.
+
     uvicorn getaudits_notifications.consumer_app:app
         GETAUDITS_DATABASE_URL            the notifications_app connection
         GETAUDITS_PLATFORM_FUNCTION       the platform internal function (AWS), or
@@ -35,6 +38,7 @@ from getaudits_notifications.internal import Platform, transport_for
 from getaudits_notifications.notices import Notifier
 from getaudits_notifications.send import Sender
 from getaudits_notifications.sweep import keep_action
+from getaudits_notifications.webhooks import queue as queue_webhooks
 
 
 class ConsumerSettings(BaseSettings):
@@ -76,7 +80,7 @@ def make_handlers(notifier: Notifier) -> dict[str, Handler]:
     async def approval_decided(cur: AsyncCursor, event: Event) -> None:
         await notifier.approval_decided(cur, event.tenant_id, event.id, event.data, event.at)
 
-    return {
+    handlers: dict[str, Handler] = {
         "approval.started": approval_started,
         "approval.decided": approval_decided,
         "report.ready": report_ready,
@@ -84,6 +88,17 @@ def make_handlers(notifier: Notifier) -> dict[str, Handler]:
         "occurrence.changed": occurrence_changed,
         "audit.submitted": audit_submitted,
     }
+    return {kind: _with_webhooks(handler) for kind, handler in handlers.items()}
+
+
+def _with_webhooks(handler: Handler) -> Handler:
+    """The handler, then the event's webhook deliveries, in the same transaction."""
+
+    async def handle(cur: AsyncCursor, event: Event) -> None:
+        await handler(cur, event)
+        await queue_webhooks(cur, event.tenant_id, event.id, event.kind, event.at, event.data)
+
+    return handle
 
 
 def create_notifications_consumer_app(notifier: Notifier, **kwargs: Any) -> FastAPI:

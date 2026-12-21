@@ -32,6 +32,8 @@ export type ArchivableListProps<T extends Row> = {
   notice?: ReactNode;
   /** Rows that may not be archived (default templates in use, for example). */
   mayArchive?: (row: T) => boolean;
+  /** More buttons for an active row, after Change (Send test for webhooks, for example). */
+  extraActions?: (row: T) => ReactNode;
 };
 
 const label = (r: Row) => r.name ?? r.message ?? "this item";
@@ -129,6 +131,7 @@ export function ArchivableList<T extends Row>(p: ArchivableListProps<T>) {
                       Change
                     </Button>
                   ) : null}
+                  {p.extraActions?.(r)}
                   {canArchive && (p.mayArchive?.(r) ?? true) ? (
                     <Button size="sm" variant="secondary" aria-label={`Archive ${label(r)}`} onClick={() => setMove({ row: r, verb: "archive" })}>
                       Archive

@@ -9,7 +9,14 @@ from zoneinfo import ZoneInfo
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
-from getaudits_actions.access import ALL_ACTIONS, ALL_SETTINGS, SCHEDULE_VIEW
+from getaudits_actions.access import (
+    ALL_ACTIONS,
+    ALL_SETTINGS,
+    SCHEDULE_ARCHIVE,
+    SCHEDULE_CREATE,
+    SCHEDULE_EDIT,
+    SCHEDULE_VIEW,
+)
 from getaudits_actions.schedules_app import create_schedules_app
 from getaudits_actions.scheduling import Pattern, due_at
 from getaudits_shared.ids import new_id
@@ -327,6 +334,34 @@ def test_view_only_users_cannot_change_schedules(api, platform):
     assert api.client.post(f"{SCHEDULES}/{made['id']}/archive", headers=viewer).status_code == 403
     nobody = api.as_user(tenant, ALL_ACTIONS, user_id="4" * 32)
     assert api.client.get(SCHEDULES, headers=nobody).status_code == 403
+
+
+def test_writers_without_view_get_back_what_they_wrote(api, platform, db_rows):
+    """Create, change and archive answer under their own scope (CodeAnt on #420)."""
+    tenant, _headers, config, place, person = setup(api, platform)
+    writer = api.as_user(
+        tenant,
+        [*ALL_ACTIONS, *ALL_SETTINGS, SCHEDULE_CREATE, SCHEDULE_EDIT, SCHEDULE_ARCHIVE],
+        user_id="5" * 32,
+    )
+    res = api.client.post(SCHEDULES, json=body(config, place, person), headers=writer)
+    assert res.status_code == 201, res.text
+    made = res.json()
+    res = api.client.put(
+        f"{SCHEDULES}/{made['id']}",
+        json=body(config, place, person, description="Check the hinges too"),
+        headers=writer,
+    )
+    assert res.status_code == 200, res.text
+    res = api.client.post(f"{SCHEDULES}/{made['id']}/archive", headers=writer)
+    assert res.status_code == 200, res.text
+    assert res.json()["status"] == "archived"
+    log = db_rows(
+        tenant,
+        "SELECT before, after FROM actions.activity_log WHERE entity_id = %s AND action = 'update'",
+        (made["id"],),
+    )
+    assert len(log) == 1 and log[0]["after"]["description"] == "Check the hinges too"
 
 
 def test_calendar_shows_raised_and_coming_due_dates(api, platform, migrated_db):
