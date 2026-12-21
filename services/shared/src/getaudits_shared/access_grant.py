@@ -260,6 +260,16 @@ class GrantVerifier:
             raise ApiError(403, "grant_mismatch", "Access grant belongs to another sign-in")
         return self._claims(payload)
 
+    def verify_forwarded(self, token: str, tenant_id: str) -> GrantClaims:
+        """A person's grant that the service it was issued for passed on to another service's
+        internal function (010 T7, research R10: copilot forwards its grant to analytics, which
+        applies the same scope). The verifier is built for the forwarding service; the grant
+        must be a person's and belong to the tenant the call runs in."""
+        payload = self._decode(token)
+        if payload.get("ak", "user") != "user" or payload.get("tid") != tenant_id:
+            raise ApiError(403, "grant_mismatch", "Access grant belongs to another sign-in")
+        return self._claims(payload)
+
     def verify_api_key(self, token: str) -> GrantClaims:
         """A public API key's grant (011 plan A3), minted by the platform authorizer. There is no
         sign-in token: the gateway passes only this grant, so it must say it is for a key."""

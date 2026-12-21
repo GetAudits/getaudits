@@ -1,4 +1,4 @@
-"""Copilot schema (010 T1, T6 conversions; AC-010-08; constitution 2, 4)."""
+"""Copilot schema (010 T1, T6 conversions, T7 conversations; AC-010-08; constitution 2, 4)."""
 
 from datetime import UTC, date, datetime
 
@@ -14,6 +14,8 @@ TABLES = [
     "ai_usage_minute",
     "activity_log",
     "conversions",
+    "conversations",
+    "messages",
     "outbox",
     "inbox",
 ]
@@ -50,6 +52,17 @@ def add_rows(conn: psycopg.Connection, tenant_id: str) -> None:
         "INSERT INTO copilot.conversions (id, tenant_id, user_id, files, created_at, expires_at)"
         " VALUES (%s, %s, %s, '[]', %s, %s + interval '24 hours')",
         (new_id(), tenant_id, "1" * 32, AT, AT),
+    )
+    conversation = new_id()
+    conn.execute(
+        "INSERT INTO copilot.conversations (id, tenant_id, user_id, title, created_at,"
+        " updated_at) VALUES (%s, %s, %s, 'Lowest scores?', %s, %s)",
+        (conversation, tenant_id, "1" * 32, AT, AT),
+    )
+    conn.execute(
+        "INSERT INTO copilot.messages (id, tenant_id, conversation_id, role, text, created_at)"
+        " VALUES (%s, %s, %s, 'user', 'Lowest scores?', %s)",
+        (new_id(), tenant_id, conversation, AT),
     )
     conn.execute(
         "INSERT INTO copilot.inbox (tenant_id, event_id, kind, received_at)"
@@ -100,6 +113,8 @@ def test_cross_tenant_rows_are_invisible_and_unwritable(migrated_db):
             "ai_usage_minute",
             "activity_log",
             "conversions",
+            "conversations",
+            "messages",
             "inbox",
         ):
             count = conn.execute(
@@ -193,3 +208,13 @@ def test_constraints_hold(migrated_db, query, params):
     ):
         as_tenant(conn, tenant)
         conn.execute(query, {"t": tenant, **params})
+
+
+def test_deleting_a_conversation_removes_its_messages(migrated_db):
+    """FR-010-12: a person's delete removes the conversation at once (not a business record)."""
+    tenant = new_id()
+    with migrated_db.app() as conn, conn.transaction():
+        as_tenant(conn, tenant)
+        add_rows(conn, tenant)
+        conn.execute("DELETE FROM copilot.conversations")
+        assert conn.execute("SELECT count(*) FROM copilot.messages").fetchone() == (0,)

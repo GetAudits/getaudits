@@ -322,3 +322,22 @@ def test_a_key_grant_checks_expiry_and_audience(signer, verifier):
     assert error_of(lambda: verifier.verify_api_key(old)).code == "grant_expired"
     other = issue_grant(signer, key_claims(service="audits"))
     assert error_of(lambda: verifier.verify_api_key(other)).code == "grant_invalid"
+
+
+# 010 T7 (research R10): a grant forwarded to another service's internal function.
+
+
+def test_a_forwarded_grant_is_checked_for_its_tenant(signer, verifier):
+    token = issue_grant(signer, grant_claims())
+    assert verifier.verify_forwarded(token, TENANT).user_id == "1" * 32
+    err = error_of(lambda: verifier.verify_forwarded(token, OTHER_TENANT))
+    assert (err.status, err.code) == (403, "grant_mismatch")
+
+
+def test_a_forwarded_grant_must_be_a_persons(signer, verifier):
+    key = issue_grant(signer, grant_claims(actor_kind="api_key"))
+    assert error_of(lambda: verifier.verify_forwarded(key, TENANT)).code == "grant_mismatch"
+    other = issue_grant(signer, grant_claims(service="audits"))
+    assert error_of(lambda: verifier.verify_forwarded(other, TENANT)).code == "grant_invalid"
+    old = issue_grant(signer, grant_claims(), now=int(time.time()) - 600)
+    assert error_of(lambda: verifier.verify_forwarded(old, TENANT)).code == "grant_expired"
