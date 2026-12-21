@@ -97,3 +97,15 @@ def test_locations_carry_their_region(client, tenants, regions):
 def test_team_stays_in_the_tenant(client, tenants, regions):
     got = call(client, tenants["b"]["tenant_id"], "team")
     assert got["result"]["managers"] == []
+
+
+def test_users_without_a_role(client, migrated_db, tenants, regions):
+    """009 T12 (FR-009-17): an active person with no role is listed; archived people are not."""
+    a = tenants["a"]
+    owner = a["users"]["owner"]["id"]
+    with migrated_db.admin() as conn, conn.transaction():
+        conn.execute(f"SET LOCAL app.tenant_id = '{a['tenant_id']}'")
+        conn.execute("DELETE FROM platform.user_roles WHERE user_id = %s", (owner,))
+    got = call(client, a["tenant_id"], "users_without_role")["result"]["users"]
+    assert got == [{"id": owner, "name": "Demo owner A"}]
+    assert call(client, tenants["b"]["tenant_id"], "users_without_role")["result"]["users"] == []

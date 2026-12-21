@@ -57,6 +57,7 @@ def test_api_and_migration_functions_run_the_forms_image(template: assertions.Te
         "getaudits-dev-forms-api",
         "getaudits-dev-forms-migrate",
         "getaudits-dev-forms-relay",  # 005 T17
+        "getaudits-dev-forms-internal",  # 009 T12
     }
     for props in found.values():
         assert props["PackageType"] == "Image"

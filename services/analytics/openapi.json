@@ -843,6 +843,79 @@
         "title": "BenchmarkingOut",
         "type": "object"
       },
+      "CheckResult": {
+        "properties": {
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "ranAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranat"
+          },
+          "ranBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranby"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status",
+          "found",
+          "items",
+          "message",
+          "ranAt",
+          "ranBy"
+        ],
+        "title": "CheckResult",
+        "type": "object"
+      },
       "ChecklistScore": {
         "properties": {
           "audits": {
@@ -1294,6 +1367,29 @@
         "title": "Figures",
         "type": "object"
       },
+      "Gap": {
+        "properties": {
+          "fixPath": {
+            "title": "Fixpath",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "fixPath"
+        ],
+        "title": "Gap",
+        "type": "object"
+      },
       "Group": {
         "properties": {
           "averageScore": {
@@ -1347,6 +1443,35 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckResult"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "ranAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranat"
+          }
+        },
+        "required": [
+          "checks",
+          "ranAt"
+        ],
+        "title": "HealthOut",
         "type": "object"
       },
       "HomeOut": {
@@ -3798,6 +3923,48 @@
         "summary": "Actions for the filter with Delayed by, and the counts above the list (FR-007-15, 16)",
         "tags": [
           "action plan"
+        ]
+      }
+    },
+    "/api/analytics/configuration-health": {
+      "get": {
+        "operationId": "get_health_api_analytics_configuration_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The last configuration health results (FR-009-17; full access)",
+        "tags": [
+          "configuration health"
+        ]
+      }
+    },
+    "/api/analytics/configuration-health/run": {
+      "post": {
+        "operationId": "run_health_api_analytics_configuration_health_run_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Run every configuration health check now (FR-009-17; full access)",
+        "tags": [
+          "configuration health"
         ]
       }
     },

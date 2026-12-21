@@ -36,9 +36,11 @@
     uv run python tools/local-stack.py internal audits
                                                   the audits internal app on 127.0.0.1:8721
                                                   (submitted audits for reports, 006 plan A4)
-    uv run python tools/local-stack.py internal <schedules|actions>
-                                                  the schedules (8723) or actions (8724)
-                                                  internal app (figures for analytics, 007)
+    uv run python tools/local-stack.py internal <schedules|actions|forms>
+                                                  the schedules (8723), actions (8724) or
+                                                  forms (8727) internal app (figures and
+                                                  configuration health for analytics, 007,
+                                                  009 T12)
     uv run python tools/local-stack.py analytics  analytics service on 127.0.0.1:8709
     uv run python tools/local-stack.py public     the public API on 127.0.0.1:8740: the key
                                                   authorizer at /events and every service's
@@ -151,6 +153,8 @@ AUDITS_INTERNAL_PORT = 8721
 # The schedules and actions internal apps, which the analytics API reads (007 plan A4).
 SCHEDULES_INTERNAL_PORT = 8723
 ACTIONS_INTERNAL_PORT = 8724
+# The forms internal app, which analytics reads for configuration health (009 T12).
+FORMS_INTERNAL_PORT = 8727
 # The public API: the key authorizer and every public app in one process (011 plan A13).
 PUBLIC_PORT = 8740
 # Signs report links in the local stack only; AWS reads its own key (006 plan A16).
@@ -434,7 +438,8 @@ def platform_internal_env(url: str, name: str) -> dict[str, str]:
 
 
 def internal_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
-    """The schedules or actions internal app, as its own service's app role (007 T24). The
+    """The schedules, actions or forms internal app, as its own service's app role (007 T24,
+    009 T12). The
     actions one signs links to evidence for the media gallery (009 T7)."""
     env = {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
     if service == "actions":
@@ -451,6 +456,7 @@ def analytics_env(url: str, name: str) -> dict[str, str]:
         "GETAUDITS_SCHEDULES_INVOKE_URL": invoke.format(SCHEDULES_INTERNAL_PORT),
         "GETAUDITS_ACTIONS_INVOKE_URL": invoke.format(ACTIONS_INTERNAL_PORT),
         "GETAUDITS_PLATFORM_INVOKE_URL": invoke.format(PLATFORM_INTERNAL_PORT),
+        "GETAUDITS_FORMS_INVOKE_URL": invoke.format(FORMS_INTERNAL_PORT),
     }
 
 
@@ -707,7 +713,11 @@ def main(argv: list[str]) -> int:
             AUDITS_INTERNAL_PORT,
             audits_internal_env(admin_url(), DATABASE),
         )
-    internal_ports = {"schedules": SCHEDULES_INTERNAL_PORT, "actions": ACTIONS_INTERNAL_PORT}
+    internal_ports = {
+        "schedules": SCHEDULES_INTERNAL_PORT,
+        "actions": ACTIONS_INTERNAL_PORT,
+        "forms": FORMS_INTERNAL_PORT,
+    }
     if cmd == "internal" and len(argv) == 3 and argv[2] in internal_ports:
         service = argv[2]
         return serve(

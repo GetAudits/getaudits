@@ -101,7 +101,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         sender=app.node.try_get_context("email_sender"),
         env=env,
     )
-    FormsStack(
+    forms = FormsStack(
         app,
         f"getaudits-{stage}-forms",
         base=base,
@@ -174,6 +174,7 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         audits=audits,
         schedules=schedules,
         actions=actions,
+        forms=forms,
         events=events,
         stage=stage,
         image_tag=tags["analytics"],

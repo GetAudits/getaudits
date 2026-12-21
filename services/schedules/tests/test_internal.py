@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from getaudits_schedules.internal_app import create_schedules_internal_app
 
 from .conftest import NOW
-from .test_schedules_api import LONDON, ME, OTHER_USER, _mark, create, occurrences
+from .test_schedules_api import LONDON, ME, OTHER_USER, SAFETY, STOCK, _mark, create, occurrences
 
 LATER = datetime(2027, 2, 1, 12, 0, tzinfo=UTC)
 CLOCK = {"now": NOW}
@@ -154,3 +154,30 @@ def test_upcoming_lists_the_users_next_occurrences(api, tenant, db_rows, interna
     assert invoke(internal, tenant, "upcoming", user_id=ME, days=15)["error"]["code"] == (
         "invalid_request"
     )
+
+
+def test_unscheduled_and_unassigned_for_configuration_health(api, tenant, db_rows, internal):
+    """009 T12 (FR-009-17): a checklist no active schedule plans, and a schedule with nobody."""
+    res = create(api, tenant, locations=[LONDON], checklists=[SAFETY])
+    assert res.status_code == 201, res.text
+    schedule = res.json()
+    out = invoke(internal, tenant, "unscheduled", checklist_ids=[STOCK, SAFETY])
+    assert out["result"] == {"checklistIds": [STOCK]}
+    assert invoke(internal, tenant, "unassigned")["result"] == {"schedules": []}
+    db_rows(
+        tenant,
+        "UPDATE schedules.schedules SET assignee_ids = '{}' WHERE id = %s",
+        (schedule["id"],),
+    )
+    assert invoke(internal, tenant, "unassigned")["result"] == {
+        "schedules": [{"id": schedule["id"], "title": schedule["title"]}]
+    }
+    # An archived schedule plans nothing.
+    db_rows(tenant, "UPDATE schedules.schedules SET status = 2 WHERE id = %s", (schedule["id"],))
+    out = invoke(internal, tenant, "unscheduled", checklist_ids=[SAFETY])
+    assert out["result"] == {"checklistIds": [SAFETY]}
+    assert invoke(internal, tenant, "unassigned")["result"] == {"schedules": []}
+    # Another tenant sees none of it.
+    other = invoke(internal, "e" * 32, "unscheduled", checklist_ids=[SAFETY])
+    assert other["result"] == {"checklistIds": [SAFETY]}
+    assert invoke(internal, tenant, "unscheduled", checklist_ids=["nope"])["ok"] is False

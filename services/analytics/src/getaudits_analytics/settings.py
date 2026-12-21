@@ -17,3 +17,6 @@ class AnalyticsSettings(BaseServiceSettings):
     schedules_invoke_url: str | None = None
     platform_function: str | None = None
     platform_invoke_url: str | None = None
+    # Configuration health reads published checklists from forms (009 T12).
+    forms_function: str | None = None
+    forms_invoke_url: str | None = None

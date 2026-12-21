@@ -13,6 +13,12 @@ runs in the caller's tenant as `actions_app`, so row-level security keeps it ins
   for the stored files of one page of actions that are not archived, in id order (the media
   backfill), and answers `{"count", "next"}`: files sent, and the last action id when the page
   was full, else null.
+- `assignee_gaps` (`location_ids`, up to 5,000; 009 T12, plan A9): the given locations no active
+  assignee rule reaches: none when an active default rule exists, else those in no active
+  `location` or `checklist_location` rule. Answers `{"locationIds"}` in the order given.
+- `configuration_gaps` (`checklists`: up to 5,000 `{id, departmentIds}`): the checklists no
+  active action configuration applies to (scoped to the checklist, to one of its departments,
+  or the default), as `{"checklistIds"}` in the order given.
 
     uvicorn getaudits_actions.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -123,12 +129,75 @@ async def media_snapshot(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, An
     return {"count": count, "next": rows[-1]["id"] if len(rows) == limit else None}
 
 
+MAX_GAPS = 5000
+
+
+def _id_list(value: Any, key: str) -> list[str]:
+    if (
+        not isinstance(value, list)
+        or len(value) > MAX_GAPS
+        or not all(isinstance(v, str) and _ID.match(v) for v in value)
+    ):
+        raise InternalRefusal("invalid_request", f"{key} must be up to {MAX_GAPS} ids.")
+    return value
+
+
+async def assignee_gaps(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    locations = _id_list(args.get("location_ids"), "location_ids")
+    await cur.execute(
+        "SELECT bool_or(is_default) AS has_default,"
+        " coalesce(array_agg(DISTINCT l) FILTER (WHERE l IS NOT NULL), '{}') AS covered"
+        " FROM actions.assignee_rules r"
+        " LEFT JOIN LATERAL unnest(CASE WHEN r.rule_type IN ('location', 'checklist_location')"
+        " THEN r.location_ids ELSE '{}'::text[] END) AS l ON true"
+        " WHERE r.status = 1"
+    )
+    row = await cur.fetchone()
+    if row and row["has_default"]:
+        return {"locationIds": []}
+    covered = set(row["covered"] if row else [])
+    return {"locationIds": [loc for loc in locations if loc not in covered]}
+
+
+async def configuration_gaps(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    checklists = args.get("checklists")
+    if not isinstance(checklists, list) or len(checklists) > MAX_GAPS:
+        raise InternalRefusal("invalid_request", f"checklists must be up to {MAX_GAPS} items.")
+    wanted: list[tuple[str, list[str]]] = []
+    for item in checklists:
+        if not isinstance(item, dict):
+            raise InternalRefusal("invalid_request", "each checklist is {id, departmentIds}.")
+        [checklist] = _id_list([item.get("id")], "checklists id")
+        wanted.append((checklist, _id_list(item.get("departmentIds") or [], "departmentIds")))
+    await cur.execute(
+        "SELECT bool_or(is_default) AS has_default,"
+        " coalesce(array_agg(DISTINCT k) FILTER (WHERE k IS NOT NULL), '{}') AS checklists,"
+        " coalesce(array_agg(DISTINCT d) FILTER (WHERE d IS NOT NULL), '{}') AS departments"
+        " FROM actions.configurations c"
+        " LEFT JOIN LATERAL unnest(c.scope_checklist_ids) AS k ON true"
+        " LEFT JOIN LATERAL unnest(c.scope_department_ids) AS d ON true"
+        " WHERE c.status = 1"
+    )
+    row = await cur.fetchone()
+    if row and row["has_default"]:
+        return {"checklistIds": []}
+    scoped = set(row["checklists"] if row else [])
+    departments = set(row["departments"] if row else [])
+    return {
+        "checklistIds": [
+            cid for cid, deps in wanted if cid not in scoped and not departments.intersection(deps)
+        ]
+    }
+
+
 def create_actions_internal_app(*, blob_store: BlobStore | None = None, **kwargs: Any) -> FastAPI:
     store = blob_store if blob_store is not None else _store_from_env()
     operations = {
         "snapshot": snapshot,
         "media_link": media_link_op(store),
         "media_snapshot": media_snapshot,
+        "assignee_gaps": assignee_gaps,
+        "configuration_gaps": configuration_gaps,
     }
     return create_internal_app("actions", operations, **kwargs)
 

@@ -14,6 +14,8 @@ For template requests (008 plan A4 to A7) it adds:
   saved and no email is sent;
 - email from the one sender for the same two functions (006 plan A19);
 - invoke on the platform internal function for the API, which marks get started done.
+
+Its internal function (009 T12) lists published checklists for analytics configuration health.
 """
 
 from __future__ import annotations
@@ -59,6 +61,8 @@ class FormsStack(ServiceStack):
         )
         # Forms publishes `checklist.changed` (005 plan A6).
         self.add_relay(events.topic)
+        # Published checklists for configuration health (009 T12, plan A9).
+        self.add_internal()
 
         self.requests_bucket = private_upload_bucket(self, "RequestsBucket", site)
         self.api_function.add_environment(

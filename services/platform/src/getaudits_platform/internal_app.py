@@ -19,6 +19,8 @@ every lookup inside that tenant.
 - `team` (009 plan A9, for analytics): managers, the active people with at least one active
   direct report (`reports_to_user_id`), each as `{id, name, region, teamIds}` in name order;
   `region` is the spine node at or above the manager's node, and `teamIds` their direct reports.
+- `users_without_role` (009 T12, configuration health): active people with no active role, as
+  `{"users": [{id, name}]}` in name order, at most 500.
 
     uvicorn getaudits_platform.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -287,6 +289,20 @@ async def team(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+MAX_WITHOUT_ROLE = 500
+
+
+async def users_without_role(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    await cur.execute(
+        "SELECT u.id, u.name FROM platform.users u WHERE u.status = 1 AND NOT EXISTS ("
+        " SELECT 1 FROM platform.user_roles ur JOIN platform.roles r"
+        " ON r.id = ur.role_id AND r.status = 1 WHERE ur.user_id = u.id)"
+        " ORDER BY lower(u.name), u.id LIMIT %s",
+        (MAX_WITHOUT_ROLE,),
+    )
+    return {"users": [{"id": r["id"], "name": r["name"]} for r in await cur.fetchall()]}
+
+
 OPS = {
     "get_started_done": get_started_done,
     "locations": locations,
@@ -296,6 +312,7 @@ OPS = {
     "custom_fields": custom_fields,
     "audience": audience,
     "team": team,
+    "users_without_role": users_without_role,
 }
 
 

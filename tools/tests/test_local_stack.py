@@ -306,8 +306,15 @@ def test_analytics_api_reaches_the_internal_apps_it_reads() -> None:
         ("SCHEDULES", stack.SCHEDULES_INTERNAL_PORT),
         ("ACTIONS", stack.ACTIONS_INTERNAL_PORT),
         ("PLATFORM", stack.PLATFORM_INTERNAL_PORT),
+        ("FORMS", stack.FORMS_INTERNAL_PORT),  # configuration health (009 T12)
     ):
         assert env[f"GETAUDITS_{name}_INVOKE_URL"] == f"http://127.0.0.1:{port}/invoke"
+
+
+def test_009_forms_internal_app_has_its_own_port_and_role() -> None:
+    assert stack.FORMS_INTERNAL_PORT == 8727
+    env = stack.internal_env("postgresql://u:p@127.0.0.1:5433/postgres", "getaudits_e2e", "forms")
+    assert "forms_app" in env["GETAUDITS_DATABASE_URL"]
 
 
 def test_007_processes_have_their_own_ports() -> None:

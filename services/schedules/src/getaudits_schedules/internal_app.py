@@ -12,6 +12,10 @@ Archived occurrences are left out.
   skipped.
 - `upcoming` (`user_id`, `days` 1 to 14, `limit` 1 to 50, default 10): the user's to-do and in
   progress occurrences that have not ended and start within `days`, soonest first.
+- `unscheduled` (`checklist_ids`, up to 5,000; 009 T12, plan A9): the given checklists no active
+  schedule plans, as `{"checklistIds"}` in the order given.
+- `unassigned` (009 T12): active schedules with nobody to do them, as `{"schedules": [{id,
+  title}]}` by title, at most 500.
 
     uvicorn getaudits_schedules.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -213,11 +217,46 @@ def upcoming_op(clock: Callable[[], datetime]):
     return upcoming
 
 
+MAX_HEALTH_IDS = 5000
+MAX_UNASSIGNED = 500
+
+
+async def unscheduled(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    value = args.get("checklist_ids")
+    if (
+        not isinstance(value, list)
+        or len(value) > MAX_HEALTH_IDS
+        or not all(isinstance(v, str) and _ID.match(v) for v in value)
+    ):
+        raise _refuse(f"checklist_ids must be a list of up to {MAX_HEALTH_IDS} ids.")
+    await cur.execute(
+        "SELECT DISTINCT k FROM schedules.schedules s, unnest(s.checklist_ids) AS k"
+        " WHERE s.status = 1 AND k = ANY(%s::text[])",
+        (value,),
+    )
+    planned = {r["k"] for r in await cur.fetchall()}
+    return {"checklistIds": [k for k in value if k not in planned]}
+
+
+async def unassigned(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    await cur.execute(
+        "SELECT id, title FROM schedules.schedules WHERE status = 1 AND assignee_ids = '{}'"
+        " ORDER BY lower(title), id LIMIT %s",
+        (MAX_UNASSIGNED,),
+    )
+    return {"schedules": [{"id": r["id"], "title": r["title"]} for r in await cur.fetchall()]}
+
+
 def create_schedules_internal_app(
     *, clock: Callable[[], datetime] | None = None, **kwargs: Any
 ) -> FastAPI:
     now = clock or (lambda: datetime.now(UTC))
-    operations = {"occurrence_counts": counts_op(now), "upcoming": upcoming_op(now)}
+    operations = {
+        "occurrence_counts": counts_op(now),
+        "upcoming": upcoming_op(now),
+        "unscheduled": unscheduled,
+        "unassigned": unassigned,
+    }
     return create_internal_app("schedules", operations, **kwargs)
 
 
