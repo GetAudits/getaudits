@@ -12,7 +12,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router";
-import { ACTIONS, SETTINGS } from "./features";
+import { ACTIONS, SCHEDULES, SETTINGS } from "./features";
 import "./actions.css";
 
 // Each screen is its own chunk, loaded when first opened (006 plan A25).
@@ -31,6 +31,7 @@ const ExtensionsPage = lazy(() =>
 const SettingsPage = lazy(() => import("./settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const ConfigurationEditor = lazy(() => import("./settings/ConfigurationEditor").then((m) => ({ default: m.ConfigurationEditor })));
 const AssigneeRulesPage = lazy(() => import("./assignees/AssigneeRulesPage").then((m) => ({ default: m.AssigneeRulesPage })));
+const SchedulesPage = lazy(() => import("./schedules/SchedulesPage").then((m) => ({ default: m.SchedulesPage })));
 const RaiseDialog = lazy(() =>
   import("./raise/RaiseDialog").then((m) => ({ default: m.RaiseDialog })),
 );
@@ -80,8 +81,9 @@ function ListRoute({ root }: { root: string }) {
 export default function App() {
   const canView = useCan(ACTIONS.view);
   const canSettings = useCan(SETTINGS.view);
+  const canSchedules = useCan(SCHEDULES.view);
   const root = useModuleRoot();
-  if (!canView && !canSettings) {
+  if (!canView && !canSettings && !canSchedules) {
     return <EmptyState title="No access to actions" description="Ask an administrator for access to actions." />;
   }
   const wrap = (node: ReactNode) => <Lazy>{node}</Lazy>;
@@ -100,6 +102,11 @@ export default function App() {
               Extension requests
             </NavLink>
           </>
+        ) : null}
+        {canSchedules ? (
+          <NavLink to={`${root}schedules`} className="ga-subnav__link">
+            Action schedules
+          </NavLink>
         ) : null}
         {canSettings ? (
           <>
@@ -120,6 +127,7 @@ export default function App() {
             <Route path="assignees" element={wrap(<AssigneeRulesPage />)} />
           </>
         ) : null}
+        {canSchedules ? <Route path="schedules" element={wrap(<SchedulesPage root={root} />)} /> : null}
         {canView ? (
           <>
             <Route index element={<ListRoute root={root} />} />
@@ -128,7 +136,7 @@ export default function App() {
             <Route path=":actionId" element={wrap(<ActionPage root={root} />)} />
           </>
         ) : (
-          <Route index element={<Navigate to="settings" replace />} />
+          <Route index element={<Navigate to={canSettings ? "settings" : "schedules"} replace />} />
         )}
         <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to actions</Link>} />} />
       </Routes>

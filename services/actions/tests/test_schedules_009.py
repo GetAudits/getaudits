@@ -441,3 +441,18 @@ def test_the_job_role_reads_only_schedule_columns_it_needs(migrated_db):
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute("SELECT title FROM actions.action_schedules")
         conn.execute("ROLLBACK")
+
+
+def test_editors_list_active_configurations_with_their_priorities(api, platform):
+    tenant, headers, config, *_ = setup(api, platform)
+    res = api.client.get(f"{SCHEDULES}/configurations", headers=headers)
+    assert res.status_code == 200, res.text
+    mine = next(c for c in res.json() if c["id"] == config["id"])
+    assert mine["actionType"] == "Corrective"
+    assert [(p["id"], p["isDefault"]) for p in mine["priorities"]] == [
+        ("high", False),
+        ("medium", True),
+        ("low", False),
+    ]
+    viewer = api.as_user(tenant, [SCHEDULE_VIEW], user_id="5" * 32)
+    assert api.client.get(f"{SCHEDULES}/configurations", headers=viewer).status_code == 403

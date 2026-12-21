@@ -2958,6 +2958,38 @@
         "title": "ScheduleCalendarOut",
         "type": "object"
       },
+      "ScheduleConfigurationOut": {
+        "description": "An active action configuration a schedule may raise with, and its priorities (FR-009-29).",
+        "properties": {
+          "actionType": {
+            "title": "Actiontype",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "priorities": {
+            "items": {
+              "$ref": "#/components/schemas/SchedulePriority"
+            },
+            "title": "Priorities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "actionType",
+          "priorities"
+        ],
+        "title": "ScheduleConfigurationOut",
+        "type": "object"
+      },
       "ScheduleOccurrence": {
         "description": "One due date of a schedule, raised or still to come (the calendar, FR-009-29).",
         "properties": {
@@ -3030,6 +3062,29 @@
           "dueDate"
         ],
         "title": "ScheduleOccurrence",
+        "type": "object"
+      },
+      "SchedulePriority": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isDefault": {
+            "title": "Isdefault",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "isDefault"
+        ],
+        "title": "SchedulePriority",
         "type": "object"
       },
       "ScheduleSummaryOut": {
@@ -3681,6 +3736,31 @@
           }
         },
         "summary": "Due dates in a period: raised ones with their action, and those to come",
+        "tags": [
+          "action schedules"
+        ]
+      }
+    },
+    "/api/actions/action-schedules/configurations": {
+      "get": {
+        "operationId": "schedule_configurations_api_actions_action_schedules_configurations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleConfigurationOut"
+                  },
+                  "title": "Response Schedule Configurations Api Actions Action Schedules Configurations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Active action configurations to choose in the schedule editor",
         "tags": [
           "action schedules"
         ]

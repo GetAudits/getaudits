@@ -38,7 +38,9 @@ from getaudits_actions.schemas import (
     ActionScheduleOut,
     ScheduleAssignee,
     ScheduleCalendarOut,
+    ScheduleConfigurationOut,
     ScheduleOccurrence,
+    SchedulePriority,
     ScheduleSummaryOut,
     Settings,
 )
@@ -374,6 +376,37 @@ async def schedule_calendar(
             )
     ordered = sorted(items.values(), key=lambda o: (o.due_date, o.title.lower(), o.schedule_id))
     return ScheduleCalendarOut(from_date=from_date, to_date=to_date, items=ordered)
+
+
+@router.get(
+    "/configurations",
+    response_model=list[ScheduleConfigurationOut],
+    summary="Active action configurations to choose in the schedule editor",
+)
+async def schedule_configurations(ctx: Context) -> list[ScheduleConfigurationOut]:
+    if not (ctx.capsules(SCHEDULE_CREATE) or ctx.capsules(SCHEDULE_EDIT)):
+        ctx.require(SCHEDULE_CREATE)
+    await ctx.cur.execute(
+        "SELECT id, name, action_type, payload FROM actions.configurations"
+        " WHERE status = %s ORDER BY lower(name), id",
+        (ACTIVE,),
+    )
+    out = []
+    for row in await ctx.cur.fetchall():
+        settings = Settings.model_validate(row["payload"])
+        choices = settings.priority_choices if settings.use_priority else []
+        out.append(
+            ScheduleConfigurationOut(
+                id=row["id"],
+                name=row["name"],
+                action_type=row["action_type"],
+                priorities=[
+                    SchedulePriority(id=p.id, label=p.label, is_default=p.is_default)
+                    for p in choices
+                ],
+            )
+        )
+    return out
 
 
 @router.get("/{schedule_id}", response_model=ActionScheduleOut, summary="One action schedule")

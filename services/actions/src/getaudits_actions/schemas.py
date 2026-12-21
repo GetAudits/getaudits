@@ -762,6 +762,21 @@ class ScheduleCalendarOut(_Camel):
     items: list[ScheduleOccurrence]
 
 
+class SchedulePriority(_Camel):
+    id: str
+    label: str
+    is_default: bool
+
+
+class ScheduleConfigurationOut(_Camel):
+    """An active action configuration a schedule may raise with, and its priorities (FR-009-29)."""
+
+    id: str
+    name: str
+    action_type: str
+    priorities: list[SchedulePriority]
+
+
 class ScheduleSummaryOut(_Camel):
     """Counts for the summary view (FR-009-29)."""
 

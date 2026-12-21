@@ -1617,6 +1617,30 @@ export type ScheduleCalendarOut = {
 };
 
 /**
+ * ScheduleConfigurationOut
+ *
+ * An active action configuration a schedule may raise with, and its priorities (FR-009-29).
+ */
+export type ScheduleConfigurationOut = {
+    /**
+     * Actiontype
+     */
+    actionType: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Priorities
+     */
+    priorities: Array<SchedulePriority>;
+};
+
+/**
  * ScheduleOccurrence
  *
  * One due date of a schedule, raised or still to come (the calendar, FR-009-29).
@@ -1654,6 +1678,24 @@ export type ScheduleOccurrence = {
      * Title
      */
     title: string;
+};
+
+/**
+ * SchedulePriority
+ */
+export type SchedulePriority = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Isdefault
+     */
+    isDefault: boolean;
+    /**
+     * Label
+     */
+    label: string;
 };
 
 /**
@@ -2047,6 +2089,24 @@ export type ScheduleCalendarApiActionsActionSchedulesCalendarGetResponses = {
 };
 
 export type ScheduleCalendarApiActionsActionSchedulesCalendarGetResponse = ScheduleCalendarApiActionsActionSchedulesCalendarGetResponses[keyof ScheduleCalendarApiActionsActionSchedulesCalendarGetResponses];
+
+export type ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/actions/action-schedules/configurations';
+};
+
+export type ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetResponses = {
+    /**
+     * Response Schedule Configurations Api Actions Action Schedules Configurations Get
+     *
+     * Successful Response
+     */
+    200: Array<ScheduleConfigurationOut>;
+};
+
+export type ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetResponse = ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetResponses[keyof ScheduleConfigurationsApiActionsActionSchedulesConfigurationsGetResponses];
 
 export type SummaryApiActionsActionSchedulesSummaryGetData = {
     body?: never;

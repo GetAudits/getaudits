@@ -23,7 +23,16 @@ export const SETTINGS = {
   archive: "action_setting:portal:archive",
 } as const;
 
+/** Action schedules (009 T24; FR-009-29): Lite licences may view them. */
+export const SCHEDULES = {
+  view: "action_schedule:portal:view",
+  create: "action_schedule:portal:create",
+  edit: "action_schedule:portal:edit",
+  archive: "action_schedule:portal:archive",
+} as const;
+
 export const REQUIRED_FEATURES: Record<string, string[]> = {
   "feat:actions": Object.values(ACTIONS),
   "feat:action_settings": Object.values(SETTINGS),
+  "feat:action_schedules": Object.values(SCHEDULES),
 };

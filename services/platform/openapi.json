@@ -33,6 +33,31 @@
         "title": "ActionPicksOut",
         "type": "object"
       },
+      "ActionSchedulePicksOut": {
+        "description": "Active locations in the caller's scope to add or change action schedules, and every\nactive person (009 T24; FR-009-29).",
+        "properties": {
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/SettingLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/PickPerson"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locations",
+          "users"
+        ],
+        "title": "ActionSchedulePicksOut",
+        "type": "object"
+      },
       "ActionScope": {
         "properties": {
           "departments": {
@@ -5674,6 +5699,27 @@
           }
         },
         "summary": "Locations and people for raising an action (FR-006-01, 02)",
+        "tags": [
+          "actions"
+        ]
+      }
+    },
+    "/api/platform/action-schedule-picks": {
+      "get": {
+        "operationId": "action_schedule_picks_api_platform_action_schedule_picks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionSchedulePicksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Locations and people for the action schedule editor (FR-009-29)",
         "tags": [
           "actions"
         ]
