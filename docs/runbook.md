@@ -33,18 +33,21 @@ Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the 
 | `FORMS_API_FUNCTION` | `getaudits-dev-forms-api` | forms stack output `ApiFunctionName` |
 | `FORMS_MIGRATE_FUNCTION` | `getaudits-dev-forms-migrate` | forms stack output `MigrateFunctionName` |
 | `FORMS_RELAY_FUNCTION` | `getaudits-dev-forms-relay` | forms stack output `RelayFunctionName` |
+| `FORMS_INTERNAL_FUNCTION` | `getaudits-dev-forms-internal` | forms stack output `InternalFunctionName` (009 T12, configuration health) |
 | `SCHEDULES_ECR_REPOSITORY` | `getaudits-dev-schedules` | base stack output `SchedulesImageRepository` |
 | `SCHEDULES_API_FUNCTION` | `getaudits-dev-schedules-api` | schedules stack output `ApiFunctionName` |
 | `SCHEDULES_MIGRATE_FUNCTION` | `getaudits-dev-schedules-migrate` | schedules stack output `MigrateFunctionName` |
 | `SCHEDULES_EXTEND_FUNCTION` | `getaudits-dev-schedules-extend` | schedules stack output `ExtendFunctionName` |
 | `SCHEDULES_RELAY_FUNCTION` | `getaudits-dev-schedules-relay` | schedules stack output `RelayFunctionName` |
 | `SCHEDULES_CONSUMER_FUNCTION` | `getaudits-dev-schedules-consumer` | schedules stack output `ConsumerFunctionName` |
+| `SCHEDULES_INTERNAL_FUNCTION` | `getaudits-dev-schedules-internal` | schedules stack output `InternalFunctionName` (007 T22) |
 | `AUDITS_ECR_REPOSITORY` | `getaudits-dev-audits` | base stack output `AuditsImageRepository` |
 | `AUDITS_API_FUNCTION` | `getaudits-dev-audits-api` | audits stack output `ApiFunctionName` |
 | `AUDITS_MIGRATE_FUNCTION` | `getaudits-dev-audits-migrate` | audits stack output `MigrateFunctionName` |
 | `AUDITS_RELAY_FUNCTION` | `getaudits-dev-audits-relay` | audits stack output `RelayFunctionName` |
 | `AUDITS_CONSUMER_FUNCTION` | `getaudits-dev-audits-consumer` | audits stack output `ConsumerFunctionName` |
 | `PLATFORM_INTERNAL_FUNCTION` | `getaudits-dev-platform-internal` | platform stack output `InternalFunctionName` (feature 006) |
+| `PLATFORM_CONSUMER_FUNCTION` | `getaudits-dev-platform-consumer` | platform stack output `ConsumerFunctionName` (009 T16, the audit trail) |
 | `AUDITS_INTERNAL_FUNCTION` | `getaudits-dev-audits-internal` | audits stack output `InternalFunctionName` (feature 006) |
 | `ACTIONS_ECR_REPOSITORY` | `getaudits-dev-actions` | base stack output `ActionsImageRepository` |
 | `ACTIONS_API_FUNCTION` | `getaudits-dev-actions-api` | actions stack output `ApiFunctionName` |
@@ -52,6 +55,8 @@ Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the 
 | `ACTIONS_RELAY_FUNCTION` | `getaudits-dev-actions-relay` | actions stack output `RelayFunctionName` |
 | `ACTIONS_CONSUMER_FUNCTION` | `getaudits-dev-actions-consumer` | actions stack output `ConsumerFunctionName` |
 | `ACTIONS_REMINDERS_FUNCTION` | `getaudits-dev-actions-reminders` | actions stack output `RemindersFunctionName` |
+| `ACTIONS_INTERNAL_FUNCTION` | `getaudits-dev-actions-internal` | actions stack output `InternalFunctionName` (007 T22) |
+| `ACTIONS_SCHEDULES_FUNCTION` | `getaudits-dev-actions-schedules` | actions stack output `SchedulesFunctionName` (009 T23, action schedules) |
 | `REPORTS_ECR_REPOSITORY` | `getaudits-dev-reports` | base stack output `ReportsImageRepository` |
 | `REPORTS_API_FUNCTION` | `getaudits-dev-reports-api` | reports stack output `ApiFunctionName` |
 | `REPORTS_MIGRATE_FUNCTION` | `getaudits-dev-reports-migrate` | reports stack output `MigrateFunctionName` |
@@ -63,10 +68,13 @@ Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the 
 | `NOTIFICATIONS_CONSUMER_FUNCTION` | `getaudits-dev-notifications-consumer` | notifications stack output `ConsumerFunctionName` |
 | `NOTIFICATIONS_SWEEPER_FUNCTION` | `getaudits-dev-notifications-sweeper` | notifications stack output `SweeperFunctionName` |
 | `NOTIFICATIONS_SES_FUNCTION` | `getaudits-dev-notifications-ses` | notifications stack output `SesFunctionName` |
+| `NOTIFICATIONS_RELAY_FUNCTION` | `getaudits-dev-notifications-relay` | notifications stack output `RelayFunctionName` (009 T16) |
+| `NOTIFICATIONS_WEBHOOKS_FUNCTION` | `getaudits-dev-notifications-webhooks` | notifications stack output `WebhooksFunctionName` (009 T25, webhook deliveries) |
 | `ANALYTICS_ECR_REPOSITORY` | `getaudits-dev-analytics` | base stack output `AnalyticsImageRepository` |
 | `ANALYTICS_API_FUNCTION` | `getaudits-dev-analytics-api` | analytics stack output `ApiFunctionName` |
 | `ANALYTICS_MIGRATE_FUNCTION` | `getaudits-dev-analytics-migrate` | analytics stack output `MigrateFunctionName` |
 | `ANALYTICS_CONSUMER_FUNCTION` | `getaudits-dev-analytics-consumer` | analytics stack output `ConsumerFunctionName` |
+| `ANALYTICS_RELAY_FUNCTION` | `getaudits-dev-analytics-relay` | analytics stack output `RelayFunctionName` (009 T16) |
 | `WORKFLOWS_ECR_REPOSITORY` | `getaudits-dev-workflows` | base stack output `WorkflowsImageRepository` |
 | `WORKFLOWS_API_FUNCTION` | `getaudits-dev-workflows-api` | workflows stack output `ApiFunctionName` |
 | `WORKFLOWS_MIGRATE_FUNCTION` | `getaudits-dev-workflows-migrate` | workflows stack output `MigrateFunctionName` |

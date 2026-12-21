@@ -2,17 +2,19 @@
 to A20).
 
 Built from the shared ServiceStack, with a consumer for `report.ready`, `action.changed`,
-`occurrence.changed` and `audit.submitted`. The service sends no events of its own, so it has no
-relay. It adds:
+`occurrence.changed` and `audit.submitted`, and a relay whose events feed the audit trail (009
+T16). It adds:
 
 - the SES events function (`ses_app.py`): the email stack's events topic feeds a queue here
   (dead-letter queue after 5 receives, with an alarm), and the function updates the delivery log
   and suppresses bounced addresses (FR-006-37; BR-006-07);
 - the sweeper, every 15 minutes (`sweeper_app.py`; plan A13): old in-app items, overdue and
   escalation notices;
-- invoke on the platform internal function for the API, consumer and sweeper (recipients are
-  resolved at send time; plan A20), email from the one sender for the same three, and the site
-  address that links in emails start with.
+- the webhook sweeper, every minute (`webhooks_app.py`; 009 plan A15), and the generated key
+  that seals webhook secrets, for it and the API;
+- invoke on the platform internal function for the API, consumer and both sweepers (recipients
+  are resolved at send time; plan A20), email from the one sender for the same four, and the
+  site address that links in emails start with.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from __future__ import annotations
 from aws_cdk import CfnOutput, Duration
 from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_lambda_event_sources as event_sources
+from aws_cdk import aws_secretsmanager as secretsmanager
 from aws_cdk import aws_sns_subscriptions as subscriptions
 from aws_cdk import aws_sqs as sqs
 from constructs import Construct
@@ -64,7 +67,27 @@ class NotificationsStack(ServiceStack):
         for name, value in site.items():
             consumer.add_environment(name, value)
         sweeper = self.add_sweeper("sweeper", "sweeper_app", site)
-        senders = [self.api_function, consumer, sweeper]
+        # 009 T25, T27: webhook secrets are sealed under this key; the webhook sweeper sends due
+        # deliveries every minute through the NAT, so each first try comes within a minute.
+        key = secretsmanager.Secret(
+            self,
+            "WebhookKey",
+            secret_name=f"getaudits-{stage}-notifications-webhook-key",
+            description="AES key for webhook secrets, 64 hex characters (009 plan A15)",
+            generate_secret_string=secretsmanager.SecretStringGenerator(
+                password_length=64,
+                exclude_uppercase=True,
+                exclude_punctuation=True,
+                include_space=False,
+                exclude_characters="ghijklmnopqrstuvwxyz",
+            ),
+        )
+        webhook_key = {"GETAUDITS_WEBHOOK_KEY": key.secret_value.unsafe_unwrap()}
+        webhooks = self.add_sweeper("webhooks", "webhooks_app", {**site, **webhook_key}, minutes=1)
+        self.api_function.add_environment(
+            "GETAUDITS_WEBHOOK_KEY", webhook_key["GETAUDITS_WEBHOOK_KEY"]
+        )
+        senders = [self.api_function, consumer, sweeper, webhooks]
         self.use_internal(platform.internal_function, "GETAUDITS_PLATFORM_FUNCTION", senders)
         self.use_email(email, senders)
 

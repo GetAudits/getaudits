@@ -34,8 +34,8 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Start a new audit (start with location or with checklist, setup fields, from an occurrence) | live, demo | 005 T12 | Built |
 | Run and submit an audit (pages, sections, field types, photos and documents, offline, score) | live, demo (audit pages after Start) | 005 T13 to T16 | Built (offline answers and files, photos and PDF files, submit checks, read-only view with reopen, archive and activity) |
 | Manage reports list (columns, filters, archived, start audit) | live, demo, admin | 005 T11 | Built (the list; export, saved views and the report document stay in 006) |
-| Group audit, person seen | admin | 009 | Planned (006 Decisions Q9: only in the older admin recording) |
-| Audit trail (tenant-wide user actions log) | admin | 009 (governance) | Planned (moved from 005; each audit's own activity log is 005) |
+| Group audit, person seen | admin | 009 T20 to T22 | Built (people seen and group audits in configuration, person seen asked at start where the checklist asks, a group starts one audit per checklist; e2e `group-audits.spec.ts`) |
+| Audit trail (tenant-wide user actions log) | admin | 009 T16, T17 | Built (every module's activity log in one trail with filters and CSV export; e2e `governance.spec.ts`) |
 | Audit workflow | admin | 009 (workflows) | Built (009 T5: list, editor with scope, conditions and levels, archive and restore) |
 
 ## Schedules (004)
@@ -46,7 +46,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Calendar and summary views | live, demo | 004 T13 | Built |
 | Row actions: view, activity, edit this event, edit this and following, clone, reassign, skip, lock, archive; archived schedules | demo | 004 T12 | Built: occurrence side panel (edit this event, edit this and following, reassign, skip, lock), View schedule with activity, clone, archive and restore |
 | Import schedules (template download and import) | admin | 004 T14 | Built |
-| Action plan schedules ("Tasks and actions > Schedules", coming soon) | demo | 009 | Planned (006 Decisions Q8: a coming-soon concept page) |
+| Action plan schedules ("Tasks and actions > Schedules", coming soon) | demo | 009 T23, T24 | Built (task schedules that raise actions daily, weekly or monthly, with list, calendar and editor; e2e `schedules-webhooks.spec.ts`) |
 
 ## Reports, actions and notifications (006)
 
@@ -60,7 +60,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Action plan extension review | live | 006 T9, T14 | Built (request, one pending at a time, approve or reject with the due date change) |
 | System notifications, custom notifications, delivery log | demo, admin | 006 T24 to T26 | Built (system on or off, channels and user control; custom triggers, scope and escalation; delivery log with filters and CSV; in-app list and my preferences) |
 | Broadcast, channels | demo, admin | 006 T25 to T27 | Built (email and in-app channels, 006 Decisions Q6; broadcasts managed in the notifications module and shown by the host as banners with Acknowledge) |
-| Automations (coming soon) | demo | 009 | Planned (006 Decisions Q8) |
+| Automations (coming soon) | demo | 009 | Not built: the recording is a concept page that defines nothing to build (009 Decisions Q6) |
 
 ## Analytics (007)
 
@@ -83,13 +83,13 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 
 | Screen | Recordings | Feature | Status |
 |---|---|---|---|
-| Pending approvals, workflows | demo, admin (audit workflow) | 009 | Built (009 T5: Pending approvals, the approval page with signatures; deploy and e2e in T6) |
-| Media gallery | demo, admin (gallery) | 009 | Planned |
-| Billing and subscriptions, payments and plans | demo, admin | 009 | Planned |
-| Governance | demo | 009 | Planned |
-| Management view | demo | 009 | Planned |
-| Configuration health | demo | 009 | Planned (added here) |
-| API and webhooks | demo | webhooks 009 T26; API keys and the public API 011 | Planned (added here) |
+| Pending approvals, workflows | demo, admin (audit workflow) | 009 T1 to T6 | Built (Pending approvals, the approval page with signatures; e2e `approvals.spec.ts`) |
+| Media gallery | demo, admin (gallery) | 009 T7 to T10 | Built (gallery with filters, search and detail; media reports as PDF; e2e `media.spec.ts`) |
+| Billing and subscriptions, payments and plans | demo, admin | 009 T18, T19 | Built (Razorpay hosted checkout, invoices, seats, renewal banner; e2e `billing.spec.ts`) |
+| Governance | demo | 009 T14 to T17 | Built (location capture at start and submit, photo stamps, date format; e2e `governance.spec.ts`); sign-in settings follow in 009 T28 to T31 |
+| Management view | demo | 009 T11, T13 | Built (management, contracts and benchmarking tabs; e2e `management.spec.ts`) |
+| Configuration health | demo | 009 T12, T13 | Built (checks with status and fix links; e2e `management.spec.ts`) |
+| API and webhooks | demo | webhooks 009 T25, T26; API keys and the public API 011 | Built (webhooks with signed delivery, retries, pause, delivery log and secret rotation; e2e `schedules-webhooks.spec.ts`; API keys and public API in 011) |
 
 ## Not yet assigned in product.md
 

@@ -27,7 +27,7 @@ export const WORKFLOWS_PORT = 8710;
 /** The media API (tools/local-stack.py; 009 T10). */
 export const MEDIA_PORT = 8711;
 /** Sweeper apps; a spec posts /events to run one pass (tools/local-stack.py SWEEPER_PORTS). */
-export const SWEEPER_PORTS = { actions: 8731, notifications: 8732, workflows: 8733 };
+export const SWEEPER_PORTS = { actions: 8731, notifications: 8732, workflows: 8733, "action-schedules": 8734, webhooks: 8735 };
 /** Event consumer apps (tools/local-stack.py CONSUMER_PORTS). */
 export const CONSUMER_PORTS = {
   audits: 8714,

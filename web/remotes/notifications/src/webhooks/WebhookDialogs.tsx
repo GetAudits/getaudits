@@ -120,13 +120,13 @@ export function WebhookDialog({
 
 /** Shows a secret once, after a webhook is added or its secret rotated. */
 export function SecretDialog({ name, secret, onClose }: { name: string; secret: string; onClose: () => void }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
+  const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
+  async function copySecret() {
     try {
       await navigator.clipboard.writeText(secret);
-      setCopied(true);
+      setCopy("copied");
     } catch {
-      setCopied(false);
+      setCopy("failed");
     }
   }
   return (
@@ -136,8 +136,8 @@ export function SecretDialog({ name, secret, onClose }: { name: string; secret: 
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={() => void copy()}>
-            {copied ? "Copied" : "Copy secret"}
+          <Button variant="secondary" onClick={() => void copySecret()}>
+            Copy secret
           </Button>
           <Button onClick={onClose}>Done</Button>
         </>
@@ -145,6 +145,9 @@ export function SecretDialog({ name, secret, onClose }: { name: string; secret: 
     >
       <p>Store this secret now: it is not shown again. Use it to check the X-GetAudits-Signature header of each delivery.</p>
       <TextField label="Secret" readOnly value={secret} onFocus={(e) => e.target.select()} />
+      <p role="status" className="ga-field__hint">
+        {copy === "copied" ? "Secret copied." : copy === "failed" ? "Could not copy. Select the secret above and copy it yourself." : ""}
+      </p>
       <p className="ga-field__hint">The signature is HMAC SHA-256 of the X-GetAudits-Timestamp value, a full stop and the request body, written as v1= and the hex digest.</p>
     </Dialog>
   );

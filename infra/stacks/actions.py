@@ -7,6 +7,7 @@ Built from the shared ServiceStack, with a relay for `action.*` events and a con
   from the API, so CORS allows POST from the site's own origin only; files the API marks removed
   are tagged `state=removed` and expire 30 days later (plan A11);
 - the reminders sweeper, every 15 minutes (`reminders_app.py`; plan A13);
+- the action schedules sweeper, every 15 minutes (`schedules_app.py`; 009 plan A14);
 - the HMAC key for third-party sign-in codes, a generated secret resolved into the API's
   environment at deploy time like the database password (plan A12; 001 plan A28);
 - invoke on the platform internal function for the API and consumer (places, people and custom
@@ -102,6 +103,7 @@ class ActionsStack(ServiceStack):
         self.add_relay(events.topic)
         consumer = self.add_consumer(events.queues["actions"])
         self.add_sweeper("reminders", "reminders_app")
+        schedules = self.add_sweeper("schedules", "schedules_app")
         # The snapshot that replays every action into analytics (007 T4, T22).
         self.add_internal()
 
@@ -130,7 +132,7 @@ class ActionsStack(ServiceStack):
         self.use_internal(
             platform.internal_function,
             "GETAUDITS_PLATFORM_FUNCTION",
-            [self.api_function, consumer],
+            [self.api_function, consumer, schedules],
         )
         self.use_email(email, [self.api_function])
         CfnOutput(self, "EvidenceBucketName", value=self.files_bucket.bucket_name)

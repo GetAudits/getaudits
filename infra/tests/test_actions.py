@@ -55,6 +55,7 @@ def test_api_migration_relay_and_consumer_run_the_actions_image(template) -> Non
         "getaudits-dev-actions-consumer",
         "getaudits-dev-actions-reminders",  # 006 T28
         "getaudits-dev-actions-internal",  # 007 T22: the snapshot for the analytics backfill
+        "getaudits-dev-actions-schedules",  # 009 T27: action schedules
     }
     for props in found.values():
         assert "actions-tag" in json.dumps(props["Code"])

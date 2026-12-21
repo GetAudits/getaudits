@@ -305,23 +305,30 @@ class ServiceStack(Stack):
         return self.internal_function
 
     def add_sweeper(
-        self, suffix: str, module: str, environment: dict[str, str] | None = None
+        self,
+        suffix: str,
+        module: str,
+        environment: dict[str, str] | None = None,
+        *,
+        minutes: int = 15,
     ) -> lambda_.DockerImageFunction:
-        """A function from the service image that EventBridge starts every 15 minutes (006 plan
-        A13); a missed run is caught up by the next, so there are no retries."""
+        """A function from the service image that EventBridge starts every `minutes` (15 by
+        default, 006 plan A13; webhooks every minute, 009 plan A15); a missed run is caught up by
+        the next, so there are no retries."""
         construct_id = suffix.capitalize()
+        gap = "a minute" if minutes == 1 else f"{minutes} minutes"
         function = self._event_function(
             construct_id,
             suffix,
             module,
             environment or {},
-            alarm="The next run, 15 minutes later, picks up what this one missed.",
+            alarm=f"The next run, {gap} later, picks up what this one missed.",
         )
         events.Rule(
             self,
             f"{construct_id}Schedule",
-            description=f"Run the {self.service} {suffix} every 15 minutes (006 plan A13)",
-            schedule=events.Schedule.rate(Duration.minutes(15)),
+            description=f"Run the {self.service} {suffix} every {gap.removeprefix('a ')}",
+            schedule=events.Schedule.rate(Duration.minutes(minutes)),
             targets=[targets.LambdaFunction(function, retry_attempts=0)],
         )
         return function

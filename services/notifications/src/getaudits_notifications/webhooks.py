@@ -2,8 +2,9 @@
 BR-009-06; AC-009-09; plan A15, R2).
 
 - A secret is 32 random bytes shown once as `whsec_<hex>`. It is stored encrypted with AES-GCM
-  under a 32-byte key from Secrets Manager (`GETAUDITS_WEBHOOK_KEY`, base64), with the tenant and
-  webhook ids as associated data, so a stored secret cannot be moved to another webhook.
+  under a 32-byte key from Secrets Manager (`GETAUDITS_WEBHOOK_KEY`, 64 hex characters), with
+  the tenant and webhook ids as associated data, so a stored secret cannot be moved to another
+  webhook.
 - An address must be https with a host name or a public IP address. At save every address the
   host resolves to must be public; at delivery the host is resolved again and the connection is
   made to the address that passed the check (with the host name for TLS), so a name that later
@@ -20,7 +21,6 @@ BR-009-06; AC-009-09; plan A15, R2).
 from __future__ import annotations
 
 import asyncio
-import base64
 import hashlib
 import hmac
 import http.client
@@ -79,8 +79,9 @@ class Vault:
 
     @classmethod
     def from_env(cls) -> Vault | None:
-        raw = os.environ.get("GETAUDITS_WEBHOOK_KEY", "")
-        return cls(base64.b64decode(raw)) if raw else None
+        """The key as 64 hex characters, which Secrets Manager generates directly (009 T27)."""
+        raw = os.environ.get("GETAUDITS_WEBHOOK_KEY", "").strip()
+        return cls(bytes.fromhex(raw)) if raw else None
 
     def seal(self, tenant_id: str, webhook_id: str, secret: str) -> bytes:
         nonce = os.urandom(12)
@@ -419,8 +420,7 @@ class Deliverer:
     async def sweep(self, cur: AsyncCursor, now: datetime) -> int:
         """Tries this tenant's due deliveries, oldest first, at most `PER_RUN` in one run."""
         await cur.execute(
-            "SELECT d.*, w.status AS webhook_status FROM notifications.webhook_deliveries d"
-            " JOIN notifications.webhooks w ON w.tenant_id = d.tenant_id AND w.id = d.webhook_id"
+            "SELECT d.* FROM notifications.webhook_deliveries d"
             " WHERE d.state = 'pending' AND d.next_attempt_at <= %s"
             " ORDER BY d.next_attempt_at, d.id LIMIT %s FOR UPDATE OF d SKIP LOCKED",
             (now, PER_RUN),
@@ -428,13 +428,15 @@ class Deliverer:
         due = await cur.fetchall()
         sent = 0
         for delivery in due:
-            if delivery["webhook_status"] != ACTIVE:
-                await self._hold(cur, delivery, now)
-                continue
+            # Read the webhook again for each delivery: a failure earlier in this run may have
+            # paused it, and a paused webhook sends nothing more (CodeAnt on #421).
             await cur.execute(
                 "SELECT * FROM notifications.webhooks WHERE id = %s", (delivery["webhook_id"],)
             )
             webhook = await cur.fetchone()
+            if webhook["status"] != ACTIVE:
+                await self._hold(cur, delivery, now)
+                continue
             await self.attempt(cur, webhook, delivery, now)
             sent += 1
         return sent
