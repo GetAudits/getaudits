@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ANSWER_TEXT, DRAFT_NAME, DRAFT_QUESTION } from "../stack/copilotScript.mjs";
-import { servicesAs, signIn, USERS } from "./helpers";
+import { apiAs, servicesAs, signIn, USERS } from "./helpers";
 
 // Feature 010 (T13): Copilot on the local stack with the scripted model (stack/copilotScript.mjs);
 // nothing calls a real model. Tenant a's administrator turns AI on, creates a checklist with AI
@@ -11,6 +11,11 @@ test.afterAll(async ({ request }) => {
   const call = await servicesAs(request, USERS.admin);
   const off = await call("copilot", "PUT", "/ai-settings", { enabled: false });
   expect(off.status).toBe(200);
+  // Wait for the platform to hear of it too, so the next spec sees tenant a as before.
+  const platform = await apiAs(request, USERS.admin);
+  await expect
+    .poll(async () => ((await platform("GET", "/me")).body.entitlement as { flags: { ai?: boolean } }).flags.ai, { timeout: 20_000 })
+    .not.toBe(true);
 });
 
 test("an administrator turns AI on, drafts a checklist with AI and asks Copilot about figures", async ({ page, request }) => {
@@ -38,6 +43,12 @@ test("an administrator turns AI on, drafts a checklist with AI and asks Copilot 
   const settings = await call("copilot", "GET", "/ai-settings");
   expect(settings.body.enabled).toBe(true);
   expect(settings.body.acceptedBy).toBeTruthy();
+  // The platform learns of the switch from the copilot service's event (relay, then the platform
+  // consumer), so the menu flag in /me follows within a few seconds.
+  const platform = await apiAs(request, USERS.admin);
+  await expect
+    .poll(async () => ((await platform("GET", "/me")).body.entitlement as { flags: { ai?: boolean } }).flags.ai, { timeout: 20_000 })
+    .toBe(true);
 
   // AC-010-02: Create with AI drafts a checklist; Use this draft opens it labelled AI draft.
   await page.goto("/forms");
