@@ -54,7 +54,8 @@ def test_ac_010_01_off_by_default_then_on_after_the_notice(stack, db_rows):
     assert (log["action"], log["entity_type"], log["user_id"]) == ("update", "ai_setting", "1" * 32)
     assert log["after"]["noticeVersion"] == notice.VERSION
     assert log["after"]["acceptedAt"]
-    assert db_rows(tenant, "SELECT kind FROM copilot.outbox") == [{"kind": "activity.recorded"}]
+    kinds = sorted(r["kind"] for r in db_rows(tenant, "SELECT kind FROM copilot.outbox"))
+    assert kinds == ["activity.recorded", "ai.setting_changed"]
 
 
 def test_turning_on_needs_the_current_notice(stack):
@@ -86,6 +87,11 @@ def test_turning_off_stops_ai_at_once_and_is_logged(stack, db_rows):
     # The same state again changes nothing and logs nothing.
     api.client.put(SETTINGS, json={"enabled": False}, headers=admin(api, tenant))
     assert len(db_rows(tenant, "SELECT id FROM copilot.activity_log")) == 2
+    # Platform is told each change (T9, FR-010-02); its consumer keeps the latest by time.
+    events = db_rows(tenant, "SELECT data FROM copilot.outbox WHERE kind = 'ai.setting_changed'")
+    assert sorted(
+        (e["data"]["data"]["enabled"], e["data"]["data"]["notice_version"] or "") for e in events
+    ) == [(False, ""), (True, notice.VERSION)]
 
 
 def test_a_changed_notice_turns_ai_off_until_accepted_again(stack, db_rows, monkeypatch):

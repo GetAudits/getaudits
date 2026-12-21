@@ -31,6 +31,7 @@ TABLES = {
     "payment_events",
     "billing_profiles",
     "mobile_codes",
+    "ai_switch",
 }
 
 

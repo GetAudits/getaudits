@@ -142,6 +142,7 @@ AREAS: dict[str, list[str]] = {
         "services/analytics/openapi.json",
         "services/workflows/openapi.json",
         "services/media/openapi.json",
+        "services/copilot/openapi.json",
         "docs/public-api/openapi.json",  # the configuration remote's reference page tests
     ],
     # a root setting every web package reads: run every package, not only the affected ones
@@ -239,6 +240,14 @@ AREAS: dict[str, list[str]] = {
         "web/tools/manifest/",
         "services/media/openapi.json",
         "services/platform/openapi.json",
+        *_WEB_ROOT,
+    ],
+    # the copilot remote (feature 010 T9): Copilot page and AI settings
+    "copilot_remote": [
+        "web/remotes/copilot/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/copilot/openapi.json",
         *_WEB_ROOT,
     ],
     "infra": [

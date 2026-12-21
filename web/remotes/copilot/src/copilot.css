@@ -1,0 +1,150 @@
+/* Copilot module styles: design tokens only (001 plan, UI kit). States are always written out,
+   so colour is never the only signal. */
+.ga-copilot-tabs {
+  display: flex;
+  gap: var(--ga-space-3);
+  margin-block-end: var(--ga-space-3);
+  border-bottom: 1px solid var(--ga-color-border);
+}
+.ga-copilot-tabs a {
+  padding: var(--ga-space-1) 0;
+}
+.ga-copilot-tabs a[aria-current="page"] {
+  font-weight: 600;
+  border-bottom: 2px solid currentColor;
+}
+.ga-copilot {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  gap: var(--ga-space-4);
+}
+@media (max-width: 48rem) {
+  .ga-copilot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ga-copilot-history ul {
+  list-style: none;
+  margin: var(--ga-space-2) 0;
+  padding: 0;
+}
+.ga-copilot-history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-1);
+  padding: 0.125rem 0;
+}
+.ga-copilot-history li a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ga-copilot-history__current a {
+  font-weight: 600;
+}
+.ga-copilot-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ga-space-2);
+  min-width: 0;
+}
+.ga-copilot-welcome h1 {
+  font-size: 1.5rem;
+  margin-block: var(--ga-space-2);
+}
+.ga-copilot-suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+}
+.ga-copilot-turns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ga-space-3);
+}
+.ga-copilot-turn {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  padding: var(--ga-space-2) var(--ga-space-3);
+}
+.ga-copilot-turn--question {
+  align-self: flex-end;
+  max-width: 80%;
+}
+.ga-copilot-turn__who {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ga-copilot-turn__text {
+  margin: var(--ga-space-1) 0 0;
+  white-space: pre-wrap;
+}
+.ga-copilot-card {
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  padding: var(--ga-space-2);
+  margin-block: var(--ga-space-2);
+}
+.ga-copilot-card__name {
+  margin: 0;
+  font-weight: 600;
+}
+.ga-copilot-card__meta,
+.ga-copilot-muted,
+.ga-copilot-figures__none,
+.ga-copilot-label {
+  color: var(--ga-color-text-muted);
+}
+.ga-copilot-figures__title {
+  margin: var(--ga-space-2) 0 0;
+  font-weight: 600;
+}
+.ga-copilot-figures ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.ga-copilot-label {
+  font-size: 0.875rem;
+  margin: var(--ga-space-2) 0 0;
+}
+.ga-copilot-step:empty {
+  display: none;
+}
+.ga-copilot-error {
+  color: var(--ga-color-danger-text);
+  margin: 0;
+}
+.ga-copilot-ask__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ga-space-2);
+  margin-block-start: var(--ga-space-2);
+}
+.ga-copilot-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ga-copilot-settings section {
+  margin-block: var(--ga-space-4);
+  max-width: 48rem;
+}
+.ga-copilot-usage {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--ga-space-1) var(--ga-space-3);
+}
+.ga-copilot-usage dd {
+  margin: 0;
+}

@@ -86,6 +86,7 @@ jobs:
       analytics_remote: ${{ steps.areas.outputs.analytics_remote }}
       workflows_remote: ${{ steps.areas.outputs.workflows_remote }}
       media_remote: ${{ steps.areas.outputs.media_remote }}
+      copilot_remote: ${{ steps.areas.outputs.copilot_remote }}
       infra: ${{ steps.areas.outputs.infra }}
       templates: ${{ steps.areas.outputs.templates }}
       e2e: ${{ steps.areas.outputs.e2e }}
@@ -616,6 +617,7 @@ jobs:
       ANALYTICS_REMOTE: ${{ needs.changes.outputs.analytics_remote }}
       WORKFLOWS_REMOTE: ${{ needs.changes.outputs.workflows_remote }}
       MEDIA_REMOTE: ${{ needs.changes.outputs.media_remote }}
+      COPILOT_REMOTE: ${{ needs.changes.outputs.copilot_remote }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -645,6 +647,7 @@ jobs:
           if [ "$ANALYTICS_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-analytics"; fi
           if [ "$WORKFLOWS_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-workflows"; fi
           if [ "$MEDIA_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-media"; fi
+          if [ "$COPILOT_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-copilot"; fi
           echo "EXTRA=$extra" >> "$GITHUB_ENV"
       - run: pnpm $SELECT $EXTRA run lint
       - run: pnpm $SELECT $EXTRA run test
@@ -698,6 +701,11 @@ jobs:
         run: |
           pnpm --filter @getaudits/remote-media generate:api
           git diff --exit-code -- web/remotes/media/src/api/generated
+      - name: API client matches the copilot OpenAPI file
+        if: needs.changes.outputs.copilot_remote == 'true'
+        run: |
+          pnpm --filter @getaudits/remote-copilot generate:api
+          git diff --exit-code -- web/remotes/copilot/src/api/generated
       # Each package builds once, in dependency order; the host and the configuration remote
       # always build so the first-load budget is checked and their deploys have a build.
       - run: pnpm $SELECT $EXTRA --filter=@getaudits/host --filter=@getaudits/remote-configuration run build
@@ -2010,6 +2018,57 @@ jobs:
         run: |
           node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
           node web/tools/manifest/bin/manifest.mjs set-version media "$VERSION" --store "s3://$BUCKET"
+      - name: Refresh remotes.json
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
+  deploy-copilot-remote:
+    needs: [changes, web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot_remote == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Version for this build
+        run: |
+          version="$(node -p "require('./web/remotes/copilot/package.json').version")-${GITHUB_SHA::7}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # This build differs from the web job's: its files are served from the version folder.
+      - name: Build for its versioned folder
+        env:
+          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/copilot/${{ env.VERSION }}/
+        run: pnpm --filter @getaudits/remote-copilot build
+      - run: pnpm --filter @getaudits/manifest build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload the version folder
+        run: |
+          aws s3 sync web/remotes/copilot/dist "s3://$BUCKET/remotes/copilot/$VERSION/" \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Add the remote on its first deploy
+        run: |
+          node web/tools/manifest/bin/manifest.mjs add-remote web/remotes/copilot/remote.json \
+            "$VERSION" --site "$SITE_URL" --store "s3://$BUCKET"
+      - name: Point remotes.json at the new version
+        run: |
+          node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
+          node web/tools/manifest/bin/manifest.mjs set-version copilot "$VERSION" --store "s3://$BUCKET"
       - name: Refresh remotes.json
         run: |
           aws cloudfront create-invalidation \

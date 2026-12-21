@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
+from getaudits_shared.ai import ai_on
 from getaudits_shared.auth import Claims, current_claims
 from getaudits_shared.entitlement import visible_company_ids
 
@@ -23,6 +24,7 @@ from getaudits_platform.schemas.me import (
 )
 
 router = APIRouter()
+COPILOT = "feat:copilot"
 
 
 @router.get("/me", response_model=MeResponse, summary="Signed-in user, tenant and entitlement")
@@ -44,6 +46,15 @@ async def get_me(
         companies = await active_companies(ctx.cur)
         governance = await read_governance(ctx.cur)
         plan = await read_plan(ctx.cur)
+        await ctx.cur.execute("SELECT enabled, notice_version FROM platform.ai_switch")
+        switch = await ctx.cur.fetchone()
+    # 010 T9 (FR-010-02): while AI is off, Copilot is left out, so the host shows no menu item;
+    # `flags.ai` tells the remotes whether to show Create with AI, Convert document and AI
+    # insights. The copilot service still checks the switch on every request.
+    ai = bool(switch and ai_on(switch["enabled"], switch["notice_version"]))
+    policies = ctx.access.policies_payload()
+    if not ai:
+        policies.pop(COPILOT, None)
     visible = set(
         visible_company_ids(ctx.access.entitlement, {c["id"]: c["location_ids"] for c in companies})
     )
@@ -72,8 +83,8 @@ async def get_me(
         ],
         entitlement=EntitlementOut(
             policy_capsules=ctx.access.capsules_payload(),
-            policies=ctx.access.policies_payload(),
-            flags={},
+            policies=policies,
+            flags={"ai": ai},
             action_plan_limit=None,
             user_flags={},
         ),

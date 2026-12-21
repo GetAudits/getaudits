@@ -61,6 +61,8 @@ DEPLOY_JOBS = {
     # 009 T10: the media service and remote.
     "deploy-media": "media",
     "deploy-media-remote": "media_remote",
+    # 010 T9: the copilot remote (its service deploy comes with T10).
+    "deploy-copilot-remote": "copilot_remote",
 }
 
 # job -> commands that must appear in it
@@ -287,6 +289,14 @@ COMMANDS: dict[str, list[str]] = {
         "MEDIA_API_FUNCTION",
         "MEDIA_RELAY_FUNCTION",
         "MEDIA_CONSUMER_FUNCTION",
+    ],
+    "deploy-copilot-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/copilot/",
+        "manifest.mjs add-remote web/remotes/copilot/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version copilot",
+        "/remotes.json",
     ],
     "deploy-media-remote": [
         "REMOTE_BASE_URL",
@@ -540,5 +550,6 @@ def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
         "deploy-analytics-remote",
         "deploy-workflows-remote",
         "deploy-media-remote",
+        "deploy-copilot-remote",
     ):
         assert "writeFileSync" not in JOBS[job], job
