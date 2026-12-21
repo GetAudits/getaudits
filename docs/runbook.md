@@ -165,5 +165,6 @@ Later service stack deploys must pass the tags that are live (`-c platform_image
 ## 5. Rolling back
 
 - A remote: section "Release and rollback of a remote" in the README.
-- A service: point all of its functions (API, migration and any relay, consumer, internal, sweeper or email events function) at the previous image tag (`aws lambda update-function-code --image-uri <registry>/getaudits-dev-platform:<previous tag>`). Migrations are not rolled back by this; a migration that must be undone needs a new migration.
+- A service: run the **Rollback service** workflow (Actions, Run workflow, pick the service; leave the tag empty for the previous image). It runs `cd/rollback.sh`, which moves every function that runs the service's image (the public API ones included, the migration function left alone) back to that image, then `cd/smoke.sh`. By hand it is `bash cd/rollback.sh <ecr repository> [tag]` with your AWS profile. Migrations are not rolled back; a migration that must be undone needs a new migration.
+- After every set of deploys on `main`, the `smoke` job in `ci.yml` checks the site, `remotes.json` and each service's health route through CloudFront (`cd/smoke.sh`, needs the `SITE_URL` variable).
 - The host: re-run the host workflow on the previous commit and approve its deploy.

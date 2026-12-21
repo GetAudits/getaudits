@@ -9,7 +9,10 @@ environment, and are the only jobs that may ask for an AWS token.
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -421,7 +424,8 @@ def condition(block: str) -> str:
 
 def test_one_pipeline_replaces_the_per_area_workflows() -> None:
     names = sorted(p.name for p in WORKFLOWS.glob("*.yml"))
-    assert names == ["ci.yml", "review-bot.yml"]
+    # rollback.yml is run by hand only (#446); every automatic run is ci.yml.
+    assert names == ["ci.yml", "review-bot.yml", "rollback.yml"]
 
 
 def test_triggers_and_no_untrusted_code_with_secrets() -> None:
@@ -566,3 +570,112 @@ def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
         "deploy-copilot-remote",
     ):
         assert "writeFileSync" not in JOBS[job], job
+
+
+ROLLBACK = (WORKFLOWS / "rollback.yml").read_text(encoding="utf-8")
+CD = WORKFLOWS.parents[1] / "cd"
+
+
+def test_smoke_runs_after_every_deploy_without_an_aws_token() -> None:
+    block = JOBS["smoke"]
+    needs = re.search(r"needs: \[([^\]]+)\]", block)
+    assert needs is not None
+    assert set(needs.group(1).replace(" ", "").split(",")) == set(DEPLOY_JOBS)
+    cond = condition(block)
+    assert "github.event_name == 'push'" in cond
+    assert "contains(needs.*.result, 'success')" in cond
+    assert "!contains(needs.*.result, 'failure')" in cond
+    assert "id-token" not in block
+    assert "bash cd/smoke.sh" in block
+
+
+def test_rollback_is_manual_on_main_behind_the_dev_environment() -> None:
+    top = ROLLBACK.split("\njobs:\n", 1)[0]
+    assert re.search(r"^on:\n  workflow_dispatch:", top, flags=re.MULTILINE)
+    assert "push:" not in top and "pull_request" not in top
+    assert re.search(r"^permissions:\n  contents: read$", top, flags=re.MULTILINE)
+    assert "cancel-in-progress: false" in top
+    assert "github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''" in ROLLBACK
+    assert "environment: dev" in ROLLBACK
+    assert "bash cd/rollback.sh" in ROLLBACK
+    assert "bash cd/smoke.sh" in ROLLBACK
+    for service in ["platform", "forms", "copilot"]:
+        assert service in ROLLBACK
+
+
+def test_rollback_never_deletes_or_touches_migrations() -> None:
+    script = (CD / "rollback.sh").read_text(encoding="utf-8")
+    assert "*-migrate) continue" in script
+    assert not re.search(r"\b(delete|remove|batch-delete|put-image)\b", script)
+    calls = set(re.findall(r"aws (\w+ [\w-]+)", script))
+    assert calls == {
+        "lambda list-functions",
+        "lambda get-function",
+        "lambda update-function-code",
+        "lambda wait",
+        "ecr describe-images",
+    }
+
+
+def test_smoke_checks_every_service_health() -> None:
+    script = (CD / "smoke.sh").read_text(encoding="utf-8")
+    services = re.search(r'services="([^"]+)"', script)
+    assert services is not None
+    assert set(services.group(1).split()) == {
+        "platform",
+        "forms",
+        "schedules",
+        "audits",
+        "actions",
+        "reports",
+        "notifications",
+        "analytics",
+        "workflows",
+        "media",
+        "copilot",
+    }
+    assert "/api/$s/health" in script
+
+
+FAKE_AWS = """#!/usr/bin/env bash
+echo "$*" >> "$CALLS"
+case "$1 $2" in
+  "lambda list-functions")
+    echo "getaudits-dev-forms-api getaudits-dev-forms-migrate"
+    echo "getaudits-dev-public-forms getaudits-dev-platform-api" ;;
+  "lambda get-function")
+    case "$4" in
+      *platform*) echo "111.dkr.ecr.r.amazonaws.com/getaudits-dev-platform:aaa" ;;
+      *) echo "111.dkr.ecr.r.amazonaws.com/getaudits-dev-forms:ccc" ;;
+    esac ;;
+  "ecr describe-images") echo "aaa bbb ccc ddd" ;;
+esac
+"""
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_rollback_moves_the_service_functions_to_the_previous_image(tmp_path: Path) -> None:
+    fake = tmp_path / "aws"
+    fake.write_text(FAKE_AWS, encoding="utf-8", newline="\n")
+    fake.chmod(0o755)
+    calls = tmp_path / "calls.txt"
+    env = {
+        **os.environ,
+        "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+        "CALLS": str(calls),
+    }
+    script = (CD / "rollback.sh").as_posix()
+    bash = shutil.which("bash")
+    assert bash is not None
+    subprocess.run(  # noqa: S603 - fixed arguments: the repository script and a stand-in aws
+        [bash, script, "getaudits-dev-forms"],
+        env=env,
+        check=True,
+        capture_output=True,
+    )
+    updates = [c for c in calls.read_text().splitlines() if "update-function-code" in c]
+    assert sorted(updates) == sorted(
+        f"lambda update-function-code --function-name {fn} "
+        "--image-uri 111.dkr.ecr.r.amazonaws.com/getaudits-dev-forms:bbb"
+        for fn in ["getaudits-dev-forms-api", "getaudits-dev-public-forms"]
+    )
