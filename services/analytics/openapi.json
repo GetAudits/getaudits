@@ -834,6 +834,17 @@
           },
           "tenant": {
             "$ref": "#/components/schemas/Figures"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
           }
         },
         "required": [

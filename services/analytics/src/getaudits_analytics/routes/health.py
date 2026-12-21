@@ -34,8 +34,9 @@ from getaudits_analytics.routes.common import Camel
 router = APIRouter(tags=["configuration health"])
 
 MAX_ITEMS = 50
-LOCATION_PAGE = 5000
-MAX_PAGES = 20
+# The most ids an internal operation takes or returns at once, and the most pages read per check.
+CHUNK = 5000
+MAX_PAGES = 100
 
 
 class Gap(Camel):
@@ -84,76 +85,99 @@ async def _ask(transport: Any, service: str, op: str, tenant: str, **args: Any) 
         raise CheckUnavailableError(f"The {service} service refused the check.") from exc
 
 
+async def _all_pages(
+    transport: Any, service: str, op: str, tenant: str, key: str, **args: Any
+) -> list[dict[str, Any]]:
+    """Every item of a paged internal operation (`after`, `next`). A check never reports on part
+    of the data: past MAX_PAGES pages it says it could not run (CodeAnt on #412)."""
+    items: list[dict[str, Any]] = []
+    after = None
+    for _ in range(MAX_PAGES):
+        page = await _ask(
+            transport, service, op, tenant, **args, **({"after": after} if after else {})
+        )
+        items.extend(page.get(key, []))
+        after = page.get("next")
+        if not after:
+            return items
+    raise CheckUnavailableError(f"There are too many records in {service} to check at once.")
+
+
+async def _in_chunks(
+    transport: Any, service: str, op: str, tenant: str, arg: str, values: list[Any], key: str
+) -> list[str]:
+    """Ask in chunks of CHUNK, the most an internal operation takes at once (CodeAnt on #412)."""
+    found: list[str] = []
+    for start in range(0, len(values), CHUNK):
+        result = await _ask(transport, service, op, tenant, **{arg: values[start : start + CHUNK]})
+        found.extend(result.get(key, []))
+    return found
+
+
 async def _checklists(ctx: AnalyticsContext, request: Request, cache: Cache) -> list[dict]:
     if cache.checklists is None:
-        result = await _ask(request.app.state.forms, "forms", "published_checklists", ctx.tenant_id)
-        cache.checklists = list(result.get("checklists", []))
+        cache.checklists = await _all_pages(
+            request.app.state.forms, "forms", "published_checklists", ctx.tenant_id, "checklists"
+        )
     return cache.checklists
 
 
 async def _locations(ctx: AnalyticsContext, request: Request, cache: Cache) -> Found:
-    platform = request.app.state.platform
-    names: dict[str, str] = {}
-    after = None
-    for _ in range(MAX_PAGES):
-        args: dict[str, Any] = {"status": "active", "limit": LOCATION_PAGE}
-        if after:
-            args["after"] = after
-        page = await _ask(platform, "platform", "locations", ctx.tenant_id, **args)
-        names.update({loc["id"]: loc["name"] for loc in page.get("locations", [])})
-        after = page.get("next")
-        if not after:
-            break
-    gaps: list[str] = []
-    ids = sorted(names)
-    for start in range(0, len(ids), LOCATION_PAGE):
-        result = await _ask(
-            request.app.state.actions,
-            "actions",
-            "assignee_gaps",
-            ctx.tenant_id,
-            location_ids=ids[start : start + LOCATION_PAGE],
-        )
-        gaps.extend(result.get("locationIds", []))
-    return [Gap(id=i, name=names[i], fix_path="/actions/assignees") for i in gaps if i in names]
+    rows = await _all_pages(
+        request.app.state.platform,
+        "platform",
+        "locations",
+        ctx.tenant_id,
+        "locations",
+        status="active",
+        limit=CHUNK,
+    )
+    names = {loc["id"]: loc["name"] for loc in rows}
+    gaps = await _in_chunks(
+        request.app.state.actions,
+        "actions",
+        "assignee_gaps",
+        ctx.tenant_id,
+        "location_ids",
+        sorted(names),
+        "locationIds",
+    )
+    hits = sorted((i for i in set(gaps) if i in names), key=lambda i: (names[i].lower(), i))
+    return [Gap(id=i, name=names[i], fix_path="/actions/assignees") for i in hits]
+
+
+def _by_name(checklists: list[dict[str, Any]], wanted: set[str], fix: str) -> Found:
+    hits = [c for c in checklists if c["id"] in wanted]
+    hits.sort(key=lambda c: (str(c["name"]).lower(), c["id"]))
+    return [Gap(id=c["id"], name=c["name"], fix_path=fix) for c in hits]
 
 
 async def _unconfigured(ctx: AnalyticsContext, request: Request, cache: Cache) -> Found:
     failing = [c for c in await _checklists(ctx, request, cache) if c.get("failingChoices")]
-    if not failing:
-        return []
-    result = await _ask(
+    wanted = await _in_chunks(
         request.app.state.actions,
         "actions",
         "configuration_gaps",
         ctx.tenant_id,
-        checklists=[{"id": c["id"], "departmentIds": c["departmentIds"]} for c in failing],
+        "checklists",
+        [{"id": c["id"], "departmentIds": c["departmentIds"]} for c in failing],
+        "checklistIds",
     )
-    wanted = set(result.get("checklistIds", []))
-    return [
-        Gap(id=c["id"], name=c["name"], fix_path="/actions/settings")
-        for c in failing
-        if c["id"] in wanted
-    ]
+    return _by_name(failing, set(wanted), "/actions/settings")
 
 
 async def _unscheduled(ctx: AnalyticsContext, request: Request, cache: Cache) -> Found:
     checklists = await _checklists(ctx, request, cache)
-    if not checklists:
-        return []
-    result = await _ask(
+    wanted = await _in_chunks(
         request.app.state.schedules,
         "schedules",
         "unscheduled",
         ctx.tenant_id,
-        checklist_ids=[c["id"] for c in checklists],
+        "checklist_ids",
+        [c["id"] for c in checklists],
+        "checklistIds",
     )
-    wanted = set(result.get("checklistIds", []))
-    return [
-        Gap(id=c["id"], name=c["name"], fix_path="/schedules/new")
-        for c in checklists
-        if c["id"] in wanted
-    ]
+    return _by_name(checklists, set(wanted), "/schedules/new")
 
 
 async def _unassigned(ctx: AnalyticsContext, request: Request, cache: Cache) -> Found:

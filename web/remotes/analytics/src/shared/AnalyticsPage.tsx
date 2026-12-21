@@ -22,6 +22,8 @@ export const PAGES: { path: string; label: string; need?: "full" }[] = [
   { path: "search", label: "Smart search" },
   { path: "search/answers", label: "Dynamic search" },
   { path: "export", label: "Export" },
+  { path: "management", label: "Management view", need: "full" },
+  { path: "configuration-health", label: "Configuration health", need: "full" },
   { path: "settings", label: "Settings", need: "full" },
 ];
 
@@ -41,8 +43,8 @@ export function AnalyticsNav({ root }: { root: string }) {
   const here = pathname.startsWith(root) ? pathname.slice(root.length).replace(/\/$/, "") : "";
   const kept = filterSearch(search);
   const full = useCan(ANALYTICS.full);
-  // Insights has four sub pages; its menu entry stays marked on each of them.
-  const current = here.startsWith("insights/") ? "insights/audits" : here;
+  // Insights has four sub pages and the management view a drill down; their menu entry stays marked.
+  const current = here.startsWith("insights/") ? "insights/audits" : here.startsWith("management/") ? "management" : here;
   return (
     <nav aria-label="Analytics pages" className="an-nav">
       <ul>

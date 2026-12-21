@@ -52,7 +52,8 @@ def regions(migrated_db, tenants):
         conn.execute(
             "INSERT INTO platform.hierarchy_nodes (id, tenant_id, hierarchy_type_id, parent_id,"
             " name, code, path) VALUES (%s, %s, %s, %s, 'North', %s, %s)",
-            (north, t, kind, root, f"N-{north[:6]}", f"/{root}/"),
+            # A path is the parent's path plus the node's own id; the root's path is "/".
+            (north, t, kind, root, f"N-{north[:6]}", f"/{north}/"),
         )
         conn.execute(
             "UPDATE platform.locations SET hierarchy_node_id = %s WHERE id = %s",
@@ -109,3 +110,36 @@ def test_users_without_a_role(client, migrated_db, tenants, regions):
     got = call(client, a["tenant_id"], "users_without_role")["result"]["users"]
     assert got == [{"id": owner, "name": "Demo owner A"}]
     assert call(client, tenants["b"]["tenant_id"], "users_without_role")["result"]["users"] == []
+
+
+def test_a_location_under_a_child_of_the_root_is_in_the_root_region(client, migrated_db, tenants):
+    """CodeAnt on #412: the root's id is not in its descendants' paths, but its path "/" is a
+    prefix of every path, so the default Organisation spine puts every location in the root."""
+    b = tenants["b"]
+    t = b["tenant_id"]
+    child = new_id()
+    with migrated_db.admin() as conn, conn.transaction():
+        conn.execute(f"SET LOCAL app.tenant_id = '{t}'")
+        root = conn.execute(
+            "SELECT id FROM platform.hierarchy_nodes WHERE tenant_id = %s AND code = 'GLOBAL'",
+            (t,),
+        ).fetchone()[0]
+        kind = new_id()
+        conn.execute(
+            "INSERT INTO platform.hierarchy_types (id, tenant_id, type, name, is_analytics_spine)"
+            " VALUES (%s, %s, 'SITE', 'Site', false)",
+            (kind, t),
+        )
+        conn.execute(
+            "INSERT INTO platform.hierarchy_nodes (id, tenant_id, hierarchy_type_id, parent_id,"
+            " name, code, path) VALUES (%s, %s, %s, %s, 'Child', %s, %s)",
+            (child, t, kind, root, f"C-{child[:6]}", f"/{child}/"),
+        )
+        conn.execute(
+            "UPDATE platform.locations SET hierarchy_node_id = %s WHERE id = %s",
+            (child, b["locations"][0]),
+        )
+    got = call(client, t, "locations", ids=[b["locations"][0]], status="all")
+    assert got["ok"] is True, got
+    [location] = got["result"]["locations"]
+    assert location["region"] == {"id": root, "name": "Global Root"}
