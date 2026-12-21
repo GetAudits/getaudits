@@ -357,6 +357,16 @@
             "title": "Pages",
             "type": "array"
           },
+          "personSeen": {
+            "default": "off",
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "title": "Personseen",
+            "type": "string"
+          },
           "scoring": {
             "default": true,
             "title": "Scoring",
