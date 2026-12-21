@@ -33,7 +33,8 @@ describe("Copilot page", () => {
     expect((within(log).getByRole("link", { name: "Audit scores, this month" })).getAttribute("href")).toBe("/analytics/scores?period=month");
     expect(within(log).getByText(LABEL)).toBeTruthy();
     // A new conversation takes its own address and joins the list.
-    expect((screen.getByTestId("where")).textContent).toContain(`/copilot/c/${NEW_ID}`);
+    // The address moves to the new conversation once the stream has started; wait for it.
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toContain(`/copilot/c/${NEW_ID}`));
     const nav = screen.getByRole("navigation", { name: "Conversations" });
     expect(await within(nav).findByRole("link", { name: "Which site scored lowest?" })).toBeTruthy();
     expect(fake.calls.find((c) => c.path === "/api/copilot/chat")?.body).toEqual({ text: "Which site scored lowest?" });
