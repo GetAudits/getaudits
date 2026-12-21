@@ -141,12 +141,11 @@ export function useAttachments(
         };
         await files.put(entry);
         added.push(entry);
+        // Show each file as soon as it is ready, so a long batch shows progress.
+        setWaiting((w) => [...w, entry]);
         count += 1;
       }
-      if (added.length) {
-        setWaiting((w) => [...w, ...added]);
-        void pump();
-      }
+      if (added.length) void pump();
       return problems;
     },
     [auditId, files, countFor, pump, stamp],

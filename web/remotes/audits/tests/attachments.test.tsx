@@ -275,6 +275,31 @@ describe("governance on the run screen (009 T15; FR-009-19)", () => {
     );
   });
 
+  it("opens the stamped photo when only the original's link fails (CodeAnt on #415)", async () => {
+    fakeGeo({ latitude: 51.5072, longitude: -0.1276, accuracy: 12 });
+    stamping.result = new Blob([new Uint8Array(1500)], { type: "image/jpeg" });
+    const { user, fake } = setup({ governance: STAMPING });
+    await user.click(await screen.findByRole("radio", { name: /No/ }));
+    await user.upload(screen.getByLabelText("Take photo"), photo("exit.png", "image/png"));
+    const open = await screen.findByRole("button", { name: "Open exit.jpg" });
+    fake.failNext("GET", "/api/audits/attachments/", () => new Response(null, { status: 503 }), (call) => call.query.get("original") === "true");
+    await user.click(open);
+    const dialog = await screen.findByRole("dialog", { name: "exit.jpg" });
+    expect(within(dialog).queryByRole("link", { name: "Open the photo as taken, before the stamp" })).toBeNull();
+    expect(screen.queryByText("Could not load this file.")).toBeNull();
+  });
+
+  it("waits for the device's location once for a batch of photos (CodeAnt on #415)", async () => {
+    const geo = fakeGeo({ latitude: 51.5072, longitude: -0.1276, accuracy: 12 });
+    stamping.result = new Blob([new Uint8Array(1500)], { type: "image/jpeg" });
+    const { user } = setup({ governance: STAMPING });
+    await user.click(await screen.findByRole("radio", { name: /No/ }));
+    await user.upload(screen.getByLabelText("Add file"), [photo("a.png", "image/png"), photo("b.png", "image/png")]);
+    await screen.findByRole("button", { name: "Open b.jpg" });
+    expect(stamping.lines).toHaveLength(2);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+  });
+
   it("says when a photo cannot be stamped and adds it as it is", async () => {
     fakeGeo(null);
     const { user, fake } = setup({ governance: STAMPING });

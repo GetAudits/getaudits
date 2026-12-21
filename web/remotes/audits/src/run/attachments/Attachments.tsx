@@ -45,12 +45,15 @@ function StoredItem({
     };
   }, [api, item.id, item.kind]);
   const open = async () => {
-    try {
-      const [url, originalUrl] = await Promise.all([api.link(item.id), item.hasOriginal ? api.link(item.id, true) : Promise.resolve(undefined)]);
-      onView({ name: item.fileName, kind: item.kind, url, ...(originalUrl ? { originalUrl } : {}) });
-    } catch {
+    // The original is a second link: when only it fails, the photo still opens without it.
+    const [main, original] = await Promise.allSettled([api.link(item.id), item.hasOriginal ? api.link(item.id, true) : Promise.resolve(undefined)]);
+    if (main.status === "rejected") {
       setFailed(true);
+      return;
     }
+    setFailed(false);
+    const originalUrl = original.status === "fulfilled" ? original.value : undefined;
+    onView({ name: item.fileName, kind: item.kind, url: main.value, ...(originalUrl ? { originalUrl } : {}) });
   };
   return (
     <li className="ga-audits-attachment">

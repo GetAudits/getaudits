@@ -56,6 +56,9 @@ def test_required_at_start_refuses_a_position_outside_the_accuracy(
         "Your location is accurate to 60 m; this audit needs 25 m or better to start."
         " Move to open sky and try again."
     )
+    # Just over the limit reads as over it, not as the limit itself (CodeAnt on #415).
+    r = start(api, tenant, cl, position={**VAGUE, "accuracyMeters": 25.4})
+    assert r.json()["error"]["message"].startswith("Your location is accurate to 26 m;")
 
 
 def test_required_positions_within_accuracy_are_stored_at_start_and_submit(
@@ -197,6 +200,8 @@ def test_an_original_that_is_not_what_it_claims_removes_both(api, tenant, in_ten
     assert _post_form(api, created["originalUpload"], PDF, "image/png").status_code == 204
     r = complete(api, tenant, created["attachment"]["id"])
     assert (r.status_code, r.json()["error"]["code"]) == (422, "unsupported_file")
+    # The detail names the file that failed: here the original, not the stamped photo.
+    assert r.json()["error"]["details"]["contentType"] == "image/png"
     body = api.client.get(f"{URL}/audits/{audit['id']}", headers=api.as_user(tenant)).json()
     assert body["attachments"] == []
 
