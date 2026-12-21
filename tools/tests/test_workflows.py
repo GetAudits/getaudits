@@ -223,6 +223,7 @@ COMMANDS: dict[str, list[str]] = {
         '"status":"ok"',
         "FORMS_API_FUNCTION",
         "FORMS_RELAY_FUNCTION",  # 005 T17
+        "FORMS_INTERNAL_FUNCTION",  # 009 T12
     ],
     # 005 T17: the event functions run the service image, so each deploy moves them too.
     "deploy-schedules": ["SCHEDULES_RELAY_FUNCTION", "SCHEDULES_CONSUMER_FUNCTION"],
@@ -244,6 +245,7 @@ COMMANDS: dict[str, list[str]] = {
         '"status":"ok"',
         "ANALYTICS_API_FUNCTION",
         "ANALYTICS_CONSUMER_FUNCTION",
+        "ANALYTICS_RELAY_FUNCTION",  # 009 T16
     ],
     "deploy-analytics-remote": [
         "REMOTE_BASE_URL",
@@ -316,6 +318,8 @@ COMMANDS: dict[str, list[str]] = {
         "ACTIONS_RELAY_FUNCTION",
         "ACTIONS_CONSUMER_FUNCTION",
         "ACTIONS_REMINDERS_FUNCTION",
+        "ACTIONS_INTERNAL_FUNCTION",
+        "ACTIONS_SCHEDULES_FUNCTION",
     ],
     "deploy-actions-remote": [
         "REMOTE_BASE_URL",
@@ -351,6 +355,8 @@ COMMANDS: dict[str, list[str]] = {
         "NOTIFICATIONS_CONSUMER_FUNCTION",
         "NOTIFICATIONS_SWEEPER_FUNCTION",
         "NOTIFICATIONS_SES_FUNCTION",
+        "NOTIFICATIONS_RELAY_FUNCTION",
+        "NOTIFICATIONS_WEBHOOKS_FUNCTION",
     ],
     "deploy-notifications-remote": [
         "REMOTE_BASE_URL",

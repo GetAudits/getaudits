@@ -18,8 +18,9 @@
     uv run python tools/local-stack.py workflows  workflows service on 127.0.0.1:8710
     uv run python tools/local-stack.py media      media service on 127.0.0.1:8711 (report PDFs
                                                   in web/e2e/.stack/blobs)
-    uv run python tools/local-stack.py sweeper <actions|notifications|workflows>
-                                                  a sweeper app (8731, 8732, 8733); POST
+    uv run python tools/local-stack.py sweeper <actions|notifications|workflows|
+                                                action-schedules|webhooks>
+                                                  a sweeper app (8731 to 8735); POST
                                                   /events runs one pass, as EventBridge
                                                   does in AWS
     uv run python tools/local-stack.py consumer <service>
@@ -123,12 +124,22 @@ WORKFLOWS_PORT = 8710
 MEDIA_PORT = 8711
 # Sweepers run as apps here; EventBridge starts them every 15 minutes in AWS, and the end to end
 # specs post `/events` to run one pass (006 plan A13).
-SWEEPER_PORTS = {"actions": 8731, "notifications": 8732, "workflows": 8733}
+SWEEPER_PORTS = {
+    "actions": 8731,
+    "notifications": 8732,
+    "workflows": 8733,
+    "action-schedules": 8734,
+    "webhooks": 8735,
+}
 SWEEPER_APPS = {
     "actions": "getaudits_actions.reminders_app:app",
     "notifications": "getaudits_notifications.sweeper_app:app",
     # Escalates overdue approval levels (009 plan A6).
     "workflows": "getaudits_workflows.sweeper_app:app",
+    # Raises the actions of due schedules (009 plan A14); every 15 minutes in AWS.
+    "action-schedules": "getaudits_actions.schedules_app:app",
+    # Sends due webhook deliveries (009 plan A15); every minute in AWS.
+    "webhooks": "getaudits_notifications.webhooks_app:app",
 }
 # One consumer app per service that takes events (getaudits_shared.events.SERVICES).
 CONSUMER_PORTS = {
@@ -183,6 +194,8 @@ BILLING_PLANS = [
 REPORT_LINK_KEY = "report-link-key-local-test"
 # Signs third-party sign-in codes in the local stack only (006 plan A12).
 THIRD_PARTY_SECRET = "third-party-secret-local-test"  # noqa: S105 (local stack only)
+# Seals webhook secrets in the local stack only (009 plan A15): 32 bytes as 64 hex characters.
+WEBHOOK_KEY = "6c6f63616c2d737461636b2d776562686f6f6b2d6b65792d6f6e6c792d746573"
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
 RELAY_SCHEMAS = (
     "forms",
@@ -491,14 +504,23 @@ def notifications_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[
         **_module_env(notifications_url(url, name)),
         **_platform_invoke(),
         "GETAUDITS_MAIL_FILE": str(stack_dir / MAIL_FILE),
+        "GETAUDITS_WEBHOOK_KEY": WEBHOOK_KEY,
     }
 
 
 def sweeper_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
-    """The notifications sweeper sends like its consumer; the reminders sweeper only needs its
-    database (it writes events to the actions outbox)."""
+    """The notifications sweeper sends like its consumer, and the webhook sweeper too, with the
+    key that opens webhook secrets; the action schedules sweeper reads places and people from the
+    platform; the reminders sweeper only needs its database (it writes to the actions outbox)."""
     if service == "notifications":
         return consumer_env(url, name, service, stack_dir)
+    if service == "webhooks":
+        return {
+            **consumer_env(url, name, "notifications", stack_dir),
+            "GETAUDITS_WEBHOOK_KEY": WEBHOOK_KEY,
+        }
+    if service == "action-schedules":
+        return {"GETAUDITS_DATABASE_URL": actions_url(url, name), **_platform_invoke()}
     return {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
 
 

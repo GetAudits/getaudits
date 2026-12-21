@@ -815,6 +815,7 @@ jobs:
       PUBLIC_FUNCTION: ${{ vars.PLATFORM_PUBLIC_FUNCTION }}
       AUTHORIZER_FUNCTION: ${{ vars.PLATFORM_AUTHORIZER_FUNCTION }}
       INTERNAL_FUNCTION: ${{ vars.PLATFORM_INTERNAL_FUNCTION }}
+      CONSUMER_FUNCTION: ${{ vars.PLATFORM_CONSUMER_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -861,6 +862,10 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$INTERNAL_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$INTERNAL_FUNCTION"
+      - name: Move the audit trail consumer (009 T16) to the new image
+        run: |
+          aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$CONSUMER_FUNCTION"
 
   deploy-forms:
     needs: [changes, forms, e2e]
@@ -876,6 +881,7 @@ jobs:
       MIGRATE_FUNCTION: ${{ vars.FORMS_MIGRATE_FUNCTION }}
       API_FUNCTION: ${{ vars.FORMS_API_FUNCTION }}
       RELAY_FUNCTION: ${{ vars.FORMS_RELAY_FUNCTION }}
+      INTERNAL_FUNCTION: ${{ vars.FORMS_INTERNAL_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -911,6 +917,10 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$RELAY_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$RELAY_FUNCTION"
+      - name: Move the internal function to the new image
+        run: |
+          aws lambda update-function-code --function-name "$INTERNAL_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$INTERNAL_FUNCTION"
 
   deploy-schedules:
     needs: [changes, schedules, e2e]
@@ -929,6 +939,7 @@ jobs:
       EXTEND_FUNCTION: ${{ vars.SCHEDULES_EXTEND_FUNCTION }}
       RELAY_FUNCTION: ${{ vars.SCHEDULES_RELAY_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.SCHEDULES_CONSUMER_FUNCTION }}
+      INTERNAL_FUNCTION: ${{ vars.SCHEDULES_INTERNAL_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -978,6 +989,10 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$CONSUMER_FUNCTION"
+      - name: Move the internal function to the new image
+        run: |
+          aws lambda update-function-code --function-name "$INTERNAL_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$INTERNAL_FUNCTION"
 
   deploy-audits:
     needs: [changes, audits, e2e]
@@ -1063,6 +1078,8 @@ jobs:
       RELAY_FUNCTION: ${{ vars.ACTIONS_RELAY_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.ACTIONS_CONSUMER_FUNCTION }}
       REMINDERS_FUNCTION: ${{ vars.ACTIONS_REMINDERS_FUNCTION }}
+      INTERNAL_FUNCTION: ${{ vars.ACTIONS_INTERNAL_FUNCTION }}
+      SCHEDULES_FUNCTION: ${{ vars.ACTIONS_SCHEDULES_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -1112,6 +1129,14 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$REMINDERS_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$REMINDERS_FUNCTION"
+      - name: Move the internal function (007 T22) to the new image
+        run: |
+          aws lambda update-function-code --function-name "$INTERNAL_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$INTERNAL_FUNCTION"
+      - name: Move the action schedules sweeper (009 T23) to the new image
+        run: |
+          aws lambda update-function-code --function-name "$SCHEDULES_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$SCHEDULES_FUNCTION"
 
   deploy-reports:
     needs: [changes, reports, e2e]
@@ -1184,6 +1209,8 @@ jobs:
       CONSUMER_FUNCTION: ${{ vars.NOTIFICATIONS_CONSUMER_FUNCTION }}
       SWEEPER_FUNCTION: ${{ vars.NOTIFICATIONS_SWEEPER_FUNCTION }}
       SES_FUNCTION: ${{ vars.NOTIFICATIONS_SES_FUNCTION }}
+      RELAY_FUNCTION: ${{ vars.NOTIFICATIONS_RELAY_FUNCTION }}
+      WEBHOOKS_FUNCTION: ${{ vars.NOTIFICATIONS_WEBHOOKS_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -1227,6 +1254,14 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$SES_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$SES_FUNCTION"
+      - name: Move the event relay (009 T16) to the new image
+        run: |
+          aws lambda update-function-code --function-name "$RELAY_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$RELAY_FUNCTION"
+      - name: Move the webhook sweeper (009 T25) to the new image
+        run: |
+          aws lambda update-function-code --function-name "$WEBHOOKS_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$WEBHOOKS_FUNCTION"
 
   deploy-host:
     needs: [changes, web, e2e]
@@ -1631,6 +1666,7 @@ jobs:
       API_FUNCTION: ${{ vars.ANALYTICS_API_FUNCTION }}
       PUBLIC_FUNCTION: ${{ vars.ANALYTICS_PUBLIC_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.ANALYTICS_CONSUMER_FUNCTION }}
+      RELAY_FUNCTION: ${{ vars.ANALYTICS_RELAY_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -1672,6 +1708,10 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$CONSUMER_FUNCTION"
+      - name: Move the event relay (009 T16) to the new image
+        run: |
+          aws lambda update-function-code --function-name "$RELAY_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$RELAY_FUNCTION"
 
   deploy-analytics-remote:
     needs: [changes, web, e2e]

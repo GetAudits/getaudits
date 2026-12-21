@@ -34,7 +34,7 @@ getaudits/ (this repository)
   infra/                  AWS infrastructure as code (CDK)
 ```
 
-Feature 001 (Foundation) is being built task by task; see `specs/features/001-foundation/tasks.md` for what exists.
+Each feature's `tasks.md` records what is built, task by task, with the evidence and any deviation in its Implementation log.
 
 ## Local development
 
@@ -68,7 +68,7 @@ End to end, with Postgres running (`docker compose up -d`):
 pnpm e2e                       # builds the stack, starts it, runs the Playwright specs
 ```
 
-`pnpm e2e` builds the host with the fake sign-in, two versions of the configuration remote, the forms, schedules, audits, actions, reports and notifications remotes into `web/e2e/.stack`, recreates a seeded database with every service's schema, a local grant signing key and an empty files folder, then starts the fake issuer (port 8701), the platform service (8702), the forms service (8703), the schedules service (8704), the audits service (8705), the actions, reports and notifications services (8706, 8707, 8708), the event consumers (8714 to 8718), the platform and audits internal apps (8722, 8721), the actions reminders and notifications sweepers (8731, 8732; `POST /events` runs one pass), the relay and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand, run `pnpm --filter @getaudits/e2e prepare-stack` once, then `uv run python tools/local-stack.py issuer`, `uv run python tools/local-stack.py platform`, `uv run python tools/local-stack.py forms`, `uv run python tools/local-stack.py schedules`, the audits commands in [Audits module](#audits-module) and `node web/e2e/stack/gateway.mjs`, and sign in with a subject such as `e2e-a-admin`. The feature 006 processes start the same way: `uv run python tools/local-stack.py actions`, `reports`, `notifications`, `internal platform`, `internal audits`, `consumer <service>` and `sweeper <actions|notifications>`. Emails are never sent locally: each is a JSON line in `web/e2e/.stack/mail.jsonl`. The feature 006 specs read that file: `actions-loop.spec.ts` follows a failed answer to a raised action, its submission with a photo and root cause, the report and its PDF, the distribution emails and the assignee's notices; `assignee.spec.ts` signs a third party in with an emailed code.
+`pnpm e2e` builds the host with the fake sign-in, two versions of the configuration remote, the forms, schedules, audits, actions, reports and notifications remotes into `web/e2e/.stack`, recreates a seeded database with every service's schema, a local grant signing key and an empty files folder, then starts the fake issuer (port 8701), the platform service (8702), the forms service (8703), the schedules service (8704), the audits service (8705), the actions, reports and notifications services (8706, 8707, 8708), the event consumers (8714 to 8718), the platform and audits internal apps (8722, 8721), the sweepers (actions reminders 8731, notifications 8732, workflows 8733, action schedules 8734, webhooks 8735; `POST /events` runs one pass, as EventBridge does in AWS), the feature 009 services (workflows 8710, media 8711, their consumers 8725 and 8726, the platform's audit trail consumer 8728), the relay and a gateway on http://127.0.0.1:4300 shaped like CloudFront. Playwright uses the installed Microsoft Edge; set `PW_CHANNEL=chromium` to use Playwright's Chromium (`pnpm --filter @getaudits/e2e exec playwright install chromium` first). To click around the same stack by hand, run `pnpm --filter @getaudits/e2e prepare-stack` once, then `uv run python tools/local-stack.py issuer`, `uv run python tools/local-stack.py platform`, `uv run python tools/local-stack.py forms`, `uv run python tools/local-stack.py schedules`, the audits commands in [Audits module](#audits-module) and `node web/e2e/stack/gateway.mjs`, and sign in with a subject such as `e2e-a-admin`. The feature 006 processes start the same way: `uv run python tools/local-stack.py actions`, `reports`, `notifications`, `internal platform`, `internal audits`, `consumer <service>` and `sweeper <actions|notifications|workflows|action-schedules|webhooks>`. Emails are never sent locally: each is a JSON line in `web/e2e/.stack/mail.jsonl`. The feature 006 specs read that file: `actions-loop.spec.ts` follows a failed answer to a raised action, its submission with a photo and root cause, the report and its PDF, the distribution emails and the assignee's notices; `assignee.spec.ts` signs a third party in with an emailed code.
 
 ## Start a new module
 
@@ -256,6 +256,24 @@ pnpm --filter @getaudits/remote-analytics generate:api
 ```
 
 Copilot and AI insights are not part of 007; they come with feature 010 on Amazon Bedrock, with AI output labelled as a draft.
+
+## Demo-only modules (009)
+
+Feature 009 builds the modules the demo portal shows, in seven groups, each with its own end to end spec in `web/e2e/tests`:
+
+| Group | Where | What | End to end |
+|---|---|---|---|
+| Workflows and approvals | `web/remotes/workflows`, `services/workflows` (schema `workflows`) | Workflows with scope, conditions and levels; Pending approvals; the approval page with signatures, linked from audits and actions; overdue levels escalated by the workflows sweeper | `approvals.spec.ts` |
+| Media gallery | `web/remotes/media`, `services/media` (schema `media`) | Every photo and file from audits and actions, with filters, search and detail; media reports built as PDF | `media.spec.ts` |
+| Management view and configuration health | analytics remote and service | Management, contracts and benchmarking tabs; configuration checks with status and a link to fix each gap | `management.spec.ts` |
+| Governance and audit trail | configuration remote, platform service | Location capture at audit start and submit, photo stamps, the tenant date format; one audit trail of every module's activity log, with filters and CSV export | `governance.spec.ts` |
+| Billing | configuration remote, platform service, host banner | Plans and seats through Razorpay hosted checkout, signed webhooks applied once, invoices, renewal notices and read only mode when a plan lapses | `billing.spec.ts` |
+| People seen and group audits | configuration and audits remotes, audits service | People seen, asked at start where the checklist asks; a group audit starts one audit per checklist | `group-audits.spec.ts` |
+| Action schedules and webhooks | actions and notifications remotes and services | Task schedules that raise actions daily, weekly or monthly (the action schedules sweeper, every 15 minutes in AWS); outgoing webhooks with signed delivery, retries, pause after 20 failures, a delivery log and secret rotation (the webhook sweeper, every minute) | `schedules-webhooks.spec.ts` |
+
+Webhooks post only to public https addresses: every address a host resolves to is checked when the webhook is saved and again before each delivery, and redirects are never followed. Each delivery carries `X-GetAudits-Timestamp` and `X-GetAudits-Signature: v1=<hex>`, the HMAC SHA-256 of the timestamp, a full stop and the body, under the webhook's `whsec_` secret. The secret is shown once, when the webhook is added or its secret rotated; the service stores it sealed under `GETAUDITS_WEBHOOK_KEY` (64 hex characters, generated in Secrets Manager by the notifications stack). Without that key the webhook endpoints answer 503.
+
+Sign-in settings in governance (sign-in methods, password expiry, mobile codes on Cognito) follow in 009 T28 to T31.
 
 ## Public API
 

@@ -6,7 +6,7 @@ and tells a webhook's owner when 20 failed tries in a row pause it. It is never 
 
     uvicorn getaudits_notifications.webhooks_app:app
         GETAUDITS_DATABASE_URL     the notifications_app connection
-        GETAUDITS_WEBHOOK_KEY      the 32-byte secret key, base64 (Secrets Manager in AWS)
+        GETAUDITS_WEBHOOK_KEY      the 32-byte secret key as 64 hex characters (Secrets Manager)
         and the consumer's settings (platform, public origin, email) for the owner's notice
 """
 

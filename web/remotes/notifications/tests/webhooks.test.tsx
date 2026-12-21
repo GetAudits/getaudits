@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { SETTINGS } from "../src/features";
 import { attemptText, webhookProblems, type AttemptOut, type WebhookOut } from "../src/webhooks/webhooksApi";
@@ -120,6 +120,13 @@ describe("webhooks", () => {
     expect((within(shown).getByLabelText("Secret") as HTMLInputElement).value).toBe(SECRET);
     expect(within(shown).getByText(/it is not shown again/)).toBeTruthy();
     expect(fake.lastBody("POST", W)).toEqual({ name: "Data warehouse", url: "https://hooks.example.test/in", events: ["action.changed"], active: true });
+    // Copy says whether it worked, and what to do when it did not (CodeAnt on #421).
+    await user.click(within(shown).getByRole("button", { name: "Copy secret" }));
+    expect(within(shown).getByRole("status").textContent).toBe("Secret copied.");
+    await expect(navigator.clipboard.readText()).resolves.toBe(SECRET);
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new Error("denied"));
+    await user.click(within(shown).getByRole("button", { name: "Copy secret" }));
+    expect(within(shown).getByRole("status").textContent).toBe("Could not copy. Select the secret above and copy it yourself.");
     await user.click(within(shown).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.queryByDisplayValue(SECRET)).toBeNull();

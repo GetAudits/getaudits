@@ -55,6 +55,7 @@ def test_api_migration_and_consumer_run_the_notifications_image(template) -> Non
         "getaudits-dev-notifications-sweeper",  # 006 T28
         "getaudits-dev-notifications-ses",
         "getaudits-dev-notifications-relay",  # 009 T16: the audit trail feed
+        "getaudits-dev-notifications-webhooks",  # 009 T27: webhook deliveries
     }
     for props in found.values():
         assert "notifications-tag" in json.dumps(props["Code"])

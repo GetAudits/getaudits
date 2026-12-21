@@ -321,11 +321,26 @@ def test_notifications_api_and_sweeper_resolve_people_and_mail_to_a_file(tmp_pat
     reminders = stack.sweeper_env(ADMIN_URL, "getaudits_e2e", "actions", tmp_path)
     assert set(reminders) == {"GETAUDITS_DATABASE_URL"}
     assert "actions_app" in reminders["GETAUDITS_DATABASE_URL"]
+    assert api["GETAUDITS_WEBHOOK_KEY"] == stack.WEBHOOK_KEY
     assert stack.SWEEPER_APPS == {
         "actions": "getaudits_actions.reminders_app:app",
         "notifications": "getaudits_notifications.sweeper_app:app",
         "workflows": "getaudits_workflows.sweeper_app:app",
+        "action-schedules": "getaudits_actions.schedules_app:app",
+        "webhooks": "getaudits_notifications.webhooks_app:app",
     }
+
+
+def test_009_sweepers_have_their_settings(tmp_path: Path) -> None:
+    """009 T27: action schedules read the platform; webhooks send like the consumer, with a key."""
+    schedules = stack.sweeper_env(ADMIN_URL, "getaudits_e2e", "action-schedules", tmp_path)
+    assert "actions_app" in schedules["GETAUDITS_DATABASE_URL"]
+    assert schedules["GETAUDITS_PLATFORM_INVOKE_URL"] == "http://127.0.0.1:8722/invoke"
+    webhooks = stack.sweeper_env(ADMIN_URL, "getaudits_e2e", "webhooks", tmp_path)
+    consumer = stack.consumer_env(ADMIN_URL, "getaudits_e2e", "notifications", tmp_path)
+    assert webhooks == {**consumer, "GETAUDITS_WEBHOOK_KEY": stack.WEBHOOK_KEY}
+    assert len(bytes.fromhex(stack.WEBHOOK_KEY)) == 32
+    assert [stack.SWEEPER_PORTS[s] for s in ("action-schedules", "webhooks")] == [8734, 8735]
 
 
 def test_analytics_api_reaches_the_internal_apps_it_reads() -> None:

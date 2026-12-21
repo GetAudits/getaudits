@@ -284,6 +284,28 @@ def test_twenty_failures_in_a_row_pause_the_webhook_and_tell_its_owner(
     assert len(posts(receiver, headers)) == 2
 
 
+def test_a_pause_in_one_run_stops_the_rest_of_that_run(
+    api, tenant_admin, in_tenant, migrated_db, receiver, db_rows
+):
+    """Two deliveries due together: the failure that pauses the webhook is the last post of the
+    run, and the other delivery is held (CodeAnt on #421)."""
+    tenant, headers = tenant_admin
+    made = add(api, headers)
+    db_rows(tenant, "UPDATE notifications.webhooks SET consecutive_failures = 19 RETURNING id")
+    receiver.statuses[url_of(headers)] = [503, 503]
+    consume(in_tenant, submitted(tenant))
+    consume(in_tenant, submitted(tenant))
+    sweep(migrated_db, NOW)
+    assert len(posts(receiver, headers)) == 1
+    got = api.client.get(f"{BASE}/{made['webhook']['id']}", headers=headers).json()
+    assert got["status"] == "paused" and got["consecutiveFailures"] == 20
+    states = db_rows(
+        tenant,
+        "SELECT state, attempts FROM notifications.webhook_deliveries ORDER BY attempts",
+    )
+    assert [r["state"] for r in states] == ["pending", "pending"]
+
+
 def test_send_test_posts_now_and_never_counts_towards_pausing(api, tenant_admin, receiver):
     _, headers = tenant_admin
     made = add(api, headers)
@@ -537,3 +559,16 @@ def test_the_job_role_reads_only_what_it_needs(migrated_db):
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute("SELECT secret FROM notifications.webhooks")
         conn.execute("ROLLBACK")
+
+
+def test_the_key_comes_from_64_hex_characters(monkeypatch):
+    monkeypatch.setenv("GETAUDITS_WEBHOOK_KEY", WEBHOOK_KEY.hex())
+    vault = Vault.from_env()
+    assert vault is not None
+    sealed = vault.seal("a" * 32, "b" * 32, "whsec_x")
+    assert Vault(WEBHOOK_KEY).open("a" * 32, "b" * 32, sealed) == "whsec_x"
+    monkeypatch.setenv("GETAUDITS_WEBHOOK_KEY", "ab" * 16)
+    with pytest.raises(ValueError, match="32 bytes"):
+        Vault.from_env()
+    monkeypatch.delenv("GETAUDITS_WEBHOOK_KEY")
+    assert Vault.from_env() is None
