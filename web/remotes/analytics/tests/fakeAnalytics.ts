@@ -239,8 +239,68 @@ export const LOCATION_INSIGHTS = {
   unavailable: ["actions"],
 };
 
+const REGION = { id: hex(60), name: "North region" };
+const FIG = (averageScore: number | null, failureRate: number | null, onTimeClosure: number | null) => ({ averageScore, failureRate, onTimeClosure });
+
+export const MANAGERS = {
+  items: [
+    { managerId: hex(70), managerName: "Meg", region: REGION, teamSize: 2, audits: 2, averageScore: 70, overdueActions: 1, repeatFailures: 2 },
+    { managerId: hex(71), managerName: "Max", region: null, teamSize: 1, audits: 2, averageScore: 65, overdueActions: 0, repeatFailures: 0 },
+  ],
+};
+export const MANAGER_LOCATIONS = {
+  managerId: hex(70),
+  managerName: "Meg",
+  items: [{ locationId: hex(3), locationName: "North", audits: 2, averageScore: 70, overdueActions: 1, repeatFailures: 2 }],
+};
+export const CONTRACTS = {
+  items: [
+    { organisation: "fixit.example", assigned: 2, closedOnTime: 0, overdue: 1, averageDaysToClose: 2 },
+    { organisation: "acme-contractors.example", assigned: 1, closedOnTime: 0, overdue: 1, averageDaysToClose: null },
+  ],
+};
+export const BENCHMARKING = {
+  tenant: FIG(67.5, 40, 50),
+  items: [
+    {
+      locationId: hex(3),
+      locationName: "North",
+      region: REGION,
+      audits: 2,
+      figures: FIG(70, 50, 50),
+      tenantDifference: FIG(2.5, 10, 0),
+      regionFigures: FIG(80, 37.5, 50),
+      regionDifference: FIG(-10, 12.5, 0),
+    },
+  ],
+};
+
+const GAP_CHECKS = [
+  ["locations_without_assignee", "Locations with no assignee rule"],
+  ["checklists_without_configuration", "Checklists with failing choices but no action configuration"],
+  ["checklists_not_scheduled", "Published checklists not scheduled anywhere"],
+  ["schedules_without_assignees", "Schedules with no assignees"],
+  ["users_without_role", "Users with no role"],
+] as const;
+
+export function healthModel(ran: boolean) {
+  return {
+    ranAt: ran ? "2027-01-06T12:00:00Z" : null,
+    checks: GAP_CHECKS.map(([key, title]) => {
+      if (!ran) return { key, title, status: "not_run", found: 0, items: [], message: null, ranAt: null, ranBy: null };
+      const base = { key, title, ranAt: "2027-01-06T12:00:00Z", ranBy: "Ada Lovelace", message: null };
+      if (key === "locations_without_assignee")
+        return { ...base, status: "attention", found: 51, items: [{ id: hex(4), name: "South", fixPath: "/actions/assignees" }] };
+      if (key === "schedules_without_assignees")
+        return { ...base, status: "unavailable", found: 0, items: [], message: "The schedules service cannot be reached." };
+      return { ...base, status: "ok", found: 0, items: [] };
+    }),
+  };
+}
+
 export function fakeAnalytics(options: { home?: () => Response; options?: Record<string, unknown> } = {}) {
   const calls: Call[] = [];
+  let health = healthModel(false);
   let layout = { visible: [...PANELS], hidden: [] as string[] };
   const reminded = new Set<string>();
   let settings: { includeInProgress: boolean; updatedAt: string | null; updatedBy: string | null } = { includeInProgress: false, updatedAt: null, updatedBy: null };
@@ -301,6 +361,15 @@ export function fakeAnalytics(options: { home?: () => Response; options?: Record
     if (c.method === "PUT" && c.path === "/api/analytics/settings") {
       settings = { includeInProgress: Boolean((c.body as { includeInProgress?: boolean }).includeInProgress), updatedAt: "2027-01-06T12:00:00Z", updatedBy: hex(1) };
       return json(200, settings);
+    }
+    if (c.method === "GET" && c.path === "/api/analytics/management/managers") return json(200, MANAGERS);
+    if (c.method === "GET" && c.path === `/api/analytics/management/managers/${hex(70)}/locations`) return json(200, MANAGER_LOCATIONS);
+    if (c.method === "GET" && c.path === "/api/analytics/management/contracts") return json(200, CONTRACTS);
+    if (c.method === "GET" && c.path === "/api/analytics/management/benchmarking") return json(200, BENCHMARKING);
+    if (c.method === "GET" && c.path === "/api/analytics/configuration-health") return json(200, health);
+    if (c.method === "POST" && c.path === "/api/analytics/configuration-health/run") {
+      health = healthModel(true);
+      return json(200, health);
     }
   return json(404, { error: { code: "not_found", message: `No route ${c.method} ${c.path}`, details: null, requestId: "t" } });
   }

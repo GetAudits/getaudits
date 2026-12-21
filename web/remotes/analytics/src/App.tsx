@@ -21,6 +21,9 @@ const AnswerSearchPage = lazy(() => import("./pages/AnswerSearchPage").then((m) 
 const ExportPage = lazy(() => import("./pages/ExportPage").then((m) => ({ default: m.ExportPage })));
 const InsightsPage = lazy(() => import("./pages/InsightsPage").then((m) => ({ default: m.InsightsPage })));
 const SettingsPage = lazy(() => import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const ManagementPage = lazy(() => import("./pages/ManagementPage").then((m) => ({ default: m.ManagementPage })));
+const ManagerPage = lazy(() => import("./pages/ManagementPage").then((m) => ({ default: m.ManagerPage })));
+const HealthPage = lazy(() => import("./pages/HealthPage").then((m) => ({ default: m.HealthPage })));
 
 /**
  * The module's root path, for example "/analytics/". The host mounts the module on a splat route,
@@ -65,6 +68,9 @@ export default function App() {
       <Route path="insights" element={<Navigate to="audits" replace />} />
       <Route path="insights/:kind" element={<Lazy><InsightsPage root={root} /></Lazy>} />
       <Route path="settings" element={<Lazy><SettingsPage root={root} /></Lazy>} />
+      <Route path="management" element={<Lazy><ManagementPage root={root} /></Lazy>} />
+      <Route path="management/managers/:managerId" element={<Lazy><ManagerPage root={root} /></Lazy>} />
+      <Route path="configuration-health" element={<Lazy><HealthPage root={root} /></Lazy>} />
       <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to home</Link>} />} />
     </Routes>
   );
