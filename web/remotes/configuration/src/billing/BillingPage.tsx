@@ -133,7 +133,8 @@ export function BillingPage() {
   const chosen = change ? plans.find((p) => p.code === change.planCode) : undefined;
   const wanted = change
     ? change.kind === "licences"
-      ? (full?.limit ?? full?.used ?? 0) + Number(change.add || 0)
+      ? // Add licences is offered only when Full seats have a limit (CodeAnt on #418).
+        (full?.limit ?? 0) + Number(change.add || 0)
       : Number(change.licences || 0)
     : 0;
   const price = chosen?.prices.find((p) => p.cycle === change?.cycle);
@@ -229,7 +230,11 @@ export function BillingPage() {
       ) : null}
       {opened ? (
         <p className="ga-notice" role="status">
-          Razorpay's checkout opened in a new tab. Billing changes once Razorpay confirms the payment.{" "}
+          Razorpay's checkout opened in a new tab. Billing changes once Razorpay confirms the payment. If it did not open,{" "}
+          <a href={opened} target="_blank" rel="noopener noreferrer">
+            open the checkout
+          </a>
+          .{" "}
           <Button size="sm" variant="secondary" onClick={() => setReload((n) => n + 1)}>
             Check again
           </Button>
@@ -270,7 +275,7 @@ export function BillingPage() {
         ) : null}
         {billing.checkoutAvailable ? (
           <div className="ga-actions">
-            <Button onClick={() => openChange("licences")}>Add licences</Button>
+            {full && full.limit !== null ? <Button onClick={() => openChange("licences")}>Add licences</Button> : null}
             <Button variant="secondary" onClick={() => openChange("plan")}>
               Change plan
             </Button>
