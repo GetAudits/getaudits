@@ -752,6 +752,97 @@
         "title": "Bands",
         "type": "object"
       },
+      "BenchmarkRow": {
+        "properties": {
+          "audits": {
+            "title": "Audits",
+            "type": "integer"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/Figures"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "locationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationname"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Region"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regionDifference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Differences"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regionFigures": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Figures"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tenantDifference": {
+            "$ref": "#/components/schemas/Differences"
+          }
+        },
+        "required": [
+          "locationId",
+          "locationName",
+          "region",
+          "audits",
+          "figures",
+          "tenantDifference",
+          "regionFigures",
+          "regionDifference"
+        ],
+        "title": "BenchmarkRow",
+        "type": "object"
+      },
+      "BenchmarkingOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BenchmarkRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/Figures"
+          }
+        },
+        "required": [
+          "tenant",
+          "items"
+        ],
+        "title": "BenchmarkingOut",
+        "type": "object"
+      },
       "ChecklistScore": {
         "properties": {
           "audits": {
@@ -897,6 +988,62 @@
         "title": "Condition",
         "type": "object"
       },
+      "ContractRow": {
+        "properties": {
+          "assigned": {
+            "title": "Assigned",
+            "type": "integer"
+          },
+          "averageDaysToClose": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagedaystoclose"
+          },
+          "closedOnTime": {
+            "title": "Closedontime",
+            "type": "integer"
+          },
+          "organisation": {
+            "title": "Organisation",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "organisation",
+          "assigned",
+          "closedOnTime",
+          "overdue",
+          "averageDaysToClose"
+        ],
+        "title": "ContractRow",
+        "type": "object"
+      },
+      "ContractsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ContractRow"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ContractsOut",
+        "type": "object"
+      },
       "Count": {
         "properties": {
           "count": {
@@ -932,6 +1079,50 @@
           "count"
         ],
         "title": "Count",
+        "type": "object"
+      },
+      "Differences": {
+        "properties": {
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "failureRate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failurerate"
+          },
+          "onTimeClosure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ontimeclosure"
+          }
+        },
+        "required": [
+          "averageScore",
+          "failureRate",
+          "onTimeClosure"
+        ],
+        "title": "Differences",
         "type": "object"
       },
       "ExportView": {
@@ -1057,6 +1248,50 @@
           "values"
         ],
         "title": "FieldChoice",
+        "type": "object"
+      },
+      "Figures": {
+        "properties": {
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "failureRate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failurerate"
+          },
+          "onTimeClosure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ontimeclosure"
+          }
+        },
+        "required": [
+          "averageScore",
+          "failureRate",
+          "onTimeClosure"
+        ],
+        "title": "Figures",
         "type": "object"
       },
       "Group": {
@@ -1673,6 +1908,189 @@
           "audits"
         ],
         "title": "LocationScore",
+        "type": "object"
+      },
+      "ManagerLocationRow": {
+        "properties": {
+          "audits": {
+            "title": "Audits",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "locationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locationname"
+          },
+          "overdueActions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overdueactions"
+          },
+          "repeatFailures": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeatfailures"
+          }
+        },
+        "required": [
+          "locationId",
+          "locationName",
+          "audits",
+          "averageScore",
+          "overdueActions",
+          "repeatFailures"
+        ],
+        "title": "ManagerLocationRow",
+        "type": "object"
+      },
+      "ManagerLocationsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ManagerLocationRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "managerId": {
+            "title": "Managerid",
+            "type": "string"
+          },
+          "managerName": {
+            "title": "Managername",
+            "type": "string"
+          }
+        },
+        "required": [
+          "managerId",
+          "managerName",
+          "items"
+        ],
+        "title": "ManagerLocationsOut",
+        "type": "object"
+      },
+      "ManagerRow": {
+        "properties": {
+          "audits": {
+            "title": "Audits",
+            "type": "integer"
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "managerId": {
+            "title": "Managerid",
+            "type": "string"
+          },
+          "managerName": {
+            "title": "Managername",
+            "type": "string"
+          },
+          "overdueActions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overdueactions"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Region"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repeatFailures": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeatfailures"
+          },
+          "teamSize": {
+            "title": "Teamsize",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "managerId",
+          "managerName",
+          "region",
+          "teamSize",
+          "audits",
+          "averageScore",
+          "overdueActions",
+          "repeatFailures"
+        ],
+        "title": "ManagerRow",
+        "type": "object"
+      },
+      "ManagersOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ManagerRow"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ManagersOut",
         "type": "object"
       },
       "MeOut": {
@@ -2574,6 +2992,24 @@
           "comments"
         ],
         "title": "QuestionRow",
+        "type": "object"
+      },
+      "Region": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Region",
         "type": "object"
       },
       "ScheduleInsights": {
@@ -4063,6 +4499,111 @@
         "summary": "Restore the default home layout",
         "tags": [
           "home"
+        ]
+      }
+    },
+    "/api/analytics/management/benchmarking": {
+      "get": {
+        "operationId": "benchmarking_api_analytics_management_benchmarking_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenchmarkingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Each location against the tenant and region figures (FR-009-16)",
+        "tags": [
+          "management"
+        ]
+      }
+    },
+    "/api/analytics/management/contracts": {
+      "get": {
+        "operationId": "contracts_api_analytics_management_contracts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Third party organisations' action figures (FR-009-15)",
+        "tags": [
+          "management"
+        ]
+      }
+    },
+    "/api/analytics/management/managers": {
+      "get": {
+        "operationId": "managers_api_analytics_management_managers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Each manager's team figures with their region (FR-009-14)",
+        "tags": [
+          "management"
+        ]
+      }
+    },
+    "/api/analytics/management/managers/{manager_id}/locations": {
+      "get": {
+        "operationId": "manager_locations_api_analytics_management_managers__manager_id__locations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "manager_id",
+            "required": true,
+            "schema": {
+              "title": "Manager Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagerLocationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One manager's figures per location (FR-009-14 drill down)",
+        "tags": [
+          "management"
         ]
       }
     },

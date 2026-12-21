@@ -336,6 +336,24 @@ def test_action_facts_keep_the_latest_change(in_tenant, db_rows, tenant):
     assert row["repeat"] is False
 
 
+def test_third_party_assignees_keep_their_email_domain(in_tenant, db_rows, tenant):
+    """009 T11 (FR-009-15): a third party is an email with no person id; its domain is kept
+    lower case and once, and people with an email are not third parties."""
+    action_id = new_id()
+    people = [
+        {"user_id": "2" * 32, "email": "grace@staff.example", "name": "Grace Hopper"},
+        {"user_id": None, "email": "Bob@FixIt.Example", "name": None},
+        {"user_id": None, "email": "amy@fixit.example", "name": None},
+        {"user_id": None, "email": "sam@acme.example", "name": None},
+    ]
+    run(in_tenant, make_handlers(Source().read), changed(tenant, action_id, AT, assignees=people))
+    [row] = db_rows(
+        tenant, "SELECT * FROM analytics.action_facts WHERE action_id = %s", (action_id,)
+    )
+    assert row["third_party_domains"] == ["fixit.example", "acme.example"]
+    assert row["assignee_ids"] == ["2" * 32]
+
+
 def test_copies_stay_in_their_tenant(in_tenant, db_rows, tenant):
     source, audit_id = Source(), new_id()
     source.put(audit_id, {hid(10): {"value": [hid(101)]}}, content(yes_no(10, 100)))
