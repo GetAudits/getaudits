@@ -2136,3 +2136,15 @@ jobs:
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
+  # After the deploys on main: the site and every service answer through CloudFront (cd/smoke.sh).
+  # Runs when at least one deploy ran and none failed; needs no AWS token.
+  smoke:
+    needs: [deploy-platform, deploy-forms, deploy-schedules, deploy-audits, deploy-actions, deploy-reports, deploy-notifications, deploy-host, deploy-configuration, deploy-forms-remote, deploy-schedules-remote, deploy-audits-remote, deploy-actions-remote, deploy-reports-remote, deploy-notifications-remote, deploy-analytics, deploy-analytics-remote, deploy-workflows, deploy-workflows-remote, deploy-media, deploy-media-remote, deploy-copilot, deploy-copilot-remote]
+    if: ${{ !cancelled() && github.event_name == 'push' && vars.SITE_URL != '' && contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke check
+        run: bash cd/smoke.sh "${{ vars.SITE_URL }}"

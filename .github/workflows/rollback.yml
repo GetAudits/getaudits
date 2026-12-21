@@ -1,0 +1,50 @@
+# Roll one service back to an older image (cd/rollback.sh), then run the smoke check.
+# Run by hand from main: Actions, Rollback service, Run workflow. Migrations are not reverted.
+name: Rollback service
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service to roll back
+        type: choice
+        required: true
+        options: [platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, copilot]
+      tag:
+        description: Image tag to return to (empty for the previous image)
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Roll back ${{ inputs.service }}
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Roll back
+        env:
+          SERVICE: ${{ inputs.service }}
+          TAG: ${{ inputs.tag }}
+          VARS: ${{ toJSON(vars) }}
+        run: |
+          repository=$(jq -r --arg k "${SERVICE^^}_ECR_REPOSITORY" '.[$k] // empty' <<< "$VARS")
+          [ -n "$repository" ] || { echo "::error::${SERVICE^^}_ECR_REPOSITORY is not set"; exit 1; }
+          bash cd/rollback.sh "$repository" "$TAG"
+      - name: Smoke check
+        if: vars.SITE_URL != ''
+        run: bash cd/smoke.sh "${{ vars.SITE_URL }}"
