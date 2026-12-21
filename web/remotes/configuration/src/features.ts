@@ -43,9 +43,24 @@ export const REQUIRED_FEATURES: Record<string, string[]> = {
   /** 009 T17: governance settings and the audit trail (Full users with configuration access). */
   "feat:governance": ["governance:portal:view", "governance:portal:create", "governance:portal:edit", "governance:portal:archive"],
   "feat:audit_trail": ["audit_trail:portal:view", "audit_trail:portal:create", "audit_trail:portal:edit", "audit_trail:portal:archive"],
+  /** 009 T22: people seen and group audits, kept by the audits service. */
+  "feat:people_seen": ["person_seen:portal:view", "person_seen:portal:create", "person_seen:portal:edit", "person_seen:portal:archive"],
+  "feat:group_audits": ["group_audit:portal:view", "group_audit:portal:create", "group_audit:portal:edit", "group_audit:portal:archive"],
 };
 
 export const ACTIONS = {
+  personSeen: {
+    view: "person_seen:portal:view",
+    create: "person_seen:portal:create",
+    edit: "person_seen:portal:edit",
+    archive: "person_seen:portal:archive",
+  },
+  groupAudit: {
+    view: "group_audit:portal:view",
+    create: "group_audit:portal:create",
+    edit: "group_audit:portal:edit",
+    archive: "group_audit:portal:archive",
+  },
   auditTrail: { view: "audit_trail:portal:view" },
   governance: { view: "governance:portal:view", edit: "governance:portal:edit" },
   apiKey: {

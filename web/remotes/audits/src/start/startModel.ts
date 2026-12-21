@@ -23,6 +23,8 @@ export type StartChoices = {
   auditorId: string;
   setup: Record<string, SetupValue>;
   occurrenceId: string;
+  /** 009 FR-009-26: the person seen, when the checklist asks for one. */
+  personSeenId: string;
 };
 
 export type SetupValue = string | string[];
@@ -132,6 +134,22 @@ export function setupDefault(f: SetupField): SetupValue {
   return f.defaultValue ?? "";
 }
 
+/** Setup answers to send: filled fields only, numbers as numbers, text trimmed (FR-005-04). */
+export function setupAnswers(fields: SetupField[], values: Record<string, SetupValue>): SetupAnswer[] {
+  return fields
+    .filter((f) => !empty(values[f.id]))
+    .map((f) => {
+      const raw = values[f.id]!;
+      const value = f.fieldType === "number" ? Number(raw) : Array.isArray(raw) ? raw : raw.trim();
+      return {
+        fieldId: f.id,
+        fieldName: f.displayName || f.fieldName,
+        fieldType: f.fieldType as SetupAnswer["fieldType"],
+        value,
+      };
+    });
+}
+
 /** The Start request (plan A8): copies of the location and setup field names go with the ids. */
 export function startBody(
   choices: StartChoices,
@@ -142,18 +160,7 @@ export function startBody(
     fields: SetupField[];
   },
 ): StartIn {
-  const setup = context.fields
-    .filter((f) => !empty(choices.setup[f.id]))
-    .map((f) => {
-      const raw = choices.setup[f.id]!;
-      const value = f.fieldType === "number" ? Number(raw) : Array.isArray(raw) ? raw : raw.trim();
-      return {
-        fieldId: f.id,
-        fieldName: f.displayName || f.fieldName,
-        fieldType: f.fieldType as SetupAnswer["fieldType"],
-        value,
-      };
-    });
+  const setup = setupAnswers(context.fields, choices.setup);
   return {
     companyId: choices.companyId,
     companyName: context.companyName,
@@ -169,7 +176,20 @@ export function startBody(
     auditorName: context.auditorName,
     setup,
     occurrenceId: choices.occurrenceId || null,
+    personSeenId: choices.personSeenId || null,
   };
+}
+
+/** What the person seen question needs, from the checklist's setting (FR-009-26). */
+export function personSeenProblem(
+  setting: StartableChecklist["personSeen"],
+  personSeenId: string,
+  offered: readonly { id: string }[],
+): string | null {
+  if (!setting || setting === "off") return null;
+  if (personSeenId && !offered.some((p) => p.id === personSeenId)) return "Choose a person seen at this location";
+  if (setting === "required" && !personSeenId) return "Choose the person seen";
+  return null;
 }
 
 /** Choices from a link such as the schedules panel's (FR-005-06): `?occurrence=&companyId=&...`. */

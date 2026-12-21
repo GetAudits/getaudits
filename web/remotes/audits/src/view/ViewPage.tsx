@@ -3,6 +3,7 @@ import { Button, Dialog, ErrorPanel, PageHeader, Spinner, formatInZone, useToast
 import { visibleQuestions } from "@getaudits/checklist";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { GroupAndPerson } from "../shared/GroupAndPerson";
 import { QuestionActions, useAuditActions } from "../actions/auditActions";
 import { useAuditsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -232,6 +233,7 @@ export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps)
         description={`${audit.reportNo} · ${audit.location.name} · ${audit.auditDate} · ${audit.auditorName}`}
         actions={<Link to={root}>Back to audits</Link>}
       />
+      <GroupAndPerson root={root} audit={audit} />
       {auditActions.notice}
       <dl className="ga-audits-view__summary">
         <div>

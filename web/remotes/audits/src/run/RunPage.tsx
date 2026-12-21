@@ -3,6 +3,7 @@ import { Button, ConfirmDialog, ErrorPanel, PageHeader, SearchBox, Spinner, useT
 import { problems as submitProblems, visibleQuestions, type Problem } from "@getaudits/checklist";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
+import { GroupAndPerson } from "../shared/GroupAndPerson";
 import { QuestionActions, useAuditActions } from "../actions/auditActions";
 import { useAuditsClient } from "../api/client";
 import { ApiFailure, isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -372,6 +373,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
         description={`${audit.reportNo} · ${audit.location.name} · ${audit.auditDate} · ${audit.auditorName}`}
         actions={<Link to={root}>Back to audits</Link>}
       />
+      <GroupAndPerson root={root} audit={audit} />
       {auditActions.notice}
       <div className="ga-audits-run__summary">
         <p>

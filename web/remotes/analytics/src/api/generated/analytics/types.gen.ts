@@ -1322,6 +1322,10 @@ export type Options = {
      */
     locations: Array<LocationChoice>;
     /**
+     * Peopleseen
+     */
+    peopleSeen?: Array<NamedChoice>;
+    /**
      * Priorities
      */
     priorities?: Array<string>;

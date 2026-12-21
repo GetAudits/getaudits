@@ -69,7 +69,7 @@ describe("audits list", () => {
       "Score",
       "Rating",
     ]);
-    const kolkata = within(table).getByRole("row", { name: /AUD-000002/ });
+    const kolkata = await within(table).findByRole("row", { name: /AUD-000002/ });
     expect(within(kolkata).getByText(/14:30/)).toBeTruthy();
     expect(within(kolkata).getByText("In progress")).toBeTruthy();
     expect(within(kolkata).getByText("Poor")).toBeTruthy();
@@ -79,6 +79,14 @@ describe("audits list", () => {
     await waitFor(() => expect(within(first).getByText("Kitchen")).toBeTruthy());
     expect(within(first).getByRole("link", { name: "AUD-000001" }).getAttribute("href")).toBe(`/audits/${row(1).id}`);
     expect(within(table).queryByText("Old walk")).toBeNull();
+  });
+
+  it("links an audit started with a group to the group (FR-009-28)", async () => {
+    setup(REQUIRED_FEATURES, [row(1, { groupRef: "0".repeat(30) + "95", groupName: "Morning round" }), row(2)]);
+    const table = await screen.findByRole("table", { name: "Audits" });
+    const grouped = await within(table).findByRole("row", { name: /AUD-000001/ });
+    expect(within(grouped).getByRole("link", { name: "Group: Morning round" }).getAttribute("href")).toBe(`/audits/groups/${"0".repeat(30)}95`);
+    expect(within(within(table).getByRole("row", { name: /AUD-000002/ })).queryByRole("link", { name: /Group:/ })).toBeNull();
   });
 
   it("asks for the last 30 days by default, newest change first", async () => {

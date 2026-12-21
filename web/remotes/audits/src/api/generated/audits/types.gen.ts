@@ -288,6 +288,18 @@ export type AuditOut = {
      */
     failedCount: number;
     /**
+     * Groupid
+     */
+    groupId?: string | null;
+    /**
+     * Groupname
+     */
+    groupName?: string | null;
+    /**
+     * Groupref
+     */
+    groupRef?: string | null;
+    /**
      * Id
      */
     id: string;
@@ -304,6 +316,14 @@ export type AuditOut = {
      * Percentage
      */
     percentage: number | null;
+    /**
+     * Personseenid
+     */
+    personSeenId?: string | null;
+    /**
+     * Personseenname
+     */
+    personSeenName?: string | null;
     /**
      * Rating
      */
@@ -433,6 +453,14 @@ export type AuditRow = {
      */
     failedCount: number;
     /**
+     * Groupname
+     */
+    groupName?: string | null;
+    /**
+     * Groupref
+     */
+    groupRef?: string | null;
+    /**
      * Id
      */
     id: string;
@@ -452,6 +480,14 @@ export type AuditRow = {
      * Percentage
      */
     percentage: number | null;
+    /**
+     * Personseenid
+     */
+    personSeenId?: string | null;
+    /**
+     * Personseenname
+     */
+    personSeenName?: string | null;
     /**
      * Rating
      */
@@ -526,6 +562,196 @@ export type FilterOptionsOut = {
      * Locations
      */
     locations: Array<Named>;
+};
+
+/**
+ * GroupAuditIn
+ */
+export type GroupAuditIn = {
+    /**
+     * Checklistids
+     */
+    checklistIds: Array<string>;
+    /**
+     * Locationids
+     */
+    locationIds?: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * GroupAuditOut
+ */
+export type GroupAuditOut = {
+    /**
+     * Archived
+     */
+    archived: boolean;
+    /**
+     * Checklists
+     */
+    checklists: Array<GroupChecklist>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Locationids
+     */
+    locationIds: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
+ * GroupAuditPage
+ */
+export type GroupAuditPage = {
+    /**
+     * Items
+     */
+    items: Array<GroupAuditOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * GroupChecklist
+ */
+export type GroupChecklist = {
+    /**
+     * Available
+     */
+    available: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Personseen
+     */
+    personSeen?: 'off' | 'optional' | 'required';
+};
+
+/**
+ * GroupRunAudit
+ */
+export type GroupRunAudit = {
+    /**
+     * Archived
+     */
+    archived: boolean;
+    /**
+     * Checklistid
+     */
+    checklistId: string;
+    /**
+     * Checklistname
+     */
+    checklistName: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Percentage
+     */
+    percentage: number | null;
+    /**
+     * Reportno
+     */
+    reportNo: string;
+    /**
+     * Status
+     */
+    status: 'in_progress' | 'submitted';
+};
+
+/**
+ * GroupRunOut
+ *
+ * The audits of one group start, in the group's order (FR-009-28).
+ */
+export type GroupRunOut = {
+    /**
+     * Auditdate
+     */
+    auditDate: string;
+    /**
+     * Audits
+     */
+    audits: Array<GroupRunAudit>;
+    /**
+     * Done
+     */
+    done: boolean;
+    /**
+     * Groupid
+     */
+    groupId: string;
+    /**
+     * Groupname
+     */
+    groupName: string;
+    /**
+     * Groupref
+     */
+    groupRef: string;
+    /**
+     * Locationname
+     */
+    locationName: string;
+};
+
+/**
+ * GroupStartIn
+ */
+export type GroupStartIn = {
+    /**
+     * Auditdate
+     */
+    auditDate?: string | null;
+    /**
+     * Companyid
+     */
+    companyId: string;
+    /**
+     * Companyname
+     */
+    companyName: string;
+    location: Location;
+    /**
+     * Personseenid
+     */
+    personSeenId?: string | null;
+    position?: Position | null;
+    /**
+     * Setup
+     */
+    setup?: Array<SetupAnswer>;
 };
 
 /**
@@ -622,6 +848,84 @@ export type OriginalIn = {
      * Size
      */
     size: number;
+};
+
+/**
+ * PersonSeenIn
+ */
+export type PersonSeenIn = {
+    /**
+     * Locationids
+     */
+    locationIds?: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Reference
+     */
+    reference?: string;
+    /**
+     * Role
+     */
+    role?: string;
+};
+
+/**
+ * PersonSeenOut
+ */
+export type PersonSeenOut = {
+    /**
+     * Archived
+     */
+    archived: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Locationids
+     */
+    locationIds: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Role
+     */
+    role: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
+ * PersonSeenPage
+ */
+export type PersonSeenPage = {
+    /**
+     * Items
+     */
+    items: Array<PersonSeenOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
 };
 
 /**
@@ -741,6 +1045,10 @@ export type StartIn = {
      * Occurrenceid
      */
     occurrenceId?: string | null;
+    /**
+     * Personseenid
+     */
+    personSeenId?: string | null;
     position?: Position | null;
     /**
      * Setup
@@ -764,6 +1072,10 @@ export type StartableChecklist = {
      * Name
      */
     name: string;
+    /**
+     * Personseen
+     */
+    personSeen?: 'off' | 'optional' | 'required';
     /**
      * Tagids
      */
@@ -1093,6 +1405,14 @@ export type ListAuditsApiAuditsAuditsGetData = {
          * Scoremax
          */
         scoreMax?: number | null;
+        /**
+         * Groupref
+         */
+        groupRef?: string | null;
+        /**
+         * Personseenid
+         */
+        personSeenId?: Array<string> | null;
     };
     url: '/api/audits/audits';
 };
@@ -1216,6 +1536,14 @@ export type ExportAuditsApiAuditsAuditsExportGetData = {
          * Scoremax
          */
         scoreMax?: number | null;
+        /**
+         * Groupref
+         */
+        groupRef?: string | null;
+        /**
+         * Personseenid
+         */
+        personSeenId?: Array<string> | null;
     };
     url: '/api/audits/audits/export';
 };
@@ -1555,6 +1883,259 @@ export type StartableApiAuditsChecklistsStartableGetResponses = {
 
 export type StartableApiAuditsChecklistsStartableGetResponse = StartableApiAuditsChecklistsStartableGetResponses[keyof StartableApiAuditsChecklistsStartableGetResponses];
 
+export type ListGroupsApiAuditsGroupAuditsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Status
+         */
+        status?: 'active' | 'archived';
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/audits/group-audits';
+};
+
+export type ListGroupsApiAuditsGroupAuditsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListGroupsApiAuditsGroupAuditsGetError = ListGroupsApiAuditsGroupAuditsGetErrors[keyof ListGroupsApiAuditsGroupAuditsGetErrors];
+
+export type ListGroupsApiAuditsGroupAuditsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: GroupAuditPage;
+};
+
+export type ListGroupsApiAuditsGroupAuditsGetResponse = ListGroupsApiAuditsGroupAuditsGetResponses[keyof ListGroupsApiAuditsGroupAuditsGetResponses];
+
+export type AddGroupApiAuditsGroupAuditsPostData = {
+    body: GroupAuditIn;
+    path?: never;
+    query?: never;
+    url: '/api/audits/group-audits';
+};
+
+export type AddGroupApiAuditsGroupAuditsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddGroupApiAuditsGroupAuditsPostError = AddGroupApiAuditsGroupAuditsPostErrors[keyof AddGroupApiAuditsGroupAuditsPostErrors];
+
+export type AddGroupApiAuditsGroupAuditsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: GroupAuditOut;
+};
+
+export type AddGroupApiAuditsGroupAuditsPostResponse = AddGroupApiAuditsGroupAuditsPostResponses[keyof AddGroupApiAuditsGroupAuditsPostResponses];
+
+export type StartableGroupsApiAuditsGroupAuditsStartableGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Locationid
+         */
+        locationId: string;
+        /**
+         * Companyid
+         */
+        companyId: string;
+    };
+    url: '/api/audits/group-audits/startable';
+};
+
+export type StartableGroupsApiAuditsGroupAuditsStartableGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartableGroupsApiAuditsGroupAuditsStartableGetError = StartableGroupsApiAuditsGroupAuditsStartableGetErrors[keyof StartableGroupsApiAuditsGroupAuditsStartableGetErrors];
+
+export type StartableGroupsApiAuditsGroupAuditsStartableGetResponses = {
+    /**
+     * Response Startable Groups Api Audits Group Audits Startable Get
+     *
+     * Successful Response
+     */
+    200: Array<GroupAuditOut>;
+};
+
+export type StartableGroupsApiAuditsGroupAuditsStartableGetResponse = StartableGroupsApiAuditsGroupAuditsStartableGetResponses[keyof StartableGroupsApiAuditsGroupAuditsStartableGetResponses];
+
+export type EditGroupApiAuditsGroupAuditsGroupIdPutData = {
+    body: GroupAuditIn;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+    };
+    query?: never;
+    url: '/api/audits/group-audits/{group_id}';
+};
+
+export type EditGroupApiAuditsGroupAuditsGroupIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EditGroupApiAuditsGroupAuditsGroupIdPutError = EditGroupApiAuditsGroupAuditsGroupIdPutErrors[keyof EditGroupApiAuditsGroupAuditsGroupIdPutErrors];
+
+export type EditGroupApiAuditsGroupAuditsGroupIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: GroupAuditOut;
+};
+
+export type EditGroupApiAuditsGroupAuditsGroupIdPutResponse = EditGroupApiAuditsGroupAuditsGroupIdPutResponses[keyof EditGroupApiAuditsGroupAuditsGroupIdPutResponses];
+
+export type ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+    };
+    query?: never;
+    url: '/api/audits/group-audits/{group_id}/archive';
+};
+
+export type ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostError = ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostErrors[keyof ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostErrors];
+
+export type ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: GroupAuditOut;
+};
+
+export type ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostResponse = ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostResponses[keyof ArchiveGroupApiAuditsGroupAuditsGroupIdArchivePostResponses];
+
+export type RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+    };
+    query?: never;
+    url: '/api/audits/group-audits/{group_id}/restore';
+};
+
+export type RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostError = RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostErrors[keyof RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostErrors];
+
+export type RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: GroupAuditOut;
+};
+
+export type RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostResponse = RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostResponses[keyof RestoreGroupApiAuditsGroupAuditsGroupIdRestorePostResponses];
+
+export type StartGroupApiAuditsGroupAuditsGroupIdStartPostData = {
+    body: GroupStartIn;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+    };
+    query?: never;
+    url: '/api/audits/group-audits/{group_id}/start';
+};
+
+export type StartGroupApiAuditsGroupAuditsGroupIdStartPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartGroupApiAuditsGroupAuditsGroupIdStartPostError = StartGroupApiAuditsGroupAuditsGroupIdStartPostErrors[keyof StartGroupApiAuditsGroupAuditsGroupIdStartPostErrors];
+
+export type StartGroupApiAuditsGroupAuditsGroupIdStartPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: GroupRunOut;
+};
+
+export type StartGroupApiAuditsGroupAuditsGroupIdStartPostResponse = StartGroupApiAuditsGroupAuditsGroupIdStartPostResponses[keyof StartGroupApiAuditsGroupAuditsGroupIdStartPostResponses];
+
+export type GroupRunApiAuditsGroupRunsGroupRefGetData = {
+    body?: never;
+    path: {
+        /**
+         * Group Ref
+         */
+        group_ref: string;
+    };
+    query?: never;
+    url: '/api/audits/group-runs/{group_ref}';
+};
+
+export type GroupRunApiAuditsGroupRunsGroupRefGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GroupRunApiAuditsGroupRunsGroupRefGetError = GroupRunApiAuditsGroupRunsGroupRefGetErrors[keyof GroupRunApiAuditsGroupRunsGroupRefGetErrors];
+
+export type GroupRunApiAuditsGroupRunsGroupRefGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: GroupRunOut;
+};
+
+export type GroupRunApiAuditsGroupRunsGroupRefGetResponse = GroupRunApiAuditsGroupRunsGroupRefGetResponses[keyof GroupRunApiAuditsGroupRunsGroupRefGetResponses];
+
 export type HealthApiAuditsHealthGetData = {
     body?: never;
     path?: never;
@@ -1590,6 +2171,199 @@ export type MeApiAuditsMeGetResponses = {
 };
 
 export type MeApiAuditsMeGetResponse = MeApiAuditsMeGetResponses[keyof MeApiAuditsMeGetResponses];
+
+export type ListPeopleApiAuditsPeopleSeenGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Status
+         */
+        status?: 'active' | 'archived';
+        /**
+         * Locationid
+         */
+        locationId?: string | null;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/audits/people-seen';
+};
+
+export type ListPeopleApiAuditsPeopleSeenGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListPeopleApiAuditsPeopleSeenGetError = ListPeopleApiAuditsPeopleSeenGetErrors[keyof ListPeopleApiAuditsPeopleSeenGetErrors];
+
+export type ListPeopleApiAuditsPeopleSeenGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PersonSeenPage;
+};
+
+export type ListPeopleApiAuditsPeopleSeenGetResponse = ListPeopleApiAuditsPeopleSeenGetResponses[keyof ListPeopleApiAuditsPeopleSeenGetResponses];
+
+export type AddPersonApiAuditsPeopleSeenPostData = {
+    body: PersonSeenIn;
+    path?: never;
+    query?: never;
+    url: '/api/audits/people-seen';
+};
+
+export type AddPersonApiAuditsPeopleSeenPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddPersonApiAuditsPeopleSeenPostError = AddPersonApiAuditsPeopleSeenPostErrors[keyof AddPersonApiAuditsPeopleSeenPostErrors];
+
+export type AddPersonApiAuditsPeopleSeenPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: PersonSeenOut;
+};
+
+export type AddPersonApiAuditsPeopleSeenPostResponse = AddPersonApiAuditsPeopleSeenPostResponses[keyof AddPersonApiAuditsPeopleSeenPostResponses];
+
+export type PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Location Id
+         */
+        location_id: string;
+    };
+    query?: never;
+    url: '/api/audits/people-seen/at-location/{location_id}';
+};
+
+export type PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetError = PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetErrors[keyof PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetErrors];
+
+export type PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetResponses = {
+    /**
+     * Response People At Location Api Audits People Seen At Location  Location Id  Get
+     *
+     * Successful Response
+     */
+    200: Array<PersonSeenOut>;
+};
+
+export type PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetResponse = PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetResponses[keyof PeopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGetResponses];
+
+export type EditPersonApiAuditsPeopleSeenPersonIdPutData = {
+    body: PersonSeenIn;
+    path: {
+        /**
+         * Person Id
+         */
+        person_id: string;
+    };
+    query?: never;
+    url: '/api/audits/people-seen/{person_id}';
+};
+
+export type EditPersonApiAuditsPeopleSeenPersonIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EditPersonApiAuditsPeopleSeenPersonIdPutError = EditPersonApiAuditsPeopleSeenPersonIdPutErrors[keyof EditPersonApiAuditsPeopleSeenPersonIdPutErrors];
+
+export type EditPersonApiAuditsPeopleSeenPersonIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: PersonSeenOut;
+};
+
+export type EditPersonApiAuditsPeopleSeenPersonIdPutResponse = EditPersonApiAuditsPeopleSeenPersonIdPutResponses[keyof EditPersonApiAuditsPeopleSeenPersonIdPutResponses];
+
+export type ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostData = {
+    body?: never;
+    path: {
+        /**
+         * Person Id
+         */
+        person_id: string;
+    };
+    query?: never;
+    url: '/api/audits/people-seen/{person_id}/archive';
+};
+
+export type ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostError = ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostErrors[keyof ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostErrors];
+
+export type ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PersonSeenOut;
+};
+
+export type ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostResponse = ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostResponses[keyof ArchivePersonApiAuditsPeopleSeenPersonIdArchivePostResponses];
+
+export type RestorePersonApiAuditsPeopleSeenPersonIdRestorePostData = {
+    body?: never;
+    path: {
+        /**
+         * Person Id
+         */
+        person_id: string;
+    };
+    query?: never;
+    url: '/api/audits/people-seen/{person_id}/restore';
+};
+
+export type RestorePersonApiAuditsPeopleSeenPersonIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestorePersonApiAuditsPeopleSeenPersonIdRestorePostError = RestorePersonApiAuditsPeopleSeenPersonIdRestorePostErrors[keyof RestorePersonApiAuditsPeopleSeenPersonIdRestorePostErrors];
+
+export type RestorePersonApiAuditsPeopleSeenPersonIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PersonSeenOut;
+};
+
+export type RestorePersonApiAuditsPeopleSeenPersonIdRestorePostResponse = RestorePersonApiAuditsPeopleSeenPersonIdRestorePostResponses[keyof RestorePersonApiAuditsPeopleSeenPersonIdRestorePostResponses];
 
 export type ListViewsApiAuditsViewsGetData = {
     body?: never;

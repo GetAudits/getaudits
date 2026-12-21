@@ -277,3 +277,24 @@ describe("cancelling", () => {
     expect(screen.queryByRole("button", { name: "Cancel audit" })).toBeNull();
   });
 });
+
+describe("group and person seen on an audit (FR-009-26, FR-009-28)", () => {
+  it("shows the person seen and links to the group while answering and once submitted", async () => {
+    const extra = { personSeenName: "Ana Diaz", groupName: "Morning round", groupRef: hex(95) };
+    const running = setup(audit(extra));
+    expect(await screen.findByText("Ana Diaz")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Morning round" }).getAttribute("href")).toBe(`/audits/groups/${hex(95)}`);
+    running.view.unmount();
+
+    setup(audit({ ...extra, ...SUBMITTED }));
+    expect(await screen.findByRole("link", { name: "Morning round" })).toBeTruthy();
+    expect(screen.getByText("Ana Diaz")).toBeTruthy();
+  });
+
+  it("shows neither for an audit without them", async () => {
+    setup();
+    await screen.findByRole("heading", { name: /Fire Safety/ });
+    expect(screen.queryByText("Person seen:")).toBeNull();
+    expect(screen.queryByText("Group audit:")).toBeNull();
+  });
+});

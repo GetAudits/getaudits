@@ -59,6 +59,21 @@ describe("filter panel", () => {
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?checklist=${hex(2)}`));
   });
 
+  it("filters by person seen when people are recorded, and hides the filter otherwise (009 FR-009-26)", async () => {
+    const { user, fake } = setup("/analytics/", fakeAnalytics({ options: { peopleSeen: [{ id: hex(61), name: "Ana Diaz" }] } }));
+    await user.click(await screen.findByText("Person seen:", { exact: false }));
+    await user.click(screen.getByRole("checkbox", { name: "Ana Diaz" }));
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?personSeen=${hex(61)}`));
+    await waitFor(() => expect(fake.calls.some((c) => c.query.get("personSeen") === hex(61))).toBe(true));
+  });
+
+  it("shows no person seen filter when nobody is recorded", async () => {
+    setup("/analytics/");
+    await screen.findByText("Checklist:", { exact: false });
+    expect(screen.queryByText("Person seen:", { exact: false })).toBeNull();
+  });
+
   it("drops chosen locations of companies no longer chosen", async () => {
     const { user } = setup(`/analytics/?company=${hex(100)}&location=${hex(3)}`, fakeAnalytics({ options: TWO_COMPANIES }));
     await user.click(await screen.findByText("Company:", { exact: false }));

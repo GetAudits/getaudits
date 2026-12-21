@@ -104,8 +104,6 @@ def _person(row: dict[str, Any]) -> PersonSeenOut:
     )
 
 
-
-
 async def _load_person(ctx: AuditsContext, person_id: str) -> dict[str, Any]:
     await ctx.cur.execute(
         "SELECT id, name, reference, role, location_ids, status, updated_at FROM"

@@ -1,12 +1,13 @@
 /**
  * The filter bar's state, kept in the page address (FR-007-01, 02): `from`, `to`, `company`,
- * `checklist`, `location`, `locationTag`, `field` (`<field id>:<value>`) and `failedOnly`, the
+ * `checklist`, `location`, `locationTag`, `personSeen` (009 FR-009-26), `field`
+ * (`<field id>:<value>`) and `failedOnly`, the
  * names the analytics service reads. An absent date means the default period (the last 30 days,
  * counted by the service from its own today).
  */
 export const DEFAULT_DAYS = 30;
 export const MAX_DAYS = 366;
-export const LIST_KEYS = ["company", "checklist", "location", "locationTag", "field"] as const;
+export const LIST_KEYS = ["company", "checklist", "location", "locationTag", "personSeen", "field"] as const;
 export type ListKey = (typeof LIST_KEYS)[number];
 const KEYS = ["from", "to", "failedOnly", ...LIST_KEYS] as const;
 
@@ -37,6 +38,7 @@ export function defaultFilters(today: string): Filters {
     checklist: [],
     location: [],
     locationTag: [],
+    personSeen: [],
     field: [],
   };
 }
