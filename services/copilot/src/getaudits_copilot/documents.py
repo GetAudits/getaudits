@@ -90,8 +90,16 @@ _PAGE = re.compile(rb"/Type\s*/Page(?![a-zA-Z])")
 _STREAM = re.compile(rb"<<(?P<dict>(?:(?!>>\s*stream).){0,2000}?)>>\s*stream\r?\n", re.S)
 
 
+MAX_UNPACKED = 50 * MB
+
+
+class _TooLarge(Exception):  # noqa: N818  (a signal inside pdf_pages)
+    pass
+
+
 def _object_streams(data: bytes):
-    """The unpacked content of each compressed object stream in a PDF."""
+    """The unpacked content of each compressed object stream in a PDF. A stream that unpacks
+    past MAX_UNPACKED raises _TooLarge: its pages could not all be counted (CodeAnt on #431)."""
     for m in _STREAM.finditer(data):
         head = m.group("dict")
         if b"/ObjStm" not in head or b"/FlateDecode" not in head:
@@ -99,19 +107,27 @@ def _object_streams(data: bytes):
         end = data.find(b"endstream", m.end())
         if end < 0:
             continue
+        unpack = zlib.decompressobj()
         try:
-            yield zlib.decompressobj().decompress(data[m.end() : end], 50 * MB)
+            unpacked = unpack.decompress(data[m.end() : end], MAX_UNPACKED)
         except zlib.error:
             continue
+        if unpack.unconsumed_tail:
+            raise _TooLarge
+        yield unpacked
 
 
 def pdf_pages(data: bytes) -> int:
-    """The number of page objects in a PDF, or 0 when none can be found."""
+    """The number of page objects in a PDF, or 0 when they cannot all be counted (encrypted, or
+    an object stream too large to unpack)."""
     if b"/Encrypt" in data:
         return 0
     count = len(_PAGE.findall(data))
-    for unpacked in _object_streams(data):
-        count += len(_PAGE.findall(unpacked))
+    try:
+        for unpacked in _object_streams(data):
+            count += len(_PAGE.findall(unpacked))
+    except _TooLarge:
+        return 0
     return count
 
 
@@ -148,7 +164,10 @@ def _document_xml(data: bytes) -> bytes:
     return xml
 
 
-def _runs(el: ET.Element, breaks: set[str], out: list[str], counted: list[int]) -> None:
+_BREAK = None  # a page break among a paragraph's text pieces
+
+
+def _runs(el: ET.Element, breaks: set[str], out: list[str | None]) -> None:
     """Text and page breaks under `el`, in order, without entering nested paragraphs (text
     boxes), which are read as their own lines."""
     for child in el:
@@ -162,8 +181,12 @@ def _runs(el: ET.Element, breaks: set[str], out: list[str], counted: list[int]) 
         elif (tag == f"{W}br" and child.get(f"{W}type") == "page" and "br" in breaks) or (
             tag == f"{W}lastRenderedPageBreak" and "rendered" in breaks
         ):
-            counted[0] += 1
-        _runs(child, breaks, out, counted)
+            out.append(_BREAK)
+        _runs(child, breaks, out)
+
+
+def _join(pieces: list[str | None]) -> str:
+    return " ".join("".join(p for p in pieces if p is not None).split())
 
 
 def _heading(p: ET.Element) -> bool:
@@ -183,30 +206,48 @@ class _Reader:
             self.page += n
             self.lines.append(f"Page {self.page}")
 
-    def paragraph(self, p: ET.Element) -> str:
-        parts: list[str] = []
-        counted = [0]
-        _runs(p, self.breaks, parts, counted)
-        self._turn(counted[0])
-        return " ".join("".join(parts).split())
+    def pieces(self, p: ET.Element) -> list[str | None]:
+        out: list[str | None] = []
+        _runs(p, self.breaks, out)
+        return out
+
+    def paragraph(self, p: ET.Element) -> None:
+        """The paragraph's text as lines, split where a page starts inside it, so text before a
+        break stays on its page (CodeAnt on #431)."""
+        mark = "# " if _heading(p) else ""
+        seg: list[str | None] = []
+
+        def flush() -> None:
+            if text := _join(seg):
+                self.lines.append(mark + text)
+            seg.clear()
+
+        for piece in self.pieces(p):
+            if piece is _BREAK:
+                flush()
+                self._turn(1)
+            else:
+                seg.append(piece)
+        flush()
 
     def block(self, el: ET.Element) -> None:
         for child in el:
             if child.tag == f"{W}p":
-                text = self.paragraph(child)
-                if text:
-                    self.lines.append(f"# {text}" if _heading(child) else text)
+                self.paragraph(child)
                 # Text boxes hold their own paragraphs.
                 for box in child.iter(f"{W}txbxContent"):
                     self.block(box)
             elif child.tag == f"{W}tbl":
                 for row in child.iter(f"{W}tr"):
-                    cells = []
+                    # A row is one line; a page that starts inside it starts after it.
+                    cells, turns = [], 0
                     for cell in row.findall(f"{W}tc"):
-                        words = [self.paragraph(p) for p in cell.findall(f"{W}p")]
-                        cells.append(" ".join(w for w in words if w))
+                        pieces = [self.pieces(p) for p in cell.findall(f"{W}p")]
+                        turns += sum(x.count(_BREAK) for x in pieces)
+                        cells.append(" ".join(w for w in map(_join, pieces) if w))
                     if any(cells):
                         self.lines.append(" | ".join(cells))
+                    self._turn(turns)
             elif child.tag == f"{W}sdt":
                 content = child.find(f"{W}sdtContent")
                 if content is not None:
@@ -218,7 +259,10 @@ def word_text(data: bytes) -> str:
     a "Page N" line where a page starts (Word's recorded page breaks if it saved them, else hard
     page breaks)."""
     xml = _document_xml(data)
-    root = ET.fromstring(xml)  # noqa: S314 (DOCTYPE and entities refused above; size capped)
+    try:
+        root = ET.fromstring(xml)  # noqa: S314 (DOCTYPE and entities refused above; size capped)
+    except ET.ParseError as exc:  # CodeAnt on #431
+        raise DocumentError("unreadable_file", "The Word file could not be read.") from exc
     body = root.find(f"{W}body")
     if body is None:
         raise DocumentError("unreadable_file", "The Word file could not be read.")

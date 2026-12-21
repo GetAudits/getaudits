@@ -217,3 +217,52 @@ def test_a_word_file_that_unpacks_too_large_is_refused():
     with pytest.raises(d.DocumentError) as err:
         d.word_text(buf.getvalue())
     assert err.value.code == "file_too_large"
+
+
+def test_codeant_431_text_before_a_page_break_stays_on_its_page():
+    split = (
+        '<w:p><w:r><w:t>End of page one.</w:t></w:r><w:r><w:br w:type="page"/></w:r>'
+        "<w:r><w:t>Start of page two.</w:t></w:r></w:p>"
+    )
+    trailing = '<w:p><w:r><w:t>Last line of two</w:t></w:r><w:r><w:br w:type="page"/></w:r></w:p>'
+    assert d.word_text(docx(split + trailing + para("On three"))).splitlines() == [
+        "Page 1",
+        "End of page one.",
+        "Page 2",
+        "Start of page two.",
+        "Last line of two",
+        "Page 3",
+        "On three",
+    ]
+
+
+def test_codeant_431_a_break_inside_a_table_row_starts_the_page_after_it():
+    row = (
+        "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Exit clear?</w:t></w:r>"
+        '<w:r><w:br w:type="page"/></w:r></w:p></w:tc>'
+        "<w:tc><w:p><w:r><w:t>Yes</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
+    )
+    assert d.word_text(docx(row + para("Next"))).splitlines() == [
+        "Page 1",
+        "Exit clear? | Yes",
+        "Page 2",
+        "Next",
+    ]
+
+
+def test_codeant_431_malformed_word_xml_is_unreadable():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("word/document.xml", "<w:document><w:body><w:p></w:body>")
+    with pytest.raises(d.DocumentError) as err:
+        d.word_text(buf.getvalue())
+    assert err.value.code == "unreadable_file"
+
+
+def test_codeant_431_an_object_stream_too_large_to_unpack_is_unreadable(monkeypatch):
+    monkeypatch.setattr(d, "MAX_UNPACKED", 64)
+    data = pdf(3, packed=True)
+    assert d.pdf_pages(data) == 0
+    with pytest.raises(d.DocumentError) as err:
+        d.check_pdf(spec("application/pdf", len(data)), data)
+    assert err.value.code == "unreadable_file"
