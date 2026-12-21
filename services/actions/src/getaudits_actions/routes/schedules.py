@@ -136,6 +136,7 @@ def _snapshot(row: dict[str, Any]) -> dict[str, Any]:
     """What the activity log keeps of a schedule: its settings, not who saved it."""
     return {
         "title": row["title"],
+        "description": row["description"],
         "configurationId": row["configuration_id"],
         "locationId": row["location_id"],
         "locationName": row["location_name"],
@@ -432,7 +433,8 @@ async def create_schedule(
         ),
         (ctx.tenant_id, schedule_id, ctx.user_id, ctx.user_name, *values.values()),
     )
-    row = await _load(ctx, schedule_id, SCHEDULE_VIEW)
+    # Read back under the scope that allowed the write, not view (CodeAnt on #420).
+    row = await _load(ctx, schedule_id, SCHEDULE_CREATE)
     await log(ctx, "create", ENTITY, schedule_id, _snapshot(row))
     return schedule_out(row, ctx)
 
@@ -457,7 +459,7 @@ async def update_schedule(
         ),
         (*values.values(), ctx.now, before["id"]),
     )
-    row = await _load(ctx, schedule_id, SCHEDULE_VIEW)
+    row = await _load(ctx, schedule_id, SCHEDULE_EDIT)
     after = _snapshot(row)
     old = _snapshot(before)
     if after != old:
@@ -482,7 +484,7 @@ async def _set_status(ctx: ActionsContext, schedule_id: str, status: int) -> Act
             {"status": STATUS_NAMES[status]},
             {"status": STATUS_NAMES[row["status"]]},
         )
-    return schedule_out(await _load(ctx, schedule_id, SCHEDULE_VIEW), ctx)
+    return schedule_out(await _load(ctx, schedule_id, SCHEDULE_ARCHIVE), ctx)
 
 
 @router.post(
