@@ -25,7 +25,11 @@ CREATE = "media:portal:create"
 
 
 def capsule_sql(capsule: GrantCapsule, alias: str = "m") -> sql.Composable:
-    """The capsule's reach as SQL over a `media.items` row."""
+    """The capsule's reach as SQL over a `media.items` row.
+
+    A file with no checklist (an ad-hoc action) is not limited by checklists,
+    as in the actions service.
+    """
     t = sql.Identifier(alias)
     parts: list[sql.Composable] = []
     if capsule.entity_ids:
@@ -43,8 +47,8 @@ def capsule_sql(capsule: GrantCapsule, alias: str = "m") -> sql.Composable:
     if capsule.limits_checklists:
         parts.append(
             sql.SQL(
-                "({t}.checklist_id::text = ANY({k}::text[]) OR {t}.department_ids && {d}::text[]"
-                " OR {t}.tag_ids && {g}::text[])"
+                "({t}.checklist_id IS NULL OR {t}.checklist_id::text = ANY({k}::text[])"
+                " OR {t}.department_ids && {d}::text[] OR {t}.tag_ids && {g}::text[])"
             ).format(
                 t=t,
                 k=sql.Literal(capsule.checklist_ids),

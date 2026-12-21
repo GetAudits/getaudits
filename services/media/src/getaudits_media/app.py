@@ -12,16 +12,19 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
 from getaudits_shared.auth import TokenVerifier
+from getaudits_shared.blobs import BlobStore, LocalBlobStore
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.local_files import local_router
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_media.files import FilesSettings, store_for
 from getaudits_media.owners import Owners, transport_for
-from getaudits_media.routes import gallery
+from getaudits_media.routes import gallery, reports
 from getaudits_media.settings import MediaSettings
 
 API_PREFIX = "/api/media"
@@ -55,6 +58,7 @@ def create_app(
     pool: AsyncConnectionPool | None = None,
     clock: Callable[[], datetime] = utc_now,
     owners: Owners | None = None,
+    files: BlobStore | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -91,7 +95,16 @@ def create_app(
             grant_verifier = GrantVerifier(SERVICE, settings.access_jwks_url)
         if owners is None:
             owners = owners_from(settings)
+        if files is None:
+            files = store_for(
+                FilesSettings(
+                    media_files_bucket=settings.media_files_bucket,
+                    local_blobs_dir=settings.local_blobs_dir,
+                    local_blobs_secret=settings.local_blobs_secret,
+                )
+            )
     app.state.owners = owners or Owners({})
+    app.state.files = files
     app.state.token_verifier = token_verifier
     app.state.grant_verifier = grant_verifier
 
@@ -111,5 +124,8 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(gallery.router)
+    router.include_router(reports.router)
+    if isinstance(files, LocalBlobStore):
+        router.include_router(local_router)
     app.include_router(router)
     return app

@@ -57,6 +57,8 @@ ROUTES: dict[str, tuple[str, ...]] = {
     # Evidence files: audits and actions to the media gallery (group 2).
     "media.added": (),
     "media.removed": (),
+    # A media report to make (009 T9): the media service queues it and its consumer builds it.
+    "media.report_requested": (),
     # Every service's activity log entry, to the platform's audit trail (group 4).
     "activity.recorded": (),
 }

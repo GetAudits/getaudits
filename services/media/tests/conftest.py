@@ -174,14 +174,46 @@ def owners():
     return FakeOwners()
 
 
+PNG = (
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06"
+    b"\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc\xf8\xcf\xc0\xf0\x1f\x00"
+    b"\x05\x00\x01\xff\x89\x99=\x1d\x00\x00\x00\x00IEND\xaeB`\x82"
+)
+
+
+class FakeFetch:
+    """Photo bytes by link, as the owners' short links would give them."""
+
+    def __init__(self) -> None:
+        self.urls: list[str] = []
+
+    def __call__(self, url: str) -> bytes | None:
+        self.urls.append(url)
+        return PNG if url.endswith(".png") else None
+
+
 @pytest.fixture(scope="session")
-def stack(migrated_db, fake_issuer, owners):
+def fetch():
+    return FakeFetch()
+
+
+@pytest.fixture(scope="session")
+def files(tmp_path_factory):
+    from getaudits_media.files import API_PREFIX
+    from getaudits_shared.blobs import LocalBlobStore
+
+    return LocalBlobStore(tmp_path_factory.mktemp("media-files"), b"test-secret", prefix=API_PREFIX)
+
+
+@pytest.fixture(scope="session")
+def stack(migrated_db, fake_issuer, owners, files, fetch):
     """The API and consumer apps on the migrated database."""
     import asyncio
 
     from fastapi.testclient import TestClient
     from getaudits_media.app import create_app
     from getaudits_media.consumer_app import create_media_consumer_app
+    from getaudits_media.make import Maker
     from getaudits_media.owners import Owners
     from getaudits_shared.access_grant import GrantVerifier, LocalSigner, jwks_of
     from getaudits_shared.auth import TokenVerifier
@@ -204,8 +236,17 @@ def stack(migrated_db, fake_issuer, owners):
         owners=Owners(
             {"audits": owners.transport("audits"), "actions": owners.transport("actions")}
         ),
+        files=files,
     )
-    consumer = create_media_consumer_app(database_url=migrated_db.app_url)
+    maker = Maker(
+        owners=Owners(
+            {"audits": owners.transport("audits"), "actions": owners.transport("actions")}
+        ),
+        store=files,
+        fetch=fetch,
+        compress=False,
+    )
+    consumer = create_media_consumer_app(maker, database_url=migrated_db.app_url)
     options = {"backend_options": {"loop_factory": asyncio.SelectorEventLoop}}
     with (
         TestClient(app, raise_server_exceptions=False, **options) as api_client,
