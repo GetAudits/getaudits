@@ -153,6 +153,7 @@ class Api:
 
 
 PROBE = "/api/copilot/test-probe"
+PROBE_CALL = "/api/copilot/test-probe-call"
 # A placeholder, not a real region: real ones are deployment configuration (infra test rule).
 AI_REGION = "zz-model-1"
 
@@ -167,6 +168,18 @@ def add_probe(app) -> None:
     async def probe(ctx: Context, request: Request) -> dict[str, bool]:
         await before_model(ctx, request)
         return {"ok": True}
+
+    @app.post(PROBE_CALL)
+    async def probe_call(ctx: Context, request: Request, tokens: int = 100) -> dict[str, int]:
+        """A pretend model call of `tokens` tokens (input and output split evenly)."""
+        from getaudits_copilot.guard import after_model
+        from getaudits_copilot.model import ModelReply
+
+        await before_model(ctx, request)
+        usage = await after_model(
+            ctx, request, ModelReply([], "end_turn", tokens // 2, tokens - tokens // 2)
+        )
+        return {"used": usage.used}
 
 
 @pytest.fixture(scope="session")

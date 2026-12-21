@@ -202,6 +202,7 @@ def test_notifications_takes_reports_actions_occurrences_and_submits():
         "audit.submitted",
         "approval.started",
         "approval.decided",
+        "ai.allowance_warning",  # 010 T3
     }
     assert "notifications" in SERVICES
 

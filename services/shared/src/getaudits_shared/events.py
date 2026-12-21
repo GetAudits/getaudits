@@ -60,6 +60,9 @@ ROUTES: dict[str, tuple[str, ...]] = {
     "media.removed": ("media",),
     # A media report to make (009 T9): the media service queues it and its consumer builds it.
     "media.report_requested": ("media",),
+    # 010 T3 (FR-010-04, plan A9): 80 percent of a tenant's monthly AI allowance is used; the
+    # administrator who turned AI on is told once that month.
+    "ai.allowance_warning": ("notifications",),
     # Every service's activity log entry, to the platform's audit trail (group 4).
     "activity.recorded": ("platform",),
 }
