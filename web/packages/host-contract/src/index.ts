@@ -6,6 +6,7 @@ export type {
   ExposedModule,
   Entitlement,
   FeaturePolicy,
+  Governance,
   HostApi,
   HostEventName,
   HostEvents,

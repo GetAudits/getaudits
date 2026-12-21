@@ -1,10 +1,10 @@
 import { createFakeHost } from "@getaudits/dev-host";
-import { HostProvider } from "@getaudits/host-contract";
+import { HostProvider, type Governance } from "@getaudits/host-contract";
 import { ToastProvider } from "@getaudits/ui-kit";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { REQUIRED_FEATURES } from "../src/features";
 import { contentTypeOf, fileProblem, kindOf, MAX_SIZE, renamed } from "../src/run/attachments/files";
 import { OFFLINE, upload, type UploadDeps } from "../src/run/attachments/uploader";
@@ -12,7 +12,17 @@ import { MemoryStore } from "../src/run/queue";
 import { RunPage } from "../src/run/RunPage";
 import { MemoryFileStore, type WaitingFile } from "../src/run/store";
 import { expectNoAxeViolations } from "./a11y";
-import { CO_A, fakeAudits, hex, LONDON, ME } from "./fakeAudits";
+
+// 009 T15: jsdom cannot draw on a canvas, so the stamp drawing is replaced; the rest is real.
+const stamping = vi.hoisted(() => ({ result: null as Blob | null, lines: [] as string[][] }));
+vi.mock("../src/shared/governance", async (actual) => ({
+  ...(await actual<typeof import("../src/shared/governance")>()),
+  drawStamp: async (_photo: Blob, lines: string[]) => {
+    stamping.lines.push(lines);
+    return stamping.result;
+  },
+}));
+import { CO_A, fakeAudits, hex, LONDON, ME, problem } from "./fakeAudits";
 
 const ID = hex(3101);
 const Q = hex(4101);
@@ -78,12 +88,15 @@ function audit(attachments: Record<string, unknown>[] = []) {
 
 const photo = (name = "exit.jpg", type = "image/jpeg", size = 2000) => new File([new Uint8Array(size)], name, { type });
 
-function setup(options: { attachments?: Record<string, unknown>[]; post?: UploadDeps["post"]; applyAccept?: boolean } = {}) {
+function setup(
+  options: { attachments?: Record<string, unknown>[]; post?: UploadDeps["post"]; applyAccept?: boolean; governance?: Governance } = {},
+) {
   const fake = fakeAudits([], { audit: audit(options.attachments) });
   const host = createFakeHost({
     features: REQUIRED_FEATURES,
     apiClient: fake.apiClient,
     companies: [{ id: CO_A, name: "Company A", code: "A" }],
+    ...(options.governance ? { governance: options.governance } : {}),
   }).host();
   const files = new MemoryFileStore();
   const posted: { url: string; fields: Record<string, string>; name: string }[] = [];
@@ -210,5 +223,90 @@ describe("attachments on the run screen", () => {
     await user.upload(screen.getByLabelText("Add file"), new File(["x"], "anim.gif", { type: "image/gif" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/anim.gif: only photos/);
     expect(posted).toEqual([]);
+  });
+});
+
+const STAMPING: Governance = {
+  captureAtStart: "off",
+  captureAtCompletion: "required",
+  stampPhotos: true,
+  galleryPhotoDetails: false,
+  accuracyMeters: 25,
+  dateFormat: "YYYY-MM-DD",
+};
+
+function fakeGeo(coords: { latitude: number; longitude: number; accuracy: number } | null) {
+  const geo = {
+    getCurrentPosition: vi.fn((ok: PositionCallback, fail?: PositionErrorCallback | null) => {
+      if (coords) ok({ coords, timestamp: Date.parse("2026-12-18T10:00:00Z") } as GeolocationPosition);
+      else fail?.({ code: 1, message: "denied" } as GeolocationPositionError);
+    }),
+  };
+  Object.defineProperty(navigator, "geolocation", { value: geo, configurable: true });
+  return geo;
+}
+
+describe("governance on the run screen (009 T15; FR-009-19)", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "geolocation");
+    stamping.result = null;
+    stamping.lines = [];
+  });
+
+  it("uploads the stamped photo and keeps the original, and offers both", async () => {
+    fakeGeo({ latitude: 51.5072, longitude: -0.1276, accuracy: 12 });
+    stamping.result = new Blob([new Uint8Array(1500)], { type: "image/jpeg" });
+    const { user, fake, posted } = setup({ governance: STAMPING });
+    await user.click(await screen.findByRole("radio", { name: /No/ }));
+    await user.upload(screen.getByLabelText("Take photo"), photo("exit.png", "image/png"));
+    const open = await screen.findByRole("button", { name: "Open exit.jpg" });
+    expect(stamping.lines[0]![1]).toBe("51.50720, -0.12760 (within 12 m)");
+    expect(stamping.lines[0]![0]).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    const added = fake.calls.find((c) => c.method === "POST" && c.path.endsWith("/attachments"))!.body;
+    expect(added).toMatchObject({ fileName: "exit.jpg", contentType: "image/jpeg", size: 1500, original: { contentType: "image/png", size: 2000 } });
+    expect(posted.map((p) => [p.fields.key, p.name])).toEqual([
+      [`k/${hex(9001)}`, "exit.jpg"],
+      [`k/${hex(9001)}-original`, "original-exit.jpg"],
+    ]);
+    await user.click(open);
+    const dialog = await screen.findByRole("dialog", { name: "exit.jpg" });
+    expect(within(dialog).getByRole("link", { name: "Open the photo as taken, before the stamp" }).getAttribute("href")).toBe(
+      `https://files.example/${hex(9001)}-original`,
+    );
+  });
+
+  it("says when a photo cannot be stamped and adds it as it is", async () => {
+    fakeGeo(null);
+    const { user, fake } = setup({ governance: STAMPING });
+    await user.click(await screen.findByRole("radio", { name: /No/ }));
+    await user.upload(screen.getByLabelText("Take photo"), photo());
+    expect(await screen.findByText("exit.jpg could not be stamped on this device, so it was added without the date and place.")).toBeTruthy();
+    expect(stamping.lines[0]![1]).toBe("Location not available");
+    await screen.findByRole("button", { name: "Open exit.jpg" });
+    const added = fake.calls.find((c) => c.method === "POST" && c.path.endsWith("/attachments"))!.body;
+    expect(added.original).toBeUndefined();
+  });
+
+  it("sends the position at submit when the rules ask for it, and shows the service's refusal", async () => {
+    const geo = fakeGeo({ latitude: 51.5072, longitude: -0.1276, accuracy: 60 });
+    const { user, fake } = setup({ governance: { ...STAMPING, stampPhotos: false } });
+    fake.failNext("POST", `/api/audits/audits/${ID}/submit`, () =>
+      problem(422, "location_not_accurate", "Your location is accurate to 60 m; this audit needs 25 m or better to submit. Move to open sky and try again."),
+    );
+    await user.click(await screen.findByRole("radio", { name: /Yes/ }));
+    await user.click(await screen.findByRole("button", { name: "Submit audit" }));
+    expect(await screen.findByText(/Your location is accurate to 60 m/)).toBeTruthy();
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+    const submitted = fake.calls.find((c) => c.method === "POST" && c.path.endsWith("/submit"))!.body;
+    expect(submitted).toEqual({ position: { latitude: 51.5072, longitude: -0.1276, accuracyMeters: 60, capturedAt: "2026-12-18T10:00:00.000Z" } });
+  });
+
+  it("asks for no position when capture is off", async () => {
+    const geo = fakeGeo({ latitude: 1, longitude: 2, accuracy: 5 });
+    const { user, fake } = setup();
+    await user.click(await screen.findByRole("radio", { name: /Yes/ }));
+    await user.click(await screen.findByRole("button", { name: "Submit audit" }));
+    await waitFor(() => expect(fake.calls.some((c) => c.path.endsWith("/submit"))).toBe(true));
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
   });
 });

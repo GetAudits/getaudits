@@ -19,6 +19,8 @@ export type WaitingFile = {
   contentType: string;
   blob: Blob;
   addedAt: string;
+  /** The photo as taken, kept for the record when `blob` is its stamped copy (009 T15). */
+  original?: { blob: Blob; contentType: string };
 };
 
 export interface FileStore {

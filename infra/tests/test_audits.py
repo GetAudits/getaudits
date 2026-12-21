@@ -133,6 +133,14 @@ def reads_files(template: assertions.Template, function_name: str) -> bool:
     )
 
 
+def test_api_reads_governance_from_the_platform_internal_function(template) -> None:
+    """009 T15 (plan A10): only the API calls the platform's `governance`."""
+    api = functions(template)["getaudits-dev-audits-api"]
+    assert "GETAUDITS_PLATFORM_FUNCTION" in api["Environment"]["Variables"]
+    relay = functions(template)["getaudits-dev-audits-relay"]
+    assert "GETAUDITS_PLATFORM_FUNCTION" not in relay["Environment"]["Variables"]
+
+
 def test_internal_function_signs_links_to_the_files_for_the_gallery(template) -> None:
     internal = functions(template)["getaudits-dev-audits-internal"]
     assert "GETAUDITS_AUDIT_FILES_BUCKET" in internal["Environment"]["Variables"]

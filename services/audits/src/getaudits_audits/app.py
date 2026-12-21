@@ -24,6 +24,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_audits import governance
 from getaudits_audits.access import VIEW, audits_context
 from getaudits_audits.routes import attachments as attachment_routes
 from getaudits_audits.routes import audits as audits_routes
@@ -63,6 +64,7 @@ def create_app(
     pool: AsyncConnectionPool | None = None,
     clock: Callable[[], datetime] = utc_now,
     blob_store: BlobStore | None = None,
+    platform: governance.Transport | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -100,6 +102,12 @@ def create_app(
     if blob_store is None and isinstance(settings, AuditsSettings):
         blob_store = _blob_store(settings)
     app.state.blobs = blob_store
+    # 009 T15: governance rules come from the platform's internal function (plan A10).
+    if platform is None and isinstance(settings, AuditsSettings):
+        platform = governance.transport_for(
+            settings.platform_function, settings.platform_invoke_url
+        )
+    app.state.platform = platform
     app.state.token_verifier = token_verifier
     app.state.grant_verifier = grant_verifier
 

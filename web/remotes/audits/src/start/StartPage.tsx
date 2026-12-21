@@ -19,6 +19,7 @@ import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
 import { startableApiAuditsChecklistsStartableGet, startAuditApiAuditsAuditsPost } from "../api/generated/audits/sdk.gen";
 import type { AuditPicksOut } from "../api/generated/platform/types.gen";
 import { auditPicksApiPlatformAuditPicksGet, auditSetupApiPlatformAuditSetupGet } from "../api/generated/platform/sdk.gen";
+import { governanceOf, positionFor } from "../shared/governance";
 import { useDepartments } from "../shared/useDepartments";
 import {
   checklistsFor,
@@ -238,10 +239,12 @@ export function StartPage({ root }: StartPageProps) {
     setStarting(true);
     setStartError(null);
     try {
+      // 009 T15 (FR-009-19): the service decides whether the position is needed and good enough.
+      const position = await positionFor(governanceOf(host.session).captureAtStart);
       const audit = await unwrap(
         startAuditApiAuditsAuditsPost({
           client: audits,
-          body: startBody(choices, { companyName: company.name, location, auditorName: auditor.name, fields }),
+          body: { ...startBody(choices, { companyName: company.name, location, auditorName: auditor.name, fields }), ...(position ? { position } : {}) },
         }),
       );
       sessionStorage.removeItem(DRAFT_KEY);

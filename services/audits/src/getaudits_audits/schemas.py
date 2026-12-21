@@ -21,6 +21,15 @@ class _Strict(_Camel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
 
 
+class Position(_Strict):
+    """Where the device was, as it reported it (009 T15; FR-009-19)."""
+
+    latitude: Annotated[float, Field(ge=-90, le=90)]
+    longitude: Annotated[float, Field(ge=-180, le=180)]
+    accuracy_meters: Annotated[float, Field(gt=0, le=100_000)]
+    captured_at: datetime | None = None
+
+
 class Location(_Strict):
     """A copy of the location as the start screen chose it (plan A8)."""
 
@@ -51,6 +60,8 @@ class StartIn(_Strict):
     checklist_id: Id
     audit_date: date | None = None
     auditor_id: Id | None = None
+    # 009 T15: required when governance requires location at start.
+    position: Position | None = None
     auditor_name: Name | None = None
     setup: Annotated[list[SetupAnswer], Field(max_length=MAX_SETUP_FIELDS)] = Field(
         default_factory=list
@@ -110,6 +121,16 @@ class AttachmentOut(_Camel):
     size: int
     state: Literal["pending", "stored", "removed"]
     added_at: datetime
+    has_original: bool = Field(
+        default=False, description="A stamped photo whose original is kept (009 T15)"
+    )
+
+
+class OriginalIn(_Strict):
+    """The unstamped photo, kept for the record when the browser stamps a photo (009 T15)."""
+
+    content_type: str = Field(min_length=1, max_length=100)
+    size: int = Field(ge=1, le=10 * 1024 * 1024)
 
 
 class AttachmentIn(_Strict):
@@ -118,6 +139,7 @@ class AttachmentIn(_Strict):
     file_name: str = Field(min_length=1, max_length=255)
     content_type: str = Field(min_length=1, max_length=100)
     size: int = Field(ge=1, le=10 * 1024 * 1024)
+    original: OriginalIn | None = None
 
 
 class UploadForm(_Camel):
@@ -130,6 +152,9 @@ class UploadForm(_Camel):
 class AttachmentCreated(_Camel):
     attachment: AttachmentOut
     upload: UploadForm
+    original_upload: UploadForm | None = Field(
+        default=None, description="Post the original photo here when one was declared"
+    )
 
 
 class LinkOut(_Camel):
@@ -174,6 +199,9 @@ class AuditOut(_Camel):
     updated_at: datetime
     # 009 T4 (FR-009-04): "pending" shows as Pending approval; none when no workflow held it.
     approval_status: ApprovalStatus = "none"
+    # 009 T15 (FR-009-19): where the audit was started and submitted, when captured.
+    start_position: Position | None = None
+    submit_position: Position | None = None
     content: dict[str, Any]
     attachments: list[AttachmentOut] = []
 
@@ -219,6 +247,13 @@ class AuditPage(_Camel):
 
 class ReasonIn(_Strict):
     reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class SubmitIn(_Camel):
+    """009 T15: the position at completion, required when governance requires it. Other
+    fields are ignored, as before T15, when the submit had no body."""
+
+    position: Position | None = None
 
 
 class ArchiveIn(_Strict):

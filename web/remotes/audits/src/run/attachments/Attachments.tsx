@@ -5,7 +5,7 @@ import type { WaitingFile } from "../store";
 import { FILE_ACCEPT, MAX_PER_QUESTION, PHOTO_ACCEPT } from "./files";
 import type { AttachmentsApi } from "./useAttachments";
 
-type Viewing = { name: string; kind: "photo" | "file"; url: string };
+type Viewing = { name: string; kind: "photo" | "file"; url: string; originalUrl?: string };
 
 function useObjectUrl(blob: Blob | null): string | null {
   const [url, setUrl] = useState<string | null>(null);
@@ -46,7 +46,8 @@ function StoredItem({
   }, [api, item.id, item.kind]);
   const open = async () => {
     try {
-      onView({ name: item.fileName, kind: item.kind, url: await api.link(item.id) });
+      const [url, originalUrl] = await Promise.all([api.link(item.id), item.hasOriginal ? api.link(item.id, true) : Promise.resolve(undefined)]);
+      onView({ name: item.fileName, kind: item.kind, url, ...(originalUrl ? { originalUrl } : {}) });
     } catch {
       setFailed(true);
     }
@@ -160,6 +161,13 @@ export function Attachments({ questionId, label, api, readOnly }: { questionId: 
           <p>
             <a href={viewing.url} target="_blank" rel="noreferrer noopener">
               {viewing.kind === "photo" ? "Open full size" : `Download ${viewing.name}`}
+            </a>
+          </p>
+        ) : null}
+        {viewing?.originalUrl ? (
+          <p>
+            <a href={viewing.originalUrl} target="_blank" rel="noreferrer noopener">
+              Open the photo as taken, before the stamp
             </a>
           </p>
         ) : null}

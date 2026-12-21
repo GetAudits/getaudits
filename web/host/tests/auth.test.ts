@@ -97,7 +97,18 @@ describe("helpers", () => {
       name: "Test Admin",
       tenantId: me.tenant.id,
       licenceType: "FULL",
+      governance: undefined,
     });
     expect(() => toSession(makeMe({ user: { ...me.user, licenseType: "ADMIN" } }))).toThrow(/ADMIN/);
+    // 009 T15, T17: governance passes through to remotes unchanged.
+    const governance = {
+      captureAtStart: "required",
+      captureAtCompletion: "off",
+      stampPhotos: true,
+      galleryPhotoDetails: false,
+      accuracyMeters: 25,
+      dateFormat: "YYYY-MM-DD",
+    } as const;
+    expect(toSession(makeMe({ governance })).governance).toEqual(governance);
   });
 });

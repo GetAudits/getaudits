@@ -344,9 +344,11 @@ def schedules_env(url: str, name: str) -> dict[str, str]:
 
 
 def audits_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
-    """The audits service keeps attachments in the stack's folder, never in a bucket."""
+    """The audits service keeps attachments in the stack's folder, never in a bucket, and reads
+    governance's location rules from the platform's internal app (009 T15, plan A10)."""
     return {
         **_module_env(audits_url(url, name)),
+        **_platform_invoke(),
         "GETAUDITS_LOCAL_BLOBS_DIR": str(stack_dir / BLOBS),
         "GETAUDITS_LOCAL_BLOBS_SECRET": (stack_dir / BLOBS_SECRET)
         .read_text(encoding="utf-8")

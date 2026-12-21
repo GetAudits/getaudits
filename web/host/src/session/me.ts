@@ -1,4 +1,4 @@
-import type { CompanyRef, Entitlement, LicenceType, Session } from "@getaudits/host-contract";
+import type { CompanyRef, Entitlement, Governance, LicenceType, Session } from "@getaudits/host-contract";
 
 /** `GET /api/platform/me` response (`MeResponse` in services/platform/openapi.json). */
 export type MeResponse = {
@@ -18,6 +18,8 @@ export type MeResponse = {
   entitlement: Entitlement;
   /** 008 A7: `required` while the tenant's get started is not done and the user has full checklist access. */
   getStarted?: { required: boolean; industry: string | null };
+  /** 009 T14: location capture, photo stamps and the date format. */
+  governance?: Governance;
 };
 
 const LICENCES: LicenceType[] = ["FULL", "LITE", "GUEST"];
@@ -26,5 +28,5 @@ const LICENCES: LicenceType[] = ["FULL", "LITE", "GUEST"];
 export function toSession(me: MeResponse): Session {
   const licence = me.user.licenseType.toUpperCase() as LicenceType;
   if (!LICENCES.includes(licence)) throw new Error(`Unknown licence type "${me.user.licenseType}"`);
-  return { userId: me.user.id, name: me.user.name, tenantId: me.tenant.id, licenceType: licence };
+  return { userId: me.user.id, name: me.user.name, tenantId: me.tenant.id, licenceType: licence, governance: me.governance };
 }

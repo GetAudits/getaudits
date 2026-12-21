@@ -38,6 +38,7 @@ import {
 } from "./runModel";
 import { Attachments } from "./attachments/Attachments";
 import { OFFLINE, postForm, type UploadDeps } from "./attachments/uploader";
+import { capturePosition, drawStamp, governanceOf, positionFor, stampLines } from "../shared/governance";
 import { useAttachments } from "./attachments/useAttachments";
 import { deviceStores, type FileStore } from "./store";
 
@@ -128,17 +129,29 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
       post,
       complete: (id: string) => call(completeAttachmentApiAuditsAttachmentsAttachmentIdCompletePost({ client, path: { attachment_id: id } })),
       remove: (id: string) => call(removeAttachmentApiAuditsAttachmentsAttachmentIdRemovePost({ client, path: { attachment_id: id } })),
-      link: async (id: string) => (await call(attachmentLinkApiAuditsAttachmentsAttachmentIdLinkGet({ client, path: { attachment_id: id } }))).url,
+      link: async (id: string, original = false) =>
+        (await call(attachmentLinkApiAuditsAttachmentsAttachmentIdLinkGet({ client, path: { attachment_id: id }, ...(original ? { query: { original: true } } : {}) }))).url,
     }),
     [client, post],
   );
   const initialAttachments = useMemo(() => audit?.attachments ?? [], [audit]);
+  const governance = governanceOf(session);
+  // 009 T15 (FR-009-19): photos carry the date, time and place drawn in, with the original kept.
+  const stamp = useMemo(
+    () =>
+      governance.stampPhotos
+        ? async (photo: Blob) =>
+            drawStamp(photo, stampLines(new Date(), governance.dateFormat, await capturePosition(undefined, { timeoutMs: 8000, maximumAgeMs: 60000 })))
+        : undefined,
+    [governance.stampPhotos, governance.dateFormat],
+  );
   const attachments = useAttachments(
     auditId,
     initialAttachments,
     audit?.status === "in_progress" ? (stores?.files ?? null) : null,
     uploadDeps,
     (message) => toast.show({ message, tone: "error" }),
+    stamp,
   );
   waitingFiles.current = attachments.waiting.length;
 
@@ -284,7 +297,10 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
       if (state && state.status !== "saved") {
         return setSubmitIssues({ problems: [], message: "Your latest answers are not saved yet. Submit once they are saved." });
       }
-      const out = await unwrap(submitApiAuditsAuditsAuditIdSubmitPost({ client, path: { audit_id: audit.id } }));
+      const position = await positionFor(governance.captureAtCompletion);
+      const out = await unwrap(
+        submitApiAuditsAuditsAuditIdSubmitPost({ client, path: { audit_id: audit.id }, ...(position ? { body: { position } } : {}) }),
+      );
       toast.show({ message: "Audit submitted", tone: "success" });
       shownAudit(out);
     } catch (err) {

@@ -130,15 +130,26 @@ export function fakeAudits(
       if (method === "GET") return json(200, audit);
     }
     if (audit && method === "POST" && path === `/api/audits/audits/${audit.id as string}/attachments`) {
-      const body = call.body as { questionId: string; kind: "photo" | "file"; fileName: string; contentType: string; size: number };
+      const { original, ...body } = call.body as {
+        questionId: string;
+        kind: "photo" | "file";
+        fileName: string;
+        contentType: string;
+        size: number;
+        original?: { contentType: string; size: number };
+      };
       const list = (audit.attachments ??= []) as Record<string, unknown>[];
       if (list.filter((a) => a.questionId === body.questionId && a.state !== "removed").length >= 20) {
         return problem(422, "too_many_attachments", "A question can hold at most 20 attachments.");
       }
       const id = hex(9000 + list.length + 1);
-      const row = { id, ...body, addedAt: "2026-12-18T10:00:00Z", state: "pending" };
+      const row = { id, ...body, addedAt: "2026-12-18T10:00:00Z", state: "pending", hasOriginal: Boolean(original) };
       list.push(row);
-      return json(201, { attachment: row, upload: { url: "https://files.example/upload", fields: { key: `k/${id}` } } });
+      return json(201, {
+        attachment: row,
+        upload: { url: "https://files.example/upload", fields: { key: `k/${id}` } },
+        originalUpload: original ? { url: "https://files.example/upload", fields: { key: `k/${id}-original` } } : null,
+      });
     }
     const attachment = /^\/api\/audits\/attachments\/([0-9a-f]{32})\/(complete|link|remove)$/.exec(path);
     if (audit && attachment) {
@@ -147,7 +158,12 @@ export function fakeAudits(
       if (!row) return problem(404, "not_found", "No such attachment");
       if (attachment[2] === "complete") row.state = "stored";
       if (attachment[2] === "remove") row.state = "removed";
-      if (attachment[2] === "link") return json(200, { url: `https://files.example/${row.id as string}` });
+      if (attachment[2] === "link") {
+        if (query.get("original") === "true") {
+          return row.hasOriginal ? json(200, { url: `https://files.example/${row.id as string}-original` }) : problem(404, "no_original", "This file has no separate original");
+        }
+        return json(200, { url: `https://files.example/${row.id as string}` });
+      }
       return json(200, row);
     }
     const lifecycle = audit ? new RegExp(`^/api/audits/audits/${audit.id as string}/(submit|reopen|archive|restore|cancel|activity)$`).exec(path) : null;

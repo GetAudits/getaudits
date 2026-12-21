@@ -92,4 +92,8 @@ class AuditsStack(ServiceStack):
             "GETAUDITS_AUDIT_FILES_BUCKET", self.files_bucket.bucket_name
         )
         self.files_bucket.grant_read(self.internal_function)
+        # 009 T15 (plan A10): the API reads governance's location rules at start and submit.
+        self.use_internal(
+            platform.internal_function, "GETAUDITS_PLATFORM_FUNCTION", [self.api_function]
+        )
         CfnOutput(self, "AttachmentsBucketName", value=self.files_bucket.bucket_name)
