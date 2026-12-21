@@ -15,6 +15,7 @@ from aws_cdk import aws_cloudfront_origins as origins
 from aws_cdk import aws_cognito as cognito
 from aws_cdk import aws_ec2 as ec2
 from aws_cdk import aws_ecr as ecr
+from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_rds as rds
 from aws_cdk import aws_s3 as s3
@@ -436,16 +437,59 @@ class BaseStack(Stack):
             pre_token,
             cognito.LambdaVersion.V2_0,
         )
-        site = f"https://{self.distribution.distribution_domain_name}/"
+        # 009 T31 (plan A17): one function answers pre-authentication (each tenant's sign-in
+        # methods) and the custom challenge (a mobile code sign-in finishes only with a one-time
+        # proof the platform redeems). It asks the platform internal function, found by its fixed
+        # name so this stack does not depend on the platform stack.
+        platform_internal = f"getaudits-{self.stage}-platform-internal"
+        sign_in = lambda_.Function(
+            self,
+            "SignInFunction",
+            runtime=lambda_.Runtime.PYTHON_3_12,
+            handler="handler.handler",
+            code=lambda_.Code.from_asset(str(LAMBDAS / "sign_in")),
+            # Cognito waits 5 seconds for a trigger and retries a timeout.
+            timeout=Duration.seconds(5),
+            environment={"GETAUDITS_PLATFORM_FUNCTION": platform_internal},
+        )
+        sign_in.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["lambda:InvokeFunction"],
+                resources=[
+                    f"arn:{self.partition}:lambda:{self.region}:{self.account}"
+                    f":function:{platform_internal}"
+                ],
+            )
+        )
+        for operation in (
+            cognito.UserPoolOperation.PRE_AUTHENTICATION,
+            cognito.UserPoolOperation.DEFINE_AUTH_CHALLENGE,
+            cognito.UserPoolOperation.CREATE_AUTH_CHALLENGE,
+            cognito.UserPoolOperation.VERIFY_AUTH_CHALLENGE_RESPONSE,
+        ):
+            user_pool.add_trigger(operation, sign_in)
+        site = f"https://{self.distribution.distribution_domain_name}"
         client = user_pool.add_client(
             "WebClient",
             generate_secret=False,
-            auth_flows=cognito.AuthFlow(user_srp=False),
+            # Custom auth is the mobile code sign-in the platform finishes (009 plan A17); a
+            # browser that starts it alone cannot answer the challenge without a platform proof.
+            auth_flows=cognito.AuthFlow(user_srp=False, custom=True),
+            # The platform answers the challenge at once; a proof lasts one minute.
+            auth_session_validity=Duration.minutes(3),
             o_auth=cognito.OAuthSettings(
                 flows=cognito.OAuthFlows(authorization_code_grant=True, implicit_code_grant=False),
-                scopes=[cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL],
-                callback_urls=[site],
-                logout_urls=[site],
+                # What the host asks for (web/host/src/auth/cognito.ts); the admin scope lets a
+                # person change their own password through the platform (009 T29).
+                scopes=[
+                    cognito.OAuthScope.OPENID,
+                    cognito.OAuthScope.EMAIL,
+                    cognito.OAuthScope.PROFILE,
+                    cognito.OAuthScope.COGNITO_ADMIN,
+                ],
+                # The host's callback and sign-out pages (009 T31: these were the site root).
+                callback_urls=[f"{site}/auth/callback"],
+                logout_urls=[f"{site}/login"],
             ),
             prevent_user_existence_errors=True,
         )

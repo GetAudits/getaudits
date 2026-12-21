@@ -72,7 +72,9 @@ async def send_verify_code(request: Request, claims: ClaimsDep) -> Response:
                 429, "too_many_codes", "Too many codes for this number. Try again in an hour."
             ) from exc
         try:
-            await asyncio.to_thread(sms.send, phone=number, message=verify_message(code))
+            await asyncio.to_thread(
+                sms.send, phone=number, message=verify_message(code), kind="verify"
+            )
         except SmsError as exc:
             log.exception("a verification code could not be sent")
             raise ApiError(503, "sms_unavailable", "The code could not be sent now") from exc

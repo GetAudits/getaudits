@@ -30,6 +30,8 @@ class PlatformSettings(BaseServiceSettings):
     sms_sender_id: str = ""
     sms_entity_id: str = ""
     sms_template_id: str = ""
+    # The verify message's own DLT template; empty uses `sms_template_id` (one shared text).
+    sms_verify_template_id: str = ""
     # Access grants (003 plan A4): "kms" in AWS, "local" with a PEM key file on the local stack.
     access_signer: str = ""
     access_key_file: str = ""
@@ -82,6 +84,7 @@ def sms_from(settings: BaseServiceSettings | None) -> SmsSender | None:
             sender_id=settings.sms_sender_id,
             entity_id=settings.sms_entity_id,
             template_id=settings.sms_template_id,
+            verify_template_id=settings.sms_verify_template_id,
         )
     return None
 

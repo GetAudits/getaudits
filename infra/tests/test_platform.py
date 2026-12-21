@@ -149,6 +149,9 @@ def test_api_may_call_only_three_cognito_admin_actions_on_the_pool(
         "cognito-idp:AdminCreateUser",
         "cognito-idp:AdminDisableUser",
         "cognito-idp:AdminEnableUser",
+        # 009 T31: finishing a mobile code sign-in.
+        "cognito-idp:AdminInitiateAuth",
+        "cognito-idp:AdminRespondToAuthChallenge",
     ]
     resource = json.dumps(statement["Resource"])
     assert "*" not in resource

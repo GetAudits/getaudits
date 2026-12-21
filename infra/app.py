@@ -10,6 +10,9 @@ The region comes only from context, never a literal (plan A5). Optional context:
 that is live: `platform_image_tag`, `forms_image_tag`, `schedules_image_tag`,
 `audits_image_tag`, `actions_image_tag`, `reports_image_tag`, `notifications_image_tag`,
 `analytics_image_tag`, `workflows_image_tag`, `media_image_tag`.
+`sms_enabled` ("true" once the runbook's SMS steps are done) with `sms_sender_id`,
+`sms_entity_id`, `sms_template_id` and `sms_verify_template_id` lets the platform send mobile
+codes (009 T31).
 `email_sender` (an address the product owner controls) adds the SES identity; without it email
 is not configured (006 T28). `support_email` is where new template requests are emailed (008
 T11); without it requests are saved and no email is sent.
@@ -93,6 +96,10 @@ def build_app(context: Mapping[str, str] | None = None) -> cdk.App:
         stage=stage,
         image_tag=tags["platform"],
         events=events,
+        sms={
+            key: app.node.try_get_context(f"sms_{key}") or ""
+            for key in ("enabled", "sender_id", "entity_id", "template_id", "verify_template_id")
+        },
         env=env,
     )
     email = EmailStack(

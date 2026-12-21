@@ -7,9 +7,19 @@ grants for the other module services (003 plan A4, ADR-005), and the internal fu
 actions, reports and notifications services invoke for people and places (006 plan A3, A4).
 Its consumer stores every module's `activity.recorded` events in the audit trail (009 T16,
 plan A11).
+
+009 T31 (plan A17, A19): the API finishes mobile code sign-ins (`AdminInitiateAuth` and
+`AdminRespondToAuthChallenge` on this stage's pool), sends codes by SMS through SNS once the
+product owner has done the runbook's SMS steps (context `sms_enabled`, with the sender id and the
+DLT entity and template ids), and reads the Razorpay keys and plan catalogue from the secret
+`getaudits-<stage>-razorpay`, which the product owner creates (runbook); without it checkout is
+off. The sign-in and billing webhook routes need no token: the platform checks them itself, and
+the HTTP API has no authorizer.
 """
 
 from __future__ import annotations
+
+from collections.abc import Mapping
 
 from aws_cdk import CfnOutput, RemovalPolicy
 from aws_cdk import aws_iam as iam
@@ -33,6 +43,7 @@ class PlatformStack(ServiceStack):
         stage: str,
         image_tag: str,
         events: EventsStack,
+        sms: Mapping[str, str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(
@@ -52,15 +63,47 @@ class PlatformStack(ServiceStack):
             **kwargs,
         )
         self.add_consumer(events.queues["platform"])
-        # Only the three admin calls the identity adapter makes, on this stage's pool only.
+        # Only the admin calls the identity adapter makes, on this stage's pool only: invite,
+        # disable and enable (002 T11), and finishing a mobile code sign-in (009 T29).
         self.api_function.add_to_role_policy(
             iam.PolicyStatement(
                 actions=[
                     "cognito-idp:AdminCreateUser",
                     "cognito-idp:AdminDisableUser",
                     "cognito-idp:AdminEnableUser",
+                    "cognito-idp:AdminInitiateAuth",
+                    "cognito-idp:AdminRespondToAuthChallenge",
                 ],
                 resources=[base.user_pool.user_pool_arn],
+            )
+        )
+
+        # 009 T31: SMS for mobile codes, only once the runbook's SMS steps are done.
+        if sms and str(sms.get("enabled", "")).lower() == "true":
+            self.api_function.add_environment("GETAUDITS_SMS", "sns")
+            for key, setting in (
+                ("sender_id", "GETAUDITS_SMS_SENDER_ID"),
+                ("entity_id", "GETAUDITS_SMS_ENTITY_ID"),
+                ("template_id", "GETAUDITS_SMS_TEMPLATE_ID"),
+                ("verify_template_id", "GETAUDITS_SMS_VERIFY_TEMPLATE_ID"),
+            ):
+                if sms.get(key):
+                    self.api_function.add_environment(setting, sms[key])
+            # Publishing to a phone number has no resource ARN; SNS needs "*" for it.
+            self.api_function.add_to_role_policy(
+                iam.PolicyStatement(actions=["sns:Publish"], resources=["*"])
+            )
+
+        # 009 T31 (plan A19): Razorpay keys and plans from the product owner's secret.
+        razorpay = f"getaudits-{stage}-razorpay"
+        self.api_function.add_environment("GETAUDITS_RAZORPAY_SECRET_NAME", razorpay)
+        self.api_function.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["secretsmanager:GetSecretValue"],
+                resources=[
+                    f"arn:{self.partition}:secretsmanager:{self.region}:{self.account}"
+                    f":secret:{razorpay}-*"
+                ],
             )
         )
 

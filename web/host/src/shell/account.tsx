@@ -149,7 +149,7 @@ function MobileSection() {
       {!phone ? (
         <p>No mobile number is on your profile. Ask an administrator to add it.</p>
       ) : mobileVerified ? (
-        <p>{`${phone} is verified. You can sign in with a code sent to it.`}</p>
+        <p role="status">{`${phone} is verified. You can sign in with a code sent to it.`}</p>
       ) : (
         <>
           <p>{`Verify ${phone} to sign in with a code sent to it.`}</p>
@@ -159,6 +159,7 @@ function MobileSection() {
               <TextField
                 label="Code"
                 hint="The 6 digit code we sent. It expires in 5 minutes."
+                autoFocus
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 pattern="[0-9]{6}"

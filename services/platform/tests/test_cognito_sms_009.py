@@ -111,3 +111,19 @@ def test_sms_is_transactional_with_the_sender_and_dlt_ids():
     }
     with pytest.raises(SmsError):
         SnsSms(Stub(publish=refused("Throttling"))).send(phone="+919876543210", message="x")
+
+
+def test_the_verify_message_carries_its_own_dlt_template():
+    """Each registered DLT template has one id; the verify text is a second template."""
+    stub = Stub()
+    sender = SnsSms(stub, entity_id="1101", template_id="1107", verify_template_id="1108")
+    sender.send(phone="+919876543210", message="123456 is your code")
+    sender.send(phone="+919876543210", message="654321 verifies", kind="verify")
+    templates = [
+        c[1]["MessageAttributes"]["AWS.MM.SMS.TemplateId"]["StringValue"] for c in stub.calls
+    ]
+    assert templates == ["1107", "1108"]
+    # Without a second id, the verify message uses the one template.
+    one = Stub()
+    SnsSms(one, template_id="1107").send(phone="+919876543210", message="x", kind="verify")
+    assert one.calls[0][1]["MessageAttributes"]["AWS.MM.SMS.TemplateId"]["StringValue"] == "1107"
