@@ -3,6 +3,8 @@
 from datetime import datetime
 from typing import Literal
 
+from pydantic import model_validator
+
 from getaudits_platform.schemas.base import ApiModel
 
 Capture = Literal["off", "optional", "required"]
@@ -19,9 +21,30 @@ class GovernanceIn(ApiModel):
     date_format: DateFormat
 
 
+class SignInIn(ApiModel):
+    """Sign-in methods and password expiry (009 T29; FR-009-35, 37): at least one method on."""
+
+    password_sign_in: bool
+    mobile_sign_in: bool
+    password_expiry_days: Literal[0, 90, 180]
+
+    @model_validator(mode="after")
+    def _one_method(self) -> "SignInIn":
+        if not (self.password_sign_in or self.mobile_sign_in):
+            raise ValueError("Keep at least one sign-in method on")
+        return self
+
+
 class GovernanceOut(GovernanceIn):
     # Metres a position may be off by and still count (standard 100, strict 25).
     accuracy_meters: int
+    password_sign_in: bool
+    mobile_sign_in: bool
+    password_expiry_days: int
+    # The sign-in service's rule for every tenant, shown read only (FR-009-37).
+    min_password_length: int
+    # Whether this deployment can send SMS; mobile sign-in cannot be turned on without it.
+    sms_available: bool = False
     updated_at: datetime | None
     updated_by: str | None
 
