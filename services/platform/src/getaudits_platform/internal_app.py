@@ -13,7 +13,14 @@ every lookup inside that tenant.
 - `get_started_done` (008 plan A7, for forms): marks the tenant's get started page done once.
 - `locations` (007 plan A6, for analytics): `ids`, `tag_ids`, `status` (active, archived, all),
   `after` and `limit` (up to 5,000); each with code, name, company, time zone, tags (catalogue id
-  and label) and whether it is active; `next` is the last id when the page was full.
+  and label) and whether it is active; `next` is the last id when the page was full. Each also
+  has its `region` (009 T11): the node of the tenant's analytics spine type at or above the
+  location's node, as `{id, name}`, or null.
+- `team` (009 plan A9, for analytics): managers, the active people with at least one active
+  direct report (`reports_to_user_id`), each as `{id, name, region, teamIds}` in name order;
+  `region` is the spine node at or above the manager's node, and `teamIds` their direct reports.
+- `users_without_role` (009 T12, configuration health): active people with no active role, as
+  `{"users": [{id, name}]}` in name order, at most 500.
 
     uvicorn getaudits_platform.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -182,6 +189,20 @@ async def audience(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
 
 
 MAX_LOCATIONS = 5000
+# The node of the analytics spine type at or above a node `{node}` (paths list the ancestors' ids).
+SPINE_OF = (
+    "LEFT JOIN LATERAL (SELECT s.id, s.name FROM platform.hierarchy_nodes s"
+    " JOIN platform.hierarchy_types st ON st.id = s.hierarchy_type_id AND st.is_analytics_spine"
+    " JOIN platform.hierarchy_nodes n ON n.id = {node}"
+    " WHERE s.status = 1 AND (s.id = n.id OR position('/' || s.id || '/' IN n.path) > 0)"
+    " ORDER BY length(s.path) DESC LIMIT 1) {alias} ON true"
+)
+
+
+def _region(row: dict[str, Any]) -> dict[str, str] | None:
+    return {"id": row["region_id"], "name": row["region_name"]} if row["region_id"] else None
+
+
 LOCATION_STATUS = {"active": "l.status = 1", "archived": "l.status <> 1", "all": "true"}
 
 
@@ -206,9 +227,11 @@ async def locations(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
         wanted = [label for label, tid in by_label.items() if tid in set(tag_ids)]
     await cur.execute(
         "SELECT l.id, l.code, l.name, l.time_zone, l.tags, c.id AS company_id,"  # noqa: S608  (status from a fixed map)
-        " c.name AS company_name, (l.status = 1 AND c.status = 1) AS active"
-        " FROM platform.locations l JOIN platform.companies c ON c.id = l.company_id"
-        f" WHERE {LOCATION_STATUS[status]} AND l.id > %(after)s"
+        " c.name AS company_name, (l.status = 1 AND c.status = 1) AS active,"
+        " r.id AS region_id, r.name AS region_name"
+        " FROM platform.locations l JOIN platform.companies c ON c.id = l.company_id "
+        + SPINE_OF.format(node="l.hierarchy_node_id", alias="r")
+        + f" WHERE {LOCATION_STATUS[status]} AND l.id > %(after)s"
         " AND (%(ids)s::text[] IS NULL OR l.id = ANY(%(ids)s::text[]))"
         " AND (%(tags)s::text[] IS NULL OR l.tags && %(tags)s::text[])"
         " ORDER BY l.id LIMIT %(limit)s",
@@ -226,6 +249,7 @@ async def locations(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
                 "timeZone": r["time_zone"],
                 "tags": [{"id": by_label[t], "label": t} for t in r["tags"] if t in by_label],
                 "active": r["active"],
+                "region": _region(r),
             }
             for r in rows
         ],
@@ -246,6 +270,39 @@ async def get_started_done(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, 
     return {"done": True, "changed": changed}
 
 
+async def team(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    """009 plan A9: managers and their direct reports, for the management view."""
+    await cur.execute(
+        "SELECT m.id, m.name, r.id AS region_id, r.name AS region_name,"  # noqa: S608 (fixed text)
+        " array_agg(u.id ORDER BY u.id) AS team_ids"
+        " FROM platform.users m"
+        " JOIN platform.users u ON u.reports_to_user_id = m.id AND u.status = 1 "
+        + SPINE_OF.format(node="m.hierarchy_node_id", alias="r")
+        + " WHERE m.status = 1"
+        " GROUP BY m.id, m.name, r.id, r.name ORDER BY m.name, m.id"
+    )
+    return {
+        "managers": [
+            {"id": r["id"], "name": r["name"], "region": _region(r), "teamIds": r["team_ids"]}
+            for r in await cur.fetchall()
+        ]
+    }
+
+
+MAX_WITHOUT_ROLE = 500
+
+
+async def users_without_role(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    await cur.execute(
+        "SELECT u.id, u.name FROM platform.users u WHERE u.status = 1 AND NOT EXISTS ("
+        " SELECT 1 FROM platform.user_roles ur JOIN platform.roles r"
+        " ON r.id = ur.role_id AND r.status = 1 WHERE ur.user_id = u.id)"
+        " ORDER BY lower(u.name), u.id LIMIT %s",
+        (MAX_WITHOUT_ROLE,),
+    )
+    return {"users": [{"id": r["id"], "name": r["name"]} for r in await cur.fetchall()]}
+
+
 OPS = {
     "get_started_done": get_started_done,
     "locations": locations,
@@ -254,6 +311,8 @@ OPS = {
     "place": place,
     "custom_fields": custom_fields,
     "audience": audience,
+    "team": team,
+    "users_without_role": users_without_role,
 }
 
 

@@ -6,7 +6,10 @@ events, so it has no relay. It adds invoke on the other services' internal funct
 
 - audits (`submitted_audit`, `submitted_ids`) for the consumer and the backfill (plan A4, A8);
 - schedules (`occurrence_counts`, `upcoming`) and actions (`snapshot`) for the API (plan A5);
-- platform (`locations`) for the API's location filters (plan A6).
+- platform (`locations`) for the API's location filters (plan A6);
+- for the management view and configuration health (009 T11, T12): platform (`team`,
+  `users_without_role`), actions (`assignee_gaps`, `configuration_gaps`), schedules
+  (`unscheduled`, `unassigned`) and forms (`published_checklists`).
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from stacks.actions import ActionsStack
 from stacks.audits import AuditsStack
 from stacks.base import BaseStack
 from stacks.events import EventsStack
+from stacks.forms import FormsStack
 from stacks.platform import PlatformStack
 from stacks.schedules import SchedulesStack
 from stacks.service import ServiceStack
@@ -33,6 +37,7 @@ class AnalyticsStack(ServiceStack):
         audits: AuditsStack,
         schedules: SchedulesStack,
         actions: ActionsStack,
+        forms: FormsStack,
         events: EventsStack,
         stage: str,
         image_tag: str,
@@ -56,6 +61,7 @@ class AnalyticsStack(ServiceStack):
         self.use_internal(schedules.internal_function, "GETAUDITS_SCHEDULES_FUNCTION", api)
         self.use_internal(actions.internal_function, "GETAUDITS_ACTIONS_FUNCTION", api)
         self.use_internal(platform.internal_function, "GETAUDITS_PLATFORM_FUNCTION", api)
+        self.use_internal(forms.internal_function, "GETAUDITS_FORMS_FUNCTION", api)
 
         # Backfill (007 T15, plan A15): `{"op": "backfill"}` on the migration function runs as
         # the app role through the proxy and reads the audits and actions internal functions.

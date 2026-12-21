@@ -58,9 +58,12 @@ def test_locations_with_company_tags_and_status(client, tenants):
         "timeZone",
         "tags",
         "active",
+        "region",
     }
     assert first["tags"][0]["label"] == "demo" and len(first["tags"][0]["id"]) == 32
     assert first["active"] is True
+    # The seeded spine is the organisation, so every location sits in its root (009 T11).
+    assert first["region"]["name"] == "Global Root"
     assert got["result"]["next"] is None
     assert call(client, b["tenant_id"], ids=a["locations"])["result"]["locations"] == []
 

@@ -32,11 +32,15 @@ from getaudits_analytics.routes import (
     incidents,
     insights,
     layout,
+    management,
     options,
     performance,
     search,
     summary,
     trends,
+)
+from getaudits_analytics.routes import (
+    health as health_routes,
 )
 from getaudits_analytics.routes import (
     settings as settings_routes,
@@ -68,6 +72,7 @@ def create_app(
     actions: Transport | None = None,
     schedules: Transport | None = None,
     platform: Transport | None = None,
+    forms: Transport | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -104,10 +109,12 @@ def create_app(
         platform = platform or transport_for(
             settings.platform_function, settings.platform_invoke_url
         )
+        forms = forms or transport_for(settings.forms_function, settings.forms_invoke_url)
     app.state.audits = audits
     app.state.actions = actions
     app.state.schedules = schedules
     app.state.platform = platform
+    app.state.forms = forms
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -145,5 +152,7 @@ def create_app(
     router.include_router(insights.router)
     router.include_router(options.router)
     router.include_router(settings_routes.router)
+    router.include_router(management.router)
+    router.include_router(health_routes.router)
     app.include_router(router)
     return app

@@ -79,6 +79,7 @@ def test_api_checks_access_grants_and_knows_each_internal_function(template) -> 
         "GETAUDITS_ACTIONS_FUNCTION",
         "GETAUDITS_SCHEDULES_FUNCTION",
         "GETAUDITS_PLATFORM_FUNCTION",
+        "GETAUDITS_FORMS_FUNCTION",  # configuration health (009 T12)
     ):
         assert setting in api
     consumer = found["getaudits-dev-analytics-consumer"]["Environment"]["Variables"]
@@ -88,6 +89,8 @@ def test_api_checks_access_grants_and_knows_each_internal_function(template) -> 
 def test_schedules_and_actions_have_internal_functions(app) -> None:
     assert "getaudits-dev-schedules-internal" in functions(template_of(app, "schedules"))
     assert "getaudits-dev-actions-internal" in functions(template_of(app, "actions"))
+    # 009 T12: forms lists published checklists for configuration health.
+    assert "getaudits-dev-forms-internal" in functions(template_of(app, "forms"))
 
 
 def test_base_routes_analytics_api_once_its_domain_is_known() -> None:

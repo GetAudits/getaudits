@@ -216,14 +216,22 @@ class FakeService:
 
 SCHEDULES = FakeService()
 PLATFORM = FakeService()
+ACTIONS = FakeService()
+FORMS = FakeService()
 
 
 @pytest.fixture
 def services():
-    """The schedules and platform fakes, reset for each test."""
-    for fake in (SCHEDULES, PLATFORM):
+    """The schedules and platform fakes, reset for each test (actions and forms too)."""
+    for fake in (SCHEDULES, PLATFORM, ACTIONS, FORMS):
         fake.answer, fake.down, fake.calls = None, False, []
     return SCHEDULES, PLATFORM
+
+
+@pytest.fixture
+def more_services(services):
+    """The actions and forms fakes, reset with the others."""
+    return ACTIONS, FORMS
 
 
 @pytest.fixture(scope="session")
@@ -252,6 +260,8 @@ def api(migrated_db, fake_issuer):
         clock=lambda: NOW,
         schedules=SCHEDULES,
         platform=PLATFORM,
+        actions=ACTIONS,
+        forms=FORMS,
     )
     with TestClient(
         app,

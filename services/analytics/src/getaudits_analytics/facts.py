@@ -281,6 +281,20 @@ async def apply_submitted(cur: AsyncCursor, event: Event, read: ReadAudit) -> No
         )
 
 
+def third_party_domains(assignees: list[dict]) -> list[str]:
+    """The email domains of third party assignees (those with an email and no person id),
+    lower case, each once (009 T11; FR-009-15)."""
+    out: list[str] = []
+    for a in assignees:
+        email = a.get("email") if not a.get("user_id") else None
+        if not isinstance(email, str) or "@" not in email:
+            continue
+        domain = email.rsplit("@", 1)[1].strip().lower()[:253]
+        if domain and domain not in out:
+            out.append(domain)
+    return out[:50]
+
+
 async def apply_action(cur: AsyncCursor, event: Event) -> None:
     d = event.data
     assignees = d.get("assignees") or []
@@ -289,9 +303,10 @@ async def apply_action(cur: AsyncCursor, event: Event) -> None:
         "INSERT INTO analytics.action_facts (tenant_id, action_id, number, title, status,"
         " priority, due_at, time_zone, company_id, company_name, location_id, location_name,"
         " checklist_id, checklist_name, audit_id, report_no, question_id, assignee_ids,"
-        " assignee_names, raised_at, closed_at, repeat, pending_due_at, archived, changed_at)"
+        " assignee_names, raised_at, closed_at, repeat, pending_due_at, archived, changed_at,"
+        " third_party_domains)"
         " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
-        " %s, %s, %s, %s, %s, %s)"
+        " %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (tenant_id, action_id) DO UPDATE SET number = excluded.number,"
         " title = excluded.title, status = excluded.status, priority = excluded.priority,"
         " due_at = excluded.due_at, time_zone = excluded.time_zone,"
@@ -303,7 +318,7 @@ async def apply_action(cur: AsyncCursor, event: Event) -> None:
         " assignee_names = excluded.assignee_names, raised_at = excluded.raised_at,"
         " closed_at = excluded.closed_at, repeat = excluded.repeat,"
         " pending_due_at = excluded.pending_due_at, archived = excluded.archived,"
-        " changed_at = excluded.changed_at"
+        " changed_at = excluded.changed_at, third_party_domains = excluded.third_party_domains"
         " WHERE analytics.action_facts.changed_at <= excluded.changed_at",
         (
             event.tenant_id,
@@ -331,5 +346,6 @@ async def apply_action(cur: AsyncCursor, event: Event) -> None:
             _when(d.get("pending_due_at")),
             bool(d.get("archived", False)),
             event.at,
+            third_party_domains(assignees),
         ),
     )
