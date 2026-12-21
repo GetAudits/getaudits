@@ -43,7 +43,8 @@ describe("Media gallery (FR-009-10, FR-009-11)", () => {
   it("shows tabs with counts and cards that say what each file is", async () => {
     const { view } = setup(<App />);
     expect(await screen.findByRole("heading", { name: "Media gallery" })).toBeTruthy();
-    expect((await screen.findByRole("tab", { name: /All/ })).textContent).toContain("3");
+    // The tab renders before its count arrives; wait for the count, not just the tab.
+    expect(await screen.findByRole("tab", { name: /All\D*3/ })).toBeTruthy();
     const grid = await screen.findByRole("list", { name: "Media" });
     const cards = within(grid).getAllByRole("listitem");
     expect(cards).toHaveLength(3);

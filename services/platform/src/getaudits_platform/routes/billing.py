@@ -47,6 +47,7 @@ from getaudits_platform.schemas.billing import (
     BillingOut,
     BillingProfileIn,
     BillingProfileOut,
+    BillingSeatsOut,
     CheckoutIn,
     CheckoutOut,
     InvoiceOut,
@@ -54,7 +55,6 @@ from getaudits_platform.schemas.billing import (
     PlanFeature,
     PlanOut,
     PlanPrice,
-    BillingSeatsOut,
     SupportIn,
     SupportOut,
 )
