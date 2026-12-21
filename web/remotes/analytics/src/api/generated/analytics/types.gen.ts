@@ -393,6 +393,78 @@ export type Bands = {
 };
 
 /**
+ * BenchmarkRow
+ */
+export type BenchmarkRow = {
+    /**
+     * Audits
+     */
+    audits: number;
+    figures: Figures;
+    /**
+     * Locationid
+     */
+    locationId: string;
+    /**
+     * Locationname
+     */
+    locationName: string | null;
+    region: Region | null;
+    regionDifference: Differences | null;
+    regionFigures: Figures | null;
+    tenantDifference: Differences;
+};
+
+/**
+ * BenchmarkingOut
+ */
+export type BenchmarkingOut = {
+    /**
+     * Items
+     */
+    items: Array<BenchmarkRow>;
+    tenant: Figures;
+};
+
+/**
+ * CheckResult
+ */
+export type CheckResult = {
+    /**
+     * Found
+     */
+    found: number;
+    /**
+     * Items
+     */
+    items: Array<Gap>;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Message
+     */
+    message: string | null;
+    /**
+     * Ranat
+     */
+    ranAt: string | null;
+    /**
+     * Ranby
+     */
+    ranBy: string | null;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * ChecklistScore
  */
 export type ChecklistScore = {
@@ -469,6 +541,42 @@ export type Condition = {
 };
 
 /**
+ * ContractRow
+ */
+export type ContractRow = {
+    /**
+     * Assigned
+     */
+    assigned: number;
+    /**
+     * Averagedaystoclose
+     */
+    averageDaysToClose: number | null;
+    /**
+     * Closedontime
+     */
+    closedOnTime: number;
+    /**
+     * Organisation
+     */
+    organisation: string;
+    /**
+     * Overdue
+     */
+    overdue: number;
+};
+
+/**
+ * ContractsOut
+ */
+export type ContractsOut = {
+    /**
+     * Items
+     */
+    items: Array<ContractRow>;
+};
+
+/**
  * Count
  */
 export type Count = {
@@ -484,6 +592,24 @@ export type Count = {
      * Label
      */
     label: string | null;
+};
+
+/**
+ * Differences
+ */
+export type Differences = {
+    /**
+     * Averagescore
+     */
+    averageScore: number | null;
+    /**
+     * Failurerate
+     */
+    failureRate: number | null;
+    /**
+     * Ontimeclosure
+     */
+    onTimeClosure: number | null;
 };
 
 /**
@@ -563,6 +689,42 @@ export type FieldChoice = {
 };
 
 /**
+ * Figures
+ */
+export type Figures = {
+    /**
+     * Averagescore
+     */
+    averageScore: number | null;
+    /**
+     * Failurerate
+     */
+    failureRate: number | null;
+    /**
+     * Ontimeclosure
+     */
+    onTimeClosure: number | null;
+};
+
+/**
+ * Gap
+ */
+export type Gap = {
+    /**
+     * Fixpath
+     */
+    fixPath: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * Group
  */
 export type Group = {
@@ -592,6 +754,20 @@ export type HttpValidationError = {
      * Detail
      */
     detail?: Array<ValidationError>;
+};
+
+/**
+ * HealthOut
+ */
+export type HealthOut = {
+    /**
+     * Checks
+     */
+    checks: Array<CheckResult>;
+    /**
+     * Ranat
+     */
+    ranAt: string | null;
 };
 
 /**
@@ -874,6 +1050,99 @@ export type LocationScore = {
      * Locationname
      */
     locationName: string | null;
+};
+
+/**
+ * ManagerLocationRow
+ */
+export type ManagerLocationRow = {
+    /**
+     * Audits
+     */
+    audits: number;
+    /**
+     * Averagescore
+     */
+    averageScore: number | null;
+    /**
+     * Locationid
+     */
+    locationId: string;
+    /**
+     * Locationname
+     */
+    locationName: string | null;
+    /**
+     * Overdueactions
+     */
+    overdueActions: number | null;
+    /**
+     * Repeatfailures
+     */
+    repeatFailures: number | null;
+};
+
+/**
+ * ManagerLocationsOut
+ */
+export type ManagerLocationsOut = {
+    /**
+     * Items
+     */
+    items: Array<ManagerLocationRow>;
+    /**
+     * Managerid
+     */
+    managerId: string;
+    /**
+     * Managername
+     */
+    managerName: string;
+};
+
+/**
+ * ManagerRow
+ */
+export type ManagerRow = {
+    /**
+     * Audits
+     */
+    audits: number;
+    /**
+     * Averagescore
+     */
+    averageScore: number | null;
+    /**
+     * Managerid
+     */
+    managerId: string;
+    /**
+     * Managername
+     */
+    managerName: string;
+    /**
+     * Overdueactions
+     */
+    overdueActions: number | null;
+    region: Region | null;
+    /**
+     * Repeatfailures
+     */
+    repeatFailures: number | null;
+    /**
+     * Teamsize
+     */
+    teamSize: number;
+};
+
+/**
+ * ManagersOut
+ */
+export type ManagersOut = {
+    /**
+     * Items
+     */
+    items: Array<ManagerRow>;
 };
 
 /**
@@ -1412,6 +1681,20 @@ export type QuestionRow = {
 };
 
 /**
+ * Region
+ */
+export type Region = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * ScheduleInsights
  */
 export type ScheduleInsights = {
@@ -1827,6 +2110,38 @@ export type ActionPlanApiAnalyticsActionsGetResponses = {
 
 export type ActionPlanApiAnalyticsActionsGetResponse = ActionPlanApiAnalyticsActionsGetResponses[keyof ActionPlanApiAnalyticsActionsGetResponses];
 
+export type GetHealthApiAnalyticsConfigurationHealthGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/analytics/configuration-health';
+};
+
+export type GetHealthApiAnalyticsConfigurationHealthGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: HealthOut;
+};
+
+export type GetHealthApiAnalyticsConfigurationHealthGetResponse = GetHealthApiAnalyticsConfigurationHealthGetResponses[keyof GetHealthApiAnalyticsConfigurationHealthGetResponses];
+
+export type RunHealthApiAnalyticsConfigurationHealthRunPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/analytics/configuration-health/run';
+};
+
+export type RunHealthApiAnalyticsConfigurationHealthRunPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: HealthOut;
+};
+
+export type RunHealthApiAnalyticsConfigurationHealthRunPostResponse = RunHealthApiAnalyticsConfigurationHealthRunPostResponses[keyof RunHealthApiAnalyticsConfigurationHealthRunPostResponses];
+
 export type QuestionsApiAnalyticsDashboardQuestionsGetData = {
     body?: never;
     path?: never;
@@ -2218,6 +2533,84 @@ export type ResetLayoutApiAnalyticsLayoutResetPostResponses = {
 };
 
 export type ResetLayoutApiAnalyticsLayoutResetPostResponse = ResetLayoutApiAnalyticsLayoutResetPostResponses[keyof ResetLayoutApiAnalyticsLayoutResetPostResponses];
+
+export type BenchmarkingApiAnalyticsManagementBenchmarkingGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/analytics/management/benchmarking';
+};
+
+export type BenchmarkingApiAnalyticsManagementBenchmarkingGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: BenchmarkingOut;
+};
+
+export type BenchmarkingApiAnalyticsManagementBenchmarkingGetResponse = BenchmarkingApiAnalyticsManagementBenchmarkingGetResponses[keyof BenchmarkingApiAnalyticsManagementBenchmarkingGetResponses];
+
+export type ContractsApiAnalyticsManagementContractsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/analytics/management/contracts';
+};
+
+export type ContractsApiAnalyticsManagementContractsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ContractsOut;
+};
+
+export type ContractsApiAnalyticsManagementContractsGetResponse = ContractsApiAnalyticsManagementContractsGetResponses[keyof ContractsApiAnalyticsManagementContractsGetResponses];
+
+export type ManagersApiAnalyticsManagementManagersGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/analytics/management/managers';
+};
+
+export type ManagersApiAnalyticsManagementManagersGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ManagersOut;
+};
+
+export type ManagersApiAnalyticsManagementManagersGetResponse = ManagersApiAnalyticsManagementManagersGetResponses[keyof ManagersApiAnalyticsManagementManagersGetResponses];
+
+export type ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetData = {
+    body?: never;
+    path: {
+        /**
+         * Manager Id
+         */
+        manager_id: string;
+    };
+    query?: never;
+    url: '/api/analytics/management/managers/{manager_id}/locations';
+};
+
+export type ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetError = ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetErrors[keyof ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetErrors];
+
+export type ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ManagerLocationsOut;
+};
+
+export type ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetResponse = ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetResponses[keyof ManagerLocationsApiAnalyticsManagementManagersManagerIdLocationsGetResponses];
 
 export type MeApiAnalyticsMeGetData = {
     body?: never;
