@@ -5,6 +5,60 @@ export type ClientOptions = {
 };
 
 /**
+ * AttemptOut
+ */
+export type AttemptOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Attempt
+     */
+    attempt: number;
+    /**
+     * Deliveryid
+     */
+    deliveryId: string;
+    /**
+     * Deliverystate
+     */
+    deliveryState: 'pending' | 'delivered' | 'given_up';
+    /**
+     * Durationms
+     */
+    durationMs: number;
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Eventid
+     */
+    eventId: string;
+    /**
+     * Eventkind
+     */
+    eventKind: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ok
+     */
+    ok: boolean;
+    /**
+     * Statuscode
+     */
+    statusCode: number | null;
+    /**
+     * Test
+     */
+    test: boolean;
+};
+
+/**
  * AudienceIn
  *
  * No roles and no locations: everyone.
@@ -381,6 +435,20 @@ export type EscalationOut = {
 };
 
 /**
+ * EventOut
+ */
+export type EventOut = {
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -442,6 +510,32 @@ export type MeOut = {
      * Username
      */
     userName: string;
+};
+
+/**
+ * Page[AttemptOut]
+ */
+export type PageAttemptOut = {
+    /**
+     * Items
+     */
+    items: Array<AttemptOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
 };
 
 /**
@@ -811,6 +905,20 @@ export type ScopeOut = {
 };
 
 /**
+ * SecretOut
+ */
+export type SecretOut = {
+    /**
+     * Secret
+     */
+    secret: string;
+    /**
+     * Secrethint
+     */
+    secretHint: string;
+};
+
+/**
  * SystemIn
  */
 export type SystemIn = {
@@ -1044,6 +1152,107 @@ export type ValidationError = {
      * Error Type
      */
     type: string;
+};
+
+/**
+ * WebhookCreatedOut
+ */
+export type WebhookCreatedOut = {
+    /**
+     * Secret
+     */
+    secret: string;
+    webhook: WebhookOut;
+};
+
+/**
+ * WebhookIn
+ */
+export type WebhookIn = {
+    /**
+     * Active
+     */
+    active?: boolean;
+    /**
+     * Events
+     */
+    events: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * WebhookList
+ */
+export type WebhookList = {
+    /**
+     * Items
+     */
+    items: Array<WebhookOut>;
+};
+
+/**
+ * WebhookOut
+ */
+export type WebhookOut = {
+    /**
+     * Consecutivefailures
+     */
+    consecutiveFailures: number;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Events
+     */
+    events: Array<string>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Lastattemptat
+     */
+    lastAttemptAt: string | null;
+    /**
+     * Laststatuscode
+     */
+    lastStatusCode: number | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Ownername
+     */
+    ownerName: string;
+    /**
+     * Pausedreason
+     */
+    pausedReason: 'person' | 'failures' | null;
+    /**
+     * Secrethint
+     */
+    secretHint: string;
+    /**
+     * Status
+     */
+    status: 'active' | 'paused' | 'archived';
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+    /**
+     * Url
+     */
+    url: string;
 };
 
 export type ListBroadcastsApiNotificationsBroadcastsGetData = {
@@ -1419,7 +1628,7 @@ export type ListDeliveriesApiNotificationsDeliveriesGetData = {
         /**
          * Feature
          */
-        feature?: 'audits' | 'actions' | 'schedules' | 'reports' | null;
+        feature?: 'audits' | 'actions' | 'schedules' | 'reports' | 'webhooks' | null;
         /**
          * Channel
          */
@@ -1473,7 +1682,7 @@ export type ExportDeliveriesApiNotificationsDeliveriesExportGetData = {
         /**
          * Feature
          */
-        feature?: 'audits' | 'actions' | 'schedules' | 'reports' | null;
+        feature?: 'audits' | 'actions' | 'schedules' | 'reports' | 'webhooks' | null;
         /**
          * Channel
          */
@@ -2174,3 +2383,295 @@ export type RestoreTemplateApiNotificationsTemplatesTemplateIdRestorePostRespons
 };
 
 export type RestoreTemplateApiNotificationsTemplatesTemplateIdRestorePostResponse = RestoreTemplateApiNotificationsTemplatesTemplateIdRestorePostResponses[keyof RestoreTemplateApiNotificationsTemplatesTemplateIdRestorePostResponses];
+
+export type ListWebhooksApiNotificationsWebhooksGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Archived
+         */
+        archived?: boolean;
+    };
+    url: '/api/notifications/webhooks';
+};
+
+export type ListWebhooksApiNotificationsWebhooksGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListWebhooksApiNotificationsWebhooksGetError = ListWebhooksApiNotificationsWebhooksGetErrors[keyof ListWebhooksApiNotificationsWebhooksGetErrors];
+
+export type ListWebhooksApiNotificationsWebhooksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: WebhookList;
+};
+
+export type ListWebhooksApiNotificationsWebhooksGetResponse = ListWebhooksApiNotificationsWebhooksGetResponses[keyof ListWebhooksApiNotificationsWebhooksGetResponses];
+
+export type CreateWebhookApiNotificationsWebhooksPostData = {
+    body: WebhookIn;
+    path?: never;
+    query?: never;
+    url: '/api/notifications/webhooks';
+};
+
+export type CreateWebhookApiNotificationsWebhooksPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateWebhookApiNotificationsWebhooksPostError = CreateWebhookApiNotificationsWebhooksPostErrors[keyof CreateWebhookApiNotificationsWebhooksPostErrors];
+
+export type CreateWebhookApiNotificationsWebhooksPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: WebhookCreatedOut;
+};
+
+export type CreateWebhookApiNotificationsWebhooksPostResponse = CreateWebhookApiNotificationsWebhooksPostResponses[keyof CreateWebhookApiNotificationsWebhooksPostResponses];
+
+export type WebhookEventsApiNotificationsWebhooksEventsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/notifications/webhooks/events';
+};
+
+export type WebhookEventsApiNotificationsWebhooksEventsGetResponses = {
+    /**
+     * Response Webhook Events Api Notifications Webhooks Events Get
+     *
+     * Successful Response
+     */
+    200: Array<EventOut>;
+};
+
+export type WebhookEventsApiNotificationsWebhooksEventsGetResponse = WebhookEventsApiNotificationsWebhooksEventsGetResponses[keyof WebhookEventsApiNotificationsWebhooksEventsGetResponses];
+
+export type GetWebhookApiNotificationsWebhooksWebhookIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/notifications/webhooks/{webhook_id}';
+};
+
+export type GetWebhookApiNotificationsWebhooksWebhookIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetWebhookApiNotificationsWebhooksWebhookIdGetError = GetWebhookApiNotificationsWebhooksWebhookIdGetErrors[keyof GetWebhookApiNotificationsWebhooksWebhookIdGetErrors];
+
+export type GetWebhookApiNotificationsWebhooksWebhookIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: WebhookOut;
+};
+
+export type GetWebhookApiNotificationsWebhooksWebhookIdGetResponse = GetWebhookApiNotificationsWebhooksWebhookIdGetResponses[keyof GetWebhookApiNotificationsWebhooksWebhookIdGetResponses];
+
+export type EditWebhookApiNotificationsWebhooksWebhookIdPutData = {
+    body: WebhookIn;
+    path: {
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/notifications/webhooks/{webhook_id}';
+};
+
+export type EditWebhookApiNotificationsWebhooksWebhookIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EditWebhookApiNotificationsWebhooksWebhookIdPutError = EditWebhookApiNotificationsWebhooksWebhookIdPutErrors[keyof EditWebhookApiNotificationsWebhooksWebhookIdPutErrors];
+
+export type EditWebhookApiNotificationsWebhooksWebhookIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: WebhookOut;
+};
+
+export type EditWebhookApiNotificationsWebhooksWebhookIdPutResponse = EditWebhookApiNotificationsWebhooksWebhookIdPutResponses[keyof EditWebhookApiNotificationsWebhooksWebhookIdPutResponses];
+
+export type ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostData = {
+    body?: never;
+    path: {
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/notifications/webhooks/{webhook_id}/archive';
+};
+
+export type ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostError = ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostErrors[keyof ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostErrors];
+
+export type ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: WebhookOut;
+};
+
+export type ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostResponse = ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostResponses[keyof ArchiveWebhookApiNotificationsWebhooksWebhookIdArchivePostResponses];
+
+export type DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetData = {
+    body?: never;
+    path: {
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/notifications/webhooks/{webhook_id}/deliveries';
+};
+
+export type DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetError = DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetErrors[keyof DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetErrors];
+
+export type DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageAttemptOut;
+};
+
+export type DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetResponse = DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetResponses[keyof DeliveryLogApiNotificationsWebhooksWebhookIdDeliveriesGetResponses];
+
+export type RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostData = {
+    body?: never;
+    path: {
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/notifications/webhooks/{webhook_id}/restore';
+};
+
+export type RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostError = RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostErrors[keyof RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostErrors];
+
+export type RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: WebhookOut;
+};
+
+export type RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostResponse = RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostResponses[keyof RestoreWebhookApiNotificationsWebhooksWebhookIdRestorePostResponses];
+
+export type RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostData = {
+    body?: never;
+    path: {
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/notifications/webhooks/{webhook_id}/rotate-secret';
+};
+
+export type RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostError = RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostErrors[keyof RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostErrors];
+
+export type RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SecretOut;
+};
+
+export type RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostResponse = RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostResponses[keyof RotateSecretApiNotificationsWebhooksWebhookIdRotateSecretPostResponses];
+
+export type SendTestApiNotificationsWebhooksWebhookIdTestPostData = {
+    body?: never;
+    path: {
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/notifications/webhooks/{webhook_id}/test';
+};
+
+export type SendTestApiNotificationsWebhooksWebhookIdTestPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SendTestApiNotificationsWebhooksWebhookIdTestPostError = SendTestApiNotificationsWebhooksWebhookIdTestPostErrors[keyof SendTestApiNotificationsWebhooksWebhookIdTestPostErrors];
+
+export type SendTestApiNotificationsWebhooksWebhookIdTestPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: AttemptOut;
+};
+
+export type SendTestApiNotificationsWebhooksWebhookIdTestPostResponse = SendTestApiNotificationsWebhooksWebhookIdTestPostResponses[keyof SendTestApiNotificationsWebhooksWebhookIdTestPostResponses];

@@ -197,6 +197,41 @@ class Directory:
 DIRECTORY = Directory()
 
 
+class Receiver:
+    """The webhook transport for tests: keeps each post and answers with the next status queued
+    for its address (200 when none is; None for no answer)."""
+
+    def __init__(self) -> None:
+        self.posts: list[dict] = []
+        self.statuses: dict[str, list[int | None]] = {}
+
+    async def post(self, url: str, body: bytes, headers: dict[str, str]):
+        from getaudits_notifications.webhooks import Answer
+
+        self.posts.append({"url": url, "body": body, "headers": headers})
+        queued = self.statuses.get(url) or []
+        status = queued.pop(0) if queued else 200
+        if status is None:
+            return Answer(None, 5, "No answer within 10 seconds")
+        return Answer(status, 12, None)
+
+
+RECEIVER = Receiver()
+# Test-only AES key; production reads GETAUDITS_WEBHOOK_KEY from Secrets Manager.
+WEBHOOK_KEY = bytes(range(32))
+HOSTS = {
+    "hooks.example.com": ["93.184.216.34"],
+    "inside.example.com": ["10.0.0.5"],
+    "mixed.example.com": ["93.184.216.34", "169.254.169.254"],
+}
+
+
+async def resolve(host: str, port: int) -> list[str]:
+    if host not in HOSTS:
+        raise OSError("not found")
+    return HOSTS[host]
+
+
 @pytest.fixture(scope="session")
 def api(migrated_db, fake_issuer):
     import asyncio
@@ -204,6 +239,7 @@ def api(migrated_db, fake_issuer):
     from fastapi.testclient import TestClient
     from getaudits_notifications.app import create_app
     from getaudits_notifications.internal import Platform
+    from getaudits_notifications.webhooks import Vault
     from getaudits_shared.access_grant import GrantVerifier, LocalSigner, jwks_of
     from getaudits_shared.auth import TokenVerifier
     from getaudits_shared.db import make_pool
@@ -224,6 +260,9 @@ def api(migrated_db, fake_issuer):
         clock=lambda: NOW,
         mail=MAIL,
         platform=Platform(DIRECTORY),
+        webhook_vault=Vault(WEBHOOK_KEY),
+        webhook_resolver=resolve,
+        webhook_transport=RECEIVER,
     )
     with TestClient(
         app,
