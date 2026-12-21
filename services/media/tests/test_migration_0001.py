@@ -151,6 +151,8 @@ def test_constraints_hold(migrated_db):
     refused(kind="audio")
     refused(source="report")
     refused(department_ids=["not-an-id"])
+    refused(department_ids=["e" * 32, None])
+    refused(department_ids=[None])
     # A file in the gallery needs its name; a removed one may have only its keys.
     refused(file_name=None)
     with migrated_db.app() as conn, conn.transaction():

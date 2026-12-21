@@ -231,6 +231,11 @@ def test_scope_limits_what_is_listed(stack, tenant):
     assert ids(items(stack, tenant, by_company)) == {mine["file_id"]}
     by_tag = api.as_user(tenant, checklist_tag_ids=[TAG])
     assert ids(items(stack, tenant, by_tag)) == {mine["file_id"]}
+    # CodeAnt on #409: an ad-hoc action has no checklist, so checklist limits
+    # leave it in view (as in the actions service).
+    ad_hoc = action_file(checklist_id=None, checklist_name=None, tag_ids=[], department_ids=[])
+    send(stack, tenant, "media.added", ad_hoc)
+    assert ids(items(stack, tenant, by_tag)) == {mine["file_id"], ad_hoc["file_id"]}
     nowhere = api.as_user(tenant, location_ids=["7" * 32])
     assert items(stack, tenant, nowhere)["total"] == 0
     # Out of scope is not found, not forbidden.

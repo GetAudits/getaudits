@@ -31,7 +31,8 @@ def upgrade() -> None:
         f" id {ID.format(col='id')},"
         " title text NOT NULL CHECK (btrim(title) <> '' AND length(title) <= 120),"
         " item_ids text[] NOT NULL CHECK (cardinality(item_ids) BETWEEN 1 AND 200"
-        " AND array_to_string(item_ids, ',') ~ '^[0-9a-f]{32}(,[0-9a-f]{32})*$'),"
+        " AND array_to_string(item_ids, ',') ~ '^[0-9a-f]{32}(,[0-9a-f]{32})*$'"
+        " AND array_position(item_ids, NULL) IS NULL),"
         # The filters the gallery showed, as label and value pairs for the cover page.
         " filters jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(filters) = 'array'"
         " AND jsonb_array_length(filters) <= 30),"
@@ -73,6 +74,13 @@ def upgrade() -> None:
             f"CREATE POLICY tenant_isolation ON media.{table} "
             f"USING (tenant_id = {SETTING}) WITH CHECK (tenant_id = {SETTING})"
         )
+    # CodeAnt on #409: array_to_string skips NULL entries, so the id checks
+    # from 0001 also refuse them here.
+    for col in ("department_ids", "tag_ids"):
+        op.execute(
+            f"ALTER TABLE media.items ADD CONSTRAINT items_{col}_no_null"
+            f" CHECK (array_position({col}, NULL) IS NULL)"
+        )
     op.execute("GRANT SELECT, INSERT, UPDATE ON media.reports TO media_app")
     op.execute("GRANT SELECT, INSERT ON media.activity_log TO media_app")
     op.execute("RESET ROLE")
@@ -82,4 +90,6 @@ def downgrade() -> None:
     op.execute("SET LOCAL ROLE media_owner")
     for table in reversed(TABLES):
         op.execute(f"DROP TABLE media.{table}")
+    for col in ("department_ids", "tag_ids"):
+        op.execute(f"ALTER TABLE media.items DROP CONSTRAINT items_{col}_no_null")
     op.execute("RESET ROLE")
