@@ -38,7 +38,7 @@ A new module `copilot`: `services/copilot` is the only code that calls a model. 
 |---|---|
 | 1 Spec first | This folder. |
 | 2 Tenant isolation | Every copilot table has forced row-level security and a cross-tenant test; read tools pass the person's grant to analytics, which applies tenant and scope (AC-010-08). |
-| 3 Entitlement on the server | `copilot:use`, `ai_settings:manage`, forms create access and the tenant switch are checked by the services. |
+| 3 Entitlement on the server | `copilot:portal:view`, `ai_setting:portal:edit`, forms create access and the tenant switch are checked by the services. |
 | 5 Activity log | Turning AI on or off, accepting the notice and creating a checklist from a draft are logged. |
 | 8 Report, never certify | Wording check on every result (A5, A7); the recorded strap line is not reused. |
 | 9 AI drafts, people decide | Read tools only; drafts saved only by a person; AI draft label until a person edits (A11). |

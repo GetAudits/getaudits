@@ -2,6 +2,7 @@
 A3, A9)."""
 
 from getaudits_shared.settings import BaseServiceSettings
+from pydantic import Field
 
 # 010 T1 (plan A2, research R2, R3): Claude Opus 5.5 on the Bedrock Messages API endpoint, held
 # in one setting so the product owner can change the model without code (spec Q4). Where
@@ -21,7 +22,8 @@ class CopilotSettings(BaseServiceSettings):
     ai_model: str = DEFAULT_MODEL
     ai_region: str | None = None
     # Model tokens a tenant may use in a calendar month (UTC), input and output together.
-    ai_monthly_tokens: int = DEFAULT_MONTHLY_TOKENS
+    # 0 stops every model call.
+    ai_monthly_tokens: int = Field(default=DEFAULT_MONTHLY_TOKENS, ge=0)
     # Answers the scripted client gives, as a JSON file (local stack and e2e only).
     ai_script_file: str | None = None
 

@@ -54,7 +54,7 @@ People building checklists start from a blank page or a paper form, and managers
 
 ### Copilot
 
-- **FR-010-10** Copilot page (menu item Copilot; anyone with `copilot:use` access, AI on): heading "How can I help you today?", a message box "Ask about your audits, actions and schedules", suggestions (Generate a fire safety inspection template; Which locations scored lowest this month?; What are the most failed questions this quarter?; Which actions are overdue?), Attach file (as FR-010-08, starts a conversion).
+- **FR-010-10** Copilot page (menu item Copilot; anyone with `copilot:portal:view` access, AI on): heading "How can I help you today?", a message box "Ask about your audits, actions and schedules", suggestions (Generate a fire safety inspection template; Which locations scored lowest this month?; What are the most failed questions this quarter?; Which actions are overdue?), Attach file (as FR-010-08, starts a conversion).
 - **FR-010-11** Answers stream in as they are written, in plain text with simple lists and tables, and end with the figures used: each figure links to the matching dashboard or list with the same filters (007, 006). An answer that used no figures says so.
 - **FR-010-12** Conversations are kept per person for 90 days, listed by first question with New conversation; a person sees only their own. A person can delete a conversation (it is removed at once).
 - **FR-010-13** When asked for a checklist, Copilot returns a draft card with the checklist name and question count and a button Open as draft, which follows FR-010-06 and FR-010-07.
