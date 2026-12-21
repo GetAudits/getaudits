@@ -23,8 +23,12 @@ test("a saved date format shows on every date, and the change is in the audit tr
   const form = page.getByRole("form", { name: "Governance settings" });
   await form.getByLabel("Date format").selectOption("YYYY-MM-DD");
   await form.getByLabel("Capture location when an audit starts").selectOption("optional");
+  // Wait for the save itself: the button is disabled while it is in flight too, and a reload
+  // then would cancel it.
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/platform/governance") && r.request().method() === "PUT");
   await form.getByRole("button", { name: "Save" }).click();
-  await expect(form.getByRole("button", { name: "Save" })).toBeDisabled();
+  expect((await saved).status()).toBe(200);
+  await expect(page.getByText(/^Last saved /)).toBeVisible();
 
   // The session carries the format; after a reload every kit date uses it.
   await page.reload();
