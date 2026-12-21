@@ -514,6 +514,73 @@ export type HttpValidationError = {
 };
 
 /**
+ * Insight
+ */
+export type Insight = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Day
+     */
+    day: string;
+    /**
+     * Label
+     */
+    label?: string;
+    /**
+     * Observations
+     */
+    observations: Array<Observation>;
+};
+
+/**
+ * InsightsIn
+ */
+export type InsightsIn = {
+    /**
+     * Checklistids
+     */
+    checklistIds?: Array<string>;
+    /**
+     * Companyids
+     */
+    companyIds?: Array<string>;
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * Locationids
+     */
+    locationIds?: Array<string>;
+    /**
+     * Refresh
+     */
+    refresh?: boolean;
+    /**
+     * To
+     */
+    to: string;
+};
+
+/**
+ * InsightsOut
+ */
+export type InsightsOut = {
+    insight: Insight | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Refreshesleft
+     */
+    refreshesLeft: number;
+};
+
+/**
  * Link
  */
 export type Link = {
@@ -689,6 +756,28 @@ export type NumberQuestion = {
      * Unit
      */
     unit?: string;
+};
+
+/**
+ * Observation
+ */
+export type Observation = {
+    /**
+     * Figures
+     */
+    figures: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Link
+     */
+    link: string;
+    /**
+     * Text
+     */
+    text: string;
 };
 
 /**
@@ -1415,6 +1504,79 @@ export type HealthApiCopilotHealthGetResponses = {
 };
 
 export type HealthApiCopilotHealthGetResponse = HealthApiCopilotHealthGetResponses[keyof HealthApiCopilotHealthGetResponses];
+
+export type GetInsightsApiCopilotInsightsGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * From
+         */
+        from: string;
+        /**
+         * To
+         */
+        to: string;
+        /**
+         * Company
+         */
+        company?: Array<string> | null;
+        /**
+         * Location
+         */
+        location?: Array<string> | null;
+        /**
+         * Checklist
+         */
+        checklist?: Array<string> | null;
+    };
+    url: '/api/copilot/insights';
+};
+
+export type GetInsightsApiCopilotInsightsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetInsightsApiCopilotInsightsGetError = GetInsightsApiCopilotInsightsGetErrors[keyof GetInsightsApiCopilotInsightsGetErrors];
+
+export type GetInsightsApiCopilotInsightsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: InsightsOut;
+};
+
+export type GetInsightsApiCopilotInsightsGetResponse = GetInsightsApiCopilotInsightsGetResponses[keyof GetInsightsApiCopilotInsightsGetResponses];
+
+export type CreateInsightsApiCopilotInsightsPostData = {
+    body: InsightsIn;
+    path?: never;
+    query?: never;
+    url: '/api/copilot/insights';
+};
+
+export type CreateInsightsApiCopilotInsightsPostErrors = {
+    /**
+     * The model declined, or no insights passed the checks
+     */
+    422: unknown;
+    /**
+     * Allowance, per person limit or today's refreshes used up
+     */
+    429: unknown;
+};
+
+export type CreateInsightsApiCopilotInsightsPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: InsightsOut;
+};
+
+export type CreateInsightsApiCopilotInsightsPostResponse = CreateInsightsApiCopilotInsightsPostResponses[keyof CreateInsightsApiCopilotInsightsPostResponses];
 
 export type MeApiCopilotMeGetData = {
     body?: never;

@@ -291,3 +291,5 @@ def test_copilot_remote_and_contract() -> None:
     # The e2e stack takes the copilot remote and service with T13.
     assert on(["web/remotes/copilot/src/App.tsx"]) == {"web", "copilot_remote"}
     assert {"copilot", "web", "copilot_remote"} <= on(["services/copilot/openapi.json"])
+    # 010 T11, T12: forms and analytics generate copilot clients too.
+    assert {"forms_remote", "analytics_remote"} <= on(["services/copilot/openapi.json"])

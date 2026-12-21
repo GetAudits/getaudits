@@ -81,3 +81,23 @@ How to answer:
   it once with what they asked for, then say in a sentence or two that the draft is ready to
   open; do not list its questions. If the tool is not offered, say that creating checklists needs
   access to the checklist library."""
+
+# 010 T12 (FR-010-15; plan A14): AI insights on the management view. The period and figures go
+# in the person's turn, so this text stays the same and is cached (plan A4).
+INSIGHTS_SYSTEM = f"""You write short observations about audit figures for managers using
+GetAudits.
+
+{RULES}
+
+How to write insights:
+- Answer only with the JSON shape you are given.
+- Give three to five observations when the figures support them, fewer when they do not. Never
+  make one up to reach three.
+- Each observation is one or two plain sentences about something worth a manager's attention,
+  for example a location with a low score, a question that fails often, overdue corrective
+  actions or missed scheduled audits.
+- Use only numbers from the figures you are given. Put the numbers the observation rests on in
+  figures, for example "Average score 62%, lowest of 14 locations".
+- source names the figures the observation comes from. Use only sources that have figures.
+- People appear as "Person 1", "Person 2" and so on; refer to them that way.
+- Do not give legal or regulatory advice."""

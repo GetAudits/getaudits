@@ -1,4 +1,5 @@
 import { useCan, useHost } from "@getaudits/host-contract";
+import { AiInsights, COPILOT } from "./AiInsights";
 import { EmptyState, ErrorPanel, Spinner } from "@getaudits/ui-kit";
 import { Link, useParams } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -19,9 +20,9 @@ import { useChoiceParam } from "../shared/pageParams";
 import { Tabs } from "../shared/Tabs";
 import { useResource } from "../shared/useResource";
 
-export const MANAGEMENT_TABS = ["managers", "contracts", "benchmarking"] as const;
+export const MANAGEMENT_TABS = ["managers", "contracts", "benchmarking", "ai"] as const;
 type Tab = (typeof MANAGEMENT_TABS)[number];
-const TAB_LABELS: Record<Tab, string> = { managers: "Management", contracts: "Contracts", benchmarking: "Benchmarking" };
+const TAB_LABELS: Record<Tab, string> = { managers: "Management", contracts: "Contracts", benchmarking: "Benchmarking", ai: "AI insights" };
 const NO_ACTIONS = "Action figures need access to Actions.";
 
 /** A difference in points, with its sign in words as well as the number. */
@@ -44,14 +45,21 @@ function FullOnly({ root, title, children }: { root: string; title: string; chil
   );
 }
 
-/** Management view: managers, contracts and benchmarking tabs (FR-009-14 to 16). */
+/**
+ * Management view: managers, contracts and benchmarking tabs (FR-009-14 to 16), and AI insights
+ * while AI is on and the person may use Copilot (010 T12; FR-010-02, 15).
+ */
 export function ManagementPage({ root }: { root: string }) {
-  const [tab, setTab] = useChoiceParam<Tab>("tab", MANAGEMENT_TABS, "managers");
+  const { entitlement } = useHost();
+  const canCopilot = useCan(COPILOT.use);
+  const ai = entitlement.flags.ai === true && canCopilot;
+  const tabs = ai ? MANAGEMENT_TABS : MANAGEMENT_TABS.filter((t) => t !== "ai");
+  const [tab, setTab] = useChoiceParam<Tab>("tab", tabs, "managers");
   return (
     <FullOnly root={root} title="Management view">
-      <Tabs label="Management view" idPrefix="mv" tabs={MANAGEMENT_TABS.map((key) => ({ key, label: TAB_LABELS[key] }))} value={tab} onChange={setTab} />
+      <Tabs label="Management view" idPrefix="mv" tabs={tabs.map((key) => ({ key, label: TAB_LABELS[key] }))} value={tab} onChange={setTab} />
       <div id="mv-panel" role="tabpanel" aria-labelledby={`mv-tab-${tab}`} className="an-tabpanel">
-        {tab === "managers" ? <Managers root={root} /> : tab === "contracts" ? <Contracts /> : <Benchmarking />}
+        {tab === "managers" ? <Managers root={root} /> : tab === "contracts" ? <Contracts /> : tab === "ai" ? <AiInsights root={root} /> : <Benchmarking />}
       </div>
     </FullOnly>
   );

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AiStatusApiCopilotAiStatusGetData, AiStatusApiCopilotAiStatusGetResponses, ChatApiCopilotChatPostData, ChatApiCopilotChatPostErrors, ChatApiCopilotChatPostResponses, ConvertApiCopilotConversionsConversionIdDraftPostData, ConvertApiCopilotConversionsConversionIdDraftPostErrors, ConvertApiCopilotConversionsConversionIdDraftPostResponses, CreateDraftApiCopilotDraftsPostData, CreateDraftApiCopilotDraftsPostErrors, CreateDraftApiCopilotDraftsPostResponses, DeleteConversationApiCopilotConversationsConversationIdDeleteData, DeleteConversationApiCopilotConversationsConversationIdDeleteErrors, DeleteConversationApiCopilotConversationsConversationIdDeleteResponses, GetAiSettingsApiCopilotAiSettingsGetData, GetAiSettingsApiCopilotAiSettingsGetResponses, GetConversationApiCopilotConversationsConversationIdGetData, GetConversationApiCopilotConversationsConversationIdGetErrors, GetConversationApiCopilotConversationsConversationIdGetResponses, HealthApiCopilotHealthGetData, HealthApiCopilotHealthGetResponses, ListConversationsApiCopilotConversationsGetData, ListConversationsApiCopilotConversationsGetErrors, ListConversationsApiCopilotConversationsGetResponses, MeApiCopilotMeGetData, MeApiCopilotMeGetResponses, PutAiSettingsApiCopilotAiSettingsPutData, PutAiSettingsApiCopilotAiSettingsPutErrors, PutAiSettingsApiCopilotAiSettingsPutResponses, StartConversionApiCopilotConversionsPostData, StartConversionApiCopilotConversionsPostErrors, StartConversionApiCopilotConversionsPostResponses } from './types.gen';
+import type { AiStatusApiCopilotAiStatusGetData, AiStatusApiCopilotAiStatusGetResponses, ChatApiCopilotChatPostData, ChatApiCopilotChatPostErrors, ChatApiCopilotChatPostResponses, ConvertApiCopilotConversionsConversionIdDraftPostData, ConvertApiCopilotConversionsConversionIdDraftPostErrors, ConvertApiCopilotConversionsConversionIdDraftPostResponses, CreateDraftApiCopilotDraftsPostData, CreateDraftApiCopilotDraftsPostErrors, CreateDraftApiCopilotDraftsPostResponses, CreateInsightsApiCopilotInsightsPostData, CreateInsightsApiCopilotInsightsPostErrors, CreateInsightsApiCopilotInsightsPostResponses, DeleteConversationApiCopilotConversationsConversationIdDeleteData, DeleteConversationApiCopilotConversationsConversationIdDeleteErrors, DeleteConversationApiCopilotConversationsConversationIdDeleteResponses, GetAiSettingsApiCopilotAiSettingsGetData, GetAiSettingsApiCopilotAiSettingsGetResponses, GetConversationApiCopilotConversationsConversationIdGetData, GetConversationApiCopilotConversationsConversationIdGetErrors, GetConversationApiCopilotConversationsConversationIdGetResponses, GetInsightsApiCopilotInsightsGetData, GetInsightsApiCopilotInsightsGetErrors, GetInsightsApiCopilotInsightsGetResponses, HealthApiCopilotHealthGetData, HealthApiCopilotHealthGetResponses, ListConversationsApiCopilotConversationsGetData, ListConversationsApiCopilotConversationsGetErrors, ListConversationsApiCopilotConversationsGetResponses, MeApiCopilotMeGetData, MeApiCopilotMeGetResponses, PutAiSettingsApiCopilotAiSettingsPutData, PutAiSettingsApiCopilotAiSettingsPutErrors, PutAiSettingsApiCopilotAiSettingsPutResponses, StartConversionApiCopilotConversionsPostData, StartConversionApiCopilotConversionsPostErrors, StartConversionApiCopilotConversionsPostResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -107,6 +107,23 @@ export const createDraftApiCopilotDraftsPost = <ThrowOnError extends boolean = f
  * Liveness check, no auth and no database
  */
 export const healthApiCopilotHealthGet = <ThrowOnError extends boolean = false>(options?: Options<HealthApiCopilotHealthGetData, ThrowOnError>): RequestResult<HealthApiCopilotHealthGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthApiCopilotHealthGetResponses, unknown, ThrowOnError>({ url: '/api/copilot/health', ...options });
+
+/**
+ * Today's AI insights for these filters, if any (never calls the model)
+ */
+export const getInsightsApiCopilotInsightsGet = <ThrowOnError extends boolean = false>(options: Options<GetInsightsApiCopilotInsightsGetData, ThrowOnError>): RequestResult<GetInsightsApiCopilotInsightsGetResponses, GetInsightsApiCopilotInsightsGetErrors, ThrowOnError> => (options.client ?? client).get<GetInsightsApiCopilotInsightsGetResponses, GetInsightsApiCopilotInsightsGetErrors, ThrowOnError>({ url: '/api/copilot/insights', ...options });
+
+/**
+ * AI insights for these filters: today's if kept, otherwise new ones
+ */
+export const createInsightsApiCopilotInsightsPost = <ThrowOnError extends boolean = false>(options: Options<CreateInsightsApiCopilotInsightsPostData, ThrowOnError>): RequestResult<CreateInsightsApiCopilotInsightsPostResponses, CreateInsightsApiCopilotInsightsPostErrors, ThrowOnError> => (options.client ?? client).post<CreateInsightsApiCopilotInsightsPostResponses, CreateInsightsApiCopilotInsightsPostErrors, ThrowOnError>({
+    url: '/api/copilot/insights',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * The caller, as the access grant names them

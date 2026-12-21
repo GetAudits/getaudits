@@ -257,3 +257,36 @@
 .an-health__gaps li + li {
   margin-top: var(--ga-space-1);
 }
+
+/* 010 T12: AI insights tab */
+.an-ai {
+  display: grid;
+  gap: var(--ga-space-3);
+  max-width: 48rem;
+}
+.an-ai__label {
+  margin: 0;
+  font-weight: 600;
+}
+.an-ai__list {
+  margin: 0;
+  padding-left: var(--ga-space-4);
+  display: grid;
+  gap: var(--ga-space-3);
+}
+.an-ai__text,
+.an-ai__figures {
+  margin: 0 0 var(--ga-space-1);
+}
+.an-ai__figures {
+  color: var(--ga-color-text-muted);
+}
+.an-ai__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ga-space-2);
+}
+.an-ai__left {
+  color: var(--ga-color-text-muted);
+}

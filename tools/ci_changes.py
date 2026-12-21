@@ -229,6 +229,8 @@ AREAS: dict[str, list[str]] = {
         "web/packages/",
         "web/tools/manifest/",
         "services/analytics/openapi.json",
+        # 010 T12: the AI insights tab
+        "services/copilot/openapi.json",
         *_WEB_ROOT,
     ],
     # the workflows remote (feature 009 T5); its deploy job and e2e came with T6

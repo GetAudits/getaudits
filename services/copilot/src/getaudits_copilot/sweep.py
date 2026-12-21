@@ -7,7 +7,8 @@ in each tenant's own transaction:
   business records (spec Q7), so removing them is allowed under article 4;
 - deletes the uploaded files of conversions whose 24 hours have passed and marks them deleted
   (FR-010-09). A conversion that was drafted lost its files already; this catches the ones never
-  drafted and those the AI service could not reach. The conversion row stays as the record.
+  drafted and those the AI service could not reach. The conversion row stays as the record;
+- removes AI insights and Refresh counts from earlier days (T12, plan A14): a cache, not records.
 
 In AWS the uploads bucket also expires `uploads/` after a day; the sweep keeps the record true and
 cleans the local folder the same way.
@@ -15,7 +16,7 @@ cleans the local folder the same way.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from getaudits_shared.blobs import BlobStore
 from psycopg import AsyncCursor
@@ -36,6 +37,11 @@ async def sweep_tenant(store: BlobStore | None, cur: AsyncCursor, now: datetime)
         (now - KEEP, BATCH),
     )
     removed = cur.rowcount
+    # 010 T12 (plan A14): insights and Refresh counts are kept for their day only.
+    today = now.astimezone(UTC).date()
+    await cur.execute("DELETE FROM copilot.insights WHERE day < %s", (today,))
+    removed += cur.rowcount
+    await cur.execute("DELETE FROM copilot.insight_refreshes WHERE day < %s", (today,))
     if store is None:
         # No uploads store, so no conversion could have files (Convert document answers 503).
         return removed

@@ -123,7 +123,7 @@ def _line(event: dict[str, Any]) -> bytes:
     return (json.dumps(event, default=str, separators=(",", ":")) + "\n").encode()
 
 
-async def _names(request: Request, ctx: CopilotContext, grant: str) -> list[str]:
+async def people_names(request: Request, ctx: CopilotContext, grant: str) -> list[str]:
     """People's names to keep out of the request: the person's own and those analytics shows
     them. Without analytics only the person's own name is known."""
     names = [ctx.grant.user_name]
@@ -195,7 +195,7 @@ async def chat(body: ChatIn, ctx: Context, request: Request) -> StreamingRespons
         (new_id(), ctx.tenant_id, cid, body.text, asked_at),
     )
     grant = request.headers.get(HEADER, "").strip()
-    redactor = Redactor(await _names(request, ctx, grant))
+    redactor = Redactor(await people_names(request, ctx, grant))
     messages: list[dict[str, Any]] = [
         {"role": m["role"], "content": redactor.text(m["text"])} for m in history
     ]
