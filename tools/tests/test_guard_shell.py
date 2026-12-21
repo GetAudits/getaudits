@@ -29,6 +29,9 @@ SYNTH = "npx --yes aws-cdk@2.1151.0"
         "aws cloudfront create-invalidation --distribution-id X --paths /remotes.json",
         "aws ecr get-login-password",
         "aws sts get-caller-identity",
+        f"{SYNTH} synth -c stage=prod && {SYNTH} deploy getaudits-dev-base -c stage=dev",
+        "aws --profile x s3 sync ./out s3://bucket",
+        "aws lambda invoke --function-name getaudits-dev-forms-migrate --payload '{}' out.json",
     ],
 )
 def test_allowed(cmd: str) -> None:
@@ -49,6 +52,16 @@ def test_allowed(cmd: str) -> None:
         "aws lambda delete-function --function-name x",
         "aws cloudformation delete-stack --stack-name x",
         "git commit --no-verify -m x",
+        # CodeAnt on #441: options before the subcommand, delete flags and chained commands.
+        "terraform -chdir=infra apply",
+        "pulumi --cwd infra up",
+        "aws --profile x s3 rm s3://bucket/key",
+        "aws --region eu-west-1 lambda delete-function --function-name x",
+        "aws s3 sync ./out s3://bucket --delete",
+        f"{SYNTH} synth -c stage=dev && {SYNTH} deploy",
+        f"{SYNTH} deploy -c stage=dev; {SYNTH} deploy -c stage=prod",
+        f"{SYNTH} --profile x destroy -c stage=dev",
+        f"{SYNTH} --profile x deploy",
     ],
 )
 def test_blocked(cmd: str) -> None:
