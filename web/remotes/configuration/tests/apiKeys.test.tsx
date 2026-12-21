@@ -117,7 +117,7 @@ describe("API keys", () => {
   it("lists keys with their limits and passes the accessibility check (AC-011-09)", async () => {
     const { container } = setup();
     const table = await screen.findByRole("table", { name: "API keys" });
-    const row = within(table).getByText("Key 1").closest("tr")!;
+    const row = (await within(table).findByText("Key 1")).closest("tr")!;
     expect(row.textContent).toContain("Read reporting");
     expect(row.textContent).toContain("Never");
     expect(row.textContent).toContain("Whole organisation");
