@@ -118,8 +118,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
-    # 009 T8: the media service; its image, deploys and e2e come with T10
+    # 009 T8: the media service; T10 added its image, deploys and e2e
     "media": ["services/media/", "services/shared/", *_PYTHON_ROOT],
+    "media_image": [
+        "services/media/Dockerfile",
+        "services/media/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     # one pnpm install; lint, test and build of the affected workspace packages
     "web": [
         "web/",
@@ -133,6 +139,7 @@ AREAS: dict[str, list[str]] = {
         "services/notifications/openapi.json",
         "services/analytics/openapi.json",
         "services/workflows/openapi.json",
+        "services/media/openapi.json",
         "docs/public-api/openapi.json",  # the configuration remote's reference page tests
     ],
     # a root setting every web package reads: run every package, not only the affected ones
@@ -223,6 +230,15 @@ AREAS: dict[str, list[str]] = {
         "services/forms/openapi.json",
         *_WEB_ROOT,
     ],
+    # the media remote (feature 009 T10): gallery and media reports
+    "media_remote": [
+        "web/remotes/media/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/media/openapi.json",
+        "services/platform/openapi.json",
+        *_WEB_ROOT,
+    ],
     "infra": [
         "infra/",
         # the SNS subscriptions' filter policies are built from ROUTES (005 T17)
@@ -246,6 +262,7 @@ AREAS: dict[str, list[str]] = {
         "web/remotes/schedules/",
         "web/remotes/audits/",
         "web/remotes/workflows/",
+        "web/remotes/media/",
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/",
@@ -256,6 +273,7 @@ AREAS: dict[str, list[str]] = {
         "services/reports/",
         "services/notifications/",
         "services/workflows/",
+        "services/media/",
         "services/shared/",
         "tools/local-stack.py",
         "pnpm-lock.yaml",

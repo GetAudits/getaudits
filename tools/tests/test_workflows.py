@@ -57,6 +57,9 @@ DEPLOY_JOBS = {
     # 009 T6: the workflows service and remote.
     "deploy-workflows": "workflows",
     "deploy-workflows-remote": "workflows_remote",
+    # 009 T10: the media service and remote.
+    "deploy-media": "media",
+    "deploy-media-remote": "media_remote",
 }
 
 # job -> commands that must appear in it
@@ -140,6 +143,7 @@ COMMANDS: dict[str, list[str]] = {
         "uv run pytest services/media",
         "getaudits_media.export_openapi --check",
         "services/media/openapi.json",
+        "docker build -f services/media/Dockerfile",  # 009 T10
     ],
     # 007 T7: the analytics service, the same way; T23 adds its deploy.
     "analytics": [
@@ -260,6 +264,24 @@ COMMANDS: dict[str, list[str]] = {
         "WORKFLOWS_RELAY_FUNCTION",
         "WORKFLOWS_CONSUMER_FUNCTION",
         "WORKFLOWS_SWEEPER_FUNCTION",
+    ],
+    # 009 T10: media has a relay and a consumer.
+    "deploy-media": [
+        "docker build -f services/media/Dockerfile",
+        "MEDIA_MIGRATE_FUNCTION",
+        "aws lambda invoke",
+        '"status":"ok"',
+        "MEDIA_API_FUNCTION",
+        "MEDIA_RELAY_FUNCTION",
+        "MEDIA_CONSUMER_FUNCTION",
+    ],
+    "deploy-media-remote": [
+        "REMOTE_BASE_URL",
+        "remotes/media/",
+        "manifest.mjs add-remote web/remotes/media/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version media",
+        "/remotes.json",
     ],
     "deploy-workflows-remote": [
         "REMOTE_BASE_URL",
@@ -407,7 +429,7 @@ def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None
     block = JOBS["e2e"]
     assert (
         "needs: [changes, platform, forms, schedules, audits, actions, reports, notifications,"
-        " workflows, web]"
+        " workflows, media, web]"
     ) in block
     cond = condition(block)
     assert "needs.changes.outputs.e2e == 'true'" in cond
@@ -482,6 +504,7 @@ def test_service_deploys_migrate_before_the_api_moves() -> None:
         "deploy-notifications",
         "deploy-analytics",
         "deploy-workflows",
+        "deploy-media",
     ):
         block = JOBS[job]
         assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job
@@ -499,5 +522,6 @@ def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
         "deploy-notifications-remote",
         "deploy-analytics-remote",
         "deploy-workflows-remote",
+        "deploy-media-remote",
     ):
         assert "writeFileSync" not in JOBS[job], job

@@ -169,6 +169,7 @@ def test_the_relay_reads_each_outbox_as_its_own_service() -> None:
         "actions",
         "reports",
         "workflows",
+        "media",
     ]
     for schema, url in targets:
         assert f"{schema}_app" in url
@@ -456,7 +457,42 @@ def test_009_processes_have_their_own_ports() -> None:
         stack.SCHEDULES_INTERNAL_PORT,
         stack.ACTIONS_INTERNAL_PORT,
         stack.PUBLIC_PORT,
+        stack.MEDIA_PORT,
         *(p for s, p in stack.SWEEPER_PORTS.items() if s != "workflows"),
         *(p for s, p in stack.CONSUMER_PORTS.items() if s != "workflows"),
+    }
+    assert not others & set(ports)
+
+
+def test_media_reaches_audits_and_actions_and_keeps_reports_locally(tmp_path: Path) -> None:
+    """009 T10: the media API, consumer and relay run in the local stack."""
+    (tmp_path / "blobs-secret.txt").write_text("s", encoding="utf-8")
+    url = "postgresql://u:p@127.0.0.1:5433/postgres"
+    env = stack.media_env(url, "getaudits_e2e", tmp_path)
+    assert "media_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_AUDITS_INVOKE_URL"].endswith(f":{stack.AUDITS_INTERNAL_PORT}/invoke")
+    assert env["GETAUDITS_ACTIONS_INVOKE_URL"].endswith(f":{stack.ACTIONS_INTERNAL_PORT}/invoke")
+    assert env["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / "blobs")
+    consumer = stack.consumer_env(url, "getaudits_e2e", "media", tmp_path)
+    assert consumer["GETAUDITS_LOCAL_FILES_ORIGIN"] == stack.GATEWAY_ORIGIN
+    assert "GETAUDITS_ACTIONS_INVOKE_URL" in consumer
+    assert "media" in stack.RELAY_SCHEMAS
+
+
+def test_media_processes_have_their_own_ports() -> None:
+    ports = [stack.MEDIA_PORT, stack.CONSUMER_PORTS["media"]]
+    assert ports == [8711, 8726]
+    others = {
+        stack.ISSUER_PORT,
+        stack.PLATFORM_PORT,
+        stack.WORKFLOWS_PORT,
+        stack.ANALYTICS_PORT,
+        stack.PLATFORM_INTERNAL_PORT,
+        stack.AUDITS_INTERNAL_PORT,
+        stack.SCHEDULES_INTERNAL_PORT,
+        stack.ACTIONS_INTERNAL_PORT,
+        stack.PUBLIC_PORT,
+        *stack.SWEEPER_PORTS.values(),
+        *(p for s, p in stack.CONSUMER_PORTS.items() if s != "media"),
     }
     assert not others & set(ports)

@@ -24,6 +24,8 @@ export const NOTIFICATIONS_PORT = 8708;
 export const ANALYTICS_PORT = 8709;
 /** The workflows API (tools/local-stack.py; 009 T6). */
 export const WORKFLOWS_PORT = 8710;
+/** The media API (tools/local-stack.py; 009 T10). */
+export const MEDIA_PORT = 8711;
 /** Sweeper apps; a spec posts /events to run one pass (tools/local-stack.py SWEEPER_PORTS). */
 export const SWEEPER_PORTS = { actions: 8731, notifications: 8732, workflows: 8733 };
 /** Event consumer apps (tools/local-stack.py CONSUMER_PORTS). */
@@ -35,6 +37,7 @@ export const CONSUMER_PORTS = {
   notifications: 8718,
   analytics: 8719,
   workflows: 8725,
+  media: 8726,
 };
 /** The platform's internal app (tools/local-stack.py PLATFORM_INTERNAL_PORT; 006 plan A3). */
 export const PLATFORM_INTERNAL_PORT = 8722;

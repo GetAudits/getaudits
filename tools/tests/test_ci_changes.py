@@ -195,6 +195,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "notifications_remote",
         "analytics_remote",
         "workflows_remote",
+        "media_remote",
         "templates",
         "e2e",
     }
@@ -264,7 +265,14 @@ def test_workflows_service_change_runs_its_job() -> None:
     assert "workflows" in on(["services/shared/src/getaudits_shared/outbox.py"])
 
 
-def test_media_service_change_runs_its_job() -> None:
-    # 009 T8: the media service has its own job; T10 adds its image, deploys and e2e
-    assert on(["services/media/src/getaudits_media/app.py"]) == {"media"}
+def test_media_service_change_runs_its_job_and_e2e_not_the_image() -> None:
+    # 009 T8: the media service has its own job; T10 added its image, deploys and e2e
+    assert on(["services/media/src/getaudits_media/app.py"]) == {"media", "e2e"}
+    assert {"media", "media_image"} <= on(["services/media/Dockerfile"])
+
+
+def test_media_remote_and_contract() -> None:
+    """009 T10: the media remote is its own area with the e2e; its contract checks the client."""
+    assert on(["web/remotes/media/src/App.tsx"]) == {"web", "media_remote", "e2e"}
+    assert {"media", "web", "media_remote"} <= on(["services/media/openapi.json"])
     assert "media" in on(["services/shared/src/getaudits_shared/consumer.py"])

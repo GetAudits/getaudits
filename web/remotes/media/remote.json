@@ -1,0 +1,10 @@
+{
+  "name": "media",
+  "label": "Media",
+  "path": "media",
+  "requires": {
+    "anyFeature": [
+      "feat:media"
+    ]
+  }
+}

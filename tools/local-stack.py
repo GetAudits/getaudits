@@ -16,6 +16,8 @@
     uv run python tools/local-stack.py notifications
                                                   notifications service on 127.0.0.1:8708
     uv run python tools/local-stack.py workflows  workflows service on 127.0.0.1:8710
+    uv run python tools/local-stack.py media      media service on 127.0.0.1:8711 (report PDFs
+                                                  in web/e2e/.stack/blobs)
     uv run python tools/local-stack.py sweeper <actions|notifications|workflows>
                                                   a sweeper app (8731, 8732, 8733); POST
                                                   /events runs one pass, as EventBridge
@@ -25,7 +27,7 @@
                                                   CONSUMER_PORTS (audits 8714, schedules 8715,
                                                   actions 8716, reports 8717,
                                                   notifications 8718, analytics 8719,
-                                                  workflows 8725;
+                                                  workflows 8725, media 8726;
                                                   emails go to
                                                   web/e2e/.stack/mail.jsonl)
     uv run python tools/local-stack.py internal platform
@@ -77,6 +79,7 @@ REPORTS_DIR = ROOT / "services" / "reports"
 NOTIFICATIONS_DIR = ROOT / "services" / "notifications"
 ANALYTICS_DIR = ROOT / "services" / "analytics"
 WORKFLOWS_DIR = ROOT / "services" / "workflows"
+MEDIA_DIR = ROOT / "services" / "media"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -94,6 +97,7 @@ REPORTS_PASSWORD = "reports-app-local-test"  # noqa: S105 (same value as the rep
 NOTIFICATIONS_PASSWORD = "notifications-app-local-test"  # noqa: S105 (local test cluster only)
 ANALYTICS_PASSWORD = "analytics-app-local-test"  # noqa: S105 (same value as the analytics tests)
 WORKFLOWS_PASSWORD = "workflows-app-local-test"  # noqa: S105 (same value as the workflows tests)
+MEDIA_PASSWORD = "media-app-local-test"  # noqa: S105 (same value as the media tests)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 # Attachments of local runs (005 plan A10): a folder and an HMAC secret, both made on prepare.
@@ -112,6 +116,8 @@ NOTIFICATIONS_PORT = 8708
 ANALYTICS_PORT = 8709
 # The workflows API (feature 009).
 WORKFLOWS_PORT = 8710
+# The media API (feature 009 T10).
+MEDIA_PORT = 8711
 # Sweepers run as apps here; EventBridge starts them every 15 minutes in AWS, and the end to end
 # specs post `/events` to run one pass (006 plan A13).
 SWEEPER_PORTS = {"actions": 8731, "notifications": 8732, "workflows": 8733}
@@ -130,6 +136,7 @@ CONSUMER_PORTS = {
     "notifications": 8718,
     "analytics": 8719,
     "workflows": 8725,
+    "media": 8726,
 }
 # Emails of the local stack (006 plan A19): one JSON line each, nothing is sent.
 MAIL_FILE = "mail.jsonl"
@@ -151,7 +158,7 @@ REPORT_LINK_KEY = "report-link-key-local-test"
 # Signs third-party sign-in codes in the local stack only (006 plan A12).
 THIRD_PARTY_SECRET = "third-party-secret-local-test"  # noqa: S105 (local stack only)
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
-RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions", "reports", "workflows")
+RELAY_SCHEMAS = ("forms", "schedules", "audits", "actions", "reports", "workflows", "media")
 CLIENT_ID = "e2e-client"
 SEED_PREFIX = "E2E"
 
@@ -203,6 +210,10 @@ def workflows_url(url: str, name: str) -> str:
     return with_database(url, name, "workflows_app", WORKFLOWS_PASSWORD)
 
 
+def media_url(url: str, name: str) -> str:
+    return with_database(url, name, "media_app", MEDIA_PASSWORD)
+
+
 SERVICE_URLS = {
     "forms": forms_url,
     "schedules": schedules_url,
@@ -212,6 +223,7 @@ SERVICE_URLS = {
     "notifications": notifications_url,
     "analytics": analytics_url,
     "workflows": workflows_url,
+    "media": media_url,
 }
 
 
@@ -252,6 +264,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     _upgrade(NOTIFICATIONS_DIR, owner_url)
     _upgrade(ANALYTICS_DIR, owner_url)
     _upgrade(WORKFLOWS_DIR, owner_url)
+    _upgrade(MEDIA_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
         for role, password in (
             ("platform_app", APP_PASSWORD),
@@ -263,6 +276,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
             ("notifications_app", NOTIFICATIONS_PASSWORD),
             ("analytics_app", ANALYTICS_PASSWORD),
             ("workflows_app", WORKFLOWS_PASSWORD),
+            ("media_app", MEDIA_PASSWORD),
         ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(
@@ -359,6 +373,11 @@ def consumer_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR)
     if service == "analytics":
         # Analytics reads each submitted audit again to keep its copy (007 plan A8).
         env["GETAUDITS_AUDITS_INVOKE_URL"] = f"http://127.0.0.1:{AUDITS_INTERNAL_PORT}/invoke"
+    if service == "media":
+        # Reports go to the stack's folder; photos come through the owners' links, which the
+        # gateway serves (009 T10).
+        env.update(_media_files(stack_dir))
+        env["GETAUDITS_LOCAL_FILES_ORIGIN"] = GATEWAY_ORIGIN
     if service == "notifications":
         # People come from the platform's internal app; emails go to a file (006 T24).
         env["GETAUDITS_MAIL_FILE"] = str(stack_dir / MAIL_FILE)
@@ -442,6 +461,21 @@ def workflows_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str,
         **_platform_invoke(),
         **_blobs_env(stack_dir),
     }
+
+
+def _media_files(stack_dir: Path) -> dict[str, str]:
+    invoke = "http://127.0.0.1:{}/invoke"
+    return {
+        **_blobs_env(stack_dir),
+        "GETAUDITS_AUDITS_INVOKE_URL": invoke.format(AUDITS_INTERNAL_PORT),
+        "GETAUDITS_ACTIONS_INVOKE_URL": invoke.format(ACTIONS_INTERNAL_PORT),
+    }
+
+
+def media_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """File links from the audits and actions internal apps and report PDFs in the stack's
+    folder (009 T10)."""
+    return {**_module_env(media_url(url, name)), **_media_files(stack_dir)}
 
 
 def public_envs(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, dict[str, str]]:
@@ -645,6 +679,8 @@ def main(argv: list[str]) -> int:
         return serve(
             "getaudits_workflows.main:app", WORKFLOWS_PORT, workflows_env(admin_url(), DATABASE)
         )
+    if cmd == "media":
+        return serve("getaudits_media.main:app", MEDIA_PORT, media_env(admin_url(), DATABASE))
     if cmd == "sweeper" and len(argv) > 2 and argv[2] in SWEEPER_PORTS:
         service = argv[2]
         return serve(

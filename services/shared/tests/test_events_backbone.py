@@ -123,13 +123,21 @@ def test_006_kinds_are_known_before_their_consumers_exist():
 
 
 def test_009_kinds_are_known_before_their_consumers_exist():
-    """009 T1 (plan A2): media and audit trail events are accepted now, with no consumer until
-    the media and platform consumers land; approvals reach their consumers from T4."""
-    for kind in ("media.added", "media.removed", "media.report_requested", "activity.recorded"):
+    """009 T1 (plan A2): audit trail events are accepted now, with no consumer until the platform
+    consumer lands; approvals reach their consumers from T4."""
+    for kind in ("activity.recorded",):
         assert kind in ROUTES
         _event(kind)
         assert consumers_of(kind) == ()
-    assert "media" not in SERVICES
+
+
+def test_media_takes_its_files_and_report_requests():
+    """009 T10 (plan A2, A7, A8): the media consumer keeps the gallery and makes reports."""
+    for kind in ("media.added", "media.removed", "media.report_requested"):
+        _event(kind)
+        assert consumers_of(kind) == ("media",)
+    assert set(kinds_for("media")) == {"media.added", "media.removed", "media.report_requested"}
+    assert "media" in SERVICES
 
 
 def test_workflows_takes_submissions_and_the_audit_moves_that_end_them():

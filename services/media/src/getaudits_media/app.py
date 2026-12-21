@@ -105,6 +105,8 @@ def create_app(
             )
     app.state.owners = owners or Owners({})
     app.state.files = files
+    # The shared local files router serves `app.state.blobs` (report PDFs on this machine).
+    app.state.blobs = files
     app.state.token_verifier = token_verifier
     app.state.grant_verifier = grant_verifier
 
