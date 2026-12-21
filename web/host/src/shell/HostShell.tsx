@@ -73,7 +73,9 @@ export function HostShell() {
       header={
         <Header>
           <CompanySwitcher />
-          <span className="ga-user-name">{session.name}</span>
+          <Link className="ga-user-name" to="/account">
+            {session.name}
+          </Link>
           <Button size="sm" onClick={() => void signOut()}>
             Sign out
           </Button>

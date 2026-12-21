@@ -25,7 +25,8 @@ import re
 from collections.abc import Callable
 from typing import Any
 
-TENANT = re.compile(r"[0-9a-f]{32}")
+# The shapes the pre-token trigger and getaudits_shared accept: 32 lowercase hex, or a UUID.
+TENANT = re.compile(r"[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 Invoke = Callable[[str, str, dict[str, Any]], Any]
 
 

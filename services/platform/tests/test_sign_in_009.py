@@ -236,8 +236,8 @@ def test_a_number_gets_five_codes_an_hour(api, tenants, sms, migrated_db):
     turn_on_mobile(api, a)
     for _ in range(5):
         assert ask(api, a).status_code == 202
-    r = ask(api, a)
-    assert r.status_code == 429
+    # The sixth answers like any other number and sends nothing (no account enumeration).
+    assert ask(api, a).status_code == 202
     assert len(sms.sent) == 5
 
 

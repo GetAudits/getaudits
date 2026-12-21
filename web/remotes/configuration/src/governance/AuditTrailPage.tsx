@@ -31,8 +31,16 @@ import {
 // 009 T17 (FR-009-21; AC-009-07, 11): every change across modules, newest first, with export.
 
 const COLUMNS: Column<TrailEntry>[] = [
-  { key: "at", header: "When", render: (e) => <DateTimeText value={e.at} timeZone={VIEWER_ZONE} /> },
-  { key: "user", header: "Who", render: (e) => e.userName ?? (e.userId ? "Unknown user" : "System") },
+  {
+    key: "at",
+    header: "When",
+    render: (e) => <DateTimeText value={e.at} timeZone={VIEWER_ZONE} />,
+  },
+  {
+    key: "user",
+    header: "Who",
+    render: (e) => e.userName ?? (e.userId ? "Unknown user" : "System"),
+  },
   { key: "module", header: "Module", render: (e) => words(e.module) },
   {
     key: "record",
@@ -95,7 +103,9 @@ export function AuditTrailPage() {
   }, [client, applied, paging, reload]);
 
   const set = (patch: Partial<TrailFilters>) => setFilters((f) => ({ ...f, ...patch }));
-  const rangeBackwards = Boolean(filters.fromDay && filters.toDay && filters.toDay < filters.fromDay);
+  const rangeBackwards = Boolean(
+    filters.fromDay && filters.toDay && filters.toDay < filters.fromDay,
+  );
   // Filters apply as they change; typing waits a moment so each key does not ask the server.
   useEffect(() => {
     if (rangeBackwards) return;
@@ -105,7 +115,9 @@ export function AuditTrailPage() {
     }, 300);
     return () => clearTimeout(timer);
   }, [filters, rangeBackwards]);
-  const activeCount = Object.values(filters).filter((v) => typeof v === "string" && v.trim()).length;
+  const activeCount = Object.values(filters).filter(
+    (v) => typeof v === "string" && v.trim(),
+  ).length;
   const exportCsv = async () => {
     setExporting(true);
     try {
@@ -124,13 +136,23 @@ export function AuditTrailPage() {
         title="Audit trail"
         description="Every change people make across GetAudits, newest first. Nothing here can be changed or removed."
         actions={
-          <Button variant="secondary" loading={exporting} disabled={!data?.total || rangeBackwards} onClick={() => void exportCsv()}>
+          <Button
+            variant="secondary"
+            loading={exporting}
+            disabled={!data?.total || rangeBackwards}
+            onClick={() => void exportCsv()}
+          >
             Export CSV
           </Button>
         }
       />
       {error ? (
-        <ErrorPanel title="The audit trail could not be loaded" message={error.message} code={error.code} onRetry={() => setReload((n) => n + 1)} />
+        <ErrorPanel
+          title="The audit trail could not be loaded"
+          message={error.message}
+          code={error.code}
+          onRetry={() => setReload((n) => n + 1)}
+        />
       ) : (
         <DataTable
           caption="Audit trail"
@@ -142,10 +164,25 @@ export function AuditTrailPage() {
           total={data?.total ?? 0}
           loading={loading}
           onChange={(q) => setPaging({ page: q.page, size: q.size })}
-          emptyState={<EmptyState title="No changes match these filters" description="Clear the filters or widen the dates." />}
+          emptyState={
+            <EmptyState
+              title="No changes match these filters"
+              description="Clear the filters or widen the dates."
+            />
+          }
           filters={
-            <FilterBar label="Audit trail filters" activeCount={activeCount} onClear={() => setFilters({})}>
-              <SelectField label="Who" placeholder="Anyone" value={filters.userId ?? ""} options={users} onChange={(e) => set({ userId: e.target.value || undefined })} />
+            <FilterBar
+              label="Audit trail filters"
+              activeCount={activeCount}
+              onClear={() => setFilters({})}
+            >
+              <SelectField
+                label="Who"
+                placeholder="Anyone"
+                value={filters.userId ?? ""}
+                options={users}
+                onChange={(e) => set({ userId: e.target.value || undefined })}
+              />
               <SelectField
                 label="Module"
                 placeholder="Any module"
@@ -167,8 +204,19 @@ export function AuditTrailPage() {
                 options={choices(facets.actions)}
                 onChange={(e) => set({ action: e.target.value || undefined })}
               />
-              <TextField label="Record" hint="Part of a name, code or report number" value={filters.reference ?? ""} maxLength={100} onChange={(e) => set({ reference: e.target.value })} />
-              <TextField label="From" type="date" value={filters.fromDay ?? ""} onChange={(e) => set({ fromDay: e.target.value || undefined })} />
+              <TextField
+                label="Record"
+                hint="Part of a name, code or report number"
+                value={filters.reference ?? ""}
+                maxLength={100}
+                onChange={(e) => set({ reference: e.target.value })}
+              />
+              <TextField
+                label="From"
+                type="date"
+                value={filters.fromDay ?? ""}
+                onChange={(e) => set({ fromDay: e.target.value || undefined })}
+              />
               <TextField
                 label="To"
                 type="date"

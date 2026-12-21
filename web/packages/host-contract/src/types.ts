@@ -14,6 +14,10 @@ export type Governance = {
   /** Metres a position may be off by and still count (standard 100, strict 25). */
   accuracyMeters: number;
   dateFormat: "D MMM YYYY" | "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD";
+  /** 009 T29: how people sign in here, and the password rule the change password screen shows. */
+  passwordSignIn?: boolean;
+  mobileSignIn?: boolean;
+  minPasswordLength?: number;
 };
 
 export type Session = {
@@ -25,6 +29,8 @@ export type Session = {
   governance?: Governance;
   /** 009 T18, T19: the account Owner, who alone sees billing. */
   owner?: boolean;
+  /** 009 T30 (FR-009-35): the tenant code in the tenant's sign-in address, `/login/<code>`. */
+  tenantCode?: string;
   /** 009 T18, T19 (FR-009-33): renewal state for the banner; absent with an older platform. */
   billing?: Billing;
 };

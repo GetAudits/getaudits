@@ -44,6 +44,15 @@ def test_mobile_sign_in_needs_mobile_on():
         handler(mobile, None, invoke)
 
 
+def test_a_uuid_tenant_id_is_accepted_like_the_pre_token_trigger():
+    uuid_tenant = "0f8fad5b-d9cb-469f-a165-70867728950e"
+    ev = event("PreAuthentication_Authentication")
+    ev["request"]["userAttributes"]["custom:tenant_id"] = uuid_tenant
+    invoke, calls = rules(password=True, mobile=False)
+    handler(ev, None, invoke)
+    assert calls[0][1] == uuid_tenant
+
+
 def test_no_tenant_or_no_answer_from_the_platform_refuses():
     no_tenant = event("PreAuthentication_Authentication")
     no_tenant["request"]["userAttributes"]["custom:tenant_id"] = ""

@@ -10,12 +10,30 @@ import {
   listTrailApiPlatformAuditTrailGet,
   listUsersApiPlatformUsersGet,
   putGovernanceApiPlatformGovernancePut,
+  putSignInApiPlatformGovernanceSignInPut,
   resetGovernanceApiPlatformGovernanceResetPost,
   trailFacetsApiPlatformAuditTrailFacetsGet,
 } from "../api/generated/sdk.gen";
-import type { GovernanceIn, GovernanceOut, TrailEntry, TrailFacets, TrailPage } from "../api/generated/types.gen";
+import type {
+  GovernanceIn,
+  GovernanceOut,
+  SignInIn,
+  TrailEntry,
+  TrailFacets,
+  TrailPage,
+} from "../api/generated/types.gen";
 
-export type { GovernanceIn, GovernanceOut, TrailEntry, TrailFacets, TrailPage };
+export type { GovernanceIn, GovernanceOut, SignInIn, TrailEntry, TrailFacets, TrailPage };
+
+export const EXPIRY_OPTIONS = [
+  { value: "0", label: "Off" },
+  { value: "90", label: "Every 90 days" },
+  { value: "180", label: "Every 180 days" },
+];
+
+/** 009 T30 (FR-009-35, 37): sign-in methods and password expiry; the tenant's Owner only. */
+export const saveSignIn = (client: Client, body: SignInIn): Promise<GovernanceOut> =>
+  unwrap(putSignInApiPlatformGovernanceSignInPut({ client, body }));
 
 export const CAPTURE_OPTIONS = [
   { value: "off", label: "Off" },
@@ -69,8 +87,16 @@ export function trailQuery(f: TrailFilters): Record<string, string> {
   return q;
 }
 
-export const listTrail = (client: Client, f: TrailFilters, page: number, size: number, signal?: AbortSignal): Promise<TrailPage> =>
-  unwrap(listTrailApiPlatformAuditTrailGet({ client, signal, query: { ...trailQuery(f), page, size } }));
+export const listTrail = (
+  client: Client,
+  f: TrailFilters,
+  page: number,
+  size: number,
+  signal?: AbortSignal,
+): Promise<TrailPage> =>
+  unwrap(
+    listTrailApiPlatformAuditTrailGet({ client, signal, query: { ...trailQuery(f), page, size } }),
+  );
 export const trailFacets = (client: Client, signal?: AbortSignal): Promise<TrailFacets> =>
   unwrap(trailFacetsApiPlatformAuditTrailFacetsGet({ client, signal }));
 
@@ -78,10 +104,15 @@ export const trailFacets = (client: Client, signal?: AbortSignal): Promise<Trail
 const USER_PAGE = 100;
 const USER_PAGES = 100;
 
-export async function userOptions(client: Client, signal?: AbortSignal): Promise<{ value: string; label: string }[]> {
+export async function userOptions(
+  client: Client,
+  signal?: AbortSignal,
+): Promise<{ value: string; label: string }[]> {
   const out: { value: string; label: string }[] = [];
   for (let page = 1; page <= USER_PAGES; page++) {
-    const got = await unwrap(listUsersApiPlatformUsersGet({ client, signal, query: { page, size: USER_PAGE } }));
+    const got = await unwrap(
+      listUsersApiPlatformUsersGet({ client, signal, query: { page, size: USER_PAGE } }),
+    );
     out.push(...got.items.map((u) => ({ value: u.id, label: u.name })));
     if (page >= got.totalPages) break;
   }
@@ -93,9 +124,16 @@ export async function saveTrailCsv(apiClient: ApiClient, f: TrailFilters): Promi
   const query = new URLSearchParams(trailQuery(f)).toString();
   let res: Response;
   try {
-    res = await apiClient.fetch(`/api/platform/audit-trail/csv${query ? `?${query}` : ""}`, { method: "GET" });
+    res = await apiClient.fetch(`/api/platform/audit-trail/csv${query ? `?${query}` : ""}`, {
+      method: "GET",
+    });
   } catch {
-    throw new ApiFailure({ status: 0, code: "network_error", message: "Could not reach the server. Check your connection and try again.", fieldErrors: {} });
+    throw new ApiFailure({
+      status: 0,
+      code: "network_error",
+      message: "Could not reach the server. Check your connection and try again.",
+      fieldErrors: {},
+    });
   }
   if (!res.ok) {
     let parsed: unknown = null;

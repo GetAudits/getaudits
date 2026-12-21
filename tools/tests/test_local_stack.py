@@ -94,6 +94,14 @@ def test_refuses_database_names_outside_the_stack_pattern(tmp_path: Path) -> Non
         stack.prepare(ADMIN_URL, "getaudits", tmp_path)
 
 
+def test_platform_sends_codes_to_the_sms_log_and_mints_code_sign_ins_locally() -> None:
+    """009 T30: mobile code sign-in works on the local stack without SMS or Cognito."""
+    env = stack.platform_env(ADMIN_URL, "getaudits_e2e")
+    assert env["GETAUDITS_SMS"] == "fake"
+    assert env["GETAUDITS_FAKE_SMS_LOG"].endswith(stack.SMS)
+    assert env["GETAUDITS_FAKE_ISSUER_URL"] == f"http://127.0.0.1:{stack.ISSUER_PORT}"
+
+
 def test_platform_environment_points_at_the_issuer_and_database() -> None:
     env = stack.platform_env(ADMIN_URL, "getaudits_e2e")
     assert env["GETAUDITS_COGNITO_ISSUER"] == f"http://127.0.0.1:{stack.ISSUER_PORT}"

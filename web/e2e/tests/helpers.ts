@@ -31,6 +31,8 @@ export async function selectCompany(page: Page, name: string): Promise<void> {
 export type Seed = {
   a: {
     tenant_id: string;
+    /** The tenant code, as in the tenant's sign-in address `/login/<code>` (009 T30). */
+    code: string;
     companies: string[];
     locations: string[];
     roles: Record<string, string>;

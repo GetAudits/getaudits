@@ -2,7 +2,6 @@ import { Spinner, ThemeProvider, ToastProvider } from "@getaudits/ui-kit";
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
 import type { AuthProvider } from "./auth";
-import { AssigneeRoute } from "./remotes/AssigneeRoute";
 import { federationLoader, type RemoteLoader } from "./remotes/loader";
 import { RemoteArea } from "./remotes/RemoteArea";
 import { RemotesProvider } from "./remotes/RemotesProvider";
@@ -11,7 +10,18 @@ import { HomePage, NotAllowedPage, NotFoundPage, RequireSession } from "./shell/
 
 // Only someone signed out needs these; they load on demand (001 plan R1).
 const LoginPage = lazy(() => import("./shell/signIn").then((m) => ({ default: m.LoginPage })));
-const CallbackPage = lazy(() => import("./shell/signIn").then((m) => ({ default: m.CallbackPage })));
+const CallbackPage = lazy(() =>
+  import("./shell/signIn").then((m) => ({ default: m.CallbackPage })),
+);
+const TenantLoginPage = lazy(() =>
+  import("./shell/signIn").then((m) => ({ default: m.TenantLoginPage })),
+);
+const AccountPage = lazy(() => import("./shell/account").then((m) => ({ default: m.AccountPage })));
+// Lazy since 009 T30, to keep the first load in budget: only outside assignees open it.
+const AssigneeRoute = lazy(() =>
+  import("./remotes/AssigneeRoute").then((m) => ({ default: m.AssigneeRoute })),
+);
+const wait = <Spinner label="Loading" />;
 
 export function HostRoutes() {
   return (
@@ -25,6 +35,14 @@ export function HostRoutes() {
         }
       />
       <Route
+        path="/login/:tenantCode"
+        element={
+          <Suspense fallback={wait}>
+            <TenantLoginPage />
+          </Suspense>
+        }
+      />
+      <Route
         path="/auth/callback"
         element={
           <Suspense fallback={<Spinner label="Signing in" />}>
@@ -33,10 +51,25 @@ export function HostRoutes() {
         }
       />
       {/* Public, without sign-in: people outside GetAudits assigned an action (006 plan A21). */}
-      <Route path="/assignee" element={<AssigneeRoute />} />
+      <Route
+        path="/assignee"
+        element={
+          <Suspense fallback={wait}>
+            <AssigneeRoute />
+          </Suspense>
+        }
+      />
       <Route element={<RequireSession />}>
         <Route index element={<HomePage />} />
         <Route path="not-allowed" element={<NotAllowedPage />} />
+        <Route
+          path="account"
+          element={
+            <Suspense fallback={wait}>
+              <AccountPage />
+            </Suspense>
+          }
+        />
         <Route path=":remote/*" element={<RemoteArea />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
@@ -53,7 +86,13 @@ export type HostAppProps = {
 };
 
 /** The host without its router, so tests can use a memory router. */
-export function HostApp({ auth, apiBase, fetchImpl, loader = federationLoader, manifestUrl }: HostAppProps) {
+export function HostApp({
+  auth,
+  apiBase,
+  fetchImpl,
+  loader = federationLoader,
+  manifestUrl,
+}: HostAppProps) {
   return (
     <ThemeProvider>
       <ToastProvider>

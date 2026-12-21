@@ -89,6 +89,8 @@ DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  #
 DATABASE = "getaudits_e2e"
 # The fake identity appends invitations here; the issuer reads it to sign invited people in.
 INVITES = "invites.jsonl"
+# 009 T30: the fake SMS sender appends each text message (with its code) here.
+SMS = "sms.jsonl"
 DATABASE_PATTERN = re.compile(r"(getaudits_e2e|ga_e2e_test_[0-9a-f]{8})")
 # Same throwaway value as the platform tests: the role is cluster-wide, so both must agree.
 APP_PASSWORD = "platform-app-local-test"  # noqa: S105 (local test cluster only)
@@ -350,6 +352,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     (out_dir / "seed.json").write_text(json.dumps(seed, indent=2), encoding="utf-8")
     (out_dir / "users.json").write_text(json.dumps(users, indent=2), encoding="utf-8")
     (out_dir / INVITES).write_text("", encoding="utf-8")
+    (out_dir / SMS).write_text("", encoding="utf-8")
     from getaudits_shared.access_grant import LocalSigner
 
     LocalSigner.write_new_key(out_dir / ACCESS_KEY)
@@ -370,6 +373,11 @@ def platform_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, 
         "GETAUDITS_JWKS_URL": f"{issuer}/.well-known/jwks.json",
         "GETAUDITS_IDENTITY": "fake",
         "GETAUDITS_FAKE_IDENTITY_LOG": str(stack_dir / INVITES),
+        # 009 T30: mobile code sign-in on this machine; codes go to the SMS log, and code
+        # sign-ins get their token from the fake issuer.
+        "GETAUDITS_SMS": "fake",
+        "GETAUDITS_FAKE_SMS_LOG": str(stack_dir / SMS),
+        "GETAUDITS_FAKE_ISSUER_URL": issuer,
         "GETAUDITS_ACCESS_SIGNER": "local",
         "GETAUDITS_ACCESS_KEY_FILE": str(stack_dir / ACCESS_KEY),
         # 009 T19: billing against the fake Razorpay, which sends its webhooks back here.

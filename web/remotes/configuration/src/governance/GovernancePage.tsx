@@ -27,8 +27,10 @@ import {
   type GovernanceIn,
   type GovernanceOut,
 } from "./governanceApi";
+import { SignInSettings } from "./SignInSettings";
 
 // 009 T17 (FR-009-18, 20; AC-009-11): location capture, photo stamps, accuracy and the date format.
+// 009 T30: sign-in methods and password expiry below, in their own form (SignInSettings).
 
 const fieldsOf = (g: GovernanceOut): GovernanceIn => ({
   captureAtStart: g.captureAtStart,
@@ -76,7 +78,12 @@ export function GovernancePage() {
     return (
       <>
         {header}
-        <ErrorPanel title="Governance settings could not be loaded" message={loadError.message} code={loadError.code} onRetry={() => setReload((n) => n + 1)} />
+        <ErrorPanel
+          title="Governance settings could not be loaded"
+          message={loadError.message}
+          code={loadError.code}
+          onRetry={() => setReload((n) => n + 1)}
+        />
       </>
     );
   }
@@ -101,7 +108,10 @@ export function GovernancePage() {
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void run(() => saveGovernance(client, draft), "Governance settings saved. People see them the next time they sign in.");
+    void run(
+      () => saveGovernance(client, draft),
+      "Governance settings saved. People see them the next time they sign in.",
+    );
   };
 
   return (
@@ -116,14 +126,18 @@ export function GovernancePage() {
             hint="Required means an audit cannot start without the device's location."
             value={draft.captureAtStart}
             options={CAPTURE_OPTIONS}
-            onChange={(e) => set({ captureAtStart: e.target.value as GovernanceIn["captureAtStart"] })}
+            onChange={(e) =>
+              set({ captureAtStart: e.target.value as GovernanceIn["captureAtStart"] })
+            }
           />
           <SelectField
             label="Capture location when an audit is submitted"
             hint="Required means an audit cannot be submitted without the device's location."
             value={draft.captureAtCompletion}
             options={CAPTURE_OPTIONS}
-            onChange={(e) => set({ captureAtCompletion: e.target.value as GovernanceIn["captureAtCompletion"] })}
+            onChange={(e) =>
+              set({ captureAtCompletion: e.target.value as GovernanceIn["captureAtCompletion"] })
+            }
           />
           <SelectField
             label="Location accuracy"
@@ -171,7 +185,12 @@ export function GovernancePage() {
             <Button type="submit" loading={busy} disabled={!changed}>
               Save
             </Button>
-            <Button type="button" variant="secondary" disabled={busy} onClick={() => setConfirmReset(true)}>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy}
+              onClick={() => setConfirmReset(true)}
+            >
               Reset to defaults
             </Button>
           </div>
@@ -179,6 +198,7 @@ export function GovernancePage() {
           <p>Only people who can edit governance can change these settings.</p>
         )}
       </form>
+      <SignInSettings saved={saved} onSaved={setSaved} />
       <ConfirmDialog
         open={confirmReset}
         title="Reset to defaults"
@@ -186,7 +206,9 @@ export function GovernancePage() {
         confirmLabel="Reset"
         busy={busy}
         onCancel={() => setConfirmReset(false)}
-        onConfirm={() => void run(() => resetGovernance(client), "Governance settings reset to the defaults.")}
+        onConfirm={() =>
+          void run(() => resetGovernance(client), "Governance settings reset to the defaults.")
+        }
       />
     </>
   );
