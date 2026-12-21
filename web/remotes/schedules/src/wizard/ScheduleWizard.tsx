@@ -1,14 +1,5 @@
 import { useCan, useCompany, useHost } from "@getaudits/host-contract";
-import {
-  Button,
-  EmptyState,
-  ErrorPanel,
-  FormErrors,
-  PageHeader,
-  Spinner,
-  Stepper,
-  useToast,
-} from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, formatDate, FormErrors, PageHeader, Spinner, Stepper, useToast } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useFormsClient, usePlatformClient, useSchedulesClient } from "../api/client";
@@ -46,12 +37,8 @@ function localToday(): string {
   return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
-function dateText(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
-    new Date(Date.UTC(y!, m! - 1, d!)),
-  );
-}
+/** A calendar date in the tenant's format (009 T17; FR-009-20). */
+const dateText = (iso: string): string => formatDate(iso);
 
 function message(err: unknown): string {
   return err instanceof ApiFailure ? err.problem.message : "Something went wrong. Try again.";

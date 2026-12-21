@@ -8,7 +8,9 @@ import {
   Pagination,
   SearchBox,
   TextField,
+  formatDate,
   formatInZone,
+  setDateFormat,
   type Column,
 } from "../src";
 import { expectNoAxeViolations } from "./a11y";
@@ -221,5 +223,37 @@ describe("DateTimeText", () => {
   it("accepts an offset and a Date", () => {
     expect(formatInZone("2026-12-18T14:30:00+05:30", "UTC")!.text).toContain("09:00");
     expect(formatInZone(new Date(nineUtc), "Asia/Kolkata")!.text).toContain("14:30");
+  });
+});
+
+describe("tenant date format (009 T17; FR-009-20)", () => {
+  it("writes instants in each of the four formats in the record's zone", () => {
+    const at = "2027-01-06T09:00:00Z";
+    expect(formatInZone(at, "Asia/Kolkata")?.text).toBe("6 Jan 2027, 14:30");
+    expect(formatInZone(at, "Asia/Kolkata", "DD/MM/YYYY")?.text).toBe("06/01/2027, 14:30");
+    expect(formatInZone(at, "Asia/Kolkata", "MM/DD/YYYY")?.text).toBe("01/06/2027, 14:30");
+    expect(formatInZone(at, "Asia/Kolkata", "YYYY-MM-DD")?.text).toBe("2027-01-06, 14:30");
+  });
+
+  it("writes calendar dates without moving them across a day", () => {
+    expect(formatDate("2027-01-06")).toBe("6 Jan 2027");
+    // Date-shaped but no calendar day: shown as given, never a thrown RangeError (CodeAnt on #417).
+    expect(formatDate("2027-13-01")).toBe("2027-13-01");
+    expect(formatDate("2027-01-06", "DD/MM/YYYY")).toBe("06/01/2027");
+    expect(formatDate("2027-01-06", "MM/DD/YYYY", "Pacific/Kiritimati")).toBe("01/06/2027");
+    expect(formatDate("2027-01-06T23:30:00Z", "YYYY-MM-DD", "Asia/Kolkata")).toBe("2027-01-07");
+    expect(formatDate("not a date", "YYYY-MM-DD")).toBe("not a date");
+  });
+
+  it("shows DateTimeText and default dates in the format the host set", () => {
+    setDateFormat("DD/MM/YYYY");
+    try {
+      render(<DateTimeText value="2027-01-06T09:00:00Z" timeZone="Europe/London" />);
+      expect(screen.getByText(/06\/01\/2027, 09:00/)).toBeTruthy();
+      expect(formatDate("2027-01-06")).toBe("06/01/2027");
+    } finally {
+      setDateFormat(undefined);
+    }
+    expect(formatDate("2027-01-06")).toBe("6 Jan 2027");
   });
 });

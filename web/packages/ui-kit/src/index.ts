@@ -40,8 +40,8 @@ export { FilterBar } from "./data/FilterBar";
 export type { FilterBarProps } from "./data/FilterBar";
 export { SearchBox } from "./data/SearchBox";
 export type { SearchBoxProps } from "./data/SearchBox";
-export { DateTimeText, formatInZone } from "./data/DateTimeText";
-export type { DateTimeTextProps, FormattedTime } from "./data/DateTimeText";
+export { DateTimeText, dateFormat, formatDate, formatInZone, setDateFormat } from "./data/DateTimeText";
+export type { DateFormat, DateTimeTextProps, FormattedTime } from "./data/DateTimeText";
 
 export { Stepper } from "./data/Stepper";
 export type { StepperProps } from "./data/Stepper";

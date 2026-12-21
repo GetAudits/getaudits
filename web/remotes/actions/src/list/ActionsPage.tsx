@@ -1,20 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import {
-  Button,
-  Checkbox,
-  ColumnChooser,
-  DataTable,
-  EmptyState,
-  ErrorPanel,
-  FilterBar,
-  PageHeader,
-  SearchBox,
-  SelectField,
-  TextField,
-  useToast,
-  type Column,
-  type TableQuery,
-} from "@getaudits/ui-kit";
+import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, formatDate, PageHeader, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { timeText } from "../shared/timeText";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -87,10 +72,7 @@ const OVERVIEW: { key: keyof OverviewOut; status: StatusFilter | ""; label: stri
 
 function dateText(iso: string | null | undefined): string {
   if (!iso) return "None";
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
-    new Date(Date.UTC(y!, (m ?? 1) - 1, d ?? 1)),
-  );
+  return formatDate(iso);
 }
 
 const options = (items: { id: string; name: string }[]) => items.map((i) => ({ value: i.id, label: i.name }));
