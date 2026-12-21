@@ -1,4 +1,4 @@
-import { useCan } from "@getaudits/host-contract";
+import { useCan, useHost } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from "react-router";
@@ -9,6 +9,8 @@ type Screen = {
   label: string;
   /** The view action that opens the screen; the server checks again. */
   action: string;
+  /** 009 T19: for the account Owner only, whatever their actions (billing). */
+  ownerOnly?: boolean;
   Page: LazyExoticComponent<ComponentType>;
 };
 
@@ -93,6 +95,13 @@ const SCREENS: Screen[] = [
     Page: lazy(() => import("./governance/AuditTrailPage").then((m) => ({ default: m.AuditTrailPage }))),
   },
   {
+    path: "billing",
+    label: "Billing",
+    action: "",
+    ownerOnly: true,
+    Page: lazy(() => import("./billing/BillingPage").then((m) => ({ default: m.BillingPage }))),
+  },
+  {
     path: "api-reference",
     label: "API reference",
     action: ACTIONS.apiKey.view,
@@ -103,7 +112,8 @@ const SCREENS: Screen[] = [
 /** The screens this user may open, in menu order. */
 function useAllowedScreens(): Screen[] {
   const allowed = SCREENS.map((s) => useCan(s.action)); // fixed list, so hook order is stable
-  return SCREENS.filter((_, i) => allowed[i]);
+  const owner = useHost().session.owner === true;
+  return SCREENS.filter((s, i) => (s.ownerOnly ? owner : allowed[i]));
 }
 
 /**

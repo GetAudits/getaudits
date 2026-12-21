@@ -48,6 +48,8 @@ export const AUDITS_INTERNAL_PORT = 8721;
 export const INTERNAL_PORTS = { schedules: 8723, actions: 8724, forms: 8727 };
 /** The public API: key authorizer at /events and every public app under /v1 (011 plan A13). */
 export const PUBLIC_PORT = 8740;
+/** The fake Razorpay: billing calls and its checkout page (tools/local-stack.py; 009 T19). */
+export const RAZORPAY_PORT = 8741;
 export const GATEWAY = `http://127.0.0.1:${GATEWAY_PORT}`;
 
 /** Two builds of the configuration remote, for the rollback spec. */

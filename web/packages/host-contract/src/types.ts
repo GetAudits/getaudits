@@ -23,6 +23,20 @@ export type Session = {
   licenceType: LicenceType;
   /** 009 T15, T17: absent with an older platform; read it as the defaults then. */
   governance?: Governance;
+  /** 009 T18, T19: the account Owner, who alone sees billing. */
+  owner?: boolean;
+  /** 009 T18, T19 (FR-009-33): renewal state for the banner; absent with an older platform. */
+  billing?: Billing;
+};
+
+export type Billing = {
+  /** When the plan ends (UTC ISO); null without an expiry. */
+  expiresAt: string | null;
+  paymentState: "ok" | "failing" | "halted";
+  /** Seven days past expiry: reading only until the Owner pays. */
+  readOnly: boolean;
+  /** The renewal banner for this person, written by the platform; null when there is none. */
+  notice?: string | null;
 };
 
 export type CompanyRef = { id: string; name: string; code: string };

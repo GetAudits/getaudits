@@ -1,4 +1,4 @@
-import type { CompanyRef, Entitlement, Governance, LicenceType, Session } from "@getaudits/host-contract";
+import type { Billing, CompanyRef, Entitlement, Governance, LicenceType, Session } from "@getaudits/host-contract";
 
 /** `GET /api/platform/me` response (`MeResponse` in services/platform/openapi.json). */
 export type MeResponse = {
@@ -12,6 +12,8 @@ export type MeResponse = {
     roleNames: string[];
     tags: string[];
     hierarchyNodeId: string | null;
+    /** 009 T18. */
+    isOwner?: boolean;
   };
   tenant: { id: string; name: string; code: string };
   companies: CompanyRef[];
@@ -20,6 +22,8 @@ export type MeResponse = {
   getStarted?: { required: boolean; industry: string | null };
   /** 009 T14: location capture, photo stamps and the date format. */
   governance?: Governance;
+  /** 009 T18: renewal state for the banner. */
+  billing?: Billing;
 };
 
 const LICENCES: LicenceType[] = ["FULL", "LITE", "GUEST"];
@@ -28,5 +32,13 @@ const LICENCES: LicenceType[] = ["FULL", "LITE", "GUEST"];
 export function toSession(me: MeResponse): Session {
   const licence = me.user.licenseType.toUpperCase() as LicenceType;
   if (!LICENCES.includes(licence)) throw new Error(`Unknown licence type "${me.user.licenseType}"`);
-  return { userId: me.user.id, name: me.user.name, tenantId: me.tenant.id, licenceType: licence, governance: me.governance };
+  return {
+    userId: me.user.id,
+    name: me.user.name,
+    tenantId: me.tenant.id,
+    licenceType: licence,
+    governance: me.governance,
+    owner: me.user.isOwner === true,
+    billing: me.billing,
+  };
 }

@@ -36,7 +36,8 @@ def test_seats_sets_changes_and_clears_a_limit(migrated_db, world):
     tid = tenant["tenant_id"]
     # The admin connection is a superuser, which row-level security does not limit.
     seats = "SELECT seats FROM platform.licence_seats WHERE tenant_id = %s"
-    assert _rows(migrated_db, tid, seats, (tid,)) == []
+    # No limit is a NULL limit; the row stays (Article 4).
+    assert _rows(migrated_db, tid, seats, (tid,)) == [(None,)]
     log = [r for r in _support_log(migrated_db, tid) if r[0] == "set_seats"]
     assert [(r[4], r[5]) for r in log] == [
         ({"licenceType": "FULL", "seats": None}, {"licenceType": "FULL", "seats": 5}),

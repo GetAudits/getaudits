@@ -3,6 +3,7 @@
 from typing import Any
 
 from getaudits_platform.schemas.base import ApiModel
+from getaudits_platform.schemas.billing import MeBilling
 from getaudits_platform.schemas.get_started import MeGetStarted
 from getaudits_platform.schemas.governance import MeGovernance
 
@@ -17,6 +18,8 @@ class MeUser(ApiModel):
     role_names: list[str]
     tags: list[str]
     hierarchy_node_id: str | None
+    # 009 T18: the account Owner sees billing and the renewal banner.
+    is_owner: bool = False
 
 
 class MeTenant(ApiModel):
@@ -69,3 +72,5 @@ class MeResponse(ApiModel):
     get_started: MeGetStarted | None = None
     # Feature 009 T14 (plan A10): location capture, photo stamps and the tenant's date format.
     governance: MeGovernance | None = None
+    # 009 T18 (FR-009-33): renewal and read only state for the host's banner.
+    billing: MeBilling | None = None

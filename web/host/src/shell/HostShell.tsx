@@ -1,4 +1,4 @@
-import { useHost } from "@getaudits/host-contract";
+import { useHost, type Session } from "@getaudits/host-contract";
 import { AppShell, Button, Header, SelectField, Sidebar, type SidebarItem } from "@getaudits/ui-kit";
 import { Link, Outlet, useLocation } from "react-router";
 import { buildMenu, remoteForPath } from "../menu/menu";
@@ -45,6 +45,21 @@ export function UnreadBadge({ count }: { count: number }) {
 }
 
 /**
+ * The renewal notice (009 T19; FR-009-33). The platform writes the text for this person in the
+ * tenant's date format, which keeps the host within its size budget.
+ */
+export function RenewalBanner({ session }: { session: Session }) {
+  const text = session.billing?.notice;
+  if (!text) return null;
+  return (
+    <div className="ga-broadcast" role="status">
+      <p className="ga-broadcast__message">{text}</p>
+      {session.owner ? <Link to="/configuration/billing">Open Billing</Link> : null}
+    </div>
+  );
+}
+
+/**
  * Header with company switcher and sign out, the menu, and the remote area. The remote area is
  * keyed by company, so a switch re-mounts it and remote state and caches start fresh.
  */
@@ -78,6 +93,7 @@ export function HostShell() {
         />
       }
     >
+      <RenewalBanner session={session} />
       <BroadcastBanners />
       <div key={company.id} className="ga-remote-area" data-company-id={company.id}>
         <Outlet />

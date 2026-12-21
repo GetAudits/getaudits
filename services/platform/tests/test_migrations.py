@@ -26,6 +26,10 @@ TABLES = {
     "idempotency_records",
     "audit_trail",
     "inbox",
+    "tenant_plans",
+    "subscriptions",
+    "payment_events",
+    "billing_profiles",
 }
 
 

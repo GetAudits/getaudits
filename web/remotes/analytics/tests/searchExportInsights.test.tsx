@@ -105,7 +105,7 @@ describe("export (FR-007-23, 24)", () => {
     expect(await screen.findByText("Press View to see the first rows")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "View" }));
     const table = await screen.findByRole("table", { name: /Audit results: first rows/ });
-    expect(within(table).getByText("R-0030")).toBeTruthy();
+    expect(await within(table).findByText("R-0030")).toBeTruthy();
     expect(screen.getByText("Showing 1 of 1 rows.")).toBeTruthy();
     await expectNoAxeViolations(view.container);
 

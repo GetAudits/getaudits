@@ -106,17 +106,20 @@ def test_licence_seats_hold_one_row_per_tier(migrated_db):
             )
 
 
-def test_app_role_can_only_read_licence_seats(migrated_db):
+def test_app_role_sets_licence_seats_and_never_deletes_them(migrated_db):
+    """009 T18 (migration 0016): confirmed payments set seat limits, so the app adds and changes
+    them; a NULL limit means no limit, and nothing is deleted (Article 4)."""
     tenant = migrated_db.make_tenant()
     with migrated_db.app() as conn, conn.transaction():
         conn.execute(sql.SQL("SET LOCAL app.tenant_id = {}").format(sql.Literal(tenant)))
-        conn.execute("SELECT * FROM platform.licence_seats")
+        conn.execute(
+            "INSERT INTO platform.licence_seats (tenant_id, licence_type, seats)"
+            " VALUES (%s, 'FULL', 1)",
+            (tenant,),
+        )
+        conn.execute("UPDATE platform.licence_seats SET seats = NULL")
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
-            conn.execute(
-                "INSERT INTO platform.licence_seats (tenant_id, licence_type, seats)"
-                " VALUES (%s, 'FULL', 1)",
-                (tenant,),
-            )
+            conn.execute("DELETE FROM platform.licence_seats")
 
 
 def test_new_tenants_get_an_owner_role_and_policy(migrated_db):

@@ -25,7 +25,15 @@ def me(api, tenant, kind):
 def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
     a = seeded["a"]
     body = me(api, a, "admin")
-    assert set(body) == {"user", "tenant", "companies", "entitlement", "getStarted", "governance"}
+    assert set(body) == {
+        "user",
+        "tenant",
+        "companies",
+        "entitlement",
+        "getStarted",
+        "governance",
+        "billing",
+    }
     user = body["user"]
     assert user["id"] == a["users"]["admin"]["id"]
     assert user["licenseType"] == "FULL"
@@ -42,6 +50,7 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
         "roleNames",
         "tags",
         "hierarchyNodeId",
+        "isOwner",
     }
     assert body["tenant"] == {"id": a["tenant_id"], "name": "Demo tenant A", "code": a["code"]}
     assert sorted(c["id"] for c in body["companies"]) == sorted(a["companies"])

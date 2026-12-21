@@ -1,15 +1,18 @@
 """`GET /api/platform/me` (FR-001-11, AC-001-02)."""
 
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from getaudits_shared.auth import Claims, current_claims
 from getaudits_shared.entitlement import visible_company_ids
 
+from getaudits_platform.billing import read_only, read_plan, renewal_notice
 from getaudits_platform.context import request_context
 from getaudits_platform.entitlements import active_companies, load_roles
 from getaudits_platform.governance import me_fields, read_governance
 from getaudits_platform.routes.get_started import me_get_started
+from getaudits_platform.schemas.billing import MeBilling
 from getaudits_platform.schemas.governance import MeGovernance
 from getaudits_platform.schemas.me import (
     CompanyRef,
@@ -40,10 +43,12 @@ async def get_me(
         tenant = await ctx.cur.fetchone()
         companies = await active_companies(ctx.cur)
         governance = await read_governance(ctx.cur)
+        plan = await read_plan(ctx.cur)
     visible = set(
         visible_company_ids(ctx.access.entitlement, {c["id"]: c["location_ids"] for c in companies})
     )
     user = ctx.user
+    now = datetime.now(UTC)
     return MeResponse(
         user=MeUser(
             id=user["id"],
@@ -55,6 +60,7 @@ async def get_me(
             role_names=[r["name"] for r in roles],
             tags=list(user["tags"] or []),
             hierarchy_node_id=user["hierarchy_node_id"],
+            is_owner=bool(user["is_owner"]),
         ),
         tenant=MeTenant(id=tenant["id"], name=tenant["name"], code=tenant["code"]),
         companies=[
@@ -71,4 +77,12 @@ async def get_me(
         ),
         get_started=me_get_started(ctx.access, tenant),
         governance=MeGovernance(**me_fields(governance)),
+        billing=MeBilling(
+            expires_at=plan["expires_at"] if plan else None,
+            payment_state=plan["payment_state"] if plan else "ok",
+            read_only=read_only(plan["expires_at"] if plan else None, now),
+            notice=renewal_notice(
+                plan, owner=bool(user["is_owner"]), date_format=governance["date_format"], now=now
+            ),
+        ),
     )

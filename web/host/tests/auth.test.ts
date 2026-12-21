@@ -98,6 +98,8 @@ describe("helpers", () => {
       tenantId: me.tenant.id,
       licenceType: "FULL",
       governance: undefined,
+      owner: false,
+      billing: undefined,
     });
     expect(() => toSession(makeMe({ user: { ...me.user, licenseType: "ADMIN" } }))).toThrow(/ADMIN/);
     // 009 T15, T17: governance passes through to remotes unchanged.
@@ -110,5 +112,10 @@ describe("helpers", () => {
       dateFormat: "YYYY-MM-DD",
     } as const;
     expect(toSession(makeMe({ governance })).governance).toEqual(governance);
+    // 009 T19: the Owner flag and the renewal state pass through too.
+    const billing = { expiresAt: "2027-02-01T00:00:00Z", paymentState: "ok", readOnly: false, notice: "Your plan renews on 1 Feb 2027." } as const;
+    const owned = toSession(makeMe({ user: { ...me.user, isOwner: true }, billing }));
+    expect(owned.owner).toBe(true);
+    expect(owned.billing).toEqual(billing);
   });
 });

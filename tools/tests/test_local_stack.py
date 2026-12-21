@@ -42,6 +42,8 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
         assert users["e2e-b-auditor"] == seed["b"]["tenant_id"]
         # 008 T12: a third tenant that no other test touches, for the first sign in test.
         assert users["e2e-c-admin"] == seed["c"]["tenant_id"]
+        # 009 T19: a fourth for the billing spec, whose seat limit no other spec may meet.
+        assert users["e2e-d-owner"] == seed["d"]["tenant_id"]
         assert json.loads((tmp_path / "seed.json").read_text(encoding="utf-8")) == seed
         # Invitations from the fake identity start empty on every prepare (T17).
         assert (tmp_path / "invites.jsonl").read_text(encoding="utf-8") == ""
@@ -78,7 +80,7 @@ def test_prepare_builds_a_fresh_seeded_database(tmp_path: Path) -> None:
         # Running it again starts from scratch rather than adding a second seed.
         stack.prepare(ADMIN_URL, name, tmp_path)
         with psycopg.connect(stack.with_database(ADMIN_URL, name)) as conn:
-            assert conn.execute("SELECT count(*) FROM platform.tenants").fetchone() == (3,)
+            assert conn.execute("SELECT count(*) FROM platform.tenants").fetchone() == (4,)
             # No seeded tenant has finished get started (008 plan A7).
             assert conn.execute(
                 "SELECT count(*) FROM platform.tenants WHERE get_started_done_at IS NOT NULL"
@@ -108,6 +110,30 @@ def test_platform_environment_points_at_the_issuer_and_database() -> None:
     # 003 T17: the platform signs access grants with the stack's local key.
     assert env["GETAUDITS_ACCESS_SIGNER"] == "local"
     assert env["GETAUDITS_ACCESS_KEY_FILE"].endswith(stack.ACCESS_KEY)
+
+    # 009 T19: billing calls the fake Razorpay on this machine, with a catalogue that parses.
+    assert env["GETAUDITS_RAZORPAY_BASE_URL"] == f"http://127.0.0.1:{stack.RAZORPAY_PORT}/v1"
+    from getaudits_platform.billing import parse_catalogue
+
+    catalogue = parse_catalogue(env["GETAUDITS_BILLING_PLANS"])
+    assert catalogue.plan("standard") is not None
+
+
+def test_fake_razorpay_sends_signed_webhooks_to_the_platform() -> None:
+    args = stack.razorpay_args()
+    value = dict(zip(args[::2], args[1::2], strict=True))
+    assert value["--port"] == str(stack.RAZORPAY_PORT) == "8741"
+    assert value["--webhook-url"] == (
+        f"http://127.0.0.1:{stack.PLATFORM_PORT}/api/platform/billing/webhook"
+    )
+    env = stack.platform_env(ADMIN_URL, "getaudits_e2e")
+    assert value["--webhook-secret"] == env["GETAUDITS_RAZORPAY_WEBHOOK_SECRET"]
+    assert value["--key-id"] == env["GETAUDITS_RAZORPAY_KEY_ID"]
+    assert value["--key-secret"] == env["GETAUDITS_RAZORPAY_KEY_SECRET"]
+    assert value["--yearly-plans"] == "plan_local_std_y"
+    assert value["--prices"] == "plan_local_std_m=49900,plan_local_std_y=499000"
+    used = {stack.PUBLIC_PORT, *stack.CONSUMER_PORTS.values(), *stack.SWEEPER_PORTS.values()}
+    assert stack.RAZORPAY_PORT not in used
 
 
 def test_forms_environment_verifies_grants_from_the_platform() -> None:

@@ -8,6 +8,7 @@ from getaudits_shared.access_grant import Signer
 from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.db import make_pool
 from getaudits_shared.errors import install_error_handlers
+from getaudits_shared.mail import EmailTransport, transport_from_env
 from getaudits_shared.settings import BaseServiceSettings
 from psycopg_pool import AsyncConnectionPool
 
@@ -38,7 +39,15 @@ from getaudits_platform.routes import (
     users,
     workflow_picks,
 )
-from getaudits_platform.settings import gateway_keys_from, grant_signer_from, identity_from
+from getaudits_platform.routes import billing as billing_routes
+from getaudits_platform.settings import (
+    BillingSetup,
+    PlatformSettings,
+    billing_from,
+    gateway_keys_from,
+    grant_signer_from,
+    identity_from,
+)
 
 API_PREFIX = "/api/platform"
 
@@ -51,6 +60,9 @@ def create_app(
     identity: IdentityProvider | None = None,
     grant_signer: Signer | None = None,
     gateway_keys: GatewayKeys | None = None,
+    billing: BillingSetup | None = None,
+    mail: EmailTransport | None = None,
+    support_email: str | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -84,6 +96,12 @@ def create_app(
     app.state.gateway_keys = (
         gateway_keys if gateway_keys is not None else gateway_keys_from(settings)
     )
+    # 009 T18: Razorpay and the plan catalogue; email for Contact support (008 plan A5).
+    app.state.billing = billing if billing is not None else billing_from(settings)
+    app.state.mail = mail if mail is not None else (transport_from_env() if settings else None)
+    app.state.support_email = support_email or (
+        settings.support_email if isinstance(settings, PlatformSettings) else None
+    )
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -98,6 +116,7 @@ def create_app(
 
     router.include_router(me.router)
     router.include_router(get_started.router)
+    router.include_router(billing_routes.router)
     router.include_router(governance.router)
     router.include_router(audit_trail.router)
     router.include_router(companies.router)

@@ -102,7 +102,7 @@ describe("Departments", () => {
   it("lists departments with icon and tags, and filters by search and tag", async () => {
     const { platform, user, container } = setup();
     const table = await screen.findByRole("table", { name: "Departments" });
-    const row = within(table).getByText("Dept 1").closest("tr")!;
+    const row = (await within(table).findByText("Dept 1")).closest("tr")!;
     expect(within(row).getByRole("img", { name: "factory" })).toBeTruthy();
     expect(row.textContent).toContain("north");
     expect(await axe(container)).toHaveNoViolations();

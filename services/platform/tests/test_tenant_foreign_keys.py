@@ -28,6 +28,10 @@ TENANT_FKS: list[tuple[str, str, str]] = [
     ("associations", "company_id", "companies"),
     ("api_keys", "created_by", "users"),
     ("governance_settings", "updated_by", "users"),
+    ("subscriptions", "requested_by", "users"),
+    ("tenant_plans", "subscription_id", "subscriptions"),
+    ("tenant_plans", "updated_by", "users"),
+    ("billing_profiles", "updated_by", "users"),
 ]
 
 
