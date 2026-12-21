@@ -109,7 +109,8 @@ export function AuditTrailPage() {
   const exportCsv = async () => {
     setExporting(true);
     try {
-      await saveTrailCsv(apiClient, applied);
+      // The filters on screen, even inside the moment before they apply (CodeAnt on #417).
+      await saveTrailCsv(apiClient, filters);
     } catch (err) {
       toast.show({ message: problemOf(err).message, tone: "error" });
     } finally {
@@ -123,7 +124,7 @@ export function AuditTrailPage() {
         title="Audit trail"
         description="Every change people make across GetAudits, newest first. Nothing here can be changed or removed."
         actions={
-          <Button variant="secondary" loading={exporting} disabled={!data?.total} onClick={() => void exportCsv()}>
+          <Button variant="secondary" loading={exporting} disabled={!data?.total || rangeBackwards} onClick={() => void exportCsv()}>
             Export CSV
           </Button>
         }

@@ -237,6 +237,8 @@ describe("tenant date format (009 T17; FR-009-20)", () => {
 
   it("writes calendar dates without moving them across a day", () => {
     expect(formatDate("2027-01-06")).toBe("6 Jan 2027");
+    // Date-shaped but no calendar day: shown as given, never a thrown RangeError (CodeAnt on #417).
+    expect(formatDate("2027-13-01")).toBe("2027-13-01");
     expect(formatDate("2027-01-06", "DD/MM/YYYY")).toBe("06/01/2027");
     expect(formatDate("2027-01-06", "MM/DD/YYYY", "Pacific/Kiritimati")).toBe("01/06/2027");
     expect(formatDate("2027-01-06T23:30:00Z", "YYYY-MM-DD", "Asia/Kolkata")).toBe("2027-01-07");

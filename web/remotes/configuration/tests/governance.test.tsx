@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { ComponentType } from "react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AuditTrailPage } from "../src/governance/AuditTrailPage";
 import { trailQuery, words } from "../src/governance/governanceApi";
 import { GovernancePage } from "../src/governance/GovernancePage";
@@ -81,11 +81,13 @@ function fakePlatform() {
       return json(200, { modules: ["actions", "forms", "platform"], recordTypes: ["action", "checklist"], actions: ["close", "publish"] });
     }
     if (path === "/api/platform/users") {
-      const items = [
-        { id: hex(0xb), name: "Bea Auditor" },
-        { id: hex(0xa), name: "Ada Admin" },
-      ];
-      return json(200, { items, total: 2, totalPages: 1, page: 1, size: 100 });
+      // Two pages: Who must list everyone, not only the first page (CodeAnt on #417).
+      const page = Number(url.searchParams.get("page") ?? "1");
+      const items = page === 1 ? [{ id: hex(0xb), name: "Bea Auditor" }] : [{ id: hex(0xa), name: "Ada Admin" }];
+      return json(200, { items, total: 2, totalPages: 2, page, size: 100 });
+    }
+    if (path === "/api/platform/audit-trail/csv") {
+      return new Response("\ufeffWhen,Who\r\n", { status: 200, headers: { "Content-Type": "text/csv" } });
     }
     return problem(404, "not_found", `No fake route for ${method} ${path}`);
   }
@@ -188,6 +190,24 @@ describe("Audit trail page", () => {
     const after = platform.calls.filter((c) => c.path === "/api/platform/audit-trail" && c.query.get("to"));
     expect(after.length).toBe(0);
     expect(platform.calls.filter((c) => c.path === "/api/platform/audit-trail").length).toBeGreaterThanOrEqual(before);
+    expect((screen.getByRole("button", { name: "Export CSV" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("exports the filters on screen, even before they apply (CodeAnt on #417)", async () => {
+    // jsdom has no object URLs: stand them in for this test.
+    const created = vi.fn(() => "blob:trail");
+    Object.defineProperty(URL, "createObjectURL", { value: created, configurable: true });
+    Object.defineProperty(URL, "revokeObjectURL", { value: vi.fn(), configurable: true });
+    const { user, platform } = setup(AuditTrailPage);
+    await screen.findByRole("table", { name: "Audit trail" });
+    await user.type(screen.getByLabelText("Record"), "ACT");
+    await user.click(screen.getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => expect(platform.calls.some((c) => c.path === "/api/platform/audit-trail/csv")).toBe(true));
+    const csv = platform.calls.find((c) => c.path === "/api/platform/audit-trail/csv")!;
+    expect(csv.query.get("reference")).toBe("ACT");
+    expect(created).toHaveBeenCalled();
+    Reflect.deleteProperty(URL, "createObjectURL");
+    Reflect.deleteProperty(URL, "revokeObjectURL");
   });
 
   it("turns local days into an instant range and words codes", () => {

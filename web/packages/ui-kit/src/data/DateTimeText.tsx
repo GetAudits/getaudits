@@ -27,7 +27,8 @@ function partsOf(date: Date, options: Intl.DateTimeFormatOptions): Record<string
  */
 export function formatDate(value: string | Date, format: DateFormat = current, timeZone = "UTC"): string {
   const date = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : toDate(value);
-  if (!date) return String(value);
+  // A date-shaped value that is no calendar day (2027-13-01) is shown as given (CodeAnt on #417).
+  if (!date || Number.isNaN(date.getTime())) return String(value);
   const zone = /^\d{4}-\d{2}-\d{2}$/.test(String(value)) || !validZone(timeZone) ? "UTC" : timeZone;
   if (format === "D MMM YYYY") return new Intl.DateTimeFormat("en-GB", { timeZone: zone, day: "numeric", month: "short", year: "numeric" }).format(date);
   return ordered(partsOf(date, { timeZone: zone, day: "2-digit", month: "2-digit", year: "numeric" }), format);

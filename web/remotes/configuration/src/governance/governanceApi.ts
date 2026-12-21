@@ -74,9 +74,18 @@ export const listTrail = (client: Client, f: TrailFilters, page: number, size: n
 export const trailFacets = (client: Client, signal?: AbortSignal): Promise<TrailFacets> =>
   unwrap(trailFacetsApiPlatformAuditTrailFacetsGet({ client, signal }));
 
+// Every user, page by page, so anyone can be picked in Who (CodeAnt on #417); 100 pages of 100.
+const USER_PAGE = 100;
+const USER_PAGES = 100;
+
 export async function userOptions(client: Client, signal?: AbortSignal): Promise<{ value: string; label: string }[]> {
-  const page = await unwrap(listUsersApiPlatformUsersGet({ client, signal, query: { page: 1, size: 100 } }));
-  return page.items.map((u) => ({ value: u.id, label: u.name })).sort((a, b) => a.label.localeCompare(b.label));
+  const out: { value: string; label: string }[] = [];
+  for (let page = 1; page <= USER_PAGES; page++) {
+    const got = await unwrap(listUsersApiPlatformUsersGet({ client, signal, query: { page, size: USER_PAGE } }));
+    out.push(...got.items.map((u) => ({ value: u.id, label: u.name })));
+    if (page >= got.totalPages) break;
+  }
+  return out.sort((a, b) => a.label.localeCompare(b.label));
 }
 
 /** Saves the filtered trail as CSV; the service makes it safe for spreadsheets and logs it. */
