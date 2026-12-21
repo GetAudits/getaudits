@@ -1,7 +1,7 @@
 """Copilot service app (feature 010 T1; ADR-002, ADR-005; plan A3, A10).
 
 All routes sit under `/api/copilot` and take the Cognito token and the platform's access grant
-for this service. T1 serves health and `/me`; T2 adds the AI settings, later tasks the drafts,
+for this service. T1 serves health and `/me`; T2 the AI status and settings; later tasks the drafts,
 conversions, Copilot answers and insights.
 """
 
@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_copilot.model import ModelClient, client_for
+from getaudits_copilot.routes import settings as settings_routes
 from getaudits_copilot.settings import DEFAULT_MONTHLY_TOKENS, CopilotSettings
 
 API_PREFIX = "/api/copilot"
@@ -47,6 +48,7 @@ def create_app(
     clock: Callable[[], datetime] = utc_now,
     model: ModelClient | None = None,
     monthly_tokens: int | None = None,
+    ai_region: str | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -90,8 +92,12 @@ def create_app(
             )
         if monthly_tokens is None:
             monthly_tokens = settings.ai_monthly_tokens
+        if ai_region is None:
+            ai_region = settings.model_region()
     app.state.model = model
     app.state.monthly_tokens = monthly_tokens or DEFAULT_MONTHLY_TOKENS
+    # Shown in the AI notice; deployment configuration, never a literal (plan A2).
+    app.state.ai_region = ai_region or "not set"
     app.state.token_verifier = token_verifier
     app.state.grant_verifier = grant_verifier
 
@@ -110,5 +116,6 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
+    router.include_router(settings_routes.router)
     app.include_router(router)
     return app

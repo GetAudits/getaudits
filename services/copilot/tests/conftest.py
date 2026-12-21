@@ -152,6 +152,23 @@ class Api:
         }
 
 
+PROBE = "/api/copilot/test-probe"
+# A placeholder, not a real region: real ones are deployment configuration (infra test rule).
+AI_REGION = "zz-model-1"
+
+
+def add_probe(app) -> None:
+    """A test-only route that runs the checks every model route runs first (T2, T3)."""
+    from fastapi import Request
+    from getaudits_copilot.access import Context
+    from getaudits_copilot.guard import before_model
+
+    @app.post(PROBE)
+    async def probe(ctx: Context, request: Request) -> dict[str, bool]:
+        await before_model(ctx, request)
+        return {"ok": True}
+
+
 @pytest.fixture(scope="session")
 def model():
     from getaudits_copilot.model import ScriptedModelClient
@@ -186,7 +203,9 @@ def stack(migrated_db, fake_issuer, model):
         clock=lambda: NOW,
         model=model,
         monthly_tokens=10_000,
+        ai_region=AI_REGION,
     )
+    add_probe(app)
     options = {"backend_options": {"loop_factory": asyncio.SelectorEventLoop}}
     with TestClient(app, raise_server_exceptions=False, **options) as api_client:
         yield {"api": Api(api_client, fake_issuer, signer), "app": app}
