@@ -81,6 +81,8 @@ def action_out(row: dict[str, Any], assignees: list[dict[str, Any]], now: dateti
         duplicate_of=row["duplicate_of"],
         raised_by=row["raised_by"],
         raised_by_name=row["raised_by_name"],
+        schedule_id=row.get("schedule_id"),
+        scheduled_for=row.get("scheduled_for"),
         raised_at=row["raised_at"],
         assignees=[
             Assignee(user_id=a["user_id"], email=a["email"], name=a["name"]) for a in assignees

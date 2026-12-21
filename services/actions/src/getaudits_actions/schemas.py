@@ -379,7 +379,7 @@ class ActionOut(_Camel):
     number: str
     title: str
     description: str
-    source: Literal["audit", "ad_hoc", "automatic"]
+    source: Literal["audit", "ad_hoc", "automatic", "schedule"]
     status: ActionStatus
     overdue: bool
     archived: bool
@@ -424,6 +424,9 @@ class ActionOut(_Camel):
     reopened_count: int = 0
     # 009 T4 (FR-009-04): "pending" shows as Pending approval; none when no workflow held it.
     approval_status: Literal["none", "pending", "approved", "rejected"] = "none"
+    # 009 T23 (FR-009-30): the action schedule and due date that raised it.
+    schedule_id: str | None = None
+    scheduled_for: date | None = None
 
 
 class AbilitiesOut(_Camel):
@@ -658,3 +661,116 @@ class PublicActionOut(_Camel):
     evidence_requirements: list[str] | None = None
     resolution_requirements: list[str] | None = None
     may_request_extension: bool | None = None
+
+
+# Action schedules (009 T23; FR-009-29, FR-009-30).
+
+Weekday = Annotated[int, Field(ge=1, le=7)]
+Frequency = Literal["daily", "weekly", "monthly"]
+
+
+class ActionScheduleIn(_In):
+    """A schedule: what to raise, where, for whom and on which pattern (FR-009-29)."""
+
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+    description: Annotated[str, StringConstraints(max_length=4000)] = ""
+    configuration_id: Id
+    location_id: Id
+    # People in GetAudits; none routes each action by the assignee rules (FR-009-30).
+    assignee_ids: Annotated[list[Id], Field(max_length=20)] = Field(default_factory=list)
+    priority_id: Annotated[str, StringConstraints(max_length=64)] | None = None
+    frequency: Frequency
+    # ISO weekdays, 1 Monday to 7 Sunday, for weekly.
+    weekdays: Annotated[list[Weekday], Field(max_length=7)] = Field(default_factory=list)
+    # The day of the month for monthly; a short month uses its last day.
+    month_day: Annotated[int, Field(ge=1, le=31)] | None = None
+    start_date: date
+    end_date: date | None = None
+    # How many days before the due date the action is raised.
+    lead_days: Annotated[int, Field(ge=0, le=30)] = 0
+
+    @model_validator(mode="after")
+    def _pattern(self) -> "ActionScheduleIn":
+        if self.frequency == "weekly" and not self.weekdays:
+            raise ValueError("Choose at least one day of the week")
+        if self.frequency == "monthly" and self.month_day is None:
+            raise ValueError("Choose the day of the month")
+        if self.end_date is not None and self.end_date < self.start_date:
+            raise ValueError("The end date must be on or after the start date")
+        self.weekdays = sorted(set(self.weekdays)) if self.frequency == "weekly" else []
+        if self.frequency != "monthly":
+            self.month_day = None
+        self.assignee_ids = _unique(self.assignee_ids, "Assignees")
+        return self
+
+
+class ScheduleAssignee(_Camel):
+    id: str
+    name: str
+
+
+class ActionScheduleOut(_Camel):
+    id: str
+    title: str
+    description: str
+    configuration_id: str
+    configuration_name: str
+    action_type: str
+    company_id: str
+    company_name: str
+    location_id: str
+    location_name: str
+    time_zone: str
+    assignees: list[ScheduleAssignee]
+    priority_id: str | None
+    priority_label: str | None
+    frequency: Frequency
+    weekdays: list[int]
+    month_day: int | None
+    start_date: date
+    end_date: date | None
+    lead_days: int
+    #: The pattern in words, for example "Weekly on Mon, Thu".
+    pattern: str
+    #: The next due date at the location, from today; none once the schedule has ended.
+    next_due: date | None
+    status: Literal["active", "archived"]
+    raised_count: int
+    last_raised_for: date | None
+    created_by_name: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class ScheduleOccurrence(_Camel):
+    """One due date of a schedule, raised or still to come (the calendar, FR-009-29)."""
+
+    schedule_id: str
+    title: str
+    location_name: str
+    due_date: date
+    action_id: str | None = None
+    action_number: str | None = None
+    action_status: str | None = None
+    #: Why no action was raised for a past due date, when none was.
+    skipped: str | None = None
+
+
+class ScheduleCalendarOut(_Camel):
+    from_date: date
+    to_date: date
+    items: list[ScheduleOccurrence]
+
+
+class ScheduleSummaryOut(_Camel):
+    """Counts for the summary view (FR-009-29)."""
+
+    active: int
+    archived: int
+    daily: int
+    weekly: int
+    monthly: int
+    due_next_7_days: int
+    raised_last_30_days: int
+    open_from_schedules: int
+    overdue_from_schedules: int

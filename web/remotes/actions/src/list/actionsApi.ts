@@ -34,6 +34,7 @@ export const SOURCE_LABEL: Record<Source, string> = {
   audit: "Audit",
   ad_hoc: "Ad hoc",
   automatic: "Automatic",
+  schedule: "Schedule",
 };
 
 export const ASSIGNMENT_LABEL = { all: "All", mine: "Assigned to me", raised: "Raised by me" } as const;

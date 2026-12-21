@@ -35,6 +35,7 @@ from getaudits_actions.routes import (
     extensions,
     lifecycle,
     public,
+    schedules,
 )
 from getaudits_actions.routes import list as list_routes
 from getaudits_actions.settings import ActionsSettings
@@ -152,6 +153,7 @@ def create_app(
     router.include_router(public.router)
     router.include_router(configurations.router)
     router.include_router(assignee_rules.router)
+    router.include_router(schedules.router)
     router.include_router(saved_views.make_router("actions", ("actions",), actions_context, VIEW))
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(local_router)

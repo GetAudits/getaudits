@@ -374,11 +374,35 @@
             "title": "Revision",
             "type": "integer"
           },
+          "scheduleId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduleid"
+          },
+          "scheduledFor": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduledfor"
+          },
           "source": {
             "enum": [
               "audit",
               "ad_hoc",
-              "automatic"
+              "automatic",
+              "schedule"
             ],
             "title": "Source",
             "type": "string"
@@ -506,6 +530,328 @@
           "updatedAt"
         ],
         "title": "ActionOut",
+        "type": "object"
+      },
+      "ActionScheduleIn": {
+        "additionalProperties": false,
+        "description": "A schedule: what to raise, where, for whom and on which pattern (FR-009-29).",
+        "properties": {
+          "assigneeIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Assigneeids",
+            "type": "array"
+          },
+          "configurationId": {
+            "title": "Configurationid",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Description",
+            "type": "string"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "frequency": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "leadDays": {
+            "default": 0,
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Leaddays",
+            "type": "integer"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "monthDay": {
+            "anyOf": [
+              {
+                "maximum": 31.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthday"
+          },
+          "priorityId": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priorityid"
+          },
+          "startDate": {
+            "format": "date",
+            "title": "Startdate",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "maximum": 7.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "configurationId",
+          "locationId",
+          "frequency",
+          "startDate"
+        ],
+        "title": "ActionScheduleIn",
+        "type": "object"
+      },
+      "ActionScheduleOut": {
+        "properties": {
+          "actionType": {
+            "title": "Actiontype",
+            "type": "string"
+          },
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleAssignee"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "companyId": {
+            "title": "Companyid",
+            "type": "string"
+          },
+          "companyName": {
+            "title": "Companyname",
+            "type": "string"
+          },
+          "configurationId": {
+            "title": "Configurationid",
+            "type": "string"
+          },
+          "configurationName": {
+            "title": "Configurationname",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdByName": {
+            "title": "Createdbyname",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "frequency": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lastRaisedFor": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastraisedfor"
+          },
+          "leadDays": {
+            "title": "Leaddays",
+            "type": "integer"
+          },
+          "locationId": {
+            "title": "Locationid",
+            "type": "string"
+          },
+          "locationName": {
+            "title": "Locationname",
+            "type": "string"
+          },
+          "monthDay": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthday"
+          },
+          "nextDue": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextdue"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          },
+          "priorityId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priorityid"
+          },
+          "priorityLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prioritylabel"
+          },
+          "raisedCount": {
+            "title": "Raisedcount",
+            "type": "integer"
+          },
+          "startDate": {
+            "format": "date",
+            "title": "Startdate",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "timeZone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "configurationId",
+          "configurationName",
+          "actionType",
+          "companyId",
+          "companyName",
+          "locationId",
+          "locationName",
+          "timeZone",
+          "assignees",
+          "priorityId",
+          "priorityLabel",
+          "frequency",
+          "weekdays",
+          "monthDay",
+          "startDate",
+          "endDate",
+          "leadDays",
+          "pattern",
+          "nextDue",
+          "status",
+          "raisedCount",
+          "lastRaisedFor",
+          "createdByName",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "ActionScheduleOut",
         "type": "object"
       },
       "ActivityOut": {
@@ -1690,6 +2036,42 @@
         "title": "Page[ActionOut]",
         "type": "object"
       },
+      "Page_ActionScheduleOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActionScheduleOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[ActionScheduleOut]",
+        "type": "object"
+      },
       "Page_ActivityOut_": {
         "properties": {
           "items": {
@@ -2530,6 +2912,180 @@
         "title": "RuleOut",
         "type": "object"
       },
+      "ScheduleAssignee": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ScheduleAssignee",
+        "type": "object"
+      },
+      "ScheduleCalendarOut": {
+        "properties": {
+          "fromDate": {
+            "format": "date",
+            "title": "Fromdate",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleOccurrence"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "toDate": {
+            "format": "date",
+            "title": "Todate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromDate",
+          "toDate",
+          "items"
+        ],
+        "title": "ScheduleCalendarOut",
+        "type": "object"
+      },
+      "ScheduleOccurrence": {
+        "description": "One due date of a schedule, raised or still to come (the calendar, FR-009-29).",
+        "properties": {
+          "actionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actionid"
+          },
+          "actionNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actionnumber"
+          },
+          "actionStatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actionstatus"
+          },
+          "dueDate": {
+            "format": "date",
+            "title": "Duedate",
+            "type": "string"
+          },
+          "locationName": {
+            "title": "Locationname",
+            "type": "string"
+          },
+          "scheduleId": {
+            "title": "Scheduleid",
+            "type": "string"
+          },
+          "skipped": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skipped"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduleId",
+          "title",
+          "locationName",
+          "dueDate"
+        ],
+        "title": "ScheduleOccurrence",
+        "type": "object"
+      },
+      "ScheduleSummaryOut": {
+        "description": "Counts for the summary view (FR-009-29).",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "archived": {
+            "title": "Archived",
+            "type": "integer"
+          },
+          "daily": {
+            "title": "Daily",
+            "type": "integer"
+          },
+          "dueNext7Days": {
+            "title": "Duenext7Days",
+            "type": "integer"
+          },
+          "monthly": {
+            "title": "Monthly",
+            "type": "integer"
+          },
+          "openFromSchedules": {
+            "title": "Openfromschedules",
+            "type": "integer"
+          },
+          "overdueFromSchedules": {
+            "title": "Overduefromschedules",
+            "type": "integer"
+          },
+          "raisedLast30Days": {
+            "title": "Raisedlast30Days",
+            "type": "integer"
+          },
+          "weekly": {
+            "title": "Weekly",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "archived",
+          "daily",
+          "weekly",
+          "monthly",
+          "dueNext7Days",
+          "raisedLast30Days",
+          "openFromSchedules",
+          "overdueFromSchedules"
+        ],
+        "title": "ScheduleSummaryOut",
+        "type": "object"
+      },
       "SessionIn": {
         "additionalProperties": false,
         "properties": {
@@ -2904,6 +3460,429 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/actions/action-schedules": {
+      "get": {
+        "operationId": "list_schedules_api_actions_action_schedules_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locationId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Locationid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "frequency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "daily",
+                    "weekly",
+                    "monthly"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Frequency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActionScheduleOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List action schedules",
+        "tags": [
+          "action schedules"
+        ]
+      },
+      "post": {
+        "operationId": "create_schedule_api_actions_action_schedules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add an action schedule",
+        "tags": [
+          "action schedules"
+        ]
+      }
+    },
+    "/api/actions/action-schedules/calendar": {
+      "get": {
+        "operationId": "schedule_calendar_api_actions_action_schedules_calendar_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locationId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Locationid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleCalendarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Due dates in a period: raised ones with their action, and those to come",
+        "tags": [
+          "action schedules"
+        ]
+      }
+    },
+    "/api/actions/action-schedules/summary": {
+      "get": {
+        "operationId": "summary_api_actions_action_schedules_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Counts for the summary view",
+        "tags": [
+          "action schedules"
+        ]
+      }
+    },
+    "/api/actions/action-schedules/{schedule_id}": {
+      "get": {
+        "operationId": "get_schedule_api_actions_action_schedules__schedule_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One action schedule",
+        "tags": [
+          "action schedules"
+        ]
+      },
+      "put": {
+        "operationId": "update_schedule_api_actions_action_schedules__schedule_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change an action schedule",
+        "tags": [
+          "action schedules"
+        ]
+      }
+    },
+    "/api/actions/action-schedules/{schedule_id}/archive": {
+      "post": {
+        "operationId": "archive_schedule_api_actions_action_schedules__schedule_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive: no more actions are raised; those raised stay",
+        "tags": [
+          "action schedules"
+        ]
+      }
+    },
+    "/api/actions/action-schedules/{schedule_id}/restore": {
+      "post": {
+        "operationId": "restore_schedule_api_actions_action_schedules__schedule_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore: actions are raised again from the next due date",
+        "tags": [
+          "action schedules"
+        ]
+      }
+    },
     "/api/actions/actions": {
       "get": {
         "operationId": "list_actions_api_actions_actions_get",
@@ -3058,7 +4037,8 @@
                     "enum": [
                       "audit",
                       "ad_hoc",
-                      "automatic"
+                      "automatic",
+                      "schedule"
                     ],
                     "type": "string"
                   },
@@ -3606,7 +4586,8 @@
                     "enum": [
                       "audit",
                       "ad_hoc",
-                      "automatic"
+                      "automatic",
+                      "schedule"
                     ],
                     "type": "string"
                   },
@@ -4085,7 +5066,8 @@
                     "enum": [
                       "audit",
                       "ad_hoc",
-                      "automatic"
+                      "automatic",
+                      "schedule"
                     ],
                     "type": "string"
                   },

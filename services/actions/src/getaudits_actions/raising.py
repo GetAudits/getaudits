@@ -71,13 +71,16 @@ class Actor:
 
 @dataclass
 class Draft:
-    source: str  # audit, ad_hoc or automatic
+    source: str  # audit, ad_hoc, automatic or schedule
     title: str
     description: str = ""
     priority_id: str | None = None
     due_at: datetime | None = None
     assignees: list[Assignee] | None = None  # None: take them from the matching rule
     custom_fields: dict[str, Any] = field(default_factory=dict)
+    # 009 T23: the schedule and due date an action schedule raised this for.
+    schedule_id: str | None = None
+    scheduled_for: date | None = None
 
 
 @dataclass
@@ -362,9 +365,9 @@ async def raise_action(
         " priority_label, priority_colour, due_at, time_zone, company_id, company_name,"
         " location_id, location_name, checklist_id, checklist_name, version_id, department_ids,"
         " audit_id, report_no, audit_date, question_id, question_text, repeat_of, duplicate_of,"
-        " raised_by, raised_by_name, raised_at, custom_fields)"
+        " raised_by, raised_by_name, raised_at, custom_fields, schedule_id, scheduled_for)"
         " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
-        " %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *",
+        " %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *",
         (
             action_id,
             tenant_id,
@@ -399,6 +402,8 @@ async def raise_action(
             actor.name,
             now,
             Jsonb(custom),
+            draft.schedule_id,
+            draft.scheduled_for,
         ),
     )
     row = await cur.fetchone()
@@ -422,6 +427,9 @@ async def raise_action(
         "duplicateOf": duplicate_of,
         "configurationVersion": configuration["version"],
     }
+    if draft.schedule_id:
+        after["scheduleId"] = draft.schedule_id
+        after["scheduledFor"] = draft.scheduled_for.isoformat() if draft.scheduled_for else None
     if problems.notes:
         after["leftOut"] = problems.notes
     await write_activity(

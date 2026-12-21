@@ -82,7 +82,9 @@ def action_filters(
     number: Annotated[str | None, Query(max_length=20)] = None,
     report_no: Annotated[str | None, Query(alias="reportNo", max_length=50)] = None,
     action_type: Annotated[list[str] | None, Query(alias="actionType")] = None,
-    source: Annotated[list[Literal["audit", "ad_hoc", "automatic"]] | None, Query()] = None,
+    source: Annotated[
+        list[Literal["audit", "ad_hoc", "automatic", "schedule"]] | None, Query()
+    ] = None,
     company_id: Annotated[list[str] | None, Query(alias="companyId")] = None,
     checklist_id: Annotated[list[str] | None, Query(alias="checklistId")] = None,
     question_id: Annotated[list[str] | None, Query(alias="questionId")] = None,
