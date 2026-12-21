@@ -14,7 +14,9 @@ from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Request
+from getaudits_shared import outbox
 from getaudits_shared.activity import write_activity
+from getaudits_shared.ai import SETTING_CHANGED
 from getaudits_shared.errors import ApiError
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
@@ -195,5 +197,18 @@ async def put_ai_settings(body: AiSettingsIn, ctx: Context, request: Request) ->
         after=after,
         request_id=ctx.request_id,
         schema="copilot",
+    )
+    # Platform keeps the switch for `/me` (T9, FR-010-02), in the same transaction.
+    await outbox.enqueue(
+        ctx.cur,
+        "copilot",
+        SETTING_CHANGED,
+        {
+            "enabled": body.enabled,
+            "notice_version": notice.VERSION if body.enabled else None,
+            "changed_at": ctx.now.isoformat(),
+        },
+        producer="copilot",
+        at=ctx.now,
     )
     return await _settings_out(ctx, request)

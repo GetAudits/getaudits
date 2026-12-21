@@ -5,7 +5,9 @@ and on data handling quotes only what the AWS documentation states (research R4,
 wording gets a new version; an administrator accepts the version shown to them.
 """
 
-VERSION = "1"
+from getaudits_shared.ai import NOTICE_VERSION
+
+VERSION = NOTICE_VERSION
 
 
 def notice_text(region: str) -> list[str]:

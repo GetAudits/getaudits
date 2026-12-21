@@ -126,7 +126,9 @@ def test_the_platform_takes_the_audit_trail_feed():
     """009 T16 (plan A11): every module's activity log rows reach the platform's audit trail."""
     _event("activity.recorded")
     assert consumers_of("activity.recorded") == ("platform",)
-    assert kinds_for("platform") == ["activity.recorded"]
+    # 010 T9 (FR-010-02): and the AI switch, so `/me` hides Copilot while AI is off.
+    assert kinds_for("platform") == ["activity.recorded", "ai.setting_changed"]
+    assert consumers_of("ai.setting_changed") == ("platform",)
     assert "platform" in SERVICES
 
 

@@ -63,6 +63,9 @@ ROUTES: dict[str, tuple[str, ...]] = {
     # 010 T3 (FR-010-04, plan A9): 80 percent of a tenant's monthly AI allowance is used; the
     # administrator who turned AI on is told once that month.
     "ai.allowance_warning": ("notifications",),
+    # 010 T9 (FR-010-02): AI turned on or off for a tenant; platform keeps the switch so `/me`
+    # leaves the Copilot menu item and the AI entry points out while AI is off.
+    "ai.setting_changed": ("platform",),
     # Every service's activity log entry, to the platform's audit trail (group 4).
     "activity.recorded": ("platform",),
 }

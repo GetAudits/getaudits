@@ -15,7 +15,7 @@ export default defineConfig({
     federation({
       name: "forms",
       filename: "remoteEntry.js",
-      exposes: { "./App": "./src/App.tsx" },
+      exposes: { "./App": "./src/App.tsx", "./UseAiDraft": "./src/ai/UseAiDraft.tsx" },
       manifest: true,
       shared: {
         react: hostProvided,

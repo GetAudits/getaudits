@@ -1,0 +1,11 @@
+{
+  "name": "copilot",
+  "label": "Copilot",
+  "path": "copilot",
+  "requires": {
+    "anyFeature": [
+      "feat:copilot",
+      "feat:ai_settings"
+    ]
+  }
+}

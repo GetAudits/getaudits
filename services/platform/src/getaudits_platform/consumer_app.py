@@ -4,6 +4,9 @@ An SQS event source delivers `activity.recorded` from every module service's out
 applied once (the shared inbox, `platform.inbox`) in the event's tenant transaction and stored in
 `platform.audit_trail`. A row already stored (the same module and log row) is left as it is.
 
+It also keeps the tenant's AI switch from copilot's `ai.setting_changed` (010 T9; FR-010-02):
+the latest change by the time it was made wins, so a late delivery never turns AI back.
+
     uvicorn getaudits_platform.consumer_app:app
         GETAUDITS_DATABASE_URL            the platform_app connection
 """
@@ -14,6 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from fastapi import FastAPI
+from getaudits_shared.ai import SETTING_CHANGED
 from getaudits_shared.consumer import create_consumer_app
 from getaudits_shared.events import Event
 from getaudits_shared.trail import KIND, TRAIL_COLUMNS
@@ -57,8 +61,26 @@ async def apply_recorded(cur: AsyncCursor, event: Event) -> None:
     )
 
 
+async def apply_ai_setting(cur: AsyncCursor, event: Event) -> None:
+    data = event.data
+    enabled = data.get("enabled") is True
+    version = _text(data, "notice_version", 20) if enabled else None
+    if enabled and not version:
+        raise ValueError("an AI switch turned on names the notice accepted")
+    await cur.execute(
+        "INSERT INTO platform.ai_switch (tenant_id, enabled, notice_version, changed_at)"
+        " VALUES (%s, %s, %s, %s) ON CONFLICT (tenant_id) DO UPDATE SET"
+        " enabled = EXCLUDED.enabled, notice_version = EXCLUDED.notice_version,"
+        " changed_at = EXCLUDED.changed_at"
+        " WHERE platform.ai_switch.changed_at <= EXCLUDED.changed_at",
+        (event.tenant_id, enabled, version, _at(data.get("changed_at"), event.at)),
+    )
+
+
 def create_platform_consumer_app(**kwargs: Any) -> FastAPI:
-    return create_consumer_app("platform", {KIND: apply_recorded}, **kwargs)
+    return create_consumer_app(
+        "platform", {KIND: apply_recorded, SETTING_CHANGED: apply_ai_setting}, **kwargs
+    )
 
 
 app = create_platform_consumer_app()
