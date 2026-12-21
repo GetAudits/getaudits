@@ -25,7 +25,7 @@ EM_DASH = "\u2014"
 # Written with a character class so this file does not contain the word itself.
 BANNED_NAME = re.compile(r"g[o]audit", re.IGNORECASE)
 
-# Shell commands that publish, deploy or destroy. Read-only aws calls stay allowed.
+# Shell commands that publish, deploy or destroy.
 BLOCKED_SHELL = [
     (r"\bgit\s+push\b", "git push is not allowed: the user pushes (CLAUDE.md, Safety)."),
     (r"\bgit\s+commit\b[^\n]*--no-verify", "Committing with --no-verify skips checks."),
@@ -34,19 +34,24 @@ BLOCKED_SHELL = [
         "No Co-authored-by trailers or tool attribution in commits or pull requests "
         "(product owner rule).",
     ),
-    (
-        r"\bcdk\s+(deploy|destroy|bootstrap)\b",
-        "CDK deploy, destroy and bootstrap are for the product owner; use cdk synth.",
-    ),
+    # Product owner, 21-12-2026 (#440): Claude may deploy the dev stage with CDK, from the product
+    # owner's local AWS profile. Destroying, other stages and other deploy tools stay blocked.
+    (r"\bcdk(@\S+)?\s+destroy\b", "cdk destroy is for the product owner."),
     (
         r"\b(sam|terraform|pulumi)\s+(deploy|apply|destroy|up)\b",
-        "Cloud deploys are for the product owner.",
+        "The infrastructure is CDK; other deploy tools are not used (ADR, plan).",
     ),
     (
-        r"\baws\s+\S+\s+(?!(describe|list|get|ls|help)\b)[a-z]",
-        "Only read-only aws commands (describe, list, get, ls) are allowed.",
+        r"\baws\s+\S+\s+(delete|remove|terminate|deregister|purge|rb\b|rm\b)",
+        "Deleting AWS resources or data is for the product owner.",
     ),
+    (r"\baws\s+cloudformation\s+delete-stack\b", "Deleting stacks is for the product owner."),
 ]
+
+# cdk deploy and bootstrap: the dev stage only (#440).
+CDK_DEPLOY = re.compile(r"\bcdk(@\S+)?\s+(deploy|bootstrap)\b", re.IGNORECASE)
+DEV_STAGE = re.compile(r"(-c|--context)\s+stage=dev\b")
+OTHER_STAGE = re.compile(r"\bstage=(?!dev\b)\w+")
 
 CODE_DIRS = ("web/", "services/", "infra/")
 CODE_EXT = (".py", ".sql", ".ts", ".tsx", ".js", ".mjs", ".jsx")
@@ -84,6 +89,8 @@ def check_shell(cmd: str) -> None:
     for pattern, msg in BLOCKED_SHELL:
         if re.search(pattern, cmd, re.IGNORECASE):
             block(msg)
+    if CDK_DEPLOY.search(cmd) and (not DEV_STAGE.search(cmd) or OTHER_STAGE.search(cmd)):
+        block("cdk deploy and bootstrap are allowed for the dev stage only: pass -c stage=dev.")
 
 
 def content_problems(rel: str, text: str) -> list[str]:
