@@ -290,6 +290,20 @@ def test_readme_has_the_get_started_section(text: str) -> None:
     assert text in README
 
 
+def test_screen_coverage_marks_the_copilot_screens_built() -> None:
+    """010 T14."""
+    coverage = (ROOT / "specs" / "screen-coverage.md").read_text(encoding="utf-8")
+    rows = coverage.split("## Copilot and AI (010)", 1)[1].split("\n## ", 1)[0]
+    table = [line for line in rows.splitlines() if line.startswith("| ") and "---" not in line]
+    screens = table[1:]
+    names = [row.split("|")[1].strip() for row in screens]
+    for name in ("Copilot (AI assistant)", "Create with AI", "Convert document"):
+        assert name in names
+    assert any(n.startswith("AI insights") for n in names)
+    for row in screens:
+        assert "| Built" in row, row
+
+
 def test_screen_coverage_marks_the_get_started_screens_built() -> None:
     coverage = (ROOT / "specs" / "screen-coverage.md").read_text(encoding="utf-8")
     rows = coverage.split("## Get started and templates (008)", 1)[1].split("\n## ", 1)[0]

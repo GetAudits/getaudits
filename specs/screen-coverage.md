@@ -91,13 +91,23 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Configuration health | demo | 009 T12, T13 | Built (checks with status and fix links; e2e `management.spec.ts`) |
 | API and webhooks | demo | webhooks 009 T25, T26; API keys and the public API 011 | Built (webhooks with signed delivery, retries, pause, delivery log and secret rotation; e2e `schedules-webhooks.spec.ts`; API keys and public API in 011) |
 
+## Copilot and AI (010)
+
+| Screen | Recordings | Feature | Status |
+|---|---|---|---|
+| Copilot (AI assistant) | live | 010 T7 to T9, T13 | Built (answers streamed into an announced log, figures linked to Analytics, conversations kept 90 days, checklist draft cards; e2e `copilot.spec.ts`) |
+| AI settings | none (010 spec: the only way to turn AI on) | 010 T2, T3, T9 | Built (notice accepted by an administrator, on and off, the month's usage; e2e `copilot.spec.ts`) |
+| Create with AI | live (forms library tile, 003 spec) | 010 T4, T5, T11, T13 | Built (draft in preview, Use this draft, AI draft label until the first saved edit; e2e `copilot.spec.ts`) |
+| Convert document | live (forms library tile, 003 spec) | 010 T6, T11 | Built (PDF, Word or photos, unreadable items listed with their page, files deleted within a day) |
+| AI insights tab on the management view | none (009 spec Q7) | 010 T12 | Built (three to five observations with figures and links, kept for the day, 5 refreshes a day) |
+
 ## Not yet assigned in product.md
 
 These screens are recorded but had no feature before this check. Each is placed above with the recommended feature; the feature's spec must include it.
 
 | Screen | Recording | Placed in |
 |---|---|---|
-| Copilot (AI assistant) | live | 010 Copilot and AI drafting on Amazon Bedrock ([spec](features/010-copilot/spec.md), specified) (product owner, 20-12-2026; 007 spec Q2); AI output labelled as a draft |
+| Copilot (AI assistant) | live | 010 Copilot and AI drafting on Amazon Bedrock ([spec](features/010-copilot/spec.md), built: see Copilot and AI above) (product owner, 20-12-2026; 007 spec Q2); AI output labelled as a draft |
 | Verify it's you | demo | 006 T11, T16 (the third-party assignee code) |
 | Group audit, person seen | admin | 009 |
 | Audit trail (tenant-wide) | admin | 009 |
