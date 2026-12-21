@@ -98,6 +98,48 @@ describe("management view", () => {
     expect(await screen.findByText(/^Showing 1 of 6,200 locations, in name order\./)).toBeTruthy();
   });
 
+  it("names the metric in each difference column header (CodeAnt on #413)", async () => {
+    setup("/analytics/management?tab=benchmarking");
+    const table = await screen.findByRole("table", { name: "Each location against all locations and its region" });
+    for (const name of ["Average score against all", "Average score against region", "Failure rate against all", "Closed on time against all"]) {
+      expect(within(table).getByRole("columnheader", { name })).toBeTruthy();
+    }
+    expect(within(table).queryByRole("columnheader", { name: "Against all" })).toBeNull();
+  });
+
+  it("words a one day average in the singular (CodeAnt on #413)", async () => {
+    const fake = fakeAnalytics();
+    const apiClient = {
+      fetch: async (path: string, init?: RequestInit) => {
+        const res = await fake.apiClient.fetch(path, init);
+        if (!path.includes("/management/contracts")) return res;
+        const body = (await res.json()) as { items: Record<string, unknown>[] };
+        const items = body.items.map((r, i) => (i === 0 ? { ...r, averageDaysToClose: 1 } : r));
+        return new Response(JSON.stringify({ ...body, items }), { status: 200, headers: { "Content-Type": "application/json" } });
+      },
+    };
+    setup("/analytics/management?tab=contracts", REQUIRED_FEATURES, apiClient);
+    const table = await screen.findByRole("table");
+    const row = within(table).getByRole("row", { name: /fixit.example/ });
+    expect(row.textContent).toContain("1 day");
+    expect(row.textContent).not.toContain("1 days");
+  });
+
+  it("explains empty action figures on the drill down (CodeAnt on #413)", async () => {
+    const fake = fakeAnalytics();
+    const apiClient = {
+      fetch: async (path: string, init?: RequestInit) => {
+        const res = await fake.apiClient.fetch(path, init);
+        if (!path.includes("/locations")) return res;
+        const body = (await res.json()) as { items: Record<string, unknown>[] };
+        const items = body.items.map((r) => ({ ...r, overdueActions: null, repeatFailures: null }));
+        return new Response(JSON.stringify({ ...body, items }), { status: 200, headers: { "Content-Type": "application/json" } });
+      },
+    };
+    setup(`/analytics/management/managers/${hex(70)}`, REQUIRED_FEATURES, apiClient);
+    expect(await screen.findByText("Action figures need access to Actions.")).toBeTruthy();
+  });
+
   it("is only for Full licences, and the menu hides it from others", async () => {
     setup("/analytics/management", VIEW_ONLY);
     expect(await screen.findByText("Only Full licences can see the management view")).toBeTruthy();

@@ -58,6 +58,7 @@ When migrating a recorded grant, pick the lowest level that holds every migrated
 | Workflows | none (new in GetAudits) | `feat:workflows` | `workflow:portal:view`, `workflow:portal:create`, `workflow:portal:edit`, `workflow:portal:archive` | In progress (feature 009; Full only: set up approval workflows) |
 | Approvals | none (new in GetAudits) | `feat:approvals` | `approval:portal:view`, `approval:portal:create`, `approval:portal:edit`, `approval:portal:archive` | In progress (feature 009; Full and Lite decide approvals a level names them on, Guest off) |
 | Media gallery | none (new in GetAudits) | `feat:media` | `media:portal:view`, `media:portal:create`, `media:portal:edit`, `media:portal:archive` | In progress (feature 009; Full browse and make media reports, Lite browse, Guest off) |
+| Governance | none (part of the recorded `settings` screen) | `feat:governance` | `governance:portal:view`, `governance:portal:create`, `governance:portal:edit`, `governance:portal:archive` | In progress (feature 009; Full only: view reads the settings, edit saves and resets them) |
 | API keys | none (new in GetAudits) | `feat:api_keys` | `api_key:portal:view`, `api_key:portal:create`, `api_key:portal:edit`, `api_key:portal:archive` | Built (feature 011; Full only: view lists keys, create makes one, edit rotates, archive revokes) |
 | Settings | `settings` | `feat:settings` | `setting:portal:view`, `setting:portal:create`, `setting:portal:edit`, `setting:portal:archive` | Coming soon |
 

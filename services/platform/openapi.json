@@ -1469,6 +1469,152 @@
         "title": "GetStartedOut",
         "type": "object"
       },
+      "GovernanceIn": {
+        "properties": {
+          "accuracy": {
+            "enum": [
+              "standard",
+              "strict"
+            ],
+            "title": "Accuracy",
+            "type": "string"
+          },
+          "captureAtCompletion": {
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "title": "Captureatcompletion",
+            "type": "string"
+          },
+          "captureAtStart": {
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "title": "Captureatstart",
+            "type": "string"
+          },
+          "dateFormat": {
+            "enum": [
+              "D MMM YYYY",
+              "DD/MM/YYYY",
+              "MM/DD/YYYY",
+              "YYYY-MM-DD"
+            ],
+            "title": "Dateformat",
+            "type": "string"
+          },
+          "galleryPhotoDetails": {
+            "title": "Galleryphotodetails",
+            "type": "boolean"
+          },
+          "stampPhotos": {
+            "title": "Stampphotos",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "captureAtStart",
+          "captureAtCompletion",
+          "stampPhotos",
+          "galleryPhotoDetails",
+          "accuracy",
+          "dateFormat"
+        ],
+        "title": "GovernanceIn",
+        "type": "object"
+      },
+      "GovernanceOut": {
+        "properties": {
+          "accuracy": {
+            "enum": [
+              "standard",
+              "strict"
+            ],
+            "title": "Accuracy",
+            "type": "string"
+          },
+          "accuracyMeters": {
+            "title": "Accuracymeters",
+            "type": "integer"
+          },
+          "captureAtCompletion": {
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "title": "Captureatcompletion",
+            "type": "string"
+          },
+          "captureAtStart": {
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "title": "Captureatstart",
+            "type": "string"
+          },
+          "dateFormat": {
+            "enum": [
+              "D MMM YYYY",
+              "DD/MM/YYYY",
+              "MM/DD/YYYY",
+              "YYYY-MM-DD"
+            ],
+            "title": "Dateformat",
+            "type": "string"
+          },
+          "galleryPhotoDetails": {
+            "title": "Galleryphotodetails",
+            "type": "boolean"
+          },
+          "stampPhotos": {
+            "title": "Stampphotos",
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "updatedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedby"
+          }
+        },
+        "required": [
+          "captureAtStart",
+          "captureAtCompletion",
+          "stampPhotos",
+          "galleryPhotoDetails",
+          "accuracy",
+          "dateFormat",
+          "accuracyMeters",
+          "updatedAt",
+          "updatedBy"
+        ],
+        "title": "GovernanceOut",
+        "type": "object"
+      },
       "GrantOut": {
         "properties": {
           "expiresAt": {
@@ -1987,6 +2133,61 @@
         "title": "MeGetStarted",
         "type": "object"
       },
+      "MeGovernance": {
+        "description": "What every screen needs: capture rules for audits and the tenant's date format.",
+        "properties": {
+          "accuracyMeters": {
+            "title": "Accuracymeters",
+            "type": "integer"
+          },
+          "captureAtCompletion": {
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "title": "Captureatcompletion",
+            "type": "string"
+          },
+          "captureAtStart": {
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "title": "Captureatstart",
+            "type": "string"
+          },
+          "dateFormat": {
+            "enum": [
+              "D MMM YYYY",
+              "DD/MM/YYYY",
+              "MM/DD/YYYY",
+              "YYYY-MM-DD"
+            ],
+            "title": "Dateformat",
+            "type": "string"
+          },
+          "galleryPhotoDetails": {
+            "title": "Galleryphotodetails",
+            "type": "boolean"
+          },
+          "stampPhotos": {
+            "title": "Stampphotos",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "captureAtStart",
+          "captureAtCompletion",
+          "stampPhotos",
+          "galleryPhotoDetails",
+          "accuracyMeters",
+          "dateFormat"
+        ],
+        "title": "MeGovernance",
+        "type": "object"
+      },
       "MeResponse": {
         "properties": {
           "companies": {
@@ -2003,6 +2204,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/MeGetStarted"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "governance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeGovernance"
               },
               {
                 "type": "null"
@@ -6647,6 +6858,87 @@
         "summary": "Restore a department",
         "tags": [
           "departments"
+        ]
+      }
+    },
+    "/api/platform/governance": {
+      "get": {
+        "operationId": "get_governance_api_platform_governance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The tenant's governance settings (FR-009-18)",
+        "tags": [
+          "governance"
+        ]
+      },
+      "put": {
+        "operationId": "put_governance_api_platform_governance_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GovernanceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save the governance settings (FR-009-18)",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/platform/governance/reset": {
+      "post": {
+        "operationId": "reset_governance_api_platform_governance_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset the governance settings to their defaults (FR-009-18)",
+        "tags": [
+          "governance"
         ]
       }
     },

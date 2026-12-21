@@ -8,7 +8,9 @@ from getaudits_shared.entitlement import visible_company_ids
 
 from getaudits_platform.context import request_context
 from getaudits_platform.entitlements import active_companies, load_roles
+from getaudits_platform.governance import me_fields, read_governance
 from getaudits_platform.routes.get_started import me_get_started
+from getaudits_platform.schemas.governance import MeGovernance
 from getaudits_platform.schemas.me import (
     CompanyRef,
     EntitlementOut,
@@ -37,6 +39,7 @@ async def get_me(
         )
         tenant = await ctx.cur.fetchone()
         companies = await active_companies(ctx.cur)
+        governance = await read_governance(ctx.cur)
     visible = set(
         visible_company_ids(ctx.access.entitlement, {c["id"]: c["location_ids"] for c in companies})
     )
@@ -67,4 +70,5 @@ async def get_me(
             user_flags={},
         ),
         get_started=me_get_started(ctx.access, tenant),
+        governance=MeGovernance(**me_fields(governance)),
     )

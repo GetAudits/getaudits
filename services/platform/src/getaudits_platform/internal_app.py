@@ -21,6 +21,8 @@ every lookup inside that tenant.
   `region` is the spine node at or above the manager's node, and `teamIds` their direct reports.
 - `users_without_role` (009 T12, configuration health): active people with no active role, as
   `{"users": [{id, name}]}` in name order, at most 500.
+- `governance` (009 plan A10, for audits): `{captureAtStart, captureAtCompletion, stampPhotos,
+  galleryPhotoDetails, accuracyMeters, dateFormat}`, the defaults when nothing is stored.
 
     uvicorn getaudits_platform.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -33,7 +35,9 @@ from typing import Any
 from fastapi import FastAPI
 from getaudits_shared.internal import InternalRefusal, create_internal_app
 from psycopg import AsyncCursor
+from pydantic.alias_generators import to_camel
 
+from getaudits_platform.governance import me_fields, read_governance
 from getaudits_platform.repo.tags import label as tag_label
 
 _ID = re.compile(r"^[0-9a-f]{32}$")
@@ -304,6 +308,12 @@ async def users_without_role(cur: AsyncCursor, args: dict[str, Any]) -> dict[str
     return {"users": [{"id": r["id"], "name": r["name"]} for r in await cur.fetchall()]}
 
 
+async def governance(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    """009 plan A10: the capture rules audits apply at start and submit, and the date format."""
+    settings = await read_governance(cur)
+    return {to_camel(k): v for k, v in me_fields(settings).items()}
+
+
 OPS = {
     "get_started_done": get_started_done,
     "locations": locations,
@@ -314,6 +324,7 @@ OPS = {
     "audience": audience,
     "team": team,
     "users_without_role": users_without_role,
+    "governance": governance,
 }
 
 

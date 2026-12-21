@@ -27,6 +27,7 @@ TENANT_FKS: list[tuple[str, str, str]] = [
     ("tags", "category_id", "tag_categories"),
     ("associations", "company_id", "companies"),
     ("api_keys", "created_by", "users"),
+    ("governance_settings", "updated_by", "users"),
 ]
 
 
