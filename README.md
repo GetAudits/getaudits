@@ -6,7 +6,7 @@ A fresh build of GetAudits, a multi-tenant audit, inspection and corrective-acti
 
 The recorded GetAudits portal (`screens/output-live`, 32 screens and 43 recorded API responses) and the demo recordings (`screens/demo`) are the reference for screens and behaviour. `portal-app/` is a click-through rebuild of those recordings with no backend; nothing here imports from it.
 
-**Reference paths.** Paths that start with `screens/`, `portal-app/`, `granite-app/`, `specs/granite-erp/` or `specs/portal-app/` point into the reference repository `srikrishnatejakamma/GetAduits` (local clone at `../../GetAudits`). That repository is private and holds recorded data that may include account details, so it is not copied here.
+**Reference paths.** Paths that start with `screens/`, `portal-app/` or `specs/portal-app/` point into the reference repository `srikrishnatejakamma/GetAduits` (local clone at `../../GetAudits`). That repository is private and holds recorded data that may include account details, so it is not copied here.
 
 ## Stack
 
@@ -336,11 +336,11 @@ Nothing in this repository deploys by itself: deploy jobs run only on `main`, be
 
 - Recorded live portal: `screens/output-live/mapping/` (screens), `screens/output-live/api/` (API responses), `api-endpoints.json`
 - Recorded demo site: `screens/demo/output-demo/mapping/`
-- What GetAudits is, by module and backend area: `specs/granite-erp/research/getaudits-fit.md` section 1
-- Recorded screen and API mapping: `specs/granite-erp/features/014-getaudits-link/research.md`
+- What GetAudits is, by module and backend area: the reference repository's GetAudits fit research, section 1
+- Recorded screen and API mapping: the reference repository's screen and API link research
 - As-built specs of the click-through rebuild: `specs/portal-app/`
 
-Granite ERP is out of scope for this build (product owner, 18-12-2026).
+Other products are out of scope for this build (product owner, 18-12-2026).
 
 ## How a feature is built (SDD + RPI)
 

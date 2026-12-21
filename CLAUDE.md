@@ -1,6 +1,6 @@
 # GetAudits build: rules for Claude
 
-This repository is the GetAudits rebuild: React micro-frontends, Python microservices, AWS. Granite ERP is a separate product in a separate repository; never bring its scope here.
+This repository is the GetAudits rebuild: React micro-frontends, Python microservices, AWS. Other products are out of scope; never bring their scope here.
 
 ## Method: SDD + RPI, no exceptions
 
@@ -16,7 +16,7 @@ This repository is the GetAudits rebuild: React micro-frontends, Python microser
 | Plan | `getaudits-spec-planner` | `plan.md`, `tasks.md` |
 | Implement | `getaudits-spec-implementer` | code and tests in this repository, task status, Implementation log |
 
-Sources of truth, in order: `specs/constitution.md`, `specs/architecture-decisions.md`, `specs/product.md`, the feature's files. Business reference: recorded portal in `../../GetAudits/screens/output-live` and `../../GetAudits/screens/demo` (read only), in the reference repository `srikrishnatejakamma/GetAduits` (local clone at `../../GetAudits`). Citations in specs that start with `screens/`, `portal-app/` or `specs/granite-erp/` point there.
+Sources of truth, in order: `specs/constitution.md`, `specs/architecture-decisions.md`, `specs/product.md`, the feature's files. Business reference: recorded portal in `../../GetAudits/screens/output-live` and `../../GetAudits/screens/demo` (read only), in the reference repository `srikrishnatejakamma/GetAduits` (local clone at `../../GetAudits`). Citations in specs that start with `screens/` or `portal-app/` point there.
 
 ## Layout
 
@@ -70,7 +70,7 @@ Ruff rules are set in `pyproject.toml` (T1): `target-version = "py312"`, line le
 
 ## Guardrails (enforced, not advisory)
 
-Hooks in `.claude/settings.json` run `.claude/hooks/getaudits_guard.py` on every tool call. Before a call they block: `git push`, `git commit --no-verify`, `cdk destroy`, `cdk deploy` and `cdk bootstrap` without `-c stage=dev` or with any other stage, Terraform, SAM and Pulumi deploys, and `aws` commands that delete (delete, remove, terminate, deregister, purge, `s3 rm`, `s3 rb`); any write in this repository containing an em dash, another product's name (pattern `g[o]audit`, any case, in content or path; product owner, 18-12-2026), a `.env` file (except `.env.example`) or what looks like an AWS key or private key; code under `web/`, `services/`, `infra/` while no feature has an approved plan; `set_config(` or `BYPASSRLS` in non-test code. After each Python edit they run ruff fix, format and check, and report anything left. If a guardrail blocks you, fix the cause; do not work around it (for example by writing files through the shell). CI runs the same checks for anything a hook cannot see.
+Hooks in `.claude/settings.json` run `.claude/hooks/getaudits_guard.py` on every tool call. Before a call they block: `git push`, `git commit --no-verify`, `cdk destroy`, `cdk deploy` and `cdk bootstrap` without `-c stage=dev` or with any other stage, Terraform, SAM and Pulumi deploys, and `aws` commands that delete (delete, remove, terminate, deregister, purge, `s3 rm`, `s3 rb`); any write in this repository containing an em dash, another product's name (patterns `g[o]audit` and `g[r]anite`, any case, in content or path; product owner, 18-12-2026 and 21-12-2026), a `.env` file (except `.env.example`) or what looks like an AWS key or private key; code under `web/`, `services/`, `infra/` while no feature has an approved plan; `set_config(` or `BYPASSRLS` in non-test code. After each Python edit they run ruff fix, format and check, and report anything left. If a guardrail blocks you, fix the cause; do not work around it (for example by writing files through the shell). CI runs the same checks for anything a hook cannot see.
 
 ## Commit messages
 

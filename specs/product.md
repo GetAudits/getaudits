@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Draft, 18-12-2026, for product owner review |
-| Sources | Recorded live portal (`screens/output-live`), recorded demo (`screens/demo/output-demo`), `specs/granite-erp/research/getaudits-fit.md` section 1 (reference repository, see README) |
+| Sources | Recorded live portal (`screens/output-live`), recorded demo (`screens/demo/output-demo`), the reference repository's GetAudits fit research, section 1 (see README) |
 
 Module and field facts below come from the recordings. The recorded dev tenant is nearly empty, so entity fields come from forms, API shapes and filter options, not real records. Modules seen only in the demo are marked "demo only".
 
