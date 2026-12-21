@@ -28,6 +28,7 @@ CONFIG_KEYS = {
     "feat:api_keys",  # 011 T1: the demo portal API and webhooks page
     "feat:governance",  # 009 T14: the demo portal Governance page
     "feat:audit_trail",  # 009 T16: the demo portal Audit trail page
+    "feat:ai_settings",  # 010 T1: the AI switch and notice (FR-010-01)
 }
 
 
@@ -253,3 +254,27 @@ def test_009_media_row_is_live_with_its_ceilings():
     assert "feat:media" not in SYSTEM_GRANTS["GUEST"]
     assert SERVICE_ROWS["media"] == ("feat:media",)
     assert SERVICE_DIMENSIONS["media"] == SERVICE_DIMENSIONS["audits"]
+
+
+def test_010_copilot_rows_and_grant():
+    """010 T1 (plan A10): asking Copilot is the view action of `feat:copilot`, open to every
+    licence tier that reads analytics; the AI switch is a configuration row (Full users only).
+    The copilot service's grant also carries the rows analytics checks, so its read tools are
+    scoped the same way as the person's own analytics (T7)."""
+    copilot = {r.feature: r for r in CATALOGUE}["feat:copilot"]
+    settings = {r.feature: r for r in CATALOGUE}["feat:ai_settings"]
+    assert not copilot.coming_soon and not settings.coming_soon
+    assert copilot.ceiling == {"FULL": "full", "LITE": "read", "GUEST": "read"}
+    assert settings.ceiling == {"FULL": "full", "LITE": "off", "GUEST": "off"}
+    assert "copilot:portal:view" in SYSTEM_GRANTS["LITE"]["feat:copilot"]
+    assert "copilot:portal:view" in SYSTEM_GRANTS["GUEST"]["feat:copilot"]
+    assert "ai_setting:portal:edit" in SYSTEM_GRANTS["FULL"]["feat:ai_settings"]
+    assert "feat:ai_settings" not in SYSTEM_GRANTS["LITE"]
+    assert SERVICE_ROWS["copilot"] == (
+        "feat:copilot",
+        "feat:ai_settings",
+        "feat:analytics",
+        "feat:actions",
+        "feat:schedules",
+    )
+    assert SERVICE_DIMENSIONS["copilot"] == SERVICE_DIMENSIONS["audits"]

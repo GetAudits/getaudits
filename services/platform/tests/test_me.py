@@ -84,6 +84,7 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
         "feat:people_seen",  # 009 T21
         "feat:group_audits",
         "feat:action_schedules",  # 009 T23
+        "feat:copilot",  # 010 T1
     }
     company_scopes = ent["policies"]["feat:companies"]["actionScopes"]
     assert set(company_scopes) == set(COMPANY_ACTIONS)
@@ -110,6 +111,7 @@ def test_auditor_has_no_configuration_actions(api, seeded):
         "feat:approvals",  # 009 T1: Lite approvers decide
         "feat:media",  # 009 T8: Lite browses the gallery
         "feat:action_schedules",  # 009 T23: Lite reads action schedules
+        "feat:copilot",  # 010 T1: Lite asks Copilot
     }
     assert set(body["entitlement"]["policies"]["feat:audits"]["actionScopes"]) == {
         "audit:portal:view",

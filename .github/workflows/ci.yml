@@ -71,6 +71,7 @@ jobs:
       workflows: ${{ steps.areas.outputs.workflows }}
       workflows_image: ${{ steps.areas.outputs.workflows_image }}
       media: ${{ steps.areas.outputs.media }}
+      copilot: ${{ steps.areas.outputs.copilot }}
       media_image: ${{ steps.areas.outputs.media_image }}
       web: ${{ steps.areas.outputs.web }}
       web_all: ${{ steps.areas.outputs.web_all }}
@@ -557,6 +558,46 @@ jobs:
         if: needs.changes.outputs.media_image == 'true'
         run: docker build -f services/media/Dockerfile -t getaudits-media:ci .
 
+  copilot:
+    # 010 T1: the copilot service; T10 adds its image, deploys and e2e
+    needs: changes
+    if: needs.changes.outputs.copilot == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: getaudits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GETAUDITS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/getaudits
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check services/copilot
+      - run: uv run ruff format --check services/copilot
+      - run: uv run pytest services/copilot
+      - name: OpenAPI file is up to date
+        run: uv run python -m getaudits_copilot.export_openapi --check
+      - name: No breaking API change against the base
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          if git show "origin/$GITHUB_BASE_REF:services/copilot/openapi.json" > "$RUNNER_TEMP/base-copilot-openapi.json"; then
+            uv run python -m getaudits_copilot.export_openapi --against "$RUNNER_TEMP/base-copilot-openapi.json"
+          else
+            echo "No copilot OpenAPI file on the base branch yet."
+          fi
+
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -768,7 +809,7 @@ jobs:
     # Last node for pull requests: the one result to watch, then the automatic merge (no
     # approval needed, product owner 19-12-2026). It starts only when every job above has
     # finished, so it never polls for long; the short wait covers the review bot, if on.
-    needs: [changes, repo, platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, web, infra, templates, e2e]
+    needs: [changes, repo, platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, copilot, web, infra, templates, e2e]
     if: >-
       always() && github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false

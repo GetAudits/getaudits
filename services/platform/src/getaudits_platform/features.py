@@ -72,6 +72,9 @@ CONFIGURATION_ROWS: tuple[Row, ...] = (
     # 009 T16, FR-009-21: the audit trail of every module, read and exported with configuration
     # access (Full users only); nothing in it is ever changed.
     Row("feat:audit_trail", "audit_trail", "Audit trail", "configuration"),
+    # 010 T1 (plan A10, FR-010-01): the tenant's AI switch and notice, with configuration
+    # access (Full users only).
+    Row("feat:ai_settings", "ai_setting", "AI settings", "configuration"),
 )
 
 
@@ -195,6 +198,16 @@ MODULE_ROWS: tuple[Row, ...] = (
         "actions",
         ceiling={"FULL": "full", "LITE": "read", "GUEST": "off"},
     ),
+    # 010 T1 (plan A10): asking Copilot is `copilot:portal:view`, open to every tier that reads
+    # analytics; what it reads is still limited by the person's analytics scope (T7). Saving a
+    # draft needs the checklists row in forms, as any new checklist does.
+    Row(
+        "feat:copilot",
+        "copilot",
+        "Copilot",
+        "copilot",
+        ceiling={"FULL": "full", "LITE": "read", "GUEST": "read"},
+    ),
 )
 
 # Ceilings from the "Learn about licence tiers" prose; rows not recorded are off for Lite and
@@ -248,6 +261,15 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
     "workflows": ("feat:workflows", "feat:approvals"),
     # 009 T8: the media service checks the gallery row; scope as audits.
     "media": ("feat:media",),
+    # 010 T1 (plan A10, A13): the copilot service checks its own rows and forwards the grant to
+    # analytics for the read tools, so the grant carries the rows analytics checks too.
+    "copilot": (
+        "feat:copilot",
+        "feat:ai_settings",
+        "feat:analytics",
+        "feat:actions",
+        "feat:schedules",
+    ),
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
@@ -260,7 +282,15 @@ SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     ),
 }
 SERVICE_DIMENSIONS["audits"] = SERVICE_DIMENSIONS["schedules"]  # 005 plan A7
-for _service in ("actions", "reports", "notifications", "analytics", "workflows", "media"):
+for _service in (
+    "actions",
+    "reports",
+    "notifications",
+    "analytics",
+    "workflows",
+    "media",
+    "copilot",
+):
     SERVICE_DIMENSIONS[_service] = SERVICE_DIMENSIONS["audits"]
 # Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.
 CHECKLIST_FEATURES: frozenset[str] = frozenset({"feat:checklists"})

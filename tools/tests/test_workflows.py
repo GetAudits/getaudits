@@ -29,6 +29,7 @@ CHECK_JOBS = [
     "analytics",
     "workflows",
     "media",
+    "copilot",
     "web",
     "infra",
     "templates",
@@ -144,6 +145,16 @@ COMMANDS: dict[str, list[str]] = {
         "getaudits_media.export_openapi --check",
         "services/media/openapi.json",
         "docker build -f services/media/Dockerfile",  # 009 T10
+    ],
+    # 010 T1: the copilot service, the same way; T10 adds its image and deploy.
+    "copilot": [
+        "postgres:16",
+        "GETAUDITS_TEST_DATABASE_URL",
+        "uv run ruff check services/copilot",
+        "uv run ruff format --check services/copilot",
+        "uv run pytest services/copilot",
+        "getaudits_copilot.export_openapi --check",
+        "services/copilot/openapi.json",
     ],
     # 007 T7: the analytics service, the same way; T23 adds its deploy.
     "analytics": [
