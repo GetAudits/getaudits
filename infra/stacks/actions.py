@@ -10,8 +10,8 @@ Built from the shared ServiceStack, with a relay for `action.*` events and a con
 - the action schedules sweeper, every 15 minutes (`schedules_app.py`; 009 plan A14);
 - the HMAC key for third-party sign-in codes, a generated secret resolved into the API's
   environment at deploy time like the database password (plan A12; 001 plan A28);
-- invoke on the platform internal function for the API and consumer (places, people and custom
-  fields; plan A3), and email from the one sender for the API (third-party codes; plan A19).
+- invoke on the platform internal function for the API, the consumer (places, people and custom
+  fields; plan A3) and the action schedules sweeper (009 plan A14), and email from the one sender for the API (third-party codes; plan A19).
 """
 
 from __future__ import annotations

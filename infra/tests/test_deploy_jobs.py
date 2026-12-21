@@ -52,11 +52,12 @@ def test_the_deploy_job_moves_every_function_of_the_stack(app, service: str) -> 
         if isinstance(props.get("FunctionName"), str) and props["FunctionName"].startswith(prefix)
     }
     job = deploy_job(service)
-    # Lines that move a function: one update each, or a loop over several.
-    moves = [
-        line
-        for line in job.splitlines()
-        if "update-function-code" in line or line.strip().startswith("for fn in")
+    # What moves a function: one update line each, or a loop whose body updates "$fn".
+    moves = [line for line in job.splitlines() if "update-function-code" in line]
+    moves += [
+        names
+        for names, body in re.findall(r"for fn in ([^\n]*?); do\n(.*?)\n\s*done", job, re.S)
+        if 'update-function-code --function-name "$fn"' in body
     ]
     for name in made:
         assert f"vars.{service.upper()}_{name}_FUNCTION" in job, f"{service} {name.lower()}"
