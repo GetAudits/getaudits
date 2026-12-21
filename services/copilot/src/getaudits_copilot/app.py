@@ -26,6 +26,7 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_copilot.model import ModelClient, client_for
 from getaudits_copilot.routes import chat as chat_routes
+from getaudits_copilot.routes import conversations as conversation_routes
 from getaudits_copilot.routes import conversions as conversion_routes
 from getaudits_copilot.routes import drafts as draft_routes
 from getaudits_copilot.routes import settings as settings_routes
@@ -155,6 +156,7 @@ def create_app(
     router.include_router(draft_routes.router)
     router.include_router(conversion_routes.router)
     router.include_router(chat_routes.router)
+    router.include_router(conversation_routes.router)
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(local_router)
     app.include_router(router)

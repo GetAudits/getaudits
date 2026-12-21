@@ -8,7 +8,7 @@ import json
 import pytest
 from getaudits_copilot import notice
 from getaudits_copilot.model import ModelReply, text_reply
-from getaudits_copilot.tools import TOOLS
+from getaudits_copilot.tools import DRAFT_TOOL, TOOLS
 from getaudits_shared.ids import new_id
 from getaudits_shared.internal import InternalRefusal
 
@@ -112,7 +112,8 @@ def test_ac_010_04_figures_from_the_persons_scope_with_links(stack, model, scrip
     second = model.requests[1]
     result = second.messages[-1]["content"][0]
     assert result["type"] == "tool_result" and "North" in result["content"]
-    assert second.tools == TOOLS and all(t["strict"] for t in TOOLS)
+    # Read tools, and the draft card for a person who may create checklists (T8).
+    assert second.tools == [*TOOLS, DRAFT_TOOL] and all(t["strict"] for t in second.tools)
     assert second.effort == "low"
 
 

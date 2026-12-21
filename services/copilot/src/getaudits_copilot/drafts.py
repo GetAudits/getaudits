@@ -11,14 +11,17 @@ fail are marked failed and need a comment, as FR-010-06 asks.
 from __future__ import annotations
 
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from getaudits_shared.checklist import Content, counts, validate_for_publish
 from getaudits_shared.field_types import CHOICE_TYPES
 from getaudits_shared.ids import new_id
 from getaudits_shared.wording import texts, wording_problems
 from pydantic import ValidationError
+
+from getaudits_copilot.model import ModelReply
 
 QUESTION_TYPES = (
     "single-choice",
@@ -177,3 +180,39 @@ def parse(text: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise DraftError(["the answer was not a JSON object"])
     return value
+
+
+DECLINED = "declined"  # the model declined the request (FR-010-17)
+NO_DRAFT = "no_draft"  # no draft passed the checks after the one retry (FR-010-16)
+Create = Callable[[list[dict[str, Any]]], Awaitable[ModelReply]]
+
+
+async def ask_with_one_retry[T](
+    create: Create, messages: list[dict[str, Any]], build: Callable[[dict[str, Any]], T]
+) -> T | Literal["declined", "no_draft"]:
+    """Ask for a draft; `build` turns the answer into a result or raises DraftError. A draft that
+    breaks a rule is asked for once more with the problems (plan A5). Errors `create` raises are
+    the caller's: Create with AI, Convert document and the chat draft card each answer them in
+    their own way."""
+    for attempt in (1, 2):
+        reply = await create(messages)
+        if reply.stop_reason == "refusal":
+            return DECLINED
+        try:
+            if reply.stop_reason == "max_tokens":
+                raise DraftError(["the draft was too long and was cut off; make it shorter"])
+            return build(parse(reply.text))
+        except DraftError as exc:
+            if attempt == 2:
+                return NO_DRAFT
+            messages = [
+                *messages,
+                {"role": "assistant", "content": reply.text or "{}"},
+                {
+                    "role": "user",
+                    "content": "That draft cannot be used: "
+                    + "; ".join(exc.problems[:20])
+                    + ". Send the whole draft again with these fixed.",
+                },
+            ]
+    raise RuntimeError("the draft loop ends in a return")
