@@ -133,7 +133,7 @@ def seed_factory(migrated_db):
     from getaudits_platform.seed import seed_demo
 
     def make() -> dict:
-        return seed_demo(migrated_db.admin_url, prefix=f"S{uuid.uuid4().hex[:4].upper()}")
+        return seed_demo(migrated_db.admin_url, prefix=f"S{uuid.uuid4().hex[:10].upper()}")
 
     return make
 
