@@ -138,7 +138,9 @@ def content_problems(rel: str, text: str) -> list[str]:
             problems.append(
                 f"{rel}: use BEGIN + SET LOCAL app.tenant_id, never set_config (it pins RDS Proxy)."
             )
-        if re.search(r"(?<!NO)BYPASSRLS", text, re.IGNORECASE):
+        # NOBYPASSRLS takes the power away, and pg_roles.rolbypassrls only reads whether a role
+        # holds it (getaudits_shared.roles checks it to remove it); anything else grants it.
+        if re.search(r"(?<!NO)(?<!ROL)BYPASSRLS", text, re.IGNORECASE):
             problems.append(
                 f"{rel}: no role may have BYPASSRLS (ADR-002 rule 4). NOBYPASSRLS is fine."
             )
