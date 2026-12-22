@@ -8,13 +8,13 @@ locals {
   app_url = "postgresql://${local.role}:${random_password.app.result}@${var.database_host}:5432/getaudits?sslmode=require"
   uvicorn = ["--host", "0.0.0.0", "--port", "8080"]
   event_functions = merge(
-    var.events_topic_arn == null ? {} : { relay = { module = "relay_app", environment = { GETAUDITS_EVENTS_TOPIC_ARN = var.events_topic_arn }, timeout = 60 } },
+    var.relay ? { relay = { module = "relay_app", environment = { GETAUDITS_EVENTS_TOPIC_ARN = var.events_topic_arn }, timeout = 60 } } : {},
     { for k, q in var.queue_functions : k => { module = q.module, environment = {}, timeout = 60 } },
     var.internal ? { internal = { module = "internal_app", environment = { AWS_LWA_PASS_THROUGH_PATH = "/invoke" }, timeout = 60 } } : {},
     { for k, s in var.sweepers : k => { module = s.module, environment = s.environment, timeout = s.timeout } },
   )
   schedules = merge(
-    var.events_topic_arn == null ? {} : { relay = "rate(1 minute)" },
+    var.relay ? { relay = "rate(1 minute)" } : {},
     { for k, s in var.sweepers : k => s.schedule },
   )
 }
@@ -78,14 +78,14 @@ resource "aws_iam_role_policy_attachment" "vpc" {
 }
 
 resource "aws_iam_role_policy" "extra" {
-  count = length(var.policy_statements) > 0 || var.events_topic_arn != null || length(var.queue_functions) > 0 ? 1 : 0
+  count = length(var.policy_statements) > 0 || var.relay || length(var.queue_functions) > 0 ? 1 : 0
   name  = "service"
   role  = aws_iam_role.functions.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = concat(
       var.policy_statements,
-      var.events_topic_arn == null ? [] : [{ Effect = "Allow", Action = "sns:Publish", Resource = var.events_topic_arn }],
+      var.relay ? [{ Effect = "Allow", Action = "sns:Publish", Resource = var.events_topic_arn }] : [],
       length(var.queue_functions) == 0 ? [] : [{
         Effect   = "Allow"
         Action   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes", "sqs:ChangeMessageVisibility"]

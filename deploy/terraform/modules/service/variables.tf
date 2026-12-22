@@ -36,8 +36,13 @@ variable "streaming" {
   type        = bool
   default     = false
 }
+variable "relay" {
+  description = "The service has an outbox relay that publishes to events_topic_arn. A plain flag, so plans know it before the topic exists."
+  type        = bool
+  default     = false
+}
 variable "events_topic_arn" {
-  description = "The events topic; set for a service with an outbox relay."
+  description = "The events topic; required when relay is true."
   type        = string
   default     = null
 }
