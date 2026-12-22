@@ -6,7 +6,7 @@ Board: feature #495.
 
 | # | Task | FR / AC | Files | Done when | Status |
 |---|---|---|---|---|---|
-| T1 | Tokens: Porcelain and Evening palettes, hairline, accent and accent text, type scale, spacing, radii, shadows, motion, density | FR-014-01, 03, 12; AC-014-01 | `ui-kit/src/tokens.css`, `ui-kit/tests/tokens.contrast.test.ts` | New pairs in the contrast test pass in both themes; no component uses a raw colour | todo |
+| T1 | Tokens: Porcelain and Evening palettes, hairline, accent and accent text, type scale, spacing, radii, shadows, motion, density | FR-014-01, 03, 12; AC-014-01 | `ui-kit/src/tokens.css`, `ui-kit/tests/tokens.contrast.test.ts` | New pairs in the contrast test pass in both themes; no component uses a raw colour | done |
 | T2 | Fonts: add the two font packages, `@font-face` for the Latin weight files, Inter preloaded, `fonts` budget and its check | FR-014-02, 13; AC-014-09 | `web/host` (package, css, index.html), `web/budgets.json`, `web/tools/checks/bin/check-size.mjs` and tests | `check-size fonts` passes at or under 110 KB and fails a fixture over it; text renders in Inter | todo |
 | T3 | Restyle the kit: buttons, fields, cards, dialogs, side panel, toasts, page header, tables (row hairlines, tabular figures), stepper, tree | FR-014-01, 10, 12 | `ui-kit/src/kit.css`, kit tests | Kit tests pass; snapshots of every built screen re-approved in both themes | todo |
 | T4 | Visual snapshot and axe suite: every built screen, light and dark, plus phone views (A8); reduced motion run | AC-014-08, 10 | `web/e2e/tests/visual.spec.ts`, snapshot folder | Suite green in CI; axe reports no serious or critical issue | todo |
@@ -25,3 +25,5 @@ Board: feature #495.
 ## Implementation log
 
 Record deviations from plan.md here, with the plan or spec change that was made.
+
+- T1 (22-12-2026): `--ga-space-5` was used by the code but never defined; it is now defined (1.25rem) and a test fails on any `--ga-` token the kit, host or remotes use without a definition. `--ga-ease-spring` keeps its name for older callers but now holds the same calm curve as `--ga-ease-out` (no overshoot), so plan.md's "one easing" holds without touching every caller. Links use their own ink blue (#2C4A7A light, #B9C7DE dark), also used for the focus ring, so a ring stays visible around primary buttons.
