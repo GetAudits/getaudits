@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Spinner } from "../states/states";
+import { Skeleton } from "../states/states";
 import { cx } from "../util";
 import { Pagination } from "./Pagination";
 
@@ -127,9 +127,12 @@ export function DataTable<T>({
           </tbody>
         </table>
         {loading ? (
-          <div className="ga-data-table__loading">
-            <Spinner label={`Loading ${caption.toLowerCase()}`} />
-          </div>
+          // First load: rows shaped like the table. A refresh keeps the rows, dimmed (014 T13).
+          rows.length === 0 ? (
+            <Skeleton label={`Loading ${caption.toLowerCase()}`} shape="table" columns={Math.min(colCount, 6)} />
+          ) : (
+            <span className="ga-visually-hidden" role="status">{`Loading ${caption.toLowerCase()}`}</span>
+          )
         ) : null}
       </div>
       <Pagination

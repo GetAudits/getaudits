@@ -55,8 +55,8 @@ export { ColumnChooser } from "./data/ColumnChooser";
 export type { ChooserColumn, ColumnChooserProps } from "./data/ColumnChooser";
 export { downloadCsv, toCsv } from "./data/csv";
 
-export { EmptyState, ErrorPanel, Spinner } from "./states/states";
-export type { EmptyStateProps, ErrorPanelProps, SpinnerProps } from "./states/states";
+export { EmptyState, ErrorPanel, Skeleton, Spinner } from "./states/states";
+export type { EmptyStateProps, ErrorPanelProps, SkeletonProps, SpinnerProps } from "./states/states";
 export { Icon, ICON_NAMES, MENU_ICON_NAMES } from "./states/Icon";
 export type { IconProps } from "./states/Icon";
 

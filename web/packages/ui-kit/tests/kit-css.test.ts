@@ -35,10 +35,9 @@ describe("kit.css motion (#374)", () => {
     }
   });
 
-  it("switches motion off for people who ask for reduced motion, but keeps spinners turning", () => {
+  it("switches motion off for people who ask for reduced motion, but keeps the busy button turning", () => {
     expect(reduced).toMatch(/animation-duration:\s*0\.01ms\s*!important/);
     expect(reduced).toMatch(/transition-duration:\s*0\.01ms\s*!important/);
-    expect(reduced).toMatch(/:not\(\.ga-spinner__circle\)/);
     expect(reduced).toMatch(/:not\(\.ga-button__spinner\)/);
   });
 

@@ -558,8 +558,7 @@
   padding: 0;
 }
 
-.ga-button__spinner,
-.ga-spinner__circle {
+.ga-button__spinner {
   display: inline-block;
   width: 1em;
   height: 1em;
@@ -569,16 +568,6 @@
   animation: ga-spin 0.8s linear infinite;
 }
 
-.ga-spinner {
-  display: inline-flex;
-  align-items: center;
-}
-
-.ga-spinner--md .ga-spinner__circle {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
 @keyframes ga-spin {
   to {
     transform: rotate(360deg);
@@ -586,10 +575,94 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ga-button__spinner,
-  .ga-spinner__circle {
+  .ga-button__spinner {
     animation-duration: 2.4s;
   }
+}
+
+/* Skeletons (014 T13): loading shaped like what is coming. The shimmer is a moving gradient;
+   under reduced motion the kit's rule below stops it and the bars stay still. */
+.ga-skeleton {
+  display: grid;
+  align-content: start;
+  gap: var(--ga-space-3);
+  padding: var(--ga-space-4) 0;
+}
+
+.ga-skeleton--inline {
+  display: inline-flex;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.ga-skeleton__bar {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--ga-radius);
+  background: linear-gradient(
+    90deg,
+    var(--ga-color-border) 0%,
+    var(--ga-color-surface) 50%,
+    var(--ga-color-border) 100%
+  );
+  background-size: 200% 100%;
+  animation: ga-shimmer calc(var(--ga-motion-slow) * 6) linear infinite;
+}
+
+.ga-skeleton--lines .ga-skeleton__bar:nth-child(odd) {
+  width: 92%;
+}
+
+.ga-skeleton--lines .ga-skeleton__bar:last-child {
+  width: 64%;
+}
+
+.ga-skeleton__bar--title {
+  width: 40%;
+  height: 1.5rem;
+  margin-bottom: var(--ga-space-2);
+}
+
+.ga-skeleton--inline .ga-skeleton__bar {
+  width: 4rem;
+  height: 0.75rem;
+}
+
+.ga-skeleton--table {
+  gap: 0;
+  padding: 0 var(--ga-space-4);
+}
+
+.ga-skeleton__row {
+  display: flex;
+  gap: var(--ga-space-6);
+  align-items: center;
+  min-height: calc(var(--ga-row-padding-y) * 2 + 1.25rem);
+  border-bottom: 1px solid var(--ga-color-hairline);
+}
+
+.ga-skeleton__row .ga-skeleton__bar {
+  flex: 1;
+}
+
+.ga-skeleton__row .ga-skeleton__bar:first-child {
+  flex: 0.6;
+}
+
+@keyframes ga-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* A refresh keeps the rows on screen, dimmed, rather than blanking the table. */
+.ga-table[aria-busy="true"] tbody {
+  opacity: 0.55;
+  transition: opacity var(--ga-motion-fast) var(--ga-ease-out);
 }
 
 /* Dialog */
@@ -997,14 +1070,6 @@
 
 .ga-table[aria-busy="true"] tbody {
   opacity: 0.5;
-}
-
-.ga-data-table__loading {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .ga-pagination {
@@ -1734,7 +1799,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ga-theme [class*="ga-"]:not(.ga-spinner__circle):not(.ga-button__spinner) {
+  .ga-theme [class*="ga-"]:not(.ga-button__spinner) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     transform: none !important;
