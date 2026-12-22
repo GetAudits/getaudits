@@ -1,8 +1,13 @@
 """Public API authorizer (feature 011 T2; FR-011-03, 04; AC-011-05; plan A3, A5, A6).
 
-API Gateway (a REST API with a REQUEST authorizer and no result cache) passes each `/v1` request
-here. A bearer key is found by its prefix through `platform.api_key_lookup` (the tenant is not
-known yet), checked against its hash (or the previous hash during the 24 hours after a rotation),
+API Gateway (a REST API with a TOKEN authorizer and no result cache) passes each `/v1` request
+here. A TOKEN event carries only the Authorization header's value and the `methodArn`, whose
+tail is the request path; the Lambda Web Adapter passes that shape to `/events` as it is (013
+T6: it handles a REQUEST event, which looks like an HTTP request, as one). A REQUEST event's
+headers and path are read too.
+
+A bearer key is found by its prefix through `platform.api_key_lookup` (the tenant is not known
+yet), checked against its hash (or the previous hash during the 24 hours after a rotation),
 its revocation and expiry, and its tenant's status. A good key gets an Allow policy, a 5 minute
 access grant for the service that owns the path (the key's permissions as actions, its companies
 and locations as scope, the key as actor) and the usage plan key that counts its requests. Every
@@ -82,8 +87,19 @@ def _grants(permissions: list[str], locked: bool) -> dict[str, list[str]]:
 def _bearer(event: dict[str, Any]) -> str:
     headers = event.get("headers") or {}
     value = next((v for k, v in headers.items() if k.lower() == "authorization"), "") or ""
+    value = value or str(event.get("authorizationToken") or "")
     scheme, _, token = value.strip().partition(" ")
     return token.strip() if scheme.lower() == "bearer" else ""
+
+
+def _path(event: dict[str, Any]) -> str:
+    """The request path: a REQUEST event's `path`, or the tail of a TOKEN event's `methodArn`
+    (`arn:aws:execute-api:<region>:<account>:<api id>/<stage>/<METHOD>/<path>`)."""
+    if event.get("path"):
+        return str(event["path"])
+    resource = str(event.get("methodArn", "")).split(":", 5)[-1]
+    parts = resource.split("/", 3)
+    return "/" + parts[3] if len(parts) == 4 and parts[3] else ""
 
 
 def _policy(effect: str, method_arn: str) -> dict[str, Any]:
@@ -128,7 +144,7 @@ async def authorize(
     prefix = parse_prefix(key)
     if prefix is None:
         return deny(method_arn, "missing_key" if not key else "invalid_key")
-    service = service_for(str(event.get("path", "")))
+    service = service_for(_path(event))
     if service is None:
         return deny(method_arn, "unknown_path")
     row = await _lookup(pool, prefix)

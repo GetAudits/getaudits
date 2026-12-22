@@ -207,3 +207,53 @@ def test_permissions_become_feature_actions():
         "feat:actions": ["action:api:read", "action:api:write"]
     }
     assert grants_for([]) == {}
+
+
+# 013 T6: API Gateway calls the authorizer with TOKEN events (the Lambda Web Adapter forwards a
+# REQUEST event as an HTTP request instead of to /events): the token and the methodArn only.
+def _token_arn(path: str) -> str:
+    return f"arn:aws:execute-api:test-region-1:123456789012:abc123/api/GET{path}"
+
+
+def _ask_token(authorizer, token: str, path: str) -> dict:
+    event = {"type": "TOKEN", "authorizationToken": token, "methodArn": _token_arn(path)}
+    res = authorizer.post("/events", json=event)
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def test_a_token_event_finds_the_service_from_the_method_arn(api, authorizer, signer, world):
+    made = _key(api, world["a"], permissions=["reporting:read", "locations:write"])
+    audits = _ask_token(authorizer, f"Bearer {made['secret']}", "/v1/audits")
+    assert _effect(audits) == "Allow"
+    assert audits["policyDocument"]["Statement"][0]["Resource"] == _token_arn("/v1/audits")
+    assert GrantVerifier("audits", jwks_fetcher=lambda: jwks_of(signer)).verify_api_key(
+        audits["context"]["grant"]
+    )
+    platform = _ask_token(authorizer, f"Bearer {made['secret']}", "/v1/locations/ext-1")
+    assert GrantVerifier("platform", jwks_fetcher=lambda: jwks_of(signer)).verify_api_key(
+        platform["context"]["grant"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("token", "path", "reason"),
+    [
+        ("", "/v1/audits", "missing_key"),
+        ("Basic abc", "/v1/audits", "missing_key"),
+        ("Bearer not-a-key", "/v1/audits", "invalid_key"),
+    ],
+)
+def test_a_token_event_without_a_good_key_is_denied(authorizer, token, path, reason):
+    answer = _ask_token(authorizer, token, path)
+    assert _effect(answer) == "Deny"
+    assert answer["context"]["reason"] == reason
+
+
+def test_the_path_comes_from_the_method_arn_when_the_event_has_none():
+    from getaudits_platform.authorizer import _path
+
+    assert _path({"methodArn": _token_arn("/v1/reporting/summary")}) == "/v1/reporting/summary"
+    assert _path({"methodArn": "arn:aws:execute-api:r:1:api/stage/GET"}) == ""
+    assert _path({"path": "/v1/audits", "methodArn": _token_arn("/v1/x")}) == "/v1/audits"
+    assert _path({}) == ""
