@@ -1,5 +1,5 @@
 import { validateRemotesManifest, type RemoteEntry, type RemotesManifest } from "@getaudits/host-contract/manifest";
-import { assetKey, HISTORY_KEY, MANIFEST_KEY, type ObjectStore } from "./store";
+import { assetKey, ConflictError, HISTORY_KEY, MANIFEST_KEY, type ObjectStore } from "./store";
 
 /** A refusal the user can act on (bad input, missing version, invalid manifest). */
 export class ReleaseError extends Error {
@@ -87,21 +87,29 @@ export async function verify(store: ObjectStore): Promise<VerifyResult> {
   return { ok: problems.length === 0, problems };
 }
 
+/** How often a history append re-reads and tries again after another writer changed the file. */
+export const HISTORY_ATTEMPTS = 8;
+
 async function appendHistory(store: ObjectStore, entry: HistoryEntry): Promise<string | undefined> {
-  try {
-    const stored = await store.get(HISTORY_KEY);
-    const list = stored ? (JSON.parse(stored.text) as HistoryEntry[]) : [];
-    if (!Array.isArray(list)) throw new Error(`${HISTORY_KEY} is not a list`);
-    list.push(entry);
-    await store.put(HISTORY_KEY, `${JSON.stringify(list, null, 2)}\n`, {
-      ifMatch: stored ? stored.etag : null,
-      contentType: "application/json",
-    });
-    return undefined;
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : String(err);
-    return `The manifest was updated, but ${HISTORY_KEY} was not (${reason}). "rollback" without a version will not know this change.`;
+  let reason = "";
+  for (let attempt = 1; attempt <= HISTORY_ATTEMPTS; attempt += 1) {
+    try {
+      const stored = await store.get(HISTORY_KEY);
+      const list = stored ? (JSON.parse(stored.text) as HistoryEntry[]) : [];
+      if (!Array.isArray(list)) throw new Error(`${HISTORY_KEY} is not a list`);
+      list.push(entry);
+      await store.put(HISTORY_KEY, `${JSON.stringify(list, null, 2)}\n`, {
+        ifMatch: stored ? stored.etag : null,
+        contentType: "application/json",
+      });
+      return undefined;
+    } catch (err) {
+      reason = err instanceof Error ? err.message : String(err);
+      // Parallel deploys append at the same moment: re-read and append to the newer list.
+      if (!(err instanceof ConflictError)) break;
+    }
   }
+  return `The manifest was updated, but ${HISTORY_KEY} was not (${reason}). "rollback" without a version will not know this change.`;
 }
 
 /**
