@@ -98,6 +98,8 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
   const [search, setSearch] = useState("");
   const [submitIssues, setSubmitIssues] = useState<{ problems: Problem[]; message: string | null } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // The seal shows once, right after this person's submit (014 T12).
+  const [sealed, setSealed] = useState(false);
   const [cancelling, setCancelling] = useState<"ask" | "busy" | null>(null);
   const [focusQuestion, setFocusQuestion] = useState<string | null>(null);
   const issuesRef = useRef<HTMLDivElement | null>(null);
@@ -270,14 +272,15 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
     );
   }
   if (!audit || !content) return <Spinner label="Loading audit" />;
-  const shownAudit = (out: AuditOut) => {
+  const shownAudit = (out: AuditOut, justSubmitted = false) => {
+    setSealed(justSubmitted);
     setAudit(out);
     setEntries(entriesOf(out));
     setPageIndex(0);
     setSubmitIssues(null);
   };
   if (audit.status !== "in_progress" || audit.archived) {
-    return <ViewPage audit={audit} root={root} attachments={attachments} onChanged={shownAudit} />;
+    return <ViewPage audit={audit} root={root} attachments={attachments} onChanged={(out) => shownAudit(out)} sealed={sealed} />;
   }
 
   const submit = async () => {
@@ -302,8 +305,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
       const out = await unwrap(
         submitApiAuditsAuditsAuditIdSubmitPost({ client, path: { audit_id: audit.id }, ...(position ? { body: { position } } : {}) }),
       );
-      toast.show({ message: "Audit submitted", tone: "success" });
-      shownAudit(out);
+      shownAudit(out, true);
     } catch (err) {
       const p = problemOf(err);
       const found = (p.details as { problems?: Problem[] } | undefined)?.problems;

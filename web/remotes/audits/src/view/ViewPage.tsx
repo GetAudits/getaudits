@@ -20,6 +20,7 @@ import { ApprovalState } from "../shared/approval";
 import { Attachments } from "../run/attachments/Attachments";
 import type { AttachmentsApi } from "../run/attachments/useAttachments";
 import { contentOf, entriesOf, sectionTitle, pageTitle, valuesOf, type RunBox } from "../run/runModel";
+import { Seal } from "./Seal";
 import { activityText, answerText, boxScore, isFailed } from "./viewModel";
 
 type Pending = "reopen" | "archive" | null;
@@ -157,10 +158,12 @@ export type ViewPageProps = {
   attachments: AttachmentsApi;
   /** The audit after an action, for the parent to show (a reopened audit opens for answering). */
   onChanged: (audit: AuditOut) => void;
+  /** True right after this person submitted it: shows the seal (014 T12). */
+  sealed?: boolean;
 };
 
 /** A submitted or archived audit, read only (005 T16; FR-005-19 to 21, 27). */
-export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps) {
+export function ViewPage({ audit, root, attachments, onChanged, sealed = false }: ViewPageProps) {
   const client = useAuditsClient();
   const toast = useToast();
   const canReopen = useCan(ACTIONS.reopen);
@@ -233,6 +236,7 @@ export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps)
         description={`${audit.reportNo} · ${audit.location.name} · ${audit.auditDate} · ${audit.auditorName}`}
         actions={<Link to={root}>Back to audits</Link>}
       />
+      {sealed && audit.status === "submitted" ? <Seal when={submitted} auditorName={audit.auditorName} reportNo={audit.reportNo} /> : null}
       <GroupAndPerson root={root} audit={audit} />
       {auditActions.notice}
       <dl className="ga-audits-view__summary">

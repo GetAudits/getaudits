@@ -472,3 +472,77 @@
   gap: var(--ga-space-2);
   margin-bottom: var(--ga-space-3);
 }
+
+/* The seal on submit (014 T12): an embossed mark and the record of the act. Tokens only;
+   the kit turns the motion off under reduced motion. */
+.ga-audits-seal {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-5);
+  margin-bottom: var(--ga-space-6);
+  padding: var(--ga-space-5) var(--ga-space-6);
+  border-radius: var(--ga-radius-lg);
+  background: var(--ga-color-surface-raised);
+  box-shadow: var(--ga-shadow-raised);
+  outline: none;
+  animation: ga-pop var(--ga-motion-slow) var(--ga-ease-out) both;
+}
+
+.ga-audits-seal:focus-visible {
+  outline: 2px solid var(--ga-color-focus);
+  outline-offset: 2px;
+}
+
+.ga-audits-seal__mark {
+  flex: none;
+  color: var(--ga-color-accent);
+}
+
+.ga-audits-seal__rim {
+  fill: var(--ga-color-sidebar-active-bg);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+
+.ga-audits-seal__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.ga-audits-seal__tick {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: ga-audits-seal-draw var(--ga-motion-slow) var(--ga-ease-out) var(--ga-motion-fast) forwards;
+}
+
+@keyframes ga-audits-seal-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ga-audits-seal__title {
+  margin: 0;
+  font-family: var(--ga-font-family-display);
+  font-size: var(--ga-font-size-xl);
+  font-weight: var(--ga-font-weight-medium);
+}
+
+.ga-audits-seal__meta {
+  margin: var(--ga-space-1) 0 0;
+  color: var(--ga-color-text-muted);
+  font-variant-numeric: var(--ga-font-numeric);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-audits-seal__tick {
+    stroke-dashoffset: 0;
+  }
+}

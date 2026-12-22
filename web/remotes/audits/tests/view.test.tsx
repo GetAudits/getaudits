@@ -195,6 +195,25 @@ describe("submitting", () => {
     expect(lastSave).toBeLessThan(submitAt);
     expect(screen.queryByRole("button", { name: "Submit audit" })).toBeNull();
   });
+
+  it("seals the submit: Submitted and recorded, the local time and the auditor, never a certification (AC-014-07)", async () => {
+    const { user, view } = setup(audit({ answers: SUBMITTED.answers }));
+    await user.click(await screen.findByRole("button", { name: "Submit audit" }));
+    const seal = await screen.findByRole("region", { name: "Submitted and recorded" });
+    expect(document.activeElement).toBe(seal);
+    // 11:30 UTC is 11:30 in London in December: the location's time zone, not the browser's.
+    expect(seal.textContent).toMatch(/11:30/);
+    expect(seal.textContent).toContain("Dev User");
+    expect(seal.textContent).not.toMatch(/certif|complian|approv/i);
+    expect(view.container.textContent).not.toMatch(/certif|complian/i);
+    await expectNoAxeViolations(view.container);
+  });
+
+  it("shows no seal on an audit opened after it was submitted", async () => {
+    setup(audit(SUBMITTED));
+    await screen.findByText("1 of 3");
+    expect(screen.queryByRole("region", { name: "Submitted and recorded" })).toBeNull();
+  });
 });
 
 describe("submitted audit", () => {
