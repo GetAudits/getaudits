@@ -59,3 +59,50 @@ describe("kit.css motion (#374)", () => {
     }
   });
 });
+
+// 014 T3: the kit in the design language (FR-014-01, 10, 12).
+describe("kit.css design language (014)", () => {
+  /** The declarations of the first rule whose selector list is exactly `selector`. */
+  const rule = (selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const m = new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(kit);
+    if (!m) throw new Error(`no rule ${selector}`);
+    return m[1]!;
+  };
+
+  it("sizes buttons and fields from the density token", () => {
+    expect(rule(".ga-button")).toMatch(/min-height:\s*var\(--ga-control-height\)/);
+    expect(rule(".ga-input,\n.ga-tags")).toMatch(/min-height:\s*var\(--ga-control-height\)/);
+  });
+
+  it("sets titles in the display serif", () => {
+    for (const s of [".ga-page-header__title", ".ga-dialog__title", ".ga-empty-state__title", ".ga-side-panel__title"]) {
+      expect(rule(s), s).toMatch(/font-family:\s*var\(--ga-font-family-display\)/);
+    }
+  });
+
+  it("draws tables as a ledger: aligned figures, density padding, row lines only, no box", () => {
+    expect(rule(".ga-table")).toMatch(/font-variant-numeric:\s*var\(--ga-font-numeric\)/);
+    expect(rule(".ga-table th,\n.ga-table td")).toMatch(/padding:\s*var\(--ga-row-padding-y\)/);
+    expect(rule(".ga-table th,\n.ga-table td")).toMatch(/border-bottom:\s*1px solid var\(--ga-color-hairline\)/);
+    expect(kit).not.toMatch(/\.ga-table[^{]*\{[^}]*border-(left|right)\s*:/);
+    expect(rule(".ga-data-table__scroll")).not.toMatch(/border:/);
+  });
+
+  it("gives cards and dialogs the large radius and depth, not borders", () => {
+    for (const s of [".ga-card", ".ga-dialog"]) {
+      expect(rule(s), s).toMatch(/border-radius:\s*var\(--ga-radius-lg\)/);
+      expect(rule(s), s).not.toMatch(/border:\s*1px/);
+    }
+  });
+
+  it("keeps buttons still on hover (quiet motion)", () => {
+    const hover = [...kit.matchAll(/([^{}]*\.ga-button[^{}]*:hover[^{}]*)\{([^}]*)\}/g)];
+    expect(hover.length).toBeGreaterThan(0);
+    for (const [, sel, body] of hover) expect(body, sel).not.toMatch(/transform:/);
+  });
+
+  it("caps the page content width", () => {
+    expect(rule(".ga-shell__main")).toMatch(/max-width:\s*var\(--ga-content-max-width\)/);
+  });
+});
