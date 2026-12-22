@@ -514,6 +514,15 @@ def test_gate_is_the_last_node_and_merges_without_polling() -> None:
     assert "--wait-minutes" in block
 
 
+def test_ci_runs_only_on_pull_requests_pushes_to_main_and_by_hand() -> None:
+    """Deploys run when the event is not a pull request, so no other trigger may be added."""
+    top = CI.split("\njobs:\n", 1)[0]
+    on = top.split("\non:\n", 1)[1].split("\n\n", 1)[0]
+    triggers = re.findall(r"^  ([a-z_]+):", on, flags=re.MULTILINE)
+    assert triggers == ["pull_request", "push", "workflow_dispatch"]
+    assert "branches: [main]" in on
+
+
 def test_only_deploy_jobs_on_main_get_aws_tokens() -> None:
     top = CI.split("\njobs:\n", 1)[0]
     assert re.search(r"^permissions:\n  contents: read$", top, flags=re.MULTILINE)
@@ -523,7 +532,7 @@ def test_only_deploy_jobs_on_main_get_aws_tokens() -> None:
             assert "environment:" in block, "deploy needs a GitHub environment (approval)"
             # The whole condition, so nothing like `always() ||` can widen it.
             assert re.search(
-                r"^    if: github\.event_name == 'push' && github\.ref == 'refs/heads/main'"
+                r"^    if: github\.event_name != 'pull_request' && github\.ref == 'refs/heads/main'"
                 r" && vars\.AWS_DEPLOY_ROLE_ARN != '' && needs\.changes\.outputs\."
                 rf"{DEPLOY_JOBS[job]} == 'true'$",
                 block,
@@ -582,7 +591,7 @@ def test_smoke_runs_after_every_deploy_without_an_aws_token() -> None:
     assert needs is not None
     assert set(needs.group(1).replace(" ", "").split(",")) == set(DEPLOY_JOBS)
     cond = condition(block)
-    assert "github.event_name == 'push'" in cond
+    assert "github.event_name != 'pull_request' && github.ref == 'refs/heads/main'" in cond
     assert "contains(needs.*.result, 'success')" in cond
     assert "!contains(needs.*.result, 'failure')" in cond
     assert "id-token" not in block
