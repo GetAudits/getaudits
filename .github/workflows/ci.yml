@@ -44,6 +44,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -186,6 +187,11 @@ jobs:
           else
             echo "No OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.image == 'true'
         run: docker build -f services/platform/Dockerfile -t getaudits-platform:ci .
@@ -228,6 +234,11 @@ jobs:
           else
             echo "No forms OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.forms_image == 'true'
         run: docker build -f services/forms/Dockerfile -t getaudits-forms:ci .
@@ -270,6 +281,11 @@ jobs:
           else
             echo "No schedules OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.schedules_image == 'true'
         run: docker build -f services/schedules/Dockerfile -t getaudits-schedules:ci .
@@ -312,6 +328,11 @@ jobs:
           else
             echo "No audits OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.audits_image == 'true'
         run: docker build -f services/audits/Dockerfile -t getaudits-audits:ci .
@@ -354,6 +375,11 @@ jobs:
           else
             echo "No actions OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.actions_image == 'true'
         run: docker build -f services/actions/Dockerfile -t getaudits-actions:ci .
@@ -396,6 +422,11 @@ jobs:
           else
             echo "No reports OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.reports_image == 'true'
         run: docker build -f services/reports/Dockerfile -t getaudits-reports:ci .
@@ -438,6 +469,11 @@ jobs:
           else
             echo "No notifications OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.notifications_image == 'true'
         run: docker build -f services/notifications/Dockerfile -t getaudits-notifications:ci .
@@ -480,6 +516,11 @@ jobs:
           else
             echo "No analytics OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.analytics_image == 'true'
         run: docker build -f services/analytics/Dockerfile -t getaudits-analytics:ci .
@@ -523,6 +564,11 @@ jobs:
           else
             echo "No workflows OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.workflows_image == 'true'
         run: docker build -f services/workflows/Dockerfile -t getaudits-workflows:ci .
@@ -566,6 +612,11 @@ jobs:
           else
             echo "No media OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.media_image == 'true'
         run: docker build -f services/media/Dockerfile -t getaudits-media:ci .
@@ -609,6 +660,11 @@ jobs:
           else
             echo "No copilot OpenAPI file on the base branch yet."
           fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the image
         if: needs.changes.outputs.copilot_image == 'true'
         run: docker build -f services/copilot/Dockerfile -t getaudits-copilot:ci .
@@ -873,6 +929,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.PLATFORM_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.PLATFORM_MIGRATE_FUNCTION }}
@@ -889,6 +946,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -941,6 +1003,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.FORMS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.FORMS_MIGRATE_FUNCTION }}
@@ -955,6 +1018,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -996,6 +1064,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.SCHEDULES_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.SCHEDULES_MIGRATE_FUNCTION }}
@@ -1013,6 +1082,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -1068,6 +1142,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.AUDITS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.AUDITS_MIGRATE_FUNCTION }}
@@ -1084,6 +1159,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -1135,6 +1215,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.ACTIONS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.ACTIONS_MIGRATE_FUNCTION }}
@@ -1153,6 +1234,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -1212,6 +1298,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.REPORTS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.REPORTS_MIGRATE_FUNCTION }}
@@ -1226,6 +1313,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -1267,6 +1359,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.NOTIFICATIONS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.NOTIFICATIONS_MIGRATE_FUNCTION }}
@@ -1284,6 +1377,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -1725,6 +1823,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.ANALYTICS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.ANALYTICS_MIGRATE_FUNCTION }}
@@ -1741,6 +1840,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -1844,6 +1948,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.WORKFLOWS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.WORKFLOWS_MIGRATE_FUNCTION }}
@@ -1859,6 +1964,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -1949,6 +2059,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.MEDIA_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.MEDIA_MIGRATE_FUNCTION }}
@@ -1963,6 +2074,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
@@ -2053,6 +2169,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     env:
       REPOSITORY: ${{ vars.COPILOT_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.COPILOT_MIGRATE_FUNCTION }}
@@ -2067,6 +2184,11 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"

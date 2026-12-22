@@ -699,3 +699,18 @@ def test_rollback_moves_the_service_functions_to_the_previous_image(tmp_path: Pa
         "--image-uri 111.dkr.ecr.r.amazonaws.com/getaudits-dev-forms:bbb"
         for fn in ["getaudits-dev-forms-api", "getaudits-dev-public-forms"]
     )
+
+
+def test_images_take_the_adapter_from_github_packages() -> None:
+    """A full run builds 22 images; anonymous pulls from a public registry hit its data limit."""
+    root = WORKFLOWS.parents[1]
+    for dockerfile in sorted(root.glob("services/*/Dockerfile")):
+        text = dockerfile.read_text(encoding="utf-8")
+        assert "ARG ADAPTER_IMAGE=ghcr.io/getaudits/aws-lambda-adapter:" in text, dockerfile
+        assert "COPY --from=adapter /lambda-adapter" in text, dockerfile
+        assert "public.ecr.aws" not in text, dockerfile
+    steps = CI.split("\n      - ")
+    for i, step in enumerate(steps):
+        if "docker build -f services/" in step:
+            assert "registry: ghcr.io" in steps[i - 1], step.splitlines()[0]
+    assert re.search(r"^permissions:\n  contents: read\n  packages: read$", CI, flags=re.MULTILINE)
