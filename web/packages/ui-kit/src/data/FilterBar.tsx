@@ -1,23 +1,214 @@
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../forms/Button";
+import { SidePanel } from "../layout/SidePanel";
 
-export type FilterBarProps = {
-  children: ReactNode;
-  label?: string;
-  /** Number of filters set; shows "Clear filters" when above 0 and `onClear` is given. */
-  activeCount?: number;
-  onClear?: () => void;
+/** One applied filter, shown as a removable chip. */
+export type FilterChip = {
+  key: string;
+  /** What the chip says, for example "Status: Open". */
+  label: string;
+  onRemove: () => void;
 };
 
-/** Groups the filter controls of a list screen in a labelled search landmark. */
-export function FilterBar({ children, label = "Filters", activeCount = 0, onClear }: FilterBarProps) {
+export type FilterBarProps = {
+  children?: ReactNode;
+  label?: string;
+  /** Number of filters set; shows "Clear filters" when above 0 and `onClear` is given (used when there are no chips). */
+  activeCount?: number;
+  onClear?: () => void;
+  /** The search box, placed first in the toolbar (014). */
+  search?: ReactNode;
+  /** Applied filters; when given they show as chips with "Clear all" (014). */
+  chips?: FilterChip[];
+  /** Number of results the filters give; announced politely when it changes. */
+  resultCount?: number;
+  /** Words for the count, for example (n) => `${n} audits`. Default "n results". */
+  resultLabel?: (count: number) => string;
+  /** Rarely used filters, shown in a "More filters" side panel. */
+  more?: ReactNode;
+  /** Number of the filters in `more` that are set, shown on its button. */
+  moreCount?: number;
+};
+
+const defaultResultLabel = (n: number) => `${n} ${n === 1 ? "result" : "results"}`;
+
+/**
+ * The filter toolbar of a list screen, in a labelled search landmark: search first, then
+ * compact filter buttons, a "More filters" panel, the result count, and the applied filters
+ * as chips with "Clear all". Callers that pass only children render as before.
+ */
+export function FilterBar({
+  children,
+  label = "Filters",
+  activeCount = 0,
+  onClear,
+  search,
+  chips,
+  resultCount,
+  resultLabel = defaultResultLabel,
+  more,
+  moreCount = 0,
+}: FilterBarProps) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreId = useId();
+  const moreButton = useRef<HTMLButtonElement>(null);
+  const closeMore = () => {
+    setMoreOpen(false);
+    moreButton.current?.focus();
+  };
   return (
     <div className="ga-filter-bar" role="search" aria-label={label}>
-      <div className="ga-filter-bar__controls">{children}</div>
-      {onClear && activeCount > 0 ? (
+      <div className="ga-filter-bar__row">
+        {search ? <div className="ga-filter-bar__search">{search}</div> : null}
+        <div className="ga-filter-bar__controls">{children}</div>
+        {more ? (
+          <Button
+            ref={moreButton}
+            variant="ghost"
+            size="sm"
+            aria-expanded={moreOpen}
+            aria-controls={moreId}
+            onClick={() => (moreOpen ? closeMore() : setMoreOpen(true))}
+          >
+            {moreCount > 0 ? `More filters (${moreCount})` : "More filters"}
+          </Button>
+        ) : null}
+        {resultCount === undefined ? null : (
+          <p className="ga-filter-bar__count" role="status">
+            {resultLabel(resultCount)}
+          </p>
+        )}
+        {!chips && onClear && activeCount > 0 ? (
+          <Button variant="ghost" size="sm" onClick={onClear}>
+            Clear filters ({activeCount})
+          </Button>
+        ) : null}
+      </div>
+      {chips && chips.length > 0 ? <FilterChips chips={chips} onClear={onClear} /> : null}
+      {more && moreOpen ? (
+        <div id={moreId}>
+          <SidePanel title="More filters" onClose={closeMore} footer={<Button onClick={closeMore}>Done</Button>}>
+            <div className="ga-filter-bar__more">{more}</div>
+          </SidePanel>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export type FilterChipsProps = {
+  chips: FilterChip[];
+  /** Shows "Clear all" when given. */
+  onClear?: () => void;
+  label?: string;
+};
+
+/** Applied filters as removable chips, with "Clear all". */
+export function FilterChips({ chips, onClear, label = "Applied filters" }: FilterChipsProps) {
+  if (chips.length === 0) return null;
+  return (
+    <div className="ga-filter-chips">
+      <ul className="ga-filter-chips__list" aria-label={label}>
+        {chips.map((chip) => (
+          <li key={chip.key} className="ga-filter-chip">
+            <span className="ga-filter-chip__label">{chip.label}</span>
+            <button
+              type="button"
+              className="ga-filter-chip__remove"
+              aria-label={`Remove filter ${chip.label}`}
+              onClick={chip.onRemove}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                <path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {onClear ? (
         <Button variant="ghost" size="sm" onClick={onClear}>
-          Clear filters ({activeCount})
+          Clear all
         </Button>
+      ) : null}
+    </div>
+  );
+}
+
+export type FilterButtonProps = {
+  /** The filter's name, for example "Status". */
+  label: string;
+  /** The value set, for example "Open"; shown on the button when given. */
+  summary?: string;
+  /** The field or fields that set the filter. */
+  children: ReactNode;
+};
+
+/**
+ * A compact filter button that opens a small non-modal popover holding the filter's field.
+ * Escape, "Done" or a click outside closes it and focus returns to the button.
+ */
+export function FilterButton({ label, summary, children }: FilterButtonProps) {
+  const [open, setOpen] = useState(false);
+  const popId = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    if (refocus) button.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    pop.current?.querySelector<HTMLElement>("input, select, textarea, button")?.focus();
+    const onDown = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  return (
+    <div
+      ref={root}
+      className="ga-filter-button"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          close(true);
+        }
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        className="ga-filter-button__trigger"
+        data-active={summary ? "true" : undefined}
+        aria-expanded={open}
+        aria-controls={popId}
+        aria-haspopup="dialog"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span>
+          {label}
+          {summary ? (
+            <>
+              : <span className="ga-filter-button__summary">{summary}</span>
+            </>
+          ) : null}
+        </span>
+        <span className="ga-filter-button__caret" aria-hidden="true" />
+      </button>
+      {open ? (
+        <div ref={pop} id={popId} className="ga-filter-button__pop" role="dialog" aria-label={label}>
+          {children}
+          <div className="ga-filter-button__actions">
+            <Button size="sm" onClick={() => close(true)}>
+              Done
+            </Button>
+          </div>
+        </div>
       ) : null}
     </div>
   );
