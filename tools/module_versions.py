@@ -9,6 +9,7 @@ so shared code (`services/shared`, `web/packages`) counts for every module that 
     python3 tools/module_versions.py                 # module, kind, version, published, live
     python3 tools/module_versions.py --json          # the same, for other tools
     python3 tools/module_versions.py --check <base>  # a changed module must raise its version
+    python3 tools/module_versions.py --version forms service  # one version, for the deploy scripts
 
 `published` asks GitHub Packages (needs GH_TOKEN or GITHUB_TOKEN; "?" without one). `live` is read
 from the dev stage with the AWS CLI when `--live` is given and WEB_BUCKET is set ("?" on failure).
@@ -284,9 +285,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", metavar="BASE", help="fail a changed module not raised")
     parser.add_argument("--json", action="store_true", help="print JSON instead of a table")
     parser.add_argument("--live", action="store_true", help="read what runs on dev (AWS CLI)")
+    parser.add_argument("--version", nargs=2, metavar=("NAME", "KIND"), help="print one version")
     args = parser.parse_args(argv)
     if args.check:
         return run_check(args.check)
+    if args.version:
+        name, kind = args.version
+        found = [m for m in modules() if m.name == name and m.kind == kind]
+        if not found:
+            print(f"no {kind} module {name}", file=sys.stderr)
+            return 2
+        manifest = found[0].manifest
+        print(version_of(manifest, (ROOT / manifest).read_text(encoding="utf-8")))
+        return 0
     entries = rows(args.live)
     print(json.dumps(entries, indent=2) if args.json else table(entries))
     return 0

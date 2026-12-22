@@ -177,3 +177,9 @@ def test_published_reads_npm_and_container_versions(monkeypatch: pytest.MonkeyPa
     assert mv.published(by_key["forms", "service"], "0.1.0", "t") is True
     assert mv.published(by_key["forms", "service"], "0.2.0", "t") is False
     assert mv.published(by_key["forms", "service"], "0.1.0", None) is None
+
+
+def test_version_prints_one_module(capsys: pytest.CaptureFixture[str]) -> None:
+    assert mv.main(["--version", "forms", "service"]) == 0
+    assert mv.SEMVER.match(capsys.readouterr().out.strip())
+    assert mv.main(["--version", "nothing", "service"]) == 2
