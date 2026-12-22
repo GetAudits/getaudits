@@ -56,9 +56,15 @@ function List() {
   );
 }
 
+/** The popover a filter button controls. */
+function popOf(button: HTMLElement): HTMLElement {
+  return document.getElementById(button.getAttribute("aria-controls")!)!;
+}
+
 function pick(button: string, field: string, value: string) {
-  fireEvent.click(screen.getByRole("button", { name: button }));
-  const pop = screen.getByRole("dialog", { name: button });
+  const trigger = screen.getByRole("button", { name: button });
+  fireEvent.click(trigger);
+  const pop = popOf(trigger);
   fireEvent.change(within(pop).getByLabelText(field), { target: { value } });
   fireEvent.click(within(pop).getByRole("button", { name: "Done" }));
 }
@@ -104,20 +110,21 @@ describe("filter toolbar (AC-014-04)", () => {
     const trigger = screen.getByRole("button", { name: "Status" });
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    const pop = screen.getByRole("dialog", { name: "Status" });
-    expect(trigger.getAttribute("aria-controls")).toBe(pop.id);
+    const pop = popOf(trigger);
+    expect(pop.hidden).toBe(false);
     expect(document.activeElement).toBe(within(pop).getByLabelText("Status"));
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-    expect(screen.queryByRole("dialog", { name: "Status" })).toBeNull();
+    expect(pop.hidden).toBe(true);
     expect(document.activeElement).toBe(trigger);
   });
 
   it("closes the popover on a click outside", () => {
     render(<List />);
-    fireEvent.click(screen.getByRole("button", { name: "Site" }));
-    expect(screen.getByRole("dialog", { name: "Site" })).toBeTruthy();
+    const trigger = screen.getByRole("button", { name: "Site" });
+    fireEvent.click(trigger);
+    expect(popOf(trigger).hidden).toBe(false);
     fireEvent.mouseDown(document.body);
-    expect(screen.queryByRole("dialog", { name: "Site" })).toBeNull();
+    expect(popOf(trigger).hidden).toBe(true);
   });
 
   it("keeps rarely used filters in a More filters panel", () => {
@@ -184,5 +191,25 @@ describe("filter summaries", () => {
     expect(rangeLabel("1", "")).toBe("from 1");
     expect(rangeLabel(undefined, "5", (v) => `${v}%`)).toBe("up to 5%");
     expect(rangeLabel("", "")).toBeUndefined();
+  });
+});
+
+describe("FilterSelect", () => {
+  it("wraps one select in a filter button and names the choice", async () => {
+    const { FilterSelect } = await import("../src");
+    function One() {
+      const [v, setV] = useState("all");
+      return (
+        <FilterBar>
+          <FilterSelect label="Scope" unsetValue="all" value={v} options={[{ value: "all", label: "All" }, ...SITE]} onChange={(e) => setV(e.target.value)} />
+        </FilterBar>
+      );
+    }
+    render(<One />);
+    const trigger = screen.getByRole("button", { name: "Scope" });
+    expect(trigger.getAttribute("data-active")).toBeNull();
+    fireEvent.click(trigger);
+    fireEvent.change(within(popOf(trigger)).getByRole("combobox", { name: "Scope" }), { target: { value: "south" } });
+    expect(screen.getByRole("button", { name: "Scope: South" }).getAttribute("data-active")).toBe("true");
   });
 });

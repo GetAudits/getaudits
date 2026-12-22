@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterButton, choiceLabel, formatDate, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, formatDate, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { timeText } from "../shared/timeText";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -360,41 +360,34 @@ export function ActionsPage({ root, actions, questionId = "" }: ActionsPageProps
       }
       moreCount={moreCount}
     >
-      <FilterButton label="Assignment" summary={query.assignment === "all" ? undefined : choiceLabel(assignmentOptions, query.assignment)}>
-        <SelectField
-          label="Assignment"
-          value={query.assignment}
-          options={assignmentOptions}
-          onChange={(e) => set({ assignment: e.target.value as ActionQuery["assignment"] })}
-        />
-      </FilterButton>
-      <FilterButton label="Status" summary={choiceLabel(statusOptions, query.status)}>
-        <SelectField
-          label="Status"
-          placeholder="Any status"
-          value={query.status}
-          options={statusOptions}
-          onChange={(e) => set({ status: e.target.value as ActionQuery["status"] })}
-        />
-      </FilterButton>
-      <FilterButton label="Priority" summary={choiceLabel(priorityOptions, query.priority)}>
-        <SelectField
-          label="Priority"
-          placeholder="Any priority"
-          value={query.priority}
-          options={priorityOptions}
-          onChange={(e) => set({ priority: e.target.value })}
-        />
-      </FilterButton>
-      <FilterButton label="Location" summary={choiceLabel(locationOptions, query.locationId)}>
-        <SelectField
-          label="Location"
-          placeholder="Any location"
-          value={query.locationId}
-          options={locationOptions}
-          onChange={(e) => set({ locationId: e.target.value })}
-        />
-      </FilterButton>
+      <FilterSelect
+        label="Assignment"
+        unsetValue="all"
+        value={query.assignment}
+        options={assignmentOptions}
+        onChange={(e) => set({ assignment: e.target.value as ActionQuery["assignment"] })}
+      />
+      <FilterSelect
+        label="Status"
+        placeholder="Any status"
+        value={query.status}
+        options={statusOptions}
+        onChange={(e) => set({ status: e.target.value as ActionQuery["status"] })}
+      />
+      <FilterSelect
+        label="Priority"
+        placeholder="Any priority"
+        value={query.priority}
+        options={priorityOptions}
+        onChange={(e) => set({ priority: e.target.value })}
+      />
+      <FilterSelect
+        label="Location"
+        placeholder="Any location"
+        value={query.locationId}
+        options={locationOptions}
+        onChange={(e) => set({ locationId: e.target.value })}
+      />
       <FilterButton label="Due" summary={rangeLabel(query.dueFrom, query.dueTo, formatDate)}>
         <TextField label="Due from" type="date" value={query.dueFrom} onChange={(e) => set({ dueFrom: e.target.value })} />
         <TextField label="Due up to" type="date" value={query.dueTo} onChange={(e) => set({ dueTo: e.target.value })} />

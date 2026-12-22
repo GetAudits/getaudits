@@ -152,6 +152,7 @@ test("an auditor runs a scheduled audit offline, adds a needed photo and submits
   // The list shows the score and rating. It opens on the last 30 days; the audit is dated
   // tomorrow (the occurrence's day), so the range is widened to it.
   await page.goto("/audits");
+  await page.getByRole("button", { name: /^Dates(:|$)/, expanded: false }).click();
   await page.getByRole("textbox", { name: "Date to" }).fill(tomorrow());
   const listed = page.getByRole("row").filter({ hasText: CHECKLIST });
   await expect(listed).toHaveCount(1, SLOW);

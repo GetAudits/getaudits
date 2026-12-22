@@ -8,9 +8,9 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterSelect,
   PageHeader,
   SearchBox,
-  SelectField,
   useToast,
   type Column,
   type SortState,
@@ -187,28 +187,30 @@ export function UsersPage() {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox
+                    key={`search-${filterKey}`}
+                    label="Search users"
+                    placeholder="Search by name or email"
+                    onSearch={(search) => filter({ search })}
+                  />
+              }
             >
-              <SearchBox
-                key={`search-${filterKey}`}
-                label="Search users"
-                placeholder="Search by name or email"
-                onSearch={(search) => filter({ search })}
-              />
-              <SelectField
+              <FilterSelect
                 label="Filter by licence"
                 placeholder="All licences"
                 options={TIERS.map((t) => ({ value: t, label: TIER_LABEL[t]! }))}
                 value={query.licence}
                 onChange={(e) => filter({ licence: e.target.value as UserQuery["licence"] })}
               />
-              <SelectField
+              <FilterSelect
                 label="Filter by status"
                 placeholder="All but archived"
                 options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))}
                 value={query.status}
                 onChange={(e) => filter({ status: e.target.value as UserQuery["status"] })}
               />
-              <SelectField
+              <FilterSelect
                 label="Filter by access"
                 placeholder="Any access"
                 options={[

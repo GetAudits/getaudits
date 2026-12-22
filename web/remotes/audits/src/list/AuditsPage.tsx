@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterButton, choiceLabel, formatDate, formatInZone, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, choiceLabel, formatDate, formatInZone, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useAuditsClient } from "../api/client";
@@ -305,15 +305,13 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
           </Button>
         </div>
       </FilterButton>
-      <FilterButton label="Company" summary={choiceLabel(companyOptions, query.companyId)}>
-        <SelectField
-          label="Company"
-          placeholder="Any company"
-          value={query.companyId}
-          options={companyOptions}
-          onChange={(e) => set({ companyId: e.target.value })}
-        />
-      </FilterButton>
+      <FilterSelect
+        label="Company"
+        placeholder="Any company"
+        value={query.companyId}
+        options={companyOptions}
+        onChange={(e) => set({ companyId: e.target.value })}
+      />
       <FilterButton label="Checklist" summary={checklistName && (query.versionNumber ? `${checklistName}, version ${query.versionNumber}` : checklistName)}>
         <SelectField
           label="Checklist"
@@ -331,24 +329,20 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
           onChange={(e) => set({ versionNumber: e.target.value })}
         />
       </FilterButton>
-      <FilterButton label="Location" summary={choiceLabel(locationOptions, query.locationId)}>
-        <SelectField
-          label="Location"
-          placeholder="Any location"
-          value={query.locationId}
-          options={locationOptions}
-          onChange={(e) => set({ locationId: e.target.value })}
-        />
-      </FilterButton>
-      <FilterButton label="Status" summary={choiceLabel(statusOptions, query.status)}>
-        <SelectField
-          label="Status"
-          placeholder="Any status"
-          value={query.status}
-          options={statusOptions}
-          onChange={(e) => set({ status: e.target.value as AuditQuery["status"] })}
-        />
-      </FilterButton>
+      <FilterSelect
+        label="Location"
+        placeholder="Any location"
+        value={query.locationId}
+        options={locationOptions}
+        onChange={(e) => set({ locationId: e.target.value })}
+      />
+      <FilterSelect
+        label="Status"
+        placeholder="Any status"
+        value={query.status}
+        options={statusOptions}
+        onChange={(e) => set({ status: e.target.value as AuditQuery["status"] })}
+      />
       <ColumnChooser
         columns={columns.map((c) => ({ key: c.key, label: c.header, locked: c.locked }))}
         visible={visible}

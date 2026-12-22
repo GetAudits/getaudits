@@ -169,6 +169,7 @@ describe("Template library", () => {
     await screen.findByRole("article", { name: "scaffold check" });
     expect(lastList(lib.calls).get("industry")).toBe("construction");
     expect(screen.queryByRole("article", { name: "kitchen close down" })).toBeNull();
+    await user.click(await screen.findByRole("button", { name: /^Industry(:|$)/, expanded: false }));
     await screen.findByRole("option", { name: "Construction (2)" });
     await user.selectOptions(screen.getByLabelText("Industry"), "");
     await screen.findByRole("article", { name: "kitchen close down" });

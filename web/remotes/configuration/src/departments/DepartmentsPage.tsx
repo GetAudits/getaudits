@@ -7,10 +7,10 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterSelect,
   Icon,
   PageHeader,
   SearchBox,
-  SelectField,
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
@@ -112,9 +112,11 @@ export function DepartmentsPage() {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox key={`search-${filterKey}`} label="Search departments" onSearch={(search) => filter({ search })} />
+              }
             >
-              <SearchBox key={`search-${filterKey}`} label="Search departments" onSearch={(search) => filter({ search })} />
-              <SelectField
+              <FilterSelect
                 label="Tag"
                 value={query.tag}
                 placeholder="Any tag"

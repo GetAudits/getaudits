@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../forms/Button";
+import { SelectField, type SelectFieldProps } from "../forms/inputs";
 import { SidePanel } from "../layout/SidePanel";
 
 /** One applied filter, shown as a removable chip. */
@@ -145,7 +146,8 @@ export type FilterButtonProps = {
 };
 
 /**
- * A compact filter button that opens a small non-modal popover holding the filter's field.
+ * A compact filter button that shows a small popover holding the filter's field (the disclosure
+ * pattern: the button says whether it is open and which region it controls).
  * Escape, "Done" or a click outside closes it and focus returns to the button.
  */
 export function FilterButton({ label, summary, children }: FilterButtonProps) {
@@ -188,7 +190,6 @@ export function FilterButton({ label, summary, children }: FilterButtonProps) {
         data-active={summary ? "true" : undefined}
         aria-expanded={open}
         aria-controls={popId}
-        aria-haspopup="dialog"
         onClick={() => setOpen((v) => !v)}
       >
         <span>
@@ -202,7 +203,7 @@ export function FilterButton({ label, summary, children }: FilterButtonProps) {
         <span className="ga-filter-button__caret" aria-hidden="true" />
       </button>
       {/* Kept mounted while closed so an uncontrolled field keeps its text. */}
-      <div ref={pop} id={popId} className="ga-filter-button__pop" role="dialog" aria-label={label} hidden={!open}>
+      <div ref={pop} id={popId} className="ga-filter-button__pop" hidden={!open}>
         {children}
         <div className="ga-filter-button__actions">
           <Button size="sm" onClick={() => close(true)}>
@@ -226,4 +227,25 @@ export function rangeLabel(from: string | undefined, to: string | undefined, sho
   if (from) return `from ${show(from)}`;
   if (to) return `up to ${show(to)}`;
   return undefined;
+}
+
+export type FilterSelectProps = SelectFieldProps & {
+  /** Text for the button when the chosen value should read differently from its option label. */
+  summary?: string;
+  /** A value that means "no filter" although it is not empty, such as "all". */
+  unsetValue?: string;
+};
+
+/**
+ * A filter button holding one select: takes the `SelectField` props, and shows the chosen
+ * option on the button. An empty value, or `unsetValue`, leaves the button unset.
+ */
+export function FilterSelect({ summary, unsetValue, ...field }: FilterSelectProps) {
+  const value = field.value === undefined || field.value === null ? "" : String(field.value);
+  const shown = summary ?? (value === unsetValue ? undefined : choiceLabel(field.options, value));
+  return (
+    <FilterButton label={field.label} summary={shown}>
+      <SelectField {...field} />
+    </FilterButton>
+  );
 }

@@ -142,13 +142,15 @@ export function LocationsPage() {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox
+                    key={`search-${filterKey}`}
+                    label="Search locations"
+                    placeholder="Search by name or code"
+                    onSearch={(search) => filter({ search })}
+                  />
+              }
             >
-              <SearchBox
-                key={`search-${filterKey}`}
-                label="Search locations"
-                placeholder="Search by name or code"
-                onSearch={(search) => filter({ search })}
-              />
               <SearchBox key={`code-${filterKey}`} label="Code" showLabel onSearch={(code) => filter({ code })} />
               <SearchBox key={`tag-${filterKey}`} label="Tag" showLabel onSearch={(tag) => filter({ tag })} />
               <Checkbox

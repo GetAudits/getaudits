@@ -204,7 +204,8 @@ describe("Custom fields", () => {
     const { platform, user } = setup();
     const table = await screen.findByRole("table", { name: "Custom fields" });
     expect((await within(table).findByText("Shift lead")).closest("tr")!.textContent).toContain("Night shift");
-    await user.selectOptions(await screen.findByRole("combobox", { name: "Association" }), hex(901));
+    await user.click(await screen.findByRole("button", { name: /^Association(:|$)/, expanded: false }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Association" }), hex(901));
     await waitFor(() => expect(platform.calls.at(-1)?.query.get("associationId")).toBe(hex(901)));
     await waitFor(() => expect(within(table).queryByText("field_2")).toBeNull());
   });
@@ -213,6 +214,7 @@ describe("Custom fields", () => {
     setup({ "feat:custom_fields": ["custom_field:portal:view"] });
     await screen.findByRole("table", { name: "Custom fields" });
     expect(screen.queryByRole("columnheader", { name: "Associations" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Association(:|$)/, expanded: false })).toBeNull();
     expect(screen.queryByRole("combobox", { name: "Association" })).toBeNull();
   });
 

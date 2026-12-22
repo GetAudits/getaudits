@@ -170,6 +170,7 @@ describe("Audit trail page", () => {
     expect(rows[1]!.textContent).toContain("Status, Version");
     expect(await axe(container)).toHaveNoViolations();
 
+    await user.click(await screen.findByRole("button", { name: /^Who(:|$)/, expanded: false }));
     const who = screen.getByRole("combobox", { name: "Who" });
     await waitFor(() => expect(within(who).getByRole("option", { name: "Ada Admin" })).toBeTruthy());
     await user.selectOptions(who, hex(0xa));

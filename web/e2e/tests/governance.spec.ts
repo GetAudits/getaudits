@@ -37,8 +37,11 @@ test("a saved date format shows on every date, and the change is in the audit tr
   await page.goto("/configuration/audit-trail");
   await expect(page.getByRole("heading", { name: "Audit trail" })).toBeVisible();
   const filters = page.getByRole("search", { name: "Audit trail filters" });
-  await filters.getByLabel("Module").selectOption({ label: "Configuration" });
-  await filters.getByLabel("Record type").selectOption({ label: "Governance" });
+  // 014: each filter is a button that opens its field.
+  await filters.getByRole("button", { name: /^Module(:|$)/ }).click();
+  await filters.getByRole("combobox", { name: "Module" }).selectOption({ label: "Configuration" });
+  await filters.getByRole("button", { name: /^Record type(:|$)/ }).click();
+  await filters.getByRole("combobox", { name: "Record type" }).selectOption({ label: "Governance" });
   const table = page.getByRole("table", { name: "Audit trail" });
   // The platform writes its own trail row in the same transaction; no event delay here.
   const row = table.getByRole("row").filter({ hasText: "Update" }).first();

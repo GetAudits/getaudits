@@ -87,8 +87,11 @@ describe("Template builder library", () => {
     await screen.findByRole("article", { name: "Kitchen hygiene" });
     await user.type(screen.getByRole("searchbox", { name: "Search checklists" }), "pool{Enter}");
     await waitFor(() => expect(lastList(forms.calls).get("search")).toBe("pool"));
+    await user.click(await screen.findByRole("button", { name: /^Status(:|$)/, expanded: false }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "draft");
+    await user.click(await screen.findByRole("button", { name: /^Department(:|$)/, expanded: false }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Department" }), "Pool");
+    await user.click(await screen.findByRole("button", { name: /^Tag(:|$)/, expanded: false }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Tag" }), "Frequency: Daily");
     await user.click(screen.getByRole("checkbox", { name: "Created by me" }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Sort by" }), "name");
