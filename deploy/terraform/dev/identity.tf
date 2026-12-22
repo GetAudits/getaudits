@@ -128,10 +128,13 @@ resource "aws_lambda_permission" "cognito" {
 }
 
 resource "aws_cognito_user_pool_client" "web" {
-  name                                 = "web"
-  user_pool_id                         = aws_cognito_user_pool.main.id
-  generate_secret                      = false
-  explicit_auth_flows                  = ["ALLOW_CUSTOM_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
+  name            = "web"
+  user_pool_id    = aws_cognito_user_pool.main.id
+  generate_secret = false
+  # Custom auth is the mobile code sign-in; the admin password flow is GetAudits' own email and
+  # password page (013 T9), callable only by the platform with AWS credentials. The browser gets
+  # no password flow of its own (009 T28).
+  explicit_auth_flows                  = ["ALLOW_CUSTOM_AUTH", "ALLOW_ADMIN_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
   auth_session_validity                = 3
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]

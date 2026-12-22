@@ -1753,6 +1753,24 @@ export type NamedRef = {
 };
 
 /**
+ * NewPassword
+ */
+export type NewPassword = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Newpassword
+     */
+    newPassword: string;
+    /**
+     * Session
+     */
+    session: string;
+};
+
+/**
  * NodeCreate
  */
 export type NodeCreate = {
@@ -2178,6 +2196,34 @@ export type PasswordChange = {
      * Newpassword
      */
     newPassword: string;
+};
+
+/**
+ * PasswordSignIn
+ */
+export type PasswordSignIn = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Password
+     */
+    password: string;
+};
+
+/**
+ * PasswordSignInResult
+ *
+ * Either the tokens, or a session to set a new password with (an invited person's first
+ * sign-in).
+ */
+export type PasswordSignInResult = {
+    /**
+     * Newpasswordsession
+     */
+    newPasswordSession?: string | null;
+    tokens?: SignInTokens | null;
 };
 
 /**
@@ -6296,6 +6342,56 @@ export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses = {
 };
 
 export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponse = AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses[keyof AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses];
+
+export type SignInWithPasswordApiPlatformSignInPasswordPostData = {
+    body: PasswordSignIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/password';
+};
+
+export type SignInWithPasswordApiPlatformSignInPasswordPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SignInWithPasswordApiPlatformSignInPasswordPostError = SignInWithPasswordApiPlatformSignInPasswordPostErrors[keyof SignInWithPasswordApiPlatformSignInPasswordPostErrors];
+
+export type SignInWithPasswordApiPlatformSignInPasswordPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PasswordSignInResult;
+};
+
+export type SignInWithPasswordApiPlatformSignInPasswordPostResponse = SignInWithPasswordApiPlatformSignInPasswordPostResponses[keyof SignInWithPasswordApiPlatformSignInPasswordPostResponses];
+
+export type SetNewPasswordApiPlatformSignInPasswordNewPostData = {
+    body: NewPassword;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/password/new';
+};
+
+export type SetNewPasswordApiPlatformSignInPasswordNewPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetNewPasswordApiPlatformSignInPasswordNewPostError = SetNewPasswordApiPlatformSignInPasswordNewPostErrors[keyof SetNewPasswordApiPlatformSignInPasswordNewPostErrors];
+
+export type SetNewPasswordApiPlatformSignInPasswordNewPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignInTokens;
+};
+
+export type SetNewPasswordApiPlatformSignInPasswordNewPostResponse = SetNewPasswordApiPlatformSignInPasswordNewPostResponses[keyof SetNewPasswordApiPlatformSignInPasswordNewPostResponses];
 
 export type SignInMethodsApiPlatformSignInTenantCodeGetData = {
     body?: never;

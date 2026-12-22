@@ -4,6 +4,10 @@
 - `POST /sign-in/code`: send a six digit code by SMS to a verified mobile number in the tenant.
 - `POST /sign-in/code/answer`: check the code; a right one becomes a one-time proof that answers
   Cognito's custom challenge, and the tokens come back to the browser.
+- `POST /sign-in/password` (013 T9): GetAudits' own email and password sign-in. The platform
+  checks the password with Cognito's admin flow and returns the tokens, or, for an invited
+  person's temporary password, a session for `POST /sign-in/password/new`, which sets their own.
+  A wrong email and a wrong password answer the same.
 
 No token is needed, so these routes say nothing about who has an account: asking for a code for
 a number nobody has verified, or for a number past its five codes this hour, answers like any
@@ -23,7 +27,7 @@ from pydantic import Field
 
 from getaudits_platform import mobile_codes
 from getaudits_platform.context import ACTIVE
-from getaudits_platform.identity import IdentityError
+from getaudits_platform.identity import IdentityError, PasswordChallenge
 from getaudits_platform.schemas.base import ApiModel
 from getaudits_platform.sms import SmsError
 
@@ -53,6 +57,25 @@ class SignInTokens(ApiModel):
     access_token: str
     refresh_token: str
     expires_in: int
+
+
+class PasswordSignIn(ApiModel):
+    email: str = Field(min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+$")
+    password: str = Field(min_length=1, max_length=256)
+
+
+class NewPassword(ApiModel):
+    email: str = Field(min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+$")
+    session: str = Field(min_length=1, max_length=4096)
+    new_password: str = Field(min_length=1, max_length=256)
+
+
+class PasswordSignInResult(ApiModel):
+    """Either the tokens, or a session to set a new password with (an invited person's first
+    sign-in)."""
+
+    tokens: SignInTokens | None = None
+    new_password_session: str | None = None
 
 
 async def _tenant(request: Request, code: str) -> dict[str, Any]:
@@ -184,4 +207,82 @@ async def answer_sign_in_code(request: Request, body: CodeAnswer) -> SignInToken
         if exc.code == "identity_refused":
             raise ApiError(401, "code_wrong", "The code is wrong or has expired") from exc
         raise ApiError(503, "identity_unavailable", "Sign-in is not available now") from exc
+    return SignInTokens(**tokens.__dict__)
+
+
+def _client_id(request: Request) -> str:
+    return getattr(request.app.state.settings, "cognito_client_id", "")
+
+
+def _identity(request: Request) -> Any:
+    identity = request.app.state.identity
+    if identity is None:
+        raise ApiError(503, "identity_unavailable", "Sign-in is not available now")
+    return identity
+
+
+def _refused(exc: IdentityError) -> ApiError:
+    if exc.code == "identity_refused":
+        return ApiError(401, "sign_in_wrong", "The email or password is wrong")
+    if exc.code == "identity_blocked":
+        # The pre-authentication trigger's own words (organisation rules, lockout, expiry).
+        return ApiError(403, "sign_in_blocked", str(exc))
+    if exc.code == "identity_reset_required":
+        return ApiError(
+            403, "password_reset_required", "Your password must be reset. Use Forgot password."
+        )
+    if exc.code == "identity_weak_password":
+        return ApiError(
+            422, "password_weak", "Choose a longer password with letters, numbers and symbols"
+        )
+    if exc.code == "identity_busy":
+        return ApiError(429, "sign_in_busy", "Too many attempts. Wait a minute and try again.")
+    return ApiError(503, "identity_unavailable", "Sign-in is not available now")
+
+
+@router.post(
+    "/sign-in/password",
+    response_model=PasswordSignInResult,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+    summary="Sign in with email and password (013 T9); no token needed",
+)
+async def sign_in_with_password(request: Request, body: PasswordSignIn) -> PasswordSignInResult:
+    identity = _identity(request)
+    try:
+        result = await asyncio.to_thread(
+            identity.sign_in_with_password,
+            email=body.email.strip().lower(),
+            password=body.password,
+            client_id=_client_id(request),
+        )
+    except IdentityError as exc:
+        raise _refused(exc) from exc
+    if isinstance(result, PasswordChallenge):
+        return PasswordSignInResult(new_password_session=result.session)
+    return PasswordSignInResult(tokens=SignInTokens(**result.__dict__))
+
+
+@router.post(
+    "/sign-in/password/new",
+    response_model=SignInTokens,
+    response_model_by_alias=True,
+    summary="Set your own password at first sign-in and get tokens (013 T9); no token needed",
+)
+async def set_new_password(request: Request, body: NewPassword) -> SignInTokens:
+    identity = _identity(request)
+    try:
+        tokens = await asyncio.to_thread(
+            identity.set_new_password,
+            email=body.email.strip().lower(),
+            session=body.session,
+            proposed=body.new_password,
+            client_id=_client_id(request),
+        )
+    except IdentityError as exc:
+        if exc.code == "identity_refused":
+            raise ApiError(
+                401, "sign_in_expired", "This sign-in has expired. Start again."
+            ) from exc
+        raise _refused(exc) from exc
     return SignInTokens(**tokens.__dict__)
