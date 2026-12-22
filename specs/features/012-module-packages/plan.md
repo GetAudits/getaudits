@@ -18,9 +18,9 @@ Each service, remote and the host keeps its own SemVer version in its manifest. 
 | A2 | The bump check compares each changed module's version with `main`'s using the areas in `tools/ci_changes.py`; shared code changes require every dependent module to bump. | Decided |
 | A3 | Service image name `ghcr.io/getaudits/<module>-service:<version>`, labelled with the commit (`org.opencontainers.image.revision`). | Decided |
 | A4 | Image copy GHCR to ECR with `docker buildx imagetools create --tag <ecr>:<version> <ghcr>:<version>` (no new package; buildx is on GitHub runners). | Pending: proved in T4 |
-| A5 | Remote and host packages hold `dist/` plus `remote.json`; built with base `/remotes/<m>/<version>/` (R1). If R1 fails, the package holds source-built files per stage and this assumption changes in tasks.md. | Pending: proved in T1 |
+| A5 | A remote package holds its `dist/` plus `remote.json`, built with base `/remotes/<m>/<version>/` (R1). The host package holds the host's `dist/` built with base `/`, no `remote.json`, and deploys to the bucket root. Packages are published from a staged folder with its own `package.json` (no `private` flag); the workspace manifests stay private. If R1 fails, remote packages hold per-stage builds and this assumption changes in tasks.md. | Pending: proved in T1 |
 | A6 | Publish jobs need `packages: write` on `GITHUB_TOKEN`; deploy jobs need `packages: read`. | Pending: confirmed in T3 |
-| A7 | Tags created through the REST API with the workflow token (`contents: write` on the publish job only). | Decided |
+| A7 | Tags named by kind (`<module>-service/vX.Y.Z`, `<module>-remote/vX.Y.Z`, `host/vX.Y.Z`), created through the REST API with the workflow token (`contents: write` on the publish job only). | Decided |
 | A8 | Nothing is ever deleted (BR-012-03). | Decided |
 
 ## Constitution check

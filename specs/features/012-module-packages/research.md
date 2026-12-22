@@ -10,7 +10,7 @@
 - `.github/workflows/ci.yml`: deploy jobs build each image and tag it `${GITHUB_SHA::12}`; remote deploys version as `<package.json version>-<commit>` and build with `REMOTE_BASE_URL` set to the full site URL.
 - `web/remotes/forms/vite.config.ts` lines 4 to 8: the remote's assets "must load from an absolute URL"; base comes from `REMOTE_BASE_URL`.
 - `services/forms/pyproject.toml`: `version = "0.1.0"`; `web/remotes/forms/package.json`: `"version": "1.0.0"`.
-- `cd/rollback.sh` (#446): rolls a service back by image tag.
+- `cd/rollback.sh` (#446, merged before this feature): rolls a service back by image tag. A remote rolls back through `web/tools/manifest` (`set-version`).
 
 ## Questions answered
 
