@@ -1,3 +1,4 @@
+import "./fonts.css";
 import "@getaudits/ui-kit/tokens.css";
 import "@getaudits/ui-kit/kit.css";
 import "./host.css";
