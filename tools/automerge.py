@@ -145,6 +145,21 @@ def gh(*args: str) -> str:
     ).stdout
 
 
+def start_deploy(repo: str, pr: int) -> None:
+    """Start CI on main for the merge. GitHub starts no workflow for a push made with the
+    workflow token, but it does for a workflow_dispatch; the base is the commit main was on
+    before the merge, so only the modules the merge changed are deployed."""
+    try:
+        merge = gh(
+            "pr", "view", str(pr), "-R", repo, "--json", "mergeCommit", "-q", ".mergeCommit.oid"
+        )
+        base = gh("api", f"repos/{repo}/commits/{merge.strip()}", "-q", ".parents[0].sha")
+        gh("workflow", "run", "ci.yml", "-R", repo, "--ref", "main", "-f", f"base={base.strip()}")
+        print(f"Started the deploy run on main (base {base.strip()[:12]}).")
+    except subprocess.CalledProcessError as error:
+        print(f"::warning::Merged, but the deploy run did not start ({error}); run CI by hand.")
+
+
 def check_runs(repo: str, sha: str) -> list[dict[str, object]]:
     data = json.loads(gh("api", f"repos/{repo}/commits/{sha}/check-runs?per_page=100"))
     return [
@@ -215,6 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"Merged #{args.pr}: every check is green.")
     close_issues(args.repo, args.pr, to_close(pr.get("closingIssuesReferences") or []))
+    start_deploy(args.repo, args.pr)
     return 0
 
 

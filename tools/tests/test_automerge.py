@@ -132,6 +132,45 @@ def test_close_issues_closes_only_open_ones(monkeypatch: pytest.MonkeyPatch) -> 
     assert "completed" in close and "Closed by #154, merged automatically." in close
 
 
+def test_start_deploy_runs_ci_on_main_from_the_commit_before_the_merge(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[tuple[str, ...]] = []
+
+    def fake_gh(*args: str) -> str:
+        calls.append(args)
+        if args[0] == "pr":
+            return "abc123\n"
+        if args[0] == "api":
+            return "base456\n"
+        return ""
+
+    monkeypatch.setattr(am, "gh", fake_gh)
+    am.start_deploy("GetAudits/getaudits", 7)
+    run = calls[-1]
+    assert run[:3] == ("workflow", "run", "ci.yml")
+    assert "--ref" in run and run[run.index("--ref") + 1] == "main"
+    assert "base=base456" in run
+    assert calls[1] == ("api", "repos/GetAudits/getaudits/commits/abc123", "-q", ".parents[0].sha")
+
+
+def test_start_deploy_failure_does_not_fail_the_merge(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_gh(*args: str) -> str:
+        raise am.subprocess.CalledProcessError(1, "gh")
+
+    monkeypatch.setattr(am, "gh", fake_gh)
+    am.start_deploy("GetAudits/getaudits", 7)
+
+
+def test_gate_job_may_start_the_deploy_run() -> None:
+    ci = (Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml").read_text(
+        encoding="utf-8"
+    )
+    gate = ci[ci.index("tools/automerge.py") - 2500 : ci.index("tools/automerge.py")]
+    assert "actions: write" in gate
+    assert "INPUT_BASE: ${{ inputs.base }}" in ci
+
+
 def test_gate_job_may_close_issues() -> None:
     ci = (Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml").read_text(
         encoding="utf-8"
