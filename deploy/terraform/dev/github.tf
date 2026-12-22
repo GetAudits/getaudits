@@ -5,6 +5,15 @@
 # branch, so the trust below cannot check the branch itself. The branch is enforced by the dev
 # environment's deployment branch rule on GitHub, which allows main only (set 22-12-2026, #458);
 # keep that rule, or any branch given the dev environment could assume this role.
+# The repository uses GitHub's immutable subject (owner and repository ids next to the names),
+# read from repos/<owner>/<name>/actions/oidc/customization/sub; ids are public. The trust also
+# keeps the name-only form, so it holds if that setting is switched back.
+variable "github_subject_prefix" {
+  description = "sub_claim_prefix of the repository's OIDC subject (immutable form)."
+  type        = string
+  default     = "repo:GetAudits@370551548/getaudits@1501508358"
+}
+
 variable "github_repository" {
   description = "owner/name of the repository whose workflows deploy."
   type        = string
@@ -47,7 +56,10 @@ data "aws_iam_policy_document" "github_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:environment:dev"]
+      values = [
+        "repo:${var.github_repository}:environment:dev",
+        "${var.github_subject_prefix}:environment:dev",
+      ]
     }
   }
 }
