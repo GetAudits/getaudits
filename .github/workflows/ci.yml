@@ -32,6 +32,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  # Run by hand on main to deploy every module (the first deploy, or after an infrastructure
+  # change): with no base commit, tools/ci_changes.py marks every area changed.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -855,7 +858,7 @@ jobs:
 
   deploy-platform:
     needs: [changes, platform, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.platform == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.platform == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -923,7 +926,7 @@ jobs:
 
   deploy-forms:
     needs: [changes, forms, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -978,7 +981,7 @@ jobs:
 
   deploy-schedules:
     needs: [changes, schedules, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.schedules == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.schedules == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1050,7 +1053,7 @@ jobs:
 
   deploy-audits:
     needs: [changes, audits, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.audits == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.audits == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1117,7 +1120,7 @@ jobs:
 
   deploy-actions:
     needs: [changes, actions, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1194,7 +1197,7 @@ jobs:
 
   deploy-reports:
     needs: [changes, reports, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1249,7 +1252,7 @@ jobs:
 
   deploy-notifications:
     needs: [changes, notifications, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1319,7 +1322,7 @@ jobs:
 
   deploy-host:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.host == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.host == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: dev
@@ -1349,7 +1352,7 @@ jobs:
 
   deploy-configuration:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.configuration == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.configuration == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1400,7 +1403,7 @@ jobs:
 
   deploy-forms-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1451,7 +1454,7 @@ jobs:
 
   deploy-schedules-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.schedules_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.schedules_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1502,7 +1505,7 @@ jobs:
 
   deploy-audits-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.audits_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.audits_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1553,7 +1556,7 @@ jobs:
 
   deploy-actions-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1604,7 +1607,7 @@ jobs:
 
   deploy-reports-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1655,7 +1658,7 @@ jobs:
 
   deploy-notifications-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1707,7 +1710,7 @@ jobs:
   # 007 T23: the analytics service has an event consumer and no relay.
   deploy-analytics:
     needs: [changes, analytics, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.analytics == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.analytics == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1774,7 +1777,7 @@ jobs:
 
   deploy-analytics-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.analytics_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.analytics_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1826,7 +1829,7 @@ jobs:
 
   deploy-workflows:
     needs: [changes, workflows, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1880,7 +1883,7 @@ jobs:
 
   deploy-workflows-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1931,7 +1934,7 @@ jobs:
 
   deploy-media:
     needs: [changes, media, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.media == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.media == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1984,7 +1987,7 @@ jobs:
 
   deploy-media-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.media_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.media_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -2035,7 +2038,7 @@ jobs:
 
   deploy-copilot:
     needs: [changes, copilot, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -2088,7 +2091,7 @@ jobs:
 
   deploy-copilot-remote:
     needs: [changes, web, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot_remote == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot_remote == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -2141,7 +2144,7 @@ jobs:
   # Runs when at least one deploy ran and none failed; needs no AWS token.
   smoke:
     needs: [deploy-platform, deploy-forms, deploy-schedules, deploy-audits, deploy-actions, deploy-reports, deploy-notifications, deploy-host, deploy-configuration, deploy-forms-remote, deploy-schedules-remote, deploy-audits-remote, deploy-actions-remote, deploy-reports-remote, deploy-notifications-remote, deploy-analytics, deploy-analytics-remote, deploy-workflows, deploy-workflows-remote, deploy-media, deploy-media-remote, deploy-copilot, deploy-copilot-remote]
-    if: ${{ !cancelled() && github.event_name == 'push' && vars.SITE_URL != '' && contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_URL != '' && contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

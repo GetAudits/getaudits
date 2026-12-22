@@ -39,3 +39,4 @@ deploy/terraform/**/tfplan.json
 deploy/terraform/**/*.tfstate
 deploy/terraform/**/*.tfstate.*
 deploy/terraform/**/*.tfvars
+deploy/terraform/**/*.tfvars.json
