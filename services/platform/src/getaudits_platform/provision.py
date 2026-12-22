@@ -5,7 +5,8 @@ stage's network, so the platform migration function runs this on request (an eve
 `"action": "provision-tenant"`). It runs as the owner connection, because tenant creation calls
 `platform.seed_tenant_defaults`.
 
-The tenant, its defaults and the Owner's user row are written in one transaction, and the
+The tenant, its defaults, its first company (named after the tenant, because the host lets nobody
+in without a company in scope) and the Owner's user row are written in one transaction, and the
 Owner's sign-in invite is sent before it commits: if the invite fails, nothing is kept and the
 request can simply be repeated. A tenant code that already exists is refused.
 """
@@ -18,7 +19,9 @@ from typing import Any
 
 import psycopg
 from getaudits_shared.ids import new_id
+from getaudits_shared.timeutil import utc_now
 from psycopg import sql
+from psycopg.types.json import Jsonb
 
 from getaudits_platform.identity import IdentityProvider
 
@@ -120,4 +123,37 @@ def provision_tenant(
             "INSERT INTO platform.user_roles (tenant_id, user_id, role_id) VALUES (%s, %s, %s)",
             (tenant_id, user_id, owner_role[0]),
         )
-    return {"tenant_id": tenant_id, "owner_user_id": user_id}
+        company_id = _first_company(conn, tenant_id, request, user_id)
+    return {"tenant_id": tenant_id, "owner_user_id": user_id, "company_id": company_id}
+
+
+def _first_company(
+    conn: psycopg.Connection, tenant_id: str, request: ProvisionRequest, owner_id: str
+) -> str:
+    """The tenant's first company, coded like any other (`<tenant>-CO-00001`, plan A8), with
+    its activity log row (constitution Article 5) in the Owner's name."""
+    company_id = new_id()
+    conn.execute(
+        "INSERT INTO platform.code_counters (tenant_id, kind, next_value)"
+        " VALUES (%s, 'company', 2)",
+        (tenant_id,),
+    )
+    code = f"{request.code}-CO-00001"
+    conn.execute(
+        "INSERT INTO platform.companies (id, tenant_id, name, code) VALUES (%s, %s, %s, %s)",
+        (company_id, tenant_id, request.name, code),
+    )
+    conn.execute(
+        "INSERT INTO platform.activity_log"
+        " (id, tenant_id, user_id, at, action, entity_type, entity_id, before, after, request_id)"
+        " VALUES (%s, %s, %s, %s, 'create', 'company', %s, NULL, %s, NULL)",
+        (
+            new_id(),
+            tenant_id,
+            owner_id,
+            utc_now(),
+            company_id,
+            Jsonb({"id": company_id, "name": request.name, "code": code, "status": 1}),
+        ),
+    )
+    return company_id
