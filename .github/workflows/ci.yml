@@ -954,7 +954,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/platform/Dockerfile -t "$image" .
+          docker build -f services/platform/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -1026,7 +1026,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/forms/Dockerfile -t "$image" .
+          docker build -f services/forms/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -1090,7 +1090,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/schedules/Dockerfile -t "$image" .
+          docker build -f services/schedules/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -1167,7 +1167,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/audits/Dockerfile -t "$image" .
+          docker build -f services/audits/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -1242,7 +1242,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/actions/Dockerfile -t "$image" .
+          docker build -f services/actions/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -1321,7 +1321,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/reports/Dockerfile -t "$image" .
+          docker build -f services/reports/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -1385,7 +1385,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/notifications/Dockerfile -t "$image" .
+          docker build -f services/notifications/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -1848,7 +1848,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/analytics/Dockerfile -t "$image" .
+          docker build -f services/analytics/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -1972,7 +1972,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/workflows/Dockerfile -t "$image" .
+          docker build -f services/workflows/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -2082,7 +2082,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/media/Dockerfile -t "$image" .
+          docker build -f services/media/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
@@ -2192,7 +2192,7 @@ jobs:
       - name: Build and push the image
         run: |
           image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/copilot/Dockerfile -t "$image" .
+          docker build -f services/copilot/Dockerfile --provenance=false --sbom=false -t "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Run migrations with the new image
