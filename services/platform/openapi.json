@@ -3102,6 +3102,36 @@
         "title": "NamedRef",
         "type": "object"
       },
+      "NewPassword": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "newPassword": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Newpassword",
+            "type": "string"
+          },
+          "session": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Session",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "session",
+          "newPassword"
+        ],
+        "title": "NewPassword",
+        "type": "object"
+      },
       "NodeCreate": {
         "properties": {
           "code": {
@@ -3722,6 +3752,57 @@
           "newPassword"
         ],
         "title": "PasswordChange",
+        "type": "object"
+      },
+      "PasswordSignIn": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "PasswordSignIn",
+        "type": "object"
+      },
+      "PasswordSignInResult": {
+        "description": "Either the tokens, or a session to set a new password with (an invited person's first\nsign-in).",
+        "properties": {
+          "newPasswordSession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newpasswordsession"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignInTokens"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PasswordSignInResult",
         "type": "object"
       },
       "PeopleTreeOut": {
@@ -10996,6 +11077,88 @@
           }
         },
         "summary": "Answer a sign-in code and get tokens (FR-009-36, AC-009-13); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/password": {
+      "post": {
+        "operationId": "sign_in_with_password_api_platform_sign_in_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordSignInResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign in with email and password (013 T9); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/password/new": {
+      "post": {
+        "operationId": "set_new_password_api_platform_sign_in_password_new_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPassword"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose your own password at first sign-in and get tokens (013 T9); no token needed",
         "tags": [
           "sign-in"
         ]

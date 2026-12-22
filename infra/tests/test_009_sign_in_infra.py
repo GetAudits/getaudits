@@ -57,6 +57,7 @@ def test_web_client_allows_custom_auth_and_matches_the_host():
     base = stack("base")
     client = next(iter(base.find_resources("AWS::Cognito::UserPoolClient").values()))["Properties"]
     assert "ALLOW_CUSTOM_AUTH" in client["ExplicitAuthFlows"]
+    assert "ALLOW_ADMIN_USER_PASSWORD_AUTH" in client["ExplicitAuthFlows"]
     assert "ALLOW_USER_SRP_AUTH" not in client["ExplicitAuthFlows"]
     assert "ALLOW_USER_PASSWORD_AUTH" not in client["ExplicitAuthFlows"]
     assert client["AuthSessionValidity"] == 3

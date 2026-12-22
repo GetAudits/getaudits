@@ -6,6 +6,138 @@ import { safeReturnTo, type CodeTokens } from "../auth/types";
 import { useSession } from "../session/SessionProvider";
 import { Centered } from "./Centered";
 
+type PasswordAnswer = { tokens?: CodeTokens; newPasswordSession?: string };
+
+/**
+ * GetAudits' own email and password sign-in (013 T9): the platform checks the password with
+ * Cognito and returns the tokens, which the session keeps like a mobile code sign-in's. An invited
+ * person's temporary password asks for a new one first. No token is needed for these calls.
+ */
+function PasswordSignIn({ returnTo }: { returnTo: string }) {
+  const { auth, apiBase, fetchImpl, reload } = useSession();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [session, setSession] = useState<string | null>(null);
+  const [proposed, setProposed] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const base = `${apiBase}/api/platform/sign-in/password`;
+
+  async function post(path: string, body: unknown): Promise<Response> {
+    return fetchImpl(`${base}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+    });
+  }
+
+  async function finish(tokens: CodeTokens) {
+    await auth.useTokens(tokens);
+    await reload();
+    navigate(returnTo, { replace: true });
+  }
+
+  async function run(work: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+    } catch {
+      setError("Could not reach GetAudits. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function signIn(e: FormEvent) {
+    e.preventDefault();
+    void run(async () => {
+      const res = await post("", { email: email.trim(), password });
+      if (!res.ok) {
+        setError((await readApiError(res)).message || "Sign-in failed");
+        return;
+      }
+      const answer = (await res.json()) as PasswordAnswer;
+      if (answer.tokens) await finish(answer.tokens);
+      else if (answer.newPasswordSession) setSession(answer.newPasswordSession);
+      else setError("Sign-in failed");
+    });
+  }
+
+  function setNew(e: FormEvent) {
+    e.preventDefault();
+    if (proposed !== repeat) {
+      setError("The two passwords are not the same");
+      return;
+    }
+    void run(async () => {
+      const res = await post("/new", { email: email.trim(), session, newPassword: proposed });
+      if (!res.ok) {
+        const problem = await readApiError(res);
+        setError(problem.message || "The password could not be set");
+        if (problem.code === "sign_in_expired") setSession(null);
+        return;
+      }
+      await finish((await res.json()) as CodeTokens);
+    });
+  }
+
+  return (
+    <>
+      {error ? <ErrorPanel title="Sign-in failed" message={error} /> : null}
+      {session ? (
+        <form key="new" onSubmit={setNew} aria-label="Choose your password">
+          <p role="status">Choose your own password to finish signing in.</p>
+          <TextField
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            autoFocus
+            value={proposed}
+            onChange={(e) => setProposed(e.target.value)}
+            required
+          />
+          <TextField
+            label="Repeat the new password"
+            type="password"
+            autoComplete="new-password"
+            value={repeat}
+            onChange={(e) => setRepeat(e.target.value)}
+            required
+          />
+          <Button type="submit" variant="primary" loading={busy}>
+            Set password and sign in
+          </Button>
+        </form>
+      ) : (
+        <form key="password" onSubmit={signIn} aria-label="Sign in with your email and password">
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <TextField
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <Button type="submit" variant="primary" loading={busy}>
+            Sign in
+          </Button>
+        </form>
+      )}
+    </>
+  );
+}
+
 /*
  * Sign-in and the sign-in callback. Loaded only when someone is signed out, so they stay out of
  * the host's first load (001 plan R1 tactic; room for 008's get started redirect).
@@ -20,6 +152,15 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   if (state.status === "ready") return <Navigate to={returnTo} replace />;
+
+  if (auth.kind === "cognito") {
+    return (
+      <Centered>
+        <h1>Sign in to GetAudits</h1>
+        <PasswordSignIn returnTo={returnTo} />
+      </Centered>
+    );
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -237,12 +378,16 @@ export function TenantLoginPage() {
         )
       ) : null}
       {methods?.passwordSignIn ? (
-        <Button
-          variant={methods.mobileSignIn ? "secondary" : "primary"}
-          onClick={() => void signIn({ returnTo })}
-        >
-          Sign in with email and password
-        </Button>
+        auth.kind === "cognito" ? (
+          <PasswordSignIn returnTo={returnTo} />
+        ) : (
+          <Button
+            variant={methods.mobileSignIn ? "secondary" : "primary"}
+            onClick={() => void signIn({ returnTo })}
+          >
+            Sign in with email and password
+          </Button>
+        )
       ) : null}
     </Centered>
   );

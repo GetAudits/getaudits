@@ -502,7 +502,9 @@ class BaseStack(Stack):
             generate_secret=False,
             # Custom auth is the mobile code sign-in the platform finishes (009 plan A17); a
             # browser that starts it alone cannot answer the challenge without a platform proof.
-            auth_flows=cognito.AuthFlow(user_srp=False, custom=True),
+            # 013 T9: the admin password flow serves GetAudits' own sign-in page through the
+            # platform; it needs AWS credentials, so the browser still has no password flow.
+            auth_flows=cognito.AuthFlow(user_srp=False, custom=True, admin_user_password=True),
             # The platform answers the challenge at once; a proof lasts one minute.
             auth_session_validity=Duration.minutes(3),
             o_auth=cognito.OAuthSettings(

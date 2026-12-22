@@ -8,6 +8,11 @@ and end-to-end tests can read it. Both are synchronous; routes call them in a wo
 platform has checked the code and answers Cognito's custom challenge with a one-time proof that
 the verify trigger redeems. `change_password` changes a signed-in person's own password with their
 access token, so Cognito checks the current one.
+
+013 T9 adds GetAudits' own email and password sign-in. `sign_in_with_password` checks the
+password with Cognito's admin flow (`ADMIN_USER_PASSWORD_AUTH`, only callable with AWS
+credentials, so the browser never signs in to Cognito itself); an invited person whose password is
+temporary gets a `PasswordChallenge` instead of tokens, and `set_new_password` answers it.
 """
 
 import json
@@ -23,7 +28,9 @@ from botocore.exceptions import ClientError
 
 class IdentityError(Exception):
     """`code` is one of identity_exists, identity_not_found, identity_unavailable,
-    identity_refused (a wrong password or proof), identity_weak_password, identity_busy."""
+    identity_refused (a wrong password or proof), identity_weak_password, identity_busy,
+    identity_blocked (the pre-authentication trigger refused; the message says why) and
+    identity_reset_required (the password must be reset first)."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -47,6 +54,14 @@ class IdentityProvider(Protocol):
 
     def change_password(self, *, access_token: str, previous: str, proposed: str) -> None: ...
 
+    def sign_in_with_password(
+        self, *, email: str, password: str, client_id: str
+    ) -> "Tokens | PasswordChallenge": ...
+
+    def set_new_password(
+        self, *, email: str, session: str, proposed: str, client_id: str
+    ) -> "Tokens": ...
+
 
 @dataclass(frozen=True)
 class Tokens:
@@ -54,6 +69,13 @@ class Tokens:
     access_token: str
     refresh_token: str
     expires_in: int
+
+
+@dataclass(frozen=True)
+class PasswordChallenge:
+    """The password was right but is temporary: the person sets a new one with this session."""
+
+    session: str
 
 
 def _post_local(url: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -74,6 +96,10 @@ class FakeIdentity:
         self.users: dict[str, dict[str, Any]] = {}
         self.passwords: dict[str, str] = {}
         self.proofs: list[dict[str, str]] = []
+        # Email sign-in (013 T9): each account's password and whether it is still temporary.
+        self.sign_in_passwords: dict[str, str] = {}
+        self.temporary: set[str] = set()
+        self.blocked: dict[str, str] = {}
         self._log_path = log_path
         self._issuer_url = issuer_url
         self._lock = threading.Lock()
@@ -118,6 +144,37 @@ class FakeIdentity:
             return Tokens(access, access, f"fake-refresh-{uuid.uuid4().hex}", 3600)
         return Tokens(f"fake-id-{subject}", f"fake-access-{subject}", "fake-refresh", 3600)
 
+    def _tokens_for(self, email: str) -> Tokens:
+        subject = self._get(email)["sub"]
+        if self._issuer_url:
+            access = _post_local(f"{self._issuer_url}/token", {"sub": subject})["access_token"]
+            return Tokens(access, access, f"fake-refresh-{uuid.uuid4().hex}", 3600)
+        return Tokens(f"fake-id-{subject}", f"fake-access-{subject}", "fake-refresh", 3600)
+
+    def sign_in_with_password(
+        self, *, email: str, password: str, client_id: str
+    ) -> Tokens | PasswordChallenge:
+        with self._lock:
+            if email in self.blocked:
+                raise IdentityError("identity_blocked", self.blocked[email])
+            if email not in self.users or self.sign_in_passwords.get(email) != password:
+                raise IdentityError("identity_refused", "The email or password is wrong")
+            if email in self.temporary:
+                return PasswordChallenge(session=f"fake-session-{email}")
+        return self._tokens_for(email)
+
+    def set_new_password(
+        self, *, email: str, session: str, proposed: str, client_id: str
+    ) -> Tokens:
+        with self._lock:
+            if session != f"fake-session-{email}" or email not in self.temporary:
+                raise IdentityError("identity_refused", "The sign-in has expired")
+            if len(proposed) < 10:
+                raise IdentityError("identity_weak_password", "The password is too weak")
+            self.sign_in_passwords[email] = proposed
+            self.temporary.discard(email)
+        return self._tokens_for(email)
+
     def change_password(self, *, access_token: str, previous: str, proposed: str) -> None:
         with self._lock:
             if self.passwords.get(access_token, previous) != previous:
@@ -129,6 +186,8 @@ class FakeIdentity:
 
 _KNOWN_ERRORS = {
     "UsernameExistsException": "identity_exists",
+    "UserLambdaValidationException": "identity_blocked",
+    "PasswordResetRequiredException": "identity_reset_required",
     "UserNotFoundException": "identity_not_found",
     "NotAuthorizedException": "identity_refused",
     "InvalidPasswordException": "identity_weak_password",
@@ -212,6 +271,58 @@ class CognitoIdentity:
             refresh_token=result["RefreshToken"],
             expires_in=int(result["ExpiresIn"]),
         )
+
+    @staticmethod
+    def _tokens(result: dict[str, Any]) -> Tokens:
+        return Tokens(
+            id_token=result["IdToken"],
+            access_token=result["AccessToken"],
+            refresh_token=result["RefreshToken"],
+            expires_in=int(result["ExpiresIn"]),
+        )
+
+    def sign_in_with_password(
+        self, *, email: str, password: str, client_id: str
+    ) -> Tokens | PasswordChallenge:
+        try:
+            # Cognito runs the pre-authentication trigger, which applies the tenant's rules.
+            answer = self._client.admin_initiate_auth(
+                UserPoolId=self._pool,
+                ClientId=client_id,
+                AuthFlow="ADMIN_USER_PASSWORD_AUTH",
+                AuthParameters={"USERNAME": email, "PASSWORD": password},
+            )
+        except ClientError as exc:
+            error = exc.response.get("Error", {})
+            if error.get("Code") == "UserLambdaValidationException":
+                # "PreAuthentication failed with error <the trigger's message>."
+                message = str(error.get("Message", "")).split("failed with error ", 1)[-1]
+                raise IdentityError("identity_blocked", message.strip().rstrip(".") + ".") from exc
+            if error.get("Code") == "UserNotFoundException":
+                # The same answer as a wrong password: the page says nothing about who exists.
+                raise IdentityError("identity_refused", "The email or password is wrong") from exc
+            raise _error(exc) from exc
+        if answer.get("ChallengeName") == "NEW_PASSWORD_REQUIRED":
+            return PasswordChallenge(session=answer["Session"])
+        result = answer.get("AuthenticationResult")
+        if not result:
+            raise IdentityError("identity_unavailable", "The sign-in service sent no tokens")
+        return self._tokens(result)
+
+    def set_new_password(
+        self, *, email: str, session: str, proposed: str, client_id: str
+    ) -> Tokens:
+        answer = self._call(
+            "admin_respond_to_auth_challenge",
+            ClientId=client_id,
+            ChallengeName="NEW_PASSWORD_REQUIRED",
+            Session=session,
+            ChallengeResponses={"USERNAME": email, "NEW_PASSWORD": proposed},
+        )
+        result = answer.get("AuthenticationResult")
+        if not result:
+            raise IdentityError("identity_unavailable", "The sign-in service sent no tokens")
+        return self._tokens(result)
 
     def change_password(self, *, access_token: str, previous: str, proposed: str) -> None:
         # Cognito checks the current password; needs the aws.cognito.signin.user.admin scope.
