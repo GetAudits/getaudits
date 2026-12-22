@@ -69,5 +69,9 @@ export const MODULE_VERSION = "1.0.0";
 /** Emails of the stack, one JSON line each (tools/local-stack.py MAIL_FILE). */
 export const MAIL_FILE = join(STACK_DIR, "mail.jsonl");
 
-export const remoteBase = (name, version) => `${GATEWAY}/remotes/${name}/${version}/`;
-export const remoteEntry = (name, version) => `${remoteBase(name, version)}mf-manifest.json`;
+/**
+ * The base a remote is built with: root-relative, so one build serves any site (012 T1, R1).
+ * Its files load from the page's own origin, the gateway here and the site on a stage.
+ */
+export const remoteBase = (name, version) => `/remotes/${name}/${version}/`;
+export const remoteEntry = (name, version) => `${GATEWAY}${remoteBase(name, version)}mf-manifest.json`;
