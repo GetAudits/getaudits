@@ -176,7 +176,7 @@ describe("group run (FR-009-28)", () => {
     const { view } = setup(`/audits/groups/${GROUP_REF}`, { submittedInRun: 1 });
     const table = await screen.findByRole("table", { name: "Audits in this group" });
     const rows = within(table).getAllByRole("row").slice(1);
-    expect(rows.map((r) => r.textContent)).toEqual(["Fire SafetyR-0101Submitted92%", "Food HygieneR-0102In progress"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["Fire SafetyR-0101Submitted92.4%", "Food HygieneR-0102In progress"]);
     expect(within(rows[1]!).getByRole("link", { name: "Food Hygiene" }).getAttribute("href")).toBe(`/audits/${hex(2102)}`);
     expect(screen.getByText("1 of 2 submitted")).toBeTruthy();
     await expectNoAxeViolations(view.container);

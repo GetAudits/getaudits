@@ -1740,3 +1740,85 @@
     transform: none !important;
   }
 }
+
+/* Instrument (014 T11): every score reads the same; the figure is text, the ring decoration. */
+.ga-instrument {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-3);
+  vertical-align: middle;
+  font-variant-numeric: var(--ga-font-numeric);
+}
+
+.ga-instrument__dial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+}
+
+.ga-instrument__ring {
+  flex: none;
+}
+
+.ga-instrument__track {
+  fill: none;
+  stroke: var(--ga-color-hairline);
+}
+
+.ga-instrument__value {
+  fill: none;
+  stroke: var(--ga-color-accent);
+  stroke-linecap: round;
+}
+
+.ga-instrument__figure {
+  font-family: var(--ga-font-family-display);
+  font-weight: var(--ga-font-weight-medium);
+  color: var(--ga-color-text);
+  white-space: nowrap;
+}
+
+.ga-instrument__detail {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-instrument--sm .ga-instrument__figure {
+  font-size: var(--ga-font-size-md);
+}
+
+.ga-instrument--sm {
+  gap: var(--ga-space-2);
+}
+
+/* md and lg put the figure in the middle of the ring. */
+.ga-instrument--md .ga-instrument__figure,
+.ga-instrument--lg .ga-instrument__figure {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.ga-instrument--md .ga-instrument__figure {
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-instrument--lg .ga-instrument__figure {
+  font-size: var(--ga-font-size-lg);
+}
+
+.ga-instrument--lg .ga-instrument__detail {
+  font-size: var(--ga-font-size-md);
+}
+
+/* Without a score the words sit beside an empty ring, in the muted colour. */
+.ga-instrument--empty .ga-instrument__figure {
+  position: static;
+  color: var(--ga-color-text-muted);
+  font-family: inherit;
+  font-size: var(--ga-font-size-sm);
+  font-weight: var(--ga-font-weight-regular);
+}

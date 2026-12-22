@@ -1,4 +1,4 @@
-import { ErrorPanel, formatDate, PageHeader, Spinner } from "@getaudits/ui-kit";
+import { ErrorPanel, formatDate, Instrument, PageHeader, Spinner } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useAuditsClient } from "../api/client";
@@ -64,7 +64,7 @@ export function GroupRunPage({ root }: GroupRunPageProps) {
               </td>
               <td>{a.reportNo}</td>
               <td>{a.archived ? "Archived" : a.status === "submitted" ? "Submitted" : "In progress"}</td>
-              <td>{a.percentage === null ? "" : `${Math.round(a.percentage)}%`}</td>
+              <td>{a.percentage === null ? "" : <Instrument size="sm" value={a.percentage} />}</td>
             </tr>
           ))}
         </tbody>

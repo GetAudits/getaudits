@@ -1,5 +1,5 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { Button, ConfirmDialog, ErrorPanel, PageHeader, SearchBox, Spinner, useToast } from "@getaudits/ui-kit";
+import { Button, ConfirmDialog, ErrorPanel, Instrument, PageHeader, SearchBox, Spinner, useToast } from "@getaudits/ui-kit";
 import { problems as submitProblems, visibleQuestions, type Problem } from "@getaudits/checklist";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -381,8 +381,12 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
         </p>
         {live ? (
           <p>
-            <strong>Score:</strong> {`${live.score} of ${live.max}`}
-            {live.percentage === null ? "" : ` (${live.percentage}%, ${RATING_LABEL[live.rating]})`}
+            <strong>Score:</strong>{" "}
+            <Instrument
+              size="sm"
+              value={live.percentage}
+              detail={live.percentage === null ? `${live.score} of ${live.max}` : `${live.score} of ${live.max}, ${RATING_LABEL[live.rating]}`}
+            />
           </p>
         ) : null}
         <p role="status" aria-live="polite" className={`ga-audits-save ga-audits-save--${status}`}>

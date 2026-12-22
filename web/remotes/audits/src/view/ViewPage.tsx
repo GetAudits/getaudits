@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Dialog, ErrorPanel, PageHeader, Spinner, formatInZone, useToast } from "@getaudits/ui-kit";
+import { Button, Dialog, ErrorPanel, Instrument, PageHeader, Spinner, formatInZone, useToast } from "@getaudits/ui-kit";
 import { visibleQuestions } from "@getaudits/checklist";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -257,8 +257,7 @@ export function ViewPage({ audit, root, attachments, onChanged }: ViewPageProps)
             <div>
               <dt>Score</dt>
               <dd>
-                {audit.maxScore > 0 ? `${audit.score} of ${audit.maxScore}` : "Not scored"}
-                {audit.percentage === null ? "" : ` (${audit.percentage}%)`}
+                <Instrument value={audit.percentage} detail={audit.maxScore > 0 ? `${audit.score} of ${audit.maxScore}` : undefined} />
               </dd>
             </div>
             <div>

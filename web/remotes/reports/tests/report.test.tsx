@@ -39,6 +39,8 @@ describe("report of one audit", () => {
       .map((h) => h.textContent);
     expect(headings).toEqual(["Score history", "Summary", "Score by section", "Failed answers", "Answers", "Actions", "Setup"]);
     expect(within(report).getByText("Site One scored 66.7% (Poor) on Fire safety, with 1 failed answer.")).toBeTruthy();
+    // AC-014-06: the header score is the kit Instrument with the same figure the audit shows.
+    expect(report.querySelector(".ga-instrument")!.textContent).toBe("66.7%2 of 3, Poor");
     const failed = within(report).getByRole("region", { name: "Failed answers" });
     expect(within(failed).getByText("Is the fire door shut?")).toBeTruthy();
     // A note is text, never markup.

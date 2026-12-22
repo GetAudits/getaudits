@@ -72,7 +72,7 @@ Every other existing token keeps its name and gets a value in the same family; t
 | Tabs | `ui-kit/src/navigation/Tabs.tsx` | Props: `tabs` (id, label, count?), `value`, `onChange`, `variant` (`line`, `segmented`), `activation` (`auto`, `manual`), `label`; renders tablist and leaves panels to the caller with `tabPanelProps(id)` |
 | Filter toolbar | `FilterBar.tsx` keeps its props and adds `search`, `chips`, `resultCount`, `more`; new `FilterButton` (popover holding any field), `FilterSelect` (one select as a filter button), `FilterChips` (label, onRemove) | The popover is a disclosure (button with `aria-expanded` and `aria-controls`); focus moves into it on open and back to the button on Escape or Done; contents stay mounted while closed |
 | Command palette | host `shell/CommandPalette.tsx`, lazy | Lists modules from `buildMenu` plus screens each remote declares later; Ctrl+K or Cmd+K; combobox pattern |
-| Instrument | `ui-kit/src/data/Instrument.tsx` | SVG ring, value 0 to 100, figure in the serif with tabular figures, `aria-label` "Score 86 of 100" |
+| Instrument | `ui-kit/src/data/Instrument.tsx` | SVG ring, value 0 to 100, figure in the serif with tabular figures as visible text (ring hidden from assistive technology), optional detail; sizes sm, md, lg |
 | Seal | `web/remotes/audits` submit confirmation | Embossed mark plus "Submitted and recorded", time and name; motion stops under reduced motion |
 | Empty and loading | `states.tsx` `EmptyState` (serif title), new `Skeleton` (line, block, table) | Remotes replace spinners on list and detail loads |
 | Preferences | `ThemeProvider` gains density and collapse, persisted per A5 | Theme menu in the header: Light, Dark, Match device |

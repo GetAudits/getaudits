@@ -175,12 +175,6 @@ export function loadFilterOptions(client: AuditsClient, signal: AbortSignal): Pr
   return unwrap(filterOptionsApiAuditsAuditsFiltersGet({ client, signal }));
 }
 
-/** Score as "8 of 10 (80%)"; nothing to score shows "No score". */
-export function scoreText(row: Pick<AuditRow, "score" | "maxScore" | "percentage">): string {
-  if (row.percentage === null || row.percentage === undefined) return "No score";
-  return `${row.score} of ${row.maxScore} (${row.percentage}%)`;
-}
-
 /** A query without its page and page size: an export and a saved view hold every page. */
 function withoutPage<T extends { page?: unknown; size?: unknown }>(q: T): Omit<T, "page" | "size"> {
   return Object.fromEntries(Object.entries(q).filter(([key]) => key !== "page" && key !== "size")) as Omit<T, "page" | "size">;

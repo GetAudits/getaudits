@@ -156,7 +156,8 @@ test("an auditor runs a scheduled audit offline, adds a needed photo and submits
   await page.getByRole("textbox", { name: "Date to" }).fill(tomorrow());
   const listed = page.getByRole("row").filter({ hasText: CHECKLIST });
   await expect(listed).toHaveCount(1, SLOW);
-  await expect(listed).toContainText("2 of 3 (66.7%)");
+  // AC-014-06: the list shows the score as the kit Instrument, figure then detail.
+  await expect(listed.locator(".ga-instrument")).toHaveText("66.7%2 of 3");
   await expect(listed).toContainText("Poor");
   expect(auditUrl).toContain("/audits/");
 });

@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
 import App from "../src/App";
 import { REQUIRED_FEATURES } from "../src/features";
-import { chips, initialQuery, last30Days, scoreText, toServer } from "../src/list/auditsApi";
+import { chips, initialQuery, last30Days, toServer } from "../src/list/auditsApi";
 import { AuditsPage } from "../src/list/AuditsPage";
 import { expectNoAxeViolations } from "./a11y";
 import { CO_B, DEPT, fakeAudits, GRACE, KOLKATA, problem, row, SAFETY } from "./fakeAudits";
@@ -74,7 +74,8 @@ describe("audits list", () => {
     expect(within(kolkata).getByText("In progress")).toBeTruthy();
     expect(within(kolkata).getByText("Poor")).toBeTruthy();
     const first = within(table).getByRole("row", { name: /AUD-000001/ });
-    expect(within(first).getByText("8 of 10 (80%)")).toBeTruthy();
+    // AC-014-06: the score is the kit Instrument, figure and detail.
+    expect(first.querySelector(".ga-instrument")!.textContent).toBe("80%8 of 10");
     expect(within(first).getByText("Needs improvement")).toBeTruthy();
     await waitFor(() => expect(within(first).getByText("Kitchen")).toBeTruthy());
     expect(within(first).getByRole("link", { name: "AUD-000001" }).getAttribute("href")).toBe(`/audits/${row(1).id}`);
@@ -200,11 +201,6 @@ describe("list model", () => {
     expect(server.status).toBeUndefined();
     const names = { company: () => "Company B", checklist: () => "", department: () => "Kitchen", location: () => "", auditor: () => "" };
     expect(chips(q, names).map((c) => c.label)).toEqual(["Company: Company B", "Department: Kitchen", "Score from 70%"]);
-  });
-
-  it("writes the score with its percentage, or says there is none", () => {
-    expect(scoreText({ score: 3, maxScore: 4, percentage: 75 })).toBe("3 of 4 (75%)");
-    expect(scoreText({ score: 0, maxScore: 0, percentage: null })).toBe("No score");
   });
 });
 

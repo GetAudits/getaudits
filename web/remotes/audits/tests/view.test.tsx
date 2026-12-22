@@ -200,7 +200,9 @@ describe("submitting", () => {
 describe("submitted audit", () => {
   it("shows score, rating, section scores, notes and failed answers, with no axe violations", async () => {
     const { view } = setup(audit(SUBMITTED));
-    expect(await screen.findByText("1 of 3 (33.3%)")).toBeTruthy();
+    // AC-014-06: the score is the kit Instrument, figure and detail.
+    expect(await screen.findByText("1 of 3")).toBeTruthy();
+    expect(screen.getByText("1 of 3").closest(".ga-instrument")!.textContent).toBe("33.3%1 of 3");
     expect(screen.getByText("Poor")).toBeTruthy();
     const headings = screen.getAllByRole("heading").map((h) => h.textContent);
     expect(headings).toContain("Fire exits 0 of 2 (0%)");

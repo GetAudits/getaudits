@@ -35,6 +35,8 @@ export { DEFAULT_TOAST_DURATION, ToastProvider, useToast } from "./overlays/Toas
 export type { ToastApi, ToastInput, ToastProviderProps, ToastTone } from "./overlays/Toast";
 
 export { DataTable } from "./data/DataTable";
+export { Instrument, scoreFigure } from "./data/Instrument";
+export type { InstrumentProps } from "./data/Instrument";
 export type { Column, DataTableProps, SortDirection, SortState, TableQuery } from "./data/DataTable";
 export { DEFAULT_PAGE_SIZES, Pagination, totalPages } from "./data/Pagination";
 export type { PaginationProps } from "./data/Pagination";

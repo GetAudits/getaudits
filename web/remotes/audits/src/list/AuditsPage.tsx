@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, choiceLabel, formatDate, formatInZone, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, choiceLabel, formatDate, formatInZone, Instrument, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useAuditsClient } from "../api/client";
@@ -19,7 +19,6 @@ import {
   loadFilterOptions,
   PAGE_SIZES,
   RATING_LABEL,
-  scoreText,
   saveFile,
   STATUS_LABEL,
   todayRange,
@@ -157,7 +156,15 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         // FR-009-04: a submitted audit held for approval says so.
         render: (a) => (a.approvalStatus === "pending" ? `${STATUS_LABEL[a.status]}, ${APPROVAL_LABEL.pending.toLowerCase()}` : STATUS_LABEL[a.status]),
       },
-      { key: "score", header: "Score", sortable: true, align: "end", render: (a) => scoreText(a) },
+      { key: "score", header: "Score", sortable: true, align: "end", render: (a) => (
+          <Instrument
+            size="sm"
+            value={a.percentage}
+            emptyText="No score"
+            detail={a.percentage === null || a.percentage === undefined ? undefined : `${a.score} of ${a.maxScore}`}
+          />
+        ),
+      },
       {
         key: "rating",
         header: "Rating",
