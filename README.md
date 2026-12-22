@@ -379,3 +379,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 011 | [Public API](specs/features/011-public-api/spec.md) | Implement | Approved by merge | 001 to 007, 009 |
 | 012 | [Module packages: versioned, deployable artifacts on GitHub Packages](specs/features/012-module-packages/spec.md) | Implement | Approved by merge | 001, 010, 011 |
 | 013 | [Deploy on Terraform: dev stage, CI/CD over OIDC, tenant provisioning](specs/features/013-terraform-deploy/spec.md) | Implement | Approved by merge | 001 |
+| 014 | [Design language: "The Private Ledger"](specs/features/014-design-language/spec.md) | Plan | Approved by merge | 001, 005 to 007, 012 |
