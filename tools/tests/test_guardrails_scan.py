@@ -79,9 +79,18 @@ def test_tests_and_nobypassrls_are_allowed(tmp_path: Path) -> None:
         {
             "services/x/tests/test_db.py": "assert 'set_config(' not in sql\n",
             "services/x/migrations/r.sql": "CREATE ROLE app NOBYPASSRLS;\n",
+            "services/x/src/roles.py": "IF r.rolbypassrls THEN ALTER ROLE app NOBYPASSRLS;\n",
         },
     )
     assert run_scan(root) == []
+
+
+def test_granting_bypassrls_next_to_the_catalog_column_is_still_caught(tmp_path: Path) -> None:
+    root = make_repo(
+        tmp_path,
+        {"services/x/src/roles.py": "IF NOT r.rolbypassrls THEN ALTER ROLE app BYPASSRLS;\n"},
+    )
+    assert any("no role may have BYPASSRLS" in p for p in run_scan(root))
 
 
 def test_ignored_and_binary_files(tmp_path: Path) -> None:

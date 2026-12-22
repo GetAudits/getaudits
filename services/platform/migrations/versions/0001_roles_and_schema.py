@@ -5,6 +5,7 @@ Revises:
 """
 
 from alembic import op
+from getaudits_shared.roles import harden_role
 
 revision = "0001"
 down_revision = None
@@ -30,8 +31,8 @@ def upgrade() -> None:
         """
     )
     # Keep the guarantees even if the roles already existed with other attributes.
-    op.execute("ALTER ROLE platform_owner NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
-    op.execute("ALTER ROLE platform_app NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
+    op.execute(harden_role("platform_owner"))
+    op.execute(harden_role("platform_app"))
     # Lets the migration user (not a superuser on a managed database) act as the owner.
     op.execute(
         """

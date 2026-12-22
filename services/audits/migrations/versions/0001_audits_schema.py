@@ -15,6 +15,7 @@ Revises:
 
 from alembic import op
 from getaudits_shared import outbox
+from getaudits_shared.roles import harden_role
 
 revision = "0001"
 down_revision = None
@@ -65,8 +66,8 @@ def upgrade() -> None:
         END $$
         """
     )
-    op.execute("ALTER ROLE audits_owner NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
-    op.execute("ALTER ROLE audits_app NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
+    op.execute(harden_role("audits_owner"))
+    op.execute(harden_role("audits_app"))
     op.execute(
         """
         DO $$
