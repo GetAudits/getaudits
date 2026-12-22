@@ -812,28 +812,17 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - uses: actions/setup-node@v4
+      - uses: hashicorp/setup-terraform@v3
         with:
-          node-version: 22
+          terraform_version: 1.14.3
+          terraform_wrapper: false
       - run: uv sync --frozen
-      - run: uv run pytest infra
-      - name: cdk synth (dev and pilot)
-        working-directory: infra
-        env:
-          REGION: ${{ vars.AWS_REGION || 'test-region-1' }}
-          CDK_DISABLE_VERSION_CHECK: "1"
-        run: |
-          for stage in dev pilot; do
-            npx --yes aws-cdk@2.1151.0 synth -c stage="$stage" -c region="$REGION" \
-              -c platform_image_tag=ci -c forms_image_tag=ci -c schedules_image_tag=ci \
-              -c audits_image_tag=ci \
-              -c actions_image_tag=ci -c reports_image_tag=ci \
-              -c notifications_image_tag=ci -c analytics_image_tag=ci \
-              -c workflows_image_tag=ci \
-              -c media_image_tag=ci \
-              -c copilot_image_tag=ci \
-              --no-notices > /dev/null
-          done
+      # The Cognito trigger code Terraform zips (deploy/lambdas).
+      - run: uv run pytest deploy
+      # The dev Terraform (ADR-006, feature 013): formatted and valid. No backend, no AWS.
+      - run: terraform fmt -check -recursive deploy/terraform
+      - run: terraform -chdir=deploy/terraform/dev init -backend=false -input=false
+      - run: terraform -chdir=deploy/terraform/dev validate
 
   templates:
     needs: changes

@@ -1,7 +1,8 @@
 """Sign-in methods, mobile codes, password expiry (009 T29; FR-009-35 to 37; AC-009-13; A17).
 
 The routes run against a fake Cognito (FakeIdentity) and a fake SMS sender; the Cognito trigger
-side is in infra/tests/test_sign_in_triggers.py. Codes come from the fake sender's messages.
+side is in deploy/lambdas/tests/test_sign_in_triggers.py. Codes come from the fake sender's
+messages.
 """
 
 import asyncio

@@ -31,7 +31,8 @@ getaudits/ (this repository)
     remotes/<module>/     one per module
     packages/ui-kit/      shared UI kit
   services/<module>/      Python microservices, created per feature
-  infra/                  AWS infrastructure as code (CDK)
+  deploy/terraform/       AWS infrastructure as code (Terraform)
+  deploy/lambdas/         Cognito trigger code
 ```
 
 Each feature's `tasks.md` records what is built, task by task, with the evidence and any deviation in its Implementation log.
@@ -124,17 +125,18 @@ pnpm --filter @getaudits/remote-configuration generate:api
 
 The old system's action names and how they map to the new ones are in [docs/migration/action-names.md](docs/migration/action-names.md).
 
-## Infrastructure: cdk synth
+## Infrastructure: Terraform
 
-The CDK app in `infra/` has two stages, `dev` and `pilot`, and takes the region only from context. Synth checks the templates without touching AWS:
+The dev stage is Terraform in `deploy/terraform/dev` (ADR-006, feature 013): one file per area (network, database, identity, web, events, email, buckets, ECR, the eleven services, the public API, the GitHub deploy role) and the shared module `deploy/terraform/modules/service` for each service's functions. The Cognito trigger code Terraform zips is in `deploy/lambdas`. Checks that need no AWS, as CI runs them:
 
 ```
-cd infra
-npx --yes aws-cdk@2.1151.0 synth -c stage=dev -c region=<region> -c platform_image_tag=<tag> -c forms_image_tag=<tag> -c schedules_image_tag=<tag>
-uv run pytest infra             # template assertions, from the repository root
+terraform fmt -check -recursive deploy/terraform
+terraform -chdir=deploy/terraform/dev init -backend=false
+terraform -chdir=deploy/terraform/dev validate
+uv run pytest deploy            # the Cognito triggers
 ```
 
-`platform_image_tag`, `forms_image_tag` and `schedules_image_tag` are the image tags that are live; for synth alone any value will do. Stacks are `getaudits-<stage>-base` (VPC, Aurora, Cognito, web bucket, CloudFront, image repositories), `getaudits-<stage>-platform`, `getaudits-<stage>-forms` and `getaudits-<stage>-schedules`. The service stacks come from `infra/stacks/service.py` (API and migration functions, HTTP API, RDS Proxy, alarm); the platform stack adds the KMS key that signs access grants, and the schedules stack adds the daily extension function, its 02:00 UTC rule and two alarms. Optional context `platform_api_domain`, `forms_api_domain` and `schedules_api_domain` add the CloudFront routes to those APIs. Deploying is for the product owner: see [docs/runbook.md](docs/runbook.md).
+Plans and applies go through `cd/tf-dev.sh` with the dev account's profile; it proves the account, keeps the state in S3 and applies only a plan that deletes nothing. The first deploy, the variables and the AWS-only checks are in [docs/runbook.md](docs/runbook.md). The CDK app that came before was removed (013 T8).
 
 ## Forms module
 
@@ -199,7 +201,7 @@ Feature 005 builds Audits: the `audits` remote (`web/remotes/audits`) and the au
 
 Answers are saved in small batches against the audit's revision. Offline, changes and files wait on the device (IndexedDB) and are sent in order when the connection returns; a save that meets a newer revision stops and offers to reload. Submit checks required answers and the comments and photos an answer asks for, on the device and again on the server, then scores the audit with the same rules as the forms preview (`web/packages/checklist`, cases in `answerCases.json`).
 
-The service keeps its own copy of each published checklist version, sent by forms as `checklist.changed`, so audits never read the forms schema. Starting, submitting and reopening a linked audit send `audit.started`, `audit.submitted` and `audit.reopened` to schedules, which moves the occurrence to In progress or Completed. Events go from each service's outbox through a relay to SNS, then to one SQS queue per consuming service (`infra/stacks/events.py`).
+The service keeps its own copy of each published checklist version, sent by forms as `checklist.changed`, so audits never read the forms schema. Starting, submitting and reopening a linked audit send `audit.started`, `audit.submitted` and `audit.reopened` to schedules, which moves the occurrence to In progress or Completed. Events go from each service's outbox through a relay to SNS, then to one SQS queue per consuming service (`deploy/terraform/dev/events.tf`, routes from `event_routes.json`).
 
 Attachments live in a private bucket. The browser uploads straight to it with a presigned form valid for 10 minutes and limited to the declared type and 10 MB, downloads use 5-minute links, and a file's type is checked from its first bytes. Settings:
 
@@ -267,7 +269,7 @@ Feature 010 adds the `copilot` remote (`web/remotes/copilot`: the Copilot page a
 
 Every AI result is labelled "AI draft. Check it before you rely on it.", never claims compliance or certification (answers that do are asked for once more, then refused), and names, emails and phone numbers are taken out before anything is sent. Each organisation has a monthly token allowance (`GETAUDITS_AI_MONTHLY_TOKENS`, 2,000,000 by default) and each person at most 20 AI requests a minute.
 
-On the local stack and in tests the model is scripted (`GETAUDITS_AI_BACKEND=scripted`, the default): `tools/local-stack.py copilot` reads its answers from `web/e2e/.stack/copilot-script.json`, which `web/e2e/stack/prepare.mjs` writes from `web/e2e/stack/copilotScript.mjs`. Nothing local calls a real model. The end to end spec is `web/e2e/tests/copilot.spec.ts`. In AWS the copilot stack sets `GETAUDITS_AI_BACKEND=bedrock`; the model, region and allowance come from the `ai_model`, `ai_region` and `ai_monthly_tokens` CDK context (runbook, step 3 and section 4). After changing a copilot endpoint, regenerate the contract and the clients of the remotes that use it:
+On the local stack and in tests the model is scripted (`GETAUDITS_AI_BACKEND=scripted`, the default): `tools/local-stack.py copilot` reads its answers from `web/e2e/.stack/copilot-script.json`, which `web/e2e/stack/prepare.mjs` writes from `web/e2e/stack/copilotScript.mjs`. Nothing local calls a real model. The end to end spec is `web/e2e/tests/copilot.spec.ts`. In AWS the copilot stack sets `GETAUDITS_AI_BACKEND=bedrock`; the model, region and allowance come from the `ai_model`, `ai_region` and `ai_monthly_tokens` Terraform variables (runbook, section 3 and section 4). After changing a copilot endpoint, regenerate the contract and the clients of the remotes that use it:
 
 ```
 uv run python -m getaudits_copilot.export_openapi

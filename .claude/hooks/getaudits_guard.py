@@ -34,18 +34,16 @@ BLOCKED_SHELL = [
         "No Co-authored-by trailers or tool attribution in commits or pull requests "
         "(product owner rule).",
     ),
-    # Product owner, 21-12-2026 (#440): Claude may deploy the dev stage with CDK, from the product
-    # owner's local AWS profile. Destroying, other stages and other deploy tools stay blocked.
+    # Product owner, 21-12-2026 (#440, #456): the infrastructure is Terraform; the CDK app was
+    # removed (013 T8, #482). Destroying, other stages and other deploy tools stay blocked.
 ]
 
 # Each command of a chain (`&&`, `||`, `;`, `|`, new line) is checked on its own, so one
 # command's options never count for another (CodeAnt on #441).
 SEGMENTS = re.compile(r"&&|\|\||;|\||\n")
 CDK_DESTROY = re.compile(r"\bcdk(@\S+)?\s+(\S+\s+)*?destroy\b", re.IGNORECASE)
-# cdk deploy and bootstrap: the dev stage only (#440).
+# cdk deploy and bootstrap: none since the CDK app was removed (013 T8).
 CDK_DEPLOY = re.compile(r"\bcdk(@\S+)?\s+(\S+\s+)*?(deploy|bootstrap)\b", re.IGNORECASE)
-DEV_STAGE = re.compile(r"(-c|--context)[\s=]+stage=dev\b")
-OTHER_STAGE = re.compile(r"\bstage=(?!dev\b)\w+")
 OTHER_TOOLS = re.compile(r"\b(sam|pulumi)\b(\s+\S+)*?\s+(deploy|apply|destroy|up)\b")
 # Terraform (product owner, 21-12-2026, #456): plan and the read commands run directly; anything
 # that changes AWS or the state goes through cd/tf-dev.sh, which applies only a saved dev plan
@@ -64,8 +62,8 @@ AWS_DELETES = re.compile(
 def check_segment(cmd: str) -> None:
     if CDK_DESTROY.search(cmd):
         block("cdk destroy is for the product owner.")
-    if CDK_DEPLOY.search(cmd) and (not DEV_STAGE.search(cmd) or OTHER_STAGE.search(cmd)):
-        block("cdk deploy and bootstrap are allowed for the dev stage only: pass -c stage=dev.")
+    if CDK_DEPLOY.search(cmd):
+        block("The CDK app is removed (013 T8); the infrastructure is Terraform: cd/tf-dev.sh.")
     if OTHER_TOOLS.search(cmd):
         block("SAM and Pulumi are not used; the infrastructure is Terraform (#456).")
     if TERRAFORM_CHANGES.search(cmd):
@@ -75,7 +73,7 @@ def check_segment(cmd: str) -> None:
         block("Deleting AWS resources or data is for the product owner.")
 
 
-CODE_DIRS = ("web/", "services/", "infra/")
+CODE_DIRS = ("web/", "services/", "deploy/")
 CODE_EXT = (".py", ".sql", ".ts", ".tsx", ".js", ".mjs", ".jsx")
 
 

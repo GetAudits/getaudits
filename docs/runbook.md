@@ -95,12 +95,12 @@ Claude may plan and apply the dev Terraform only through `cd/tf-dev.sh`, and run
 | `COPILOT_MIGRATE_FUNCTION` | `getaudits-dev-copilot-migrate` | Terraform output, `cd/repo_vars.py` |
 | `COPILOT_RELAY_FUNCTION` | `getaudits-dev-copilot-relay` | Terraform output, `cd/repo_vars.py` |
 | `COPILOT_SWEEPER_FUNCTION` | `getaudits-dev-copilot-sweeper` | Terraform output, `cd/repo_vars.py` |
-| `PLATFORM_PUBLIC_FUNCTION` | `getaudits-dev-public-platform-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
-| `PLATFORM_AUTHORIZER_FUNCTION` | `getaudits-dev-public-authorizer` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
-| `AUDITS_PUBLIC_FUNCTION` | `getaudits-dev-public-audits-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
-| `ACTIONS_PUBLIC_FUNCTION` | `getaudits-dev-public-actions-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
-| `SCHEDULES_PUBLIC_FUNCTION` | `getaudits-dev-public-schedules-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
-| `ANALYTICS_PUBLIC_FUNCTION` | `getaudits-dev-public-analytics-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
+| `PLATFORM_PUBLIC_FUNCTION` | `getaudits-dev-platform-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
+| `PLATFORM_AUTHORIZER_FUNCTION` | `getaudits-dev-platform-authorizer` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
+| `AUDITS_PUBLIC_FUNCTION` | `getaudits-dev-audits-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
+| `ACTIONS_PUBLIC_FUNCTION` | `getaudits-dev-actions-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
+| `SCHEDULES_PUBLIC_FUNCTION` | `getaudits-dev-schedules-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
+| `ANALYTICS_PUBLIC_FUNCTION` | `getaudits-dev-analytics-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
 | `REVIEW_BOT` | `on` to start the review bot (optional; it spends Actions minutes on every pull request) | your decision, with the secret `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` |
 
 Once `AWS_DEPLOY_ROLE_ARN` is set, a push to `main` also runs the checks the deploys depend on in `ci.yml`; before that, a push to `main` runs nothing (the pull request already ran every check).

@@ -30,7 +30,7 @@ _spec.loader.exec_module(check)
     [
         "## Local development",
         "## Start a new module",
-        "## Infrastructure: cdk synth",
+        "## Infrastructure: Terraform",
         "## Release and rollback of a remote",
         "## Deploying",
         "## Forms module",
@@ -54,7 +54,7 @@ def test_readme_lists_every_template_command(label: str, command: list[str]) -> 
         "cp -r services/_template services/<module>",
         "cp -r web/remotes/_template web/remotes/<module>",
         "federation-allowlist.json",
-        "-c platform_image_tag=",
+        "terraform -chdir=deploy/terraform/dev validate",
         "manifest.mjs rollback configuration",
         "manifest.mjs set-version configuration",
         "docs/runbook.md",
@@ -65,7 +65,7 @@ def test_readme_lists_every_template_command(label: str, command: list[str]) -> 
         "manifest.mjs add-remote",
         "X-Access-Grant",
         "GETAUDITS_ACCESS_JWKS_URL",
-        "-c forms_image_tag=",
+        "uv run pytest deploy",
     ],
 )
 def test_readme_has_the_key_commands(text: str) -> None:
