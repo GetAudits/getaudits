@@ -63,3 +63,21 @@ variable "ai_model" {
   type        = string
   default     = ""
 }
+
+variable "ai_monthly_tokens" {
+  description = "Copilot tokens per organisation and calendar month; empty keeps the service default."
+  type        = string
+  default     = ""
+}
+
+variable "sms" {
+  description = "Mobile sign-in codes by SMS (009): enable only after the runbook's SMS steps (sandbox, spend limit, DLT registration)."
+  type = object({
+    enabled            = bool
+    sender_id          = optional(string, "")
+    entity_id          = optional(string, "")
+    template_id        = optional(string, "")
+    verify_template_id = optional(string, "")
+  })
+  default = { enabled = false }
+}
