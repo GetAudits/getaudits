@@ -70,6 +70,7 @@ describe("audits list export and saved views", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     const { fake, user } = setup();
     await screen.findByRole("table", { name: "Audits" });
+    await user.click(within(screen.getByRole("search", { name: "Filters" })).getByRole("button", { name: /^Status/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "submitted");
     await user.click(screen.getByRole("button", { name: "Export" }));
     await waitFor(() => expect(click).toHaveBeenCalled());

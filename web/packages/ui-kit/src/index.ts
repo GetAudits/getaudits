@@ -38,7 +38,7 @@ export { DataTable } from "./data/DataTable";
 export type { Column, DataTableProps, SortDirection, SortState, TableQuery } from "./data/DataTable";
 export { DEFAULT_PAGE_SIZES, Pagination, totalPages } from "./data/Pagination";
 export type { PaginationProps } from "./data/Pagination";
-export { FilterBar, FilterButton, FilterChips } from "./data/FilterBar";
+export { choiceLabel, FilterBar, FilterButton, FilterChips, rangeLabel } from "./data/FilterBar";
 export type { FilterBarProps, FilterButtonProps, FilterChip, FilterChipsProps } from "./data/FilterBar";
 export { SearchBox } from "./data/SearchBox";
 export type { SearchBoxProps } from "./data/SearchBox";

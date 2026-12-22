@@ -85,8 +85,9 @@ export function FilterBar({
         ) : null}
       </div>
       {chips && chips.length > 0 ? <FilterChips chips={chips} onClear={onClear} /> : null}
-      {more && moreOpen ? (
-        <div id={moreId}>
+      {more ? (
+        // Kept mounted while closed so a half-typed field keeps its text.
+        <div id={moreId} hidden={!moreOpen}>
           <SidePanel title="More filters" onClose={closeMore} footer={<Button onClick={closeMore}>Done</Button>}>
             <div className="ga-filter-bar__more">{more}</div>
           </SidePanel>
@@ -200,16 +201,29 @@ export function FilterButton({ label, summary, children }: FilterButtonProps) {
         </span>
         <span className="ga-filter-button__caret" aria-hidden="true" />
       </button>
-      {open ? (
-        <div ref={pop} id={popId} className="ga-filter-button__pop" role="dialog" aria-label={label}>
-          {children}
-          <div className="ga-filter-button__actions">
-            <Button size="sm" onClick={() => close(true)}>
-              Done
-            </Button>
-          </div>
+      {/* Kept mounted while closed so an uncontrolled field keeps its text. */}
+      <div ref={pop} id={popId} className="ga-filter-button__pop" role="dialog" aria-label={label} hidden={!open}>
+        {children}
+        <div className="ga-filter-button__actions">
+          <Button size="sm" onClick={() => close(true)}>
+            Done
+          </Button>
         </div>
-      ) : null}
+      </div>
     </div>
   );
+}
+
+/** The label of the chosen option, for a `FilterButton` summary; undefined when nothing is chosen. */
+export function choiceLabel(options: { value: string; label: string }[], value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  return options.find((o) => o.value === value)?.label ?? value;
+}
+
+/** A range for a `FilterButton` summary: "a to b", "from a", "up to b", or undefined when neither is set. */
+export function rangeLabel(from: string | undefined, to: string | undefined, show: (value: string) => string = (v) => v): string | undefined {
+  if (from && to) return `${show(from)} to ${show(to)}`;
+  if (from) return `from ${show(from)}`;
+  if (to) return `up to ${show(to)}`;
+  return undefined;
 }

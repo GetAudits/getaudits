@@ -1,13 +1,8 @@
 /* Audits module styles: design tokens only (001 plan, UI kit). Ratings are always written out,
    so colour is never the only signal. */
-.ga-audits-chips {
+.ga-audits-quick-dates {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--ga-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  flex-basis: 100%;
 }
 
 .ga-audits-rating {

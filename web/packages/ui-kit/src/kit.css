@@ -867,6 +867,10 @@
   animation: ga-rise var(--ga-motion-fast) var(--ga-ease-out);
 }
 
+.ga-filter-button__pop[hidden] {
+  display: none;
+}
+
 .ga-filter-button__pop .ga-field {
   margin-bottom: 0;
 }

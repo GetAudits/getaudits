@@ -126,10 +126,25 @@ describe("filter toolbar (AC-014-04)", () => {
     expect(more.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(more);
     expect(more.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByLabelText("Report no.")).toBeTruthy();
+    expect(screen.getByLabelText("Report no.").closest("[hidden]")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
-    expect(screen.queryByLabelText("Report no.")).toBeNull();
+    expect(screen.getByLabelText("Report no.").closest("[hidden]")).toBeTruthy();
     expect(document.activeElement).toBe(more);
+  });
+
+  it("keeps text typed in a closed popover", () => {
+    render(
+      <FilterBar>
+        <FilterButton label="Code">
+          <TextField label="Site code" defaultValue="" />
+        </FilterButton>
+      </FilterBar>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Code" }));
+    fireEvent.change(screen.getByLabelText("Site code"), { target: { value: "A12" } });
+    fireEvent.keyDown(screen.getByLabelText("Site code"), { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Code" }));
+    expect((screen.getByLabelText("Site code") as HTMLInputElement).value).toBe("A12");
   });
 
   it("renders older callers as before: controls and Clear filters (n), no chips", () => {
@@ -148,5 +163,26 @@ describe("filter toolbar (AC-014-04)", () => {
     pick("Status", "Status", "open");
     fireEvent.click(screen.getByRole("button", { name: "Site" }));
     await expectNoAxeViolations(container);
+  });
+});
+
+describe("filter toolbar styles", () => {
+  it("hides a closed popover even though it lays out as a grid", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync("src/kit.css", "utf8");
+    expect(css).toMatch(/\.ga-filter-button__pop\[hidden\]\s*\{\s*display:\s*none;/);
+  });
+});
+
+describe("filter summaries", () => {
+  it("names the chosen option and a range", async () => {
+    const { choiceLabel, rangeLabel } = await import("../src");
+    expect(choiceLabel(STATUS, "open")).toBe("Open");
+    expect(choiceLabel(STATUS, "")).toBeUndefined();
+    expect(choiceLabel(STATUS, "gone")).toBe("gone");
+    expect(rangeLabel("1", "5")).toBe("1 to 5");
+    expect(rangeLabel("1", "")).toBe("from 1");
+    expect(rangeLabel(undefined, "5", (v) => `${v}%`)).toBe("up to 5%");
+    expect(rangeLabel("", "")).toBeUndefined();
   });
 });

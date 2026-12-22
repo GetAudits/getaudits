@@ -100,24 +100,28 @@ describe("audits list", () => {
   it("filters, shows removable chips with names and clears them", async () => {
     const { user, fake } = setup();
     await screen.findByRole("table", { name: "Audits" });
+    await user.click(within(screen.getByRole("search", { name: "Filters" })).getByRole("button", { name: /^Company/ }));
     await waitFor(() => expect(screen.getByRole("option", { name: "Company B" })).toBeTruthy());
     await user.selectOptions(screen.getByRole("combobox", { name: "Company" }), "Company B");
     await waitFor(() => expect(fake.lastList().getAll("companyId")).toEqual([CO_B]));
+    expect(screen.getByRole("button", { name: "Company: Company B" })).toBeTruthy();
+    await user.click(within(screen.getByRole("search", { name: "Filters" })).getByRole("button", { name: /^Status/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "In progress");
     await waitFor(() => expect(fake.lastList().get("status")).toBe("in_progress"));
-    const chipList = screen.getByRole("list", { name: "Active filters" });
+    const chipList = screen.getByRole("list", { name: "Applied filters" });
     expect(within(chipList).getByRole("button", { name: "Remove filter Company: Company B" })).toBeTruthy();
     await user.click(within(chipList).getByRole("button", { name: "Remove filter Status: In progress" }));
     await waitFor(() => expect(fake.lastList().get("status")).toBeNull());
     expect(fake.lastList().getAll("companyId")).toEqual([CO_B]);
-    await user.click(screen.getByRole("button", { name: /Clear filters/ }));
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
     await waitFor(() => expect(fake.lastList().getAll("companyId")).toEqual([]));
-    expect(screen.queryByRole("list", { name: "Active filters" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Applied filters" })).toBeNull();
   });
 
   it("offers versions only for the chosen checklist", async () => {
     const { user, fake } = setup();
     await screen.findByRole("table", { name: "Audits" });
+    await user.click(within(screen.getByRole("search", { name: "Filters" })).getByRole("button", { name: /^Checklist/ }));
     const version = screen.getByRole("combobox", { name: "Version" }) as HTMLSelectElement;
     expect(version.disabled).toBe(true);
     await waitFor(() => expect(screen.getByRole("option", { name: "Fire Safety" })).toBeTruthy());
