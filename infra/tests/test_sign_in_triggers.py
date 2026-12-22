@@ -35,6 +35,16 @@ def test_password_sign_in_needs_password_on():
         handler(event("PreAuthentication_Authentication"), None, invoke)
 
 
+def test_an_unknown_email_passes_untouched_so_cognito_answers_as_a_wrong_password():
+    invoke, calls = rules(password=False, mobile=False)
+    unknown = {
+        "triggerSource": "PreAuthentication_Authentication",
+        "request": {"userAttributes": {}, "userNotFound": True},
+    }
+    assert handler(unknown, None, invoke) == unknown
+    assert calls == []
+
+
 def test_mobile_sign_in_needs_mobile_on():
     mobile = event("PreAuthentication_Authentication", validationData={"flow": "mobile"})
     invoke, _ = rules(password=False, mobile=True)

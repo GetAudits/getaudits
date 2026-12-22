@@ -56,6 +56,11 @@ def _tenant(event: dict[str, Any]) -> str | None:
 
 
 def pre_authentication(event: dict[str, Any], invoke: Invoke) -> dict[str, Any]:
+    # An unknown email still reaches this trigger (the pool hides whether users exist). Let it
+    # through untouched: Cognito then answers as for a wrong password, so neither the message nor
+    # an organisation's rules tell anyone who has an account (013 T9).
+    if event.get("request", {}).get("userNotFound"):
+        return event
     tenant = _tenant(event)
     if tenant is None:
         raise Refused("This account belongs to no organisation.")
