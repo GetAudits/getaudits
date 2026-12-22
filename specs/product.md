@@ -52,6 +52,7 @@ Scope, decided by the product owner 18-12-2026: every recorded screen is in scop
 | 009 | Demo-only modules (may split further at spec time) | `output-demo` |
 | 010 | Copilot and AI drafting on Amazon Bedrock (product owner, 20-12-2026): Copilot, Create with AI, Convert document, AI insights | `output-live` Copilot page, form builder recording, `output-demo` management view |
 | 011 | Public API (product owner, 20-12-2026: all four areas): reporting, data sync, actions, schedules, with API keys | `output-demo` API and webhooks page |
+| 012 | Module packages (product owner, 21-12-2026): each module a versioned, deployable artifact on GitHub Packages | none (delivery pipeline) |
 
 Screen by screen mapping, with status: [screen-coverage.md](screen-coverage.md). A feature spec must cover every row it owns there.
 
