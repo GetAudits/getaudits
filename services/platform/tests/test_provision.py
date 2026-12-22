@@ -62,6 +62,18 @@ def test_creates_the_tenant_and_an_owner_who_can_sign_in(migrated_db):
             " WHERE ur.user_id = %s",
             (body["owner_user_id"],),
         ).fetchall()
+    with migrated_db.admin() as conn:
+        company = conn.execute(
+            "SELECT name, code FROM platform.companies WHERE id = %s", (body["company_id"],)
+        ).fetchone()
+        logged = conn.execute(
+            "SELECT user_id, action FROM platform.activity_log"
+            " WHERE entity_type = 'company' AND entity_id = %s",
+            (body["company_id"],),
+        ).fetchall()
+    # The host lets nobody in without a company in scope, so the Owner gets one.
+    assert company == ("Example Foods", f"{code}-CO-00001")
+    assert logged == [(body["owner_user_id"], "create")]
     assert tenant == ("Example Foods", code)
     assert user == (sub, True, "FULL", "owner@example.test")
     assert roles == [("Owner",)]

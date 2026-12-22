@@ -154,3 +154,28 @@ resource "aws_cognito_user_pool_domain" "hosted_ui" {
   domain       = "${local.name}-${random_id.hosted_ui.hex}"
   user_pool_id = aws_cognito_user_pool.main.id
 }
+
+# Cognito waits at most 5 seconds for a trigger, and the sign-in trigger asks the platform internal
+# function for the tenant's sign-in rules. That function's cold start (a container image opening
+# its database pool) took over 6 seconds, so a sign-in after a quiet spell failed with "Error in
+# authentication" (013 T9). A call every 5 minutes keeps one instance warm. The empty payload is
+# refused at once, before any database work, so the call costs only the start.
+resource "aws_cloudwatch_event_rule" "keep_platform_internal_warm" {
+  name                = "${local.name}-keep-platform-internal-warm"
+  description         = "Keeps the platform internal function warm for the Cognito sign-in trigger"
+  schedule_expression = "rate(5 minutes)"
+}
+
+resource "aws_cloudwatch_event_target" "keep_platform_internal_warm" {
+  rule  = aws_cloudwatch_event_rule.keep_platform_internal_warm.name
+  arn   = "arn:${data.aws_partition.current.partition}:lambda:${var.region}:${local.account}:function:${local.platform_internal}"
+  input = "{}"
+}
+
+resource "aws_lambda_permission" "keep_platform_internal_warm" {
+  statement_id  = "keep-warm"
+  action        = "lambda:InvokeFunction"
+  function_name = local.platform_internal
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.keep_platform_internal_warm.arn
+}
