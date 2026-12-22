@@ -75,3 +75,5 @@ export type {
   LineSeries,
   SparklineProps,
 } from "./charts/charts";
+export { Tabs, tabPanelProps } from "./navigation/Tabs";
+export type { TabItem, TabsProps } from "./navigation/Tabs";
