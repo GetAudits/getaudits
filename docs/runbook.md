@@ -2,7 +2,7 @@
 
 For the product owner. The dev stage was first deployed with these steps on 21 and 22 December 2026 (feature 013): Terraform, images, migrations, routes, repository variables, the first full CI deploy and the first tenant. Corrections found on that run are in `specs/features/013-terraform-deploy/tasks.md`. **The checks in section 4 have not been run against AWS** unless marked; record what you find there.
 
-Claude may plan and apply the dev Terraform only through `cd/tf-dev.sh`, and run the `aws` steps below with your profile after proving the account (CLAUDE.md, Safety). Deleting anything in AWS, another stage, and any plan that deletes or replaces are for you.
+Claude may plan and apply the dev Terraform only through `cd/tf-dev.sh`, and run the `aws` steps below with your profile after proving the account (CLAUDE.md, Safety). Deleting anything in AWS, another stage, and any plan that deletes or replaces are for you; the one replacement the wrapper allows is an API Gateway deployment snapshot, new one first, which holds no data (#490).
 
 ## 1. Decide
 
