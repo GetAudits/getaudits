@@ -118,6 +118,7 @@ module "forms" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   internal                   = true
   api_environment = merge(local.access_jwks, local.email_environment, {
@@ -141,6 +142,7 @@ module "schedules" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["schedules"].arn } }
@@ -162,6 +164,7 @@ module "audits" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["audits"].arn } }
@@ -186,6 +189,7 @@ module "actions" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["actions"].arn } }
@@ -218,6 +222,7 @@ module "reports" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["reports"].arn } }
   api_environment            = merge(local.access_jwks, local.reports_env)
@@ -288,6 +293,7 @@ module "notifications" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   queue_functions = {
     consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["notifications"].arn }
@@ -315,6 +321,7 @@ module "analytics" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["analytics"].arn } }
@@ -339,6 +346,7 @@ module "workflows" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["workflows"].arn } }
   sweepers                   = { sweeper = { module = "sweeper_app", schedule = "rate(15 minutes)" } }
@@ -363,6 +371,7 @@ module "media" {
   database_security_group_id = aws_security_group.database.id
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["media"].arn } }
   api_environment            = merge(local.access_jwks, local.media_env)
@@ -384,6 +393,7 @@ module "copilot" {
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
   streaming                  = true
+  relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   sweepers = {
     sweeper = { module = "sweeper_app", schedule = "rate(1 day)", environment = { GETAUDITS_UPLOADS_BUCKET = local.bucket_name["copilot-uploads"] } }
