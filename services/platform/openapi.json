@@ -11158,7 +11158,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Set your own password at first sign-in and get tokens (013 T9); no token needed",
+        "summary": "Choose your own password at first sign-in and get tokens (013 T9); no token needed",
         "tags": [
           "sign-in"
         ]

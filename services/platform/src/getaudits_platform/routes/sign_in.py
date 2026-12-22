@@ -267,7 +267,7 @@ async def sign_in_with_password(request: Request, body: PasswordSignIn) -> Passw
     "/sign-in/password/new",
     response_model=SignInTokens,
     response_model_by_alias=True,
-    summary="Set your own password at first sign-in and get tokens (013 T9); no token needed",
+    summary="Choose your own password at first sign-in and get tokens (013 T9); no token needed",
 )
 async def set_new_password(request: Request, body: NewPassword) -> SignInTokens:
     identity = _identity(request)

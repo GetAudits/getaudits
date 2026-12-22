@@ -692,7 +692,7 @@ export const signInWithPasswordApiPlatformSignInPasswordPost = <ThrowOnError ext
 });
 
 /**
- * Set your own password at first sign-in and get tokens (013 T9); no token needed
+ * Choose your own password at first sign-in and get tokens (013 T9); no token needed
  */
 export const setNewPasswordApiPlatformSignInPasswordNewPost = <ThrowOnError extends boolean = false>(options: Options<SetNewPasswordApiPlatformSignInPasswordNewPostData, ThrowOnError>): RequestResult<SetNewPasswordApiPlatformSignInPasswordNewPostResponses, SetNewPasswordApiPlatformSignInPasswordNewPostErrors, ThrowOnError> => (options.client ?? client).post<SetNewPasswordApiPlatformSignInPasswordNewPostResponses, SetNewPasswordApiPlatformSignInPasswordNewPostErrors, ThrowOnError>({
     url: '/api/platform/sign-in/password/new',
