@@ -61,6 +61,8 @@ jobs:
     permissions:
       contents: read
       issues: read
+      actions: read
+      pull-requests: read
     outputs:
       platform: ${{ steps.areas.outputs.platform }}
       image: ${{ steps.areas.outputs.image }}
@@ -102,6 +104,7 @@ jobs:
       templates: ${{ steps.areas.outputs.templates }}
       e2e: ${{ steps.areas.outputs.e2e }}
       base: ${{ steps.base.outputs.sha }}
+      tested: ${{ steps.tested.outputs.tested }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -121,6 +124,13 @@ jobs:
           python3 tools/check_commit_links.py
           --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
           --branch "$HEAD_BRANCH"
+      # After an automatic merge: when the merged files are exactly those of the pull request
+      # head that passed CI, e2e is not run again (#477). Any doubt answers false.
+      - id: tested
+        if: github.event_name == 'workflow_dispatch' && inputs.base != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci_tested.py --repo "${{ github.repository }}" --sha "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - id: areas
         run: python3 tools/ci_changes.py --base "${{ steps.base.outputs.sha }}" --head "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
@@ -847,7 +857,7 @@ jobs:
     needs: [changes, platform, forms, schedules, audits, actions, reports, notifications, workflows, media, web]
     # After the services and web: skipped ones are fine, failed or cancelled ones stop it.
     if: >-
-      always() && needs.changes.outputs.e2e == 'true' &&
+      always() && needs.changes.outputs.e2e == 'true' && needs.changes.outputs.tested != 'true' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -928,7 +938,7 @@ jobs:
 
   deploy-platform:
     needs: [changes, platform, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.platform.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.platform == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.platform.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.platform == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1002,7 +1012,7 @@ jobs:
 
   deploy-forms:
     needs: [changes, forms, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.forms.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.forms.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1063,7 +1073,7 @@ jobs:
 
   deploy-schedules:
     needs: [changes, schedules, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.schedules.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.schedules == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.schedules.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.schedules == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1141,7 +1151,7 @@ jobs:
 
   deploy-audits:
     needs: [changes, audits, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.audits.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.audits == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.audits.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.audits == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1214,7 +1224,7 @@ jobs:
 
   deploy-actions:
     needs: [changes, actions, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.actions.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.actions.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1297,7 +1307,7 @@ jobs:
 
   deploy-reports:
     needs: [changes, reports, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.reports.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.reports.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1358,7 +1368,7 @@ jobs:
 
   deploy-notifications:
     needs: [changes, notifications, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.notifications.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.notifications.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1434,7 +1444,7 @@ jobs:
 
   deploy-host:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.host == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.host == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: dev
@@ -1464,7 +1474,7 @@ jobs:
 
   deploy-configuration:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.configuration == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.configuration == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1515,7 +1525,7 @@ jobs:
 
   deploy-forms-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.forms_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1566,7 +1576,7 @@ jobs:
 
   deploy-schedules-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.schedules_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.schedules_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1617,7 +1627,7 @@ jobs:
 
   deploy-audits-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.audits_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.audits_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1668,7 +1678,7 @@ jobs:
 
   deploy-actions-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.actions_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1719,7 +1729,7 @@ jobs:
 
   deploy-reports-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.reports_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1770,7 +1780,7 @@ jobs:
 
   deploy-notifications-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.notifications_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1822,7 +1832,7 @@ jobs:
   # 007 T23: the analytics service has an event consumer and no relay.
   deploy-analytics:
     needs: [changes, analytics, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.analytics.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.analytics == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.analytics.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.analytics == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -1895,7 +1905,7 @@ jobs:
 
   deploy-analytics-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.analytics_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.analytics_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -1947,7 +1957,7 @@ jobs:
 
   deploy-workflows:
     needs: [changes, workflows, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.workflows.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.workflows.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -2007,7 +2017,7 @@ jobs:
 
   deploy-workflows-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.workflows_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -2058,7 +2068,7 @@ jobs:
 
   deploy-media:
     needs: [changes, media, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.media.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.media == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.media.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.media == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -2117,7 +2127,7 @@ jobs:
 
   deploy-media-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.media_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.media_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
@@ -2168,7 +2178,7 @@ jobs:
 
   deploy-copilot:
     needs: [changes, copilot, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.copilot.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.copilot.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -2227,7 +2237,7 @@ jobs:
 
   deploy-copilot-remote:
     needs: [changes, web, e2e]
-    if: ${{ !cancelled() && needs.e2e.result == 'success' && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot_remote == 'true' }}
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot_remote == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
