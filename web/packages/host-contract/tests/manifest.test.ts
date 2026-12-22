@@ -75,9 +75,32 @@ describe("validateRemotesManifest", () => {
   it("schema and validator agree on the allowed fields", () => {
     const item = remotesManifestSchema.properties.remotes.items;
     expect(Object.keys(item.properties).sort()).toEqual(
-      ["entry", "label", "name", "path", "requires", "version"],
+      ["entry", "group", "icon", "label", "name", "path", "requires", "version"],
     );
     expect(item.additionalProperties).toBe(false);
     expect(remotesManifestSchema.additionalProperties).toBe(false);
+  });
+});
+
+// 014 T5 (FR-014-04): optional menu group and icon; manifests without them stay valid.
+describe("menu group and icon", () => {
+  it("accepts a known group and an icon name, and their absence", () => {
+    expect(errorsOf(withRemote({ group: "setup", icon: "settings" }))).toEqual([]);
+    expect(errorsOf(withRemote({ group: "operate" }))).toEqual([]);
+    expect(errorsOf(withRemote({ group: "insights", icon: "chart" }))).toEqual([]);
+    expect(errorsOf(withRemote({}))).toEqual([]);
+  });
+
+  it("rejects an unknown group or a badly formed icon", () => {
+    expect(errorsOf(withRemote({ group: "admin" }))).toEqual([
+      "remotes[0].group must be operate, setup or insights",
+    ]);
+    expect(errorsOf(withRemote({ icon: "Bad Icon" }))).toEqual(["remotes[0].icon has a bad format"]);
+  });
+
+  it("describes both fields in the JSON Schema", () => {
+    const props = remotesManifestSchema.properties.remotes.items.properties;
+    expect(props.group).toEqual({ enum: ["operate", "setup", "insights"] });
+    expect(props.icon).toEqual({ type: "string", pattern: "^[a-z][a-z0-9-]*$" });
   });
 });

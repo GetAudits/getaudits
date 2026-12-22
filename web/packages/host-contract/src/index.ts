@@ -19,7 +19,7 @@ export type {
 export { HOST_EVENTS, createEventBus } from "./events";
 export type { EventBus } from "./events";
 export { can, hasAnyFeature, licenceAllowed } from "./entitlement";
-export { MANIFEST_SCHEMA_VERSION, remotesManifestSchema, validateRemotesManifest } from "./manifest";
-export type { ManifestResult, RemoteEntry, RemotesManifest } from "./manifest";
+export { MANIFEST_SCHEMA_VERSION, MENU_GROUPS, remotesManifestSchema, validateRemotesManifest } from "./manifest";
+export type { ManifestResult, MenuGroup, RemoteEntry, RemotesManifest } from "./manifest";
 export { HostProvider, useCan, useCompany, useHost, useHostEvent } from "./react";
 export type { HostProviderProps } from "./react";

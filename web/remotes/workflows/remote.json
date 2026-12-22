@@ -2,6 +2,8 @@
   "name": "workflows",
   "label": "Workflows",
   "path": "workflows",
+  "group": "setup",
+  "icon": "workflow",
   "requires": {
     "anyFeature": [
       "feat:workflows",

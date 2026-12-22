@@ -2,6 +2,8 @@
   "name": "analytics",
   "label": "Analytics",
   "path": "analytics",
+  "group": "insights",
+  "icon": "chart",
   "requires": {
     "anyFeature": [
       "feat:analytics"

@@ -9,7 +9,9 @@ export type {
   AppShellProps,
   HeaderProps,
   PageHeaderProps,
+  SidebarGroup,
   SidebarItem,
+  SidebarLinkProps,
   SidebarProps,
 } from "./layout/AppShell";
 
@@ -53,7 +55,7 @@ export { downloadCsv, toCsv } from "./data/csv";
 
 export { EmptyState, ErrorPanel, Spinner } from "./states/states";
 export type { EmptyStateProps, ErrorPanelProps, SpinnerProps } from "./states/states";
-export { Icon, ICON_NAMES } from "./states/Icon";
+export { Icon, ICON_NAMES, MENU_ICON_NAMES } from "./states/Icon";
 export type { IconProps } from "./states/Icon";
 
 export { ReorderList, moveItem } from "./data/ReorderList";

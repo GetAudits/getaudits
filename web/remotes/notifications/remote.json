@@ -1,5 +1,7 @@
 {
   "name": "notifications",
   "label": "Notifications",
-  "path": "notifications"
+  "path": "notifications",
+  "group": "operate",
+  "icon": "bell"
 }

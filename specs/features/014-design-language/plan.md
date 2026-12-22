@@ -68,7 +68,7 @@ Every other existing token keeps its name and gets a value in the same family; t
 
 | Part | Where | Notes |
 |---|---|---|
-| Side menu (rail) | `AppShell.tsx` `Sidebar` gets `groups`, `collapsed`, `onToggle`; host `buildMenu` groups by `group` | Vibrant blue bar on the active item; collapsed shows icons with tooltips; under 48rem the menu is a sheet from a header button (focus trapped, Escape closes) |
+| Side menu (rail) | `AppShell.tsx` `Sidebar` gets `groups`, `collapsed`, `onToggle`; host `buildMenu` groups by `group` | Vibrant blue bar on the active item; collapsed shows icons with tooltips; under 48rem the menu folds into a "Menu: <current module>" disclosure button (changed in T5 from a sheet: a disclosure needs no focus trap and keeps the menu in the page order) |
 | Tabs | `ui-kit/src/navigation/Tabs.tsx` | Props: `tabs` (id, label, count?), `value`, `onChange`, `variant` (`line`, `segmented`), `activation` (`auto`, `manual`), `label`; renders tablist and leaves panels to the caller with `tabPanelProps(id)` |
 | Filter toolbar | `FilterBar.tsx` keeps its props; new `FilterButton` (popover holding any field), `FilterChips` (label, value, onRemove), `resultCount` prop | The popover uses the kit's dialog focus rules, non-modal |
 | Command palette | host `shell/CommandPalette.tsx`, lazy | Lists modules from `buildMenu` plus screens each remote declares later; Ctrl+K or Cmd+K; combobox pattern |

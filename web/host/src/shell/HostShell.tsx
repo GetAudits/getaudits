@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useHost, type Session } from "@getaudits/host-contract";
 import {
   AppShell,
@@ -8,7 +9,7 @@ import {
   type SidebarItem,
 } from "@getaudits/ui-kit";
 import { Link, Outlet, useLocation } from "react-router";
-import { buildMenu, remoteForPath } from "../menu/menu";
+import { buildMenu, MENU_GROUP_LIST, remoteForPath } from "../menu/menu";
 import {
   BroadcastBanners,
   NOTIFICATIONS_REMOTE,
@@ -16,6 +17,7 @@ import {
 } from "../notifications/notifications";
 import { useRemotes } from "../remotes/RemotesProvider";
 import { useCompanySelection } from "../session/CompanyProvider";
+import { readPrefs, writePrefs } from "../session/prefs";
 import { useSession } from "../session/SessionProvider";
 
 /** Menu items the user may open, from the manifest and their entitlement. */
@@ -79,6 +81,12 @@ export function HostShell() {
   const { signOut } = useSession();
   const { items: menu, activeId } = useMenu();
   const unread = useUnreadCount();
+  const [menuCollapsed, setMenuCollapsed] = useState(() => readPrefs(session.userId).menuCollapsed ?? false);
+  const toggleMenu = () => {
+    const next = !menuCollapsed;
+    setMenuCollapsed(next);
+    writePrefs(session.userId, { menuCollapsed: next });
+  };
   return (
     <AppShell
       header={
@@ -96,10 +104,13 @@ export function HostShell() {
         <Sidebar
           label="Main"
           items={menu}
+          groups={MENU_GROUP_LIST}
           activeId={activeId}
-          renderLink={(item, props) => (
+          collapsed={menuCollapsed}
+          onToggleCollapsed={toggleMenu}
+          renderLink={(item, { children, ...props }) => (
             <Link to={item.href} {...props}>
-              {item.label}
+              {children}
               {item.id === NOTIFICATIONS_REMOTE && unread ? <UnreadBadge count={unread} /> : null}
             </Link>
           )}

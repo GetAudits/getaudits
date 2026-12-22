@@ -2,5 +2,7 @@
   "name": "schedules",
   "label": "Schedules",
   "path": "schedules",
+  "group": "operate",
+  "icon": "calendar",
   "requires": { "anyFeature": ["feat:schedules"] }
 }

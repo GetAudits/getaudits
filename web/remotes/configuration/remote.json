@@ -2,5 +2,7 @@
   "name": "configuration",
   "label": "Configuration",
   "path": "configuration",
+  "group": "setup",
+  "icon": "settings",
   "requires": { "anyFeature": ["feat:companies", "feat:locations"], "licences": ["FULL"] }
 }

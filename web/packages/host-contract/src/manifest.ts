@@ -10,7 +10,15 @@ export type RemoteEntry = {
   /** Route segment under the host, for example `configuration`. */
   path: string;
   requires?: { anyFeature?: string[]; licences?: LicenceType[] };
+  /** Side menu group (014 T5); a remote without one is listed under "More". */
+  group?: MenuGroup;
+  /** Icon name from the UI kit icon set, shown in the side menu (014 T5). */
+  icon?: string;
 };
+
+/** Side menu groups, in the order the menu shows them (014 FR-014-04). */
+export const MENU_GROUPS = ["operate", "setup", "insights"] as const;
+export type MenuGroup = (typeof MENU_GROUPS)[number];
 
 export type RemotesManifest = { schema: 1; remotes: RemoteEntry[] };
 
@@ -20,6 +28,7 @@ const NAME = "^[a-z][a-z0-9-]*$";
 const PATH = "^[a-z][a-z0-9-]*$";
 const SEMVER = "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$";
 const LICENCES: LicenceType[] = ["FULL", "LITE", "GUEST"];
+const ICON = "^[a-z][a-z0-9-]*$";
 
 /** JSON Schema (draft 2020-12) for `/remotes.json`; `validateRemotesManifest` enforces the same. */
 export const remotesManifestSchema = {
@@ -51,6 +60,8 @@ export const remotesManifestSchema = {
               licences: { type: "array", items: { enum: LICENCES } },
             },
           },
+          group: { enum: MENU_GROUPS },
+          icon: { type: "string", pattern: ICON },
         },
       },
     },
@@ -61,7 +72,7 @@ export type ManifestResult =
   | { ok: true; manifest: RemotesManifest }
   | { ok: false; errors: string[] };
 
-const REMOTE_KEYS = new Set(["name", "version", "entry", "label", "path", "requires"]);
+const REMOTE_KEYS = new Set(["name", "version", "entry", "label", "path", "requires", "group", "icon"]);
 const REQUIRES_KEYS = new Set(["anyFeature", "licences"]);
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -97,6 +108,12 @@ function checkRemote(r: unknown, at: string, errors: string[]): void {
   text("path", PATH);
   if (typeof r.entry === "string" && r.entry && !entryAllowed(r.entry)) {
     errors.push(`${at}.entry must be an https URL (http only on localhost)`);
+  }
+  if (r.group !== undefined && !(MENU_GROUPS as readonly unknown[]).includes(r.group)) {
+    errors.push(`${at}.group must be operate, setup or insights`);
+  }
+  if (r.icon !== undefined) {
+    if (typeof r.icon !== "string" || !new RegExp(ICON).test(r.icon)) errors.push(`${at}.icon has a bad format`);
   }
   if (r.requires === undefined) return;
   if (!isObject(r.requires)) {
