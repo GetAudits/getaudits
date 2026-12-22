@@ -7,6 +7,7 @@ export type SearchBoxProps = {
   /** Called after typing pauses, on Enter at once, and with "" on Escape. */
   onSearch: (text: string) => void;
   defaultValue?: string;
+  /** Hint inside the box; when the label is hidden it defaults to the label (014 T4). */
   placeholder?: string;
   /** Pause in milliseconds before `onSearch` runs while typing. */
   debounceMs?: number;
@@ -69,7 +70,7 @@ export function SearchBox({
         type="search"
         className="ga-input ga-search__input"
         value={text}
-        placeholder={placeholder}
+        placeholder={placeholder ?? (showLabel ? undefined : label)}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
       />

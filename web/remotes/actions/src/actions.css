@@ -8,6 +8,11 @@
   margin-bottom: var(--ga-space-3);
 }
 
+/* The picker and its buttons share one bottom line (014 T4). */
+.ga-actions-views .ga-field {
+  margin-bottom: 0;
+}
+
 .ga-actions-overview {
   display: flex;
   flex-wrap: wrap;

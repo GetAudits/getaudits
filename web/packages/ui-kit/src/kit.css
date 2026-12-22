@@ -28,6 +28,12 @@
   color: var(--ga-color-link);
 }
 
+/* Inline code (paths, names, keys) breaks anywhere rather than pushing a phone screen wider
+   (014 T4: the API reference scrolled sideways). */
+.ga-theme code {
+  overflow-wrap: anywhere;
+}
+
 .ga-theme :focus-visible {
   outline: none;
   box-shadow: var(--ga-focus-ring);
@@ -284,6 +290,23 @@
     flex-direction: column;
   }
 
+  /* Phones: the header wraps to a second row instead of running off the screen (014 T4). */
+  .ga-header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--ga-header-height);
+    padding: var(--ga-space-3) var(--ga-space-4);
+    row-gap: var(--ga-space-2);
+  }
+
+  .ga-header__end {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    row-gap: var(--ga-space-2);
+  }
+
   /* Phones: tighter page margins, and page actions move under the title. */
   .ga-shell__main {
     padding: var(--ga-space-5) var(--ga-space-4) var(--ga-space-8);
@@ -537,6 +560,21 @@
   background: var(--ga-color-primary-hover);
 }
 
+/* A link drawn as a button keeps the button text colour, not the link colour, and no underline
+   (014 T4: axe found link-blue text on the navy fill). */
+.ga-theme a.ga-button {
+  color: var(--ga-color-text);
+  text-decoration: none;
+}
+
+.ga-theme a.ga-button--primary {
+  color: var(--ga-color-on-primary);
+}
+
+.ga-theme a.ga-button--danger {
+  color: var(--ga-color-on-danger);
+}
+
 .ga-button--danger {
   background: var(--ga-color-danger);
   border-color: var(--ga-color-danger);
@@ -686,6 +724,7 @@
   flex-direction: column;
   width: 100%;
   max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   background: var(--ga-color-surface-raised);
   color: var(--ga-color-text);
   border-radius: var(--ga-radius-lg);
@@ -706,6 +745,7 @@
 .ga-dialog__header,
 .ga-dialog__footer {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--ga-space-2);
   padding: var(--ga-space-5) var(--ga-space-6);
@@ -728,7 +768,11 @@
   font-weight: var(--ga-font-weight-medium);
 }
 
+/* The body takes the room left and scrolls; without min-height 0 a tall form grows past the
+   dialog and covers the footer on a phone (014 T4). */
 .ga-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   padding: var(--ga-space-6);
 }
@@ -1065,6 +1109,8 @@
   border: 0;
   color: inherit;
   font: inherit;
+  letter-spacing: inherit; /* buttons reset both; a sortable header reads like the others */
+  text-transform: inherit;
   cursor: pointer;
 }
 
@@ -1802,11 +1848,16 @@
   background: var(--ga-color-row-hover);
 }
 
+/* Reduced motion: every element under the theme, plain table rows and each remote's own styles
+   included, gets near-zero durations, so it jumps to its end state. Transforms stay: they also
+   draw and place things (a rotated border is a chevron, the score ring starts at the top), and
+   resetting them broke those shapes (014 T4). */
 @media (prefers-reduced-motion: reduce) {
-  .ga-theme [class*="ga-"]:not(.ga-button__spinner) {
+  .ga-theme *:not(.ga-button__spinner),
+  .ga-theme *::before,
+  .ga-theme *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-    transform: none !important;
   }
 }
 

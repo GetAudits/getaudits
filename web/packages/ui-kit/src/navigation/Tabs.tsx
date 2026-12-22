@@ -78,7 +78,6 @@ export function Tabs<K extends string>({
           aria-selected={value === t.key}
           aria-controls={`${idPrefix}-panel`}
           tabIndex={tabStop === t.key ? 0 : -1}
-          aria-label={t.count === undefined ? undefined : `${t.label} (${t.count})`}
           onClick={() => {
             setFocusKey(null);
             choose(t.key);
@@ -86,9 +85,14 @@ export function Tabs<K extends string>({
         >
           {t.label}
           {t.count === undefined ? null : (
-            <span className="ga-tab__count" aria-hidden="true">
-              {t.count}
-            </span>
+            <>
+              {" "}
+              <span className="ga-tab__count">
+                <span className="ga-visually-hidden">(</span>
+                {t.count}
+                <span className="ga-visually-hidden">)</span>
+              </span>
+            </>
           )}
         </button>
       ))}

@@ -41,6 +41,14 @@ describe("kit.css motion (#374)", () => {
     expect(reduced).toMatch(/:not\(\.ga-button__spinner\)/);
   });
 
+  it("keeps transforms under reduced motion, since they draw chevrons and place the score ring (014 T4)", () => {
+    expect(reduced.slice(0, reduced.indexOf("\n}\n"))).not.toMatch(/transform:/);
+  });
+
+  it("stops motion on every element under the theme, not only kit classes (014 T4)", () => {
+    expect(reduced).toMatch(/\.ga-theme \*:not\(\.ga-button__spinner\),\s*\.ga-theme \*::before,\s*\.ga-theme \*::after\s*\{/);
+  });
+
   it("animates the main surfaces", () => {
     for (const selector of [
       ".ga-shell__main > *",
@@ -103,5 +111,34 @@ describe("kit.css design language (014)", () => {
 
   it("caps the page content width", () => {
     expect(rule(".ga-shell__main")).toMatch(/max-width:\s*var\(--ga-content-max-width\)/);
+  });
+
+  it("keeps the button text colour on a link drawn as a button (014 T4, axe contrast)", () => {
+    expect(rule(".ga-theme a.ga-button")).toMatch(/color:\s*var\(--ga-color-text\)/);
+    expect(rule(".ga-theme a.ga-button")).toMatch(/text-decoration:\s*none/);
+    expect(rule(".ga-theme a.ga-button--primary")).toMatch(/color:\s*var\(--ga-color-on-primary\)/);
+    expect(rule(".ga-theme a.ga-button--danger")).toMatch(/color:\s*var\(--ga-color-on-danger\)/);
+  });
+
+  it("keeps a tall dialog inside the screen: the body scrolls, header and footer stay (014 T4, phone)", () => {
+    expect(rule(".ga-dialog")).toMatch(/max-height:\s*calc\(100dvh - 2rem\)/);
+    expect(rule(".ga-dialog__body")).toMatch(/min-height:\s*0/);
+    expect(rule(".ga-dialog__body")).toMatch(/flex:\s*1 1 auto/);
+    expect(rule(".ga-dialog__header,\n.ga-dialog__footer")).toMatch(/flex-shrink:\s*0/);
+  });
+
+  it("wraps the header on phones so nothing scrolls sideways (014 T4)", () => {
+    const phone = kit.slice(kit.indexOf("@media (max-width: 48rem)"));
+    expect(phone).toMatch(/\.ga-header \{[^}]*flex-wrap:\s*wrap[^}]*height:\s*auto/);
+    expect(phone).toMatch(/\.ga-header__end \{[^}]*flex-wrap:\s*wrap[^}]*min-width:\s*0/);
+  });
+
+  it("lets inline code wrap anywhere, so long paths fit a phone (014 T4)", () => {
+    expect(rule(".ga-theme code")).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+
+  it("styles a sortable header like the others (caps and spacing inherited, 014 T4)", () => {
+    expect(rule(".ga-table__sort")).toMatch(/text-transform:\s*inherit/);
+    expect(rule(".ga-table__sort")).toMatch(/letter-spacing:\s*inherit/);
   });
 });

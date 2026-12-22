@@ -355,7 +355,7 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         visible={visible}
         onChange={setVisible}
       />
-      <Button variant="secondary" size="sm" disabled={exporting} onClick={() => void exportRows()}>
+      <Button variant="secondary" disabled={exporting} onClick={() => void exportRows()}>
         {exporting ? "Exporting" : "Export"}
       </Button>
     </FilterBar>

@@ -45,6 +45,14 @@ describe("Tabs", () => {
     expect(tab(/^Open/).getAttribute("aria-controls")).toBe(panel.id);
   });
 
+  it("names a counted tab from its visible text, so the name holds what is on screen (014 T4, axe)", () => {
+    render(<Harness />);
+    const overdue = tab(/^Overdue/);
+    expect(overdue.getAttribute("aria-label")).toBeNull();
+    expect(overdue.textContent).toBe("Overdue (3)");
+    expect(overdue.querySelector(".ga-tab__count")?.getAttribute("aria-hidden")).toBeNull();
+  });
+
   it("moves selection and focus with Right, Left, Home and End, wrapping at the ends", () => {
     render(<Harness />);
     const open = tab(/^Open/);

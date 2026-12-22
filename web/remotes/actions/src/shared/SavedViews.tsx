@@ -131,15 +131,15 @@ export function SavedViews<Q extends Record<string, unknown>>({ list, current, o
         options={views.map((v) => ({ value: v.id, label: v.mine ? v.name : `${v.name} (shared by ${v.ownerName})` }))}
         onChange={(e) => choose(e.target.value)}
       />
-      <Button variant="secondary" size="sm" onClick={openSave}>
+      <Button variant="secondary" onClick={openSave}>
         Save view
       </Button>
       {view?.mine ? (
         <>
-          <Button variant="secondary" size="sm" disabled={busy} onClick={() => void update()}>
+          <Button variant="secondary" disabled={busy} onClick={() => void update()}>
             Update view
           </Button>
-          <Button variant="ghost" size="sm" disabled={busy} onClick={() => setDeleting(true)}>
+          <Button variant="ghost" disabled={busy} onClick={() => setDeleting(true)}>
             Delete view
           </Button>
         </>

@@ -7,9 +7,11 @@
   "scripts": {
     "prepare-stack": "node stack/prepare.mjs",
     "e2e": "node stack/prepare.mjs && playwright test",
+    "approve-snapshots": "node stack/approve-snapshots.mjs",
     "lint": "eslint ."
   },
   "devDependencies": {
+    "@axe-core/playwright": "~4.14.1",
     "@playwright/test": "1.66.1"
   }
 }

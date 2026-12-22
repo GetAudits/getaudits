@@ -28,6 +28,26 @@ body,
   max-width: 16rem;
 }
 
+/* Phones: the company picker takes its own row in the wrapped header (014 T4). */
+@media (max-width: 48rem) {
+  .ga-company-switcher {
+    flex: 1 1 100%;
+    order: -1;
+    min-width: 0;
+  }
+
+  .ga-company-switcher .ga-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ga-company-switcher .ga-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
 .ga-user-name {
   color: var(--ga-color-text-muted);
 }

@@ -38,7 +38,7 @@ The redesign is a design-system change first: every component already reads `tok
 | A5 | Preferences in local storage under `ga:prefs:<user id>`; no server profile field | Decided |
 | A6 | The command palette is a lazy chunk of the host, so the host first load does not grow by more than its trigger | Decided |
 | A7 | The Brief (new home) and the report PDF restyle are feature 015 | Deferred |
-| A8 | Visual snapshots: one viewport (1280 x 800) per theme for each built screen, plus a phone viewport for the audit run and the menu sheet, on the e2e stack's fixed data | Decided |
+| A8 | Visual snapshots: one viewport (1280 x 800) per theme for each built screen, plus a phone viewport (390 x 844) for the audit run and the menu sheet, on the e2e stack's fixed data. As built (T4): tenant b's admin signs in, since no other spec writes to tenant b; every screen also gets axe (no serious or critical issue), the reduced motion check (AC-014-08) and a no-sideways-scroll check, and a phone sweep runs that check on every screen. Snapshots are compared on Linux only, where CI renders them; they live in `web/e2e/tests/__screenshots__/visual.spec.ts/` with no platform suffix. A new or changed look is approved by a person: a screen with no approved snapshot does not fail, it leaves its shot in `test-results/unapproved` (the visual-unapproved CI artifact) and is marked in the report; a screen that differs from its approved snapshot fails and leaves `-actual.png` (the e2e-results artifact); `pnpm --filter @getaudits/e2e approve-snapshots <folder>` copies either kind in. Elsewhere (Windows, Edge) the checks run and every shot goes to `test-results/unapproved` | Decided |
 
 ## Tokens
 
@@ -83,7 +83,7 @@ None new (A7).
 
 ## Packages
 
-`@fontsource-variable/inter` 5.3.x and `@fontsource-variable/newsreader` 5.3.x, OFL-1.1 (research R1, R2), added to `web/host`. No other package.
+`@fontsource-variable/inter` 5.3.x and `@fontsource-variable/newsreader` 5.3.x, OFL-1.1 (research R1, R2), added to `web/host`. `@axe-core/playwright` 4.14.x, MPL-2.0, added to `web/e2e` as a dev dependency for the accessibility check in the visual suite (T4; quality gate 12 already names axe in e2e, this names the package). No other package.
 
 ## Risks
 

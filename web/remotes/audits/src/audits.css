@@ -473,6 +473,11 @@
   margin-bottom: var(--ga-space-3);
 }
 
+/* The picker and its buttons share one bottom line (014 T4). */
+.ga-audits-views .ga-field {
+  margin-bottom: 0;
+}
+
 /* The seal on submit (014 T12): an embossed mark and the record of the act. Tokens only;
    the kit turns the motion off under reduced motion. */
 .ga-audits-seal {
