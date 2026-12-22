@@ -153,10 +153,11 @@ def check(
 def run_check(base: str) -> int:
     all_modules = modules()
     paths = [line for line in _git("diff", "--name-only", f"{base}...HEAD").splitlines() if line]
-    lock = "uv.lock" in paths and lock_changed(
-        _show(base, "uv.lock"), (ROOT / "uv.lock").read_text(encoding="utf-8")
-    )
+    # Everything is compared with the fork point, as the three-dot diff above is.
     merge_base = _git("merge-base", base, "HEAD").strip()
+    lock = "uv.lock" in paths and lock_changed(
+        _show(merge_base, "uv.lock"), (ROOT / "uv.lock").read_text(encoding="utf-8")
+    )
     base_text = {m.manifest: _show(merge_base, m.manifest) for m in all_modules}
     head_text = {m.manifest: (ROOT / m.manifest).read_text(encoding="utf-8") for m in all_modules}
     problems = check(all_modules, paths, base_text, head_text, lock)

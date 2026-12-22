@@ -69,8 +69,9 @@ else
 }
 EOF
   (cd "$stage" && npm publish)
-  bash "$root/cd/tag-release.sh" "$tag_prefix/v$version"
 fi
+# Every run, so a tag missed after a publish (a failed run) is made on the next one.
+bash "$root/cd/tag-release.sh" "$tag_prefix/v$version"
 {
   echo "VERSION=$version"
   echo "DIST=$out/package/dist"

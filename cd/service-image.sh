@@ -30,8 +30,9 @@ else
     --label "org.opencontainers.image.version=$version" \
     -t "$package" "$root"
   docker push -q "$package"
-  bash "$root/cd/tag-release.sh" "$service-service/v$version"
 fi
+# Every run, so a tag missed after a publish (a failed run) is made on the next one.
+bash "$root/cd/tag-release.sh" "$service-service/v$version"
 
 if aws ecr describe-images --repository-name "$REPOSITORY" --image-ids "imageTag=$version" \
   > /dev/null 2>&1; then
