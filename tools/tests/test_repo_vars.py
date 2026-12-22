@@ -16,6 +16,9 @@ OUTPUTS = {
     "site_url": {"value": "https://example.cloudfront.net/"},
     "web_bucket": {"value": "getaudits-dev-web-1"},
     "distribution_id": {"value": "E123"},
+    "cognito_authority": {"value": "https://cognito-idp.ap-southeast-2.amazonaws.com/pool"},
+    "user_pool_client_id": {"value": "client123"},
+    "cognito_logout_url": {"value": "https://x.auth.ap-southeast-2.amazoncognito.com/logout"},
     "image_repositories": {"value": {"platform": "getaudits-dev-platform"}},
     "functions": {
         "value": {
@@ -36,6 +39,8 @@ def test_maps_outputs_to_variables():
     assert found["PLATFORM_ECR_REPOSITORY"] == "getaudits-dev-platform"
     assert found["PLATFORM_INTERNAL_FUNCTION"] == "getaudits-dev-platform-internal"
     assert found["CLOUDFRONT_DISTRIBUTION_ID"] == "E123"
+    assert found["COGNITO_CLIENT_ID"] == "client123"
+    assert found["COGNITO_AUTHORITY"].endswith("/pool")
 
 
 def test_every_function_variable_the_pipeline_reads_is_named_the_same_way():

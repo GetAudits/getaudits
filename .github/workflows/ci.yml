@@ -778,7 +778,13 @@ jobs:
           git diff --exit-code -- web/remotes/copilot/src/api/generated
       # Each package builds once, in dependency order; the host and the configuration remote
       # always build so the first-load budget is checked and their deploys have a build.
+      # The deployed host signs in with Cognito; the settings are repository variables
+      # (cd/repo_vars.py). Pull request builds get them too: they are not secrets.
       - run: pnpm $SELECT $EXTRA --filter=@getaudits/host --filter=@getaudits/remote-configuration run build
+        env:
+          VITE_COGNITO_AUTHORITY: ${{ vars.COGNITO_AUTHORITY }}
+          VITE_COGNITO_CLIENT_ID: ${{ vars.COGNITO_CLIENT_ID }}
+          VITE_COGNITO_LOGOUT_URL: ${{ vars.COGNITO_LOGOUT_URL }}
       - run: pnpm check:first-load
       - uses: actions/upload-artifact@v4
         with:
