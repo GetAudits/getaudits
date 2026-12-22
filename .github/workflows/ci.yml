@@ -124,6 +124,10 @@ jobs:
           python3 tools/check_commit_links.py
           --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
           --branch "$HEAD_BRANCH"
+      # 012 T2: a module whose files changed must raise its own version (FR-012-02).
+      - name: Each changed module raised its version
+        if: github.event_name == 'pull_request'
+        run: python3 tools/module_versions.py --check "${{ github.event.pull_request.base.sha }}"
       # After an automatic merge: when the merged files are exactly those of the pull request
       # head that passed CI, e2e is not run again (#477). Any doubt answers false.
       - id: tested
@@ -932,9 +936,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.PLATFORM_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.PLATFORM_MIGRATE_FUNCTION }}
@@ -956,12 +960,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/platform/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh platform
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1006,9 +1009,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.FORMS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.FORMS_MIGRATE_FUNCTION }}
@@ -1028,12 +1031,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/forms/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh forms
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1067,9 +1069,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.SCHEDULES_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.SCHEDULES_MIGRATE_FUNCTION }}
@@ -1092,12 +1094,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/schedules/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh schedules
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1145,9 +1146,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.AUDITS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.AUDITS_MIGRATE_FUNCTION }}
@@ -1169,12 +1170,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/audits/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh audits
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1218,9 +1218,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.ACTIONS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.ACTIONS_MIGRATE_FUNCTION }}
@@ -1244,12 +1244,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/actions/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh actions
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1301,9 +1300,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.REPORTS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.REPORTS_MIGRATE_FUNCTION }}
@@ -1323,12 +1322,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/reports/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh reports
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1362,9 +1360,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.NOTIFICATIONS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.NOTIFICATIONS_MIGRATE_FUNCTION }}
@@ -1387,12 +1385,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/notifications/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh notifications
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1438,23 +1435,30 @@ jobs:
     timeout-minutes: 10
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: host-dist
-          path: dist
+          path: host-dist
+      - name: Publish the version or take the published package
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh host host-dist
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload host files
         run: |
-          aws s3 sync dist "s3://${{ vars.WEB_BUCKET }}/" \
+          aws s3 sync "$DIST" "s3://${{ vars.WEB_BUCKET }}/" \
             --exclude "index.html" --exclude "remotes.json" --exclude "remotes/*" \
             --cache-control "public, max-age=31536000, immutable"
-          aws s3 cp dist/index.html "s3://${{ vars.WEB_BUCKET }}/index.html" \
+          aws s3 cp "$DIST/index.html" "s3://${{ vars.WEB_BUCKET }}/index.html" \
             --cache-control "no-cache"
       - name: Refresh the page shell
         run: |
@@ -1468,8 +1472,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -1481,15 +1486,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/configuration/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/configuration/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-configuration build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh configuration
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -1497,7 +1498,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/configuration/dist "s3://$BUCKET/remotes/configuration/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/configuration/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -1519,8 +1520,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -1532,15 +1534,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/forms/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/forms/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-forms build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh forms
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -1548,7 +1546,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/forms/dist "s3://$BUCKET/remotes/forms/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/forms/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -1570,8 +1568,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -1583,15 +1582,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/schedules/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/schedules/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-schedules build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh schedules
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -1599,7 +1594,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/schedules/dist "s3://$BUCKET/remotes/schedules/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/schedules/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -1621,8 +1616,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -1634,15 +1630,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/audits/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/audits/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-audits build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh audits
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -1650,7 +1642,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/audits/dist "s3://$BUCKET/remotes/audits/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/audits/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -1672,8 +1664,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -1685,15 +1678,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/actions/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/actions/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-actions build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh actions
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -1701,7 +1690,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/actions/dist "s3://$BUCKET/remotes/actions/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/actions/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -1723,8 +1712,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -1736,15 +1726,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/reports/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/reports/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-reports build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh reports
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -1752,7 +1738,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/reports/dist "s3://$BUCKET/remotes/reports/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/reports/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -1774,8 +1760,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -1787,15 +1774,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/notifications/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/notifications/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-notifications build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh notifications
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -1803,7 +1786,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/notifications/dist "s3://$BUCKET/remotes/notifications/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/notifications/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -1826,9 +1809,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.ANALYTICS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.ANALYTICS_MIGRATE_FUNCTION }}
@@ -1850,12 +1833,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/analytics/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh analytics
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -1899,8 +1881,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -1912,15 +1895,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/analytics/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/analytics/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-analytics build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh analytics
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -1928,7 +1907,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/analytics/dist "s3://$BUCKET/remotes/analytics/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/analytics/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       # Analytics is the product's home: its first entry goes first in remotes.json (007 plan A18).
       - name: Add the remote on its first deploy
@@ -1951,9 +1930,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.WORKFLOWS_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.WORKFLOWS_MIGRATE_FUNCTION }}
@@ -1974,12 +1953,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/workflows/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh workflows
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -2011,8 +1989,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -2024,15 +2003,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/workflows/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/workflows/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-workflows build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh workflows
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -2040,7 +2015,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/workflows/dist "s3://$BUCKET/remotes/workflows/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/workflows/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -2062,9 +2037,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.MEDIA_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.MEDIA_MIGRATE_FUNCTION }}
@@ -2084,12 +2059,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/media/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh media
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -2121,8 +2095,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -2134,15 +2109,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/media/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/media/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-media build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh media
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -2150,7 +2121,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/media/dist "s3://$BUCKET/remotes/media/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/media/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |
@@ -2172,9 +2143,9 @@ jobs:
     timeout-minutes: 20
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
-      packages: read
+      packages: write
     env:
       REPOSITORY: ${{ vars.COPILOT_ECR_REPOSITORY }}
       MIGRATE_FUNCTION: ${{ vars.COPILOT_MIGRATE_FUNCTION }}
@@ -2194,12 +2165,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push the image
-        run: |
-          image="${{ steps.ecr.outputs.registry }}/$REPOSITORY:${GITHUB_SHA::12}"
-          docker build -f services/copilot/Dockerfile --provenance=false --sbom=false -t "$image" .
-          docker push "$image"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh copilot
       - name: Run migrations with the new image
         run: |
           aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
@@ -2231,8 +2201,9 @@ jobs:
     timeout-minutes: 15
     environment: dev
     permissions:
-      contents: read
+      contents: write
       id-token: write
+      packages: write
     env:
       BUCKET: ${{ vars.WEB_BUCKET }}
       SITE_URL: ${{ vars.SITE_URL }}
@@ -2244,15 +2215,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version for this build
-        run: |
-          version="$(node -p "require('./web/remotes/copilot/package.json').version")-${GITHUB_SHA::7}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      # This build differs from the web job's: its files are served from the version folder.
-      - name: Build for its versioned folder
+      - name: Publish the version or take the published package
         env:
-          REMOTE_BASE_URL: ${{ vars.SITE_URL }}/remotes/copilot/${{ env.VERSION }}/
-        run: pnpm --filter @getaudits/remote-copilot build
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh copilot
       - run: pnpm --filter @getaudits/manifest build
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -2260,7 +2227,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Upload the version folder
         run: |
-          aws s3 sync web/remotes/copilot/dist "s3://$BUCKET/remotes/copilot/$VERSION/" \
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/copilot/$VERSION/" \
             --cache-control "public, max-age=31536000, immutable"
       - name: Add the remote on its first deploy
         run: |

@@ -71,7 +71,11 @@ DEPLOY_JOBS = {
 
 # job -> commands that must appear in it
 COMMANDS: dict[str, list[str]] = {
-    "changes": ["python3 tools/ci_changes.py", "python3 tools/check_commit_links.py"],
+    "changes": [
+        "python3 tools/ci_changes.py",
+        "python3 tools/check_commit_links.py",
+        "python3 tools/module_versions.py --check",
+    ],
     "repo": [
         "uv run python tools/guardrails_scan.py",
         "uv run pytest tools",
@@ -221,10 +225,19 @@ COMMANDS: dict[str, list[str]] = {
     "templates": ["uv run python tools/check_templates.py"],
     "e2e": ["postgres:16", "playwright install", "PW_CHANNEL: chromium", "pnpm e2e"],
     "gate": ["python3 tools/automerge.py"],
-    "deploy-platform": ["docker build", "aws lambda invoke", "PLATFORM_INTERNAL_FUNCTION"],
-    "deploy-host": ["download-artifact", "aws s3 sync", "aws cloudfront create-invalidation"],
+    "deploy-platform": [
+        "bash cd/service-image.sh platform",
+        "aws lambda invoke",
+        "PLATFORM_INTERNAL_FUNCTION",
+    ],
+    "deploy-host": [
+        "download-artifact",
+        "bash cd/web-package.sh host host-dist",
+        "aws s3 sync",
+        "aws cloudfront create-invalidation",
+    ],
     "deploy-configuration": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh configuration",
         "remotes/configuration/",
         "manifest.mjs add-remote web/remotes/configuration/remote.json",
         "manifest.mjs verify",
@@ -233,7 +246,7 @@ COMMANDS: dict[str, list[str]] = {
     ],
     # 003 T16: the forms service and its remote deploy the same way.
     "deploy-forms": [
-        "docker build -f services/forms/Dockerfile",
+        "bash cd/service-image.sh forms",
         "FORMS_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -244,7 +257,7 @@ COMMANDS: dict[str, list[str]] = {
     # 005 T17: the event functions run the service image, so each deploy moves them too.
     "deploy-schedules": ["SCHEDULES_RELAY_FUNCTION", "SCHEDULES_CONSUMER_FUNCTION"],
     "deploy-audits": [
-        "docker build -f services/audits/Dockerfile",
+        "bash cd/service-image.sh audits",
         "AUDITS_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -255,7 +268,7 @@ COMMANDS: dict[str, list[str]] = {
     ],
     # 007 T23: analytics has a consumer and no relay; its remote is listed first (the home).
     "deploy-analytics": [
-        "docker build -f services/analytics/Dockerfile",
+        "bash cd/service-image.sh analytics",
         "ANALYTICS_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -265,7 +278,7 @@ COMMANDS: dict[str, list[str]] = {
         "ANALYTICS_INTERNAL_FUNCTION",  # 010 T10
     ],
     "deploy-analytics-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh analytics",
         "remotes/analytics/",
         "manifest.mjs add-remote web/remotes/analytics/remote.json",
         "--first",
@@ -275,7 +288,7 @@ COMMANDS: dict[str, list[str]] = {
     ],
     # 009 T6: workflows has a relay, a consumer and a sweeper.
     "deploy-workflows": [
-        "docker build -f services/workflows/Dockerfile",
+        "bash cd/service-image.sh workflows",
         "WORKFLOWS_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -286,7 +299,7 @@ COMMANDS: dict[str, list[str]] = {
     ],
     # 009 T10: media has a relay and a consumer.
     "deploy-media": [
-        "docker build -f services/media/Dockerfile",
+        "bash cd/service-image.sh media",
         "MEDIA_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -296,7 +309,7 @@ COMMANDS: dict[str, list[str]] = {
     ],
     # 010 T10: copilot has a relay and a daily sweeper, no consumer.
     "deploy-copilot": [
-        "docker build -f services/copilot/Dockerfile",
+        "bash cd/service-image.sh copilot",
         "COPILOT_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -305,7 +318,7 @@ COMMANDS: dict[str, list[str]] = {
         "COPILOT_SWEEPER_FUNCTION",
     ],
     "deploy-copilot-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh copilot",
         "remotes/copilot/",
         "manifest.mjs add-remote web/remotes/copilot/remote.json",
         "manifest.mjs verify",
@@ -313,7 +326,7 @@ COMMANDS: dict[str, list[str]] = {
         "/remotes.json",
     ],
     "deploy-media-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh media",
         "remotes/media/",
         "manifest.mjs add-remote web/remotes/media/remote.json",
         "manifest.mjs verify",
@@ -321,7 +334,7 @@ COMMANDS: dict[str, list[str]] = {
         "/remotes.json",
     ],
     "deploy-workflows-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh workflows",
         "remotes/workflows/",
         "manifest.mjs add-remote web/remotes/workflows/remote.json",
         "manifest.mjs verify",
@@ -329,7 +342,7 @@ COMMANDS: dict[str, list[str]] = {
         "/remotes.json",
     ],
     "deploy-audits-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh audits",
         "remotes/audits/",
         "manifest.mjs add-remote web/remotes/audits/remote.json",
         "manifest.mjs verify",
@@ -337,7 +350,7 @@ COMMANDS: dict[str, list[str]] = {
         "/remotes.json",
     ],
     "deploy-forms-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh forms",
         "remotes/forms/",
         "manifest.mjs add-remote web/remotes/forms/remote.json",
         "manifest.mjs verify",
@@ -345,7 +358,7 @@ COMMANDS: dict[str, list[str]] = {
         "/remotes.json",
     ],
     "deploy-actions": [
-        "docker build -f services/actions/Dockerfile",
+        "bash cd/service-image.sh actions",
         "ACTIONS_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -357,7 +370,7 @@ COMMANDS: dict[str, list[str]] = {
         "ACTIONS_SCHEDULES_FUNCTION",
     ],
     "deploy-actions-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh actions",
         "remotes/actions/",
         "manifest.mjs add-remote web/remotes/actions/remote.json",
         "manifest.mjs verify",
@@ -365,7 +378,7 @@ COMMANDS: dict[str, list[str]] = {
         "/remotes.json",
     ],
     "deploy-reports": [
-        "docker build -f services/reports/Dockerfile",
+        "bash cd/service-image.sh reports",
         "REPORTS_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -374,7 +387,7 @@ COMMANDS: dict[str, list[str]] = {
         "REPORTS_CONSUMER_FUNCTION",
     ],
     "deploy-reports-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh reports",
         "remotes/reports/",
         "manifest.mjs add-remote web/remotes/reports/remote.json",
         "manifest.mjs verify",
@@ -382,7 +395,7 @@ COMMANDS: dict[str, list[str]] = {
         "/remotes.json",
     ],
     "deploy-notifications": [
-        "docker build -f services/notifications/Dockerfile",
+        "bash cd/service-image.sh notifications",
         "NOTIFICATIONS_MIGRATE_FUNCTION",
         "aws lambda invoke",
         '"status":"ok"',
@@ -394,7 +407,7 @@ COMMANDS: dict[str, list[str]] = {
         "NOTIFICATIONS_WEBHOOKS_FUNCTION",
     ],
     "deploy-notifications-remote": [
-        "REMOTE_BASE_URL",
+        "bash cd/web-package.sh notifications",
         "remotes/notifications/",
         "manifest.mjs add-remote web/remotes/notifications/remote.json",
         "manifest.mjs verify",
@@ -725,10 +738,10 @@ def test_images_take_the_adapter_from_github_packages() -> None:
 
 def test_deploy_images_are_single_manifests_lambda_accepts() -> None:
     """Lambda refuses an image index; buildx adds one for provenance and SBOM attestations."""
-    builds = re.findall(r'docker build [^\n]*-t "\$image" \.', CI)
-    assert len(builds) == 11
-    for build in builds:
-        assert "--provenance=false" in build and "--sbom=false" in build, build
+    # 012: the deploy jobs build through cd/service-image.sh, which publishes the version.
+    script = (WORKFLOWS.parents[1] / "cd" / "service-image.sh").read_text(encoding="utf-8")
+    assert "--provenance=false --sbom=false" in script
+    assert len(re.findall(r"run: bash cd/service-image\.sh [a-z]+\n", CI)) == 11
 
 
 def test_the_deployed_host_is_built_with_its_sign_in_settings() -> None:
