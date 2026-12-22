@@ -46,6 +46,7 @@ EOF
       echo "the bucket has no $name $version: unpacking @$owner/remote-$name@$version"
       (cd "$work" && NPM_CONFIG_USERCONFIG="$work/.npmrc" npm pack -q "@$owner/remote-$name@$version" > /dev/null)
       tar -xzf "$work"/*.tgz -C "$work"
+      bash "$root/cd/web-clean-dist.sh" "$work/package/dist"
       aws s3 sync "$work/package/dist" "s3://$BUCKET/remotes/$name/$version/" \
         --cache-control "public, max-age=31536000, immutable"
     fi

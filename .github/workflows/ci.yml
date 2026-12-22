@@ -800,6 +800,17 @@ jobs:
           VITE_COGNITO_CLIENT_ID: ${{ vars.COGNITO_CLIENT_ID }}
           VITE_COGNITO_LOGOUT_URL: ${{ vars.COGNITO_LOGOUT_URL }}
       - run: pnpm check:first-load
+      # Deploy rule (22-12-2026): what each build would ship, after cd/web-clean-dist.sh strips
+      # the maps, holds no TypeScript, map or unminified file. Checked on a copy so the maps
+      # stay in the private host-dist artifact for reading production stack traces.
+      - name: Only minified JavaScript and CSS would deploy
+        run: |
+          for dist in web/host/dist web/remotes/*/dist; do
+            [ -d "$dist" ] || continue
+            copy="$RUNNER_TEMP/deploy-check/$(basename "$(dirname "$dist")")"
+            mkdir -p "$copy" && cp -r "$dist/." "$copy/"
+            echo "$dist" && bash cd/web-clean-dist.sh "$copy"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: host-dist

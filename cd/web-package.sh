@@ -42,6 +42,8 @@ if npm view "$name@$version" version > /dev/null 2>&1; then
   echo "$name@$version is published: using it"
   (cd "$work" && npm pack -q "$name@$version" > /dev/null)
   tar -xzf "$work"/*.tgz -C "$out"
+  # A version published before the deploy rule may hold maps: clean it before any upload.
+  bash "$root/cd/web-clean-dist.sh" "$out/package/dist"
 else
   echo "publishing $name@$version"
   stage="$out/package"
@@ -57,6 +59,7 @@ else
     cp -r "$built" "$stage/dist"
     files='["dist"]'
   fi
+  bash "$root/cd/web-clean-dist.sh" "$stage/dist"
   cat > "$stage/package.json" <<EOF
 {
   "name": "$name",
