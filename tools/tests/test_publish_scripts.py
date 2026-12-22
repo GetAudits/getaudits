@@ -92,3 +92,12 @@ def test_remote_and_host_uploads_take_the_package_files() -> None:
         if "cd/web-package.sh" in body:
             assert 'aws s3 sync "$DIST"' in body, name
             assert "web/remotes/" not in body.split("aws s3 sync", 1)[1].split("\n", 1)[0], name
+
+
+@pytest.mark.parametrize(("script", "tag"), [(SERVICE, "service-service/v"), (WEB, "tag_prefix/v")])
+def test_the_tag_is_made_on_every_run_not_only_after_a_publish(script: str, tag: str) -> None:
+    """A run that published but failed to tag must not leave the version untagged for good."""
+    call = next(line for line in script.splitlines() if "tag-release.sh" in line)
+    assert tag in call
+    assert script.index(call) > script.index("\nfi\n")
+    assert not call.startswith(" ")

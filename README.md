@@ -317,7 +317,7 @@ On the local stack, `uv run python tools/local-stack.py public` runs the key aut
 
 ## Release and rollback of a remote
 
-A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job in the remote's workflow uploads the folder, then points `remotes.json` at it. Rollback rewrites only that remote's entry, and the host files stay as they are:
+Each module (service, remote or the host) has its own version in its manifest, and a pull request that changes a module must raise it (`tools/module_versions.py --check`, feature 012). The deploy job publishes a new version to GitHub Packages once (`ghcr.io/getaudits/<module>-service`, `@getaudits/remote-<module>`, `@getaudits/host`) and tags the commit by kind (`forms-service/v0.2.0`, `forms-remote/v1.1.0`, `host/v0.2.0`); a version already published is taken from the package, never rebuilt. `python3 tools/module_versions.py` lists every module's version, whether it is published and (with `--live` and AWS access) what runs on dev. A remote's files go to a versioned folder, `/remotes/<name>/<version>/`, which never changes. `/remotes.json` says which version each remote runs; the host reads it on every page load. The deploy job uploads the folder from the remote's package, then points `remotes.json` at it. The Rollback workflow takes a service or a remote back to a version (runbook section 5). Rollback rewrites only that remote's entry, and the host files stay as they are:
 
 ```
 pnpm --filter @getaudits/manifest build

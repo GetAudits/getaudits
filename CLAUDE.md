@@ -24,7 +24,7 @@ Sources of truth, in order: `specs/constitution.md`, `specs/architecture-decisio
 
 ## Branches
 
-Trunk-based: never commit on `main`; work on a short-lived branch named `<type>/<name>` (types: spec, research, plan, feature, fix, chore, docs, spike; for example `feature/001-foundation-t7-t14`), one pull request per phase output or task group, squash merge. Releases are per-module tags `<module>/vX.Y.Z`, created by the product owner. Shared git hooks in `.githooks/` enforce this once `git config core.hooksPath .githooks` is set. Full rules: [Branching and releases](https://github.com/GetAudits/getaudits-handbook/blob/main/ways-of-working/branching.md) in the handbook.
+Trunk-based: never commit on `main`; work on a short-lived branch named `<type>/<name>` (types: spec, research, plan, feature, fix, chore, docs, spike; for example `feature/001-foundation-t7-t14`), one pull request per phase output or task group, squash merge. Each module (a service, a remote or the host) has its own version in its manifest; a pull request that changes a module must raise it (`tools/module_versions.py --check`). CI publishes each new version to GitHub Packages and tags it by kind, `<module>-service/vX.Y.Z`, `<module>-remote/vX.Y.Z` or `host/vX.Y.Z` (feature 012, product owner decision D3); nobody makes release tags by hand. Shared git hooks in `.githooks/` enforce this once `git config core.hooksPath .githooks` is set. Full rules: [Branching and releases](https://github.com/GetAudits/getaudits-handbook/blob/main/ways-of-working/branching.md) in the handbook.
 
 ## Quality flow (run before marking any task done)
 

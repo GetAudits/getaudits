@@ -183,3 +183,12 @@ def test_version_prints_one_module(capsys: pytest.CaptureFixture[str]) -> None:
     assert mv.main(["--version", "forms", "service"]) == 0
     assert mv.SEMVER.match(capsys.readouterr().out.strip())
     assert mv.main(["--version", "nothing", "service"]) == 2
+
+
+def test_uv_lock_is_compared_with_the_fork_point() -> None:
+    """Dependency changes on main after the branch forked are not this pull request's."""
+    import inspect
+
+    source = inspect.getsource(mv.run_check)
+    assert '_show(merge_base, "uv.lock")' in source
+    assert source.index("merge_base =") < source.index("lock_changed(")

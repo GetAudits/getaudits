@@ -1,16 +1,38 @@
-# Roll one service back to an older image (cd/rollback.sh), then run the smoke check.
-# Run by hand from main: Actions, Rollback service, Run workflow. Migrations are not reverted.
-name: Rollback service
+# Roll one service or remote back to a version (cd/rollback-version.sh, 012 T6), then run the smoke
+# check. Run by hand from main: Actions, Rollback, Run workflow. Migrations are not reverted.
+name: Rollback
 on:
   workflow_dispatch:
     inputs:
-      service:
-        description: Service to roll back
+      target:
+        description: What to roll back
         type: choice
         required: true
-        options: [platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, copilot]
-      tag:
-        description: Image tag to return to (empty for the previous image)
+        options:
+          - platform-service
+          - forms-service
+          - schedules-service
+          - audits-service
+          - actions-service
+          - reports-service
+          - notifications-service
+          - analytics-service
+          - workflows-service
+          - media-service
+          - copilot-service
+          - configuration-remote
+          - forms-remote
+          - schedules-remote
+          - audits-remote
+          - actions-remote
+          - reports-remote
+          - notifications-remote
+          - analytics-remote
+          - workflows-remote
+          - media-remote
+          - copilot-remote
+      version:
+        description: Version to return to, for example 0.1.0 (empty for the previous one)
         type: string
         required: false
         default: ''
@@ -22,7 +44,7 @@ concurrency:
 
 jobs:
   rollback:
-    name: Roll back ${{ inputs.service }}
+    name: Roll back ${{ inputs.target }}
     if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -30,21 +52,57 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
+    env:
+      TARGET: ${{ inputs.target }}
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
-      - name: Roll back
+      - id: ecr
+        if: endsWith(inputs.target, '-service')
+        uses: aws-actions/amazon-ecr-login@v2
+      - if: endsWith(inputs.target, '-service')
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Roll back the service
+        if: endsWith(inputs.target, '-service')
         env:
-          SERVICE: ${{ inputs.service }}
-          TAG: ${{ inputs.tag }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
           VARS: ${{ toJSON(vars) }}
         run: |
-          repository=$(jq -r --arg k "${SERVICE^^}_ECR_REPOSITORY" '.[$k] // empty' <<< "$VARS")
-          [ -n "$repository" ] || { echo "::error::${SERVICE^^}_ECR_REPOSITORY is not set"; exit 1; }
-          bash cd/rollback.sh "$repository" "$TAG"
+          service=${TARGET%-service}
+          REPOSITORY=$(jq -r --arg k "${service^^}_ECR_REPOSITORY" '.[$k] // empty' <<< "$VARS")
+          [ -n "$REPOSITORY" ] || { echo "::error::${service^^}_ECR_REPOSITORY is not set"; exit 1; }
+          export REPOSITORY
+          bash cd/rollback-version.sh service "$service" "$VERSION"
+      - if: endsWith(inputs.target, '-remote')
+        uses: pnpm/action-setup@v4
+      - if: endsWith(inputs.target, '-remote')
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build the manifest tool
+        if: endsWith(inputs.target, '-remote')
+        run: |
+          pnpm install --frozen-lockfile --filter @getaudits/manifest...
+          pnpm --filter @getaudits/manifest build
+      - name: Roll back the remote
+        if: endsWith(inputs.target, '-remote')
+        env:
+          BUCKET: ${{ vars.WEB_BUCKET }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          bash cd/rollback-version.sh remote "${TARGET%-remote}" "$VERSION"
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
       - name: Smoke check
         if: vars.SITE_URL != ''
         run: bash cd/smoke.sh "${{ vars.SITE_URL }}"
