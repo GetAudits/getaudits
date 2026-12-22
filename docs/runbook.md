@@ -26,6 +26,9 @@ Commands that change AWS (`cdk bootstrap`, `cdk deploy`, `aws ... put`, and the 
 | `WEB_BUCKET` | web bucket name | base stack output `WebBucketName` |
 | `CLOUDFRONT_DISTRIBUTION_ID` | distribution id | base stack output `DistributionId` |
 | `SITE_URL` | `https://<distribution domain>` without a trailing slash | base stack output `SiteUrl` |
+| `COGNITO_AUTHORITY` | `https://cognito-idp.<region>.amazonaws.com/<user pool id>`, built into the host for sign-in | Terraform output `cognito_authority` (`cd/repo_vars.py`) |
+| `COGNITO_CLIENT_ID` | the web app client id, built into the host | Terraform output `user_pool_client_id` |
+| `COGNITO_LOGOUT_URL` | `https://<hosted UI domain>.auth.<region>.amazoncognito.com/logout`, built into the host | Terraform output `cognito_logout_url` |
 | `PLATFORM_ECR_REPOSITORY` | `getaudits-dev-platform` | base stack output `ImageRepository` |
 | `PLATFORM_API_FUNCTION` | `getaudits-dev-platform-api` | platform stack output `ApiFunctionName` |
 | `PLATFORM_MIGRATE_FUNCTION` | `getaudits-dev-platform-migrate` | platform stack output `MigrateFunctionName` |
