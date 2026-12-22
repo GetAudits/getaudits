@@ -1,0 +1,60 @@
+{
+  "actions": [
+    "approval.decided",
+    "approval.started",
+    "audit.archived",
+    "audit.reopened",
+    "audit.submitted"
+  ],
+  "analytics": [
+    "action.changed",
+    "approval.decided",
+    "approval.started",
+    "audit.archived",
+    "audit.reopened",
+    "audit.started",
+    "audit.submitted"
+  ],
+  "audits": [
+    "approval.decided",
+    "approval.started",
+    "checklist.changed",
+    "occurrence.link_refused"
+  ],
+  "media": [
+    "media.added",
+    "media.removed",
+    "media.report_requested"
+  ],
+  "notifications": [
+    "action.changed",
+    "ai.allowance_warning",
+    "approval.decided",
+    "approval.started",
+    "audit.submitted",
+    "occurrence.changed",
+    "report.ready"
+  ],
+  "platform": [
+    "activity.recorded",
+    "ai.setting_changed"
+  ],
+  "reports": [
+    "action.changed",
+    "audit.archived",
+    "audit.reopened",
+    "audit.submitted",
+    "report.settings_changed"
+  ],
+  "schedules": [
+    "audit.reopened",
+    "audit.started",
+    "audit.submitted"
+  ],
+  "workflows": [
+    "action.changed",
+    "audit.archived",
+    "audit.reopened",
+    "audit.submitted"
+  ]
+}
