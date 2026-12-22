@@ -71,3 +71,16 @@ def test_the_deploy_job_moves_every_function(service: str) -> None:
         variable = f"{service.upper()}_{name.upper()}_FUNCTION"
         assert f"vars.{variable}" in job, f"{service} {name}"
         assert any(f'"${name.upper()}_FUNCTION"' in line for line in moves), f"{service} {name}"
+
+
+RUNBOOK = (ROOT / "docs" / "runbook.md").read_text(encoding="utf-8")
+
+
+def test_the_runbook_names_the_functions_terraform_makes() -> None:
+    """The variables table gives `getaudits-dev-<service>-<name>`, the service module's name."""
+    rows = re.findall(r"^\| `([A-Z]+)_([A-Z_]+)_FUNCTION` \| `([^`]+)` \|", RUNBOOK, re.M)
+    assert rows
+    for service, name, value in rows:
+        service, name = service.lower(), name.lower()
+        if service in SERVICES and name in functions(service):
+            assert value == f"getaudits-dev-{service}-{name}", value
