@@ -1,5 +1,10 @@
 # Schedules service image for AWS Lambda with the Lambda Web Adapter (004 plan: AWS resources).
 # Build from the repository root: docker build -f services/schedules/Dockerfile -t getaudits-schedules .
+# The Lambda Web Adapter comes from this organization's copy in GitHub Packages
+# (.github/workflows/base-images.yml); local builds pass the public source instead.
+ARG ADAPTER_IMAGE=ghcr.io/getaudits/aws-lambda-adapter:0.9.1
+FROM ${ADAPTER_IMAGE} AS adapter
+
 FROM ghcr.io/astral-sh/uv:0.14 AS uv
 
 FROM python:3.12-slim AS build
@@ -12,7 +17,7 @@ COPY services/schedules ./services/schedules
 RUN uv sync --frozen --no-dev --no-editable --package getaudits-schedules
 
 FROM python:3.12-slim
-COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
 ENV AWS_LWA_PORT=8080 AWS_LWA_READINESS_CHECK_PATH=/api/schedules/health \
     PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 WORKDIR /app

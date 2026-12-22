@@ -40,7 +40,7 @@ echo "dev account verified ($region), tag $tag"
 failed=0
 for s in "${services[@]}"; do
   image="$registry/getaudits-dev-$s:$tag"
-  if "$docker" build --provenance=false -q -f "$root/services/$s/Dockerfile" -t "$image" "$root" > /dev/null 2> "$work/$s.log" \
+  if "$docker" build --provenance=false -q --build-arg ADAPTER_IMAGE=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 -f "$root/services/$s/Dockerfile" -t "$image" "$root" > /dev/null 2> "$work/$s.log" \
     && "$docker" push -q "$image" > /dev/null 2>> "$work/$s.log"; then
     echo "pushed $s"
   else
