@@ -12,6 +12,7 @@ Revises: 0011
 """
 
 from alembic import op
+from getaudits_shared.roles import harden_role
 
 revision = "0012"
 down_revision = "0011"
@@ -38,7 +39,7 @@ def upgrade() -> None:
         END $$
         """
     )
-    op.execute("ALTER ROLE platform_keys NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
+    op.execute(harden_role("platform_keys", login=False))
     op.execute(
         """
         DO $$

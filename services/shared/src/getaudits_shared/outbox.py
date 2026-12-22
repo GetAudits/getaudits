@@ -22,6 +22,7 @@ from psycopg.types.json import Jsonb
 
 from getaudits_shared.events import Event
 from getaudits_shared.ids import new_id
+from getaudits_shared.roles import harden_role
 
 _NAME = re.compile(r"^[a-z][a-z_]{0,40}$")
 SETTING = "current_setting('app.tenant_id', true)"
@@ -88,7 +89,7 @@ def upgrade_sql(schema: str, owner: str, app: str) -> list[str]:
           END IF;
         END $$
         """,
-        f"ALTER ROLE {relay} NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE",
+        harden_role(relay, login=False),
         f"""
         DO $$
         BEGIN
