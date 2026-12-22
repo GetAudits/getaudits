@@ -1,7 +1,7 @@
 // Public API of @getaudits/ui-kit. Import "@getaudits/ui-kit/tokens.css" and
 // "@getaudits/ui-kit/kit.css" once in the host.
 export { ThemeProvider, useTheme } from "./theme/ThemeProvider";
-export type { ThemeChoice, ThemeName, ThemeProviderProps } from "./theme/ThemeProvider";
+export type { Density, ThemeChoice, ThemeName, ThemeProviderProps } from "./theme/ThemeProvider";
 export { AppShell, Header, PageHeader, Sidebar } from "./layout/AppShell";
 export { BrandMark, Copyright, PRODUCT_NAME, ShieldIcon } from "./layout/Brand";
 export type { BrandMarkProps } from "./layout/Brand";

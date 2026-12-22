@@ -940,6 +940,11 @@
   animation: ga-rise var(--ga-motion-fast) var(--ga-ease-out);
 }
 
+.ga-filter-button__pop--end {
+  right: 0;
+  left: auto;
+}
+
 .ga-filter-button__pop[hidden] {
   display: none;
 }
@@ -1005,7 +1010,6 @@
   }
 
   .ga-filter-button__pop {
-    right: auto;
     min-width: min(16rem, calc(100vw - 2 * var(--ga-space-4)));
   }
 }

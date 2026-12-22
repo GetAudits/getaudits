@@ -1,10 +1,14 @@
+import type { Density, ThemeChoice } from "@getaudits/ui-kit";
+
 /**
  * Device preferences of one user (014 plan A5): kept in local storage under `ga:prefs:<user id>`,
- * nothing else about the user. T14 adds theme and density to the same record.
+ * nothing else about the user: menu collapse, theme and density.
  */
-export type Prefs = { menuCollapsed?: boolean };
+export type Prefs = { menuCollapsed?: boolean; theme?: ThemeChoice; density?: Density };
 
 const key = (userId: string) => `ga:prefs:${userId}`;
+const THEMES: readonly ThemeChoice[] = ["light", "dark", "system"];
+const DENSITIES: readonly Density[] = ["comfortable", "compact"];
 
 /** What is stored for the user; unknown or malformed values are dropped. */
 export function readPrefs(userId: string): Prefs {
@@ -15,9 +19,11 @@ export function readPrefs(userId: string): Prefs {
     return {};
   }
   const prefs: Prefs = {};
-  if (raw && typeof raw === "object" && typeof (raw as Prefs).menuCollapsed === "boolean") {
-    prefs.menuCollapsed = (raw as Prefs).menuCollapsed;
-  }
+  if (!raw || typeof raw !== "object") return prefs;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.menuCollapsed === "boolean") prefs.menuCollapsed = r.menuCollapsed;
+  if (THEMES.includes(r.theme as ThemeChoice)) prefs.theme = r.theme as ThemeChoice;
+  if (DENSITIES.includes(r.density as Density)) prefs.density = r.density as Density;
   return prefs;
 }
 

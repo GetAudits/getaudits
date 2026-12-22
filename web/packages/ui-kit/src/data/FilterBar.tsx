@@ -143,6 +143,8 @@ export type FilterButtonProps = {
   summary?: string;
   /** The field or fields that set the filter. */
   children: ReactNode;
+  /** Which edge the popover lines up with; "end" for a button at the right of a bar. */
+  align?: "start" | "end";
 };
 
 /**
@@ -150,7 +152,7 @@ export type FilterButtonProps = {
  * pattern: the button says whether it is open and which region it controls).
  * Escape, "Done" or a click outside closes it and focus returns to the button.
  */
-export function FilterButton({ label, summary, children }: FilterButtonProps) {
+export function FilterButton({ label, summary, children, align = "start" }: FilterButtonProps) {
   const [open, setOpen] = useState(false);
   const popId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -203,7 +205,7 @@ export function FilterButton({ label, summary, children }: FilterButtonProps) {
         <span className="ga-filter-button__caret" aria-hidden="true" />
       </button>
       {/* Kept mounted while closed so an uncontrolled field keeps its text. */}
-      <div ref={pop} id={popId} className="ga-filter-button__pop" hidden={!open}>
+      <div ref={pop} id={popId} className={align === "end" ? "ga-filter-button__pop ga-filter-button__pop--end" : "ga-filter-button__pop"} hidden={!open}>
         {children}
         <div className="ga-filter-button__actions">
           <Button size="sm" onClick={() => close(true)}>

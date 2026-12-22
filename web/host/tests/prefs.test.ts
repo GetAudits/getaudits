@@ -22,7 +22,14 @@ describe("prefs", () => {
   it("ignore stored values that are not ours", () => {
     localStorage.setItem("ga:prefs:u1", "not json");
     expect(readPrefs("u1")).toEqual({});
-    localStorage.setItem("ga:prefs:u1", '{"menuCollapsed":"yes","other":1}');
+    localStorage.setItem("ga:prefs:u1", '{"menuCollapsed":"yes","other":1,"theme":"sepia","density":"tiny"}');
     expect(readPrefs("u1")).toEqual({});
+  });
+
+  it("keep theme and density with the menu choice", () => {
+    writePrefs("u1", { menuCollapsed: true });
+    writePrefs("u1", { theme: "dark" });
+    writePrefs("u1", { density: "compact" });
+    expect(readPrefs("u1")).toEqual({ menuCollapsed: true, theme: "dark", density: "compact" });
   });
 });
