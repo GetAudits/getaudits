@@ -3,6 +3,9 @@ import { addRemote, ReleaseError, rollback, setVersion, verify, type Change, typ
 import { S3Store, type S3Like } from "./s3Store";
 import { ConflictError, type ObjectStore } from "./store";
 
+/** How often a change is tried when remotes.json keeps changing under it. */
+export const CONFLICT_ATTEMPTS = 8;
+
 export const USAGE = `Usage: getaudits-manifest <command> --store <folder | s3://bucket/prefix>
 
 Commands:
@@ -16,7 +19,10 @@ Commands:
                                  is left unchanged (release it with set-version). --first
                                  lists it first, so the host's home opens it.
 
-Exit codes: 0 done, 1 refused or invalid, 2 conflict (remotes.json changed meanwhile; run again).`;
+A change that finds remotes.json changed meanwhile (another deploy wrote it) reads it again and
+retries, up to ${CONFLICT_ATTEMPTS} times, so remotes released in parallel all land.
+
+Exit codes: 0 done, 1 refused or invalid, 2 conflict (still changing after every retry).`;
 
 export type CliDeps = {
   fs: FsLike;
@@ -26,7 +32,30 @@ export type CliDeps = {
   out: (line: string) => void;
   err: (line: string) => void;
   now?: () => Date;
+  /** Waits between retries after a conflict; tests pass one that does not wait. */
+  sleep?: (ms: number) => Promise<void>;
+  random?: () => number;
 };
+
+/**
+ * Runs a change, and runs it again (it reads remotes.json afresh each time) when another writer
+ * changed the manifest between the read and the conditional write. The wait grows and is
+ * jittered, so parallel deploys spread out instead of colliding again.
+ */
+async function retryingConflicts<T>(change: () => Promise<T>, deps: CliDeps): Promise<T> {
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const random = deps.random ?? Math.random;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await change();
+    } catch (err) {
+      if (!(err instanceof ConflictError) || attempt >= CONFLICT_ATTEMPTS) throw err;
+      const wait = Math.round(250 * attempt + random() * 750);
+      deps.err(`remotes.json changed meanwhile; reading it again in ${wait} ms (try ${attempt + 1} of ${CONFLICT_ATTEMPTS}).`);
+      await sleep(wait);
+    }
+  }
+}
 
 function openStore(spec: string, deps: CliDeps): ObjectStore {
   const s3 = spec.match(/^s3:\/\/([^/]+)\/?(.*)$/);
@@ -102,7 +131,7 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       return result.ok ? 0 : 1;
     }
     if (command === "set-version" && name && version && extra.length === 0) {
-      report(await setVersion(store, name, version, deps.now), deps);
+      report(await retryingConflicts(() => setVersion(store, name, version, deps.now), deps), deps);
       return 0;
     }
     if (command === "add-remote" && name && version && extra.length === 0) {
@@ -110,11 +139,12 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
         deps.err("add-remote needs --site <url>, the address the site is served from.");
         return 1;
       }
-      report(await addRemote(store, await readDefinition(name, deps), version, site, deps.now, { first }), deps);
+      const definition = await readDefinition(name, deps);
+      report(await retryingConflicts(() => addRemote(store, definition, version, site, deps.now, { first }), deps), deps);
       return 0;
     }
     if (command === "rollback" && name && extra.length === 0) {
-      report(await rollback(store, name, version, deps.now), deps);
+      report(await retryingConflicts(() => rollback(store, name, version, deps.now), deps), deps);
       return 0;
     }
     deps.err(`Unknown command or wrong arguments: ${positional.join(" ")}`);
