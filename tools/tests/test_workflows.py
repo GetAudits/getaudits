@@ -714,3 +714,11 @@ def test_images_take_the_adapter_from_github_packages() -> None:
         if "docker build -f services/" in step:
             assert "registry: ghcr.io" in steps[i - 1], step.splitlines()[0]
     assert re.search(r"^permissions:\n  contents: read\n  packages: read$", CI, flags=re.MULTILINE)
+
+
+def test_deploy_images_are_single_manifests_lambda_accepts() -> None:
+    """Lambda refuses an image index; buildx adds one for provenance and SBOM attestations."""
+    builds = re.findall(r'docker build [^\n]*-t "\$image" \.', CI)
+    assert len(builds) == 11
+    for build in builds:
+        assert "--provenance=false" in build and "--sbom=false" in build, build
