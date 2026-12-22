@@ -487,6 +487,8 @@ def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None
     ) in block
     cond = condition(block)
     assert "needs.changes.outputs.e2e == 'true'" in cond
+    # Not again after a merge whose files already passed it on the pull request (#477).
+    assert "needs.changes.outputs.tested != 'true'" in cond
     assert "!contains(needs.*.result, 'failure')" in cond
     assert "!contains(needs.*.result, 'cancelled')" in cond
 
@@ -546,7 +548,8 @@ def test_only_deploy_jobs_on_main_get_aws_tokens() -> None:
             # further up (an unchanged module's tests) and so skipped every partial deploy.
             tests = block.split("\n", 2)[1].split("[", 1)[1].split(",")[1].strip()
             assert re.search(
-                r"^    if: \$\{\{ !cancelled\(\) && needs\.e2e\.result == 'success'"
+                r"^    if: \$\{\{ !cancelled\(\) && \(needs\.e2e\.result == 'success'"
+                r" \|\| needs\.changes\.outputs\.tested == 'true'\)"
                 rf" && needs\.{tests}\.result == 'success'"
                 r" && github\.event_name != 'pull_request' && github\.ref == 'refs/heads/main'"
                 r" && vars\.AWS_DEPLOY_ROLE_ARN != '' && needs\.changes\.outputs\."
@@ -733,3 +736,13 @@ def test_the_deployed_host_is_built_with_its_sign_in_settings() -> None:
     """Empty settings build a host whose sign-in page says no authority is configured."""
     for name in ("AUTHORITY", "CLIENT_ID", "LOGOUT_URL"):
         assert f"VITE_COGNITO_{name}: ${{{{ vars.COGNITO_{name} }}}}" in CI
+
+
+def test_tested_is_only_asked_after_an_automatic_merge() -> None:
+    block = JOBS["changes"]
+    assert "tested: ${{ steps.tested.outputs.tested }}" in block
+    step = block.split("- id: tested", 1)[1].split("- id: areas", 1)[0]
+    assert "if: github.event_name == 'workflow_dispatch' && inputs.base != ''" in step
+    assert "python3 tools/ci_tested.py" in step
+    assert "actions: read" in block
+    assert "pull-requests: read" in block
