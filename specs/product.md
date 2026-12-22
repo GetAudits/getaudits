@@ -71,6 +71,7 @@ An epic is a product area made of features. It is the top level on the [board](h
 | E04 Insights | Analytics and dashboards over audits and actions | 007 | To Do |
 | E05 Onboarding | Get started flow and template library with starter content | 008 | Done (22-12-2026) |
 | E06 Demo-only modules | Workflow and approvals, governance, billing, media gallery, management view dashboard | 009 | Done (22-12-2026) |
+| E07 AI and integrations | Copilot and AI drafting on Amazon Bedrock, and the public API | 010, 011 | Done (22-12-2026) |
 
 A new feature is added to one epic's row when its spec is started. A feature split at spec time stays in its epic.
 
