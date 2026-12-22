@@ -4,6 +4,7 @@ output "api_domain" {
 output "api_function" { value = aws_lambda_function.api }
 output "migrate_function_name" { value = aws_lambda_function.migrate.function_name }
 output "event_functions" { value = { for k, f in aws_lambda_function.event : k => f.function_name } }
+output "http_functions" { value = aws_lambda_function.http }
 output "internal_function_arn" { value = var.internal ? aws_lambda_function.event["internal"].arn : null }
 output "role_name" { value = aws_iam_role.functions.name }
 output "app_database_url" {

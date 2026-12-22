@@ -79,6 +79,21 @@ variable "policy_statements" {
   type        = any
   default     = []
 }
+variable "http_functions" {
+  description = "More HTTP functions from the image (public API v1, 013 T6): name suffix to app module and environment. They run like the API function."
+  type = map(object({
+    module      = string
+    environment = optional(map(string), {})
+  }))
+  default = {}
+}
+
+variable "own_access_keys" {
+  description = "The http functions read access grant keys from this service's own API (the platform's public functions); others get GETAUDITS_ACCESS_JWKS_URL in their environment."
+  type        = bool
+  default     = false
+}
+
 variable "migrate_uses_app_url" {
   description = "Give the migration function the app role's database URL too (analytics backfill, 007)."
   type        = bool

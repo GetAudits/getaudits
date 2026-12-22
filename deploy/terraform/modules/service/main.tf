@@ -96,7 +96,7 @@ resource "aws_iam_role_policy" "extra" {
 }
 
 resource "aws_cloudwatch_log_group" "functions" {
-  for_each          = toset(concat(["api", "migrate"], keys(local.event_functions)))
+  for_each          = toset(concat(["api", "migrate"], keys(local.event_functions), keys(var.http_functions)))
   name              = "/aws/lambda/${local.fn}-${each.key}"
   retention_in_days = 90
 }
@@ -128,6 +128,40 @@ resource "aws_lambda_function" "api" {
   }
   depends_on = [aws_cloudwatch_log_group.functions, aws_iam_role_policy_attachment.vpc]
   # The pipeline moves functions to each new image (001 plan A26); Terraform does not move them back.
+  lifecycle { ignore_changes = [image_uri] }
+}
+
+# More HTTP functions from the same image, such as the public API v1 app and its key authorizer
+# (013 T6, as the CDK public-api stack): same role, network and settings as the API function.
+resource "aws_lambda_function" "http" {
+  for_each      = var.http_functions
+  function_name = "${local.fn}-${each.key}"
+  role          = aws_iam_role.functions.arn
+  package_type  = "Image"
+  image_uri     = var.image_uri
+  memory_size   = 1024
+  timeout       = 29
+  image_config {
+    command = concat(["uvicorn", "${local.package}.${each.value.module}:app"], local.uvicorn)
+  }
+  vpc_config {
+    subnet_ids         = var.subnet_ids
+    security_group_ids = [aws_security_group.functions.id]
+  }
+  environment {
+    variables = merge(
+      {
+        GETAUDITS_DATABASE_URL      = local.app_url
+        GETAUDITS_REGION            = var.region
+        GETAUDITS_COGNITO_ISSUER    = var.cognito_issuer
+        GETAUDITS_COGNITO_CLIENT_ID = var.cognito_client_id
+        GETAUDITS_JWKS_URL          = "${var.cognito_issuer}/.well-known/jwks.json"
+      },
+      var.own_access_keys ? { GETAUDITS_ACCESS_JWKS_URL = "${aws_apigatewayv2_api.api[0].api_endpoint}/api/${var.service}/access-keys.json" } : {},
+      each.value.environment,
+    )
+  }
+  depends_on = [aws_cloudwatch_log_group.functions, aws_iam_role_policy_attachment.vpc]
   lifecycle { ignore_changes = [image_uri] }
 }
 

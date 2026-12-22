@@ -79,8 +79,22 @@ resource "aws_kms_key" "access_grant" {
 }
 
 module "platform" {
-  source                     = "../modules/service"
-  service                    = "platform"
+  source  = "../modules/service"
+  service = "platform"
+  # Public API v1 (011, 013 T6): the public app and the key authorizer that signs access grants.
+  http_functions = {
+    public = { module = "public_main", environment = {
+      GETAUDITS_USER_POOL_ID = aws_cognito_user_pool.main.id
+      GETAUDITS_IDENTITY     = "cognito"
+    } }
+    authorizer = { module = "authorizer_main", environment = {
+      GETAUDITS_ACCESS_SIGNER      = "kms"
+      GETAUDITS_ACCESS_KMS_KEY_ID  = aws_kms_key.access_grant.key_id
+      AWS_LWA_PASS_THROUGH_PATH    = "/events"
+      AWS_LWA_READINESS_CHECK_PATH = "/health"
+    } }
+  }
+  own_access_keys            = true
   image_uri                  = local.image["platform"]
   master_password            = random_password.database.result
   name                       = local.name
@@ -142,8 +156,14 @@ module "forms" {
 }
 
 module "schedules" {
-  source                     = "../modules/service"
-  service                    = "schedules"
+  source  = "../modules/service"
+  service = "schedules"
+  http_functions = { public = { module = "public_main", environment = merge(local.access_jwks, {
+    GETAUDITS_PLATFORM_FUNCTION = local.internal["platform"]
+    GETAUDITS_AUDITS_FUNCTION   = local.internal["audits"]
+  }) } }
+  # The public app asks the platform and audits (011 plan A15).
+  policy_statements          = [local.invoke["platform"], local.invoke["audits"]]
   image_uri                  = local.image["schedules"]
   master_password            = random_password.database.result
   name                       = local.name
@@ -166,6 +186,7 @@ module "schedules" {
 module "audits" {
   source                     = "../modules/service"
   service                    = "audits"
+  http_functions             = { public = { module = "public_main", environment = local.access_jwks } }
   image_uri                  = local.image["audits"]
   master_password            = random_password.database.result
   name                       = local.name
@@ -191,6 +212,7 @@ module "audits" {
 module "actions" {
   source                     = "../modules/service"
   service                    = "actions"
+  http_functions             = { public = { module = "public_main", environment = merge(local.access_jwks, { GETAUDITS_PLATFORM_FUNCTION = local.internal["platform"] }) } }
   image_uri                  = local.image["actions"]
   master_password            = random_password.database.result
   name                       = local.name
@@ -323,6 +345,7 @@ module "notifications" {
 module "analytics" {
   source                     = "../modules/service"
   service                    = "analytics"
+  http_functions             = { public = { module = "public_main", environment = merge(local.access_jwks, { GETAUDITS_SCHEDULES_FUNCTION = local.internal["schedules"] }) } }
   image_uri                  = local.image["analytics"]
   master_password            = random_password.database.result
   name                       = local.name
@@ -450,6 +473,7 @@ output "functions" {
   value = { for k, m in local.service_modules : k => merge(
     { api = m.api_function.function_name, migrate = m.migrate_function_name },
     m.event_functions,
+    { for f, fn in m.http_functions : f => fn.function_name },
   ) }
 }
 
