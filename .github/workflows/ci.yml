@@ -124,6 +124,10 @@ jobs:
           python3 tools/check_commit_links.py
           --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
           --branch "$HEAD_BRANCH"
+      # 012 T2: a module whose files changed must raise its own version (FR-012-02).
+      - name: Each changed module raised its version
+        if: github.event_name == 'pull_request'
+        run: python3 tools/module_versions.py --check "${{ github.event.pull_request.base.sha }}"
       # After an automatic merge: when the merged files are exactly those of the pull request
       # head that passed CI, e2e is not run again (#477). Any doubt answers false.
       - id: tested

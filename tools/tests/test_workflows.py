@@ -71,7 +71,11 @@ DEPLOY_JOBS = {
 
 # job -> commands that must appear in it
 COMMANDS: dict[str, list[str]] = {
-    "changes": ["python3 tools/ci_changes.py", "python3 tools/check_commit_links.py"],
+    "changes": [
+        "python3 tools/ci_changes.py",
+        "python3 tools/check_commit_links.py",
+        "python3 tools/module_versions.py --check",
+    ],
     "repo": [
         "uv run python tools/guardrails_scan.py",
         "uv run pytest tools",
