@@ -2,10 +2,9 @@
 
 import psycopg
 import pytest
-from psycopg import sql
-
 from getaudits_shared.ids import new_id
 from getaudits_shared.roles import harden_role
+from psycopg import sql
 
 
 def test_rejects_a_name_that_is_not_a_role():
