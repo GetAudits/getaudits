@@ -1,0 +1,23 @@
+# 013. Tasks
+
+RPI phase 2 output. Follow in order; one pull request per task; every task test first.
+
+Board: feature #470.
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T1 | Terraform for the dev stage and the apply wrapper | FR-013-01 | `deploy/terraform/*`, `cd/tf-dev.sh` | apply with no deletes; site answers | done (#459, #460, #461, #462) |
+| T2 | CI deploys over OIDC; merges start the deploy; images from the mirrored adapter, single manifests | FR-013-02, AC-013-01 | `.github/workflows/*`, `tools/automerge.py`, `cd/repo_vars.py` | a merge deploys every changed module and smoke passes | done (#463, #464, #465, #466, #467, #468) |
+| T3 | Host built with the Cognito settings | FR-013-03, AC-013-02 | `deploy/terraform/dev/outputs.tf`, `cd/repo_vars.py`, `.github/workflows/ci.yml` | the site opens the hosted UI | done (#469) |
+| T4 | Provision a tenant and its first Owner (#471) | FR-013-04, 05, AC-013-03, 04 | `services/platform/src/getaudits_platform/{provision,migrate_app}.py`, tests, `deploy/terraform/dev/services.tf`, `docs/runbook.md` | tests pass; a dev tenant and Owner exist and the Owner signs in | in progress |
+| T5 | Runbook first deploy written for Terraform | FR-013-01 | `docs/runbook.md` | the runbook names no CDK step for dev | todo |
+| T6 | Public API (011) in Terraform | A3 | `deploy/terraform/dev/*` | public API variables set; CI updates its functions | todo |
+| T7 | Terraform state in S3 with locking | A2 | `deploy/terraform/dev/*` | state no longer only on one machine | todo |
+| T8 | Remove the CDK `infra/` | ADR-006 | `infra/`, CI | nothing deploys with CDK | todo |
+
+## Implementation log
+
+- T1: the free plan refused Aurora, so dev uses one RDS instance (A1). The account's existing GitHub OIDC provider is read, not created.
+- T1: the master user on RDS is not a superuser; role hardening changes only attributes a role holds (R5).
+- T2: pushes by the workflow token start no CI, so the automerge dispatches CI on `main` with the previous commit as the base (R2). The OIDC trust takes the immutable subject too (R3). The adapter is mirrored to GitHub Packages after the public registry rate limited a build (A4). Deploy images are single manifests (R4). Parallel remote deploys retry the manifest and history writes.
+- T3: CI built the host without `VITE_COGNITO_*`; the first fixed host was built and published by hand through the runbook's `s3 cp` and invalidation steps while the pull request ran.
