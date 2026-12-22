@@ -637,10 +637,11 @@ def test_rollback_is_manual_on_main_behind_the_dev_environment() -> None:
     assert "cancel-in-progress: false" in top
     assert "github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''" in ROLLBACK
     assert "environment: dev" in ROLLBACK
-    assert "bash cd/rollback.sh" in ROLLBACK
+    assert "bash cd/rollback-version.sh service" in ROLLBACK
+    assert "bash cd/rollback-version.sh remote" in ROLLBACK
     assert "bash cd/smoke.sh" in ROLLBACK
-    for service in ["platform", "forms", "copilot"]:
-        assert service in ROLLBACK
+    for target in ["platform-service", "forms-service", "copilot-service", "forms-remote"]:
+        assert f"- {target}\n" in ROLLBACK
 
 
 def test_rollback_never_deletes_or_touches_migrations() -> None:
@@ -758,3 +759,70 @@ def test_tested_is_only_asked_after_an_automatic_merge() -> None:
     assert "python3 tools/ci_tested.py" in step
     assert "actions: read" in block
     assert "pull-requests: read" in block
+
+
+FAKE_DOCKER = """#!/usr/bin/env bash
+echo "docker $*" >> "$CALLS"
+"""
+
+FAKE_AWS_VERSIONS = """#!/usr/bin/env bash
+echo "$*" >> "$CALLS"
+case "$1 $2" in
+  "lambda list-functions") echo "getaudits-dev-forms-api getaudits-dev-forms-migrate" ;;
+  "lambda get-function") echo "111.dkr.ecr.r.amazonaws.com/getaudits-dev-forms:0.2.0" ;;
+  "ecr describe-images") [ "$HAS" = yes ] || grep -q "docker push" "$CALLS" || exit 254 ;;
+esac
+"""
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+@pytest.mark.parametrize("in_ecr", [True, False])
+def test_ac_012_06_rolling_back_forms_to_a_version_moves_its_functions(
+    tmp_path: Path, in_ecr: bool
+) -> None:
+    """The version is copied from GitHub Packages when ECR lacks it; migrations stay."""
+    for name, text in (("aws", FAKE_AWS_VERSIONS), ("docker", FAKE_DOCKER)):
+        fake = tmp_path / name
+        fake.write_text(text, encoding="utf-8", newline="\n")
+        fake.chmod(0o755)
+    calls = tmp_path / "calls.txt"
+    env = {
+        **os.environ,
+        "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+        "CALLS": str(calls),
+        "HAS": "yes" if in_ecr else "no",
+        "REPOSITORY": "getaudits-dev-forms",
+        "REGISTRY": "111.dkr.ecr.r.amazonaws.com",
+        "GITHUB_REPOSITORY": "GetAudits/getaudits",
+    }
+    bash = shutil.which("bash")
+    assert bash is not None
+    result = subprocess.run(  # noqa: S603 - fixed arguments: the repository script and stand-ins
+        [bash, (CD / "rollback-version.sh").as_posix(), "service", "forms", "0.1.0"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    lines = calls.read_text().splitlines()
+    copied = [c for c in lines if c.startswith("docker ")]
+    if in_ecr:
+        assert copied == []
+    else:
+        assert copied == [
+            "docker pull -q ghcr.io/getaudits/forms-service:0.1.0",
+            "docker tag ghcr.io/getaudits/forms-service:0.1.0 "
+            "111.dkr.ecr.r.amazonaws.com/getaudits-dev-forms:0.1.0",
+            "docker push -q 111.dkr.ecr.r.amazonaws.com/getaudits-dev-forms:0.1.0",
+        ]
+    updates = [c for c in lines if "update-function-code" in c]
+    assert updates == [
+        "lambda update-function-code --function-name getaudits-dev-forms-api "
+        "--image-uri 111.dkr.ecr.r.amazonaws.com/getaudits-dev-forms:0.1.0"
+    ], result.stderr
+    assert not any("forms-migrate" in c for c in updates)
+
+
+def test_rollback_by_version_never_deletes_or_republishes() -> None:
+    script = (CD / "rollback-version.sh").read_text(encoding="utf-8")
+    assert not re.search(r"\b(delete|remove|rm|rb|publish|put-image)\b", script)
+    assert "manifest.mjs" in script and "rollback" in script
