@@ -93,14 +93,13 @@ def test_runbook_documents_every_repository_variable() -> None:
         "domain",
         "OIDC",
         "environment `dev`",
-        "required reviewers",
-        "cdk bootstrap",
-        "getaudits-<stage>-base",
-        "getaudits-<stage>-platform",
-        "platform_api_domain",
-        "getaudits-<stage>-forms",
-        "forms_api_domain",
-        "AccessGrantKeyId",
+        "deployment branch rule",
+        "cd/tf-dev.sh",
+        "GETAUDITS_DEV_ACCOUNT",
+        "cd/push-images.sh",
+        "-target=aws_ecr_repository.service",
+        "api_domains",
+        "cd/repo_vars.py",
         "getaudits-dev-forms-migrate",
         "Access grants (feature 003)",
         "first image",
@@ -261,19 +260,21 @@ def test_screen_coverage_marks_the_analytics_screens_built() -> None:
 
 
 def test_runbook_first_deploy_covers_every_service_stack() -> None:
-    """CodeAnt on #371 and #372: in section 3 every service stack has its own deploy step, its
-    image tag in the first base deploy, a named migration function and its CloudFront route."""
+    """CodeAnt on #371 and #372, Terraform since 013 T5: section 3 names every service's first
+    image and its migration function, and says no CDK step."""
     stacks = sorted(
         p.name
         for p in (ROOT / "services").iterdir()
         if (p / "Dockerfile").exists() and not p.name.startswith("_")
     )
     first = RUNBOOK.split("## 3. First deploy", 1)[1].split("## 4.", 1)[0]
+    images = first.split("Push the **first images**", 1)[1].split("\n", 1)[0]
+    migrations = first.split("Run every migration once", 1)[1].split("\n", 1)[0]
     for name in stacks:
-        assert f"{name}_image_tag=first" in first, name
-        assert f"**`getaudits-<stage>-{name}`**" in first, name
-        assert f"getaudits-dev-{name}-migrate" in first or name == "platform", name
-        assert f"{name}_api_domain=<{name} ApiDomain>" in first, name
+        assert name in images, name
+        assert name in migrations, name
+    assert "getaudits-dev-<service>-migrate" in migrations
+    assert "cdk" not in first.lower()
 
 
 @pytest.mark.parametrize(
@@ -337,8 +338,7 @@ def test_readme_has_the_public_api_section(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "**`getaudits-<stage>-public-api`**",
-        "`ApiUrl`",
+        "**Public API (feature 011).**",
         "**Public API keys (feature 011).**",
         "`gateway_unavailable`",
         "`key_revoked`",

@@ -45,7 +45,17 @@ locals {
   ai_env = merge(
     { GETAUDITS_AI_BACKEND = "bedrock", GETAUDITS_AI_REGION = local.ai_region },
     var.ai_model == "" ? {} : { GETAUDITS_AI_MODEL = var.ai_model },
+    var.ai_monthly_tokens == "" ? {} : { GETAUDITS_AI_MONTHLY_TOKENS = var.ai_monthly_tokens },
   )
+  # 009 T31: mobile codes by SMS, only once the runbook's SMS steps are done.
+  sms_env = var.sms.enabled ? merge({ GETAUDITS_SMS = "sns" }, { for k, v in {
+    GETAUDITS_SMS_SENDER_ID          = var.sms.sender_id
+    GETAUDITS_SMS_ENTITY_ID          = var.sms.entity_id
+    GETAUDITS_SMS_TEMPLATE_ID        = var.sms.template_id
+    GETAUDITS_SMS_VERIFY_TEMPLATE_ID = var.sms.verify_template_id
+  } : k => v if v != "" }) : {}
+  # Publishing to a phone number has no resource ARN; SNS needs "*" for it.
+  sms_policy = var.sms.enabled ? [{ Effect = "Allow", Action = "sns:Publish", Resource = "*" }] : []
 }
 
 resource "random_password" "keys" {
@@ -83,17 +93,17 @@ module "platform" {
   cognito_client_id          = aws_cognito_user_pool_client.web.id
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["platform"].arn } }
-  api_environment = {
+  api_environment = merge(local.sms_env, {
     GETAUDITS_USER_POOL_ID          = aws_cognito_user_pool.main.id
     GETAUDITS_IDENTITY              = "cognito"
     GETAUDITS_RAZORPAY_SECRET_NAME  = "${local.name}-razorpay"
     GETAUDITS_ACCESS_SIGNER         = "kms"
     GETAUDITS_ACCESS_KMS_KEY_ID     = aws_kms_key.access_grant.key_id
     GETAUDITS_PUBLIC_API_USAGE_PLAN = "${local.name}-public"
-  }
+  })
   # Operator provisioning (feature 013): the migration function invites a new tenant's Owner.
   migrate_environment = { GETAUDITS_USER_POOL_ID = aws_cognito_user_pool.main.id }
-  policy_statements = [
+  policy_statements = concat(local.sms_policy, [
     {
       Effect   = "Allow"
       Action   = ["cognito-idp:AdminCreateUser", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminInitiateAuth", "cognito-idp:AdminRespondToAuthChallenge"]
@@ -104,7 +114,7 @@ module "platform" {
     { Effect = "Allow", Action = "apigateway:GET", Resource = "${local.arn_prefix}:apigateway:${var.region}::/usageplans" },
     { Effect = "Allow", Action = "apigateway:POST", Resource = ["${local.arn_prefix}:apigateway:${var.region}::/apikeys", "${local.arn_prefix}:apigateway:${var.region}::/usageplans/*/keys"] },
     { Effect = "Allow", Action = ["apigateway:PATCH", "apigateway:DELETE"], Resource = "${local.arn_prefix}:apigateway:${var.region}::/apikeys/*" },
-  ]
+  ])
 }
 
 module "forms" {

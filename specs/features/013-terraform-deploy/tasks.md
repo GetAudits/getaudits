@@ -9,12 +9,12 @@ Board: feature #470.
 | T1 | Terraform for the dev stage and the apply wrapper | FR-013-01 | `deploy/terraform/*`, `cd/tf-dev.sh` | apply with no deletes; site answers | done (#459, #460, #461, #462) |
 | T2 | CI deploys over OIDC; merges start the deploy; images from the mirrored adapter, single manifests | FR-013-02, AC-013-01 | `.github/workflows/*`, `tools/automerge.py`, `cd/repo_vars.py` | a merge deploys every changed module and smoke passes | done (#463, #464, #465, #466, #467, #468) |
 | T3 | Host built with the Cognito settings | FR-013-03, AC-013-02 | `deploy/terraform/dev/outputs.tf`, `cd/repo_vars.py`, `.github/workflows/ci.yml` | the site opens the hosted UI | done (#469) |
-| T4 | Provision a tenant and its first Owner (#471) | FR-013-04, 05, AC-013-03, 04 | `services/platform/src/getaudits_platform/{provision,migrate_app}.py`, tests, `deploy/terraform/dev/services.tf`, `docs/runbook.md` | tests pass; a dev tenant and Owner exist and the Owner signs in | in progress |
-| T9 | GetAudits' own email and password sign-in page (#474) | FR-013-06, 07, AC-013-05, 06 | `services/platform/src/getaudits_platform/{identity.py,routes/sign_in.py}`, `web/host/src/shell/signIn.tsx`, `deploy/terraform/dev/identity.tf`, `infra/stacks/base.py`, tests | tests pass; the Owner signs in on the dev site | in progress |
-| T5 | Runbook first deploy written for Terraform | FR-013-01 | `docs/runbook.md` | the runbook names no CDK step for dev | todo |
-| T6 | Public API (011) in Terraform | A3 | `deploy/terraform/dev/*` | public API variables set; CI updates its functions | todo |
-| T7 | Terraform state in S3 with locking | A2 | `deploy/terraform/dev/*` | state no longer only on one machine | todo |
-| T8 | Remove the CDK `infra/` | ADR-006 | `infra/`, CI | nothing deploys with CDK | todo |
+| T4 | Provision a tenant and its first Owner (#471) | FR-013-04, 05, AC-013-03, 04 | `services/platform/src/getaudits_platform/{provision,migrate_app}.py`, tests, `deploy/terraform/dev/services.tf`, `docs/runbook.md` | tests pass; a dev tenant and Owner exist and the Owner signs in | done (#472, #476) |
+| T9 | GetAudits' own email and password sign-in page (#474) | FR-013-06, 07, AC-013-05, 06 | `services/platform/src/getaudits_platform/{identity.py,routes/sign_in.py}`, `web/host/src/shell/signIn.tsx`, `deploy/terraform/dev/identity.tf`, `infra/stacks/base.py`, tests | tests pass; the Owner signs in on the dev site | done (#475, #476) |
+| T5 | Runbook first deploy written for Terraform (#479) | FR-013-01 | `docs/runbook.md` | the runbook names no CDK step for dev | done |
+| T6 | Public API (011) in Terraform (#480) | A3 | `deploy/terraform/dev/*` | public API variables set; CI updates its functions | todo |
+| T7 | Terraform state in S3 with locking (#481) | A2 | `deploy/terraform/dev/*` | state no longer only on one machine | todo |
+| T8 | Remove the CDK `infra/` (#482) | ADR-006 | `infra/`, CI | nothing deploys with CDK | todo |
 
 ## Implementation log
 
@@ -27,3 +27,5 @@ Board: feature #470.
 - T9: with password sign-in allowed, Cognito answered "Error in authentication": its sign-in trigger waits at most 5 seconds, and the platform internal function it asks for the tenant's rules took over 6 seconds to start cold. A schedule calls that function every 5 minutes (an empty payload, refused before any database work), so one instance stays warm.
 - T4: the first Owner signed in to "No companies": the host admits nobody without a company in scope, and a new tenant had none, so the Owner could not reach Configuration to add one. Provisioning now also creates the first company, named after the tenant, with its activity log row. GADEV's first company was added through the Companies API as its Owner.
 - T9: an unknown email got "This account belongs to no organisation." while a wrong password got the generic answer, so the page told who has an account. Cognito runs the pre-authentication trigger for unknown users too (`userNotFound`); the trigger now lets those through untouched, and Cognito answers as for a wrong password.
+- T4, T9: the product owner signed in on the dev site's own sign-in page as the first Owner of the tenant GADEV and reached Get Started (22-12-2026).
+- T5: the CDK had two settings the Terraform lacked: the SMS settings for mobile codes (009 T31) and Copilot's monthly allowance (010). Both are Terraform variables now (`sms`, `ai_monthly_tokens`), off by default, so the runbook names no CDK option; nothing changes in AWS until they are set.
