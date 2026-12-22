@@ -96,3 +96,9 @@ Each took the recommended option; the product owner may change any of them later
 3. Default theme: follow the device setting, light when unknown (taken), or dark by default.
 4. Seal: short embossed animation (taken) or plain confirmation.
 5. Menu groups: Operate (Audits, Schedules, Actions, Media, Notifications), Set up (Configuration, Forms, Workflows), Insights (Analytics, Reports, Copilot) (taken).
+
+Raised while building (T13, T4), for the product owner:
+
+6. Empty states: 17 of 108 offer a next action. Choosing the right action for each of the others is a product call, so none were invented; recommended: add them screen by screen as a follow-up.
+7. First visual snapshots: the first CI run on `main` leaves every screen's shot in the `visual-unapproved` artifact; someone has to look at them and approve them (README, Design language). Recommended: the product owner reviews them once, then changes are reviewed with each pull request.
+8. Host size: the host's first load is 183.0 KB of its 184 KB budget. The next addition to the shell needs a trim or a recorded raise; recommended: decide when it comes, as T10 did.
