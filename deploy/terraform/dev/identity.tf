@@ -1,7 +1,7 @@
 # Cognito user pool with the pre token trigger and the sign-in trigger (009 T31), the web client
-# and the hosted UI domain, as the CDK base stack. Trigger code is in infra/lambdas until CDK goes.
+# and the hosted UI domain, as the CDK base stack. Trigger code is in deploy/lambdas.
 locals {
-  lambdas           = "${path.module}/../../../infra/lambdas"
+  lambdas           = "${path.module}/../../lambdas"
   platform_internal = "${local.name}-platform-internal"
 }
 

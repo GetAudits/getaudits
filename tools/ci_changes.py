@@ -261,7 +261,7 @@ AREAS: dict[str, list[str]] = {
         *_WEB_ROOT,
     ],
     "infra": [
-        "infra/",
+        "deploy/",
         # the SNS subscriptions' filter policies are built from ROUTES (005 T17)
         "services/shared/src/getaudits_shared/events.py",
         *_PYTHON_ROOT,

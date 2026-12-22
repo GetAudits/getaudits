@@ -1,7 +1,8 @@
 """GetAudits' own email and password sign-in (013 T9; FR-013-06, 07; AC-013-05, 06).
 
 The routes run against FakeIdentity; Cognito's admin password flow and its pre-authentication
-trigger are mocked in test_identity_password.py and tested in infra/tests/test_sign_in_triggers.py.
+trigger are mocked in test_identity_password.py and tested in
+deploy/lambdas/tests/test_sign_in_triggers.py.
 """
 
 import uuid

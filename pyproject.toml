@@ -21,7 +21,6 @@ dev = [
   "getaudits-workflows",
   "getaudits-media",
   "getaudits-copilot",
-  "getaudits-infra",
   "httpx2",
 ]
 
@@ -41,10 +40,9 @@ getaudits-analytics = { workspace = true }
 getaudits-workflows = { workspace = true }
 getaudits-media = { workspace = true }
 getaudits-copilot = { workspace = true }
-getaudits-infra = { workspace = true }
 
 [tool.uv.workspace]
-members = ["services/*", "infra"]
+members = ["services/*"]
 exclude = ["services/_template"]
 
 [tool.ruff]
@@ -64,6 +62,6 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "N", "ASYNC"]
 ".claude/hooks/**" = ["S603", "S607"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "services", "tools", "infra"]
+testpaths = ["tests", "services", "tools", "deploy"]
 # services/_template runs only as a renamed copy (tools/check_templates.py, T25).
 addopts = "-ra --import-mode=importlib --ignore=services/_template"

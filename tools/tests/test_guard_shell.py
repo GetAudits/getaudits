@@ -21,15 +21,12 @@ SYNTH = "npx --yes aws-cdk@2.1151.0"
 @pytest.mark.parametrize(
     "cmd",
     [
-        f"{SYNTH} deploy getaudits-dev-base -c stage=dev -c region=eu-west-1",
-        f"{SYNTH} bootstrap -c stage=dev",
         f"{SYNTH} synth -c stage=prod",
         "aws lambda invoke --function-name getaudits-dev-platform-migrate out.json",
         "aws s3 cp out.json s3://bucket/key",
         "aws cloudfront create-invalidation --distribution-id X --paths /remotes.json",
         "aws ecr get-login-password",
         "aws sts get-caller-identity",
-        f"{SYNTH} synth -c stage=prod && {SYNTH} deploy getaudits-dev-base -c stage=dev",
         "aws --profile x s3 sync ./out s3://bucket",
         "aws lambda invoke --function-name getaudits-dev-forms-migrate --payload '{}' out.json",
         # Terraform (#456): read and plan directly, changes only through the dev wrapper.
@@ -46,6 +43,10 @@ def test_allowed(cmd: str) -> None:
 @pytest.mark.parametrize(
     "cmd",
     [
+        # The CDK app is removed (013 T8): no CDK deploy or bootstrap, the dev stage included.
+        f"{SYNTH} deploy getaudits-dev-base -c stage=dev -c region=eu-west-1",
+        f"{SYNTH} bootstrap -c stage=dev",
+        f"{SYNTH} synth -c stage=prod && {SYNTH} deploy getaudits-dev-base -c stage=dev",
         f"{SYNTH} deploy getaudits-prod-base -c stage=prod",
         f"{SYNTH} deploy getaudits-dev-base",
         f"{SYNTH} deploy -c stage=dev -c stage=prod",

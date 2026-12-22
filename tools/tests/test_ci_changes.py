@@ -212,7 +212,7 @@ def test_openapi_change_checks_the_generated_client() -> None:
 
 
 def test_infra_and_templates_are_separate() -> None:
-    assert on(["infra/stacks/base.py"]) == {"infra"}
+    assert on(["deploy/terraform/dev/web.tf"]) == {"infra"}
     assert on(["services/_template/src/app.py"]) == {"templates"}
 
 
