@@ -4,6 +4,35 @@ resource "aws_sns_topic" "email_events" {
   display_name = "GetAudits email events"
 }
 
+# SES may publish its events here only for this account's configuration set; nothing may publish without TLS.
+resource "aws_sns_topic_policy" "email_events" {
+  arn = aws_sns_topic.email_events.arn
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "SesPublish"
+        Effect    = "Allow"
+        Principal = { Service = "ses.amazonaws.com" }
+        Action    = "sns:Publish"
+        Resource  = aws_sns_topic.email_events.arn
+        Condition = {
+          StringEquals = { "AWS:SourceAccount" = data.aws_caller_identity.current.account_id }
+          StringLike   = { "AWS:SourceArn" = "arn:${data.aws_partition.current.partition}:ses:${var.region}:${data.aws_caller_identity.current.account_id}:configuration-set/${local.name}" }
+        }
+      },
+      {
+        Sid       = "TlsOnly"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "sns:Publish"
+        Resource  = aws_sns_topic.email_events.arn
+        Condition = { Bool = { "aws:SecureTransport" = "false" } }
+      },
+    ]
+  })
+}
+
 resource "aws_sesv2_configuration_set" "main" {
   configuration_set_name = local.name
   delivery_options { tls_policy = "REQUIRE" }

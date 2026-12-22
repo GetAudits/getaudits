@@ -1,6 +1,10 @@
-# GitHub Actions deploys with OIDC (ADR-006): no stored AWS keys. Only workflows on this
-# repository's main branch, in the dev environment, may assume the role, and the role may only
-# push images, move functions, run migrations and publish the web (runbook section 1).
+# GitHub Actions deploys with OIDC (ADR-006): no stored AWS keys. Only jobs of this repository
+# that run in the dev environment may assume the role, and the role may only push images, move
+# functions, run migrations and publish the web (runbook section 1).
+# A job that names an environment gets a token whose subject names the environment, not the
+# branch, so the trust below cannot check the branch itself. The branch is enforced by the dev
+# environment's deployment branch rule on GitHub, which allows main only (set 22-12-2026, #458);
+# keep that rule, or any branch given the dev environment could assume this role.
 variable "github_repository" {
   description = "owner/name of the repository whose workflows deploy."
   type        = string
