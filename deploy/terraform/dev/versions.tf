@@ -1,6 +1,8 @@
 # Terraform for the GetAudits dev stage (ADR-006). Applied only through cd/tf-dev.sh.
-# State stays on the product owner's machine until a shared backend is chosen (feature 013 plan).
+# State is in S3 (013 T7, plan A2): cd/tf-dev.sh passes the bucket, key and region, creates the
+# bucket on the first run and moves a local state there once. S3 lock files need Terraform 1.10.
 terraform {
+  backend "s3" {}
   required_version = ">= 1.10"
   required_providers {
     aws     = { source = "hashicorp/aws", version = "~> 6.0" }

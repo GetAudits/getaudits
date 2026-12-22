@@ -15,7 +15,7 @@ Terraform describes the dev stage (one file per area, a shared `modules/service`
 | # | Assumption | Status |
 |---|---|---|
 | A1 | Dev uses one RDS PostgreSQL instance, no RDS Proxy, one IAM role per service | Decided |
-| A2 | Terraform state stays on the product owner's machine for now; an S3 backend follows | Deferred |
+| A2 | Terraform state is in S3: the bucket `getaudits-dev-tfstate-<account>-<region>` (versioned, encrypted, private), key `dev/terraform.tfstate`, an S3 lock file per run (Terraform 1.10+, no DynamoDB table). `cd/tf-dev.sh` creates the bucket and moves a local state once (013 T7) | Decided |
 | A3 | The public API (011) is not yet in the Terraform; CI skips its steps while its variables are empty | Deferred |
 | A4 | The Lambda Web Adapter base image is mirrored to GitHub Packages, so builds are not rate limited by the public registry | Decided |
 | A5 | Provisioning runs as the owner connection in one transaction; the Cognito invite is the last step before the commit | Decided |
