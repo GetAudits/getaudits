@@ -541,11 +541,16 @@ def test_only_deploy_jobs_on_main_get_aws_tokens() -> None:
     for job, block in JOBS.items():
         if job in DEPLOY_JOBS:
             assert "environment:" in block, "deploy needs a GitHub environment (approval)"
-            # The whole condition, so nothing like `always() ||` can widen it.
+            # The whole condition, so nothing like `always() ||` can widen it. `!cancelled()` and
+            # the two results replace the implicit success(), which also counts jobs skipped
+            # further up (an unchanged module's tests) and so skipped every partial deploy.
+            tests = block.split("\n", 2)[1].split("[", 1)[1].split(",")[1].strip()
             assert re.search(
-                r"^    if: github\.event_name != 'pull_request' && github\.ref == 'refs/heads/main'"
+                r"^    if: \$\{\{ !cancelled\(\) && needs\.e2e\.result == 'success'"
+                rf" && needs\.{tests}\.result == 'success'"
+                r" && github\.event_name != 'pull_request' && github\.ref == 'refs/heads/main'"
                 r" && vars\.AWS_DEPLOY_ROLE_ARN != '' && needs\.changes\.outputs\."
-                rf"{DEPLOY_JOBS[job]} == 'true'$",
+                rf"{DEPLOY_JOBS[job]} == 'true' \}}\}}$",
                 block,
                 flags=re.MULTILINE,
             ), job
