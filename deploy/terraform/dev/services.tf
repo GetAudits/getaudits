@@ -232,6 +232,20 @@ resource "aws_sqs_queue" "ses_dead" {
   message_retention_seconds = 1209600
 }
 
+resource "aws_cloudwatch_metric_alarm" "ses_dead_letters" {
+  alarm_name          = "${aws_sqs_queue.ses_dead.name}-messages"
+  alarm_description   = "Email events reached the dead-letter queue after 5 tries; see the notifications ses function's log, fix the cause, then move them back."
+  namespace           = "AWS/SQS"
+  metric_name         = "ApproximateNumberOfMessagesVisible"
+  dimensions          = { QueueName = aws_sqs_queue.ses_dead.name }
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+}
+
 resource "aws_sqs_queue" "ses" {
   name                       = "${local.name}-notifications-ses"
   sqs_managed_sse_enabled    = true
