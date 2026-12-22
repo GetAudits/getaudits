@@ -1,15 +1,5 @@
 /* Actions module styles: design tokens only (001 plan, UI kit). Status is always written out, so
    colour is never the only signal. */
-.ga-actions-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  flex-basis: 100%;
-}
-
 .ga-actions-views {
   display: flex;
   flex-wrap: wrap;

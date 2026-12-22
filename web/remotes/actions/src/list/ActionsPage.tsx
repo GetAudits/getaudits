@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, formatDate, PageHeader, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterButton, choiceLabel, formatDate, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { timeText } from "../shared/timeText";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -262,100 +262,143 @@ export function ActionsPage({ root, actions, questionId = "" }: ActionsPageProps
 
   const active = chips(query, names);
 
+  const statusOptions = Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }));
+  const assignmentOptions = Object.entries(ASSIGNMENT_LABEL).map(([value, label]) => ({ value, label }));
+  const priorityOptions = plain(choices?.priorities ?? []);
+  const locationOptions = options(choices?.locations ?? []);
+  const moreCount = [
+    query.repeat !== "all" && query.repeat,
+    query.number,
+    query.reportNo,
+    query.actionType,
+    query.source,
+    query.companyId,
+    query.checklistId,
+    query.departmentId,
+    query.assigneeId,
+    query.createdFrom || query.createdTo,
+    query.auditDateFrom || query.auditDateTo,
+    query.closedFrom || query.closedTo,
+    query.archived,
+  ].filter(Boolean).length;
+
   const filterBar = (
-    <FilterBar activeCount={active.length} onClear={clear}>
-      <SearchBox
-        key={`search-${filterKey}`}
-        label="Search action no., title, checklist, question, location or assignee"
-        defaultValue={query.search}
-        onSearch={(text) => set({ search: text.trim() })}
-      />
-      <SelectField
-        label="Assignment"
-        value={query.assignment}
-        options={Object.entries(ASSIGNMENT_LABEL).map(([value, label]) => ({ value, label }))}
-        onChange={(e) => set({ assignment: e.target.value as ActionQuery["assignment"] })}
-      />
-      <SelectField
-        label="Repeat"
-        value={query.repeat}
-        options={Object.entries(REPEAT_LABEL).map(([value, label]) => ({ value, label }))}
-        onChange={(e) => set({ repeat: e.target.value as ActionQuery["repeat"] })}
-      />
-      <TextField key={`number-${filterKey}`} label="Action no." defaultValue={query.number} onBlur={(e) => set({ number: e.target.value.trim() })} />
-      <TextField key={`report-${filterKey}`} label="Report no." defaultValue={query.reportNo} onBlur={(e) => set({ reportNo: e.target.value.trim() })} />
-      <SelectField
-        label="Status"
-        placeholder="Any status"
-        value={query.status}
-        options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))}
-        onChange={(e) => set({ status: e.target.value as ActionQuery["status"] })}
-      />
-      <SelectField
-        label="Priority"
-        placeholder="Any priority"
-        value={query.priority}
-        options={plain(choices?.priorities ?? [])}
-        onChange={(e) => set({ priority: e.target.value })}
-      />
-      <SelectField
-        label="Action type"
-        placeholder="Any type"
-        value={query.actionType}
-        options={plain(choices?.actionTypes ?? [])}
-        onChange={(e) => set({ actionType: e.target.value })}
-      />
-      <SelectField
-        label="Source"
-        placeholder="Any source"
-        value={query.source}
-        options={Object.entries(SOURCE_LABEL).map(([value, label]) => ({ value, label }))}
-        onChange={(e) => set({ source: e.target.value as ActionQuery["source"] })}
-      />
-      <SelectField
-        label="Company"
-        placeholder="Any company"
-        value={query.companyId}
-        options={options(choices?.companies ?? [])}
-        onChange={(e) => set({ companyId: e.target.value })}
-      />
-      <SelectField
-        label="Checklist"
-        placeholder="Any checklist"
-        value={query.checklistId}
-        options={options(choices?.checklists ?? [])}
-        onChange={(e) => set({ checklistId: e.target.value })}
-      />
-      <SelectField
-        label="Location"
-        placeholder="Any location"
-        value={query.locationId}
-        options={options(choices?.locations ?? [])}
-        onChange={(e) => set({ locationId: e.target.value })}
-      />
-      <SelectField
-        label="Department"
-        placeholder="Any department"
-        value={query.departmentId}
-        options={(choices?.departmentIds ?? []).map((id) => ({ value: id, label: departments.label(id) }))}
-        onChange={(e) => set({ departmentId: e.target.value })}
-      />
-      <SelectField
-        label="Assignee"
-        placeholder="Anyone"
-        value={query.assigneeId}
-        options={options(choices?.assignees ?? [])}
-        onChange={(e) => set({ assigneeId: e.target.value })}
-      />
-      <TextField label="Created from" type="date" value={query.createdFrom} onChange={(e) => set({ createdFrom: e.target.value })} />
-      <TextField label="Created up to" type="date" value={query.createdTo} onChange={(e) => set({ createdTo: e.target.value })} />
-      <TextField label="Audit date from" type="date" value={query.auditDateFrom} onChange={(e) => set({ auditDateFrom: e.target.value })} />
-      <TextField label="Audit date up to" type="date" value={query.auditDateTo} onChange={(e) => set({ auditDateTo: e.target.value })} />
-      <TextField label="Due from" type="date" value={query.dueFrom} onChange={(e) => set({ dueFrom: e.target.value })} />
-      <TextField label="Due up to" type="date" value={query.dueTo} onChange={(e) => set({ dueTo: e.target.value })} />
-      <TextField label="Closed from" type="date" value={query.closedFrom} onChange={(e) => set({ closedFrom: e.target.value })} />
-      <TextField label="Closed up to" type="date" value={query.closedTo} onChange={(e) => set({ closedTo: e.target.value })} />
-      <Checkbox label="Archived actions" checked={query.archived} onChange={(e) => set({ archived: e.target.checked })} />
+    <FilterBar
+      activeCount={active.length}
+      onClear={clear}
+      search={
+        <SearchBox
+          key={`search-${filterKey}`}
+          label="Search action no., title, checklist, question, location or assignee"
+          defaultValue={query.search}
+          onSearch={(text) => set({ search: text.trim() })}
+        />
+      }
+      chips={active.map((chip) => ({ key: chip.key, label: chip.label, onRemove: () => removeChip(chip.key) }))}
+      resultCount={page?.total}
+      resultLabel={(n) => `${n} ${n === 1 ? "action" : "actions"}`}
+      more={
+        <>
+          <SelectField
+            label="Repeat"
+            value={query.repeat}
+            options={Object.entries(REPEAT_LABEL).map(([value, label]) => ({ value, label }))}
+            onChange={(e) => set({ repeat: e.target.value as ActionQuery["repeat"] })}
+          />
+          <TextField key={`number-${filterKey}`} label="Action no." defaultValue={query.number} onBlur={(e) => set({ number: e.target.value.trim() })} />
+          <TextField key={`report-${filterKey}`} label="Report no." defaultValue={query.reportNo} onBlur={(e) => set({ reportNo: e.target.value.trim() })} />
+          <SelectField
+            label="Action type"
+            placeholder="Any type"
+            value={query.actionType}
+            options={plain(choices?.actionTypes ?? [])}
+            onChange={(e) => set({ actionType: e.target.value })}
+          />
+          <SelectField
+            label="Source"
+            placeholder="Any source"
+            value={query.source}
+            options={Object.entries(SOURCE_LABEL).map(([value, label]) => ({ value, label }))}
+            onChange={(e) => set({ source: e.target.value as ActionQuery["source"] })}
+          />
+          <SelectField
+            label="Company"
+            placeholder="Any company"
+            value={query.companyId}
+            options={options(choices?.companies ?? [])}
+            onChange={(e) => set({ companyId: e.target.value })}
+          />
+          <SelectField
+            label="Checklist"
+            placeholder="Any checklist"
+            value={query.checklistId}
+            options={options(choices?.checklists ?? [])}
+            onChange={(e) => set({ checklistId: e.target.value })}
+          />
+          <SelectField
+            label="Department"
+            placeholder="Any department"
+            value={query.departmentId}
+            options={(choices?.departmentIds ?? []).map((id) => ({ value: id, label: departments.label(id) }))}
+            onChange={(e) => set({ departmentId: e.target.value })}
+          />
+          <SelectField
+            label="Assignee"
+            placeholder="Anyone"
+            value={query.assigneeId}
+            options={options(choices?.assignees ?? [])}
+            onChange={(e) => set({ assigneeId: e.target.value })}
+          />
+          <TextField label="Created from" type="date" value={query.createdFrom} onChange={(e) => set({ createdFrom: e.target.value })} />
+          <TextField label="Created up to" type="date" value={query.createdTo} onChange={(e) => set({ createdTo: e.target.value })} />
+          <TextField label="Audit date from" type="date" value={query.auditDateFrom} onChange={(e) => set({ auditDateFrom: e.target.value })} />
+          <TextField label="Audit date up to" type="date" value={query.auditDateTo} onChange={(e) => set({ auditDateTo: e.target.value })} />
+          <TextField label="Closed from" type="date" value={query.closedFrom} onChange={(e) => set({ closedFrom: e.target.value })} />
+          <TextField label="Closed up to" type="date" value={query.closedTo} onChange={(e) => set({ closedTo: e.target.value })} />
+          <Checkbox label="Archived actions" checked={query.archived} onChange={(e) => set({ archived: e.target.checked })} />
+        </>
+      }
+      moreCount={moreCount}
+    >
+      <FilterButton label="Assignment" summary={query.assignment === "all" ? undefined : choiceLabel(assignmentOptions, query.assignment)}>
+        <SelectField
+          label="Assignment"
+          value={query.assignment}
+          options={assignmentOptions}
+          onChange={(e) => set({ assignment: e.target.value as ActionQuery["assignment"] })}
+        />
+      </FilterButton>
+      <FilterButton label="Status" summary={choiceLabel(statusOptions, query.status)}>
+        <SelectField
+          label="Status"
+          placeholder="Any status"
+          value={query.status}
+          options={statusOptions}
+          onChange={(e) => set({ status: e.target.value as ActionQuery["status"] })}
+        />
+      </FilterButton>
+      <FilterButton label="Priority" summary={choiceLabel(priorityOptions, query.priority)}>
+        <SelectField
+          label="Priority"
+          placeholder="Any priority"
+          value={query.priority}
+          options={priorityOptions}
+          onChange={(e) => set({ priority: e.target.value })}
+        />
+      </FilterButton>
+      <FilterButton label="Location" summary={choiceLabel(locationOptions, query.locationId)}>
+        <SelectField
+          label="Location"
+          placeholder="Any location"
+          value={query.locationId}
+          options={locationOptions}
+          onChange={(e) => set({ locationId: e.target.value })}
+        />
+      </FilterButton>
+      <FilterButton label="Due" summary={rangeLabel(query.dueFrom, query.dueTo, formatDate)}>
+        <TextField label="Due from" type="date" value={query.dueFrom} onChange={(e) => set({ dueFrom: e.target.value })} />
+        <TextField label="Due up to" type="date" value={query.dueTo} onChange={(e) => set({ dueTo: e.target.value })} />
+      </FilterButton>
       <ColumnChooser
         columns={columns.map((c) => ({ key: c.key, label: c.header, locked: c.locked }))}
         visible={visible}
@@ -364,17 +407,6 @@ export function ActionsPage({ root, actions, questionId = "" }: ActionsPageProps
       <Button variant="secondary" size="sm" disabled={exporting} onClick={() => void exportRows()}>
         {exporting ? "Exporting" : "Export"}
       </Button>
-      {active.length ? (
-        <ul className="ga-actions-chips" aria-label="Active filters">
-          {active.map((chip) => (
-            <li key={chip.key}>
-              <Button variant="ghost" size="sm" aria-label={`Remove filter ${chip.label}`} onClick={() => removeChip(chip.key)}>
-                {chip.label} <span aria-hidden="true">x</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </FilterBar>
   );
 
