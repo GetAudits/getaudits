@@ -99,3 +99,24 @@ describe("Tabs", () => {
     await expectNoAxeViolations(container);
   });
 });
+
+// 014 T7 (AC-014-03): every tab list comes from the kit; no remote or host file draws its own.
+describe("one tabs component", () => {
+  it("leaves role=tablist to the kit alone", async () => {
+    const { readdirSync, readFileSync, statSync, existsSync } = await import("node:fs");
+    const { join, resolve } = await import("node:path");
+    const web = resolve(process.cwd(), "../..");
+    const roots = [join(web, "host/src"), ...readdirSync(join(web, "remotes")).map((r) => join(web, "remotes", r, "src"))];
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      if (!existsSync(dir)) return;
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.tsx$/.test(name) && /role="tablist"/.test(readFileSync(path, "utf8"))) offenders.push(path);
+      }
+    };
+    roots.forEach(walk);
+    expect(offenders).toEqual([]);
+  });
+});

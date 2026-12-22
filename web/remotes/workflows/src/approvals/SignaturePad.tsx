@@ -1,6 +1,6 @@
 import { Button, TextField } from "@getaudits/ui-kit";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { drawnToPng, PAD, typedToPng } from "./signatureImage";
 
 /** Makes the PNG to upload; null while nothing is signed. */

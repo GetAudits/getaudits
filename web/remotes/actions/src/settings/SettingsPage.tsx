@@ -18,7 +18,7 @@ import { problemOf } from "../api/errors";
 import { SETTINGS } from "../features";
 import { PAGE_SIZES } from "../list/actionsApi";
 import { ChangeLog } from "../shared/ChangeLog";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { usePagedList } from "../shared/usePagedList";
 import { configurationLog, configurationMoves, listConfigurations, type ListQuery } from "./settingsApi";
 import { APPLY_LABEL, SCOPE_LABEL, type ConfigurationOut } from "./settingsModel";

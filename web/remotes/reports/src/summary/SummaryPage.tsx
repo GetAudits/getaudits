@@ -16,7 +16,7 @@ import type {
   SummaryOptions,
 } from "../api/generated/reports/types.gen";
 import { downloadFrom, queryOf } from "../shared/download";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 
 type Kind = "audits" | "actions";
 type ActionsQuery = NonNullable<ActionsSummaryApiReportsSummariesActionsGetData["query"]>;

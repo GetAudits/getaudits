@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { useActionsClient } from "../api/client";
 import type { ActionOut } from "../api/generated/actions/types.gen";
 import { PAGE_SIZES, STATUS_LABEL } from "../list/actionsApi";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { timeText } from "../shared/timeText";
 import { usePagedList } from "../shared/usePagedList";
 import { INITIAL_MINE, listMine, MINE_TABS, type MineQuery } from "./myActionsApi";

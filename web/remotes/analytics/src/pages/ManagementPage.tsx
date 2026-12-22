@@ -17,7 +17,7 @@ import { pageLink } from "../home/panels";
 import { AnalyticsPage } from "../shared/AnalyticsPage";
 import { num, pct } from "../shared/format";
 import { useChoiceParam } from "../shared/pageParams";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { useResource } from "../shared/useResource";
 
 export const MANAGEMENT_TABS = ["managers", "contracts", "benchmarking", "ai"] as const;

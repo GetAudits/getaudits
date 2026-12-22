@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { waited } from "../src/approvals/time";
-import { Tabs } from "../src/shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { expectNoAxeViolations } from "./a11y";
 import { approval, hex, level } from "./fakeWorkflows";
 import { setup } from "./render";

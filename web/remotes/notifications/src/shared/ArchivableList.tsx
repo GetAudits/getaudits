@@ -3,7 +3,7 @@ import { Button, ConfirmDialog, DataTable, EmptyState, ErrorPanel, PageHeader, S
 import { useEffect, useState, type ReactNode } from "react";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
 import type { Actions } from "../features";
-import { Tabs } from "./Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 
 type Row = { id: string; name?: string; message?: string; archived: boolean };
 

@@ -20,7 +20,7 @@ import { useActionsClient, usePlatformClient } from "../api/client";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
 import { SCHEDULES } from "../features";
 import { PAGE_SIZES } from "../list/actionsApi";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { usePagedList } from "../shared/usePagedList";
 import { ScheduleDialog } from "./ScheduleDialog";
 import "./schedules.css";
