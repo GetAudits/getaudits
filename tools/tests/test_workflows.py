@@ -424,8 +424,19 @@ def condition(block: str) -> str:
 
 def test_one_pipeline_replaces_the_per_area_workflows() -> None:
     names = sorted(p.name for p in WORKFLOWS.glob("*.yml"))
-    # rollback.yml is run by hand only (#446); every automatic run is ci.yml.
-    assert names == ["ci.yml", "review-bot.yml", "rollback.yml"]
+    # rollback.yml (#446) and base-images.yml (#458) are run by hand only; every automatic run
+    # is ci.yml.
+    assert names == ["base-images.yml", "ci.yml", "review-bot.yml", "rollback.yml"]
+
+
+def test_base_images_is_manual_on_main_and_may_only_write_packages() -> None:
+    text = (WORKFLOWS / "base-images.yml").read_text(encoding="utf-8")
+    top = text.split("\njobs:\n", 1)[0]
+    assert re.search(r"^on:\n  workflow_dispatch:\n", top, flags=re.MULTILINE)
+    assert "push:" not in top and "pull_request" not in top
+    assert "if: github.ref == 'refs/heads/main'" in text
+    assert "packages: write" in text
+    assert "id-token" not in text and "aws-actions" not in text
 
 
 def test_triggers_and_no_untrusted_code_with_secrets() -> None:
