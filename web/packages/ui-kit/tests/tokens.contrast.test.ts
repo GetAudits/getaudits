@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import css from "../src/tokens.css?raw";
 import { contrastRatio, parseThemes } from "../src/theme/contrast";
@@ -17,11 +19,23 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--ga-color-sidebar-active-text", "--ga-color-sidebar-active-bg"],
   ["--ga-color-text", "--ga-color-row-hover"],
   ["--ga-color-link", "--ga-color-row-hover"],
+  // 014: brass text, and text on raised cards and the active menu item.
+  ["--ga-color-accent-text", "--ga-color-bg"],
+  ["--ga-color-accent-text", "--ga-color-surface"],
+  ["--ga-color-text", "--ga-color-surface-raised"],
+  ["--ga-color-text-muted", "--ga-color-surface-raised"],
+  ["--ga-color-text-muted", "--ga-color-sidebar-bg"],
+  ["--ga-color-link", "--ga-color-surface"],
 ];
-// Non-text parts (focus ring, borders of inputs) need 3:1 (WCAG 1.4.11).
+// Non-text parts (focus ring, borders of inputs, the brass marks) need 3:1 (WCAG 1.4.11).
 const UI_PAIRS: Array<[string, string]> = [
   ["--ga-color-focus", "--ga-color-bg"],
+  ["--ga-color-focus", "--ga-color-surface"],
   ["--ga-color-border-strong", "--ga-color-bg"],
+  ["--ga-color-border-strong", "--ga-color-surface"],
+  ["--ga-color-accent", "--ga-color-bg"],
+  ["--ga-color-accent", "--ga-color-surface"],
+  ["--ga-color-accent", "--ga-color-sidebar-active-bg"],
 ];
 
 describe("contrast helpers", () => {
@@ -48,5 +62,55 @@ describe.each(["light", "dark"] as const)("%s theme tokens", (theme) => {
 
   it.each(UI_PAIRS)("%s on %s reaches 3:1", (fg, bg) => {
     expect(contrastRatio(tokens![fg]!, tokens![bg]!)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// 014: every token the code reads is defined, and motion stays calm (FR-014-01, FR-014-12).
+describe("design language tokens", () => {
+  const defined = new Set([...css.matchAll(/(--ga-[\w-]+)\s*:/g)].map((m) => m[1]));
+  // Read from disk: Vitest blanks `?raw` CSS other than tokens.css and kit.css.
+  // Tests run from the ui-kit package folder (pnpm --filter, or CI from it).
+  const web = resolve(process.cwd(), "../..");
+  const roots = [
+    join(web, "packages/ui-kit/src"),
+    join(web, "host/src"),
+    ...readdirSync(join(web, "remotes")).map((r) => join(web, "remotes", r, "src")),
+  ];
+  function walk(dir: string, out: string[]): string[] {
+    if (!existsSync(dir)) return out;
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path, out);
+      else if (/\.(tsx?|css)$/.test(name)) out.push(path);
+    }
+    return out;
+  }
+
+  it("defines every --ga- token used in the kit, the host and the remotes", () => {
+    const used = new Set<string>();
+    for (const file of roots.flatMap((r) => walk(r, []))) {
+      for (const m of readFileSync(file, "utf8").matchAll(/var\((--ga-[\w-]+)/g)) used.add(m[1]!);
+    }
+    const missing = [...used].filter((name) => !defined.has(name)).sort();
+    expect(missing).toEqual([]);
+  });
+
+  it("keeps every motion duration at or under 250 ms", () => {
+    for (const m of css.matchAll(/--ga-motion-[\w-]+\s*:\s*(\d+)ms/g)) {
+      expect(Number(m[1])).toBeLessThanOrEqual(250);
+    }
+  });
+
+  it("uses no easing that overshoots (no bounce)", () => {
+    for (const m of css.matchAll(/cubic-bezier\(([^)]+)\)/g)) {
+      const [, y1, , y2] = m[1]!.split(",").map(Number);
+      expect(y1).toBeLessThanOrEqual(1);
+      expect(y2).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("names the display serif and the interface sans", () => {
+    expect(css).toMatch(/--ga-font-family:\s*"Inter Variable"/);
+    expect(css).toMatch(/--ga-font-family-display:\s*"Newsreader Variable"/);
   });
 });
