@@ -32,9 +32,15 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-  # Run by hand on main to deploy every module (the first deploy, or after an infrastructure
-  # change): with no base commit, tools/ci_changes.py marks every area changed.
+  # The gate job starts this after each automatic merge with the commit main was on before it
+  # (GitHub starts no run for a push made with the workflow token). Run by hand with no base to
+  # deploy every module (the first deploy, or after an infrastructure change).
   workflow_dispatch:
+    inputs:
+      base:
+        description: Deploy only what changed since this commit; empty deploys every module.
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -102,8 +108,9 @@ jobs:
       - id: base
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
+          INPUT_BASE: ${{ inputs.base }}
           BEFORE: ${{ github.event.before }}
-        run: echo "sha=${PR_BASE:-$BEFORE}" >> "$GITHUB_OUTPUT"
+        run: echo "sha=${PR_BASE:-${INPUT_BASE:-$BEFORE}}" >> "$GITHUB_OUTPUT"
       - name: Each commit names a board issue
         if: github.event_name == 'pull_request'
         env:
@@ -836,6 +843,7 @@ jobs:
       pull-requests: write
       issues: write
       checks: read
+      actions: write
     steps:
       - name: Every needed job passed
         env:
