@@ -722,3 +722,9 @@ def test_deploy_images_are_single_manifests_lambda_accepts() -> None:
     assert len(builds) == 11
     for build in builds:
         assert "--provenance=false" in build and "--sbom=false" in build, build
+
+
+def test_the_deployed_host_is_built_with_its_sign_in_settings() -> None:
+    """Empty settings build a host whose sign-in page says no authority is configured."""
+    for name in ("AUTHORITY", "CLIENT_ID", "LOGOUT_URL"):
+        assert f"VITE_COGNITO_{name}: ${{{{ vars.COGNITO_{name} }}}}" in CI

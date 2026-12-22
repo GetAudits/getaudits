@@ -27,6 +27,10 @@ def variables(outputs: dict, region: str) -> dict[str, str]:
         "SITE_URL": value("site_url").rstrip("/"),
         "WEB_BUCKET": value("web_bucket"),
         "CLOUDFRONT_DISTRIBUTION_ID": value("distribution_id"),
+        # Built into the host bundle (web/host/src/config.ts); none of them is a secret.
+        "COGNITO_AUTHORITY": value("cognito_authority"),
+        "COGNITO_CLIENT_ID": value("user_pool_client_id"),
+        "COGNITO_LOGOUT_URL": value("cognito_logout_url"),
     }
     for service, repository in value("image_repositories").items():
         found[f"{service.upper()}_ECR_REPOSITORY"] = repository.rsplit("/", 1)[-1]
