@@ -1,0 +1,40 @@
+# Copies the third-party images the service Dockerfiles build from into this organization's
+# GitHub Packages, so builds pull them with the workflow token instead of anonymously from a
+# public registry with a shared data limit (a full deploy builds 22 images at once).
+# Run by hand from main: Actions, Base images, Run workflow. Copies keep every platform and the
+# digest of the source, so a pinned tag stays the same image.
+name: Base images
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: Copy base images to GitHub Packages
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - source: public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1
+            target: aws-lambda-adapter:0.9.1
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Copy ${{ matrix.source }}
+        env:
+          SOURCE: ${{ matrix.source }}
+          TARGET: ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}
+        run: |
+          target="$(echo "$TARGET" | tr '[:upper:]' '[:lower:]')"
+          docker buildx imagetools create --tag "$target" "$SOURCE"
+          docker buildx imagetools inspect "$target" --format '{{json .Manifest.Digest}}'
