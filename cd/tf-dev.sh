@@ -5,7 +5,9 @@
 #    they belong to GETAUDITS_DEV_ACCOUNT, so nothing can land in another account.
 # 2. Plans into a saved plan file and lists what it would create, change and delete.
 # 3. apply: applies that saved plan only if it deletes or replaces nothing; a plan that deletes
-#    anything is for the product owner to apply by hand.
+#    anything is for the product owner to apply by hand. One exception (product owner, 22-12-2026,
+#    #490): an API Gateway deployment replaced create-before-destroy. A deployment is a snapshot of
+#    the API's routes that holds no data, and every change to the routes needs a new one.
 # State lives in the S3 bucket getaudits-dev-tfstate-<account>-<region> (013 T7): versioned,
 # encrypted, private, with an S3 lock file per run. The first run creates the bucket and moves a
 # local terraform.tfstate into it (the local file is kept as terraform.tfstate.migrated).
@@ -63,18 +65,27 @@ routes_file=$(cygpath -w "$routes" 2> /dev/null || echo "$routes")
 summary=$("$py" - "$dir/tfplan.json" <<'PY'
 import json, sys
 plan = json.load(open(sys.argv[1], encoding="utf-8"))
+# Replaced, new one first, and allowed: snapshots with no data (see the header).
+ALLOWED = {"aws_api_gateway_deployment"}
 count = {"create": 0, "update": 0, "delete": 0}
-deletes = []
+deletes, allowed = [], []
 for change in plan.get("resource_changes", []):
     actions = change["change"]["actions"]
-    for action in ("create", "update", "delete"):
+    for action in ("create", "update"):
         if action in actions:
             count[action] += 1
-    if "delete" in actions:
+    if "delete" not in actions:
+        continue
+    if actions == ["create", "delete"] and change["type"] in ALLOWED:
+        allowed.append(change["address"])
+    else:
+        count["delete"] += 1
         deletes.append(change["address"])
 print(f"create {count['create']}, change {count['update']}, delete {count['delete']}")
 for address in deletes:
     print(f"  deletes or replaces {address}")
+for address in allowed:
+    print(f"  replaces {address} (new one first; allowed)")
 PY
 )
 rm -f "$dir/tfplan.json"
