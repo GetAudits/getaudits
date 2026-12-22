@@ -1,73 +1,75 @@
 /*
- * GetAudits design tokens: "The Private Ledger" (feature 014). Two themes, Porcelain (light) and
- * Evening (dark). Luxury is restraint: warm neutrals, deep ink for actions, one brass accent kept
- * for what is precious (score rings, the seal, the active menu marker, the active tab).
- * Text pairs reach 4.5:1 and marks and control borders 3:1 in both themes
- * (tests/tokens.contrast.test.ts). Use the tokens, never raw colours, in components.
+ * GetAudits design tokens: "The Private Ledger" (feature 014). Brand colours (product owner,
+ * 22-12-2026): vibrant blue and navy, with dark slate and white. Exact brand hex values were not
+ * given; these are chosen in those families and can be swapped here alone. Light theme: white and
+ * slate surfaces, navy for actions, vibrant blue as the accent for what is precious (score rings,
+ * the seal, the active menu marker, the active tab). Dark theme: dark slate surfaces, white text,
+ * light vibrant blue for actions. Text pairs reach 4.5:1 and marks and control borders 3:1 in
+ * both themes (tests/tokens.contrast.test.ts). Use the tokens, never raw colours, in components.
  */
 :root,
 [data-theme="light"] {
-  --ga-color-bg: #fbfaf7;
-  --ga-color-surface: #f3f1ec;
+  --ga-color-bg: #ffffff;
+  --ga-color-surface: #f5f7fa;
   --ga-color-surface-raised: #ffffff;
-  --ga-color-text: #14181f;
-  --ga-color-text-muted: #4b5260;
-  --ga-color-border: #e4e0d8;
-  --ga-color-hairline: #e4e0d8;
-  --ga-color-border-strong: #7a7f89;
-  --ga-color-link: #2c4a7a;
-  --ga-color-primary: #1b2a41;
-  --ga-color-primary-hover: #2a3d5c;
+  --ga-color-text: #0f172a;
+  --ga-color-text-muted: #475569;
+  --ga-color-border: #e2e8f0;
+  --ga-color-hairline: #e2e8f0;
+  --ga-color-border-strong: #64748b;
+  --ga-color-link: #1d4ed8;
+  --ga-color-primary: #0b1f3a;
+  --ga-color-primary-hover: #13294d;
   --ga-color-on-primary: #ffffff;
-  --ga-color-accent: #9a7b4f;
-  --ga-color-accent-text: #7a5f38;
-  --ga-color-danger: #9b2c2c;
+  --ga-color-accent: #2563eb;
+  --ga-color-accent-text: #1d4ed8;
+  --ga-color-danger: #b42318;
   --ga-color-on-danger: #ffffff;
-  --ga-color-danger-text: #9b2c2c;
-  --ga-color-danger-bg: #fbf1ef;
-  --ga-color-success-text: #2f6b4f;
-  --ga-color-success-bg: #eef5f0;
-  --ga-color-focus: #2c4a7a;
-  --ga-color-sidebar-bg: #f3f1ec;
-  --ga-color-sidebar-active-bg: #eae5da;
-  --ga-color-sidebar-active-text: #14181f;
-  --ga-color-overlay: rgba(20, 24, 31, 0.45);
-  --ga-color-row-hover: #f6f3ec;
-  --ga-shadow-raised: 0 1px 2px rgba(20, 24, 31, 0.04), 0 6px 20px rgba(20, 24, 31, 0.06);
-  --ga-shadow-overlay: 0 24px 48px rgba(20, 24, 31, 0.16);
-  --ga-glow-primary: 0 2px 8px rgba(27, 42, 65, 0.18);
+  --ga-color-danger-text: #b42318;
+  --ga-color-danger-bg: #fef3f2;
+  --ga-color-success-text: #067647;
+  --ga-color-success-bg: #ecfdf3;
+  --ga-color-focus: #2563eb;
+  --ga-color-sidebar-bg: #f5f7fa;
+  --ga-color-sidebar-active-bg: #e6eeff;
+  --ga-color-sidebar-active-text: #0b1f3a;
+  --ga-color-overlay: rgba(11, 31, 58, 0.45);
+  --ga-color-row-hover: #f1f5ff;
+  --ga-shadow-raised: 0 1px 2px rgba(11, 31, 58, 0.05), 0 6px 20px rgba(11, 31, 58, 0.07);
+  --ga-shadow-overlay: 0 24px 48px rgba(11, 31, 58, 0.18);
+  --ga-glow-primary: 0 4px 14px rgba(37, 99, 235, 0.25);
 }
 
 [data-theme="dark"] {
-  --ga-color-bg: #0e1116;
-  --ga-color-surface: #151a21;
-  --ga-color-surface-raised: #1c222b;
-  --ga-color-text: #ece8e1;
-  --ga-color-text-muted: #a9a49b;
-  --ga-color-border: #2a313c;
-  --ga-color-hairline: #262d38;
-  --ga-color-border-strong: #7d8696;
-  --ga-color-link: #b9c7de;
-  --ga-color-primary: #d8dee9;
-  --ga-color-primary-hover: #eceff4;
-  --ga-color-on-primary: #0e1116;
-  --ga-color-accent: #c9a86a;
-  --ga-color-accent-text: #c9a86a;
-  --ga-color-danger: #f09a8f;
-  --ga-color-on-danger: #0e1116;
-  --ga-color-danger-text: #f09a8f;
-  --ga-color-danger-bg: #2a1715;
-  --ga-color-success-text: #7cc4a0;
-  --ga-color-success-bg: #13241b;
-  --ga-color-focus: #b9c7de;
-  --ga-color-sidebar-bg: #12161c;
-  --ga-color-sidebar-active-bg: #1f2630;
-  --ga-color-sidebar-active-text: #ece8e1;
+  --ga-color-bg: #0f172a;
+  --ga-color-surface: #162032;
+  --ga-color-surface-raised: #1e293b;
+  --ga-color-text: #f8fafc;
+  --ga-color-text-muted: #94a3b8;
+  --ga-color-border: #2b3a52;
+  --ga-color-hairline: #243049;
+  --ga-color-border-strong: #7c8ba1;
+  --ga-color-link: #7db2ff;
+  --ga-color-primary: #60a5fa;
+  --ga-color-primary-hover: #93c5fd;
+  --ga-color-on-primary: #0f172a;
+  --ga-color-accent: #60a5fa;
+  --ga-color-accent-text: #7db2ff;
+  --ga-color-danger: #ff8f85;
+  --ga-color-on-danger: #0f172a;
+  --ga-color-danger-text: #ff8f85;
+  --ga-color-danger-bg: #2a1614;
+  --ga-color-success-text: #5fd39a;
+  --ga-color-success-bg: #10261b;
+  --ga-color-focus: #7db2ff;
+  --ga-color-sidebar-bg: #0b1220;
+  --ga-color-sidebar-active-bg: #1e2a44;
+  --ga-color-sidebar-active-text: #f8fafc;
   --ga-color-overlay: rgba(0, 0, 0, 0.6);
-  --ga-color-row-hover: #1a2029;
+  --ga-color-row-hover: #1a2438;
   --ga-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
   --ga-shadow-overlay: 0 24px 48px rgba(0, 0, 0, 0.55);
-  --ga-glow-primary: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ga-glow-primary: 0 4px 14px rgba(96, 165, 250, 0.22);
 }
 
 :root {

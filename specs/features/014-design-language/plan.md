@@ -31,7 +31,7 @@ The redesign is a design-system change first: every component already reads `tok
 
 | # | Assumption | Status |
 |---|---|---|
-| A1 | Palette as below; light brass #9A7B4F for marks only, #7A5F38 for brass text (research R6) | Decided |
+| A1 | Brand palette as below (product owner, 22-12-2026: vibrant blue and navy, with dark slate and white; exact hex values not given, so these are chosen in those families and swap in `tokens.css` alone). Navy for actions in light, vibrant blue for the accent, dark slate surfaces in dark (research R6) | Decided |
 | A2 | Fonts: `@fontsource-variable/inter` and `@fontsource-variable/newsreader`, weight axis Latin files only (research R2, R3). Inter is preloaded; Newsreader loads on first use with `font-display: swap` | Decided |
 | A3 | New `fonts` budget of 110 KB in `web/budgets.json`, measured over the woff2 files a host build emits; the host JS budget stays 180 KB | Decided |
 | A4 | Menu group and icon are optional fields of `remote.json` and `RemoteEntry` (minor, additive host-contract change); the manifest tool copies them | Decided |
@@ -42,23 +42,25 @@ The redesign is a design-system change first: every component already reads `tok
 
 ## Tokens
 
-| Token | Porcelain (light) | Evening (dark) |
+| Token | Light (white, navy) | Dark (dark slate) |
 |---|---|---|
-| `--ga-color-bg` | #FBFAF7 | #0E1116 |
-| `--ga-color-surface` | #F3F1EC | #151A21 |
-| `--ga-color-surface-raised` | #FFFFFF | #1C222B |
-| `--ga-color-text` | #14181F | #ECE8E1 |
-| `--ga-color-text-muted` | #4B5260 | #A9A49B |
-| `--ga-color-hairline` (new, decorative) | #E4E0D8 | #262D38 |
-| `--ga-color-border-strong` (controls) | #7A7F89 | #7D8696 |
-| `--ga-color-primary` | #1B2A41 | #D8DEE9 |
-| `--ga-color-on-primary` | #FFFFFF | #0E1116 |
-| `--ga-color-accent` (new, marks) | #9A7B4F | #C9A86A |
-| `--ga-color-accent-text` (new) | #7A5F38 | #C9A86A |
-| `--ga-color-success-text` | #2F6B4F | #7CC4A0 |
-| `--ga-color-danger-text` | #9B2C2C | #F09A8F |
-| `--ga-color-sidebar-bg` | #F3F1EC | #12161C |
-| `--ga-color-sidebar-active-bg` | #EAE5DA | #1F2630 |
+| `--ga-color-bg` | #FFFFFF | #0F172A |
+| `--ga-color-surface` | #F5F7FA | #162032 |
+| `--ga-color-surface-raised` | #FFFFFF | #1E293B |
+| `--ga-color-text` | #0F172A | #F8FAFC |
+| `--ga-color-text-muted` | #475569 | #94A3B8 |
+| `--ga-color-hairline` (new, decorative) | #E2E8F0 | #243049 |
+| `--ga-color-border-strong` (controls) | #64748B | #7C8BA1 |
+| `--ga-color-link` | #1D4ED8 | #7DB2FF |
+| `--ga-color-primary` (navy in light) | #0B1F3A | #60A5FA |
+| `--ga-color-on-primary` | #FFFFFF | #0F172A |
+| `--ga-color-accent` (new, vibrant blue marks) | #2563EB | #60A5FA |
+| `--ga-color-accent-text` (new) | #1D4ED8 | #7DB2FF |
+| `--ga-color-focus` | #2563EB | #7DB2FF |
+| `--ga-color-success-text` | #067647 | #5FD39A |
+| `--ga-color-danger-text` | #B42318 | #FF8F85 |
+| `--ga-color-sidebar-bg` | #F5F7FA | #0B1220 |
+| `--ga-color-sidebar-active-bg` | #E6EEFF | #1E2A44 |
 
 Every other existing token keeps its name and gets a value in the same family; the contrast test gains pairs for the new tokens (accent and control border on surface at 3:1, accent text at 4.5:1). Type scale 12, 14, 16, 20, 28, 40, 56 px; spacing 4, 8, 12, 16, 24, 32, 48, 64 px; radius 8 px controls, 10 px cards; three shadow levels; motion 150, 200, 250 ms with `cubic-bezier(0.2, 0, 0, 1)`; density sets `--ga-control-height` (44 px Comfortable, 36 px Compact) and table row padding.
 
@@ -66,7 +68,7 @@ Every other existing token keeps its name and gets a value in the same family; t
 
 | Part | Where | Notes |
 |---|---|---|
-| Side menu (rail) | `AppShell.tsx` `Sidebar` gets `groups`, `collapsed`, `onToggle`; host `buildMenu` groups by `group` | Brass bar on the active item; collapsed shows icons with tooltips; under 48rem the menu is a sheet from a header button (focus trapped, Escape closes) |
+| Side menu (rail) | `AppShell.tsx` `Sidebar` gets `groups`, `collapsed`, `onToggle`; host `buildMenu` groups by `group` | Vibrant blue bar on the active item; collapsed shows icons with tooltips; under 48rem the menu is a sheet from a header button (focus trapped, Escape closes) |
 | Tabs | `ui-kit/src/navigation/Tabs.tsx` | Props: `tabs` (id, label, count?), `value`, `onChange`, `variant` (`line`, `segmented`), `activation` (`auto`, `manual`), `label`; renders tablist and leaves panels to the caller with `tabPanelProps(id)` |
 | Filter toolbar | `FilterBar.tsx` keeps its props; new `FilterButton` (popover holding any field), `FilterChips` (label, value, onRemove), `resultCount` prop | The popover uses the kit's dialog focus rules, non-modal |
 | Command palette | host `shell/CommandPalette.tsx`, lazy | Lists modules from `buildMenu` plus screens each remote declares later; Ctrl+K or Cmd+K; combobox pattern |

@@ -39,10 +39,10 @@ The idea: **GetAudits is a private ledger, not a back office.** The user is trea
 
 | ID | Requirement |
 |---|---|
-| FR-014-01 | The UI kit shall define one design language as tokens: palette for the light theme "Porcelain" and the dark theme "Evening", type scale of 7 steps, 8 px spacing scale, radii, shadows, motion durations and easing, and two densities (Comfortable, Compact). Components use tokens only, never raw colours. |
+| FR-014-01 | The UI kit shall define one design language as tokens: palette for a light and a dark theme in the brand colours (vibrant blue and navy, with dark slate and white), type scale of 7 steps, 8 px spacing scale, radii, shadows, motion durations and easing, and two densities (Comfortable, Compact). Components use tokens only, never raw colours. |
 | FR-014-02 | Text shall use an interface sans with tabular figures, and titles and hero figures a display serif; both fonts are self-hosted under an open licence, Latin subset, `font-display: swap`. |
-| FR-014-03 | The brass accent shall mark only precious things: score rings, the seal, the active menu marker and the active tab underline. Brass text uses the darker brass text token. |
-| FR-014-04 | The side menu shall group modules under headings (Operate, Set up, Insights), show an icon and label for each, mark the active module with a brass bar, collapse to icons only, and become a sheet opened from the header on narrow screens. Group and icon come from each remote's `remote.json`; a remote without them goes under "More" with a default icon. |
+| FR-014-03 | The vibrant blue accent shall mark only precious things: score rings, the seal, the active menu marker and the active tab underline. Accent text uses the accent text token. |
+| FR-014-04 | The side menu shall group modules under headings (Operate, Set up, Insights), show an icon and label for each, mark the active module with a vibrant blue bar, collapse to icons only, and become a sheet opened from the header on narrow screens. Group and icon come from each remote's `remote.json`; a remote without them goes under "More" with a default icon. |
 | FR-014-05 | The UI kit shall provide one `Tabs` component (WAI-ARIA tabs pattern: arrow keys, Home, End, roving focus, automatic or manual activation) with an optional count per tab and a segmented style; every remote shall use it instead of its own copy. |
 | FR-014-06 | The filter bar shall be a single toolbar: search first, then compact filter buttons that open a small popover, applied filters shown as removable chips with "Clear all", and an optional result count. Existing `FilterBar` callers keep working. |
 | FR-014-07 | The host shall open a command palette on Ctrl+K (Cmd+K on Mac) listing every module and screen the user may open; it is keyboard only capable and loads lazily. |
@@ -91,8 +91,8 @@ No new exports. Report PDFs adopting the same language is feature 015 or later (
 
 Each took the recommended option; the product owner may change any of them later.
 
-1. Accent colour: brass (taken), deep emerald, or ink only.
+1. Brand colours: answered by the product owner on 22-12-2026, vibrant blue and navy with dark slate and white; exact hex values were not given, so the plan chose values in those families (plan.md, Tokens). Swap them in `tokens.css` when the brand hex values are known.
 2. Fonts: Newsreader with Inter (taken), Fraunces with Inter, or system fonts only.
-3. Default theme: follow the device setting, Porcelain when unknown (taken), or Evening by default.
+3. Default theme: follow the device setting, light when unknown (taken), or dark by default.
 4. Seal: short embossed animation (taken) or plain confirmation.
 5. Menu groups: Operate (Audits, Schedules, Actions, Media, Notifications), Set up (Configuration, Forms, Workflows), Insights (Analytics, Reports, Copilot) (taken).
