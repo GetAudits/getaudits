@@ -223,6 +223,8 @@ export type FilterButtonProps = {
   buttonLabel?: string;
   /** Whether the popover ends with a "Done" button; a menu of links leaves it out. */
   done?: boolean;
+  /** Called each time the popover closes, however it closes; a toolbar applies its filter here (018). */
+  onClose?: () => void;
 };
 
 /**
@@ -230,8 +232,15 @@ export type FilterButtonProps = {
  * pattern: the button says whether it is open and which region it controls).
  * Escape, "Done" or a click outside closes it and focus returns to the button.
  */
-export function FilterButton({ label, summary, children, align = "start", content, buttonLabel, done = true }: FilterButtonProps) {
+export function FilterButton({ label, summary, children, align = "start", content, buttonLabel, done = true, onClose }: FilterButtonProps) {
   const [open, setOpen] = useState(false);
+  const wasOpen = useRef(false);
+  const closed = useRef(onClose);
+  closed.current = onClose;
+  useEffect(() => {
+    if (wasOpen.current && !open) closed.current?.();
+    wasOpen.current = open;
+  }, [open]);
   const popId = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);

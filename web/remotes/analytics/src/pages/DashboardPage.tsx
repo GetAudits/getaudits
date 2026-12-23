@@ -1,8 +1,8 @@
 import { useHost } from "@getaudits/host-contract";
-import { DataTable, EmptyState, ErrorPanel, type Column } from "@getaudits/ui-kit";
+import { DataTable, EmptyState, ErrorPanel, Stat, type Column } from "@getaudits/ui-kit";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
-import type { PageQuestionRow, QuestionRow } from "../api/generated/analytics/types.gen";
+import type { PageQuestionRow, QuestionRow, SummaryOut } from "../api/generated/analytics/types.gen";
 import { useFilters } from "../filters/useFilters";
 import { pageLink } from "../home/panels";
 import { AnalyticsPage } from "../shared/AnalyticsPage";
@@ -11,6 +11,27 @@ import { useTableParams } from "../shared/pageParams";
 import { useResource } from "../shared/useResource";
 
 const SORT_KEYS = ["questionText", "sectionTitle", "checklistName", "answered", "failed", "failureRate", "averageScore", "comments"] as const;
+
+/**
+ * The figures strip above the questions (018 FR-018-10): the Summary page's totals for the same
+ * filters, so the two pages always agree. In progress shows only where the tenant counts it.
+ */
+function DashboardFigures() {
+  const { apiClient } = useHost();
+  const { query } = useFilters();
+  const q = query({ groupBy: "location" });
+  const result = useResource((signal) => analyticsFetch<SummaryOut>(apiClient, "/summary", { query: q, signal }), q);
+  const t = result.data?.total;
+  if (!t) return null;
+  return (
+    <div className="ga-stats">
+      <Stat label="Audits completed" value={t.completed} />
+      <Stat label="Average score" value={pct(t.averageScore)} score={t.averageScore ?? null} />
+      <Stat label="Failed answers" value={t.failedAnswers} />
+      {t.inProgress === null || t.inProgress === undefined ? null : <Stat label="In progress" value={t.inProgress} />}
+    </div>
+  );
+}
 
 /** Questions for the filter, sorted by failure rate by default, paged on the server (FR-007-09). */
 export function DashboardPage({ root }: { root: string }) {
@@ -53,6 +74,7 @@ export function DashboardPage({ root }: { root: string }) {
   const data = result.data;
   return (
     <AnalyticsPage title="Analytics dashboard" description="How each question was answered for the chosen filters.">
+      <DashboardFigures />
       {result.status === "error" && !data ? (
         <ErrorPanel title="The questions could not be loaded" message={result.message} onRetry={result.reload} />
       ) : (

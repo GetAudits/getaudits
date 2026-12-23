@@ -49,20 +49,24 @@ const TWO_COMPANIES = {
 describe("filter panel", () => {
   it("keeps chosen items listed whatever the search text, and shows chosen items no longer offered", async () => {
     const { user } = setup(`/analytics/?checklist=${hex(2)}&checklist=${hex(99)}`);
-    await user.click(await screen.findByText("Checklist:", { exact: false }));
+    await user.click(await screen.findByRole("button", { name: /^Checklist:/ }));
     await user.type(screen.getByRole("searchbox", { name: "Search checklist" }), "zzz");
     expect((screen.getByRole("checkbox", { name: "Kitchen" }) as HTMLInputElement).checked).toBe(true);
     const gone = screen.getByRole("checkbox", { name: "No longer available" }) as HTMLInputElement;
     expect(gone.checked).toBe(true);
     await user.click(gone);
-    await user.click(screen.getByRole("button", { name: "Apply" }));
+    // The filter applies when its popover closes (018). The unticked item leaves the searched
+    // list, taking focus with it, so close with Done.
+    await user.click(screen.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?checklist=${hex(2)}`));
   });
 
   it("filters by person seen when people are recorded, and hides the filter otherwise (009 FR-009-26)", async () => {
     const { user, fake } = setup("/analytics/", fakeAnalytics({ options: { peopleSeen: [{ id: hex(61), name: "Ana Diaz" }] } }));
-    await user.click(await screen.findByText("Person seen:", { exact: false }));
+    await user.click(await screen.findByRole("button", { name: "More filters" }));
+    await user.click(screen.getByRole("button", { name: /^Person seen:/ }));
     await user.click(screen.getByRole("checkbox", { name: "Ana Diaz" }));
+    await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Apply" }));
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?personSeen=${hex(61)}`));
     await waitFor(() => expect(fake.calls.some((c) => c.query.get("personSeen") === hex(61))).toBe(true));
@@ -70,16 +74,16 @@ describe("filter panel", () => {
 
   it("shows no person seen filter when nobody is recorded", async () => {
     setup("/analytics/");
-    await screen.findByText("Checklist:", { exact: false });
+    await screen.findByRole("button", { name: /^Checklist:/ });
     expect(screen.queryByText("Person seen:", { exact: false })).toBeNull();
   });
 
   it("drops chosen locations of companies no longer chosen", async () => {
     const { user } = setup(`/analytics/?company=${hex(100)}&location=${hex(3)}`, fakeAnalytics({ options: TWO_COMPANIES }));
-    await user.click(await screen.findByText("Company:", { exact: false }));
+    await user.click(await screen.findByRole("button", { name: /^Company:/ }));
     await user.click(screen.getByRole("checkbox", { name: "Bolt" }));
     await user.click(screen.getByRole("checkbox", { name: "Acme" }));
-    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?company=${hex(101)}`));
   });
 
@@ -89,18 +93,46 @@ describe("filter panel", () => {
       fakeAnalytics({ options: { locationTags: [], unavailable: ["platform"] } }),
     );
     expect(await screen.findByText("Location tags could not be loaded. Chosen tags still apply.")).toBeTruthy();
-    await user.click(screen.getByText("Location tag:", { exact: false }));
+    await user.click(screen.getByRole("button", { name: "More filters (1)" }));
+    await user.click(screen.getByRole("button", { name: /^Location tag:/ }));
     await user.click(screen.getByRole("checkbox", { name: "No longer available" }));
+    await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Apply" }));
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/analytics/"));
   });
 
   it("moves focus to the next chip, then to the field list, when a custom field chip is removed", async () => {
     const { user } = setup(`/analytics/?field=${hex(50)}:East&field=${hex(50)}:West`);
+    await user.click(await screen.findByRole("button", { name: "More filters (1)" }));
     await user.click(await screen.findByRole("button", { name: "Remove Region: East" }));
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove Region: West" }));
     await user.click(screen.getByRole("button", { name: "Remove Region: West" }));
     expect(document.activeElement).toBe(screen.getByLabelText("Custom field"));
+  });
+
+  it("applies a filter when its popover closes, shows it as a chip, and Clear all removes it (AC-018-02)", async () => {
+    const { user, fake } = setup("/analytics/", fakeAnalytics({ options: TWO_COMPANIES }));
+    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reset" })).toBeNull();
+    await user.click(await screen.findByRole("button", { name: /^Location:/ }));
+    await user.click(screen.getByRole("checkbox", { name: "North" }));
+    expect(screen.getByTestId("where").textContent).toBe("/analytics/");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?location=${hex(3)}`));
+    await waitFor(() => expect(fake.calls.some((c) => c.query.get("location") === hex(3))).toBe(true));
+    expect(screen.getByRole("button", { name: "Remove filter Location: North" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/analytics/"));
+  });
+
+  it("names the date preset in use and applies another on close", async () => {
+    const { user } = setup("/analytics/");
+    const date = await screen.findByRole("button", { name: /Audit date: Last 30 days/ });
+    await user.click(date);
+    await user.click(screen.getByRole("button", { name: "Last 7 days" }));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toMatch(/^\/analytics\/\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$/));
+    expect(screen.getByRole("button", { name: /Audit date: Last 7 days/ })).toBeTruthy();
   });
 
   it("keeps focus inside Customise when a panel is hidden or shown", async () => {

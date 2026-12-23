@@ -61,6 +61,16 @@ describe("analytics pages", () => {
     expect(link.getAttribute("href")).toBe(`/analytics/dashboard/${hex(1)}/q1?checklist=${hex(1)}`);
   });
 
+  it("opens the dashboard on the Summary totals for the same filters (AC-018-01)", async () => {
+    const { fake } = setup(`/analytics/dashboard?checklist=${hex(1)}`);
+    const completed = await screen.findByRole("group", { name: "Audits completed" });
+    expect(within(completed).getByText("5")).toBeTruthy();
+    const score = screen.getByRole("group", { name: "Average score" });
+    expect(score.querySelector(".ga-stat__value")?.textContent).toBe("81%");
+    expect(screen.getByRole("group", { name: "Failed answers" })).toBeTruthy();
+    expect(last(fake, "/api/analytics/summary")?.query.get("checklist")).toBe(hex(1));
+  });
+
   it("sorts on the server and keeps the sort in the address", async () => {
     const { user, fake } = setup("/analytics/dashboard");
     await screen.findByRole("link", { name: "Floor clean?" });
@@ -94,6 +104,7 @@ describe("analytics pages", () => {
     await user.selectOptions(screen.getByLabelText("Group by"), "checklist");
     await waitFor(() => expect(where()).toBe("/analytics/summary?groupBy=checklist"));
     await waitFor(() => expect(last(fake, "/api/analytics/summary")?.query.get("groupBy")).toBe("checklist"));
+    await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(screen.getByRole("button", { name: "Export CSV" }));
     await waitFor(() => expect(click).toHaveBeenCalled());
     expect(last(fake, "/api/analytics/summary/csv")?.query.get("groupBy")).toBe("checklist");
@@ -107,7 +118,8 @@ describe("analytics pages", () => {
     const { view, user, fake } = setup("/analytics/trends");
     expect(await screen.findByRole("figure", { name: "Times picked" })).toBeTruthy();
     await expectNoAxeViolations(view.container);
-    await user.selectOptions(screen.getByLabelText("View"), "table");
+    await user.click(within(screen.getByRole("tablist", { name: "View" })).getByRole("tab", { name: "Table" }));
+    await waitFor(() => expect(where()).toBe("/analytics/trends?view=table"));
     const table = await screen.findByRole("table", { name: /Times each choice was picked per month/ });
     expect(within(table).getAllByRole("row")).toHaveLength(5);
     await user.selectOptions(screen.getByLabelText("Interval"), "week");
@@ -153,7 +165,7 @@ describe("analytics pages", () => {
     expect(within(asha).getByText("1 h 5 min")).toBeTruthy();
     expect(within(asha).getByText("75%")).toBeTruthy();
     await expectNoAxeViolations(view.container);
-    await user.click(screen.getByText("Auditors"));
+    await user.click(screen.getByRole("button", { name: /^Auditors:/ }));
     await user.click(screen.getByRole("checkbox", { name: "Ben" }));
     await waitFor(() => expect(where()).toBe(`/analytics/performance/auditors?auditor=${hex(6)}`));
     await waitFor(() => expect(last(fake, "/api/analytics/performance/auditors")?.query.getAll("auditor")).toEqual([hex(6)]));

@@ -166,3 +166,24 @@ describe("PageHeader More menu", () => {
     expect(screen.queryByRole("button", { name: "More actions" })).toBeNull();
   });
 });
+
+describe("FilterButton onClose", () => {
+  it("is called once each time the popover closes", () => {
+    const onClose = vi.fn();
+    render(
+      <main>
+        <FilterButton label="Status" onClose={onClose}>
+          <TextField label="Status value" />
+        </FilterButton>
+      </main>,
+    );
+    const button = screen.getByRole("button", { name: "Status" });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    fireEvent.keyDown(screen.getByLabelText("Status value"), { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});

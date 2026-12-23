@@ -44,13 +44,15 @@ export type DateRangeFilterProps = DateRange & {
   /** Today as YYYY-MM-DD; defaults to the browser's date (tests pass a fixed day). */
   today?: string;
   align?: "start" | "end";
+  /** Called when the popover closes. */
+  onClose?: () => void;
 };
 
 /**
  * The toolbar's date range button (screen standards 2): presets first, then a custom From and To.
  * Its button names the preset in use, or the two dates when none matches.
  */
-export function DateRangeFilter({ label, from, to, onChange, maxDays, today, align }: DateRangeFilterProps) {
+export function DateRangeFilter({ label, from, to, onChange, maxDays, today, align, onClose }: DateRangeFilterProps) {
   const day = today ?? localToday();
   const current = PRESETS.find((p) => {
     const r = presetRange(p.key, day);
@@ -58,7 +60,7 @@ export function DateRangeFilter({ label, from, to, onChange, maxDays, today, ali
   });
   const summary = current ? current.label : from && to ? `${from} to ${to}` : undefined;
   return (
-    <FilterButton label={label} summary={summary} align={align}>
+    <FilterButton label={label} summary={summary} align={align} onClose={onClose}>
       <div className="ga-date-presets" role="group" aria-label="Presets">
         {PRESETS.map((p) => (
           <button

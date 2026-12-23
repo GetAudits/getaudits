@@ -72,32 +72,33 @@ describe("analytics home", () => {
     );
   });
 
-  it("asks the service with the address filters and keeps them through Apply and back", async () => {
+  it("asks the service with the address filters and keeps them through More filters and Clear all", async () => {
     const { user, fake } = setup("/analytics/?checklist=" + hex(2));
     await screen.findByRole("heading", { level: 2, name: "Top failures" });
     const first = fake.calls.find((c) => c.path === "/api/analytics/home");
     expect(first?.query.getAll("checklist")).toEqual([hex(2)]);
+    await user.click(screen.getByRole("button", { name: "More filters" }));
     await user.click(screen.getByText("Failed only"));
     await user.click(screen.getByRole("button", { name: "Apply" }));
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?checklist=${hex(2)}&failedOnly=true`));
     await waitFor(() => expect(fake.calls.filter((c) => c.path === "/api/analytics/home").at(-1)?.query.get("failedOnly")).toBe("true"));
-    await user.click(screen.getByRole("button", { name: "Reset" }));
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/analytics/"));
   });
 
-  it("blocks Apply and says why when the address has dates that are not real dates", async () => {
-    setup("/analytics/?from=9999-99-99&to=9999-99-99");
-    expect((await screen.findByText("The dates in the address are not valid. Choose new dates or press Reset.")).getAttribute("role")).toBe("alert");
-    expect((screen.getByRole("button", { name: "Apply" }) as HTMLButtonElement).disabled).toBe(true);
+  it("says why when the address has dates that are not real dates, and Clear all fixes them", async () => {
+    const { user } = setup("/analytics/?from=9999-99-99&to=9999-99-99");
+    expect((await screen.findByText("The dates in the address are not valid. Choose new dates or press Clear all.")).getAttribute("role")).toBe("alert");
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/analytics/"));
   });
 
   it("picks list filters with search and All", async () => {
     const { user } = setup();
-    await screen.findByText("Company:");
-    await user.click(screen.getByText("Company:"));
+    await user.click(await screen.findByRole("button", { name: /^Company:/ }));
     await user.click(screen.getByRole("checkbox", { name: "Acme" }));
     expect((screen.getAllByRole("checkbox", { name: "All" })[0] as HTMLInputElement).checked).toBe(false);
-    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?company=${hex(100)}`));
   });
 

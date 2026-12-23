@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, EmptyState, ErrorPanel, SelectField, Spinner, useToast } from "@getaudits/ui-kit";
+import { EmptyState, ErrorPanel, SelectField, Spinner, useToast } from "@getaudits/ui-kit";
 import { useState } from "react";
 import { analyticsFetch } from "../api/client";
 import { ApiFailure } from "../api/errors";
@@ -58,11 +58,7 @@ export function SummaryPage() {
     <AnalyticsPage
       title="Summary"
       description="Audits completed and scores, grouped the way you choose."
-      actions={
-        <Button onClick={exportCsv} loading={exporting} disabled={!d || d.items.length === 0}>
-          Export CSV
-        </Button>
-      }
+      more={[{ label: exporting ? "Exporting CSV" : "Export CSV", onSelect: () => void exportCsv(), disabled: exporting || !d || d.items.length === 0 }]}
     >
       <div className="an-toolbar">
         <SelectField
