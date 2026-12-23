@@ -771,3 +771,23 @@
 .ga-builder__palette-item {
   gap: var(--ga-space-2);
 }
+
+/* Phone preview frame (moved from the UI kit in 018). */
+.ga-phone {
+  width: 375px;
+  max-width: 100%;
+  height: 667px;
+  max-height: 80vh;
+  padding: var(--ga-space-3);
+  border: 2px solid var(--ga-color-border-strong);
+  border-radius: 28px;
+  background: var(--ga-color-surface);
+}
+
+.ga-phone__screen {
+  height: 100%;
+  overflow: auto;
+  border-radius: 18px;
+  background: var(--ga-color-surface-raised);
+  padding: var(--ga-space-3);
+}

@@ -15,13 +15,15 @@ export function AppShell({ header, sidebar, children }: AppShellProps) {
       {header}
       <div className="ga-shell__body">
         {sidebar}
-        <main id="ga-main" className="ga-shell__main" tabIndex={-1}>
-          {children}
-        </main>
+        <div className="ga-shell__scroll">
+          <main id="ga-main" className="ga-shell__main" tabIndex={-1}>
+            {children}
+          </main>
+          <footer className="ga-footer">
+            <Copyright />
+          </footer>
+        </div>
       </div>
-      <footer className="ga-footer">
-        <Copyright />
-      </footer>
     </div>
   );
 }

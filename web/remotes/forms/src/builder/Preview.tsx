@@ -1,4 +1,5 @@
-import { Button, PhoneFrame } from "@getaudits/ui-kit";
+import { Button } from "@getaudits/ui-kit";
+import { PhoneFrame } from "./PhoneFrame";
 import { useId, useState, type ReactNode } from "react";
 import { isChoice, questionLabel, type Content, type Page, type Question } from "./model";
 import { score, visibleQuestions, type Answers } from "@getaudits/checklist";

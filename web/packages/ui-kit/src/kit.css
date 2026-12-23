@@ -84,6 +84,33 @@
   outline: none;
 }
 
+/* The page and its footer, beside the menu. */
+.ga-shell__scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Wider than a phone: the header stays, and the menu and the page each scroll on their own
+   (product owner, 23-12-2026). Phones keep one page scroll, with the menu as a sheet. */
+@media not all and (max-width: 48rem) {
+  .ga-shell {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .ga-shell__body {
+    overflow: hidden;
+  }
+
+  .ga-sidebar,
+  .ga-shell__scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* Header. It wraps to a second row whenever its items do not fit, at any width (a tablet with
    the side menu open is as short of room as a phone), instead of squeezing words onto several
    lines (014 T4, 015 T6). */
@@ -234,7 +261,7 @@
 .ga-theme .ga-sidebar__link:hover,
 .ga-sidebar__collapse:hover {
   background: var(--ga-color-sidebar-hover);
-  color: var(--ga-color-selected-text);
+  color: var(--ga-color-sidebar-active-text);
 }
 
 .ga-theme .ga-sidebar__link--active,
@@ -270,7 +297,7 @@
 }
 
 .ga-theme .ga-sidebar__module--current {
-  color: var(--ga-color-selected-text);
+  color: var(--ga-color-sidebar-active-text);
   font-weight: var(--ga-font-weight-strong);
 }
 
@@ -1947,25 +1974,6 @@
 }
 
 /* Phone frame */
-.ga-phone {
-  width: 375px;
-  max-width: 100%;
-  height: 667px;
-  max-height: 80vh;
-  padding: var(--ga-space-3);
-  border: 2px solid var(--ga-color-border-strong);
-  border-radius: 28px;
-  background: var(--ga-color-surface);
-}
-
-.ga-phone__screen {
-  height: 100%;
-  overflow: auto;
-  border-radius: 18px;
-  background: var(--ga-color-surface-raised);
-  padding: var(--ga-space-3);
-}
-
 /* Charts (007 plan A17): the numbers are always text; series differ by dash pattern too */
 .ga-chart {
   margin: 0 0 var(--ga-space-4);
