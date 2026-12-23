@@ -93,7 +93,8 @@ export function HomePage() {
   });
   if (getStarted) return <Navigate to="/forms/get-started" replace />;
   const analytics = items.find((item) => item.id === "analytics");
-  if (analytics) return <Navigate to={`${analytics.href}/brief`} replace />;
+  // The Brief is analytics' own page; the module's link is its first page, so do not add to it.
+  if (analytics) return <Navigate to={analytics.children?.find((c) => c.id === "analytics/brief")?.href ?? "/analytics/brief"} replace />;
   if (items[0]) return <Navigate to={items[0].href} replace />;
   return (
     <>

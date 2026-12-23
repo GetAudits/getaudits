@@ -52,7 +52,7 @@ export function DashboardPage({ root }: { root: string }) {
 
   const data = result.data;
   return (
-    <AnalyticsPage root={root} title="Analytics dashboard" description="How each question was answered for the chosen filters.">
+    <AnalyticsPage title="Analytics dashboard" description="How each question was answered for the chosen filters.">
       {result.status === "error" && !data ? (
         <ErrorPanel title="The questions could not be loaded" message={result.message} onRetry={result.reload} />
       ) : (

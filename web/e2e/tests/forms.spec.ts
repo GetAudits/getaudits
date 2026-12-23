@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addYesNoQuestion, apiAs, createChecklist, invite, signIn, USERS } from "./helpers";
+import { addYesNoQuestion, apiAs, createChecklist, invite, openFromMenu, signIn, USERS } from "./helpers";
 
 // Feature 003 (T17): the forms remote, the forms service and the platform's access grants work
 // together through the gateway, as CloudFront routes them in AWS.
@@ -12,7 +12,7 @@ const saved = (page: Page) => expect(page.getByRole("status", { name: "Save stat
 test("an administrator builds, publishes and then changes a checklist", async ({ page }) => {
   const name = unique("E2E Kitchen");
   await signIn(page, USERS.admin);
-  await page.getByRole("link", { name: "Forms" }).click();
+  await openFromMenu(page, "Forms", "Template builder");
   await expect(page.getByRole("heading", { level: 1, name: "Template builder" })).toBeVisible();
 
   // AC-003-01: a new checklist opens in the builder on its draft and is listed as Draft.
@@ -89,7 +89,7 @@ test("a person limited to one checklist sees only that checklist", async ({ page
 // Lite users read checklists (feature 003 plan A9): they can open one but not change it.
 test("an auditor can read checklists but not build them", async ({ page }) => {
   await signIn(page, USERS.auditor);
-  await page.getByRole("link", { name: "Forms" }).click();
+  await openFromMenu(page, "Forms", "Template builder");
   await expect(page.getByRole("heading", { level: 1, name: "Template builder" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start from scratch" })).toHaveCount(0);
 });

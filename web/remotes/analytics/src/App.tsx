@@ -57,22 +57,22 @@ export default function App() {
       <Route path="brief" element={<Lazy><BriefPage root={root} /></Lazy>} />
       <Route path="dashboard" element={<Lazy><DashboardPage root={root} /></Lazy>} />
       <Route path="dashboard/:checklistId/:questionId" element={<Lazy><QuestionPage root={root} /></Lazy>} />
-      <Route path="summary" element={<Lazy><SummaryPage root={root} /></Lazy>} />
-      <Route path="trends" element={<Lazy><TrendsPage root={root} /></Lazy>} />
-      <Route path="performance" element={<Lazy><PerformancePage root={root} /></Lazy>} />
-      <Route path="performance/auditors" element={<Lazy><AuditorsPage root={root} /></Lazy>} />
-      <Route path="actions" element={<Lazy><ActionPlanPage root={root} /></Lazy>} />
-      <Route path="incidents" element={<Lazy><IncidentsPage root={root} /></Lazy>} />
-      <Route path="incidents/summary" element={<Lazy><IncidentSummaryPage root={root} /></Lazy>} />
-      <Route path="search" element={<Lazy><SearchPage root={root} /></Lazy>} />
-      <Route path="search/answers" element={<Lazy><AnswerSearchPage root={root} /></Lazy>} />
-      <Route path="export" element={<Lazy><ExportPage root={root} /></Lazy>} />
+      <Route path="summary" element={<Lazy><SummaryPage /></Lazy>} />
+      <Route path="trends" element={<Lazy><TrendsPage /></Lazy>} />
+      <Route path="performance" element={<Lazy><PerformancePage /></Lazy>} />
+      <Route path="performance/auditors" element={<Lazy><AuditorsPage /></Lazy>} />
+      <Route path="actions" element={<Lazy><ActionPlanPage /></Lazy>} />
+      <Route path="incidents" element={<Lazy><IncidentsPage /></Lazy>} />
+      <Route path="incidents/summary" element={<Lazy><IncidentSummaryPage /></Lazy>} />
+      <Route path="search" element={<Lazy><SearchPage /></Lazy>} />
+      <Route path="search/answers" element={<Lazy><AnswerSearchPage /></Lazy>} />
+      <Route path="export" element={<Lazy><ExportPage /></Lazy>} />
       <Route path="insights" element={<Navigate to="audits" replace />} />
       <Route path="insights/:kind" element={<Lazy><InsightsPage root={root} /></Lazy>} />
-      <Route path="settings" element={<Lazy><SettingsPage root={root} /></Lazy>} />
+      <Route path="settings" element={<Lazy><SettingsPage /></Lazy>} />
       <Route path="management" element={<Lazy><ManagementPage root={root} /></Lazy>} />
       <Route path="management/managers/:managerId" element={<Lazy><ManagerPage root={root} /></Lazy>} />
-      <Route path="configuration-health" element={<Lazy><HealthPage root={root} /></Lazy>} />
+      <Route path="configuration-health" element={<Lazy><HealthPage /></Lazy>} />
       <Route path="*" element={<EmptyState title="Page not found" action={<Link to={root}>Go to home</Link>} />} />
     </Routes>
   );

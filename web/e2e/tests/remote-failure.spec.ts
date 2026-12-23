@@ -6,7 +6,7 @@ import { selectCompany, signIn, USERS } from "./helpers";
 
 async function shellStillWorks(page: Page): Promise<void> {
   const menu = page.getByRole("navigation", { name: "Main" });
-  await expect(menu.getByRole("link", { name: "Configuration" })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Configuration" })).toBeVisible();
   await selectCompany(page, "Company Two A");
   await expect(page.getByRole("combobox", { name: "Company" })).toHaveValue(/[0-9a-f]{32}/);
   await expect(page.getByText("Configuration is not available right now")).toBeVisible();

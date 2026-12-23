@@ -3,5 +3,71 @@
   "label": "Notifications",
   "path": "notifications",
   "group": "operate",
-  "icon": "bell"
+  "icon": "bell",
+  "pages": [
+    {
+      "path": "",
+      "label": "My notifications"
+    },
+    {
+      "path": "preferences",
+      "label": "My preferences"
+    },
+    {
+      "path": "system",
+      "label": "System notifications",
+      "anyAction": [
+        "notification_setting:portal:view"
+      ]
+    },
+    {
+      "path": "custom",
+      "label": "Custom notifications",
+      "anyAction": [
+        "notification_setting:portal:view"
+      ]
+    },
+    {
+      "path": "templates",
+      "label": "Email templates",
+      "anyAction": [
+        "notification_setting:portal:view"
+      ]
+    },
+    {
+      "path": "rules",
+      "label": "Distribution rules",
+      "anyAction": [
+        "distribution:portal:view"
+      ]
+    },
+    {
+      "path": "channels",
+      "label": "Channels",
+      "anyAction": [
+        "notification_setting:portal:view"
+      ]
+    },
+    {
+      "path": "deliveries",
+      "label": "Delivery log",
+      "anyAction": [
+        "notification_setting:portal:view"
+      ]
+    },
+    {
+      "path": "broadcasts",
+      "label": "Broadcasts",
+      "anyAction": [
+        "notification_setting:portal:view"
+      ]
+    },
+    {
+      "path": "webhooks",
+      "label": "Webhooks",
+      "anyAction": [
+        "notification_setting:portal:view"
+      ]
+    }
+  ]
 }

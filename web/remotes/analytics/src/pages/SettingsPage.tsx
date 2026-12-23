@@ -5,11 +5,10 @@ import { analyticsFetch } from "../api/client";
 import { ApiFailure } from "../api/errors";
 import type { SettingsOut } from "../api/generated/analytics/types.gen";
 import { ANALYTICS } from "../features";
-import { AnalyticsNav } from "../shared/AnalyticsPage";
 import { useResource } from "../shared/useResource";
 
 /** The tenant's analytics settings; only Full licences may change them (FR-007-29). */
-export function SettingsPage({ root }: { root: string }) {
+export function SettingsPage() {
   const { apiClient } = useHost();
   const toast = useToast();
   const canChange = useCan(ANALYTICS.full);
@@ -38,7 +37,6 @@ export function SettingsPage({ root }: { root: string }) {
   return (
     <div className="an-page">
       <PageHeader title="Analytics settings" description="Settings that apply to every analytics page for your organisation." />
-      <AnalyticsNav root={root} />
       {!canChange ? (
         <EmptyState title="Only Full licences can change analytics settings" description="Ask an administrator to change them." />
       ) : result.status === "error" && !saved ? (

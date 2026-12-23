@@ -286,7 +286,6 @@ describe("action schedules", () => {
     expect(screen.queryByRole("button", { name: "Add task schedule" })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Change / })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Archive / })).toBeNull();
-    expect(screen.getByRole("link", { name: "Action schedules" })).toBeTruthy();
   });
 
   it("has no accessibility violations on the list and in the editor", async () => {

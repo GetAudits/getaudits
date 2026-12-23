@@ -1,7 +1,7 @@
 import { useCan, useHost } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from "react-router";
+import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { ACTIONS } from "./features";
 
 type Screen = {
@@ -147,19 +147,6 @@ export default function App() {
   const root = useModuleRoot();
   return (
     <>
-      {screens.length > 1 ? (
-        <nav aria-label="Configuration" className="ga-subnav">
-          {screens.map((s) => (
-            <NavLink key={s.path} to={`${root}${s.path}`} className="ga-subnav__link">
-              {s.label}
-            </NavLink>
-          ))}
-        </nav>
-      ) : screens.length === 1 ? (
-        <nav aria-label="Configuration" className="ga-visually-hidden">
-          <NavLink to={`${root}${screens[0]!.path}`}>{screens[0]!.label}</NavLink>
-        </nav>
-      ) : null}
       <Routes>
         <Route
           index

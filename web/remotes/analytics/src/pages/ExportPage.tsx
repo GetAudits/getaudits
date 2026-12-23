@@ -23,7 +23,7 @@ const TYPE_LABELS: Record<ExportType, string> = {
 const cell = (v: unknown): string => (v === null || v === undefined ? "" : String(v));
 
 /** Choose a report type, View the first 100 rows, Export the whole filter as CSV (FR-007-23, 24). */
-export function ExportPage({ root }: { root: string }) {
+export function ExportPage() {
   const { apiClient } = useHost();
   const toast = useToast();
   const canExport = useCan(ANALYTICS.export);
@@ -57,7 +57,6 @@ export function ExportPage({ root }: { root: string }) {
 
   return (
     <AnalyticsPage
-      root={root}
       title="Export"
       description="View the first 100 rows, or export every row for the filters as a CSV file (up to 50,000)."
     >

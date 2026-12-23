@@ -167,10 +167,9 @@ describe("insights (FR-007-25 to 28)", () => {
     await expectNoAxeViolations(view.container);
   });
 
-  it("opens audit insights from the Insights menu entry", async () => {
+  it("opens audit insights and moves to its locations view", async () => {
     const { user } = setup("/analytics/insights/audits");
     expect(await screen.findByText("Failed audits", { selector: "dt" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Insights" }).getAttribute("aria-current")).toBe("page");
     await user.click(screen.getByRole("link", { name: "Locations" }));
     expect(await screen.findByRole("rowheader", { name: "South" })).toBeTruthy();
   });

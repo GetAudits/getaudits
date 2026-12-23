@@ -1,18 +1,5 @@
 /* Copilot module styles: design tokens only (001 plan, UI kit). States are always written out,
    so colour is never the only signal. */
-.ga-copilot-tabs {
-  display: flex;
-  gap: var(--ga-space-3);
-  margin-block-end: var(--ga-space-3);
-  border-bottom: 1px solid var(--ga-color-border);
-}
-.ga-copilot-tabs a {
-  padding: var(--ga-space-1) 0;
-}
-.ga-copilot-tabs a[aria-current="page"] {
-  font-weight: 600;
-  border-bottom: 2px solid currentColor;
-}
 .ga-copilot {
   display: grid;
   grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);

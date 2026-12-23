@@ -187,8 +187,12 @@ export function RenewalBanner({ session }: { session: Session }) {
 export function HostShell() {
   const { session, company } = useHost();
   const { signOut } = useSession();
-  const { items: menu, activeId } = useMenu();
+  const { items: menuItems, activeId } = useMenu();
   const unread = useUnreadCount();
+  // The unread count rides on the Notifications entry, a link or a fold-open button (017).
+  const menu = unread
+    ? menuItems.map((item) => (item.id === NOTIFICATIONS_REMOTE ? { ...item, badge: <UnreadBadge count={unread} /> } : item))
+    : menuItems;
   const [menuCollapsed, setMenuCollapsed] = useState(() => readPrefs(session.userId).menuCollapsed ?? false);
   const [menuFolded, setMenuFolded] = useState(() => readPrefs(session.userId).menuFolded ?? []);
   const toggleGroup = (groupId: string) => {
@@ -239,7 +243,6 @@ export function HostShell() {
           renderLink={(item, { children, ...props }) => (
             <Link to={item.href} {...props}>
               {children}
-              {item.id === NOTIFICATIONS_REMOTE && unread ? <UnreadBadge count={unread} /> : null}
             </Link>
           )}
         />

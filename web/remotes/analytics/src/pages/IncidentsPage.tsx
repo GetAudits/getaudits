@@ -19,7 +19,7 @@ const SIZES = [25, 50, 100] as const;
 const bars = (counts: Count[]): BarDatum[] => counts.map((c) => ({ id: c.id ?? undefined, label: c.label ?? "Not set", value: c.count }));
 
 /** Incident counts by category, severity, location and classification, and the list (FR-007-19). */
-export function IncidentsPage({ root }: { root: string }) {
+export function IncidentsPage() {
   const { apiClient } = useHost();
   const { query } = useFilters();
   const options = useOptions();
@@ -61,7 +61,7 @@ export function IncidentsPage({ root }: { root: string }) {
   const chosenText = DIMENSIONS.filter((x) => picked[x]).length;
 
   return (
-    <AnalyticsPage root={root} title="Incident dashboard" description="Incidents reported on incident forms for the chosen filters.">
+    <AnalyticsPage title="Incident dashboard" description="Incidents reported on incident forms for the chosen filters.">
       <div className="an-toolbar">
         <SelectField
           label="Status"

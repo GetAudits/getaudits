@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ReactNode } from "react";
-import { Link, NavLink, Route, Routes, useLocation, useParams } from "react-router";
+import { Link, Route, Routes, useLocation, useParams } from "react-router";
 import { ACTIONS } from "./features";
 import "./forms.css";
 
@@ -35,7 +35,6 @@ function Lazy({ children }: { children: ReactNode }) {
 /** Exposed `./App`: Template builder, Checklists, the template library and the builder, under `/forms/*`. */
 export default function App() {
   const canView = useCan(ACTIONS.view);
-  const canEdit = useCan(ACTIONS.edit);
   const root = useModuleRoot();
   if (!canView) {
     return <EmptyState title="No access to checklists" description="Ask an administrator for access to checklists." />;
@@ -44,22 +43,6 @@ export default function App() {
   const templatePath = (id: string) => `${root}templates/${id}`;
   return (
     <>
-      <nav aria-label="Forms" className="ga-subnav">
-        <NavLink end to={root} className="ga-subnav__link">
-          Template builder
-        </NavLink>
-        <NavLink to={`${root}checklists`} className="ga-subnav__link">
-          Checklists
-        </NavLink>
-        <NavLink to={`${root}templates`} className="ga-subnav__link">
-          Template library
-        </NavLink>
-        {canEdit ? (
-          <NavLink to={`${root}get-started`} className="ga-subnav__link">
-            Get started
-          </NavLink>
-        ) : null}
-      </nav>
       <Routes>
         <Route
           index

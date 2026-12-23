@@ -51,7 +51,7 @@ async function remindOne(fetcher: (path: string, init: RequestInit) => Promise<R
 }
 
 /** Actions for the filters with counts, Delayed by and Resend email (FR-007-15 to 17). */
-export function ActionPlanPage({ root }: { root: string }) {
+export function ActionPlanPage() {
   const { apiClient } = useHost();
   const toast = useToast();
   const { query } = useFilters();
@@ -129,7 +129,6 @@ export function ActionPlanPage({ root }: { root: string }) {
 
   return (
     <AnalyticsPage
-      root={root}
       title="Action plan"
       description="Actions raised for the chosen filters."
       actions={

@@ -166,7 +166,6 @@
   gap: var(--ga-space-2);
   flex: 1;
 }
-.an-nav ul,
 .an-subnav ul {
   display: flex;
   flex-wrap: wrap;
@@ -175,7 +174,6 @@
   margin: 0 0 var(--ga-space-3);
   padding: 0;
 }
-.an-nav a[aria-current="page"],
 .an-subnav a[aria-current="page"] {
   font-weight: 600;
   text-decoration: none;

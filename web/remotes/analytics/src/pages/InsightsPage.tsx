@@ -249,7 +249,7 @@ export function InsightsPage({ root }: { root: string }) {
   const kind = INSIGHTS.find((i) => i.kind === raw)?.kind;
   const label = INSIGHTS.find((i) => i.kind === kind)?.label;
   return (
-    <AnalyticsPage root={root} title={label ? `${label} insights` : "Insights"}>
+    <AnalyticsPage title={label ? `${label} insights` : "Insights"}>
       <nav aria-label="Insights" className="an-subnav">
         <ul>
           {INSIGHTS.map((i) => (

@@ -8,5 +8,15 @@
     "anyFeature": [
       "feat:reports"
     ]
-  }
+  },
+  "pages": [
+    {
+      "path": "",
+      "label": "Summary reports"
+    },
+    {
+      "path": "settings",
+      "label": "Report settings"
+    }
+  ]
 }

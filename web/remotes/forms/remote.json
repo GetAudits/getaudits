@@ -4,5 +4,30 @@
   "path": "forms",
   "group": "setup",
   "icon": "form",
-  "requires": { "anyFeature": ["feat:checklists"] }
+  "requires": {
+    "anyFeature": [
+      "feat:checklists"
+    ]
+  },
+  "pages": [
+    {
+      "path": "",
+      "label": "Template builder"
+    },
+    {
+      "path": "checklists",
+      "label": "Checklists"
+    },
+    {
+      "path": "templates",
+      "label": "Template library"
+    },
+    {
+      "path": "get-started",
+      "label": "Get started",
+      "anyAction": [
+        "checklist:portal:edit"
+      ]
+    }
+  ]
 }

@@ -6,7 +6,6 @@ import { analyticsFetch } from "../api/client";
 import { ApiFailure } from "../api/errors";
 import type { CheckResult, HealthOut } from "../api/generated/analytics/types.gen";
 import { ANALYTICS } from "../features";
-import { AnalyticsNav } from "../shared/AnalyticsPage";
 import { useResource } from "../shared/useResource";
 
 /** Each status in words; colour only repeats what the words say. */
@@ -42,7 +41,7 @@ function Check({ check }: { check: CheckResult }) {
 }
 
 /** Configuration health: gaps that stop audits, actions or schedules working, each with a link to fix it (FR-009-17). */
-export function HealthPage({ root }: { root: string }) {
+export function HealthPage() {
   const { apiClient } = useHost();
   const toast = useToast();
   const full = useCan(ANALYTICS.full);
@@ -76,7 +75,6 @@ export function HealthPage({ root }: { root: string }) {
           ) : undefined
         }
       />
-      <AnalyticsNav root={root} />
       {!full ? (
         <EmptyState title="Only Full licences can see configuration health" description="Ask an administrator for access." />
       ) : result.status === "error" && !d ? (

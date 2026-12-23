@@ -1,83 +1,63 @@
 import { PageHeader } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
-import { useCan } from "@getaudits/host-contract";
-import { Link, useLocation } from "react-router";
-import { ANALYTICS } from "../features";
+import { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { FilterPanel } from "../filters/FilterPanel";
-import { useFilters } from "../filters/useFilters";
-import { pageLink } from "../home/panels";
-
-/** The analytics pages, in menu order; each link keeps the filters (FR-007-02). */
-export const PAGES: { path: string; label: string; need?: "full" }[] = [
-  { path: "", label: "Home" },
-  { path: "dashboard", label: "Dashboard" },
-  { path: "summary", label: "Summary" },
-  { path: "trends", label: "Trends" },
-  { path: "performance", label: "Performance" },
-  { path: "performance/auditors", label: "Performance analysis" },
-  { path: "actions", label: "Action plan" },
-  { path: "incidents", label: "Incidents" },
-  { path: "incidents/summary", label: "Incident summary" },
-  { path: "insights/audits", label: "Insights" },
-  { path: "search", label: "Smart search" },
-  { path: "search/answers", label: "Dynamic search" },
-  { path: "export", label: "Export" },
-  { path: "management", label: "Management view", need: "full" },
-  { path: "configuration-health", label: "Configuration health", need: "full" },
-  { path: "settings", label: "Settings", need: "full" },
-];
 
 const FILTER_KEYS = ["from", "to", "company", "checklist", "location", "locationTag", "field", "failedOnly"];
 
+/** Session storage key for the last analytics filters (017 plan A8). */
+export const FILTERS_KEY = "getaudits.analytics.filters";
+
 /** Only the filter parameters, so another page starts with its own settings. */
-function filterSearch(search: string): string {
+export function filterSearch(search: string): string {
   const all = new URLSearchParams(search);
   const out = new URLSearchParams();
   for (const key of FILTER_KEYS) for (const value of all.getAll(key)) out.append(key, value);
   return out.toString();
 }
 
-export function AnalyticsNav({ root }: { root: string }) {
-  const { pathname } = useLocation();
-  const { search } = useFilters();
-  const here = pathname.startsWith(root) ? pathname.slice(root.length).replace(/\/$/, "") : "";
-  const kept = filterSearch(search);
-  const full = useCan(ANALYTICS.full);
-  // Insights has four sub pages and the management view a drill down; their menu entry stays marked.
-  const current = here.startsWith("insights/") ? "insights/audits" : here.startsWith("management/") ? "management" : here;
-  return (
-    <nav aria-label="Analytics pages" className="an-nav">
-      <ul>
-        {PAGES.filter((p) => p.need !== "full" || full).map((p) => (
-          <li key={p.path}>
-            <Link to={pageLink(root, p.path, kept)} aria-current={current === p.path ? "page" : undefined}>
-              {p.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
+/**
+ * Keeps the analytics filters between pages now that the side menu, not a page bar, moves
+ * between them (017 FR-017-09): filters in the address are remembered for the session, and a
+ * page opened without any gets the last ones back, still in the address (FR-007-02).
+ */
+export function useKeptFilters(): void {
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const kept = filterSearch(search);
+    let saved: string | null = null;
+    try {
+      if (kept) sessionStorage.setItem(FILTERS_KEY, kept);
+      else saved = sessionStorage.getItem(FILTERS_KEY);
+    } catch {
+      return; // storage blocked: pages still work with their default filters
+    }
+    if (!kept && saved) {
+      const rest = new URLSearchParams(search);
+      for (const [key, value] of new URLSearchParams(saved)) rest.append(key, value);
+      navigate({ pathname, search: `?${rest.toString()}` }, { replace: true });
+    }
+  }, [pathname, search, navigate]);
 }
 
-/** Header, page links and the one filter bar shared by every analytics page (FR-007-01). */
+/** Header and the one filter bar shared by every analytics page (FR-007-01). */
 export function AnalyticsPage({
-  root,
   title,
   description,
   actions,
   children,
 }: {
-  root: string;
   title: string;
   description?: string;
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  useKeptFilters();
   return (
     <div className="an-page">
       <PageHeader title={title} description={description} actions={actions} />
-      <AnalyticsNav root={root} />
       <FilterPanel />
       {children}
     </div>

@@ -27,7 +27,7 @@ export function QuestionPage({ root }: { root: string }) {
   const d = result.data;
 
   return (
-    <AnalyticsPage root={root} title={d?.questionText ?? "Question"} description={d ? [d.sectionTitle, d.checklistName].filter(Boolean).join(" · ") : undefined}>
+    <AnalyticsPage title={d?.questionText ?? "Question"} description={d ? [d.sectionTitle, d.checklistName].filter(Boolean).join(" · ") : undefined}>
       <p>
         <Link to={back}>Back to the dashboard</Link>
       </p>

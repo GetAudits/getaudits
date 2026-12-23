@@ -16,7 +16,7 @@ const GROUP_LABELS: Record<(typeof GROUPS)[number], string> = { company: "Compan
 const listOf = (counts: Count[]) => (counts.length ? counts.map((c) => `${c.label ?? "Not set"}: ${c.count}`).join(", ") : "None");
 
 /** Incident counts grouped by company or location tag, with Reset (FR-007-20). */
-export function IncidentSummaryPage({ root }: { root: string }) {
+export function IncidentSummaryPage() {
   const { apiClient } = useHost();
   const { query } = useFilters();
   const options = useOptions();
@@ -40,7 +40,7 @@ export function IncidentSummaryPage({ root }: { root: string }) {
     });
 
   return (
-    <AnalyticsPage root={root} title="Incident summary" description="Incident counts by company or location tag.">
+    <AnalyticsPage title="Incident summary" description="Incident counts by company or location tag.">
       <div className="an-toolbar">
         <SelectField
           label="Group by"

@@ -858,11 +858,12 @@ jobs:
       - run: uv run python tools/check_templates.py
 
   e2e:
-    needs: [changes, platform, forms, schedules, audits, actions, reports, notifications, workflows, media, web]
-    # After the services and web: skipped ones are fine, failed or cancelled ones stop it.
+    # Beside the unit jobs, not after them (#571): it builds the whole stack itself, so it needs
+    # only the change list. The gate still waits for every job, so a unit failure still blocks.
+    needs: [changes]
     if: >-
       always() && needs.changes.outputs.e2e == 'true' && needs.changes.outputs.tested != 'true' &&
-      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+      needs.changes.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:

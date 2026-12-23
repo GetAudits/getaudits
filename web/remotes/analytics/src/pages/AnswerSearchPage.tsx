@@ -16,7 +16,7 @@ type Mode = "value" | "text";
 type Applied = { checklistId: string; sections: string[]; questionId: string; mode: Mode; term: string };
 
 /** Dynamic search: answers to one checklist, narrowed by section, question and value (FR-007-22). */
-export function AnswerSearchPage({ root }: { root: string }) {
+export function AnswerSearchPage() {
   const { apiClient } = useHost();
   const { query } = useFilters();
   const options = useOptions();
@@ -94,7 +94,7 @@ export function AnswerSearchPage({ root }: { root: string }) {
   ];
 
   return (
-    <AnalyticsPage root={root} title="Dynamic search" description="Find answers to one checklist's questions.">
+    <AnalyticsPage title="Dynamic search" description="Find answers to one checklist's questions.">
       <form onSubmit={search} className="an-conditions" aria-label="Answer search" noValidate>
         <div className="an-toolbar">
           <SelectField

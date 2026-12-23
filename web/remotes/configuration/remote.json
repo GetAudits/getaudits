@@ -4,5 +4,132 @@
   "path": "configuration",
   "group": "setup",
   "icon": "settings",
-  "requires": { "anyFeature": ["feat:companies", "feat:locations"], "licences": ["FULL"] }
+  "requires": {
+    "anyFeature": [
+      "feat:companies",
+      "feat:locations"
+    ],
+    "licences": [
+      "FULL"
+    ]
+  },
+  "pages": [
+    {
+      "path": "companies",
+      "label": "Companies",
+      "anyAction": [
+        "company:portal:view"
+      ]
+    },
+    {
+      "path": "locations",
+      "label": "Locations",
+      "anyAction": [
+        "location:portal:view"
+      ]
+    },
+    {
+      "path": "users",
+      "label": "Users",
+      "anyAction": [
+        "user:portal:view"
+      ]
+    },
+    {
+      "path": "roles",
+      "label": "Roles",
+      "anyAction": [
+        "role:portal:view"
+      ]
+    },
+    {
+      "path": "permissions",
+      "label": "Permission sets",
+      "anyAction": [
+        "policy:portal:view"
+      ]
+    },
+    {
+      "path": "departments",
+      "label": "Departments",
+      "anyAction": [
+        "department:portal:view"
+      ]
+    },
+    {
+      "path": "people-seen",
+      "label": "People seen",
+      "anyAction": [
+        "person_seen:portal:view"
+      ]
+    },
+    {
+      "path": "group-audits",
+      "label": "Group audits",
+      "anyAction": [
+        "group_audit:portal:view"
+      ]
+    },
+    {
+      "path": "custom-fields",
+      "label": "Custom fields",
+      "anyAction": [
+        "custom_field:portal:view"
+      ]
+    },
+    {
+      "path": "associations",
+      "label": "Associations",
+      "anyAction": [
+        "association:portal:view"
+      ]
+    },
+    {
+      "path": "hierarchy",
+      "label": "Location hierarchy",
+      "anyAction": [
+        "hierarchy_node:portal:view"
+      ]
+    },
+    {
+      "path": "tags",
+      "label": "Tags",
+      "anyAction": [
+        "tag:portal:view"
+      ]
+    },
+    {
+      "path": "api-keys",
+      "label": "API keys",
+      "anyAction": [
+        "api_key:portal:view"
+      ]
+    },
+    {
+      "path": "governance",
+      "label": "Governance",
+      "anyAction": [
+        "governance:portal:view"
+      ]
+    },
+    {
+      "path": "audit-trail",
+      "label": "Audit trail",
+      "anyAction": [
+        "audit_trail:portal:view"
+      ]
+    },
+    {
+      "path": "billing",
+      "label": "Billing",
+      "ownerOnly": true
+    },
+    {
+      "path": "api-reference",
+      "label": "API reference",
+      "anyAction": [
+        "api_key:portal:view"
+      ]
+    }
+  ]
 }
