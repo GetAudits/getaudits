@@ -108,4 +108,12 @@ describe("tables as cards on phones (FR-018-06)", () => {
     expect(rule).toContain(".ga-data-table--stack");
     expect(rule).toMatch(/content:\s*attr\(data-label\)/);
   });
+
+  // CodeAnt review, PR #573: the header row stays, so its sort buttons are seen and focusable;
+  // only headers without a sort button are hidden.
+  it("keeps sort buttons visible when rows are cards", () => {
+    const rule = KIT_CSS.match(/@container \(max-width: 48rem\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(rule).not.toMatch(/\.ga-table thead\s*\{/);
+    expect(rule).toMatch(/thead th:not\(:has\(\.ga-table__sort\)\)\s*\{[^}]*clip-path/);
+  });
 });

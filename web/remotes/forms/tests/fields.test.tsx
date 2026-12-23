@@ -201,18 +201,24 @@ describe("Builder panes by width (018 FR-018-14)", () => {
     expect(outlineButton.getAttribute("aria-expanded")).toBe("false");
     await user.click(outlineButton);
     expect(outlineButton.getAttribute("aria-expanded")).toBe("true");
-    const outline = screen.getByRole("complementary", { name: "Outline" });
+    // An open pane is a modal sheet on a phone, and focus moves into it (CodeAnt review, PR #573).
+    const outline = screen.getByRole("dialog", { name: "Outline" });
+    expect(outline.getAttribute("aria-modal")).toBe("true");
     expect(outline.classList.contains("is-open")).toBe(true);
+    expect(document.activeElement).toBe(within(outline).getByRole("button", { name: "Close Outline" }));
     await user.click(within(outline).getByRole("button", { name: "Close Outline" }));
+    expect(outline.getAttribute("role")).toBeNull();
     expect(outline.classList.contains("is-open")).toBe(false);
     expect(document.activeElement).toBe(outlineButton);
 
     const settingsButton = within(panes).getByRole("button", { name: "Settings" });
     await user.click(settingsButton);
-    const settings = screen.getByRole("complementary", { name: "Settings" });
+    const settings = screen.getByRole("dialog", { name: "Settings" });
     expect(settings.classList.contains("is-open")).toBe(true);
-    await user.click(within(settings).getByRole("button", { name: "Close Settings" }));
+    expect(document.activeElement).toBe(within(settings).getByRole("button", { name: "Close Settings" }));
+    await user.keyboard("{Escape}");
     expect(settings.classList.contains("is-open")).toBe(false);
+    expect(document.activeElement).toBe(settingsButton);
   });
 
   it("shows a question's settings over the canvas, open", async () => {

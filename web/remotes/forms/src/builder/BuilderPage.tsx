@@ -215,6 +215,10 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
     setPane(null);
     (which === "outline" ? outlineButton : settingsButton).current?.focus();
   };
+  // An opened sheet takes focus, on its close button (CodeAnt review, PR #573).
+  useEffect(() => {
+    if (pane) document.querySelector<HTMLElement>(`.ga-builder__${pane}.is-open .ga-side-panel__close`)?.focus();
+  }, [pane]);
   const [focusTarget, setFocusTarget] = useState<string | null>(null);
 
   // After a dialog closes (and returns focus to its opener), move focus to the question shown.
@@ -522,6 +526,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           title="Settings"
           className={pane === "settings" ? "ga-builder__settings is-open" : "ga-builder__settings"}
           onClose={pane === "settings" ? () => closePane("settings") : undefined}
+          modal={pane === "settings"}
         >
           <SelectField
             label="Checklist kind"

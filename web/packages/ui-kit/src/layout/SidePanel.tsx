@@ -10,6 +10,8 @@ export type SidePanelProps = {
   footer?: ReactNode;
   side?: "start" | "end";
   className?: string;
+  /** Shown as a sheet over the page (a phone): a modal dialog, not a side region. */
+  modal?: boolean;
 };
 
 /**
@@ -24,6 +26,7 @@ export function SidePanel({
   footer,
   side = "end",
   className,
+  modal,
 }: SidePanelProps) {
   const titleId = useId();
   if (!open) return null;
@@ -37,6 +40,8 @@ export function SidePanel({
     <aside
       className={cx("ga-side-panel", `ga-side-panel--${side}`, className)}
       aria-labelledby={titleId}
+      role={modal ? "dialog" : undefined}
+      aria-modal={modal || undefined}
       onKeyDown={onKeyDown}
     >
       <header className="ga-side-panel__header">

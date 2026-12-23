@@ -129,6 +129,10 @@ const LIST_LABELS: Record<ListKey, string> = {
 };
 const MORE_KEYS: ListKey[] = ["locationTag", "personSeen", "field"];
 
+function moreOf(d: Filters): Pick<Filters, "locationTag" | "personSeen" | "field" | "failedOnly"> {
+  return { locationTag: d.locationTag, personSeen: d.personSeen, field: d.field, failedOnly: d.failedOnly };
+}
+
 function invalidOf(d: Filters): boolean {
   if (!isIsoDate(d.from) || !isIsoDate(d.to)) return true;
   if (d.from > d.to) return true;
@@ -145,19 +149,34 @@ export function FilterPanel() {
   const { filters, apply, reset, search, today } = useFilters();
   const options = useOptions();
   const [draft, setDraft] = useState<Filters>(filters);
-  // A new address (a change, Clear all, back or forward) replaces the draft.
-  useEffect(() => setDraft(filters), [search]);
+  // A new address (a change, Clear all, back or forward) replaces the draft, except that a toolbar
+  // filter applying keeps unapplied More filter choices in the draft (the phone sheet holds both).
+  const keepMore = useRef(false);
+  useEffect(() => {
+    const keep = keepMore.current;
+    keepMore.current = false;
+    setDraft((d) => (keep ? { ...filters, ...moreOf(d) } : filters));
+  }, [search]);
   // Popovers report their close after the last change has rendered, so read the latest draft.
   const latest = useRef(draft);
   latest.current = draft;
-  const commit = () => {
-    const next = latest.current;
-    if (invalidOf(next) || JSON.stringify(next) === JSON.stringify(filters)) return;
+  const applyIfNew = (next: Filters) => {
+    if (invalidOf(next) || JSON.stringify(next) === JSON.stringify(filters)) return false;
     apply(next);
+    return true;
+  };
+  // A toolbar filter applies only the toolbar's choices; More filters wait for Apply (CodeAnt
+  // review, PR #573).
+  const commitToolbar = () => {
+    keepMore.current = applyIfNew({ ...latest.current, ...moreOf(filters) });
+  };
+  const commitAll = () => {
+    applyIfNew(latest.current);
   };
 
   const set = (key: ListKey) => (ids: string[]) => setDraft((d) => ({ ...d, [key]: ids }));
-  const badDate = !isIsoDate(filters.from) || !isIsoDate(filters.to);
+  // Any range the filters would refuse, not only a malformed one (CodeAnt review, PR #573).
+  const badDate = invalidOf(filters);
   const data = options.data;
   const locations = useMemo(
     () => (data ? data.locations.filter((l) => draft.company.length === 0 || draft.company.includes(l.companyId)) : []),
@@ -213,7 +232,7 @@ export function FilterPanel() {
         label="Analytics filters"
         chips={chips}
         onClear={reset}
-        onApply={commit}
+        onApply={commitAll}
         onClearMore={() => setDraft((d) => ({ ...d, locationTag: [], personSeen: [], field: [], failedOnly: false }))}
         moreCount={moreCount}
         more={
@@ -244,13 +263,13 @@ export function FilterPanel() {
           maxDays={MAX_DAYS}
           today={today}
           onChange={(r) => setDraft((d) => ({ ...d, ...r }))}
-          onClose={commit}
+          onClose={commitToolbar}
         />
         {data ? (
           <>
-            <MultiPick label="Company" choices={data.companies} chosen={draft.company} onChange={setCompany} onClose={commit} />
-            <MultiPick label="Checklist" choices={data.checklists} chosen={draft.checklist} onChange={set("checklist")} onClose={commit} />
-            <MultiPick label="Location" choices={locations} chosen={draft.location} onChange={set("location")} onClose={commit} />
+            <MultiPick label="Company" choices={data.companies} chosen={draft.company} onChange={setCompany} onClose={commitToolbar} />
+            <MultiPick label="Checklist" choices={data.checklists} chosen={draft.checklist} onChange={set("checklist")} onClose={commitToolbar} />
+            <MultiPick label="Location" choices={locations} chosen={draft.location} onChange={set("location")} onClose={commitToolbar} />
           </>
         ) : null}
       </FilterBar>

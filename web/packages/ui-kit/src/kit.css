@@ -1330,16 +1330,9 @@
 }
 
 @container (max-width: 48rem) {
-  .ga-data-table--stack .ga-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 
   .ga-data-table--stack .ga-table,
+  .ga-data-table--stack .ga-table thead,
   .ga-data-table--stack .ga-table tbody,
   .ga-data-table--stack .ga-table tr {
     display: block;
@@ -1379,6 +1372,30 @@
   .ga-data-table--stack .ga-table td:first-child::before,
   .ga-data-table--stack .ga-table td[colspan]::before {
     content: none;
+  }
+
+  /* The header row becomes a row of sort buttons; headers without one are hidden. */
+  .ga-data-table--stack .ga-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ga-space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .ga-data-table--stack .ga-table thead th {
+    padding: 0;
+    border: 0;
+  }
+
+  .ga-data-table--stack .ga-table thead th:not(:has(.ga-table__sort)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
