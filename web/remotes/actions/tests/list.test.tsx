@@ -57,7 +57,8 @@ describe("actions list", () => {
       .getAllByRole("columnheader")
       .map((h) => h.textContent?.replace(/[^A-Za-z. ]/g, "").trim());
     expect(headers.slice(0, 8)).toEqual(["Action no.", "Title", "Status", "Priority", "Due", "Location", "Assignees", "Raised"]);
-    const kolkata = within(table).getByRole("row", { name: /ACT-000002/ });
+    // The table shows while the rows load; wait for them (a race on slower CI machines).
+    const kolkata = await within(table).findByRole("row", { name: /ACT-000002/ });
     expect(within(kolkata).getAllByText(/14:30/).length).toBeGreaterThan(0);
     expect(within(kolkata).getByText(/Overdue/)).toBeTruthy();
     const first = within(table).getByRole("row", { name: /ACT-000001/ });

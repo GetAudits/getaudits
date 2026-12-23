@@ -307,6 +307,10 @@ export type DateTimeQuestion = {
      */
     defaultComments?: Array<string>;
     /**
+     * Enabled
+     */
+    enabled?: boolean;
+    /**
      * Help
      */
     help?: string;
@@ -322,10 +326,15 @@ export type DateTimeQuestion = {
      * Mode
      */
     mode?: 'date' | 'datetime' | 'time';
+    picture?: Picture | null;
     /**
      * Required
      */
     required?: boolean;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -389,11 +398,19 @@ export type DraftOut = {
  * DropdownQuestion
  */
 export type DropdownQuestion = {
+    /**
+     * Actionrequired
+     */
+    actionRequired?: boolean;
     condition?: Condition | null;
     /**
      * Defaultcomments
      */
     defaultComments?: Array<string>;
+    /**
+     * Enabled
+     */
+    enabled?: boolean;
     /**
      * Help
      */
@@ -410,14 +427,20 @@ export type DropdownQuestion = {
      * Links
      */
     links?: Array<Link>;
+    notifyOnFail?: NotifyOnFail;
     /**
      * Options
      */
     options?: Array<Option>;
+    picture?: Picture | null;
     /**
      * Required
      */
     required?: boolean;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -438,6 +461,10 @@ export type EmailQuestion = {
      */
     defaultComments?: Array<string>;
     /**
+     * Enabled
+     */
+    enabled?: boolean;
+    /**
      * Help
      */
     help?: string;
@@ -449,6 +476,7 @@ export type EmailQuestion = {
      * Links
      */
     links?: Array<Link>;
+    picture?: Picture | null;
     /**
      * Placeholder
      */
@@ -457,6 +485,10 @@ export type EmailQuestion = {
      * Required
      */
     required?: boolean;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -660,11 +692,19 @@ export type MessageOut = {
  * MultipleChoiceQuestion
  */
 export type MultipleChoiceQuestion = {
+    /**
+     * Actionrequired
+     */
+    actionRequired?: boolean;
     condition?: Condition | null;
     /**
      * Defaultcomments
      */
     defaultComments?: Array<string>;
+    /**
+     * Enabled
+     */
+    enabled?: boolean;
     /**
      * Help
      */
@@ -685,14 +725,20 @@ export type MultipleChoiceQuestion = {
      * Minselections
      */
     minSelections?: number;
+    notifyOnFail?: NotifyOnFail;
     /**
      * Options
      */
     options?: Array<Option>;
+    picture?: Picture | null;
     /**
      * Required
      */
     required?: boolean;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -701,6 +747,22 @@ export type MultipleChoiceQuestion = {
      * Type
      */
     type: 'multiple-choice';
+};
+
+/**
+ * NotifyOnFail
+ *
+ * Who is emailed when the question is answered with a failed answer (019 FR-019-06).
+ */
+export type NotifyOnFail = {
+    /**
+     * Roleids
+     */
+    roleIds?: Array<string>;
+    /**
+     * Userids
+     */
+    userIds?: Array<string>;
 };
 
 /**
@@ -716,6 +778,10 @@ export type NumberQuestion = {
      * Defaultcomments
      */
     defaultComments?: Array<string>;
+    /**
+     * Enabled
+     */
+    enabled?: boolean;
     /**
      * Format
      */
@@ -740,10 +806,15 @@ export type NumberQuestion = {
      * Min
      */
     min?: number | null;
+    picture?: Picture | null;
     /**
      * Required
      */
     required?: boolean;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -850,6 +921,10 @@ export type PhoneQuestion = {
      */
     defaultComments?: Array<string>;
     /**
+     * Enabled
+     */
+    enabled?: boolean;
+    /**
      * Help
      */
     help?: string;
@@ -861,6 +936,7 @@ export type PhoneQuestion = {
      * Links
      */
     links?: Array<Link>;
+    picture?: Picture | null;
     /**
      * Placeholder
      */
@@ -869,6 +945,10 @@ export type PhoneQuestion = {
      * Required
      */
     required?: boolean;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -880,6 +960,26 @@ export type PhoneQuestion = {
 };
 
 /**
+ * Picture
+ *
+ * A reference picture shown with the question (019 FR-019-05, plan A3).
+ */
+export type Picture = {
+    /**
+     * Contenttype
+     */
+    contentType: 'image/png' | 'image/jpeg' | 'image/webp';
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * RatingQuestion
  */
 export type RatingQuestion = {
@@ -888,6 +988,10 @@ export type RatingQuestion = {
      * Defaultcomments
      */
     defaultComments?: Array<string>;
+    /**
+     * Enabled
+     */
+    enabled?: boolean;
     /**
      * Help
      */
@@ -904,6 +1008,7 @@ export type RatingQuestion = {
      * Links
      */
     links?: Array<Link>;
+    picture?: Picture | null;
     /**
      * Required
      */
@@ -916,6 +1021,10 @@ export type RatingQuestion = {
      * Style
      */
     style?: 'stars' | 'faces' | 'thumbs' | 'numeric' | 'hearts';
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -956,6 +1065,10 @@ export type Section = {
  * SingleChoiceQuestion
  */
 export type SingleChoiceQuestion = {
+    /**
+     * Actionrequired
+     */
+    actionRequired?: boolean;
     condition?: Condition | null;
     /**
      * Defaultcomments
@@ -965,6 +1078,10 @@ export type SingleChoiceQuestion = {
      * Display
      */
     display?: 'button' | 'radio';
+    /**
+     * Enabled
+     */
+    enabled?: boolean;
     /**
      * Help
      */
@@ -981,14 +1098,20 @@ export type SingleChoiceQuestion = {
      * Links
      */
     links?: Array<Link>;
+    notifyOnFail?: NotifyOnFail;
     /**
      * Options
      */
     options?: Array<Option>;
+    picture?: Picture | null;
     /**
      * Required
      */
     required?: boolean;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -1013,6 +1136,10 @@ export type SliderQuestion = {
      */
     defaultComments?: Array<string>;
     /**
+     * Enabled
+     */
+    enabled?: boolean;
+    /**
      * Help
      */
     help?: string;
@@ -1032,6 +1159,7 @@ export type SliderQuestion = {
      * Min
      */
     min?: number;
+    picture?: Picture | null;
     /**
      * Required
      */
@@ -1040,6 +1168,10 @@ export type SliderQuestion = {
      * Step
      */
     step?: number;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
@@ -1090,6 +1222,10 @@ export type TextQuestion = {
      */
     defaultText?: string;
     /**
+     * Enabled
+     */
+    enabled?: boolean;
+    /**
      * Format
      */
     format?: 'short' | 'long';
@@ -1109,10 +1245,15 @@ export type TextQuestion = {
      * Maxlength
      */
     maxLength?: number;
+    picture?: Picture | null;
     /**
      * Required
      */
     required?: boolean;
+    /**
+     * Tagids
+     */
+    tagIds?: Array<string>;
     /**
      * Text
      */
