@@ -143,3 +143,36 @@ describe("analytics home", () => {
     expect(screen.getByText("No access to analytics")).toBeTruthy();
   });
 });
+
+describe("composed home (016 T4)", () => {
+  // AC-016-03: four figure tiles first, each panel's link in its header, and a trend with no
+  // completed audits says so instead of drawing empty axes.
+  it("leads with four figure tiles and puts each panel's link in its header", async () => {
+    const { view } = setup();
+    await screen.findByRole("heading", { level: 2, name: "Top failures" });
+    const tiles = screen.getAllByRole("group").filter((g) => g.classList.contains("ga-stat"));
+    expect(tiles.map((t) => t.querySelector(".ga-stat__label")?.textContent)).toEqual([
+      "Audits completed",
+      "Average score",
+      "In progress",
+      "Missed",
+    ]);
+    expect(within(tiles[0]!).getByText("10")).toBeTruthy();
+    expect(within(tiles[0]!).getByText("+2% against the previous period")).toBeTruthy();
+    expect(tiles[1]!.querySelector(".ga-stat__value")?.textContent).toBe("82.5%");
+    expect(within(tiles[1]!).getByText("+2.5 points")).toBeTruthy();
+    expect(tiles[1]!.querySelector(".ga-instrument")).toBeTruthy();
+    const trend = screen.getByRole("region", { name: "Score trend" });
+    const head = trend.querySelector(".ga-card__head") as HTMLElement;
+    expect(within(head).getByRole("link", { name: "Open trends" })).toBeTruthy();
+    await expectNoAxeViolations(view.container);
+  });
+
+  it("says when the period has no completed audits instead of drawing empty axes", async () => {
+    const empty = homeModel({ scoreTrend: [{ month: "2027-01-01", averageScore: null, completed: 0 }] });
+    setup("/analytics/", fakeAnalytics({ home: () => new Response(JSON.stringify(empty), { status: 200 }) }));
+    const trend = await screen.findByRole("region", { name: "Score trend" });
+    expect(within(trend).getAllByText("No completed audits in this period.").length).toBeGreaterThan(0);
+    expect(trend.querySelector("svg.ga-line-chart__svg")).toBeNull();
+  });
+});

@@ -1,4 +1,4 @@
-import { BarChart, DateTimeText, EmptyState, LineChart } from "@getaudits/ui-kit";
+import { BarChart, Card, DateTimeText, EmptyState, LineChart, Stat } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { HomeOut } from "../api/generated/analytics/types.gen";
@@ -37,6 +37,40 @@ export function pageLink(root: string, path: string, search: string, extra: Reco
 
 type PanelProps = { home: HomeOut; root: string; search: string };
 
+const NO_COMPLETED = "No completed audits in this period.";
+
+/** Each panel's one link, shown in its card header (016 FR-016-06); same targets as 007. */
+const PANEL_LINKS: Record<string, (p: PanelProps) => { to: string; label: string }> = {
+  my_actions: () => ({ to: "/actions/mine", label: "All my actions" }),
+  audits_summary: ({ root, search }) => ({ to: pageLink(root, "summary", search), label: "Open the summary" }),
+  score_summary: ({ root, search }) => ({ to: pageLink(root, "performance", search), label: "Open performance" }),
+  score_trend: ({ root, search }) => ({ to: pageLink(root, "trends", search), label: "Open trends" }),
+  checklist_scores: ({ root, search }) => ({ to: pageLink(root, "summary", search, { groupBy: "checklist" }), label: "Scores by checklist" }),
+  locations_attention: ({ root, search }) => ({ to: pageLink(root, "summary", search, { groupBy: "location" }), label: "Scores by location" }),
+  top_failures: ({ root, search }) => ({ to: pageLink(root, "dashboard", search, { failedOnly: "true" }), label: "Open the dashboard, failed answers" }),
+};
+
+/** "+12% against the previous period" for the completed tile; null means nothing to compare. */
+function percentChange(value: number | null | undefined): string {
+  if (value === null || value === undefined) return "No earlier data";
+  if (value === 0) return "No change";
+  return `${value > 0 ? "+" : ""}${value}% against the previous period`;
+}
+
+/** The figure tiles that open Home (016 FR-016-08), from the data it already loads. */
+export function HomeFigures({ home }: { home: HomeOut }) {
+  const { current, completedChange } = home.auditsSummary;
+  const s = home.scoreSummary;
+  return (
+    <div className="ga-stats">
+      <Stat label="Audits completed" value={current.completed} change={percentChange(completedChange)} />
+      <Stat label="Average score" value={pct(s.averageScore)} change={change(s.change, "points")} score={s.averageScore ?? null} />
+      <Stat label="In progress" value={current.inProgress} />
+      <Stat label="Missed" value={current.missed ?? "Not available"} />
+    </div>
+  );
+}
+
 function Figures({ items }: { items: [string, ReactNode][] }) {
   return (
     <dl className="an-figures">
@@ -47,14 +81,6 @@ function Figures({ items }: { items: [string, ReactNode][] }) {
         </div>
       ))}
     </dl>
-  );
-}
-
-function More({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <p className="an-panel__more">
-      <Link to={to}>{children}</Link>
-    </p>
   );
 }
 
@@ -105,12 +131,11 @@ function MyActions({ home }: PanelProps) {
       ) : (
         <p>You have no open actions.</p>
       )}
-      <More to="/actions/mine">All my actions</More>
     </>
   );
 }
 
-function AuditsSummary({ home, root, search }: PanelProps) {
+function AuditsSummary({ home }: PanelProps) {
   const { current, completedChange } = home.auditsSummary;
   const count = (v: number | null | undefined) => (v === null || v === undefined ? "Not available" : String(v));
   return (
@@ -124,12 +149,11 @@ function AuditsSummary({ home, root, search }: PanelProps) {
           ["Scheduled", count(current.scheduled)],
         ]}
       />
-      <More to={pageLink(root, "summary", search)}>Open the summary</More>
     </>
   );
 }
 
-function ScoreSummary({ home, root, search }: PanelProps) {
+function ScoreSummary({ home }: PanelProps) {
   const s = home.scoreSummary;
   return (
     <>
@@ -142,12 +166,11 @@ function ScoreSummary({ home, root, search }: PanelProps) {
           ["Locations not audited", s.locationsNotAudited ?? "Not available"],
         ]}
       />
-      <More to={pageLink(root, "performance", search)}>Open performance</More>
     </>
   );
 }
 
-function ScoreTrend({ home, root, search }: PanelProps) {
+function ScoreTrend({ home }: PanelProps) {
   const points = home.scoreTrend;
   return (
     <>
@@ -156,19 +179,20 @@ function ScoreTrend({ home, root, search }: PanelProps) {
         periodHeader="Month"
         labels={points.map((p) => p.month.slice(0, 7))}
         series={[{ name: "Average %", points: points.map((p) => p.averageScore) }]}
+        emptyText={NO_COMPLETED}
       />
       <BarChart
         title="Completed audits by month"
         labelHeader="Month"
         valueLabel="Completed"
-        data={points.map((p) => ({ label: p.month.slice(0, 7), value: p.completed }))}
+        data={points.some((p) => p.completed > 0) ? points.map((p) => ({ label: p.month.slice(0, 7), value: p.completed })) : []}
+        emptyText={NO_COMPLETED}
       />
-      <More to={pageLink(root, "trends", search)}>Open trends</More>
     </>
   );
 }
 
-function ChecklistScores({ home, root, search }: PanelProps) {
+function ChecklistScores({ home }: PanelProps) {
   return (
     <>
       <BarChart
@@ -178,12 +202,11 @@ function ChecklistScores({ home, root, search }: PanelProps) {
         max={100}
         data={home.checklistScores.map((c) => ({ id: c.checklistId, label: c.checklistName ?? "Checklist", value: c.averageScore }))}
       />
-      <More to={pageLink(root, "summary", search, { groupBy: "checklist" })}>Scores by checklist</More>
     </>
   );
 }
 
-function LocationsAttention({ home, root, search }: PanelProps) {
+function LocationsAttention({ home }: PanelProps) {
   return (
     <>
       <BarChart
@@ -193,12 +216,11 @@ function LocationsAttention({ home, root, search }: PanelProps) {
         max={100}
         data={home.locationsAttention.map((l) => ({ id: l.locationId, label: l.locationName ?? "Location", value: l.averageScore }))}
       />
-      <More to={pageLink(root, "summary", search, { groupBy: "location" })}>Scores by location</More>
     </>
   );
 }
 
-function TopFailures({ home, root, search }: PanelProps) {
+function TopFailures({ home }: PanelProps) {
   if (!home.topFailures.length) return <p>No failed answers in this period.</p>;
   return (
     <>
@@ -225,7 +247,6 @@ function TopFailures({ home, root, search }: PanelProps) {
           ))}
         </tbody>
       </table>
-      <More to={pageLink(root, "dashboard", search, { failedOnly: "true" })}>Open the dashboard, failed answers</More>
     </>
   );
 }
@@ -244,13 +265,10 @@ const PANELS: Record<string, (props: PanelProps) => ReactNode> = {
 
 export function Panel({ id, ...props }: PanelProps & { id: string }) {
   const Body = PANELS[id];
-  const headingId = `an-panel-${id}`;
+  const link = PANEL_LINKS[id]?.(props);
   return (
-    <section className="an-panel" aria-labelledby={headingId}>
-      <h2 id={headingId} className="an-panel__title">
-        {titleOf(id)}
-      </h2>
+    <Card title={titleOf(id)} className="an-panel" action={link ? <Link to={link.to}>{link.label}</Link> : undefined}>
       {Body ? <Body {...props} /> : <EmptyState title="This panel is not available" />}
-    </section>
+    </Card>
   );
 }

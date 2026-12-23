@@ -104,22 +104,10 @@
 }
 .an-panels {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: var(--ga-space-4);
-  margin-top: var(--ga-space-4);
-}
-.an-panel {
-  border: 1px solid var(--ga-color-border);
-  border-radius: 4px;
-  padding: var(--ga-space-3);
-  background: var(--ga-color-surface-raised);
-}
-.an-panel__title {
-  font-size: 1.1rem;
-  margin: 0 0 var(--ga-space-2);
-}
-.an-panel__more {
-  margin: var(--ga-space-2) 0 0;
+  /* Cards keep to their own height (016 FR-016-09). */
+  align-items: start;
 }
 .an-figures {
   display: grid;

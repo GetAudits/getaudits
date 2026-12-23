@@ -7,7 +7,7 @@ import type { HomeOut, LayoutOut } from "../api/generated/analytics/types.gen";
 import { FilterPanel } from "../filters/FilterPanel";
 import { useFilters } from "../filters/useFilters";
 import { useResource } from "../shared/useResource";
-import { Panel, titleOf } from "./panels";
+import { HomeFigures, Panel, titleOf } from "./panels";
 
 const SERVICE_NAMES: Record<string, string> = { schedules: "Schedules", actions: "Actions", platform: "Locations" };
 
@@ -165,10 +165,13 @@ export function HomePage({ root }: { root: string }) {
       {!home.data || !layout ? (
         home.status === "loading" || loaded.status === "loading" ? <Spinner label="Loading home" /> : null
       ) : (
-        <div className="an-panels" aria-busy={home.status === "loading"}>
+        <div aria-busy={home.status === "loading"}>
+          <HomeFigures home={home.data} />
+          <div className="an-panels">
           {layout.visible.map((id) => (
             <Panel key={id} id={id} home={home.data!} root={root} search={search} />
           ))}
+          </div>
         </div>
       )}
       {customising && layout ? <Customise layout={layout} onClose={() => setCustomising(false)} onSaved={setLayout} /> : null}
