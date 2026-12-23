@@ -230,7 +230,7 @@ for (const width of [390, 820, 1280, 1920]) {
     await page.setViewportSize({ width, height: width < 960 ? 844 : 900 });
     await page.goto("/login");
     await expect(page.getByRole("region", { name: "Sign in to GetAudits" })).toBeVisible();
-    const points = page.getByRole("complementary", { name: "About GetAudits" }).getByText("Act on what fails");
+    const points = page.getByRole("complementary", { name: "About GetAudits" }).getByText("Act on what fails", { exact: true });
     if (width >= 960) await expect(points).toBeVisible();
     else await expect(points).toBeHidden();
     for (const theme of ["light", "dark"] as const) {
