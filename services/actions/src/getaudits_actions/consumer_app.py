@@ -209,8 +209,14 @@ def make_handlers(transport: Transport | None) -> dict[str, Handler]:
         configuration = await matching.applying_configuration(
             cur, data["checklist_id"], list(data.get("department_ids", []))
         )
-        if configuration is None or configuration["apply_mode"] != "on_failure":
+        if configuration is None:
             return
+        if configuration["apply_mode"] != "on_failure":
+            # 019 FR-019-06: a question marked action required raises even when the
+            # configuration raises by hand; the configuration still routes it (plan A5).
+            failed = [q for q in failed if q.get("action_required")]
+            if not failed:
+                return
         place = Place(
             company_id=data["company_id"],
             company_name=data["company_name"],
