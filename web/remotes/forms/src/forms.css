@@ -520,3 +520,162 @@
 .ga-forms-ai-problem {
   color: var(--ga-color-danger-text);
 }
+
+/* Get started (018 FR-018-12): three choice cards, then two quiet links. */
+.ga-forms-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--ga-space-4);
+  margin-bottom: var(--ga-space-4);
+}
+
+.ga-forms-choice {
+  display: grid;
+  gap: var(--ga-space-2);
+  padding: var(--ga-space-5, var(--ga-space-4));
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius-lg);
+  background: var(--ga-color-surface-raised);
+  color: var(--ga-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--ga-motion-fast) var(--ga-ease-out);
+}
+
+.ga-forms-choice:hover {
+  border-color: var(--ga-color-border-strong);
+}
+
+.ga-forms-choice[aria-pressed="true"] {
+  border-color: var(--ga-color-accent);
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
+}
+
+.ga-forms-choice__title {
+  font-family: var(--ga-font-family-display);
+  font-size: var(--ga-font-size-lg);
+  font-weight: 600;
+}
+
+.ga-forms-choice__text {
+  color: inherit;
+  font-size: var(--ga-font-size-sm);
+  opacity: 0.85;
+}
+
+.ga-forms-choice-links {
+  display: flex;
+  gap: var(--ga-space-5, var(--ga-space-4));
+  margin: 0 0 var(--ga-space-6);
+}
+
+.ga-forms-choice-links a[aria-current="page"] {
+  font-weight: 600;
+}
+
+/* Industry chips: one row that wraps on wide screens and scrolls sideways on a phone. */
+.ga-forms-industries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+  margin-bottom: var(--ga-space-5, var(--ga-space-4));
+}
+
+.ga-forms-industry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--ga-space-3);
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius-full);
+  background: var(--ga-color-surface);
+  color: var(--ga-color-text);
+  font: inherit;
+  font-size: var(--ga-font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ga-forms-industry[aria-pressed="true"] {
+  border-color: var(--ga-color-accent);
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
+  font-weight: 600;
+}
+
+.ga-forms-industry__count {
+  color: inherit;
+  font-variant-numeric: var(--ga-font-numeric);
+  opacity: 0.75;
+}
+
+@media (max-width: 48rem) {
+  .ga-forms-industries {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+}
+
+/* Template page (018 FR-018-13): preview beside a summary that stays in view. */
+.ga-forms-template {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-areas: "main summary";
+  gap: var(--ga-space-6);
+  align-items: start;
+}
+
+.ga-forms-template__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.ga-forms-template__summary {
+  grid-area: summary;
+  position: sticky;
+  top: var(--ga-space-6);
+  display: grid;
+  gap: var(--ga-space-3);
+  padding: var(--ga-space-5);
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius-lg);
+  background: var(--ga-color-surface-raised);
+}
+
+.ga-forms-template__summary p {
+  margin: 0;
+}
+
+@media (max-width: 64rem) {
+  .ga-forms-template {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "summary" "main";
+  }
+
+  .ga-forms-template__summary {
+    position: static;
+  }
+}
+
+@media (max-width: 48rem) {
+  .ga-forms-template__action {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: var(--ga-space-3) var(--ga-space-4) calc(var(--ga-space-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--ga-color-border);
+    background: var(--ga-color-surface-raised);
+  }
+
+  .ga-forms-template__action .ga-button {
+    width: 100%;
+  }
+
+  .ga-forms-template {
+    padding-bottom: 5rem;
+  }
+}

@@ -130,10 +130,14 @@ function setup(opts: { start?: string; features?: Record<string, string[]>; indu
 const lastList = (calls: Call[]) => calls.filter((c) => c.path === "/api/forms/library/templates").at(-1)!.query;
 
 describe("Get started", () => {
-  it("shows the five tabs and asks the owner for the industry first (FR-008-01, 04)", async () => {
+  it("shows three choice cards and two links, and asks the owner for the industry first (FR-008-01, 04; AC-018-05)", async () => {
     const { f, user, view } = setup();
-    const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["Start from template", "Start from scratch", "Build it for me", "Request a template", "Learn"]);
+    const ways = screen.getByRole("group", { name: "Ways to get started" });
+    const cards = within(ways).getAllByRole("button");
+    expect(cards.map((c) => c.querySelector(".ga-forms-choice__title")?.textContent)).toEqual(["Start from a template", "Start from scratch", "Build it for me"]);
+    expect(cards[0]!.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("link", { name: "Request a template" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Learn" })).toBeTruthy();
     const step = await screen.findByRole("form", { name: "Select your industry" });
     await expectNoAxeViolations(view.container);
     await screen.findByRole("option", { name: "Construction" });
@@ -146,7 +150,7 @@ describe("Get started", () => {
     expect(lastList(f.calls).get("industry")).toBe("construction");
     expect(screen.queryByRole("article", { name: "Shop floor" })).toBeNull();
     // All industries is one choice away (AC-008-02).
-    await user.selectOptions(screen.getByLabelText("Industry"), "");
+    await user.click(within(screen.getByRole("group", { name: "Industry" })).getByRole("button", { name: "All industries" }));
     await screen.findByRole("article", { name: "Shop floor" });
     await expectNoAxeViolations(view.container);
   });

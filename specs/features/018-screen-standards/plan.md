@@ -49,7 +49,7 @@ No service changes.
 | A8 | Analytics filters apply on popover close by writing the address (FR-007-02 kept); the draft and Apply and Reset in `FilterPanel` are removed; More filters keeps a draft until its Apply. | Decided |
 | A9 | Dashboard figures: completed, average score (with `Instrument`), failed answers, in progress when returned; from `/summary` with the page's filters, loaded in parallel with the table. | Decided |
 | A10 | Trends' chart or table choice is kept in the address as `view=table`, so a reload keeps it (AC-018-04). | Decided |
-| A11 | Get started: the three choice cards replace the tabs; Request a template and Learn become links; template cards show `questionCount` from the template list read. If the read lacks a count, T4 stops and records it (no API change in 018). | Pending (confirm in T4) |
+| A11 | Get started: the three choice cards replace the tabs; Request a template and Learn become links; template cards show `questionCount` from the template list read. If the read lacks a count, T4 stops and records it (no API change in 018). | Decided (T4: the list read has `questionCount`) |
 | A12 | Builder: `FieldDialog`'s form body is extracted into `QuestionSettings` and rendered in the properties panel; each change goes through the existing `useDraft` edit path. The dialog is kept only for adding a new question. | Decided |
 | A13 | Builder widths: three panes from 64rem; outline and canvas from 48rem with settings in a `SidePanel`; below 48rem the canvas with Outline and Settings buttons opening sheets. Done with container queries on `.ga-builder`. | Decided |
 | A14 | Visual widths 360, 390, 820, 1280 and 1920 for the screens this feature touches; other screens keep their widths until their own feature. | Decided |

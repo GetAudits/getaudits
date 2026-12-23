@@ -9,7 +9,6 @@ import { createChecklist } from "../library/checklistsApi";
 import { ChecklistDetailsDialog } from "../library/ChecklistDetailsDialog";
 import { TemplateLibraryPage } from "../library/TemplateLibraryPage";
 import { listIndustries, type IndustryOut } from "../library/templatesApi";
-import { Tabs } from "../shared/Choice";
 import { useLookups } from "../shared/useLookups";
 import { getGetStarted, putGetStarted, type GetStartedIn, type GetStartedOut, type SendDeps } from "./getStartedApi";
 import { LearnList } from "./learn";
@@ -17,13 +16,18 @@ import { BuildForm, TemplateRequestForm } from "./RequestForms";
 
 export type TabId = "template" | "scratch" | "build" | "request" | "learn";
 
-const TABS: { value: TabId; label: string }[] = [
-  { value: "template", label: "Start from template" },
-  { value: "scratch", label: "Start from scratch" },
-  { value: "build", label: "Build it for me" },
+/** The three ways to a first checklist, as choice cards (018 FR-018-12). */
+const CHOICES: { value: TabId; label: string; description: string }[] = [
+  { value: "template", label: "Start from a template", description: "Pick a ready made checklist for your industry and make it your own." },
+  { value: "scratch", label: "Start from scratch", description: "Add your own pages, sections and questions in the builder." },
+  { value: "build", label: "Build it for me", description: "Send us your paper or spreadsheet checklist and we build it." },
+];
+/** The two quieter ways, as links below the cards. */
+const LINKS: { value: TabId; label: string }[] = [
   { value: "request", label: "Request a template" },
   { value: "learn", label: "Learn" },
 ];
+const ALL: TabId[] = ["template", "scratch", "build", "request", "learn"];
 
 type Props = {
   root: string;
@@ -46,7 +50,7 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
   const navigate = useNavigate();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const tab = (TABS.find((t) => t.value === params.get("tab"))?.value ?? "template") as TabId;
+  const tab = (ALL.find((t) => t === params.get("tab")) ?? "template") as TabId;
   const [state, setState] = useState<GetStartedOut | null>(null);
   const [stateError, setStateError] = useState<ApiProblem | null>(null);
   const [industries, setIndustries] = useState<IndustryOut[]>([]);
@@ -99,7 +103,31 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
           </>
         }
       />
-      <Tabs label="Ways to get started" value={tab} options={TABS} onChange={choose}>
+      <div className="ga-forms-choices" role="group" aria-label="Ways to get started">
+        {CHOICES.map((c) => (
+          <button
+            key={c.value}
+            type="button"
+            className="ga-forms-choice"
+            aria-pressed={tab === c.value}
+            aria-describedby={`ga-forms-choice-${c.value}`}
+            onClick={() => choose(c.value)}
+          >
+            <span className="ga-forms-choice__title">{c.label}</span>
+            <span id={`ga-forms-choice-${c.value}`} className="ga-forms-choice__text">
+              {c.description}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="ga-forms-choice-links">
+        {LINKS.map((l) => (
+          <Link key={l.value} to={`?tab=${l.value}`} replace aria-current={tab === l.value ? "page" : undefined}>
+            {l.label}
+          </Link>
+        ))}
+      </p>
+      <section className="ga-forms-choice-panel" aria-label={[...CHOICES, ...LINKS].find((c) => c.value === tab)?.label}>
         {tab === "template" ? (
           stateError ? (
             <ErrorPanel title="Could not load your settings" message={stateError.message} onRetry={() => setAttempt((a) => a + 1)} />
@@ -138,7 +166,7 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
         ) : (
           <LearnList guidePath={(id) => `${root}get-started/learn/${id}`} />
         )}
-      </Tabs>
+      </section>
     </>
   );
 }
