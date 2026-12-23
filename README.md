@@ -411,3 +411,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 015 | [The Brief and the Statement](specs/features/015-brief-and-statement/spec.md) | Implement | Approved by merge | 005 to 007, 014 |
 | 016 | [Composed screens: header, Home and Brief](specs/features/016-composed-screens/spec.md) | Implement | Approved by merge | 007, 014, 015 |
 | 017 | [Menu navigation: every page in the side menu, clean screens](specs/features/017-menu-navigation/spec.md) | Implement | Approved by merge | 001, 014, 016 |
+| 018 | [Screen standards: GetAudits' own page patterns, on every device](specs/features/018-screen-standards/spec.md) | Plan | Approved by merge | 014, 016, 017 |
