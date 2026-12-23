@@ -721,6 +721,20 @@ export type CategoryOut = {
 };
 
 /**
+ * ChecklistPicksOut
+ */
+export type ChecklistPicksOut = {
+    /**
+     * Roles
+     */
+    roles: Array<Named>;
+    /**
+     * Users
+     */
+    users: Array<Named>;
+};
+
+/**
  * CheckoutIn
  */
 export type CheckoutIn = {
@@ -4318,6 +4332,22 @@ export type WebhookApiPlatformBillingWebhookPostResponses = {
      */
     200: unknown;
 };
+
+export type ChecklistPicksApiPlatformChecklistPicksGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/checklist-picks';
+};
+
+export type ChecklistPicksApiPlatformChecklistPicksGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChecklistPicksOut;
+};
+
+export type ChecklistPicksApiPlatformChecklistPicksGetResponse = ChecklistPicksApiPlatformChecklistPicksGetResponses[keyof ChecklistPicksApiPlatformChecklistPicksGetResponses];
 
 export type ListCompaniesApiPlatformCompaniesGetData = {
     body?: never;
