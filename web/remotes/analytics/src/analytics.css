@@ -50,8 +50,8 @@
 }
 .an-pick__summary[data-active="true"] {
   border-color: var(--ga-color-accent);
-  background: var(--ga-color-sidebar-active-bg);
-  color: var(--ga-color-sidebar-active-text);
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
 }
 .an-pick__summary:focus-visible {
   outline: 2px solid var(--ga-color-focus);

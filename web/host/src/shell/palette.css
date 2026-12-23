@@ -32,8 +32,8 @@
 }
 
 .ga-palette__option[aria-selected="true"] {
-  background: var(--ga-color-sidebar-active-bg);
-  color: var(--ga-color-sidebar-active-text);
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
   box-shadow: inset 2px 0 0 var(--ga-color-accent);
 }
 

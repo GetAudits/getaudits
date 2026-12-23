@@ -234,7 +234,7 @@
 .ga-theme .ga-sidebar__link:hover,
 .ga-sidebar__collapse:hover {
   background: var(--ga-color-sidebar-hover);
-  color: var(--ga-color-sidebar-active-text);
+  color: var(--ga-color-selected-text);
 }
 
 .ga-theme .ga-sidebar__link--active,
@@ -270,7 +270,7 @@
 }
 
 .ga-theme .ga-sidebar__module--current {
-  color: var(--ga-color-sidebar-active-text);
+  color: var(--ga-color-selected-text);
   font-weight: var(--ga-font-weight-strong);
 }
 
@@ -1132,8 +1132,8 @@
 
 .ga-filter-button__trigger[data-active="true"] {
   border-color: var(--ga-color-accent);
-  background: var(--ga-color-sidebar-active-bg);
-  color: var(--ga-color-sidebar-active-text);
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
 }
 
 .ga-filter-button__trigger:focus-visible,
@@ -1234,7 +1234,7 @@
 }
 
 .ga-filter-chip__remove:hover {
-  background: var(--ga-color-sidebar-active-bg);
+  background: var(--ga-color-selected-bg);
   color: var(--ga-color-text);
 }
 
@@ -1413,7 +1413,7 @@
 }
 
 .ga-tree__item--selected {
-  background: var(--ga-color-sidebar-active-bg);
+  background: var(--ga-color-selected-bg);
 }
 
 .ga-tree__twisty {
@@ -1631,8 +1631,8 @@
 }
 
 .ga-tab[aria-selected="true"] .ga-tab__count {
-  background: var(--ga-color-sidebar-active-bg);
-  color: var(--ga-color-sidebar-active-text);
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
 }
 
 /* Segmented: two to four views of the same data. */

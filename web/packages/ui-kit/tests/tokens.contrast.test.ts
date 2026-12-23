@@ -20,6 +20,10 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--ga-color-sidebar-text", "--ga-color-sidebar-hover"],
   ["--ga-color-sidebar-muted", "--ga-color-sidebar-bg"],
   ["--ga-color-sidebar-active-text", "--ga-color-sidebar-active-bg"],
+  // Selected rows, active filters and the palette highlight (017 fix): text, muted labels, links.
+  ["--ga-color-selected-text", "--ga-color-selected-bg"],
+  ["--ga-color-text", "--ga-color-selected-bg"],
+  ["--ga-color-text-muted", "--ga-color-selected-bg"],
   ["--ga-color-text", "--ga-color-row-hover"],
   ["--ga-color-link", "--ga-color-row-hover"],
   // 014: brass text, and text on raised cards and the active menu item.
