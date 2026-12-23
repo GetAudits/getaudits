@@ -88,6 +88,27 @@
         "title": "ActionInsights",
         "type": "object"
       },
+      "ActionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MyAction"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ActionList",
+        "type": "object"
+      },
       "ActionPlanOut": {
         "properties": {
           "counts": {
@@ -854,6 +875,67 @@
         "title": "BenchmarkingOut",
         "type": "object"
       },
+      "BriefOut": {
+        "properties": {
+          "actions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drafts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "previousPeriod": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "unavailable": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unavailable",
+            "type": "array"
+          },
+          "upcoming": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UpcomingList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "previousPeriod",
+          "actions",
+          "drafts",
+          "upcoming",
+          "position",
+          "unavailable"
+        ],
+        "title": "BriefOut",
+        "type": "object"
+      },
       "CheckResult": {
         "properties": {
           "found": {
@@ -1207,6 +1289,77 @@
           "onTimeClosure"
         ],
         "title": "Differences",
+        "type": "object"
+      },
+      "Draft": {
+        "properties": {
+          "auditId": {
+            "title": "Auditid",
+            "type": "string"
+          },
+          "checklistName": {
+            "title": "Checklistname",
+            "type": "string"
+          },
+          "locationName": {
+            "title": "Locationname",
+            "type": "string"
+          },
+          "reopened": {
+            "title": "Reopened",
+            "type": "boolean"
+          },
+          "reportNo": {
+            "title": "Reportno",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "timeZone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "auditId",
+          "reportNo",
+          "locationName",
+          "checklistName",
+          "timeZone",
+          "startedAt",
+          "updatedAt",
+          "reopened"
+        ],
+        "title": "Draft",
+        "type": "object"
+      },
+      "DraftList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Draft"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "DraftList",
         "type": "object"
       },
       "ExportView": {
@@ -2829,6 +2982,66 @@
         "title": "PeriodFigures",
         "type": "object"
       },
+      "Position": {
+        "properties": {
+          "attention": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocationScore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "averageScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagescore"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "previousAverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previousaverage"
+          }
+        },
+        "required": [
+          "averageScore",
+          "previousAverage",
+          "change",
+          "completed",
+          "attention"
+        ],
+        "title": "Position",
+        "type": "object"
+      },
       "PriorityFigures": {
         "properties": {
           "averageDaysToClose": {
@@ -3785,6 +3998,27 @@
         "title": "UpcomingAudit",
         "type": "object"
       },
+      "UpcomingList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UpcomingAudit"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "UpcomingList",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -3941,6 +4175,27 @@
         "summary": "Actions for the filter with Delayed by, and the counts above the list (FR-007-15, 16)",
         "tags": [
           "action plan"
+        ]
+      }
+    },
+    "/api/analytics/brief": {
+      "get": {
+        "operationId": "brief_api_analytics_brief_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "What needs the caller and how things stand, for the Brief",
+        "tags": [
+          "brief"
         ]
       }
     },

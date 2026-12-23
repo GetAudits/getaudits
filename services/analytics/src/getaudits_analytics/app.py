@@ -26,6 +26,7 @@ from getaudits_analytics.routes import (
     actions as action_plan,
 )
 from getaudits_analytics.routes import (
+    brief,
     dashboard,
     export,
     home,
@@ -140,6 +141,7 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(home.router)
+    router.include_router(brief.router)
     router.include_router(layout.router)
     router.include_router(dashboard.router)
     router.include_router(summary.router)

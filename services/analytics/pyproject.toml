@@ -1,6 +1,6 @@
 [project]
 name = "getaudits-analytics"
-version = "0.1.0"
+version = "0.1.1"
 description = "GetAudits analytics service: dashboards, insights and exports from fact copies (feature 007)."
 requires-python = ">=3.12"
 dependencies = [
