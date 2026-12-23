@@ -15,6 +15,14 @@ export const DEPT_KITCHEN = hex(901);
 export const DEPT_POOL = hex(902);
 export const TAG_DAILY = hex(911);
 export const ME = "00000000000000000000000000000d01"; // the fake host's user
+export const PERSON_GRACE = hex(931);
+export const ROLE_MANAGER = hex(941);
+/** 019: people and roles a question may email when it fails. */
+export const CHECKLIST_PICKS = {
+  users: [{ id: PERSON_GRACE, name: "Grace Hopper" }],
+  roles: [{ id: ROLE_MANAGER, name: "Site manager" }],
+};
+export const PICTURE_LINK = "https://files.example.test/picture.png";
 
 export const LOOKUPS = {
   tags: [{ id: TAG_DAILY, name: "Daily", categoryId: hex(920), categoryName: "Frequency" }],
@@ -131,6 +139,13 @@ export function fakeForms(initial: ChecklistOut[]) {
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
     if (method === "GET" && path === "/api/platform/lookups") return json(200, LOOKUPS);
+    if (method === "GET" && path === "/api/platform/checklist-picks") return json(200, CHECKLIST_PICKS);
+    const picture = /^\/api\/forms\/checklists\/([0-9a-f]{32})\/pictures(?:\/([0-9a-f]{32}))?$/.exec(path);
+    if (picture && method === "POST") {
+      const key = `tenant/question-pictures/${picture[1]}/${hex(next++)}`;
+      return json(200, { key, upload: { url: "https://store.example.test/upload", fields: { key } } });
+    }
+    if (picture && method === "GET" && picture[2]) return json(200, { url: PICTURE_LINK });
     if (method === "GET" && path === "/api/forms/field-types") return json(200, FIELD_TYPES);
     if (path === "/api/forms/favourites" && method === "GET") return json(200, favourites.filter((f) => !archivedFavourites.has(f.id)));
     if (path === "/api/forms/favourites" && method === "POST") {

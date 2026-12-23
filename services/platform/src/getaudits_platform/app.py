@@ -21,6 +21,7 @@ from getaudits_platform.routes import (
     audit_picks,
     audit_trail,
     catalogue,
+    checklist_picks,
     companies,
     custom_fields,
     departments,
@@ -146,6 +147,7 @@ def create_app(
     router.include_router(action_picks.router)
     router.include_router(audit_picks.router)
     router.include_router(notification_picks.router)
+    router.include_router(checklist_picks.router)
     router.include_router(workflow_picks.router)
     app.include_router(router)
     return app

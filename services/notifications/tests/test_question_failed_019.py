@@ -33,3 +33,19 @@ def test_questions_without_notify_send_nothing(tenant, in_tenant, setup):  # noq
     _, mail, handlers = setup
     run(in_tenant, handlers, submitted(tenant, 95))
     assert mail.sent == []
+
+
+def test_an_administrator_can_switch_question_failed(api, tenant):
+    """The key is allowed in the settings table, so turning it off is stored (FR-019-05)."""
+    admin = api.as_user(
+        tenant, ("notification_setting:portal:view", "notification_setting:portal:edit")
+    )
+    off = api.client.put(
+        "/api/notifications/system-notifications/question_failed",
+        json={"enabled": False, "channels": ["email"], "userControlled": True},
+        headers=admin,
+    )
+    assert off.status_code == 200, off.text
+    items = api.client.get("/api/notifications/system-notifications", headers=admin).json()
+    row = next(i for i in items["items"] if i["key"] == "question_failed")
+    assert row["enabled"] is False and row["channels"] == ["email"]

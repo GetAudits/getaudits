@@ -15,6 +15,8 @@ export type QuestionFieldProps = {
   anchorId?: string;
   /** Attachments for this question (T15), shown under the note. */
   attachments?: ReactNode;
+  /** The question's reference picture (019), shown under its text and help. */
+  picture?: ReactNode;
 };
 
 const COLOUR_LABEL: Record<string, string> = {
@@ -46,7 +48,7 @@ const RATING_WORD: Record<string, string> = {
 };
 
 /** One question with an accessible control for its type, its note and what it still needs. */
-export function QuestionField({ question: q, entry, photos, readOnly = false, onValue, onNote, anchorId, attachments }: QuestionFieldProps) {
+export function QuestionField({ question: q, entry, photos, readOnly = false, onValue, onNote, anchorId, attachments, picture }: QuestionFieldProps) {
   const id = useId();
   const value = entry?.value;
   // Text-like answers keep what the user typed, even when it does not fit yet.
@@ -264,6 +266,7 @@ export function QuestionField({ question: q, entry, photos, readOnly = false, on
             {q.help}
           </p>
         ) : null}
+        {picture}
         {control}
       </>
     );
@@ -325,6 +328,7 @@ export function QuestionField({ question: q, entry, photos, readOnly = false, on
             {q.help}
           </p>
         ) : null}
+        {picture}
         {control}
         {extras}
       </fieldset>

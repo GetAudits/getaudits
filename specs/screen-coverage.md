@@ -113,6 +113,7 @@ These features change how existing screens look and behave on every device, not 
 | Figures above the dashboard, one filter toolbar, chart or table on one card, Export under More | analytics dashboard, summary, trends | 018 T3 | Built |
 | Ways to get started as cards, industry chips, template page with a side panel | get started, template library, template page | 018 T4 | Built |
 | Question settings in the right panel with autosave, saved answer sets in the Add menu, panes by width | form builder | 018 T5 | Built |
+| Question settings: enabled, reference picture, email on failure, action required, tags; picture in the audit run | form builder | 019 T1 to T5 | Built |
 | Visual suite at 360, 390, 820, 1280 and 1920 pixels | the screens above | 018 T6 | Built |
 
 ## Not yet assigned in product.md

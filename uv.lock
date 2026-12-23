@@ -571,7 +571,7 @@ dev = [
 
 [[package]]
 name = "getaudits-audits"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "services/audits" }
 dependencies = [
     { name = "alembic" },
@@ -709,7 +709,7 @@ dev = [
 
 [[package]]
 name = "getaudits-notifications"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "services/notifications" }
 dependencies = [
     { name = "alembic" },
@@ -742,7 +742,7 @@ dev = [
 
 [[package]]
 name = "getaudits-platform"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "services/platform" }
 dependencies = [
     { name = "alembic" },

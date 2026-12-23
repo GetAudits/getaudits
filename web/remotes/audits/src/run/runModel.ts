@@ -22,6 +22,8 @@ export type RunQuestion = {
   type: string;
   text?: string;
   help?: string;
+  /** The reference picture (019 FR-019-04); the run reads it through a short-lived link. */
+  picture?: { key: string; name: string; contentType: string } | null;
   required?: boolean;
   condition?: { questionId: string; anyOf?: string[] | null; compare?: { op: "eq" | "gt" | "lt"; value: number } | null } | null;
   options?: Option[];
