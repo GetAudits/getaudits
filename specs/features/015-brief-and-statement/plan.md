@@ -48,7 +48,7 @@ The Brief is built where its data already meets: the analytics service. A new `G
 | `period`, `previousPeriod` | `{dateFrom, dateTo}` | A4 |
 | `actions` | `{items: MyAction[], total}` or null | null without action view; items as the home's `myActions` |
 | `drafts` | `{items: Draft[], total}` or null | null when the audits service cannot be reached; `Draft`: `auditId`, `reportNo`, `locationName`, `checklistName`, `timeZone`, `startedAt`, `updatedAt`, `reopened` |
-| `upcoming` | `{items: UpcomingAudit[], total}` or null | null without schedule view or when schedules cannot be reached |
+| `upcoming` | `{items: UpcomingAudit[], total}` or null | null without schedule view or when schedules cannot be reached; `total` is the schedules `upcoming` operation's own count of every match, not the length of a capped list |
 | `position` | `{averageScore, previousAverage, change, completed, attention}` | `attention`: the home's `LocationScore` or null |
 | `unavailable` | string[] | service names (`audits`, `schedules`), as on the home |
 

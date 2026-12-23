@@ -86,6 +86,14 @@ describe("the Brief", () => {
     expect(screen.queryByRole("heading", { level: 3, name: "Audits due" })).toBeNull();
   });
 
+  it("does not say nothing needs the user while a list could not be loaded", async () => {
+    // Review of #535: an unreachable list is unknown, not empty.
+    setup(briefModel({ actions: empty, upcoming: empty, drafts: null, unavailable: ["audits"] }), withStart);
+    expect(await screen.findByText("Nothing to show from the lists that loaded.")).toBeTruthy();
+    expect(screen.queryByText("Nothing needs you today.")).toBeNull();
+    expect(screen.getByRole("link", { name: "Start an audit" })).toBeTruthy();
+  });
+
   it("AC-015-06: says nothing needs the user, and offers to start when allowed", async () => {
     setup(briefModel({ actions: empty, drafts: empty, upcoming: empty }), withStart);
     expect(await screen.findByText("Nothing needs you today.")).toBeTruthy();

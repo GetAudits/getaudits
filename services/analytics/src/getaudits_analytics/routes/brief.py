@@ -40,8 +40,6 @@ router = APIRouter(tags=["brief"])
 
 ITEMS = 5
 UPCOMING_DAYS = 7
-# The schedules operation's most; the Brief shows `ITEMS` and counts the rest.
-UPCOMING_LIMIT = 50
 
 
 class Draft(_Camel):
@@ -145,15 +143,15 @@ class BriefReader(Reader):
                 self.ctx.tenant_id,
                 user_id=self.ctx.user_id,
                 days=UPCOMING_DAYS,
-                limit=UPCOMING_LIMIT,
+                limit=ITEMS,
             )
         except ApiError:
             self.unavailable.add("schedules")
             return None
-        items = out["items"]
+        # The operation counts every match before its limit (review of #535).
         return UpcomingList(
-            items=[UpcomingAudit.model_validate(item) for item in items[:ITEMS]],
-            total=len(items),
+            items=[UpcomingAudit.model_validate(item) for item in out["items"]],
+            total=out["total"],
         )
 
     async def position(self, filters: Filters) -> Position:

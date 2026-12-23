@@ -99,6 +99,8 @@ function Position({ brief, root }: { brief: BriefOut; root: string }) {
 function NeedsYou({ brief, canStart }: { brief: BriefOut; canStart: boolean }) {
   const { actions, drafts, upcoming } = brief;
   const any = Boolean(actions?.items.length || drafts?.items.length || upcoming?.items.length);
+  // A list that could not be loaded is unknown, not empty (review of #535).
+  const partial = brief.unavailable.length > 0;
   return (
     <section className="an-brief__needs" aria-labelledby="brief-needs">
       <h2 id="brief-needs" className="an-brief__heading">
@@ -106,7 +108,7 @@ function NeedsYou({ brief, canStart }: { brief: BriefOut; canStart: boolean }) {
       </h2>
       {!any ? (
         <EmptyState
-          title="Nothing needs you today."
+          title={partial ? "Nothing to show from the lists that loaded." : "Nothing needs you today."}
           action={
             canStart ? (
               <Link className="ga-button ga-button--primary" to="/audits/start">

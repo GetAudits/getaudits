@@ -812,7 +812,7 @@ dev = [
 
 [[package]]
 name = "getaudits-schedules"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "services/schedules" }
 dependencies = [
     { name = "alembic" },

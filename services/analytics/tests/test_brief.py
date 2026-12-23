@@ -40,14 +40,19 @@ def upcoming(n: int) -> list[dict]:
     ]
 
 
-def wire(brief_services, *, drafts=None, due=None):
+def wire(brief_services, *, drafts=None, due=None, due_total=None):
     schedules, audits = brief_services
     seen: list[str] = []
 
     def schedule_answer(op, tenant, args):
         assert op == "upcoming"
         seen.append(tenant)
-        return {"items": upcoming(1) if due is None else due}
+        items = upcoming(1) if due is None else due
+        # The real operation applies the limit and counts every match.
+        return {
+            "items": items[: args["limit"]],
+            "total": len(items) if due_total is None else due_total,
+        }
 
     def audits_answer(op, tenant, args):
         assert op == "my_drafts"
@@ -126,6 +131,16 @@ def test_lists_show_five_and_count_all(api, db_rows, tenant, brief_services):
     for part, total in (("actions", 7), ("drafts", 7), ("upcoming", 9)):
         assert len(body[part]["items"]) == 5, part
         assert body[part]["total"] == total, part
+
+
+def test_upcoming_total_is_the_schedules_count_not_a_capped_list(
+    api, db_rows, tenant, brief_services
+):
+    # Review of #535: more than 50 due audits must not be reported as 50.
+    wire(brief_services, due=upcoming(9), due_total=120)
+    body = api.client.get(URL, headers=api.as_user(tenant)).json()
+    assert len(body["upcoming"]["items"]) == 5
+    assert body["upcoming"]["total"] == 120
 
 
 def test_ac_015_03_lists_without_access_are_left_out(api, db_rows, tenant, brief_services):
