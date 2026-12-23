@@ -13,6 +13,8 @@ export default defineConfig({
   plugins: [
     federation({
       name: "configuration",
+      // No type declarations in the build: they are the TypeScript source tree (deploy rule).
+      dts: false,
       filename: "remoteEntry.js",
       exposes: { "./App": "./src/App.tsx" },
       manifest: true,
@@ -27,6 +29,6 @@ export default defineConfig({
       },
     }),
   ],
-  build: { target: "es2022", sourcemap: true },
+  build: { target: "es2022", sourcemap: "hidden", minify: true },
   preview: { port: 4174, strictPort: true, cors: true },
 });

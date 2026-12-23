@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     federation({
       name: "host",
+      // No type declarations in the build: they are the TypeScript source tree (deploy rule).
+      dts: false,
       remotes: {},
       shared: {
         react: { singleton: true },
@@ -33,7 +35,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: mode === "production" ? [{ find: /^react-router$/, replacement: reactRouterProd }] : [],
   },
-  build: { target: "es2022", sourcemap: true },
+  build: { target: "es2022", sourcemap: "hidden", minify: true },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
 }));
