@@ -145,6 +145,12 @@ export type FilterButtonProps = {
   children: ReactNode;
   /** Which edge the popover lines up with; "end" for a button at the right of a bar. */
   align?: "start" | "end";
+  /** Shown on the button instead of the label and caret, such as an initials mark (016 T1). */
+  content?: ReactNode;
+  /** The button's accessible name when `content` is not words, for example "Account, Sam Lee". */
+  buttonLabel?: string;
+  /** Whether the popover ends with a "Done" button; a menu of links leaves it out. */
+  done?: boolean;
 };
 
 /**
@@ -152,7 +158,7 @@ export type FilterButtonProps = {
  * pattern: the button says whether it is open and which region it controls).
  * Escape, "Done" or a click outside closes it and focus returns to the button.
  */
-export function FilterButton({ label, summary, children, align = "start" }: FilterButtonProps) {
+export function FilterButton({ label, summary, children, align = "start", content, buttonLabel, done = true }: FilterButtonProps) {
   const [open, setOpen] = useState(false);
   const popId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -188,12 +194,15 @@ export function FilterButton({ label, summary, children, align = "start" }: Filt
       <button
         ref={button}
         type="button"
-        className="ga-filter-button__trigger"
+        className={content ? "ga-filter-button__trigger ga-filter-button__trigger--plain" : "ga-filter-button__trigger"}
         data-active={summary ? "true" : undefined}
         aria-expanded={open}
         aria-controls={popId}
+        aria-label={buttonLabel}
         onClick={() => setOpen((v) => !v)}
       >
+        {content ?? (
+          <>
         <span>
           {label}
           {summary ? (
@@ -203,15 +212,28 @@ export function FilterButton({ label, summary, children, align = "start" }: Filt
           ) : null}
         </span>
         <span className="ga-filter-button__caret" aria-hidden="true" />
+          </>
+        )}
       </button>
       {/* Kept mounted while closed so an uncontrolled field keeps its text. */}
-      <div ref={pop} id={popId} className={align === "end" ? "ga-filter-button__pop ga-filter-button__pop--end" : "ga-filter-button__pop"} hidden={!open}>
+      <div
+        ref={pop}
+        id={popId}
+        className={align === "end" ? "ga-filter-button__pop ga-filter-button__pop--end" : "ga-filter-button__pop"}
+        hidden={!open}
+        // A menu of links (no Done) closes when one is followed (016 T2).
+        onClick={done ? undefined : (e) => {
+          if ((e.target as Element).closest("a")) setOpen(false);
+        }}
+      >
         {children}
-        <div className="ga-filter-button__actions">
-          <Button size="sm" onClick={() => close(true)}>
-            Done
-          </Button>
-        </div>
+        {done ? (
+          <div className="ga-filter-button__actions">
+            <Button size="sm" onClick={() => close(true)}>
+              Done
+            </Button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

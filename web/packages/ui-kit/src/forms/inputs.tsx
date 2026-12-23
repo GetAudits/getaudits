@@ -60,11 +60,12 @@ export function SelectField({
   className,
   options,
   placeholder,
+  hideLabel,
   ...rest
 }: SelectFieldProps) {
   const ids = useFieldIds(id);
   return (
-    <FieldShell ids={ids} label={label} hint={hint} error={error} required={required}>
+    <FieldShell ids={ids} label={label} hint={hint} error={error} required={required} hideLabel={hideLabel}>
       <select
         {...rest}
         id={ids.inputId}

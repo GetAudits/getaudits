@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-audits",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "private": true,
   "type": "module",
   "description": "Audits remote: the audits list, starting an audit, running it with offline saving and attachments, submitting and viewing it. Talks to the audits service, and to the platform service for picks, through the host API client.",
