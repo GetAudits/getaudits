@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { HostApp } from "../src/App";
 import { GET_STARTED_SHOWN } from "../src/shell/pages";
@@ -203,5 +203,54 @@ describe("first sign in goes to get started (008 AC-008-01, plan A8)", () => {
     renderHost({ fetchImpl: makeFetch({ me: required, manifest }), path: "/configuration" });
     expect(await screen.findByRole("heading", { name: "configuration remote" })).toBeTruthy();
     expect(sessionStorage.getItem(GET_STARTED_SHOWN)).toBeNull();
+  });
+});
+
+describe("landing on the Brief (015 AC-015-01, plan A5)", () => {
+  const ANALYTICS_REMOTE = {
+    name: "analytics",
+    version: "1.0.0",
+    entry: "https://app.example.test/remotes/analytics/1.0.0/mf-manifest.json",
+    label: "Analytics",
+    path: "analytics",
+    requires: { anyFeature: ["feat:analytics"] },
+  };
+  const manifest = { schema: 1 as const, remotes: [CONFIG_REMOTE, ANALYTICS_REMOTE] };
+  const withAnalytics = (over = {}) => {
+    const me = makeMe(over);
+    const view = me.entitlement.policies["feat:companies"]!.actionScopes["company:portal:view"]!;
+    return {
+      ...me,
+      entitlement: {
+        ...me.entitlement,
+        policies: { ...me.entitlement.policies, "feat:analytics": { actionScopes: { "analytics:portal:view": view } } },
+      },
+    };
+  };
+  function whereLoader() {
+    const loader = makeLoader();
+    loader.load.mockImplementation(async (name: string) => ({
+      default: function StubRemote() {
+        return <h1>{`${name} remote at ${useLocation().pathname}`}</h1>;
+      },
+    }));
+    return loader;
+  }
+
+  it("a user who may view analytics lands on the Brief, even when another module comes first", async () => {
+    renderHost({ fetchImpl: makeFetch({ me: withAnalytics(), manifest }), loader: whereLoader() });
+    expect(await screen.findByRole("heading", { name: "analytics remote at /analytics/brief" })).toBeTruthy();
+  });
+
+  it("a user without analytics lands on the first module, as before", async () => {
+    renderHost({ fetchImpl: makeFetch({ me: makeMe(), manifest }), loader: whereLoader() });
+    expect(await screen.findByRole("heading", { name: "configuration remote at /configuration" })).toBeTruthy();
+  });
+
+  it("get started still comes first", async () => {
+    const FORMS_REMOTE = { ...CONFIG_REMOTE, name: "forms", label: "Forms", path: "forms", requires: undefined };
+    const me = withAnalytics({ getStarted: { required: true, industry: null } });
+    renderHost({ fetchImpl: makeFetch({ me, manifest: { schema: 1 as const, remotes: [...manifest.remotes, FORMS_REMOTE] } }), loader: whereLoader() });
+    expect(await screen.findByRole("heading", { name: "forms remote at /forms/get-started" })).toBeTruthy();
   });
 });
