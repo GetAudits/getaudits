@@ -45,6 +45,19 @@ describe("FilterButton content (account menu)", () => {
     await expectNoAxeViolations(view.container);
   });
 
+  it("closes when a link inside is followed and returns focus to the button (review of #549)", () => {
+    render(
+      <FilterButton label="Account" buttonLabel="Account, Sam Lee" content={<span className="ga-avatar">SL</span>} done={false}>
+        <a href="#account">My account</a>
+      </FilterButton>,
+    );
+    const button = screen.getByRole("button", { name: "Account, Sam Lee" });
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("link", { name: "My account" }));
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+  });
+
   it("keeps Done and the text label by default", () => {
     render(
       <FilterButton label="Status">

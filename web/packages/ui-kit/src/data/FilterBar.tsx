@@ -221,9 +221,10 @@ export function FilterButton({ label, summary, children, align = "start", conten
         id={popId}
         className={align === "end" ? "ga-filter-button__pop ga-filter-button__pop--end" : "ga-filter-button__pop"}
         hidden={!open}
-        // A menu of links (no Done) closes when one is followed (016 T2).
+        // A menu of links (no Done) closes when one is followed (016 T2), and focus returns to
+        // its button so it is not lost with the hidden link (review of #549).
         onClick={done ? undefined : (e) => {
-          if ((e.target as Element).closest("a")) setOpen(false);
+          if ((e.target as Element).closest("a")) close(true);
         }}
       >
         {children}
