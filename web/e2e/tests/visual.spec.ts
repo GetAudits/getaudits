@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { publishedChecklist, signIn } from "./helpers";
+import { createChecklist, publishedChecklist, signIn } from "./helpers";
 
 // 014 T4: every built screen in light and dark, plus phone views of the menu sheet and the audit
 // run (plan A8), with three checks on each:
@@ -155,6 +155,9 @@ async function fitsTheScreen(page: Page, label: string): Promise<void> {
     const width = document.documentElement.clientWidth;
     const clippedInside = (el: Element) => {
       for (let a = el.parentElement; a; a = a.parentElement) {
+        // The menu and the page scroll areas (#575) scroll only up and down; what sticks out of them
+        // sideways still counts.
+        if (a.classList.contains("ga-shell__scroll") || a.classList.contains("ga-sidebar")) continue;
         const x = getComputedStyle(a).overflowX;
         const box = a.getBoundingClientRect();
         if (x !== "visible" && box.right <= width + 1 && box.left >= -1) return true;
@@ -338,6 +341,44 @@ for (const width of [1440, 1920]) {
           await both(page, screen);
         });
       }
+    });
+  });
+}
+
+// 018 T6 (FR-018-01, FR-018-16, AC-018-10): the screens 018 reshaped, at every device width the
+// standards name, in both themes, with no sideways scroll and no serious axe issue.
+const WIDTHS = [
+  { width: 360, height: 780, touch: true },
+  { width: 390, height: 844, touch: true },
+  { width: 820, height: 1180, touch: true },
+  { width: 1280, height: 800, touch: false },
+  { width: 1920, height: 1080, touch: false },
+];
+
+for (const { width, height, touch } of WIDTHS) {
+  test.describe(`018 screens at ${width}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+
+    test(`analytics, get started, templates and the builder at ${width} pixels, light and dark (018)`, async ({ page }) => {
+      test.setTimeout(180_000);
+      await signIn(page, ADMIN_B);
+      for (const screen of [
+        { name: `w${width}-analytics-dashboard`, path: "/analytics/dashboard" },
+        { name: `w${width}-analytics-trends`, path: "/analytics/trends" },
+        { name: `w${width}-forms-get-started`, path: "/forms/get-started" },
+        { name: `w${width}-forms-templates`, path: "/forms/templates" },
+      ]) {
+        await test.step(screen.name, async () => {
+          await page.goto(screen.path);
+          await settled(page);
+          await both(page, screen);
+        });
+      }
+      await test.step(`w${width}-forms-builder`, async () => {
+        await createChecklist(page, `Widths ${width}`);
+        await settled(page);
+        await both(page, { name: `w${width}-forms-builder`, path: page.url() });
+      });
     });
   });
 }

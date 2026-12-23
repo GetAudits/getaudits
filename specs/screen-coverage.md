@@ -101,6 +101,20 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 | Convert document | live (forms library tile, 003 spec) | 010 T6, T11 | Built (PDF, Word or photos, unreadable items listed with their page, files deleted within a day) |
 | AI insights tab on the management view | none (009 spec Q7) | 010 T12 | Built (three to five observations with figures and links, kept for the day, 5 refreshes a day) |
 
+## Layout by screen standards (016, 017, 018)
+
+These features change how existing screens look and behave on every device, not what they hold. Each screen keeps its row above; this table records the shared layout work and the screens it reshaped. The rules are in [screen standards](screen-standards.md).
+
+| Work | Screens | Feature | Status |
+|---|---|---|---|
+| Composed header: Go to, company picker, account menu | every screen | 016 | Built |
+| Side menu lists each module's pages; in-page link bars removed; breadcrumb | every screen | 017 | Built |
+| Filters in one toolbar with "More filters", a phone sheet, chips and Clear all; tables as cards in narrow space; full height dialogs on phones; 44 pixel touch targets | every list | 018 T1, T2 | Built |
+| Figures above the dashboard, one filter toolbar, chart or table on one card, Export under More | analytics dashboard, summary, trends | 018 T3 | Built |
+| Ways to get started as cards, industry chips, template page with a side panel | get started, template library, template page | 018 T4 | Built |
+| Question settings in the right panel with autosave, saved answer sets in the Add menu, panes by width | form builder | 018 T5 | Built |
+| Visual suite at 360, 390, 820, 1280 and 1920 pixels | the screens above | 018 T6 | Built |
+
 ## Not yet assigned in product.md
 
 These screens are recorded but had no feature before this check. Each is placed above with the recommended feature; the feature's spec must include it.

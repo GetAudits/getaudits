@@ -364,7 +364,7 @@ Rules when you build a screen:
 - Motion uses the motion tokens and stops for people who ask for reduced motion (the kit does this for every element).
 - Nothing on a screen may stick out past the edge of a phone screen.
 
-Checks: the kit tests, and the visual suite `web/e2e/tests/visual.spec.ts`, which visits every built screen in light and dark and checks axe (no serious or critical issue), reduced motion and fit, on a desktop and on a phone. On CI (Linux) it also compares each screen with its approved snapshot. A screen without one does not fail: its shot goes to the `visual-unapproved` artifact. A screen that changed fails and its new shot is in the `e2e-results` artifact. After looking at them, approve with:
+Checks: the kit tests, and the visual suite `web/e2e/tests/visual.spec.ts`, which visits every built screen in light and dark and checks axe (no serious or critical issue), reduced motion and fit, on a desktop and on a phone, and the screens 018 reshaped (analytics dashboard and trends, get started, templates, the builder) at 360, 390, 820, 1280 and 1920 pixels. The rules each screen follows are in `specs/screen-standards.md`. On CI (Linux) it also compares each screen with its approved snapshot. A screen without one does not fail: its shot goes to the `visual-unapproved` artifact. A screen that changed fails and its new shot is in the `e2e-results` artifact. After looking at them, approve with:
 
 ```
 pnpm --filter @getaudits/e2e approve-snapshots <downloaded artifact folder>
