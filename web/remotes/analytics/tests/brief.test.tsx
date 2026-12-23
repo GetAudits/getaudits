@@ -112,3 +112,33 @@ describe("the Brief", () => {
     expect(position.textContent).toContain("No audits were completed in the last 30 days.");
   });
 });
+
+describe("composed Brief (016 T5)", () => {
+  // AC-016-05: tiles under the greeting show each list's full total.
+  it("shows a figure tile for each list with its full total, and the average score", async () => {
+    setup(briefModel({ actions: { items: [], total: 0 }, drafts: { items: [], total: 0 }, upcoming: { items: [], total: 57 } }));
+    const tile = async (name: string) => screen.findByRole("group", { name });
+    expect((await tile("Your actions")).querySelector(".ga-stat__value")?.textContent).toBe("0");
+    expect((await tile("Audits to finish")).querySelector(".ga-stat__value")?.textContent).toBe("0");
+    expect((await tile("Audits due")).querySelector(".ga-stat__value")?.textContent).toBe("57");
+    expect((await tile("Average score")).querySelector(".ga-instrument")).toBeTruthy();
+  });
+
+  it("leaves out the tile of a list that could not be loaded", async () => {
+    setup(briefModel({ actions: null, unavailable: ["actions"] }));
+    await screen.findByRole("group", { name: "Audits to finish" });
+    expect(screen.queryByRole("group", { name: "Your actions" })).toBeNull();
+  });
+
+  it("keeps the all-clear to one short line with Start an audit", async () => {
+    setup(briefModel({ actions: { items: [], total: 0 }, drafts: { items: [], total: 0 }, upcoming: { items: [], total: 0 } }), {
+      ...REQUIRED_FEATURES,
+      "feat:audits": [AUDITS_CREATE],
+    });
+    const line = await screen.findByText("Nothing needs you today.");
+    expect(line.closest(".an-brief__clear")).toBeTruthy();
+    expect(within(line.closest(".an-brief__clear") as HTMLElement).getByRole("link", { name: "Start an audit" })).toBeTruthy();
+    expect(document.querySelector(".an-brief__needs .ga-empty")).toBeNull();
+  });
+});
+

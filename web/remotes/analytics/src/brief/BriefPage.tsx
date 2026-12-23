@@ -1,5 +1,5 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { DateTimeText, EmptyState, ErrorPanel, Instrument, Skeleton } from "@getaudits/ui-kit";
+import { DateTimeText, ErrorPanel, Instrument, Skeleton, Stat } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -107,16 +107,15 @@ function NeedsYou({ brief, canStart }: { brief: BriefOut; canStart: boolean }) {
         Needs you
       </h2>
       {!any ? (
-        <EmptyState
-          title={partial ? "Nothing to show from the lists that loaded." : "Nothing needs you today."}
-          action={
-            canStart ? (
-              <Link className="ga-button ga-button--primary" to="/audits/start">
-                Start an audit
-              </Link>
-            ) : undefined
-          }
-        />
+        // Compact and left aligned (016 FR-016-12): one short line and the start link.
+        <div className="an-brief__clear">
+          <p className="an-brief__clear-text">{partial ? "Nothing to show from the lists that loaded." : "Nothing needs you today."}</p>
+          {canStart ? (
+            <Link className="ga-button ga-button--primary" to="/audits/start">
+              Start an audit
+            </Link>
+          ) : null}
+        </div>
       ) : null}
       {actions?.items.length ? (
         <Group id="brief-actions" title="Your actions" total={actions.total} shown={actions.items.length} more={{ to: "/actions/mine", noun: "actions" }}>
@@ -168,6 +167,29 @@ function NeedsYou({ brief, canStart }: { brief: BriefOut; canStart: boolean }) {
   );
 }
 
+/**
+ * The figure tiles under the greeting (016 FR-016-11): each list's full total, and the average
+ * score with its ring. A list that could not be loaded has no tile (it is unknown, not zero).
+ */
+function BriefFigures({ brief }: { brief: BriefOut }) {
+  const { actions, drafts, upcoming, position } = brief;
+  return (
+    <div className="ga-stats an-brief__figures">
+      {actions ? <Stat label="Your actions" value={actions.total} /> : null}
+      {drafts ? <Stat label="Audits to finish" value={drafts.total} /> : null}
+      {upcoming ? <Stat label="Audits due" value={upcoming.total} /> : null}
+      {position ? (
+        <Stat
+          label="Average score"
+          value={typeof position.averageScore === "number" ? `${position.averageScore}%` : "No data"}
+          change={typeof position.change === "number" ? points(position.change) : "No earlier data"}
+          score={position.averageScore ?? null}
+        />
+      ) : null}
+    </div>
+  );
+}
+
 export function BriefPage({ root }: { root: string }) {
   const { apiClient, session } = useHost();
   const canStart = useCan(AUDITS_CREATE);
@@ -196,6 +218,7 @@ export function BriefPage({ root }: { root: string }) {
       {brief.data ? (
         <>
           {missing.length ? <p className="an-brief__quiet">{`${joinNames(missing)} could not be reached, so their items are not shown.`}</p> : null}
+          <BriefFigures brief={brief.data} />
           <div className="an-brief__columns">
             <NeedsYou brief={brief.data} canStart={canStart} />
             <Position brief={brief.data} root={root} />

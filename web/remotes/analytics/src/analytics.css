@@ -11,6 +11,27 @@
   gap: var(--ga-space-2);
   align-self: flex-end;
 }
+/* One row on wide screens (016 FR-016-10): the date pair keeps compact inputs and its group
+   name for screen readers only (From and To label each input); Failed only sits in the row,
+   its hint still read as its description. */
+.an-filters .ga-date-range > .ga-field__label,
+.an-filters .ga-field--check .ga-field__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.an-filters .ga-date-range .ga-input {
+  width: 9.75rem;
+}
+.an-filters .ga-field--check {
+  align-self: center;
+}
+.an-filters__actions {
+  margin-inline-start: auto;
+}
 /* A list filter looks and behaves like the kit's filter button (014 T9): a pill that opens a popover. */
 .an-pick {
   position: relative;
@@ -337,6 +358,21 @@
     grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
     gap: var(--ga-space-8);
   }
+}
+.an-brief__figures {
+  margin-top: var(--ga-space-5);
+  margin-bottom: 0;
+}
+/* The all-clear is one short, left-aligned line (016 FR-016-12), not a large centred block. */
+.an-brief__clear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ga-space-3);
+}
+.an-brief__clear-text {
+  margin: 0;
+  color: var(--ga-color-text-muted);
 }
 .an-brief__heading {
   font-family: var(--ga-font-family-display);
