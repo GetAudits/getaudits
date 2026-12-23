@@ -29,7 +29,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** Pages with their question counts (FR-003-10); while filtering, the matches on each page. */
 export function Outline({ pages, selectedId, onSelect, matches, editable, onMove, onAdd, open = false, onClose }: Props) {
   return (
-    <SidePanel title="Outline" side="start" className={open ? "ga-builder__outline is-open" : "ga-builder__outline"} onClose={open ? onClose : undefined}>
+    <SidePanel title="Outline" side="start" className={open ? "ga-builder__outline is-open" : "ga-builder__outline"} onClose={open ? onClose : undefined} modal={open}>
       <ReorderList
         label="Pages"
         items={pages}

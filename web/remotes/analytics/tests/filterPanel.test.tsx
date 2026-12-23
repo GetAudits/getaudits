@@ -125,6 +125,25 @@ describe("filter panel", () => {
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/analytics/"));
   });
 
+  // CodeAnt review, PR #573: a toolbar filter applies only the toolbar's own choices.
+  it("leaves unapplied More filters out when a toolbar filter closes", async () => {
+    const { user } = setup("/analytics/", fakeAnalytics({ options: { ...TWO_COMPANIES, peopleSeen: [{ id: hex(61), name: "Ana Diaz" }] } }));
+    await user.click(await screen.findByRole("button", { name: "More filters" }));
+    await user.click(screen.getByRole("button", { name: /^Person seen:/ }));
+    await user.click(screen.getByRole("checkbox", { name: "Ana Diaz" }));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Close More filters" }));
+    await user.click(screen.getByRole("button", { name: /^Location:/ }));
+    await user.click(screen.getByRole("checkbox", { name: "North" }));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/analytics/?location=${hex(3)}`));
+  });
+
+  it("says so when the dates in the address are the wrong way round", async () => {
+    setup("/analytics/?from=2026-12-20&to=2026-12-01");
+    expect((await screen.findByRole("alert")).textContent).toMatch(/dates in the address are not valid/);
+  });
+
   it("names the date preset in use and applies another on close", async () => {
     const { user } = setup("/analytics/");
     const date = await screen.findByRole("button", { name: /Audit date: Last 30 days/ });
