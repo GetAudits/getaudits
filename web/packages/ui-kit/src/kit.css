@@ -932,6 +932,22 @@
   max-width: 56rem;
 }
 
+/* Dialogs as full-height sheets on phones (018 FR-018-07), clear of the device's safe areas. */
+@media (max-width: 48rem) {
+  .ga-dialog__overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .ga-dialog {
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
 .ga-dialog__header,
 .ga-dialog__footer {
   display: flex;
@@ -1250,6 +1266,66 @@
 
 .ga-search__input {
   min-width: 14rem;
+}
+
+/* Tables as cards on phones (018 FR-018-06): the table lays out by its own width, so a table
+   in a narrow card stacks too. Each cell shows its column name; the header row stays for
+   screen readers. Turn off with DataTable stack={false}. */
+.ga-data-table {
+  container-type: inline-size;
+}
+
+@container (max-width: 48rem) {
+  .ga-data-table--stack .ga-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ga-data-table--stack .ga-table,
+  .ga-data-table--stack .ga-table tbody,
+  .ga-data-table--stack .ga-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .ga-data-table--stack .ga-table tr {
+    margin-bottom: var(--ga-space-3);
+    padding: var(--ga-space-3) var(--ga-space-4);
+    border: 1px solid var(--ga-color-hairline);
+    border-radius: var(--ga-radius-lg);
+    background: var(--ga-color-surface-raised);
+  }
+
+  .ga-data-table--stack .ga-table td {
+    display: grid;
+    grid-template-columns: minmax(6rem, 40%) minmax(0, 1fr);
+    gap: var(--ga-space-2);
+    padding: var(--ga-space-1) 0;
+    border: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .ga-data-table--stack .ga-table td::before {
+    content: attr(data-label);
+    color: var(--ga-color-text-muted);
+    font-size: var(--ga-font-size-sm);
+  }
+
+  /* The first cell is the card's title: no label, full width. */
+  .ga-data-table--stack .ga-table td:first-child {
+    grid-template-columns: minmax(0, 1fr);
+    font-weight: var(--ga-font-weight-medium);
+  }
+
+  .ga-data-table--stack .ga-table td:first-child::before,
+  .ga-data-table--stack .ga-table td[colspan]::before {
+    content: none;
+  }
 }
 
 .ga-data-table__scroll {
@@ -2167,4 +2243,17 @@
   font-family: inherit;
   font-size: var(--ga-font-size-sm);
   font-weight: var(--ga-font-weight-regular);
+}
+
+/* Touch screens (018 FR-018-08): controls at least 44 pixels high, so a finger finds them. */
+@media (pointer: coarse) {
+  .ga-button,
+  .ga-input,
+  .ga-select,
+  .ga-filter-button__trigger,
+  .ga-theme .ga-sidebar__link,
+  .ga-sidebar__module,
+  .ga-tab {
+    min-block-size: 44px;
+  }
 }
