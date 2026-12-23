@@ -372,6 +372,10 @@ pnpm --filter @getaudits/e2e approve-snapshots <downloaded artifact folder>
 
 and commit `web/e2e/tests/__screenshots__/`. On a slower machine, `PW_START_TIMEOUT=180000` gives the local stack longer to start.
 
+## Question settings (019)
+
+Each question can be turned off, show a reference picture, raise an action and email named people and roles when it fails, and carry tags. The builder's right panel holds the settings; publishing leaves out disabled questions and refuses a condition that depends on one. Pictures go straight from the browser to private storage through a signed upload (`POST /api/forms/checklists/{id}/pictures`); the run reads them through a 5 minute link from `GET /api/audits/audits/{id}/questions/{questionId}/picture`, which asks the forms service's internal function. The submitted event carries each failed question's settings; the actions consumer raises for a question marked action required even when its configuration raises by hand, and notifications send the "Question failed" system notification to the people it names. End to end: `web/e2e/tests/question-settings.spec.ts`.
+
 ## How a feature is built (SDD + RPI)
 
 ```
@@ -411,5 +415,5 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 015 | [The Brief and the Statement](specs/features/015-brief-and-statement/spec.md) | Implement | Approved by merge | 005 to 007, 014 |
 | 016 | [Composed screens: header, Home and Brief](specs/features/016-composed-screens/spec.md) | Done | Approved by merge | 007, 014, 015 |
 | 017 | [Menu navigation: every page in the side menu, clean screens](specs/features/017-menu-navigation/spec.md) | Done | Approved by merge | 001, 014, 016 |
-| 018 | [Screen standards: GetAudits' own page patterns, on every device](specs/features/018-screen-standards/spec.md) | Plan | Approved by merge | 014, 016, 017 |
-| 019 | [Question settings: enabled, picture, notify on failure, action required, tags](specs/features/019-question-settings/spec.md) | Plan | Approved by merge | 003, 005, 006, 018 |
+| 018 | [Screen standards: GetAudits' own page patterns, on every device](specs/features/018-screen-standards/spec.md) | Done | Approved by merge | 014, 016, 017 |
+| 019 | [Question settings: enabled, picture, notify on failure, action required, tags](specs/features/019-question-settings/spec.md) | Done | Approved by merge | 003, 005, 006, 018 |
