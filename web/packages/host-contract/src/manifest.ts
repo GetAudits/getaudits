@@ -14,7 +14,16 @@ export type RemoteEntry = {
   group?: MenuGroup;
   /** Icon name from the UI kit icon set, shown in the side menu (014 T5). */
   icon?: string;
+  /** The module's pages, listed under it in the side menu (017 FR-017-01). */
+  pages?: RemotePage[];
 };
+
+/**
+ * One page of a module (017 A1): `path` under the module (may hold slashes, empty for the
+ * module's own index), shown when the user holds any of `anyAction` (none listed: everyone), or
+ * only to the account owner with `ownerOnly`.
+ */
+export type RemotePage = { path: string; label: string; anyAction?: string[]; ownerOnly?: boolean };
 
 /** Side menu groups, in the order the menu shows them (014 FR-014-04). */
 export const MENU_GROUPS = ["operate", "setup", "insights"] as const;
@@ -29,6 +38,7 @@ const PATH = "^[a-z][a-z0-9-]*$";
 const SEMVER = "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$";
 const LICENCES: LicenceType[] = ["FULL", "LITE", "GUEST"];
 const ICON = "^[a-z][a-z0-9-]*$";
+const PAGE_PATH = "^$|^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*$";
 
 /** JSON Schema (draft 2020-12) for `/remotes.json`; `validateRemotesManifest` enforces the same. */
 export const remotesManifestSchema = {
@@ -62,6 +72,20 @@ export const remotesManifestSchema = {
           },
           group: { enum: MENU_GROUPS },
           icon: { type: "string", pattern: ICON },
+          pages: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["path", "label"],
+              properties: {
+                path: { type: "string", pattern: PAGE_PATH },
+                label: { type: "string", minLength: 1 },
+                anyAction: { type: "array", items: { type: "string", minLength: 1 } },
+                ownerOnly: { type: "boolean" },
+              },
+            },
+          },
         },
       },
     },
@@ -72,7 +96,32 @@ export type ManifestResult =
   | { ok: true; manifest: RemotesManifest }
   | { ok: false; errors: string[] };
 
-const REMOTE_KEYS = new Set(["name", "version", "entry", "label", "path", "requires", "group", "icon"]);
+const REMOTE_KEYS = new Set(["name", "version", "entry", "label", "path", "requires", "group", "icon", "pages"]);
+const PAGE_KEYS = new Set(["path", "label", "anyAction", "ownerOnly"]);
+
+function checkPages(pages: unknown, at: string, errors: string[]): void {
+  if (!Array.isArray(pages)) {
+    errors.push(`${at}.pages must be a list`);
+    return;
+  }
+  const seen = new Set<string>();
+  pages.forEach((p, i) => {
+    const here = `${at}.pages[${i}]`;
+    if (!isObject(p)) {
+      errors.push(`${here} must be an object`);
+      return;
+    }
+    for (const key of Object.keys(p)) if (!PAGE_KEYS.has(key)) errors.push(`${here}.${key} is not allowed`);
+    if (typeof p.path !== "string" || !new RegExp(PAGE_PATH).test(p.path)) errors.push(`${here}.path has a bad format`);
+    else if (seen.has(p.path)) errors.push(`${at}.pages path "${p.path}" is listed twice`);
+    else seen.add(p.path);
+    if (typeof p.label !== "string" || p.label.length === 0) errors.push(`${here}.label must be text`);
+    if (p.anyAction !== undefined && !(Array.isArray(p.anyAction) && p.anyAction.every((a) => typeof a === "string" && a))) {
+      errors.push(`${here}.anyAction must be a list of actions`);
+    }
+    if (p.ownerOnly !== undefined && typeof p.ownerOnly !== "boolean") errors.push(`${here}.ownerOnly must be true or false`);
+  });
+}
 const REQUIRES_KEYS = new Set(["anyFeature", "licences"]);
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -115,6 +164,7 @@ function checkRemote(r: unknown, at: string, errors: string[]): void {
   if (r.icon !== undefined) {
     if (typeof r.icon !== "string" || !new RegExp(ICON).test(r.icon)) errors.push(`${at}.icon has a bad format`);
   }
+  if (r.pages !== undefined) checkPages(r.pages, at, errors);
   if (r.requires === undefined) return;
   if (!isObject(r.requires)) {
     errors.push(`${at}.requires must be an object`);
