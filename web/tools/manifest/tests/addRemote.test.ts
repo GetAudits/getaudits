@@ -55,13 +55,30 @@ describe("addRemote", () => {
     ]);
   });
 
-  it("changes nothing when the remote is already listed, at any version (set-version releases)", async () => {
+  it("changes nothing when the remote is already listed with the same details, at any version (set-version releases)", async () => {
     const { fs, store } = setup({ forms: "1.0.0" }, [["forms", "1.0.0"], ["forms", "1.1.0"]]);
     const before = fs.files.get(`${ROOT}/remotes.json`);
-    expect(await addRemote(store, FORMS, "1.0.0", SITE, NOW)).toMatchObject({ written: false, from: "1.0.0", to: "1.0.0" });
-    expect(await addRemote(store, FORMS, "1.1.0", SITE, NOW)).toMatchObject({ written: false, from: "1.0.0", to: "1.0.0" });
+    // The same details as the listed entry; changed details are refreshed (next test).
+    const listed = { ...FORMS, requires: { anyFeature: ["feat:forms"] } };
+    expect(await addRemote(store, listed, "1.0.0", SITE, NOW)).toMatchObject({ written: false, from: "1.0.0", to: "1.0.0" });
+    expect(await addRemote(store, listed, "1.1.0", SITE, NOW)).toMatchObject({ written: false, from: "1.0.0", to: "1.0.0" });
     expect(fs.files.get(`${ROOT}/remotes.json`)).toBe(before);
     expect(fs.files.has(`${ROOT}/remotes-history.json`)).toBe(false);
+  });
+
+  it("refreshes a listed remote's menu details from remote.json, keeping its version (#536)", async () => {
+    const { fs, store } = setup({ forms: "1.0.0" }, [["forms", "1.0.0"], ["forms", "1.1.0"]]);
+    const listed = manifest(fs).remotes[0]!;
+    const withMenu = { ...FORMS, label: "Forms", group: "setup" as const, icon: "form" };
+    const change = await addRemote(store, withMenu, "1.1.0", SITE, NOW);
+    expect(change).toMatchObject({ name: "forms", from: "1.0.0", to: "1.0.0", written: true });
+    expect(manifest(fs).remotes[0]).toEqual({ ...withMenu, version: listed.version, entry: listed.entry });
+    // A version change is still set-version's job, so no history entry is written.
+    expect(fs.files.has(`${ROOT}/remotes-history.json`)).toBe(false);
+    // Run again with the same details: nothing to write.
+    const before = fs.files.get(`${ROOT}/remotes.json`);
+    expect(await addRemote(store, withMenu, "1.1.0", SITE, NOW)).toMatchObject({ written: false });
+    expect(fs.files.get(`${ROOT}/remotes.json`)).toBe(before);
   });
 
   it("refuses a version that was never uploaded, a bad version and a bad site address", async () => {
