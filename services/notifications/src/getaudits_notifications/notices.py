@@ -55,6 +55,12 @@ SYSTEM: dict[str, tuple[str, str, str]] = {
         "Audit submitted",
         "A scheduled audit is submitted (to the occurrence's assignees)",
     ),
+    # 019 FR-019-05: to the people a question names, when it is answered with a failed answer.
+    "question_failed": (
+        "audits",
+        "Question failed",
+        "A question set to notify is answered with a failed answer (to the people it names)",
+    ),
     # 009 T4 (FR-009-07): sent for audits and actions; each notice names its own feature.
     "approval_waiting": (
         "audits",
@@ -346,13 +352,14 @@ class Notifier:
     async def audit_submitted(
         self, cur: AsyncCursor, tenant_id: str, event_id: str, data: dict[str, Any], now: datetime
     ) -> Result:
-        """Custom notifications whose trigger and scope match the submitted audit."""
+        """Custom notifications whose trigger and scope match the submitted audit, then each
+        failed question's own notify list (019 plan A6)."""
+        total = await self._questions_failed(cur, tenant_id, event_id, data, now)
         await cur.execute(
             "SELECT id, name, trigger, scope, recipients, channels"
             " FROM notifications.custom_notifications"
             " WHERE feature = 'audits' AND enabled AND NOT archived ORDER BY created_at, id"
         )
-        total = Result()
         for row in await cur.fetchall():
             if not in_scope(row["scope"], data) or not triggered(row["trigger"], data):
                 continue
@@ -381,6 +388,55 @@ class Notifier:
                 channels=tuple(row["channels"]),
                 item=ItemText(title=title, body=lines[0], link=link),
                 email=message(title, lines, absolute(self.origin, link)),
+            )
+            result = await self.sender.deliver(cur, tenant_id, notice, people, now)
+            total.in_app += result.in_app
+            total.emails += result.emails
+            total.skipped += result.skipped
+            total.failed += result.failed
+        return total
+
+    async def _questions_failed(
+        self, cur: AsyncCursor, tenant_id: str, event_id: str, data: dict[str, Any], now: datetime
+    ) -> Result:
+        """One notice per failed question set to notify, to the users and role members it
+        names (FR-019-05, AC-019-04); the system setting can turn it off or limit channels."""
+        total = Result()
+        named = [
+            q
+            for q in data.get("failed_questions") or []
+            if q.get("notify_user_ids") or q.get("notify_role_ids")
+        ]
+        if not named:
+            return total
+        setting = await system_setting(cur, "question_failed")
+        if not setting.enabled or not setting.channels:
+            return total
+        link = f"/reports/{data['audit_id']}"
+        for question in named:
+            people = await self.platform.people(
+                tenant_id,
+                users=question.get("notify_user_ids"),
+                roles=question.get("notify_role_ids"),
+            )
+            people = list({p.user_id or p.email: p for p in people}.values())
+            text = question.get("text") or "A question"
+            title = f"Question failed: {text}"
+            lines = [
+                f"{text} was answered {question.get('answer') or 'with a failed answer'}.",
+                f"{data.get('checklist_name', '')} at {data.get('location_name', '')} on"
+                f" {data.get('audit_date', '')}, report {data.get('report_no', '')}.",
+                f"Auditor: {data.get('auditor_name', '')}",
+            ]
+            notice = Notice(
+                event_id=event_id,
+                key="question_failed",
+                feature="audits",
+                name=SYSTEM["question_failed"][1],
+                channels=setting.channels,
+                item=ItemText(title=title, body=lines[0], link=link),
+                email=message(title, lines, absolute(self.origin, link)),
+                user_controlled=setting.user_controlled,
             )
             result = await self.sender.deliver(cur, tenant_id, notice, people, now)
             total.in_app += result.in_app

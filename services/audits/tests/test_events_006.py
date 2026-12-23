@@ -40,9 +40,7 @@ def test_submitted_event_carries_what_other_services_need(api, tenant, in_tenant
     assert (data["score"], data["max_score"], data["percentage"]) == (2, 3, 66.7)
     assert data["rating"] == "poor"
     assert data["failed_count"] == 1
-    assert data["failed_questions"] == [
-        {"id": failed_q, "text": data["failed_questions"][0]["text"]}
-    ]
+    assert [q["id"] for q in data["failed_questions"]] == [failed_q]
     assert data["report_no"] == body["reportNo"]
     assert data["checklist_id"] == body["checklistId"]
     assert data["checklist_name"] == body["checklistName"]

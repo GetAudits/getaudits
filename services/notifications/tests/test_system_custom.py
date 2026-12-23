@@ -17,7 +17,7 @@ def test_system_notifications_default_on_and_can_be_changed(api, tenant, db_rows
     h = api.as_user(tenant, ADMIN)
     items = api.client.get(SYSTEM, headers=h).json()["items"]
     keys = [i["key"] for i in items]
-    assert "action_assigned" in keys and "schedule_missed" in keys and len(keys) == 14
+    assert "action_assigned" in keys and "schedule_missed" in keys and len(keys) == 15
     first = next(i for i in items if i["key"] == "action_assigned")
     assert first["enabled"] and first["channels"] == ["in_app", "email"] and first["userControlled"]
 

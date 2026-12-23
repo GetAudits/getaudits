@@ -42,7 +42,7 @@
 | A3 | Pictures: `POST /checklists/{id}/pictures` returns a presigned upload for `question-pictures/<tenant>/<checklist>/<new id>`; `GET /checklists/{id}/pictures/{key}` returns a read link for the builder. Same bucket as template requests (forms already has write access). | Decided |
 | A4 | Forms internal operation `picture_link` `{checklistId, key}` returns a read link valid 10 minutes, only for a key under the caller tenant's prefix. Audits exposes `GET /audits/{id}/questions/{questionId}/picture` that checks access and returns that link. | Decided |
 | A5 | Actions: raise for a failed question when `apply_mode == on_failure` or the question's `actionRequired`; with no applying configuration, the default configuration (A6 of 006) applies. | Decided |
-| A6 | Notifications: on `audit.submitted`, for each failed question with notify set, one email per person (users plus members of roles), through `send` with the person's channel settings; template "question-failed". | Decided |
+| A6 | Notifications: on `audit.submitted`, for each failed question with notify set, one email per person (users plus members of roles), through `send` with the person's channel settings; system notification `question_failed`, which administrators can turn off or limit like the others (changed in T2 from a template). | Decided |
 | A7 | Tags are the organisation's tags (platform), as checklists use; the builder reads them through the forms lookups it already loads. | Decided |
 
 ## API

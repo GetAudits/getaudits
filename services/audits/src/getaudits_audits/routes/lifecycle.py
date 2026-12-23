@@ -481,12 +481,27 @@ async def submit(
     return await _reload(ctx, row["id"])
 
 
+def _failed(question: Any, chosen: object) -> dict[str, Any]:
+    """One failed question as actions and notifications read it (019 plan A5, A6)."""
+    picked = chosen if isinstance(chosen, list) else []
+    notify = question.notify_on_fail
+    return {
+        "id": question.id,
+        "text": question.text,
+        "answer": ", ".join(o.label for o in question.options if o.id in picked),
+        "action_required": question.action_required,
+        "notify_user_ids": list(notify.user_ids),
+        "notify_role_ids": list(notify.role_ids),
+    }
+
+
 def submitted_data(
     row: dict[str, Any], content: Content, score: dict[str, Any], at: datetime
 ) -> dict[str, Any]:
     """FR-006-41: what reports, actions and notifications need from a submitted audit."""
-    texts = {placed.question.id: placed.question.text for placed in walk(content)}
-    failed = failed_questions(content, values_of(row["answers"]))
+    questions = {placed.question.id: placed.question for placed in walk(content)}
+    answers = values_of(row["answers"])
+    failed = failed_questions(content, answers)
     pct = score["percentage"]
     return {
         "report_no": row["report_no"],
@@ -495,7 +510,7 @@ def submitted_data(
         "percentage": pct,
         "rating": rating(pct),
         "failed_count": score["failed_count"],
-        "failed_questions": [{"id": qid, "text": texts.get(qid, "")} for qid in failed],
+        "failed_questions": [_failed(questions[qid], answers.get(qid)) for qid in failed],
         "checklist_id": row["checklist_id"],
         "checklist_name": row["checklist_name"],
         "version_id": row["version_id"],
