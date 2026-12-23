@@ -76,7 +76,22 @@ function QuestionCard({ content, q, editable, actions }: { content: Content; q: 
           {isChoice(q) && (q.options ?? []).some((o) => o.failed) ? <li className="ga-forms-badge">Has failed answers</li> : null}
         </ul>
         {isChoice(q) && (q.options?.length ?? 0) > 0 ? (
-          <p className="ga-forms-card__meta">Answers: {(q.options ?? []).map((o) => o.label || "Untitled option").join(", ")}</p>
+          // Each answer as a chip with its colour and score, so a checklist reads without opening
+          // each question (018 T8). The colour is never the only signal: the answer is in words.
+          <ul className="ga-forms-answers" aria-label={`Answers to ${label}`}>
+            {(q.options ?? []).map((o) => (
+              <li key={o.id} className="ga-forms-answer">
+                <span className={`ga-forms-answer__dot ga-forms-answer__dot--${o.colour ?? "grey"}`} aria-hidden="true" />
+                {o.label || "Untitled option"}
+                {content.scoring !== false && !o.na && o.score !== null && o.score !== undefined ? (
+                  <>
+                    <span className="ga-visually-hidden">, score </span>
+                    <span className="ga-forms-answer__score">{o.score}</span>
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         ) : null}
         {condition ? <p className="ga-forms-card__meta">{condition}</p> : null}
       </div>

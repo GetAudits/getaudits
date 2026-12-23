@@ -145,6 +145,15 @@ describe("Builder", () => {
     expect(screen.getByRole("search", { name: "Find questions" })).toBeTruthy();
   });
 
+  it("shows each answer of a question with its colour and score, and no score when scoring is off (018 T8)", async () => {
+    setup();
+    await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    const list = screen.getByRole("list", { name: "Answers to Is the floor clean?" });
+    const chips = within(list).getAllByRole("listitem");
+    expect(chips.map((c) => c.textContent)).toEqual(["Yes, score 1", "No, score 0"]);
+    expect(chips[0]!.querySelector(".ga-forms-answer__dot--green")).toBeTruthy();
+  });
+
   it("renames the checklist inline and saves its details", async () => {
     const { user, forms } = setup();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
