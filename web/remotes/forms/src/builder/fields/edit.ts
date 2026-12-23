@@ -111,6 +111,11 @@ export function finishEditing(e: Editing, scoring: boolean): { question: Questio
     if (!/^https:\/\/\S+$/.test(link.url)) errors[`link-${i}-url`] = `Link ${i + 1} must start with https://.`;
   });
   q.links = links;
+  // 019 BR-019-02: notify and action required apply to failed answers only.
+  if (isChoice(q) && !(q.options ?? []).some((o) => o.failed)) {
+    q.actionRequired = false;
+    q.notifyOnFail = { userIds: [], roleIds: [] };
+  }
 
   switch (q.type) {
     case "number": {

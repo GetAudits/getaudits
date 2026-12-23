@@ -388,12 +388,21 @@ export function setRequired(content: Content, ids: readonly string[], required: 
   );
 }
 
-export type QuestionFilter = { search?: string; type?: string; mandatory?: boolean; failed?: boolean };
+export type QuestionFilter = {
+  search?: string;
+  type?: string;
+  mandatory?: boolean;
+  failed?: boolean;
+  /** 019 FR-019-07: questions with this tag. */
+  tag?: string;
+  /** 019 FR-019-01: View menu "Show disabled questions" turned off. */
+  hideDisabled?: boolean;
+};
 
 /** Ids of questions that match, or null when no filter is set (FR-003-19). */
 export function filterQuestions(content: Content, f: QuestionFilter): Set<string> | null {
   const search = f.search?.trim().toLowerCase() ?? "";
-  if (!search && !f.type && !f.mandatory && !f.failed) return null;
+  if (!search && !f.type && !f.mandatory && !f.failed && !f.tag && !f.hideDisabled) return null;
   return new Set(
     allQuestions(content)
       .filter(
@@ -401,7 +410,9 @@ export function filterQuestions(content: Content, f: QuestionFilter): Set<string
           (!search || (q.text ?? "").toLowerCase().includes(search)) &&
           (!f.type || q.type === f.type) &&
           (!f.mandatory || q.required === true) &&
-          (!f.failed || (isChoice(q) && (q.options ?? []).some((o) => o.failed))),
+          (!f.failed || (isChoice(q) && (q.options ?? []).some((o) => o.failed))) &&
+          (!f.tag || (q.tagIds ?? []).includes(f.tag)) &&
+          (!f.hideDisabled || q.enabled !== false),
       )
       .map((q) => q.id),
   );

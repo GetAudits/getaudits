@@ -6,10 +6,21 @@ import { INCIDENT_ROLES, isChoice, questionLabel, takesIncidentRole, type Incide
 import { finishEditing, startEditing, toFavouriteSettings, type Editing } from "./edit";
 import type { FieldTypes } from "./api";
 import { ConditionEditor } from "./ConditionEditor";
+import { IdPicker, type Named } from "./IdPicker";
+import { PictureField } from "./PictureField";
+import type { PictureApi } from "./pictures";
+import { WhenItFails, type Picks } from "./WhenItFails";
 import { OptionsEditor } from "./OptionsEditor";
 import { TypeSettings } from "./TypeSettings";
 
 const MAX_LINKS = 5;
+const MAX_TAGS = 10;
+
+/**
+ * What the 019 settings need from the builder (FR-019-03, 05, 07): picture storage, the people and
+ * roles to email, and the organisation's tags.
+ */
+export type QuestionExtras = { pictures: PictureApi; picks: Picks; tags: Named[] };
 const MAX_COMMENTS = 50;
 
 type Props = {
@@ -28,6 +39,7 @@ type Props = {
   incidentRolesTaken?: Map<IncidentRole, Question>;
   /** Saves the field under a name for this user; resolves when stored. */
   onSaveFavourite: (name: string, fieldType: string, settings: Record<string, unknown>) => Promise<void>;
+  extras: QuestionExtras;
 };
 
 type Change = (fn: (e: Editing) => void) => void;
@@ -65,13 +77,14 @@ type FieldsProps = {
   incidentRolesTaken?: Map<IncidentRole, Question>;
   /** The last group, Details: the favourite controls. */
   details: ReactNode;
+  extras: QuestionExtras;
 };
 
 /**
  * One question's settings in folding groups (018 FR-018-17): the question text, then Answers,
  * Help, Rules, Follow-up and Details. Shared by the add dialog and the settings panel.
  */
-function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, scoring, fieldTypes, incidentRolesTaken, details }: FieldsProps) {
+function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, scoring, fieldTypes, incidentRolesTaken, details, extras }: FieldsProps) {
   const [comment, setComment] = useState("");
   const q = editing.q;
   const typeName = TYPE_NAMES[q.type] ?? q.type;
@@ -95,6 +108,30 @@ function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, 
           });
         }}
       />
+
+      <div className="ga-builder__switches">
+        <Checkbox
+          label="Enabled"
+          hint="A question that is off stays here but is left out when you publish."
+          checked={q.enabled ?? true}
+          onChange={(e) => {
+            const value = e.target.checked;
+            change((x) => {
+              x.q.enabled = value;
+            });
+          }}
+        />
+        <Checkbox
+          label="Mandatory"
+          checked={q.required ?? false}
+          onChange={(e) => {
+            const value = e.target.checked;
+            change((x) => {
+              x.q.required = value;
+            });
+          }}
+        />
+      </div>
 
       <Group title="Answers">
         {incidentRolesTaken && takesIncidentRole(q.type) ? (
@@ -207,20 +244,31 @@ function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, 
             Add link
           </Button>
         </fieldset>
+        <PictureField
+          picture={q.picture}
+          api={extras.pictures}
+          questionText={q.text ?? ""}
+          onChange={(picture) =>
+            change((x) => {
+              x.q.picture = picture;
+            })
+          }
+        />
       </Group>
 
       <Group title="Rules">
-        <Checkbox
-          label="Mandatory"
-          checked={q.required ?? false}
-          onChange={(e) => {
-            const value = e.target.checked;
-            change((x) => {
-              x.q.required = value;
-            });
-          }}
-        />
         <ConditionEditor editing={editing} earlier={earlier} errors={errors} idPrefix={idPrefix} onChange={change} />
+        {isChoice(q) && (
+          <WhenItFails
+            q={q}
+            picks={extras.picks}
+            onChange={(fn) =>
+              change((x) => {
+                if (isChoice(x.q)) fn(x.q);
+              })
+            }
+          />
+        )}
       </Group>
 
       <Group title="Follow-up">
@@ -280,7 +328,21 @@ function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, 
         </fieldset>
       </Group>
 
-      <Group title="Details">{details}</Group>
+      <Group title="Details">
+        <IdPicker
+          label="Tags"
+          hint="Up to 10 of your organisation's tags, to find and report on questions."
+          items={extras.tags}
+          max={MAX_TAGS}
+          value={q.tagIds ?? []}
+          onChange={(ids) =>
+            change((x) => {
+              x.q.tagIds = ids;
+            })
+          }
+        />
+        {details}
+      </Group>
     </>
   );
 }
@@ -348,7 +410,7 @@ function Favourite({
 }
 
 /** Adding a question: its settings in a dialog, saved with Save question. */
-export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, incidentRolesTaken, onSave, onClose, onSaveFavourite }: Props) {
+export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, incidentRolesTaken, onSave, onClose, onSaveFavourite, extras }: Props) {
   const idPrefix = `field-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const { editing, change } = useEditing(question);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -399,6 +461,7 @@ export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, inci
           scoring={scoring}
           fieldTypes={fieldTypes}
           incidentRolesTaken={incidentRolesTaken}
+          extras={extras}
           details={<Favourite current={() => finishEditing(editing, scoring)} onErrors={setErrors} onSaveFavourite={onSaveFavourite} />}
         />
       </form>
@@ -420,6 +483,7 @@ export function QuestionPanel({
   onSave,
   onClose,
   onSaveFavourite,
+  extras,
 }: Omit<Props, "mode">) {
   const idPrefix = `field-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const { editing, change } = useEditing(question);
@@ -466,6 +530,7 @@ export function QuestionPanel({
           scoring={scoring}
           fieldTypes={fieldTypes}
           incidentRolesTaken={incidentRolesTaken}
+          extras={extras}
           details={<Favourite current={() => finishEditing(editing, scoring)} onErrors={setErrors} onSaveFavourite={onSaveFavourite} />}
         />
       </form>

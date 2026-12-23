@@ -60,7 +60,9 @@ import {
 } from "./model";
 import { useFavourites, useFieldTypes, type FieldTypes } from "./fields/api";
 import { fromFavourite, fromPreset, newQuestion } from "./fields/edit";
-import { FieldDialog, QuestionPanel } from "./fields/FieldDialog";
+import { FieldDialog, QuestionPanel, type QuestionExtras } from "./fields/FieldDialog";
+import { pictureApi } from "./fields/pictures";
+import { useChecklistPicks } from "./useChecklistPicks";
 import { Palette } from "./fields/Palette";
 import { BulkBar } from "./BulkBar";
 import { Lifecycle } from "./Lifecycle";
@@ -190,6 +192,10 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
 
   const editable = canEdit && checklist !== null && !checklist.archived;
   const draft = useDraft(client, checklistId, editable, autosaveDelay);
+  // 019: picture storage, people and roles to email, and tags for the question settings.
+  const picks = useChecklistPicks(editable);
+  const pictures = useMemo(() => pictureApi(client, checklistId), [client, checklistId]);
+  const extras: QuestionExtras = useMemo(() => ({ pictures, picks, tags: lookups.tags }), [pictures, picks, lookups.tags]);
   const content = draft.state.phase === "ready" ? draft.state.content : null;
 
   const [pageId, setPageId] = useState("");
@@ -266,6 +272,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         }),
       addQuestion: (containerId, title) => setPaletteFor({ containerId, title }),
       selecting,
+      tagLabel: lookups.tagLabel,
       isSelected: (id) => selected.has(id),
       toggleSelected: (id) =>
         setSelected((set) => {
@@ -297,7 +304,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         },
       },
     }),
-    [draft, applyMove, content, selecting, selected],
+    [draft, applyMove, content, selecting, selected, lookups.tagLabel],
   );
 
   if (loadError) {
@@ -423,6 +430,8 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           ...(filter.type ? [{ key: "type", label: `Field type: ${TYPE_NAMES[filter.type as keyof typeof TYPE_NAMES] ?? filter.type}`, onRemove: () => setFilter((f) => ({ ...f, type: undefined })) }] : []),
           ...(filter.mandatory ? [{ key: "mandatory", label: "Mandatory only", onRemove: () => setFilter((f) => ({ ...f, mandatory: false })) }] : []),
           ...(filter.failed ? [{ key: "failed", label: "Has failed answers", onRemove: () => setFilter((f) => ({ ...f, failed: false })) }] : []),
+          ...(filter.tag ? [{ key: "tag", label: `Tag: ${lookups.tagLabel(filter.tag)}`, onRemove: () => setFilter((f) => ({ ...f, tag: undefined })) }] : []),
+          ...(filter.hideDisabled ? [{ key: "off", label: "Disabled questions hidden", onRemove: () => setFilter((f) => ({ ...f, hideDisabled: false })) }] : []),
         ]}
         onClear={() => setFilter((f) => ({ search: f.search }))}
         moreCount={(filter.mandatory ? 1 : 0) + (filter.failed ? 1 : 0)}
@@ -440,6 +449,15 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           options={Object.entries(TYPE_NAMES).map(([value, label]) => ({ value, label }))}
           onChange={(e) => setFilter((f) => ({ ...f, type: e.target.value || undefined }))}
         />
+        {lookups.tags.length > 0 && (
+          <FilterSelect
+            label="Tag"
+            value={filter.tag ?? ""}
+            placeholder="Any tag"
+            options={lookups.tags.map((t) => ({ value: t.id, label: t.label }))}
+            onChange={(e) => setFilter((f) => ({ ...f, tag: e.target.value || undefined }))}
+          />
+        )}
         <ActionMenu
           label="View"
           buttonLabel="View options"
@@ -447,6 +465,9 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           items={[
             { label: "Expand all", onSelect: () => setCollapsed(new Set()) },
             { label: "Collapse all", onSelect: () => setCollapsed(new Set(containers(content).map((c) => c.id))) },
+            filter.hideDisabled
+              ? { label: "Show disabled questions", onSelect: () => setFilter((f) => ({ ...f, hideDisabled: false })) }
+              : { label: "Hide disabled questions", onSelect: () => setFilter((f) => ({ ...f, hideDisabled: true })) },
             ...(editable && !selecting ? [{ label: "Select questions", onSelect: () => setSelecting(true) }] : []),
           ]}
         />
@@ -537,6 +558,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
             scoring={content.scoring !== false}
             fieldTypes={fieldTypes.data ?? FALLBACK_TYPES}
             incidentRolesTaken={content.kind === "incident" ? takenRoles(content, fieldEdit.question.id) : undefined}
+            extras={extras}
             onClose={() => setFieldEdit(null)}
             onSave={(question) => draft.edit((c) => replaceQuestion(c, question))}
             onSaveFavourite={async (name, fieldType, settings) => {
@@ -688,6 +710,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           scoring={content.scoring !== false}
           fieldTypes={fieldTypes.data ?? FALLBACK_TYPES}
           incidentRolesTaken={content.kind === "incident" ? takenRoles(content, fieldEdit.question.id) : undefined}
+          extras={extras}
           onClose={() => setFieldEdit(null)}
           onSave={(question) => {
             const { mode, containerId } = fieldEdit;

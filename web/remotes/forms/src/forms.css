@@ -848,3 +848,36 @@
   color: var(--ga-color-text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* 019: question settings. A question that is off stays on the canvas, dimmed and marked "Off"
+   in words (FR-019-01); the dimming is never the only signal. */
+.ga-builder__question.is-off .ga-builder__question-main {
+  opacity: 0.6;
+}
+.ga-forms-badge--off {
+  border-style: dashed;
+}
+.ga-forms-badge--tag {
+  background: var(--ga-color-surface);
+}
+.ga-builder__switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2) var(--ga-space-4);
+}
+.ga-forms-picture__figure {
+  margin: 0;
+  display: grid;
+  gap: var(--ga-space-1);
+}
+.ga-forms-picture__img,
+.ga-forms-picture__placeholder {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface);
+}
