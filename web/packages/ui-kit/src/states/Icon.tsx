@@ -38,6 +38,8 @@ const MENU_PATHS: Record<string, string> = {
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   menu: "M4 6h16M4 12h16M4 18h16",
   "panel-left": "M3 4h18v16H3zM9 4v16",
+  // The header's Go to, drawn as a search field (016 T2).
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
 };
 
 export const MENU_ICON_NAMES = Object.keys(MENU_PATHS);

@@ -8,6 +8,9 @@ export type FieldBaseProps = {
   error?: ReactNode;
   required?: boolean;
   id?: string;
+  /** Keeps the label as the accessible name without showing it, for a control whose purpose
+   * is plain from where it sits, such as the header's company switcher (016 FR-016-02). */
+  hideLabel?: boolean;
 };
 
 export type FieldIds = { inputId: string; hintId: string; errorId: string };
@@ -31,10 +34,10 @@ export function RequiredMark({ required }: { required?: boolean }) {
 type FieldShellProps = Omit<FieldBaseProps, "id"> & { ids: FieldIds; children: ReactNode };
 
 /** Label, control, hint and error in the standard layout. */
-export function FieldShell({ ids, label, hint, error, required, children }: FieldShellProps) {
+export function FieldShell({ ids, label, hint, error, required, hideLabel, children }: FieldShellProps) {
   return (
     <div className="ga-field">
-      <label className="ga-field__label" htmlFor={ids.inputId}>
+      <label className={hideLabel ? "ga-field__label ga-visually-hidden" : "ga-field__label"} htmlFor={ids.inputId}>
         {label}
         <RequiredMark required={required} />
       </label>

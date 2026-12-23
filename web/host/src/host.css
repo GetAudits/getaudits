@@ -48,8 +48,22 @@ body,
   }
 }
 
-.ga-user-name {
-  color: var(--ga-color-text-muted);
+/* The account menu (016 FR-016-03): the name over Theme and Density, then My account and Sign
+   out on one row. */
+.ga-account__name {
+  margin: 0 0 var(--ga-space-3);
+  font-family: var(--ga-font-family-display);
+  font-size: var(--ga-font-size-lg);
+}
+
+.ga-account__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-4);
+  margin-top: var(--ga-space-4);
+  padding-top: var(--ga-space-3);
+  border-top: 1px solid var(--ga-color-hairline);
 }
 
 /* Unread count on the Notifications menu entry and broadcast banners (006 T27). The count is

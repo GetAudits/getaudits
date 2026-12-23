@@ -32,7 +32,7 @@ Composition only, no data. The kit gains five small parts (a select rule, a Stat
 | # | Assumption | Status |
 |---|---|---|
 | A1 | The company switcher keeps the native `select` with a visually hidden label; the kit styles it with `appearance: none` (R5) | Decided |
-| A2 | The account menu is a `FilterButton` with new optional `content` (what the button shows) and `buttonLabel` (its accessible name) props; Theme and Density move into it from `DisplayMenu` (R4) | Decided |
+| A2 | The account menu is a `FilterButton` with new optional `content` (what the button shows), `buttonLabel` (its accessible name) and `done` (false for a menu: no Done button, and following a link closes it) props; Theme and Density move into it from `DisplayMenu` (R4) | Decided |
 | A3 | Initials: the first letter of the first and last words of the session name, upper case; one letter for one word; a person icon when the name is empty | Decided |
 | A4 | `--ga-content-max-width` becomes 96rem and `.ga-shell__main` is centred with `margin-inline: auto` inside the space beside the menu (R2) | Decided |
 | A5 | `Stat` props: `label`, `value` (node), optional `change` (text), optional `score` (0 to 100, draws an `Instrument` of size `sm`) | Decided |
@@ -40,7 +40,7 @@ Composition only, no data. The kit gains five small parts (a select rule, a Stat
 | A7 | `LineChart` and `BarChart` take `emptyText`; with no non-null value they render the title and that line only | Decided |
 | A8 | Home tiles: Completed (with completed change), Average score (ring, change in points), In progress, Missed ("Not available" when null) | Decided |
 | A9 | The Brief tiles: Your actions, Audits to finish, Due this week, Average score; each left out when its part is null | Decided |
-| A10 | The host stays within 184 KB; if the header pushes it over, the 014 size rule applies (measure, then trim before any budget change) | Pending (measured in T2) |
+| A10 | The host stays within 184 KB; if the header pushes it over, the 014 size rule applies (measure, then trim before any budget change) | Decided: 182.9 KB after T2 |
 
 ## API
 

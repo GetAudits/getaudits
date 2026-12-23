@@ -5,6 +5,7 @@ import {
   Button,
   FilterButton,
   Header,
+  Icon,
   SelectField,
   Sidebar,
   useTheme,
@@ -50,6 +51,7 @@ export function CompanySwitcher() {
     <div className="ga-company-switcher">
       <SelectField
         label="Company"
+        hideLabel
         value={company.id}
         options={companies.map((c) => ({ value: c.id, label: `${c.name} (${c.code})` }))}
         onChange={(e) => selectCompany(e.target.value)}
@@ -83,6 +85,47 @@ const DENSITY_OPTIONS = [
  * Theme and density for this user on this device (014 T14, FR-014-11): applied when they sign
  * in, saved on each change, and put back to the defaults when the shell closes.
  */
+/** "TA" for "Test Admin": the first letters of the first and last words; "" for no name (016 A3). */
+export function accountInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  const first = words[0]![0]!;
+  return (words.length > 1 ? first + words[words.length - 1]![0]! : first).toUpperCase();
+}
+
+/**
+ * The account menu (016 FR-016-03): an initials mark that opens the user's name, Theme and
+ * Density (014 T14), My account and Sign out.
+ */
+export function AccountMenu({ session, onSignOut }: { session: Session; onSignOut: () => void }) {
+  const initials = accountInitials(session.name) || "?";
+  return (
+    <FilterButton
+      label="Account"
+      // The name comes from the button's own text: hidden words, then the initials it shows,
+      // so speech users can say what they see. An aria-label here failed axe's
+      // label-content-name-mismatch check in the e2e run (review of pull 549).
+      content={
+        <>
+          <span className="ga-visually-hidden">{`Account, ${session.name},`}</span>{" "}
+          <span className="ga-avatar">{initials}</span>
+        </>
+      }
+      done={false}
+      align="end"
+    >
+      <p className="ga-account__name">{session.name}</p>
+      <DisplayMenu userId={session.userId} />
+      <div className="ga-account__actions">
+        <Link to="/account">My account</Link>
+        <Button size="sm" onClick={onSignOut}>
+          Sign out
+        </Button>
+      </div>
+    </FilterButton>
+  );
+}
+
 export function DisplayMenu({ userId }: { userId: string }) {
   const { choice, setTheme, density, setDensity } = useTheme();
   useEffect(() => {
@@ -95,7 +138,7 @@ export function DisplayMenu({ userId }: { userId: string }) {
     };
   }, [userId, setTheme, setDensity]);
   return (
-    <FilterButton label="Display" align="end">
+    <>
       <SelectField
         label="Theme"
         value={choice}
@@ -116,7 +159,7 @@ export function DisplayMenu({ userId }: { userId: string }) {
           writePrefs(userId, { density: next });
         }}
       />
-    </FilterButton>
+    </>
   );
 }
 
@@ -164,17 +207,15 @@ export function HostShell() {
     <AppShell
       header={
         <Header>
-          <Button variant="ghost" size="sm" aria-keyshortcuts="Control+K Meta+K" title="Go to (Ctrl+K)" onClick={() => setPaletteOpen(true)}>
-            Go to
-          </Button>
+          <button type="button" className="ga-goto" aria-keyshortcuts="Control+K Meta+K" onClick={() => setPaletteOpen(true)}>
+            <Icon name="search" size={16} />
+            <span className="ga-goto__text">Search or go to</span>
+            <kbd className="ga-kbd" aria-hidden="true">
+              Ctrl K
+            </kbd>
+          </button>
           <CompanySwitcher />
-          <DisplayMenu userId={session.userId} />
-          <Link className="ga-user-name" to="/account" aria-label={`My account, ${session.name}`}>
-            {session.name}
-          </Link>
-          <Button size="sm" onClick={() => void signOut()}>
-            Sign out
-          </Button>
+          <AccountMenu session={session} onSignOut={() => void signOut()} />
         </Header>
       }
       sidebar={
