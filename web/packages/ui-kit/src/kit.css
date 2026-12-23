@@ -1125,6 +1125,113 @@
   position: relative;
 }
 
+/* Date range presets (018): a row of quiet choices above the custom dates. */
+.ga-date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+  margin-bottom: var(--ga-space-4);
+}
+
+.ga-date-presets__item {
+  min-height: 2rem;
+  padding: 0 var(--ga-space-3);
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius-full);
+  background: var(--ga-color-surface);
+  color: var(--ga-color-text);
+  font: inherit;
+  font-size: var(--ga-font-size-sm);
+  cursor: pointer;
+}
+
+.ga-date-presets__item:hover {
+  border-color: var(--ga-color-border-strong);
+}
+
+.ga-date-presets__item[aria-pressed="true"] {
+  border-color: var(--ga-color-accent);
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
+  font-weight: 600;
+}
+
+/* Phone filters (018): every filter in one sheet; each opens in place, not as a popover. */
+.ga-filter-bar__sheet {
+  display: grid;
+  gap: var(--ga-space-4);
+}
+
+.ga-filter-bar__sheet .ga-filter-button__trigger {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.ga-filter-bar__sheet .ga-filter-button__pop {
+  position: static;
+  min-width: 0;
+  margin-top: var(--ga-space-2);
+  box-shadow: none;
+}
+
+.ga-filter-bar--phone .ga-filter-chips__list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ga-filter-bar--phone .ga-filter-chip {
+  flex: 0 0 auto;
+}
+
+/* Page header More menu (018). */
+.ga-more-menu {
+  position: relative;
+}
+
+.ga-more-menu__trigger {
+  gap: var(--ga-space-2);
+}
+
+.ga-more-menu__list {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + var(--ga-space-1));
+  z-index: 20;
+  min-width: 12rem;
+  margin: 0;
+  padding: var(--ga-space-1);
+  list-style: none;
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface);
+  box-shadow: var(--ga-shadow-overlay);
+}
+
+.ga-more-menu__item {
+  display: block;
+  width: 100%;
+  padding: var(--ga-space-2) var(--ga-space-3);
+  border: 0;
+  border-radius: var(--ga-radius);
+  background: none;
+  color: var(--ga-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ga-more-menu__item:hover:not(:disabled),
+.ga-more-menu__item:focus-visible {
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
+}
+
+.ga-more-menu__item:disabled {
+  color: var(--ga-color-text-muted);
+  cursor: not-allowed;
+}
+
 .ga-filter-button__trigger {
   display: inline-flex;
   align-items: center;

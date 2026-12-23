@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "../states/Icon";
 import { BrandMark, Copyright } from "./Brand";
 
@@ -289,16 +289,93 @@ export function Breadcrumb({
   );
 }
 
-export type PageHeaderProps = { title: string; description?: ReactNode; actions?: ReactNode };
+/** One less used page action, listed in the header's More menu (018, FR-018-02). */
+export type PageAction = { label: string; onSelect: () => void; disabled?: boolean };
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
+export type PageHeaderProps = {
+  title: string;
+  description?: ReactNode;
+  actions?: ReactNode;
+  /** Less used actions (Export, Print, Duplicate), shown in a "More" menu after `actions`. */
+  more?: PageAction[];
+};
+
+/** The header's More menu: a disclosure of buttons; Escape or a choice closes it and focus returns. */
+function MoreMenu({ items }: { items: PageAction[] }) {
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+  return (
+    <div
+      ref={root}
+      className="ga-more-menu"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          close();
+        }
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        className="ga-button ga-button--secondary ga-button--md ga-more-menu__trigger"
+        aria-label="More actions"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((v) => !v)}
+      >
+        More
+        <span className="ga-filter-button__caret" aria-hidden="true" />
+      </button>
+      <ul id={listId} className="ga-more-menu__list" hidden={!open}>
+        {items.map((item) => (
+          <li key={item.label}>
+            <button
+              type="button"
+              className="ga-more-menu__item"
+              disabled={item.disabled}
+              onClick={() => {
+                item.onSelect();
+                close();
+              }}
+            >
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function PageHeader({ title, description, actions, more }: PageHeaderProps) {
+  const hasMore = Boolean(more && more.length > 0);
   return (
     <div className="ga-page-header">
       <div>
         <h1 className="ga-page-header__title">{title}</h1>
         {description ? <p className="ga-page-header__description">{description}</p> : null}
       </div>
-      {actions ? <div className="ga-page-header__actions">{actions}</div> : null}
+      {actions || hasMore ? (
+        <div className="ga-page-header__actions">
+          {actions}
+          {hasMore ? <MoreMenu items={more!} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

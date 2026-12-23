@@ -9,6 +9,7 @@ export type {
   AppShellProps,
   BreadcrumbItem,
   HeaderProps,
+  PageAction,
   PageHeaderProps,
   SidebarGroup,
   SidebarItem,
@@ -47,6 +48,9 @@ export { DEFAULT_PAGE_SIZES, Pagination, totalPages } from "./data/Pagination";
 export type { PaginationProps } from "./data/Pagination";
 export { choiceLabel, FilterBar, FilterButton, FilterChips, FilterSelect, rangeLabel } from "./data/FilterBar";
 export type { FilterBarProps, FilterButtonProps, FilterChip, FilterChipsProps, FilterSelectProps } from "./data/FilterBar";
+export { DateRangeFilter, presetRange } from "./data/DateRangeFilter";
+export type { DateRangeFilterProps, DateRangePreset } from "./data/DateRangeFilter";
+export { NARROW_QUERY, useMediaQuery } from "./layout/useMediaQuery";
 export { SearchBox } from "./data/SearchBox";
 export type { SearchBoxProps } from "./data/SearchBox";
 export { DateTimeText, dateFormat, formatDate, formatInZone, setDateFormat } from "./data/DateTimeText";
