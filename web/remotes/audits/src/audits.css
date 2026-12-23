@@ -185,6 +185,52 @@
   margin: 0;
 }
 
+/* 019: a question's reference picture, a thumbnail that opens full size. */
+.ga-audits-picture {
+  display: inline-block;
+  padding: 0;
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface);
+  cursor: zoom-in;
+  overflow: hidden;
+  max-width: min(100%, 16rem);
+}
+
+.ga-audits-picture:focus-visible {
+  outline: 2px solid var(--ga-color-focus);
+  outline-offset: 2px;
+}
+
+.ga-audits-picture__thumb {
+  display: block;
+  width: 100%;
+  max-height: 10rem;
+  object-fit: cover;
+}
+
+.ga-audits-picture__placeholder {
+  display: block;
+  width: min(100%, 16rem);
+  height: 6rem;
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface-raised);
+}
+
+.ga-audits-picture__full {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.ga-audits-picture__missing {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+  margin: 0;
+}
+
 .ga-audits-question__need {
   color: var(--ga-color-danger-text);
   margin: 0;

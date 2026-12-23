@@ -131,6 +131,9 @@ export function groupRun(submitted: number) {
 }
 
 /** A fake of the audits service (and the platform picks and lookups) behind the host's API client. */
+/** Where the fake's question picture links point; each ends with the question id. */
+export const PICTURE_BASE = "https://files.example.test/pictures/";
+
 export function fakeAudits(
   initial: AuditRow[],
   options: {
@@ -169,6 +172,8 @@ export function fakeAudits(
     const { method, path, query } = call;
     const failure = failures.findIndex((f) => f.method === method && path.startsWith(f.prefix) && (!f.when || f.when(call)));
     if (failure >= 0) return failures.splice(failure, 1)[0]!.response();
+    const picture = audit && path.match(new RegExp(`^/api/audits/audits/${audit.id as string}/questions/([0-9a-f]{32})/picture$`));
+    if (method === "GET" && picture) return json(200, { url: `${PICTURE_BASE}${picture[1]}.png` });
     if (audit && path === `/api/audits/audits/${audit.id as string}`) {
       if (method === "GET") return json(200, audit);
     }
