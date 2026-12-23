@@ -1095,6 +1095,50 @@ export type Picture = {
 };
 
 /**
+ * PictureLinkOut
+ */
+export type PictureLinkOut = {
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * PictureUploadIn
+ */
+export type PictureUploadIn = {
+    /**
+     * Contenttype
+     */
+    contentType: string;
+    /**
+     * Filename
+     */
+    fileName: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * PictureUploadOut
+ */
+export type PictureUploadOut = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Upload
+     */
+    upload: {
+        [key: string]: unknown;
+    };
+};
+
+/**
  * ProblemOut
  */
 export type ProblemOut = {
@@ -2201,6 +2245,70 @@ export type DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostResponse
 };
 
 export type DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostResponse = DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostResponses[keyof DuplicateChecklistApiFormsChecklistsChecklistIdDuplicatePostResponses];
+
+export type PictureUploadApiFormsChecklistsChecklistIdPicturesPostData = {
+    body: PictureUploadIn;
+    path: {
+        /**
+         * Checklist Id
+         */
+        checklist_id: string;
+    };
+    query?: never;
+    url: '/api/forms/checklists/{checklist_id}/pictures';
+};
+
+export type PictureUploadApiFormsChecklistsChecklistIdPicturesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PictureUploadApiFormsChecklistsChecklistIdPicturesPostError = PictureUploadApiFormsChecklistsChecklistIdPicturesPostErrors[keyof PictureUploadApiFormsChecklistsChecklistIdPicturesPostErrors];
+
+export type PictureUploadApiFormsChecklistsChecklistIdPicturesPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PictureUploadOut;
+};
+
+export type PictureUploadApiFormsChecklistsChecklistIdPicturesPostResponse = PictureUploadApiFormsChecklistsChecklistIdPicturesPostResponses[keyof PictureUploadApiFormsChecklistsChecklistIdPicturesPostResponses];
+
+export type PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Checklist Id
+         */
+        checklist_id: string;
+        /**
+         * Picture Id
+         */
+        picture_id: string;
+    };
+    query?: never;
+    url: '/api/forms/checklists/{checklist_id}/pictures/{picture_id}';
+};
+
+export type PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetError = PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetErrors[keyof PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetErrors];
+
+export type PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PictureLinkOut;
+};
+
+export type PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetResponse = PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetResponses[keyof PictureReadApiFormsChecklistsChecklistIdPicturesPictureIdGetResponses];
 
 export type PublishApiFormsChecklistsChecklistIdPublishPostData = {
     body: PublishIn;
