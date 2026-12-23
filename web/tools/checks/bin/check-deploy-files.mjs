@@ -5,6 +5,7 @@
 // S3 or CloudFront. cd/web-package.sh and cd/rollback-version.sh strip maps, then run this.
 //   check-deploy-files <folder>
 // Exit 0 clean, 1 on any finding, 2 when the folder is missing or the usage is wrong.
+import { existsSync, statSync } from "node:fs";
 import { extname } from "node:path";
 import { BuildShapeError, isMain, listFiles, read } from "../lib/dist.mjs";
 
@@ -59,9 +60,14 @@ export function checkDeployFiles(dist) {
 }
 
 export function main(argv, { log }) {
-  const [dist] = argv;
-  if (!dist) {
+  // Exactly one argument, and it must be a folder: a malformed call fails closed (PR #530).
+  if (argv.length !== 1 || !argv[0]) {
     log("Usage: check-deploy-files <folder>");
+    return 2;
+  }
+  const [dist] = argv;
+  if (existsSync(dist) && !statSync(dist).isDirectory()) {
+    log(`check-deploy-files: ${dist} is not a folder.`);
     return 2;
   }
   try {

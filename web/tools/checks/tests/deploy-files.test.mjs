@@ -1,5 +1,6 @@
 // Product owner rule (22-12-2026): only minified JavaScript and CSS ship; no TypeScript source,
 // source maps or map references reach the package, S3 or CloudFront.
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkDeployFiles, main } from "../bin/check-deploy-files.mjs";
 import { cleanup, makeDist, sourceMap, SRC } from "./fixtures.mjs";
@@ -83,5 +84,14 @@ describe("main", () => {
     expect(main(["/no/such/folder"], { log })).toBe(2);
     expect(main([], { log })).toBe(2);
     expect(lines.some((l) => l.includes("error: a.js.map"))).toBe(true);
+  });
+
+  it("fails closed on an extra argument or a file in place of the folder (CodeAnt, PR #530)", () => {
+    const lines = [];
+    const log = (line) => lines.push(line);
+    const dist = makeDist(clean());
+    expect(main([dist, "extra"], { log })).toBe(2);
+    expect(main([join(dist, "index.html")], { log })).toBe(2);
+    expect(lines.filter((l) => l.startsWith("Usage") || l.includes("not a folder"))).toHaveLength(2);
   });
 });
