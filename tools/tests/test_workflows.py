@@ -491,18 +491,19 @@ def test_image_builds_only_when_its_recipe_changed() -> None:
     assert "if: needs.changes.outputs.notifications_image == 'true'" in JOBS["notifications"]
 
 
-def test_e2e_waits_for_the_services_and_web_and_stops_on_their_failure() -> None:
+def test_e2e_runs_beside_the_unit_jobs_and_the_gate_waits_for_all() -> None:
+    # #571: e2e builds the whole stack itself, so it starts with the unit jobs instead of after
+    # them; a unit failure still blocks the merge because the gate needs every job.
     block = JOBS["e2e"]
-    assert (
-        "needs: [changes, platform, forms, schedules, audits, actions, reports, notifications,"
-        " workflows, media, web]"
-    ) in block
+    assert "needs: [changes]" in block
     cond = condition(block)
     assert "needs.changes.outputs.e2e == 'true'" in cond
     # Not again after a merge whose files already passed it on the pull request (#477).
     assert "needs.changes.outputs.tested != 'true'" in cond
-    assert "!contains(needs.*.result, 'failure')" in cond
-    assert "!contains(needs.*.result, 'cancelled')" in cond
+    assert "needs.changes.result == 'success'" in cond
+    gate = JOBS["gate"]
+    for job in ("platform", "forms", "web", "e2e"):
+        assert job in gate.split("needs:", 1)[1].split("\n", 1)[0]
 
 
 def test_installs_and_browsers_are_cached() -> None:
