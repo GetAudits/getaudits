@@ -802,3 +802,49 @@
   background: var(--ga-color-surface-raised);
   padding: var(--ga-space-3);
 }
+
+/* Answers on a question row (018 T8): a chip per answer with its colour dot and score. */
+.ga-forms-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-forms-answer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-1);
+  padding: 2px var(--ga-space-2);
+  border: 1px solid var(--ga-color-hairline);
+  border-radius: var(--ga-radius-full);
+  background: var(--ga-color-surface);
+  font-size: var(--ga-font-size-xs);
+}
+
+.ga-forms-answer__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ga-color-text-muted);
+}
+
+.ga-forms-answer__dot--green {
+  background: var(--ga-color-success-text);
+}
+
+.ga-forms-answer__dot--red {
+  background: var(--ga-color-danger);
+}
+
+.ga-forms-answer__dot--blue,
+.ga-forms-answer__dot--purple {
+  background: var(--ga-color-link);
+}
+
+.ga-forms-answer__score {
+  color: var(--ga-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

@@ -69,7 +69,9 @@ describe("Field palette and settings", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     const section = screen.getByRole("region", { name: "Floors" });
     expect(within(section).getByText("Are the drains clear?")).toBeTruthy();
-    expect(within(section).getByText("Answers: Yes, No, N/A")).toBeTruthy();
+    // 018 T8: the row shows each answer as a chip with its score; N/A is not scored.
+    const chips = within(within(section).getByRole("list", { name: "Answers to Are the drains clear?" })).getAllByRole("listitem");
+    expect(chips.map((c) => c.textContent)).toEqual(["Yes, score 1", "No, score 0", "N/A"]);
     await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions).toHaveLength(2));
     const added = lastContent().pages[0]!.sections[0]!.questions[1]!;
     expect(added).toMatchObject({ type: "single-choice", text: "Are the drains clear?", required: true, display: "button" });
