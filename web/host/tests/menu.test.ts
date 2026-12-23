@@ -1,6 +1,6 @@
 import type { Entitlement } from "@getaudits/host-contract";
 import { describe, expect, it } from "vitest";
-import { buildMenu, MENU_GROUP_LIST, remoteAllowed, remoteForPath } from "../src/menu/menu";
+import { activePage, breadcrumbFor, buildMenu, MENU_GROUP_LIST, remoteAllowed, remoteForPath } from "../src/menu/menu";
 import { CONFIG_REMOTE, MANIFEST, REPORTS_REMOTE } from "./fixtures";
 
 const scope = { hierarchyPaths: [], tags: [], exactEntityIds: [], departments: [] };
@@ -65,5 +65,67 @@ describe("menu groups (014)", () => {
       { id: "setup", label: "Set up" },
       { id: "insights", label: "Insights" },
     ]);
+  });
+});
+
+// 017 T3 (FR-017-02, 03, 07; AC-017-01, 02): pages under their module, by permission.
+describe("menu pages", () => {
+  const PAGED = {
+    ...CONFIG_REMOTE,
+    pages: [
+      { path: "companies", label: "Companies", anyAction: ["company:portal:view"] },
+      { path: "locations", label: "Locations", anyAction: ["location:portal:view"] },
+      { path: "users", label: "Users", anyAction: ["user:portal:view"] },
+      { path: "billing", label: "Billing", ownerOnly: true },
+    ],
+  };
+  const manifest = { schema: 1 as const, remotes: [PAGED] };
+  const withActions = (actions: string[]): Entitlement => ({
+    ...entitlement(["feat:companies"]),
+    policies: { "feat:companies": { actionScopes: Object.fromEntries(actions.map((a) => [a, scope])) } },
+  });
+
+  it("AC-017-01: lists only the pages the user may open, and links the module to the first", () => {
+    const [config] = buildMenu(manifest, withActions(["company:portal:view", "location:portal:view"]), "FULL");
+    expect(config!.children!.map((c) => [c.id, c.label, c.href])).toEqual([
+      ["configuration/companies", "Companies", "/configuration/companies"],
+      ["configuration/locations", "Locations", "/configuration/locations"],
+    ]);
+    expect(config!.href).toBe("/configuration/companies");
+  });
+
+  it("shows owner-only pages to the owner", () => {
+    const [config] = buildMenu(manifest, withActions(["company:portal:view"]), "FULL", true);
+    expect(config!.children!.map((c) => c.label)).toEqual(["Companies", "Billing"]);
+  });
+
+  it("names the current page by the longest listed path, else the module", () => {
+    const analytics = {
+      ...CONFIG_REMOTE,
+      name: "analytics",
+      path: "analytics",
+      pages: [
+        { path: "", label: "Home" },
+        { path: "performance", label: "Performance" },
+        { path: "performance/auditors", label: "Performance analysis" },
+      ],
+    };
+    const m = { schema: 1 as const, remotes: [analytics, PAGED] };
+    expect(activePage(m, "/analytics/performance/auditors")).toBe("analytics/performance/auditors");
+    expect(activePage(m, "/analytics/performance")).toBe("analytics/performance");
+    expect(activePage(m, "/analytics")).toBe("analytics/");
+    expect(activePage(m, "/configuration/locations/abc/edit")).toBe("configuration/locations");
+    expect(activePage(m, "/configuration/unknown")).toBe("configuration");
+    expect(activePage(m, "/nowhere")).toBeUndefined();
+  });
+
+  it("AC-017-02: the breadcrumb is the module, then the page", () => {
+    const items = buildMenu(manifest, withActions(["company:portal:view", "location:portal:view"]), "FULL");
+    expect(breadcrumbFor(items, "configuration/locations")).toEqual([
+      { label: "Configuration", href: "/configuration/companies" },
+      { label: "Locations" },
+    ]);
+    expect(breadcrumbFor(items, "configuration")).toEqual([{ label: "Configuration" }]);
+    expect(breadcrumbFor(items, undefined)).toEqual([]);
   });
 });

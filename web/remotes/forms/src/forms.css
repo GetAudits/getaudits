@@ -148,7 +148,7 @@
 
 .ga-forms-menu__item:hover,
 .ga-forms-menu__item:focus {
-  background: var(--ga-color-sidebar-active-bg);
+  background: var(--ga-color-selected-bg);
 }
 
 .ga-forms-menu__item--danger {

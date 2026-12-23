@@ -75,7 +75,7 @@ describe("validateRemotesManifest", () => {
   it("schema and validator agree on the allowed fields", () => {
     const item = remotesManifestSchema.properties.remotes.items;
     expect(Object.keys(item.properties).sort()).toEqual(
-      ["entry", "group", "icon", "label", "name", "path", "requires", "version"],
+      ["entry", "group", "icon", "label", "name", "pages", "path", "requires", "version"],
     );
     expect(item.additionalProperties).toBe(false);
     expect(remotesManifestSchema.additionalProperties).toBe(false);
@@ -102,5 +102,46 @@ describe("menu group and icon", () => {
     const props = remotesManifestSchema.properties.remotes.items.properties;
     expect(props.group).toEqual({ enum: ["operate", "setup", "insights"] });
     expect(props.icon).toEqual({ type: "string", pattern: "^[a-z][a-z0-9-]*$" });
+  });
+});
+
+// 017 T1 (FR-017-01): a remote's pages for the side menu; manifests without them stay valid.
+describe("pages", () => {
+  const PAGES = [
+    { path: "", label: "Home" },
+    { path: "performance/auditors", label: "Performance analysis", anyAction: ["analytics:portal:full"] },
+    { path: "billing", label: "Billing", ownerOnly: true },
+  ];
+
+  it("accepts a list of pages with optional actions and owner-only, and no list", () => {
+    expect(errorsOf(withRemote({ pages: PAGES }))).toEqual([]);
+    expect(errorsOf(withRemote({ pages: [] }))).toEqual([]);
+  });
+
+  it("rejects badly formed pages", () => {
+    expect(errorsOf(withRemote({ pages: "home" }))).toEqual(["remotes[0].pages must be a list"]);
+    expect(errorsOf(withRemote({ pages: [{ path: "Bad Path", label: "X" }] }))).toEqual([
+      "remotes[0].pages[0].path has a bad format",
+    ]);
+    expect(errorsOf(withRemote({ pages: [{ path: "a" }] }))).toEqual(["remotes[0].pages[0].label must be text"]);
+    expect(errorsOf(withRemote({ pages: [{ path: "a", label: "A", anyAction: [""] }] }))).toEqual([
+      "remotes[0].pages[0].anyAction must be a list of actions",
+    ]);
+    expect(errorsOf(withRemote({ pages: [{ path: "a", label: "A", ownerOnly: "yes" }] }))).toEqual([
+      "remotes[0].pages[0].ownerOnly must be true or false",
+    ]);
+    expect(errorsOf(withRemote({ pages: [{ path: "a", label: "A", extra: 1 }] }))).toEqual([
+      "remotes[0].pages[0].extra is not allowed",
+    ]);
+    expect(errorsOf(withRemote({ pages: [{ path: "a", label: "A" }, { path: "a", label: "B" }] }))).toEqual([
+      'remotes[0].pages path "a" is listed twice',
+    ]);
+  });
+
+  it("describes pages in the JSON Schema", () => {
+    const props = remotesManifestSchema.properties.remotes.items.properties;
+    expect(props.pages.type).toBe("array");
+    expect(Object.keys(props.pages.items.properties).sort()).toEqual(["anyAction", "label", "ownerOnly", "path"]);
+    expect(props.pages.items.additionalProperties).toBe(false);
   });
 });

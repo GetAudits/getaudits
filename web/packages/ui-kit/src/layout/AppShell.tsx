@@ -45,6 +45,8 @@ export type SidebarItem = {
   group?: string;
   /** Icon name from the kit's icon set. */
   icon?: string;
+  /** The module's pages (017 FR-017-02); with two or more the entry opens to list them. */
+  children?: SidebarItem[];
 };
 
 export type SidebarGroup = { id: string; label: string };
@@ -71,6 +73,9 @@ export type SidebarProps = {
    * icon and label to render inside the link.
    */
   renderLink?: (item: SidebarItem, props: SidebarLinkProps) => ReactNode;
+  /** Folded section ids (017 FR-017-04); with `onToggleGroup` the headings fold and unfold. */
+  foldedGroups?: string[];
+  onToggleGroup?: (groupId: string) => void;
 };
 
 const MORE: SidebarGroup = { id: "", label: "More" };
@@ -88,22 +93,32 @@ export function Sidebar({
   collapsed = false,
   onToggleCollapsed,
   renderLink,
+  foldedGroups,
+  onToggleGroup,
 }: SidebarProps) {
   const [open, setOpen] = useState(false);
   const listId = useId();
-  // A choice on a narrow screen closes the list.
-  useEffect(() => setOpen(false), [activeId]);
+  // The module that holds the current page (017 FR-017-03).
+  const holder = items.find((i) => i.id === activeId || i.children?.some((c) => c.id === activeId));
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(holder ? [holder.id] : []));
+  // A choice on a narrow screen closes the list; the module holding a new page opens.
+  useEffect(() => {
+    setOpen(false);
+    if (holder) setExpanded((e) => (e.has(holder.id) ? e : new Set([...e, holder.id])));
+  }, [activeId, holder]);
 
-  const current = items.find((i) => i.id === activeId);
-  const link = (item: SidebarItem) => {
-    const active = item.id === activeId;
+  const current = holder;
+  const nested = (item: SidebarItem) => !collapsed && (item.children?.length ?? 0) > 1;
+  const link = (item: SidebarItem, child = false) => {
+    const active = item.id === activeId || (!child && !nested(item) && item.id === holder?.id);
+    const base = child ? "ga-sidebar__link ga-sidebar__link--child" : "ga-sidebar__link";
     const props: SidebarLinkProps = {
-      className: active ? "ga-sidebar__link ga-sidebar__link--active" : "ga-sidebar__link",
+      className: active ? `${base} ga-sidebar__link--active` : base,
       ...(active ? { "aria-current": "page" as const } : {}),
       ...(collapsed ? { title: item.label } : {}),
       children: (
         <>
-          {item.icon ? <Icon name={item.icon} size={18} /> : null}
+          {item.icon && !child ? <Icon name={item.icon} size={18} /> : null}
           <span className="ga-sidebar__label">{item.label}</span>
         </>
       ),
@@ -116,10 +131,48 @@ export function Sidebar({
       </a>
     );
   };
+  const entry = (item: SidebarItem) => {
+    if (!nested(item)) {
+      // One page, or icons only: the module links straight to its (first) page.
+      const only = item.children?.length === 1 ? { ...item, href: item.children[0]!.href } : item;
+      return link(only);
+    }
+    const isOpen = expanded.has(item.id);
+    const pagesId = `${listId}-${item.id}`;
+    return (
+      <>
+        <button
+          type="button"
+          className={item.id === holder?.id ? "ga-sidebar__link ga-sidebar__module ga-sidebar__module--current" : "ga-sidebar__link ga-sidebar__module"}
+          aria-expanded={isOpen}
+          aria-controls={pagesId}
+          onClick={() =>
+            setExpanded((e) => {
+              const next = new Set(e);
+              if (next.has(item.id)) next.delete(item.id);
+              else next.add(item.id);
+              return next;
+            })
+          }
+        >
+          {item.icon ? <Icon name={item.icon} size={18} /> : null}
+          <span className="ga-sidebar__label">{item.label}</span>
+          <span className="ga-sidebar__chevron" aria-hidden="true" />
+        </button>
+        {isOpen ? (
+          <ul id={pagesId} className="ga-sidebar__pages" aria-label={item.label}>
+            {item.children!.map((c) => (
+              <li key={c.id}>{link(c, true)}</li>
+            ))}
+          </ul>
+        ) : null}
+      </>
+    );
+  };
   const list = (list: SidebarItem[], name?: string) => (
     <ul className="ga-sidebar__list" aria-label={name}>
       {list.map((item) => (
-        <li key={item.id}>{link(item)}</li>
+        <li key={item.id}>{entry(item)}</li>
       ))}
     </ul>
   );
@@ -135,14 +188,25 @@ export function Sidebar({
         members: items.filter((i) => (g === MORE ? !known.has(i.group ?? "") : i.group === g.id)),
       }))
       .filter((s) => s.members.length > 0);
+    const foldable = Boolean(onToggleGroup) && !collapsed;
     body = sections.map(({ group, members }) => {
       const headingId = `${listId}-${group.id || "more"}`;
+      const folded = foldable && (foldedGroups ?? []).includes(group.id);
+      // A folded section still shows the module holding the current page (017 plan, Risks).
+      const shown = folded ? members.filter((m) => m.id === holder?.id) : members;
       return (
         <section key={group.id || "more"} className="ga-sidebar__group" aria-labelledby={headingId}>
           <h2 id={headingId} className="ga-sidebar__heading">
-            {group.label}
+            {foldable ? (
+              <button type="button" className="ga-sidebar__fold" aria-expanded={!folded} onClick={() => onToggleGroup!(group.id)}>
+                {group.label}
+                <span className="ga-sidebar__chevron" aria-hidden="true" />
+              </button>
+            ) : (
+              group.label
+            )}
           </h2>
-          {list(members, group.label)}
+          {shown.length ? list(shown, group.label) : null}
         </section>
       );
     });
@@ -179,6 +243,44 @@ export function Sidebar({
           <span className="ga-sidebar__label">{collapsed ? "Expand menu" : "Collapse menu"}</span>
         </button>
       ) : null}
+    </nav>
+  );
+}
+
+export type BreadcrumbItem = { label: string; href?: string };
+
+/**
+ * Where the user is (017 FR-017-07): the module, then the page. Items with an `href` are links
+ * (through `renderLink` when the host passes its router link); the last is the current page.
+ */
+export function Breadcrumb({
+  items,
+  renderLink,
+}: {
+  items: BreadcrumbItem[];
+  renderLink?: (item: BreadcrumbItem & { href: string }, className: string) => ReactNode;
+}) {
+  if (!items.length) return null;
+  return (
+    <nav className="ga-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        {items.map((item, i) => {
+          const last = i === items.length - 1;
+          return (
+            <li key={`${i}-${item.label}`}>
+              {last || !item.href ? (
+                <span aria-current={last ? "page" : undefined}>{item.label}</span>
+              ) : renderLink ? (
+                renderLink({ ...item, href: item.href }, "ga-breadcrumb__link")
+              ) : (
+                <a className="ga-breadcrumb__link" href={item.href}>
+                  {item.label}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }

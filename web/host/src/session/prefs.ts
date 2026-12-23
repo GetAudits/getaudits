@@ -2,9 +2,9 @@ import type { Density, ThemeChoice } from "@getaudits/ui-kit";
 
 /**
  * Device preferences of one user (014 plan A5): kept in local storage under `ga:prefs:<user id>`,
- * nothing else about the user: menu collapse, theme and density.
+ * nothing else about the user: menu collapse, theme, density and folded menu sections (017).
  */
-export type Prefs = { menuCollapsed?: boolean; theme?: ThemeChoice; density?: Density };
+export type Prefs = { menuCollapsed?: boolean; theme?: ThemeChoice; density?: Density; menuFolded?: string[] };
 
 const key = (userId: string) => `ga:prefs:${userId}`;
 const THEMES: readonly ThemeChoice[] = ["light", "dark", "system"];
@@ -24,6 +24,7 @@ export function readPrefs(userId: string): Prefs {
   if (typeof r.menuCollapsed === "boolean") prefs.menuCollapsed = r.menuCollapsed;
   if (THEMES.includes(r.theme as ThemeChoice)) prefs.theme = r.theme as ThemeChoice;
   if (DENSITIES.includes(r.density as Density)) prefs.density = r.density as Density;
+  if (Array.isArray(r.menuFolded)) prefs.menuFolded = r.menuFolded.filter((g): g is string => typeof g === "string");
   return prefs;
 }
 

@@ -15,8 +15,15 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--ga-color-on-danger", "--ga-color-danger"],
   ["--ga-color-danger-text", "--ga-color-bg"],
   ["--ga-color-success-text", "--ga-color-bg"],
-  ["--ga-color-text", "--ga-color-sidebar-bg"],
+  // 017 T2: the menu is navy in both themes, with its own text colours.
+  ["--ga-color-sidebar-text", "--ga-color-sidebar-bg"],
+  ["--ga-color-sidebar-text", "--ga-color-sidebar-hover"],
+  ["--ga-color-sidebar-muted", "--ga-color-sidebar-bg"],
   ["--ga-color-sidebar-active-text", "--ga-color-sidebar-active-bg"],
+  // Selected rows, active filters and the palette highlight (017 fix): text, muted labels, links.
+  ["--ga-color-selected-text", "--ga-color-selected-bg"],
+  ["--ga-color-text", "--ga-color-selected-bg"],
+  ["--ga-color-text-muted", "--ga-color-selected-bg"],
   ["--ga-color-text", "--ga-color-row-hover"],
   ["--ga-color-link", "--ga-color-row-hover"],
   // 014: brass text, and text on raised cards and the active menu item.
@@ -24,7 +31,6 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--ga-color-accent-text", "--ga-color-surface"],
   ["--ga-color-text", "--ga-color-surface-raised"],
   ["--ga-color-text-muted", "--ga-color-surface-raised"],
-  ["--ga-color-text-muted", "--ga-color-sidebar-bg"],
   ["--ga-color-link", "--ga-color-surface"],
 ];
 // Non-text parts (focus ring, borders of inputs, the brass marks) need 3:1 (WCAG 1.4.11).
@@ -35,7 +41,8 @@ const UI_PAIRS: Array<[string, string]> = [
   ["--ga-color-border-strong", "--ga-color-surface"],
   ["--ga-color-accent", "--ga-color-bg"],
   ["--ga-color-accent", "--ga-color-surface"],
-  ["--ga-color-accent", "--ga-color-sidebar-active-bg"],
+  ["--ga-color-sidebar-accent", "--ga-color-sidebar-active-bg"],
+  ["--ga-color-sidebar-accent", "--ga-color-sidebar-bg"],
 ];
 
 describe("contrast helpers", () => {

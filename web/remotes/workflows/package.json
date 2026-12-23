@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-workflows",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "private": true,
   "type": "module",
   "description": "Workflows remote: approval workflows (list, editor, archive and restore) for Full users, and Pending approvals with the approval page (decide, sign, history) for approvers. Talks to the workflows service, and to the platform service for names and picks, through the host API client.",

@@ -2,11 +2,12 @@
 // "@getaudits/ui-kit/kit.css" once in the host.
 export { ThemeProvider, useTheme } from "./theme/ThemeProvider";
 export type { Density, ThemeChoice, ThemeName, ThemeProviderProps } from "./theme/ThemeProvider";
-export { AppShell, Header, PageHeader, Sidebar } from "./layout/AppShell";
+export { AppShell, Breadcrumb, Header, PageHeader, Sidebar } from "./layout/AppShell";
 export { BrandMark, Copyright, PRODUCT_NAME, ShieldIcon } from "./layout/Brand";
 export type { BrandMarkProps } from "./layout/Brand";
 export type {
   AppShellProps,
+  BreadcrumbItem,
   HeaderProps,
   PageHeaderProps,
   SidebarGroup,

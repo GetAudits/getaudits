@@ -81,6 +81,16 @@ describe("addRemote", () => {
     expect(fs.files.get(`${ROOT}/remotes.json`)).toBe(before);
   });
 
+  it("carries a remote's pages into the manifest (017 FR-017-01)", async () => {
+    const { fs, store } = setup({ forms: "1.0.0" }, [["forms", "1.0.0"]]);
+    const pages = [
+      { path: "", label: "Template builder" },
+      { path: "checklists", label: "Checklists", anyAction: ["checklist:portal:view"] },
+    ];
+    await addRemote(store, { ...FORMS, pages }, "1.0.0", SITE, NOW);
+    expect((manifest(fs).remotes[0] as unknown as { pages: unknown }).pages).toEqual(pages);
+  });
+
   it("refuses a version that was never uploaded, a bad version and a bad site address", async () => {
     const { fs, store } = setup({ configuration: "2.0.0" }, [["configuration", "2.0.0"]]);
     const before = fs.files.get(`${ROOT}/remotes.json`);

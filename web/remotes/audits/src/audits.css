@@ -504,7 +504,7 @@
 }
 
 .ga-audits-seal__rim {
-  fill: var(--ga-color-sidebar-active-bg);
+  fill: var(--ga-color-selected-bg);
   stroke: currentColor;
   stroke-width: 1.5;
   stroke-dasharray: 2 3;

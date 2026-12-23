@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useHost, type Session } from "@getaudits/host-contract";
 import {
   AppShell,
+  Breadcrumb,
   Button,
   FilterButton,
   Header,
@@ -14,7 +15,7 @@ import {
   type ThemeChoice,
 } from "@getaudits/ui-kit";
 import { Link, Outlet, useLocation } from "react-router";
-import { buildMenu, MENU_GROUP_LIST, remoteForPath } from "../menu/menu";
+import { activePage, breadcrumbFor, buildMenu, MENU_GROUP_LIST } from "../menu/menu";
 import {
   BroadcastBanners,
   NOTIFICATIONS_REMOTE,
@@ -40,8 +41,9 @@ export function useMenu(): { items: SidebarItem[]; activeId?: string } {
   const { pathname } = useLocation();
   if (state.status !== "ready") return { items: [] };
   return {
-    items: buildMenu(state.manifest, entitlement, session.licenceType),
-    activeId: remoteForPath(state.manifest, pathname)?.name,
+    items: buildMenu(state.manifest, entitlement, session.licenceType, session.owner === true),
+    // The current page when the module lists its pages, else the module (017 plan A3).
+    activeId: activePage(state.manifest, pathname),
   };
 }
 
@@ -188,6 +190,12 @@ export function HostShell() {
   const { items: menu, activeId } = useMenu();
   const unread = useUnreadCount();
   const [menuCollapsed, setMenuCollapsed] = useState(() => readPrefs(session.userId).menuCollapsed ?? false);
+  const [menuFolded, setMenuFolded] = useState(() => readPrefs(session.userId).menuFolded ?? []);
+  const toggleGroup = (groupId: string) => {
+    const next = menuFolded.includes(groupId) ? menuFolded.filter((g) => g !== groupId) : [...menuFolded, groupId];
+    setMenuFolded(next);
+    writePrefs(session.userId, { menuFolded: next });
+  };
   const [paletteOpen, setPaletteOpen] = useState(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -225,6 +233,8 @@ export function HostShell() {
           groups={MENU_GROUP_LIST}
           activeId={activeId}
           collapsed={menuCollapsed}
+          foldedGroups={menuFolded}
+          onToggleGroup={toggleGroup}
           onToggleCollapsed={toggleMenu}
           renderLink={(item, { children, ...props }) => (
             <Link to={item.href} {...props}>
@@ -238,6 +248,14 @@ export function HostShell() {
       <RenewalBanner session={session} />
       <BroadcastBanners />
       <div key={company.id} className="ga-remote-area" data-company-id={company.id}>
+        <Breadcrumb
+          items={breadcrumbFor(menu, activeId)}
+          renderLink={(item, className) => (
+            <Link className={className} to={item.href}>
+              {item.label}
+            </Link>
+          )}
+        />
         <Outlet />
       </div>
       {paletteOpen ? (
