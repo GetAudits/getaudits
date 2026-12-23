@@ -20,6 +20,8 @@ row-level security keeps it inside that tenant.
   for the stored files of one page of submitted, not archived audits in id order (the media
   backfill) and answers `{"count", "next"}`: files sent, and the last audit id when the page
   was full, else null.
+- `my_drafts` (`user_id`, `limit` 1 to 50): the user's in-progress, not archived audits, newest
+  change first, and their count, for the analytics Brief (015 T1).
 
     uvicorn getaudits_audits.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -40,6 +42,7 @@ from getaudits_audits.app import API_PREFIX
 from getaudits_audits.routes.audits import (
     ATTACHMENT_COLUMNS,
     AUDIT_COLUMNS,
+    IN_PROGRESS,
     SUBMITTED,
     attachment_out,
     to_out,
@@ -209,6 +212,44 @@ async def media_snapshot(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, An
     return {"count": count, "next": ids[-1] if len(ids) == limit else None}
 
 
+MAX_DRAFTS = 50
+
+
+async def my_drafts(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
+    """015 T1 (FR-015-07): the user's in-progress, not archived audits for the Brief, newest
+    change first, with their full count. Reopened audits are in progress again, so they show."""
+    user_id = args.get("user_id")
+    limit = args.get("limit", MAX_DRAFTS)
+    if not isinstance(user_id, str) or not _ID.match(user_id):
+        raise InternalRefusal("invalid_request", "user_id must be a 32 character id.")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= MAX_DRAFTS:
+        raise InternalRefusal("invalid_request", f"limit must be 1 to {MAX_DRAFTS}.")
+    await cur.execute(
+        "SELECT id, report_no, location_name, checklist_name, time_zone, started_at, updated_at,"
+        " reopened_count, count(*) OVER () AS total FROM audits.audits"
+        " WHERE auditor_id = %s AND status = %s AND NOT archived"
+        " ORDER BY updated_at DESC, id LIMIT %s",
+        (user_id, IN_PROGRESS, limit),
+    )
+    rows = await cur.fetchall()
+    return {
+        "items": [
+            {
+                "audit_id": r["id"],
+                "report_no": r["report_no"],
+                "location_name": r["location_name"],
+                "checklist_name": r["checklist_name"],
+                "time_zone": r["time_zone"],
+                "started_at": r["started_at"].isoformat(),
+                "updated_at": r["updated_at"].isoformat(),
+                "reopened": r["reopened_count"] > 0,
+            }
+            for r in rows
+        ],
+        "total": rows[0]["total"] if rows else 0,
+    }
+
+
 def create_audits_internal_app(*, blob_store: BlobStore | None = None, **kwargs: Any) -> FastAPI:
     store = blob_store if blob_store is not None else _store_from_env()
     operations = {
@@ -217,6 +258,7 @@ def create_audits_internal_app(*, blob_store: BlobStore | None = None, **kwargs:
         "checklists": checklists,
         "media_link": media_link_op(store),
         "media_snapshot": media_snapshot,
+        "my_drafts": my_drafts,
     }
     return create_internal_app("audits", operations, **kwargs)
 

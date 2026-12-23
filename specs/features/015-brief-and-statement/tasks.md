@@ -6,7 +6,7 @@ Board: epic #496, feature #520, stories #521 to #523 (US-015-01 to 03), tasks be
 
 | # | Task | FR / AC | Files | Done when | Status |
 |---|---|---|---|---|---|
-| T1 | Audits internal operation `my_drafts` (#524) | FR-015-07; AC-015-05 | `services/audits/src/getaudits_audits/internal_app.py`, its tests | Returns the caller's in-progress, not archived audits newest change first, reopened ones included; refuses bad args; another tenant's audits never show | todo |
+| T1 | Audits internal operation `my_drafts` (#524) | FR-015-07; AC-015-05 | `services/audits/src/getaudits_audits/internal_app.py`, its tests | Returns the caller's in-progress, not archived audits newest change first, reopened ones included; refuses bad args; another tenant's audits never show | done |
 | T2 | Analytics `GET /brief` (#525) | FR-015-03 to 07; AC-015-02 to 06 | `services/analytics/src/getaudits_analytics/routes/brief.py`, `app.py`, tests, OpenAPI snapshot | AC-015-02 to 06 pass in service tests; OpenAPI snapshot updated | todo |
 | T3 | Brief screen in the analytics remote (#526) | FR-015-02 to 06; AC-015-02, 04, 06 | `web/remotes/analytics/src/brief`, `App.tsx`, generated client, tests | Remote tests for the three lists, the empty Brief, an unavailable source and the greeting pass | todo |
 | T4 | Host landing on the Brief (#527) | FR-015-01; AC-015-01 | `web/host/src/shell/pages.tsx`, host tests | AC-015-01 passes in host tests; host within 184 KB | todo |
@@ -14,3 +14,5 @@ Board: epic #496, feature #520, stories #521 to #523 (US-015-01 to 03), tasks be
 | T6 | Brief in the e2e and visual suites; README and handbook (#529) | AC-015-01, 08 | `web/e2e/tests`, `README.md`, handbook | Landing e2e passes; Brief in the visual suite in light, dark and phone views with no serious axe issue | todo |
 
 ## Implementation log
+
+- T1 (23-12-2026): `my_drafts` added to the audits internal function, one query with the full count as a window total, using the existing `audits_auditor` index. Tests: listed and ordered (reopened included; submitted, archived, another user's and another tenant's left out), limit and total, five bad-argument refusals. Audits suite 173 passed. Audits service 0.1.0 to 0.1.1. No deviation.

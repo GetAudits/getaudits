@@ -571,7 +571,7 @@ dev = [
 
 [[package]]
 name = "getaudits-audits"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "services/audits" }
 dependencies = [
     { name = "alembic" },
