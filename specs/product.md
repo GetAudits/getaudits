@@ -54,6 +54,7 @@ Scope, decided by the product owner 18-12-2026: every recorded screen is in scop
 | 011 | Public API (product owner, 20-12-2026: all four areas): reporting, data sync, actions, schedules, with API keys | `output-demo` API and webhooks page |
 | 012 | Module packages (product owner, 21-12-2026): each module a versioned, deployable artifact on GitHub Packages | none (delivery pipeline) |
 | 013 | Deploy on Terraform (product owner, 21-12-2026): the dev stage, CI/CD over OIDC, provisioning a tenant and its first Owner | none (delivery) |
+| 014 | Design language, "The Private Ledger" (product owner, 22-12-2026): a rich, calm look in light and dark; grouped side menu, one tabs component, filter toolbar, score ring, submit seal, command palette | none (all recorded screens restyled) |
 
 Screen by screen mapping, with status: [screen-coverage.md](screen-coverage.md). A feature spec must cover every row it owns there.
 
@@ -72,6 +73,7 @@ An epic is a product area made of features. It is the top level on the [board](h
 | E05 Onboarding | Get started flow and template library with starter content | 008 | Done (22-12-2026) |
 | E06 Demo-only modules | Workflow and approvals, governance, billing, media gallery, management view dashboard | 009 | Done (22-12-2026) |
 | E07 AI and integrations | Copilot and AI drafting on Amazon Bedrock, and the public API | 010, 011 | Done (22-12-2026) |
+| E08 Experience and design | How GetAudits looks and feels on every screen: design language, side menu, tabs, filters, scores, submit seal, command palette | 014 | In progress (22-12-2026) |
 
 A new feature is added to one epic's row when its spec is started. A feature split at spec time stays in its epic.
 
