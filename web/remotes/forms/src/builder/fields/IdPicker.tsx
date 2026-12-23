@@ -4,7 +4,7 @@ export type Named = { id: string; label: string };
 
 /**
  * Pick some of a list of named things by typing their names (the kit's TagField limited to the
- * list); the value is their ids. Names that repeat get a number so each stays distinct.
+ * list); the value is their ids. Names that repeat, in any case, get a number so each stays distinct.
  */
 export function IdPicker({
   label,
@@ -23,11 +23,14 @@ export function IdPicker({
   max: number;
   disabled?: boolean;
 }) {
-  const seen = new Map<string, number>();
+  // Names are matched without case, so each must be unique without case too: a repeat gets the
+  // next free number, even when a real name already reads like "Ann (2)".
+  const used = new Set<string>();
   const labelled = items.map((item) => {
-    const n = (seen.get(item.label) ?? 0) + 1;
-    seen.set(item.label, n);
-    return { id: item.id, label: n > 1 ? `${item.label} (${n})` : item.label };
+    let label = item.label;
+    for (let n = 2; used.has(label.toLowerCase()); n += 1) label = `${item.label} (${n})`;
+    used.add(label.toLowerCase());
+    return { id: item.id, label };
   });
   const byId = new Map(labelled.map((i) => [i.id, i.label]));
   const byLabel = new Map(labelled.map((i) => [i.label.toLowerCase(), i.id]));
