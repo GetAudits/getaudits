@@ -11,16 +11,18 @@ from __future__ import annotations
 import io
 from collections.abc import Callable, Mapping
 from datetime import datetime
+from typing import override
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from PIL import Image as PILImage
 from reportlab.graphics.charts.barcharts import VerticalBarChart
-from reportlab.graphics.shapes import Drawing
+from reportlab.graphics.shapes import Circle, Drawing, String, Wedge
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
     Image,
     KeepTogether,
@@ -37,17 +39,39 @@ from getaudits_reports.model import AnswerItem, FileOut, Logo, ReportModel
 PHOTO_WIDTH = 8 * cm
 LOGO_HEIGHT = 1.6 * cm
 MARGIN = 1.8 * cm
-GRID = colors.HexColor("#c8ccd2")
-HEAD_FILL = colors.HexColor("#eef0f3")
-FAILED = colors.HexColor("#b3261e")
+RING_SIZE = 2.6 * cm
+# The brand palette (015 FR-015-08; 014 plan, Tokens): navy band, dark slate text, hairlines,
+# brand blue for the score; red only for failed answers.
+NAVY = colors.HexColor("#0B1F3A")
+INK = colors.HexColor("#0F172A")
+MUTED = colors.HexColor("#475569")
+HAIRLINE = colors.HexColor("#CBD5E1")
+HEAD_FILL = colors.HexColor("#F1F5F9")
+BLUE = colors.HexColor("#2563EB")
+TRACK = colors.HexColor("#E2E8F0")
+FAILED = colors.HexColor("#B3261E")
 
 _styles = getSampleStyleSheet()
-TITLE = ParagraphStyle("ga-title", parent=_styles["Title"], fontSize=18, spaceAfter=6)
-H2 = ParagraphStyle("ga-h2", parent=_styles["Heading2"], spaceBefore=10, spaceAfter=4)
-H3 = ParagraphStyle("ga-h3", parent=_styles["Heading3"], spaceBefore=6, spaceAfter=2)
-BODY = ParagraphStyle("ga-body", parent=_styles["BodyText"], fontSize=9.5, leading=12)
-SMALL = ParagraphStyle("ga-small", parent=BODY, fontSize=8.5, textColor=colors.HexColor("#4a4f57"))
+TITLE = ParagraphStyle(
+    "ga-title", parent=_styles["Title"], fontSize=18, leading=22, spaceAfter=6, textColor=INK
+)
+BAND = ParagraphStyle("ga-band", parent=TITLE, alignment=0, spaceAfter=0, textColor=colors.white)
+H2 = ParagraphStyle(
+    "ga-h2",
+    parent=_styles["Heading2"],
+    fontSize=12.5,
+    leading=16,
+    spaceBefore=14,
+    spaceAfter=5,
+    textColor=NAVY,
+)
+H3 = ParagraphStyle("ga-h3", parent=_styles["Heading3"], spaceBefore=8, spaceAfter=2, textColor=INK)
+BODY = ParagraphStyle(
+    "ga-body", parent=_styles["BodyText"], fontSize=9.5, leading=12.5, textColor=INK
+)
+SMALL = ParagraphStyle("ga-small", parent=BODY, fontSize=8.5, textColor=MUTED)
 BAD = ParagraphStyle("ga-bad", parent=BODY, textColor=FAILED)
+QUESTION = ParagraphStyle("ga-q", parent=BODY, fontName="Helvetica-Bold")
 
 Images = Callable[[FileOut], bytes | None]
 
@@ -76,13 +100,98 @@ def _table(rows: list[list[object]], widths: list[float] | None = None) -> Table
     table.setStyle(
         TableStyle(
             [
-                ("GRID", (0, 0), (-1, -1), 0.5, GRID),
+                ("LINEBELOW", (0, 0), (-1, -1), 0.5, HAIRLINE),
                 ("BACKGROUND", (0, 0), (-1, 0), HEAD_FILL),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ]
         )
     )
     return table
+
+
+def _band(title: str, width: float) -> Table:
+    """The title in white on a navy band across the page (FR-015-08)."""
+    band = Table([[_p(title, BAND)]], colWidths=[width], hAlign="LEFT")
+    band.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), NAVY),
+                ("LEFTPADDING", (0, 0), (-1, -1), 14),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 14),
+                ("TOPPADDING", (0, 0), (-1, -1), 12),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 14),
+            ]
+        )
+    )
+    return band
+
+
+def _ring(percentage: float) -> Drawing:
+    """The score as a blue ring over a pale track with the figure inside: the PDF form of the
+    screen's `Instrument` (FR-015-09)."""
+    size = RING_SIZE
+    centre, radius = size / 2, size / 2
+    share = max(0.0, min(100.0, percentage)) / 100
+    ring = Drawing(size, size)
+    ring.add(Circle(centre, centre, radius, fillColor=TRACK, strokeColor=None))
+    if share >= 1:
+        ring.add(Circle(centre, centre, radius, fillColor=BLUE, strokeColor=None))
+    elif share > 0:
+        ring.add(
+            Wedge(centre, centre, radius, 90 - 360 * share, 90, fillColor=BLUE, strokeColor=None)
+        )
+    ring.add(Circle(centre, centre, radius * 0.78, fillColor=colors.white, strokeColor=None))
+    ring.add(
+        String(
+            centre,
+            centre - 4.5,
+            _pct(percentage),
+            textAnchor="middle",
+            fontName="Helvetica-Bold",
+            fontSize=13,
+            fillColor=INK,
+        )
+    )
+    return ring
+
+
+def _numbered(left: str) -> type[Canvas]:
+    """A canvas that keeps its pages until the end, so each footer can say "Page N of M"
+    (FR-015-10)."""
+
+    class Numbered(Canvas):
+        def __init__(self, *args, **kwargs) -> None:
+            super().__init__(*args, **kwargs)
+            self._kept: list[dict] = []
+
+        @override
+        def showPage(self) -> None:
+            self._kept.append(dict(self.__dict__))
+            self._startPage()
+
+        @override
+        def save(self) -> None:
+            total = len(self._kept)
+            for state in self._kept:
+                self.__dict__.update(state)
+                self._footer(total)
+                super().showPage()
+            super().save()
+
+        def _footer(self, total: int) -> None:
+            self.saveState()
+            self.setStrokeColor(HAIRLINE)
+            self.setLineWidth(0.5)
+            self.line(MARGIN, 1.35 * cm, A4[0] - MARGIN, 1.35 * cm)
+            self.setFont("Helvetica", 7.5)
+            self.setFillColor(MUTED)
+            self.drawString(MARGIN, 1.0 * cm, left)
+            self.drawRightString(A4[0] - MARGIN, 1.0 * cm, f"Page {self._pageNumber} of {total}")
+            self.restoreState()
+
+    return Numbered
 
 
 def _picture(data: bytes | None, max_width: float, max_height: float | None = None) -> Image | None:
@@ -120,9 +229,18 @@ class _Builder:
         logo_row = self._logos()
         if logo_row is not None:
             out.append(logo_row)
-        out.append(_p(m.title, TITLE))
+        out.append(_band(m.title, self.width))
+        out.append(Spacer(1, 6))
+        out.append(
+            _p(
+                f"Submitted and recorded on {_local(h.submitted_local, self.zone)} ({self.zone})",
+                SMALL,
+            )
+        )
         if m.description:
+            out.append(Spacer(1, 4))
             out.append(_p(m.description))
+        out.append(Spacer(1, 8))
         address = ""
         if h.address is not None:
             parts = [h.address.street, h.address.city, h.address.state, h.address.postcode]
@@ -136,7 +254,6 @@ class _Builder:
             ["Location", location],
             ["Address", address or "Not recorded"],
             ["Audit date", f"{h.audit_date.day} {h.audit_date:%B %Y}"],
-            ["Submitted", f"{_local(h.submitted_local, self.zone)} ({self.zone})"],
             ["Auditor", h.auditor_name],
             *([["Person seen", h.person_seen_name]] if h.person_seen_name else []),
             *([["Group audit", h.group_name]] if h.group_name else []),
@@ -146,13 +263,40 @@ class _Builder:
             ],
             ["Failed", str(s.failed_count)],
         ]
+        ringed = s.percentage is not None
+        details_width = self.width - (RING_SIZE + 0.8 * cm if ringed else 0)
         table = Table(
             [[_p(k, SMALL), _p(v)] for k, v in rows],
-            colWidths=[3.5 * cm, self.width - 3.5 * cm],
+            colWidths=[3.5 * cm, details_width - 3.5 * cm],
             hAlign="LEFT",
         )
-        table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
-        out.append(table)
+        table.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LINEBELOW", (0, 0), (-1, -1), 0.25, HAIRLINE),
+                ]
+            )
+        )
+        if s.percentage is None:
+            out.append(table)
+            return out
+        pair = Table(
+            [[_ring(s.percentage), table]],
+            colWidths=[RING_SIZE + 0.8 * cm, details_width],
+            hAlign="LEFT",
+        )
+        pair.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    # The details keep the band's right edge: no padding around the cells.
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                ]
+            )
+        )
+        out.append(pair)
         return out
 
     def history(self) -> list[Flowable]:
@@ -185,7 +329,11 @@ class _Builder:
         bars.valueAxis.valueMin, bars.valueAxis.valueMax, bars.valueAxis.valueStep = 0, 100, 25
         bars.categoryAxis.categoryNames = [s.title[:18] or "Section" for s in self.m.sections]
         bars.categoryAxis.labels.fontSize = 7
-        bars.bars[0].fillColor = colors.HexColor("#3b6fb6")
+        bars.categoryAxis.labels.fillColor = MUTED
+        bars.valueAxis.labels.fillColor = MUTED
+        bars.categoryAxis.strokeColor = bars.valueAxis.strokeColor = HAIRLINE
+        bars.bars[0].fillColor = BLUE
+        bars.bars[0].strokeColor = None
         chart.add(bars)
         out.append(chart)
         rows: list[list[object]] = [["Section", "Actual", "Target", "Percentage"]]
@@ -252,7 +400,7 @@ class _Builder:
 
     def _answer(self, item: AnswerItem) -> list[Flowable]:
         rows: list[Flowable] = [
-            _p(item.text, ParagraphStyle("ga-q", parent=BODY, fontName="Helvetica-Bold")),
+            _p(item.text, QUESTION),
             _p(item.answer, BAD if item.failed else BODY),
         ]
         if item.note:
@@ -318,16 +466,7 @@ def render(
     """The PDF bytes. `images` gives a photo's bytes (None when it cannot be fetched); `logos`
     maps logo ids to their bytes. `compress=False` is for tests, which read the text."""
     out = io.BytesIO()
-    footer = f"{model.report_no}  |  {model.header.checklist_name}  |  {model.header.location_name}"
-
-    def page(canvas, doc) -> None:
-        canvas.saveState()
-        canvas.setFont("Helvetica", 7.5)
-        canvas.setFillColor(colors.HexColor("#4a4f57"))
-        canvas.drawString(MARGIN, 1.0 * cm, footer)
-        canvas.drawRightString(A4[0] - MARGIN, 1.0 * cm, f"Page {doc.page}")
-        canvas.restoreState()
-
+    footer = f"{model.title}  |  {model.report_no}"
     doc = SimpleDocTemplate(
         out,
         pagesize=A4,
@@ -340,7 +479,7 @@ def render(
         pageCompression=1 if compress else 0,
         invariant=1,
     )
-    doc.build(_Builder(model, images, logos).story(), onFirstPage=page, onLaterPages=page)
+    doc.build(_Builder(model, images, logos).story(), canvasmaker=_numbered(footer))
     return out.getvalue()
 
 
@@ -354,16 +493,8 @@ def render_tables(
     """A plain PDF of headed tables (summary reports, T21): a title, a few lines of text, then
     each table with its heading and header row. Every value is escaped."""
     out = io.BytesIO()
-
-    def page(canvas, doc) -> None:
-        canvas.saveState()
-        canvas.setFont("Helvetica", 7.5)
-        canvas.setFillColor(colors.HexColor("#4a4f57"))
-        canvas.drawString(MARGIN, 1.0 * cm, title)
-        canvas.drawRightString(A4[0] - MARGIN, 1.0 * cm, f"Page {doc.page}")
-        canvas.restoreState()
-
-    story: list[Flowable] = [_p(title, TITLE)]
+    width = A4[0] - 2 * MARGIN
+    story: list[Flowable] = [_band(title, width), Spacer(1, 8)]
     story.extend(_p(line) for line in lines)
     for heading, header, rows in tables:
         story.append(Spacer(1, 0.4 * cm))
@@ -384,5 +515,5 @@ def render_tables(
         pageCompression=1 if compress else 0,
         invariant=1,
     )
-    doc.build(story, onFirstPage=page, onLaterPages=page)
+    doc.build(story, canvasmaker=_numbered(title))
     return out.getvalue()
