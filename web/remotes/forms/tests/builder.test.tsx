@@ -132,9 +132,23 @@ describe("Builder", () => {
     expect(screen.queryByRole("button", { name: "Add page" })).toBeNull();
   });
 
+  // 018 T7: the name, its state and the checklist actions share one bar; rare actions sit in More.
+  it("keeps the name, save state and actions in one bar with the rare actions in More", async () => {
+    const { user } = setup();
+    await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    expect(screen.queryByRole("link", { name: "Back to the template builder" })).toBeNull();
+    const actions = screen.getByRole("group", { name: "Checklist actions" });
+    expect(within(actions).getByRole("button", { name: "Preview" })).toBeTruthy();
+    expect(within(actions).queryByRole("button", { name: "Rename checklist" })).toBeNull();
+    await user.click(within(actions).getByRole("button", { name: "More checklist actions" }));
+    expect(within(actions).getByRole("button", { name: "Rename checklist" })).toBeTruthy();
+    expect(screen.getByRole("search", { name: "Find questions" })).toBeTruthy();
+  });
+
   it("renames the checklist inline and saves its details", async () => {
     const { user, forms } = setup();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    await user.click(screen.getByRole("button", { name: "More checklist actions" }));
     await user.click(screen.getByRole("button", { name: "Rename checklist" }));
     const box = screen.getByRole("textbox", { name: "Checklist name" });
     await user.clear(box);
@@ -213,13 +227,19 @@ describe("Builder", () => {
     expect(screen.queryByRole("button", { name: /^Move What is wrong/ })).toBeNull();
     await user.clear(screen.getByRole("searchbox", { name: "Search questions" }));
     await user.keyboard("{Enter}");
+    // The rarer filters sit in More filters; an applied one shows as a chip (018 T7).
+    await user.click(screen.getByRole("button", { name: /^More filters/ }));
     await user.click(screen.getByRole("checkbox", { name: "Has failed answers" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.getByText("Is the floor clean?")).toBeTruthy();
     expect(screen.queryByText("What is wrong?")).toBeNull();
-    await user.click(screen.getByRole("checkbox", { name: "Has failed answers" }));
+    await user.click(screen.getByRole("button", { name: "Remove filter Has failed answers" }));
+    expect(screen.getByText("What is wrong?")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "View options" }));
     await user.click(screen.getByRole("button", { name: "Collapse all" }));
     expect(screen.queryByText("Is the floor clean?")).toBeNull();
     expect(screen.getByRole("button", { name: "Expand Floors" }).getAttribute("aria-expanded")).toBe("false");
+    await user.click(screen.getByRole("button", { name: "View options" }));
     await user.click(screen.getByRole("button", { name: "Expand all" }));
     expect(screen.getByText("Is the floor clean?")).toBeTruthy();
   });

@@ -38,15 +38,13 @@ describe("forms remote", () => {
     expect(await screen.findByRole("heading", { name: "Checklists" })).toBeTruthy();
   });
 
-  it("opens a checklist in the builder from the library and goes back", async () => {
+  it("opens a checklist in the builder from the library", async () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Actions for Kitchen hygiene" }));
     await user.click(screen.getByRole("menuitem", { name: "Edit" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" })).toBeTruthy();
     expect(await screen.findByRole("complementary", { name: "Outline" })).toBeTruthy();
-    await user.click(screen.getByRole("link", { name: "Back to the template builder" }));
-    expect(await screen.findByRole("heading", { name: "Template builder" })).toBeTruthy();
   });
 
   it("says when the user has no checklist access", () => {

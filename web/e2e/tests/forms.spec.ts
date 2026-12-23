@@ -26,13 +26,15 @@ test("an administrator builds, publishes and then changes a checklist", async ({
   await saved(page);
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Version 1 published.")).toBeVisible();
+  await page.getByRole("button", { name: "More checklist actions" }).click();
   await page.getByRole("button", { name: "Version history" }).click();
   const history = page.getByRole("dialog", { name: "Version history" });
   await expect(history.getByRole("listitem")).toHaveCount(1);
   await expect(history.getByRole("listitem")).toContainText("1 question, 1 section, maximum score 1");
   await history.getByRole("button", { name: "Close" }).first().click();
 
-  await page.getByRole("link", { name: "Back to the template builder" }).click();
+  // The breadcrumb leads back to the module (018 T7).
+  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Forms" }).click();
   const card = page.getByRole("article", { name });
   await expect(card).toContainText("Published");
   await expect(card).toContainText("Version 1");
@@ -45,6 +47,7 @@ test("an administrator builds, publishes and then changes a checklist", async ({
   await addYesNoQuestion(page, "Are the bins emptied?");
   await saved(page);
   await expect(page.getByText("Published with changes", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "More checklist actions" }).click();
   await page.getByRole("button", { name: "Version history" }).click();
   await expect(page.getByRole("dialog", { name: "Version history" }).getByRole("listitem")).toContainText(
     "1 question, 1 section, maximum score 1",

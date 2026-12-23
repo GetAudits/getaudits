@@ -176,8 +176,27 @@
   margin-bottom: var(--ga-space-4);
 }
 
-.ga-builder__back {
-  margin: 0;
+/* One bar: name and state left, actions right; it wraps on a narrow screen (018 T7). */
+.ga-builder__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-3) var(--ga-space-4);
+}
+
+.ga-builder__bar .ga-builder__title-row {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.ga-builder__bar h1 {
+  font-size: var(--ga-font-size-xl);
+  overflow-wrap: anywhere;
+}
+
+.ga-forms-menu__danger {
+  color: var(--ga-color-danger-text);
 }
 
 .ga-builder__title-row,
@@ -214,14 +233,6 @@
   border: 1px solid var(--ga-color-border-strong);
   border-radius: var(--ga-radius);
   background: var(--ga-color-surface);
-}
-
-.ga-builder__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--ga-space-3);
-  margin-bottom: var(--ga-space-3);
 }
 
 .ga-builder__layout {

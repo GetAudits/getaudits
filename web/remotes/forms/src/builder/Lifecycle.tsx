@@ -11,6 +11,7 @@ import {
 import type { ProblemOut } from "../api/generated/forms/types.gen";
 import type { ChecklistOut } from "../library/checklistsApi";
 import { containerOf, findQuestion, questionLabel, type Content } from "./model";
+import { ActionMenu, type MenuAction } from "./ActionMenu";
 import { Preview } from "./Preview";
 import type { Draft } from "./useDraft";
 import { VersionHistory } from "./VersionHistory";
@@ -27,6 +28,8 @@ type Props = {
   canArchive: boolean;
   onShowProblem: (problem: ProblemOut) => void;
   onNotice: (message: string) => void;
+  /** Shows "Rename checklist" in the More menu (018 T7). */
+  onRename?: () => void;
 };
 
 /** Where a publish problem is, in words: page, section and question. */
@@ -45,7 +48,7 @@ export function problemPlace(content: Content, p: ProblemOut): string {
  * Publish, discard, unpublish, version history and preview (FR-003-21, 30 to 34). Publish first
  * saves anything unsaved and sends the saved revision, so what is published is what was checked.
  */
-export function Lifecycle({ client, checklist, onChecklist, draft, content, editable, canArchive, onShowProblem, onNotice }: Props) {
+export function Lifecycle({ client, checklist, onChecklist, draft, content, editable, canArchive, onShowProblem, onNotice, onRename }: Props) {
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<ProblemOut[] | null>(null);
   const [confirm, setConfirm] = useState<"discard" | "unpublish" | null>(null);
@@ -123,26 +126,24 @@ export function Lifecycle({ client, checklist, onChecklist, draft, content, edit
         <Button size="sm" onClick={() => setPreview(true)}>
           Preview
         </Button>
-        {published && (
-          <Button size="sm" onClick={() => setHistory(true)}>
-            Version history
-          </Button>
-        )}
         {canPublish && (
           <Button size="sm" variant="primary" loading={busy} onClick={() => void publish()}>
             Publish
           </Button>
         )}
-        {editable && published && hasDraft && (
-          <Button size="sm" onClick={() => setConfirm("discard")}>
-            Discard draft
-          </Button>
-        )}
-        {canArchive && !checklist.archived && checklist.inUse && (
-          <Button size="sm" variant="danger" onClick={() => setConfirm("unpublish")}>
-            Unpublish
-          </Button>
-        )}
+        {/* Less used actions sit in one menu, so the bar keeps one row (018 T7). */}
+        <ActionMenu
+          label="More"
+          buttonLabel="More checklist actions"
+          items={[
+            ...(onRename ? [{ label: "Rename checklist", onSelect: onRename }] : []),
+            ...(published ? [{ label: "Version history", onSelect: () => setHistory(true) }] : []),
+            ...(editable && published && hasDraft ? [{ label: "Discard draft", onSelect: () => setConfirm("discard") }] : []),
+            ...(canArchive && !checklist.archived && checklist.inUse
+              ? [{ label: "Unpublish", onSelect: () => setConfirm("unpublish"), tone: "danger" as const }]
+              : []),
+          ] satisfies MenuAction[]}
+        />
       </div>
       {published && !checklist.inUse && <p className="ga-builder__readonly">Not in use for new audits.</p>}
       {note && <p className="ga-builder__readonly">{note}</p>}
