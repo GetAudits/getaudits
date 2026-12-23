@@ -41,7 +41,7 @@
 | FR-016-08 | Home leads with a row of Stat tiles (audits completed, average score with its ring, in progress, missed) from the data it already loads, then its panels. |
 | FR-016-09 | Home panels use the kit card with its header link; cards in a row size to their own content rather than stretching to the tallest. |
 | FR-016-10 | Home's filters sit on one row on wide screens: the date range as one labelled field pair aligned with the filter buttons, Failed only as a checkbox in the row, Apply and Reset at the row's end. Their behaviour is unchanged (007). |
-| FR-016-11 | The Brief shows a row of Stat tiles under the greeting: your actions, audits to finish, due this week (each its full total) and, with the analytics scope, the average score with its ring. A tile for a list the user may not see or that could not be loaded is left out. |
+| FR-016-11 | The Brief shows a row of Stat tiles under the greeting: your actions, audits to finish, audits due (each its full total; T5 log: named after the list it counts) and, with the analytics scope, the average score with its ring. A tile for a list the user may not see or that could not be loaded is left out. |
 | FR-016-12 | The Brief's all-clear is compact and left aligned in the Needs you column (a short line and the Start an audit button when allowed), not a large centred block. |
 | FR-016-13 | On wide screens the Brief's columns are about two to one (Needs you, then The position); below 48rem of its own width it is one column, as today. |
 | FR-016-14 | All of the above work at 390, 820, 1440 and 1920 pixels wide, in light and dark, with no horizontal scroll and no axe violations. |
