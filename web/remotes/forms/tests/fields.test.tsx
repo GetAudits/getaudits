@@ -12,6 +12,18 @@ async function openPalette(user: ReturnType<typeof renderBuilder>["user"]) {
 }
 
 describe("Field palette and settings", () => {
+  it("lists saved answer sets first, and one adds a question with those answers (AC-018-12)", async () => {
+    const { user } = renderBuilder();
+    const palette = await openPalette(user);
+    const headings = within(palette).getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(headings).toEqual(["Saved answer sets", "Field types"]);
+    const sets = within(palette).getByRole("list", { name: "Answer presets" });
+    await user.click(within(sets).getByRole("button", { name: "Add Yes / No / N/A answers" }));
+    const dialog = screen.getByRole("dialog", { name: "Add Single choice question" });
+    const answers = within(dialog).getAllByRole("textbox", { name: "Label" }).map((i) => (i as HTMLInputElement).value);
+    expect(answers).toEqual(["Yes", "No", "N/A"]);
+  });
+
   it("lists the ten field types in the recorded order", async () => {
     const { user, view } = renderBuilder();
     const palette = await openPalette(user);
@@ -105,20 +117,27 @@ describe("Field palette and settings", () => {
     expect(within(dialog).getByRole("alert").textContent).toContain("Minimum must not be more than maximum.");
   });
 
-  it("adds default comments and edits a question in place", async () => {
+  it("edits a question in the settings panel, saving as it changes, with no dialog (AC-018-11)", async () => {
     const { user, lastContent } = renderBuilder();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
     await user.click(screen.getByRole("menuitem", { name: "Edit" }));
-    const dialog = screen.getByRole("dialog", { name: "Edit question" });
-    const text = within(dialog).getByRole("textbox", { name: /Question/ });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const panel = screen.getByRole("complementary", { name: "Question settings" });
+    // Folding groups hold today's settings (018 FR-018-17).
+    const groups = [...panel.querySelectorAll("details > summary")].map((s) => s.textContent);
+    expect(groups).toEqual(["Answers", "Help", "Rules", "Follow-up", "Details"]);
+    const text = within(panel).getByRole("textbox", { name: /Question/ });
     await user.clear(text);
     await user.type(text, "Is the floor clean and dry?");
-    await user.type(within(dialog).getByRole("textbox", { name: "New default comment" }), "Wet floor sign missing");
-    await user.click(within(dialog).getByRole("button", { name: "Add comment" }));
-    expect(within(dialog).getByRole("button", { name: "Remove comment Wet floor sign missing" })).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Save question" }));
-    expect(screen.getByText("Is the floor clean and dry?")).toBeTruthy();
+    await user.type(within(panel).getByRole("textbox", { name: "New default comment" }), "Wet floor sign missing");
+    await user.click(within(panel).getByRole("button", { name: "Add comment" }));
+    expect(within(panel).getByRole("button", { name: "Remove comment Wet floor sign missing" })).toBeTruthy();
+    await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions[0]!.text).toBe("Is the floor clean and dry?"));
+    expect(screen.getAllByText("Is the floor clean and dry?").length).toBeGreaterThan(0);
+    await user.click(within(panel).getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("complementary", { name: "Question settings" })).toBeNull();
+    expect(screen.getByRole("complementary", { name: "Settings" })).toBeTruthy();
     await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions[0]!.defaultComments).toEqual(["Wet floor sign missing"]));
     expect(lastContent().pages[0]!.sections[0]!.questions).toHaveLength(1);
   });
@@ -128,14 +147,14 @@ describe("Field palette and settings", () => {
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
     await user.click(screen.getByRole("menuitem", { name: "Edit" }));
-    const dialog = screen.getByRole("dialog", { name: "Edit question" });
+    const dialog = screen.getByRole("complementary", { name: "Question settings" });
     await user.click(within(dialog).getByRole("button", { name: "Save as favourite" }));
     await user.type(within(dialog).getByRole("textbox", { name: "Favourite name" }), "Site safety");
     await user.click(within(dialog).getByRole("button", { name: "Save favourite" }));
     await waitFor(() => expect(forms.favourites).toHaveLength(1));
     expect(forms.favourites[0]).toMatchObject({ name: "Site safety", fieldType: "single-choice" });
     expect(forms.favourites[0]!.settings).not.toHaveProperty("id");
-    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await user.click(within(dialog).getByRole("button", { name: "Done" }));
 
     await user.click(screen.getByRole("button", { name: "Add section" }));
     await user.click(await screen.findByRole("button", { name: "Add question to Section 2" }));
@@ -170,5 +189,39 @@ describe("Field palette and settings", () => {
     renderBuilder(READ_ONLY);
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     expect(screen.queryByRole("button", { name: /^Add question/ })).toBeNull();
+  });
+});
+
+describe("Builder panes by width (018 FR-018-14)", () => {
+  it("opens the outline and the settings as sheets from their buttons, and closes them", async () => {
+    const { user } = renderBuilder();
+    await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    const panes = screen.getByRole("group", { name: "Builder panes" });
+    const outlineButton = within(panes).getByRole("button", { name: "Outline" });
+    expect(outlineButton.getAttribute("aria-expanded")).toBe("false");
+    await user.click(outlineButton);
+    expect(outlineButton.getAttribute("aria-expanded")).toBe("true");
+    const outline = screen.getByRole("complementary", { name: "Outline" });
+    expect(outline.classList.contains("is-open")).toBe(true);
+    await user.click(within(outline).getByRole("button", { name: "Close Outline" }));
+    expect(outline.classList.contains("is-open")).toBe(false);
+    expect(document.activeElement).toBe(outlineButton);
+
+    const settingsButton = within(panes).getByRole("button", { name: "Settings" });
+    await user.click(settingsButton);
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    expect(settings.classList.contains("is-open")).toBe(true);
+    await user.click(within(settings).getByRole("button", { name: "Close Settings" }));
+    expect(settings.classList.contains("is-open")).toBe(false);
+  });
+
+  it("shows a question's settings over the canvas, open", async () => {
+    const { user } = renderBuilder();
+    await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
+    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    const panel = screen.getByRole("complementary", { name: "Question settings" });
+    expect(panel.classList.contains("ga-builder__settings--question")).toBe(true);
+    expect(panel.classList.contains("is-open")).toBe(true);
   });
 });

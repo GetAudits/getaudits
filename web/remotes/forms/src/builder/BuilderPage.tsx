@@ -14,7 +14,7 @@ import {
   TextField,
   useToast,
 } from "@getaudits/ui-kit";
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { useFormsClient } from "../api/client";
 import { problemOf, unwrap } from "../api/errors";
@@ -56,8 +56,8 @@ import {
   type Section,
 } from "./model";
 import { useFavourites, useFieldTypes, type FieldTypes } from "./fields/api";
-import { fromFavourite, newQuestion } from "./fields/edit";
-import { FieldDialog } from "./fields/FieldDialog";
+import { fromFavourite, fromPreset, newQuestion } from "./fields/edit";
+import { FieldDialog, QuestionPanel } from "./fields/FieldDialog";
 import { Palette } from "./fields/Palette";
 import { BulkBar } from "./BulkBar";
 import { Lifecycle } from "./Lifecycle";
@@ -207,6 +207,14 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   const favourites = useFavourites(client, editable);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // The pane open as a sheet on a phone (018 FR-018-14); focus returns to its button on close.
+  const [pane, setPane] = useState<"outline" | "settings" | null>(null);
+  const outlineButton = useRef<HTMLButtonElement>(null);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const closePane = (which: "outline" | "settings") => {
+    setPane(null);
+    (which === "outline" ? outlineButton : settingsButton).current?.focus();
+  };
   const [focusTarget, setFocusTarget] = useState<string | null>(null);
 
   // After a dialog closes (and returns focus to its opener), move focus to the question shown.
@@ -435,11 +443,26 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         </p>
       )}
 
+      {/* Below 48rem the canvas shows alone; these open the outline and settings as sheets. */}
+      <div className="ga-builder__panes" role="group" aria-label="Builder panes">
+        <Button ref={outlineButton} size="sm" aria-expanded={pane === "outline"} onClick={() => setPane((p) => (p === "outline" ? null : "outline"))}>
+          Outline
+        </Button>
+        <Button ref={settingsButton} size="sm" aria-expanded={pane === "settings"} onClick={() => setPane((p) => (p === "settings" ? null : "settings"))}>
+          Settings
+        </Button>
+      </div>
+
       <div className="ga-builder__layout">
         <Outline
+          open={pane === "outline"}
+          onClose={() => closePane("outline")}
           pages={content.pages}
           selectedId={page.id}
-          onSelect={setPageId}
+          onSelect={(id) => {
+            setPageId(id);
+            if (pane === "outline") closePane("outline");
+          }}
           matches={matches}
           editable={editable}
           onMove={(from, to) => applyMove((c) => movePage(c, from, to))}
@@ -479,7 +502,27 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           )}
         </section>
 
-        <SidePanel title="Settings" className="ga-builder__settings">
+        {fieldEdit?.mode === "edit" ? (
+          <QuestionPanel
+            key={fieldEdit.question.id}
+            question={fieldEdit.question}
+            earlier={earlierThan(fieldEdit.containerId, fieldEdit.question, "edit")}
+            scoring={content.scoring !== false}
+            fieldTypes={fieldTypes.data ?? FALLBACK_TYPES}
+            incidentRolesTaken={content.kind === "incident" ? takenRoles(content, fieldEdit.question.id) : undefined}
+            onClose={() => setFieldEdit(null)}
+            onSave={(question) => draft.edit((c) => replaceQuestion(c, question))}
+            onSaveFavourite={async (name, fieldType, settings) => {
+              await favourites.create(name, fieldType, settings);
+              toast.show({ message: `Saved "${name}" as a favourite`, tone: "success" });
+            }}
+          />
+        ) : (
+        <SidePanel
+          title="Settings"
+          className={pane === "settings" ? "ga-builder__settings is-open" : "ga-builder__settings"}
+          onClose={pane === "settings" ? () => closePane("settings") : undefined}
+        >
           <SelectField
             label="Checklist kind"
             hint={
@@ -537,6 +580,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
             }}
           />
         </SidePanel>
+        )}
       </div>
 
       <ConfirmDialog
@@ -599,10 +643,15 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
             setFieldEdit({ mode: "add", containerId: paletteFor.containerId, question: fromFavourite(fav) });
             setPaletteFor(null);
           }}
+          onPickPreset={(preset) => {
+            const type = fieldTypes.data?.types.find((x) => x.code === "single-choice");
+            setFieldEdit({ mode: "add", containerId: paletteFor.containerId, question: fromPreset(preset, type?.defaults ?? {}) });
+            setPaletteFor(null);
+          }}
         />
       )}
 
-      {fieldEdit && (
+      {fieldEdit?.mode === "add" && (
         <FieldDialog
           key={fieldEdit.question.id}
           mode={fieldEdit.mode}

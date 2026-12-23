@@ -1,8 +1,9 @@
-import { Button, Dialog, ErrorPanel, Spinner, TextField } from "@getaudits/ui-kit";
+import { Button, Dialog, ErrorPanel, Icon, Spinner, TextField } from "@getaudits/ui-kit";
 import { useState, type FormEvent } from "react";
 import { problemOf } from "../../api/errors";
 import { TYPE_NAMES } from "../../shared/ChecklistContent";
 import type { Favourites, FavouriteOut, FieldTypes } from "./api";
+import type { Preset } from "./edit";
 
 type Props = {
   sectionTitle: string;
@@ -10,7 +11,23 @@ type Props = {
   favourites: Favourites;
   onPickType: (code: string) => void;
   onPickFavourite: (favourite: FavouriteOut) => void;
+  /** Adds a single choice question with a saved answer set (018 FR-018-18). */
+  onPickPreset: (preset: Preset) => void;
   onClose: () => void;
+};
+
+/** A plain mark for each field type, from the kit's icon set. */
+const TYPE_ICONS: Record<string, string> = {
+  datetime: "calendar",
+  dropdown: "menu",
+  email: "bell",
+  "multiple-choice": "grid",
+  number: "chart",
+  phone: "bell",
+  rating: "sparkle",
+  slider: "chart",
+  text: "form",
+  "single-choice": "clipboard",
 };
 
 function FavouriteRow({ fav, favourites, onPick }: { fav: FavouriteOut; favourites: Favourites; onPick: () => void }) {
@@ -82,27 +99,16 @@ function FavouriteRow({ fav, favourites, onPick }: { fav: FavouriteOut; favourit
   );
 }
 
-/** The ten field types and the user's favourites, for adding a question to a section (FR-003-12, 20). */
-export function Palette({ sectionTitle, fieldTypes, favourites, onPickType, onPickFavourite, onClose }: Props) {
+/**
+ * The Add menu (FR-003-12, 20; 018 FR-018-18): saved answer sets first, the user's favourites
+ * and the answer presets, each one click; then the ten field types with a mark and one line.
+ */
+export function Palette({ sectionTitle, fieldTypes, favourites, onPickType, onPickFavourite, onPickPreset, onClose }: Props) {
+  const types = fieldTypes.data;
   return (
     <Dialog open title={`Add a question to ${sectionTitle}`} onClose={onClose} footer={<Button onClick={onClose}>Close</Button>}>
-      {fieldTypes.loading ? (
-        <Spinner label="Loading field types" />
-      ) : fieldTypes.error || !fieldTypes.data ? (
-        <ErrorPanel title="Field types could not be loaded" message={fieldTypes.error ?? undefined} onRetry={fieldTypes.retry} />
-      ) : (
-        <ul className="ga-builder__palette" aria-label="Field types">
-          {fieldTypes.data.types.map((t) => (
-            <li key={t.code}>
-              <Button variant="ghost" className="ga-builder__palette-item" onClick={() => onPickType(t.code)}>
-                <span>{t.name}</span>
-                <span className="ga-forms-card__meta">{`: ${t.description}`}</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <h3 className="ga-builder__palette-heading">Your favourites</h3>
+      <h3 className="ga-builder__palette-heading">Saved answer sets</h3>
+      <h4 className="ga-builder__palette-subheading">Your favourites</h4>
       {favourites.loading ? (
         <Spinner label="Loading favourites" />
       ) : favourites.error ? (
@@ -113,6 +119,39 @@ export function Palette({ sectionTitle, fieldTypes, favourites, onPickType, onPi
         <ul className="ga-builder__favourites" aria-label="Your favourites">
           {(favourites.data ?? []).map((fav) => (
             <FavouriteRow key={fav.id} fav={fav} favourites={favourites} onPick={() => onPickFavourite(fav)} />
+          ))}
+        </ul>
+      )}
+      {types && types.presets.length > 0 ? (
+        <>
+          <h4 className="ga-builder__palette-subheading">Answer presets</h4>
+          <ul className="ga-builder__presets" aria-label="Answer presets">
+            {types.presets.map((p) => (
+              <li key={p.name}>
+                <Button size="sm" onClick={() => onPickPreset(p)} aria-label={`Add ${p.name} answers`}>
+                  {p.name}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      <h3 className="ga-builder__palette-heading">Field types</h3>
+      {fieldTypes.loading ? (
+        <Spinner label="Loading field types" />
+      ) : fieldTypes.error || !types ? (
+        <ErrorPanel title="Field types could not be loaded" message={fieldTypes.error ?? undefined} onRetry={fieldTypes.retry} />
+      ) : (
+        <ul className="ga-builder__palette" aria-label="Field types">
+          {types.types.map((t) => (
+            <li key={t.code}>
+              <Button variant="ghost" className="ga-builder__palette-item" onClick={() => onPickType(t.code)}>
+                <Icon name={TYPE_ICONS[t.code] ?? "form"} size={18} />
+                <span>{t.name}</span>
+                <span className="ga-forms-card__meta">{`: ${t.description}`}</span>
+              </Button>
+            </li>
           ))}
         </ul>
       )}

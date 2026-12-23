@@ -212,6 +212,13 @@ export function toFavouriteSettings(q: Question): Record<string, unknown> {
 }
 
 /** A new question from a favourite, with new ids for it and its answers (AC-003-09). */
+/** A single choice question already holding a saved answer set (018 FR-018-18). */
+export function fromPreset(preset: Preset, defaults: Record<string, unknown>): Question {
+  const editing = startEditing(newQuestion("single-choice", defaults));
+  applyPreset(editing, preset);
+  return editing.q;
+}
+
 export function fromFavourite(fav: FavouriteOut): Question {
   const q = { ...structuredClone(fav.settings), type: fav.fieldType, id: newId(), condition: null } as Question;
   // A role belongs to one question of an incident checklist, so a favourite never brings one

@@ -231,10 +231,63 @@
   align-items: start;
 }
 
-/* One column below laptop width (018 breakpoints; T5 lays the builder out by width). */
+/* The builder by width (018 FR-018-14). From 64rem: outline, canvas, settings. From 48rem to
+   64rem: outline and canvas, checklist settings below, a question's settings over the canvas.
+   Below 48rem: the canvas alone, with Outline and Settings opening full-height sheets. */
+.ga-builder__panes {
+  display: none;
+}
+
 @media (max-width: 64rem) {
   .ga-builder__layout {
+    grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+  }
+
+  .ga-builder__settings {
+    grid-column: 1 / -1;
+  }
+
+  .ga-builder__settings--question {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    z-index: 30;
+    width: min(24rem, 100%);
+    overflow-y: auto;
+    border-radius: 0;
+    background: var(--ga-color-surface-raised);
+    box-shadow: var(--ga-shadow-overlay);
+  }
+}
+
+@media (max-width: 48rem) {
+  .ga-builder__layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ga-builder__panes {
+    display: flex;
+    gap: var(--ga-space-2);
+    margin-bottom: var(--ga-space-3);
+  }
+
+  .ga-builder__outline,
+  .ga-builder__settings {
+    display: none;
+  }
+
+  .ga-builder__outline.is-open,
+  .ga-builder__settings.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    width: auto;
+    overflow-y: auto;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--ga-color-surface-raised);
   }
 }
 
@@ -678,4 +731,43 @@
   .ga-forms-template {
     padding-bottom: 5rem;
   }
+}
+
+/* Question settings groups (018 FR-018-17): each folds; the title is the toggle. */
+.ga-builder__group {
+  border-top: 1px solid var(--ga-color-border);
+  padding-block: var(--ga-space-3);
+}
+
+.ga-builder__group-title {
+  cursor: pointer;
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+.ga-builder__group-body {
+  display: grid;
+  gap: var(--ga-space-3);
+  padding-top: var(--ga-space-3);
+}
+
+/* Add menu (018 FR-018-18): saved answer sets first, as quiet one-click buttons. */
+.ga-builder__palette-subheading {
+  margin: var(--ga-space-3) 0 var(--ga-space-2);
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+  font-weight: 600;
+}
+
+.ga-builder__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+  margin: 0 0 var(--ga-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.ga-builder__palette-item {
+  gap: var(--ga-space-2);
 }
