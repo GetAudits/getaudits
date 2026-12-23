@@ -73,7 +73,10 @@ export function RequireSession() {
   );
 }
 
-/** Landing: opens the first module the user may use; otherwise says there is none. */
+/**
+ * Landing: get started when it applies (008), then the Brief for a user who may open analytics
+ * (015 FR-015-01), else the first module the user may use; otherwise says there is none.
+ */
 /** Session key: get started has been shown in this browser session (008 plan A8). */
 export const GET_STARTED_SHOWN = "ga.getStarted";
 
@@ -89,6 +92,8 @@ export function HomePage() {
     if (getStarted) sessionStorage.setItem(GET_STARTED_SHOWN, "1");
   });
   if (getStarted) return <Navigate to="/forms/get-started" replace />;
+  const analytics = items.find((item) => item.id === "analytics");
+  if (analytics) return <Navigate to={`${analytics.href}/brief`} replace />;
   if (items[0]) return <Navigate to={items[0].href} replace />;
   return (
     <>

@@ -7,6 +7,7 @@ import "./analytics.css";
 
 // Each page is its own chunk, loaded when first opened (007 plan A18).
 const HomePage = lazy(() => import("./home/HomePage").then((m) => ({ default: m.HomePage })));
+const BriefPage = lazy(() => import("./brief/BriefPage").then((m) => ({ default: m.BriefPage })));
 const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const QuestionPage = lazy(() => import("./pages/QuestionPage").then((m) => ({ default: m.QuestionPage })));
 const SummaryPage = lazy(() => import("./pages/SummaryPage").then((m) => ({ default: m.SummaryPage })));
@@ -53,6 +54,7 @@ export default function App() {
   return (
     <Routes>
       <Route index element={<Lazy><HomePage root={root} /></Lazy>} />
+      <Route path="brief" element={<Lazy><BriefPage root={root} /></Lazy>} />
       <Route path="dashboard" element={<Lazy><DashboardPage root={root} /></Lazy>} />
       <Route path="dashboard/:checklistId/:questionId" element={<Lazy><QuestionPage root={root} /></Lazy>} />
       <Route path="summary" element={<Lazy><SummaryPage root={root} /></Lazy>} />

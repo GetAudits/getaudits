@@ -111,3 +111,68 @@ def test_checklists_by_id_for_public_schedules(tenant, in_tenant, internal):
     assert ask(new_id(), [live["id"]])["result"] == []
     assert ask(tenant, [])["error"]["code"] == "invalid_request"
     assert ask(tenant, ["nope"])["error"]["code"] == "invalid_request"
+
+
+def drafts(internal, tenant_id, args):
+    return internal.post(
+        "/invoke", json={"op": "my_drafts", "tenant_id": tenant_id, "args": args}
+    ).json()
+
+
+def test_my_drafts_lists_the_users_unfinished_audits_newest_change_first(
+    api, tenant, in_tenant, internal
+):
+    """015 T1 (FR-015-07): in progress and reopened, never submitted, archived, others' or
+    another tenant's."""
+    from .helpers import ME, OTHER
+
+    cl = three_question_checklist(in_tenant, tenant)
+    older = started(api, tenant, cl)
+    newer = started(api, tenant, cl)
+    reopened, *_ = submitted_audit(api, tenant, in_tenant)
+    assert post(api, tenant, reopened, "reopen", {"reason": "Wrong site"}).status_code == 200
+    done, *_ = submitted_audit(api, tenant, in_tenant)
+    gone = started(api, tenant, cl)
+    assert post(api, tenant, gone, "archive", {"reason": "Wrong site"}).status_code == 200
+    theirs = started(api, tenant, cl, headers=api.as_user(tenant, user_id=OTHER))
+
+    answer = drafts(internal, tenant, {"user_id": ME, "limit": 50})
+    assert answer["ok"] is True, answer
+    result = answer["result"]
+    ids = [d["audit_id"] for d in result["items"]]
+    assert set(ids) == {older["id"], newer["id"], reopened["id"]}
+    assert done["id"] not in ids and gone["id"] not in ids and theirs["id"] not in ids
+    assert result["total"] == 3
+    changed = [d["updated_at"] for d in result["items"]]
+    assert changed == sorted(changed, reverse=True)
+    first = next(d for d in result["items"] if d["audit_id"] == reopened["id"])
+    assert first["reopened"] is True
+    assert set(first) == {
+        "audit_id",
+        "report_no",
+        "location_name",
+        "checklist_name",
+        "time_zone",
+        "started_at",
+        "updated_at",
+        "reopened",
+    }
+
+    two = drafts(internal, tenant, {"user_id": ME, "limit": 2})["result"]
+    assert len(two["items"]) == 2 and two["total"] == 3
+    elsewhere = drafts(internal, "f" * 32, {"user_id": ME, "limit": 50})["result"]
+    assert elsewhere == {"items": [], "total": 0}
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {},
+        {"user_id": "nope"},
+        {"user_id": "1" * 32, "limit": 0},
+        {"user_id": "1" * 32, "limit": 51},
+        {"user_id": "1" * 32, "limit": True},
+    ],
+)
+def test_my_drafts_refuses_bad_arguments(tenant, internal, args):
+    assert drafts(internal, tenant, args)["error"]["code"] == "invalid_request"

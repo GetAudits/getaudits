@@ -538,7 +538,7 @@ dev = [
 
 [[package]]
 name = "getaudits-analytics"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "services/analytics" }
 dependencies = [
     { name = "alembic" },
@@ -571,7 +571,7 @@ dev = [
 
 [[package]]
 name = "getaudits-audits"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "services/audits" }
 dependencies = [
     { name = "alembic" },
@@ -777,7 +777,7 @@ dev = [
 
 [[package]]
 name = "getaudits-reports"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "services/reports" }
 dependencies = [
     { name = "alembic" },
@@ -812,7 +812,7 @@ dev = [
 
 [[package]]
 name = "getaudits-schedules"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "services/schedules" }
 dependencies = [
     { name = "alembic" },

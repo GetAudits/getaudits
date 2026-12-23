@@ -37,7 +37,7 @@ The Brief is built where its data already meets: the analytics service. A new `G
 | A4 | The position covers the last 30 days ending `today_for(ctx)` and the 30 days before, using `Reader.score`, `Reader.counts` and `Reader.grouped` with no other filter | Decided |
 | A5 | Landing: when the menu has the analytics item, `HomePage` goes to its path plus `/brief`; get started (008) still comes first. The host must stay within 184 KB | Decided |
 | A6 | The PDF keeps the built-in Helvetica family (R7) | Decided |
-| A7 | "Start an audit" shows when the response says the caller may start audits (`canStartAudits`, from the grant's audits capsules) | Decided |
+| A7 | "Start an audit" shows when the user may create audits: the remote checks `useCan("audit:portal:create")` against the entitlement the host already gives it. Changed in T2 from a `canStartAudits` field, which would have needed the audits row in the analytics grant | Decided |
 
 ## API
 
@@ -48,16 +48,15 @@ The Brief is built where its data already meets: the analytics service. A new `G
 | `period`, `previousPeriod` | `{dateFrom, dateTo}` | A4 |
 | `actions` | `{items: MyAction[], total}` or null | null without action view; items as the home's `myActions` |
 | `drafts` | `{items: Draft[], total}` or null | null when the audits service cannot be reached; `Draft`: `auditId`, `reportNo`, `locationName`, `checklistName`, `timeZone`, `startedAt`, `updatedAt`, `reopened` |
-| `upcoming` | `{items: UpcomingAudit[], total}` or null | null without schedule view or when schedules cannot be reached |
+| `upcoming` | `{items: UpcomingAudit[], total}` or null | null without schedule view or when schedules cannot be reached; `total` is the schedules `upcoming` operation's own count of every match, not the length of a capped list |
 | `position` | `{averageScore, previousAverage, change, completed, attention}` | `attention`: the home's `LocationScore` or null |
-| `canStartAudits` | bool | A7 |
-| `unavailable` | string[] | service names, as on the home |
+| `unavailable` | string[] | service names (`audits`, `schedules`), as on the home |
 
 Internal `my_drafts` (audits): args `user_id` (32 hex), `limit` 1 to 50; answers `{items, total}`; refuses `invalid_request` otherwise.
 
 ## Screens and parts
 
-`web/remotes/analytics/src/brief/BriefPage.tsx`: `PageHeader` with the greeting and the date; "Needs you" as up to three titled lists (actions, drafts, due) built from kit rows, each with "See all" when `total` is above the items shown; "The position" with `Instrument`, one sentence and a link to the analytics home; `EmptyState` for FR-015-05; one quiet line per unavailable service; `Skeleton` while loading.
+`web/remotes/analytics/src/brief/BriefPage.tsx`: `PageHeader` with the greeting and the date; "Needs you" as up to three titled lists (actions, drafts, due) built from kit rows, each with "See all" when `total` is above the items shown; "The position" with `Instrument`, one sentence and a link to the analytics home; `EmptyState` for FR-015-05; one quiet line per unavailable service; `Skeleton` while loading. Layout (FR-015-11, added in T6): the Brief is a CSS container; at 48rem and wider the position sits in a second column (at least 16rem), below that it follows the lists; row links wrap long names. The visual suite shoots it on a phone (390 px) and a tablet (820 px) after the phone audit run, so a real unfinished audit shows as a row.
 
 ## Outputs
 

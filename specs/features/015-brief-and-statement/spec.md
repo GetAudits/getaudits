@@ -35,12 +35,13 @@
 | FR-015-02 | The Brief opens with a greeting by part of day in the browser's time (Good morning before 12:00, Good afternoon before 18:00, Good evening otherwise) and the user's first name, and today's date written out. |
 | FR-015-03 | "Needs you" lists, in this order and each only when it has items and the user may see its source: open actions assigned to the user, overdue first; audits the user started and has not submitted (including reopened ones), most recently changed first, each linking to continue it; audits due for the user today and in the next 7 days, each linking to start it. Each list shows at most 5 items and, when there are more, a link to the full list. |
 | FR-015-04 | "The position" states, for the last 30 days in the user's analytics scope: the average audit score with the `Instrument`, its change from the 30 days before in points, the number of audits completed, and the location with the lowest average (at least one audit) as the one that needs attention. It links to the analytics home. With no submitted audit in the period it says so plainly. |
-| FR-015-05 | When no list has items, the Brief says "Nothing needs you today." and, when the user may start audits, offers "Start an audit". |
+| FR-015-05 | When no list has items, the Brief says "Nothing needs you today." and, when the user may start audits, offers "Start an audit". When a list could not be loaded, it says "Nothing to show from the lists that loaded." instead, because that list is unknown, not empty. |
 | FR-015-06 | A source that cannot be reached leaves its list out and shows one quiet line naming it; the rest of the Brief still shows. The Brief never fails because one source is down. |
 | FR-015-07 | The audits service answers an internal operation `my_drafts` (`user_id`, `limit` 1 to 50): the user's in-progress, not archived audits, most recently changed first, with report number, location, checklist, time zone, start time, last change and whether it was reopened. Only the analytics function calls it. |
 | FR-015-08 | The report PDF (the audit report and the summary tables) uses the brand palette: a navy title band with the title in white, dark slate text, hairline table rules, a pale header fill, brand blue for the score bars and the score ring, and the existing red only for failed answers. |
 | FR-015-09 | The audit report shows the score as a ring (the PDF form of the `Instrument`) beside the percentage, and, for a submitted audit, the line "Submitted and recorded" with the submit time in the location's time zone. It never says certified, compliant or approved. |
 | FR-015-10 | Every PDF page carries a footer with the report title, the report number when there is one, and "Page N of M". |
+| FR-015-11 | The Brief fits every screen: the position sits beside the lists only when the Brief itself is at least 48rem wide (so an open side menu counts), and below them otherwise; long names wrap; nothing scrolls sideways on a phone or a tablet. |
 
 ## Business rules
 
@@ -65,7 +66,7 @@ No new table. `my_drafts` reads `audits.audits` (index `audits_auditor`). The Br
 - AC-015-05: Given another tenant's audits and actions, when the Brief loads, then none of them appear (row-level security test).
 - AC-015-06: Given nothing needs the user, when the Brief loads, then it says "Nothing needs you today."
 - AC-015-07: Given a submitted audit, when its PDF is made, then the text holds "Submitted and recorded", the percentage and "Page 1 of", and holds none of certified, compliant, approved.
-- AC-015-08: The Brief passes the 014 visual, axe and motion suite in light, dark and phone views.
+- AC-015-08: The Brief passes the 014 visual, axe and motion suite in light and dark on a desktop, a phone (390 px) and a tablet (820 px), and nothing on it scrolls sideways.
 
 ## Out of scope
 

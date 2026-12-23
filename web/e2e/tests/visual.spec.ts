@@ -80,6 +80,7 @@ const MODULES: Record<string, Screen[]> = {
     (s) => ({ name: `notifications-${s || "inbox"}`, path: `/notifications${s ? `/${s}` : ""}` }),
   ),
   analytics: [
+    "brief",
     "dashboard",
     "summary",
     "trends",
@@ -286,5 +287,22 @@ test.describe("phone", () => {
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await expect(page.getByText("Is the area safe?")).toBeVisible(SLOW);
     await both(page, { name: "phone-audit-run", path: page.url() });
+  });
+
+  // After the audit run, so the Brief shows its unfinished audit as a row.
+  test("the Brief on a phone, light and dark (015)", async ({ page }) => {
+    await signIn(page, ADMIN_B);
+    await page.goto("/analytics/brief");
+    await both(page, { name: "phone-brief", path: "/analytics/brief" });
+  });
+});
+
+test.describe("tablet", () => {
+  test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
+
+  test("the Brief on a tablet, light and dark (015)", async ({ page }) => {
+    await signIn(page, ADMIN_B);
+    await page.goto("/analytics/brief");
+    await both(page, { name: "tablet-brief", path: "/analytics/brief" });
   });
 });

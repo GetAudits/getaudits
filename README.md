@@ -355,6 +355,8 @@ Where it lives:
 - Kit parts every remote uses: `Tabs` (the only tab list; a test fails on any other `role="tablist"`), the filter toolbar (`FilterBar` with search, `FilterButton`, `FilterSelect`, chips, "Clear all" and "More filters"), `Instrument` (every score), `Skeleton` (loading), `DataTable` and `Pagination`.
 - The host: the grouped side menu (Operate, Set up, Insights, then More; each remote's `remote.json` sets `group` and `icon`), the Ctrl+K "Go to" palette, and the "Display" menu (theme: light, dark or match device; density: comfortable or compact), remembered per user on the device.
 - Fonts: Inter for text and Newsreader for titles, served by the host (budget `fonts`, 110 KB).
+- The Brief (015): a user who may open analytics lands on `/analytics/brief` (host `HomePage`), which shows what needs them (their actions, audits to finish, audits due) and the position over the last 30 days, from `GET /analytics/v1/brief`; drafts come from the audits internal operation `my_drafts`. Spec: [015 The Brief and the Statement](specs/features/015-brief-and-statement/spec.md).
+- The report PDF (015, "the Statement"): `services/reports/src/getaudits_reports/pdf.py` uses the same brand colours with built-in Helvetica, a navy title band, a score ring, "Submitted and recorded" (never certified) and "Page N of M".
 
 Rules when you build a screen:
 

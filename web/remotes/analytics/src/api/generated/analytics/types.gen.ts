@@ -61,6 +61,20 @@ export type ActionInsights = {
 };
 
 /**
+ * ActionList
+ */
+export type ActionList = {
+    /**
+     * Items
+     */
+    items: Array<MyAction>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * ActionPlanOut
  */
 export type ActionPlanOut = {
@@ -431,6 +445,22 @@ export type BenchmarkingOut = {
 };
 
 /**
+ * BriefOut
+ */
+export type BriefOut = {
+    actions: ActionList | null;
+    drafts: DraftList | null;
+    period: Period;
+    position: Position;
+    previousPeriod: Period;
+    /**
+     * Unavailable
+     */
+    unavailable: Array<string>;
+    upcoming: UpcomingList | null;
+};
+
+/**
  * CheckResult
  */
 export type CheckResult = {
@@ -614,6 +644,58 @@ export type Differences = {
      * Ontimeclosure
      */
     onTimeClosure: number | null;
+};
+
+/**
+ * Draft
+ */
+export type Draft = {
+    /**
+     * Auditid
+     */
+    auditId: string;
+    /**
+     * Checklistname
+     */
+    checklistName: string;
+    /**
+     * Locationname
+     */
+    locationName: string;
+    /**
+     * Reopened
+     */
+    reopened: boolean;
+    /**
+     * Reportno
+     */
+    reportNo: string;
+    /**
+     * Startedat
+     */
+    startedAt: string;
+    /**
+     * Timezone
+     */
+    timeZone: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
+ * DraftList
+ */
+export type DraftList = {
+    /**
+     * Items
+     */
+    items: Array<Draft>;
+    /**
+     * Total
+     */
+    total: number;
 };
 
 /**
@@ -1520,6 +1602,29 @@ export type PeriodFigures = {
 };
 
 /**
+ * Position
+ */
+export type Position = {
+    attention: LocationScore | null;
+    /**
+     * Averagescore
+     */
+    averageScore: number | null;
+    /**
+     * Change
+     */
+    change: number | null;
+    /**
+     * Completed
+     */
+    completed: number;
+    /**
+     * Previousaverage
+     */
+    previousAverage: number | null;
+};
+
+/**
  * PriorityFigures
  */
 export type PriorityFigures = {
@@ -2045,6 +2150,20 @@ export type UpcomingAudit = {
 };
 
 /**
+ * UpcomingList
+ */
+export type UpcomingList = {
+    /**
+     * Items
+     */
+    items: Array<UpcomingAudit>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -2117,6 +2236,22 @@ export type ActionPlanApiAnalyticsActionsGetResponses = {
 };
 
 export type ActionPlanApiAnalyticsActionsGetResponse = ActionPlanApiAnalyticsActionsGetResponses[keyof ActionPlanApiAnalyticsActionsGetResponses];
+
+export type BriefApiAnalyticsBriefGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/analytics/brief';
+};
+
+export type BriefApiAnalyticsBriefGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: BriefOut;
+};
+
+export type BriefApiAnalyticsBriefGetResponse = BriefApiAnalyticsBriefGetResponses[keyof BriefApiAnalyticsBriefGetResponses];
 
 export type GetHealthApiAnalyticsConfigurationHealthGetData = {
     body?: never;

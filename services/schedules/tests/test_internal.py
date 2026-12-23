@@ -145,11 +145,13 @@ def test_upcoming_lists_the_users_next_occurrences(api, tenant, db_rows, interna
     assert {"id", "scheduleId", "locationName", "checklistName", "timeZone", "endsAt"} <= set(
         out[0]
     )
-    assert (
-        len(invoke(internal, tenant, "upcoming", user_id=ME, days=3, limit=2)["result"]["items"])
-        == 2
-    )
-    assert invoke(internal, tenant, "upcoming", user_id=OTHER_USER, days=3)["result"]["items"] == []
+    capped = invoke(internal, tenant, "upcoming", user_id=ME, days=3, limit=2)["result"]
+    # The total counts every match, not only the ones the limit returns (015, review of #535).
+    assert len(capped["items"]) == 2 and capped["total"] == 3
+    assert invoke(internal, tenant, "upcoming", user_id=OTHER_USER, days=3)["result"] == {
+        "items": [],
+        "total": 0,
+    }
     assert invoke(internal, "e" * 32, "upcoming", user_id=ME, days=3)["result"]["items"] == []
     assert invoke(internal, tenant, "upcoming", user_id=ME, days=15)["error"]["code"] == (
         "invalid_request"

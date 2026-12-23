@@ -153,3 +153,45 @@ def test_the_report_reads_the_person_seen_from_the_audit(api, tenant, in_tenant,
     read["audit"] |= {"personSeenName": "Priya Shah", "groupName": "Opening checks"}
     header = get(api, tenant, audit_id).json()["header"]
     assert (header["personSeenName"], header["groupName"]) == ("Priya Shah", "Opening checks")
+
+
+def fill(hex_colour: str) -> bytes:
+    """How reportlab writes a fill colour in an uncompressed page stream."""
+    from reportlab.lib import colors
+    from reportlab.lib.rl_accel import fp_str
+
+    c = colors.HexColor(hex_colour)
+    return f"{fp_str(c.red, c.green, c.blue)} rg".encode()
+
+
+NAVY, BLUE, TRACK = "#0B1F3A", "#2563EB", "#E2E8F0"
+
+
+def test_ac_015_07_the_statement_records_without_certifying(api, tenant, in_tenant, internal):
+    """015 T5 (FR-015-08 to 10; BR-015-03)."""
+    model = model_of(api, tenant, in_tenant, internal)
+    pdf = render(model, images=no_images, logos={}, compress=False)
+    assert b"Submitted and recorded" in pdf
+    assert b"66.7%" in pdf
+    assert re.search(rb"Page 1 of \d+", pdf)
+    assert model.report_no.encode() in pdf
+    for word in (b"certified", b"compliant", b"approved"):
+        assert word not in pdf.lower()
+    # The navy title band, the blue score ring and bars over the ring's pale track.
+    assert fill(NAVY) in pdf and fill(BLUE) in pdf and fill(TRACK) in pdf
+
+
+def test_an_unscored_report_draws_no_ring(api, tenant, in_tenant, internal):
+    model = model_of(api, tenant, in_tenant, internal)
+    model.score.percentage = None
+    pdf = render(model, images=no_images, logos={}, compress=False)
+    assert fill(TRACK) not in pdf
+    assert b"Not scored" in pdf
+
+
+def test_summary_tables_carry_the_band_and_the_page_count():
+    from getaudits_reports.pdf import render_tables
+
+    pdf = render_tables("Action summary", [], [("Open", ["A"], [[1]])], compress=False)
+    assert fill(NAVY) in pdf
+    assert b"Page 1 of 1" in pdf

@@ -11,7 +11,8 @@ Archived occurrences are left out.
   occurrence's end), completed late, missed (worked out from the clock as the list does) and
   skipped.
 - `upcoming` (`user_id`, `days` 1 to 14, `limit` 1 to 50, default 10): the user's to-do and in
-  progress occurrences that have not ended and start within `days`, soonest first.
+  progress occurrences that have not ended and start within `days`, soonest first, with `total`,
+  the number of matches before the limit (015, review of #535).
 - `unscheduled` (`checklist_ids`, up to 5,000; 009 T12, plan A9): the given checklists no active
   schedule plans, as `{"checklistIds"}` in the order given.
 - `unassigned` (009 T12): active schedules with nobody to do them, as `{"schedules": [{id,
@@ -182,14 +183,16 @@ def upcoming_op(clock: Callable[[], datetime]):
         await cur.execute(
             "SELECT o.id, o.schedule_id, o.location_id, o.location_name, o.checklist_id,"
             " o.checklist_name, o.time_zone, o.starts_at, o.ends_at, o.status,"
-            " s.due_soon_minutes, s.late_minutes"
+            " s.due_soon_minutes, s.late_minutes, count(*) OVER () AS total"
             " FROM schedules.occurrences o JOIN schedules.schedules s"
             " ON s.tenant_id = o.tenant_id AND s.id = o.schedule_id"
             " WHERE NOT o.archived AND o.status IN (1, 2) AND %s = ANY(o.assignee_ids)"
             " AND o.ends_at > %s AND o.starts_at < %s ORDER BY o.starts_at, o.id LIMIT %s",
             (user_id, now, now + timedelta(days=days), limit),
         )
+        rows = await cur.fetchall()
         return {
+            "total": rows[0]["total"] if rows else 0,
             "items": [
                 {
                     "id": r["id"],
@@ -210,8 +213,8 @@ def upcoming_op(clock: Callable[[], datetime]):
                         now=now,
                     ),
                 }
-                for r in await cur.fetchall()
-            ]
+                for r in rows
+            ],
         }
 
     return upcoming
