@@ -8,6 +8,7 @@ import { QuestionActions, useAuditActions } from "../actions/auditActions";
 import { useAuditsClient } from "../api/client";
 import { ApiFailure, isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
 import {
+  questionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGet,
   addAttachmentApiAuditsAuditsAuditIdAttachmentsPost,
   cancelApiAuditsAuditsAuditIdCancelPost,
   submitApiAuditsAuditsAuditIdSubmitPost,
@@ -24,6 +25,7 @@ import { PROBLEM_TEXT, pageOf, questionText } from "../view/viewModel";
 import { ViewPage } from "../view/ViewPage";
 import { SaveQueue, type Change, type PendingStore, type QueueState } from "./queue";
 import { QuestionField } from "./QuestionField";
+import { QuestionPicture } from "./QuestionPicture";
 import {
   contentOf,
   entriesOf,
@@ -271,6 +273,23 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
       />
     );
   }
+  // One stable loader per question, so a picture's short-lived link is read once per showing.
+  const pictureLoaders = useMemo(() => new Map<string, () => Promise<string>>(), [client, auditId]);
+  const pictureOf = (questionId: string) => {
+    let load = pictureLoaders.get(questionId);
+    if (!load) {
+      load = () =>
+        unwrap(
+          questionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGet({
+            client,
+            path: { audit_id: auditId, question_id: questionId },
+          }),
+        ).then((link) => link.url);
+      pictureLoaders.set(questionId, load);
+    }
+    return load;
+  };
+
   if (!audit || !content) return <Spinner label="Loading audit" />;
   const shownAudit = (out: AuditOut, justSubmitted = false) => {
     setSealed(justSubmitted);
@@ -352,6 +371,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
             entry={entries[q.id]}
             photos={attachments.photosFor(q.id)}
             anchorId={`question-${q.id}`}
+            picture={q.picture ? <QuestionPicture alt={q.text || "Reference picture"} load={pictureOf(q.id)} /> : undefined}
             readOnly={readOnly}
             onValue={(value) => change(value === null ? { questionId: q.id, clear: true } : { questionId: q.id, value })}
             onNote={(note) => change({ questionId: q.id, note })}
