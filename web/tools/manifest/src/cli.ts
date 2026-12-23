@@ -16,7 +16,8 @@ Commands:
   add-remote <remote.json> <version> --site <url> [--first]
                                  First release of a remote: add its entry, served from
                                  <url>/remotes/<name>/<version>/. A remote already listed
-                                 is left unchanged (release it with set-version). --first
+                                 keeps its version (release it with set-version); its
+                                 label, path, requires, group and icon follow remote.json. --first
                                  lists it first, so the host's home opens it.
 
 A change that finds remotes.json changed meanwhile (another deploy wrote it) reads it again and

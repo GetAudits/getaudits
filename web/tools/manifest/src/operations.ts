@@ -150,14 +150,28 @@ export async function setVersion(
   return { name, from, to: version, entry, written: true, ...(historyWarning ? { historyWarning } : {}) };
 }
 
+/** A copy with object keys in order, so two entries compare by content. */
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.keys(value as Record<string, unknown>)
+        .sort()
+        .map((k) => [k, sorted((value as Record<string, unknown>)[k])]),
+    );
+  }
+  return value;
+}
+
 /** What a remote's own `remote.json` holds: its entry without the version fields. */
 export type RemoteDefinition = Omit<RemoteEntry, "version" | "entry">;
 
 /**
  * Adds a remote that is not yet in the manifest (its first release), pointing at an uploaded
- * version under `siteUrl`. Creates the manifest when there is none. A remote already listed is
- * left as it is, at any version, so a pipeline can run this on every deploy and then
- * `setVersion`. The write is conditional, like every other change.
+ * version under `siteUrl`. Creates the manifest when there is none. A remote already listed keeps
+ * its version and entry, so a pipeline can run this on every deploy and then `setVersion`; its
+ * other fields are refreshed from `remote.json` when they differ (#536). The write is
+ * conditional, like every other change.
  */
 export async function addRemote(
   store: ObjectStore,
@@ -180,8 +194,20 @@ export async function addRemote(
     : { manifest: { schema: 1, remotes: [] } as RemotesManifest, etag: null };
   const current = manifest.remotes.find((r) => r.name === remote.name);
   if (current) {
-    // Already listed: nothing to add. Pipelines run add-remote on every deploy, then set-version.
-    return { name: remote.name, from: current.version, to: current.version, entry: current.entry, written: false };
+    // Already listed: pipelines run add-remote on every deploy, then set-version. Its details
+    // (label, path, requires, menu group and icon) follow remote.json, so a field added after the
+    // first deploy reaches the live menu (#536); version and entry stay set-version's job.
+    const refreshed: RemoteEntry = { ...remote, version: current.version, entry: current.entry };
+    const unchanged = { name: remote.name, from: current.version, to: current.version, entry: current.entry };
+    if (JSON.stringify(sorted(refreshed)) === JSON.stringify(sorted(current))) return { ...unchanged, written: false };
+    const updated: RemotesManifest = {
+      ...manifest,
+      remotes: manifest.remotes.map((r) => (r.name === remote.name ? refreshed : r)),
+    };
+    const check = validateRemotesManifest(updated);
+    if (!check.ok) throw new ReleaseError(`The change would make ${MANIFEST_KEY} invalid: ${check.errors.join("; ")}`);
+    await store.put(MANIFEST_KEY, serialise(updated), { ...MANIFEST_PUT, ifMatch: etag });
+    return { ...unchanged, written: true };
   }
   if (!(await store.exists(assetKey(remote.name, version)))) {
     throw new ReleaseError(
