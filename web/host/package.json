@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/host",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "private": true,
   "type": "module",
   "description": "GetAudits host: sign-in, session, company switcher, menu and remote loading.",
