@@ -21,6 +21,7 @@ def test_failed_questions_carry_action_required_notify_and_answer(api, tenant, i
         "text": "Door shut?",
         "actionRequired": True,
         "notifyOnFail": {"userIds": ["a" * 32], "roleIds": ["b" * 32]},
+        "tagIds": ["c" * 32],
     }
     flagged["options"] = [{**o, "id": new_id()} for o in plain["options"]]
     section["questions"] = [plain, flagged]
@@ -44,6 +45,7 @@ def test_failed_questions_carry_action_required_notify_and_answer(api, tenant, i
             "action_required": False,
             "notify_user_ids": [],
             "notify_role_ids": [],
+            "tag_ids": [],
         },
         {
             "id": flagged["id"],
@@ -52,5 +54,6 @@ def test_failed_questions_carry_action_required_notify_and_answer(api, tenant, i
             "action_required": True,
             "notify_user_ids": ["a" * 32],
             "notify_role_ids": ["b" * 32],
+            "tag_ids": ["c" * 32],
         },
     ]

@@ -492,6 +492,7 @@ def _failed(question: Any, chosen: object) -> dict[str, Any]:
         "action_required": question.action_required,
         "notify_user_ids": list(notify.user_ids),
         "notify_role_ids": list(notify.role_ids),
+        "tag_ids": list(question.tag_ids),
     }
 
 

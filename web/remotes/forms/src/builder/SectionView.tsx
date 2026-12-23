@@ -17,6 +17,8 @@ export type SectionActions = {
   selecting: boolean;
   isSelected: (questionId: string) => boolean;
   toggleSelected: (questionId: string) => void;
+  /** A tag's name for the chips on a question row (019 FR-019-07). */
+  tagLabel: (tagId: string) => string;
   question: {
     edit: (questionId: string) => void;
     duplicate: (questionId: string) => void;
@@ -58,7 +60,7 @@ function QuestionCard({ content, q, editable, actions }: { content: Content; q: 
   const label = questionLabel(q);
   const condition = conditionText(content, q);
   return (
-    <div className="ga-builder__question" id={`question-${q.id}`} tabIndex={-1}>
+    <div className={q.enabled === false ? "ga-builder__question is-off" : "ga-builder__question"} id={`question-${q.id}`} tabIndex={-1}>
       {editable && actions.selecting && (
         <input
           type="checkbox"
@@ -72,8 +74,19 @@ function QuestionCard({ content, q, editable, actions }: { content: Content; q: 
         <p className="ga-builder__question-text">{label}</p>
         <ul className="ga-forms-chips" aria-label="Details">
           <li className="ga-forms-badge">{TYPE_NAMES[q.type] ?? q.type}</li>
+          {q.enabled === false ? <li className="ga-forms-badge ga-forms-badge--off">Off</li> : null}
           {q.required ? <li className="ga-forms-badge">Mandatory</li> : null}
           {isChoice(q) && (q.options ?? []).some((o) => o.failed) ? <li className="ga-forms-badge">Has failed answers</li> : null}
+          {isChoice(q) && q.actionRequired ? <li className="ga-forms-badge">Raises an action</li> : null}
+          {isChoice(q) && ((q.notifyOnFail?.userIds?.length ?? 0) > 0 || (q.notifyOnFail?.roleIds?.length ?? 0) > 0) ? (
+            <li className="ga-forms-badge">Emails on fail</li>
+          ) : null}
+          {q.picture ? <li className="ga-forms-badge">Picture</li> : null}
+          {(q.tagIds ?? []).map((t) => (
+            <li key={t} className="ga-forms-badge ga-forms-badge--tag">
+              {actions.tagLabel(t)}
+            </li>
+          ))}
         </ul>
         {isChoice(q) && (q.options?.length ?? 0) > 0 ? (
           // Each answer as a chip with its colour and score, so a checklist reads without opening
