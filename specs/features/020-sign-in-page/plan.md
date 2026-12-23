@@ -23,8 +23,8 @@ A host component, `SignInFrame`, replaces `Centered` on the three sign-in pages 
 
 | Part | Where | What |
 |---|---|---|
-| `SignInFrame` | `web/host/src/shell/SignInFrame.tsx` | `main` with the brand panel (`aside`, decorative points as a list) and the card (`section` with the heading, an optional lead line and the page's content), copyright under the card |
-| Styles | `web/host/src/host.css` | `.ga-signin` grid, panel, points, card; one breakpoint at 60rem; tokens only |
+| `SignInFrame` | `web/host/src/shell/SignInFrame.tsx` | `main` with the brand panel (`aside`: headline, sentence, the example audit card hidden from screen readers, six points as a list, three steps as an ordered list) and the card (`section` with the heading, an optional lead line and the page's content), copyright under the card |
+| Styles | `web/host/src/shell/signIn.css`, imported by the frame so it loads with the sign-in chunk | `.ga-signin` grid, panel, points, steps, example card, card; one breakpoint at 60rem; tokens only; keyframes timed from the motion tokens and switched off under reduced motion |
 | Pages | `web/host/src/shell/signIn.tsx` | The three pages use the frame; their forms are unchanged |
 
 ## Assumptions

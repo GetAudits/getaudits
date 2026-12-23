@@ -417,4 +417,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 017 | [Menu navigation: every page in the side menu, clean screens](specs/features/017-menu-navigation/spec.md) | Done | Approved by merge | 001, 014, 016 |
 | 018 | [Screen standards: GetAudits' own page patterns, on every device](specs/features/018-screen-standards/spec.md) | Done | Approved by merge | 014, 016, 017 |
 | 019 | [Question settings: enabled, picture, notify on failure, action required, tags](specs/features/019-question-settings/spec.md) | Done | Approved by merge | 003, 005, 006, 018 |
-| 020 | [Sign-in page: brand panel beside the form](specs/features/020-sign-in-page/spec.md) | Plan | Approved by merge | 009, 013, 014 |
+| 020 | [Sign-in page: brand panel beside the form](specs/features/020-sign-in-page/spec.md) | Done | Approved by merge | 009, 013, 014 |

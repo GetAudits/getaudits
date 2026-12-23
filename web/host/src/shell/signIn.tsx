@@ -4,7 +4,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { readApiError } from "../api/client";
 import { safeReturnTo, type CodeTokens } from "../auth/types";
 import { useSession } from "../session/SessionProvider";
-import { Centered } from "./Centered";
+import { SignInFrame } from "./SignInFrame";
 
 type PasswordAnswer = { tokens?: CodeTokens; newPasswordSession?: string };
 
@@ -155,10 +155,9 @@ export function LoginPage() {
 
   if (auth.kind === "cognito") {
     return (
-      <Centered>
-        <h1>Sign in to GetAudits</h1>
+      <SignInFrame lead="Welcome back. Use your work email.">
         <PasswordSignIn returnTo={returnTo} />
-      </Centered>
+      </SignInFrame>
     );
   }
 
@@ -176,8 +175,7 @@ export function LoginPage() {
   }
 
   return (
-    <Centered>
-      <h1>Sign in to GetAudits</h1>
+    <SignInFrame lead="Welcome back. Use your work email.">
       {error ? <ErrorPanel title="Sign-in failed" message={error} /> : null}
       <form onSubmit={submit}>
         {auth.kind === "fake" ? (
@@ -193,7 +191,7 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
-    </Centered>
+    </SignInFrame>
   );
 }
 
@@ -217,7 +215,7 @@ export function CallbackPage() {
   }, [auth, reload, navigate]);
 
   return (
-    <Centered>
+    <SignInFrame>
       {error ? (
         <>
           <ErrorPanel title="Sign-in failed" message={error} />
@@ -226,7 +224,7 @@ export function CallbackPage() {
       ) : (
         <Spinner label="Signing in" />
       )}
-    </Centered>
+    </SignInFrame>
   );
 }
 
@@ -321,8 +319,7 @@ export function TenantLoginPage() {
   }
 
   return (
-    <Centered>
-      <h1>Sign in to GetAudits</h1>
+    <SignInFrame lead="Sign in with what your company offers.">
       {failure ? (
         <>
           <ErrorPanel title="Sign-in is not available" message={failure} />
@@ -389,6 +386,6 @@ export function TenantLoginPage() {
           </Button>
         )
       ) : null}
-    </Centered>
+    </SignInFrame>
   );
 }

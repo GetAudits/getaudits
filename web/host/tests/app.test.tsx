@@ -73,7 +73,7 @@ describe("host app", () => {
     await user.click(screen.getByRole("button", { name: "Account, Test Admin, TA" }));
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     await screen.findByRole("heading", { name: "Sign in to GetAudits" });
-    expect(document.querySelector(".ga-centered .ga-brand svg")).toBeTruthy();
+    expect(document.querySelector(".ga-signin__panel .ga-brand svg")).toBeTruthy();
     expect(screen.getByText(`\u00a9 ${year} GetAudits. All rights reserved.`)).toBeTruthy();
   });
 

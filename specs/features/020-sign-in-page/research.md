@@ -15,7 +15,7 @@ The kit already has `BrandMark`, `Copyright` and `Icon` (`clipboard`, `shield`, 
 
 ## R3. Size
 
-The sign-in pages are in their own chunk, loaded only when someone is signed out (comment in `signIn.tsx`), so the frame's code does not add to the host's first load. Its CSS goes in `host.css`, a few hundred bytes.
+The sign-in pages are in their own chunk, loaded only when someone is signed out (comment in `signIn.tsx`), so the frame's code does not add to the host's first load. Its CSS must load with that chunk too: in `host.css` it put the host's first load 1.2 KB over its 184 KB budget, so it lives in `signIn.css`, imported by the frame (183.8 KB after).
 
 ## R4. Existing checks
 
