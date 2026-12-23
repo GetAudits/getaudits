@@ -69,6 +69,7 @@ describe("Publish", () => {
   it("discards the draft back to the published version after asking (FR-003-32)", async () => {
     const { user, forms } = renderBuilder(undefined, { row: { status: "changes" } });
     await ready();
+    await user.click(screen.getByRole("button", { name: "More checklist actions" }));
     await user.click(screen.getByRole("button", { name: "Discard draft" }));
     const dialog = screen.getByRole("dialog", { name: "Discard draft?" });
     await user.click(within(dialog).getByRole("button", { name: "Discard" }));
@@ -85,6 +86,7 @@ describe("Publish", () => {
   it("unpublishes with Full access and publishes again without a new version (FR-003-33)", async () => {
     const { user, forms } = renderBuilder(undefined, { draft: (d) => ((d.hasDraft = false), (d.revision = 0)) });
     await ready();
+    await user.click(screen.getByRole("button", { name: "More checklist actions" }));
     await user.click(screen.getByRole("button", { name: "Unpublish" }));
     await user.click(within(screen.getByRole("dialog", { name: "Unpublish checklist?" })).getByRole("button", { name: "Unpublish" }));
     expect(await screen.findByText("Not in use for new audits.")).toBeTruthy();
@@ -104,6 +106,7 @@ describe("Version history (FR-003-34)", () => {
   it("lists versions, previews one and starts a draft from it after asking", async () => {
     const { user, forms } = renderBuilder(undefined, { row: { status: "changes" }, draft: withFollowUp });
     await ready();
+    await user.click(screen.getByRole("button", { name: "More checklist actions" }));
     await user.click(screen.getByRole("button", { name: "Version history" }));
     const dialog = screen.getByRole("dialog", { name: "Version history" });
     const row = within(dialog).getByRole("listitem");
@@ -177,6 +180,7 @@ describe("Bulk edit (FR-003-18)", () => {
   it("sets mandatory, moves and removes selected questions", async () => {
     const { user, lastContent } = renderBuilder(undefined, { draft: withFollowUp });
     await ready();
+    await user.click(screen.getByRole("button", { name: "View options" }));
     await user.click(screen.getByRole("button", { name: "Select questions" }));
     await user.click(screen.getByRole("checkbox", { name: "Select What is wrong?" }));
     await user.click(screen.getByRole("checkbox", { name: "Select Any cracks?" }));

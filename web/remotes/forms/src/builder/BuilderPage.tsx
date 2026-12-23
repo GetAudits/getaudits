@@ -6,6 +6,8 @@ import {
   Dialog,
   EmptyState,
   ErrorPanel,
+  FilterBar,
+  FilterSelect,
   ReorderList,
   SearchBox,
   SelectField,
@@ -16,6 +18,7 @@ import {
 } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
+import { ActionMenu } from "./ActionMenu";
 import { useFormsClient } from "../api/client";
 import { problemOf, unwrap } from "../api/errors";
 import { getChecklistApiFormsChecklistsChecklistIdGet } from "../api/generated/forms/sdk.gen";
@@ -85,18 +88,14 @@ const FALLBACK_TYPES: FieldTypes = { types: [], presets: [], colours: ["green", 
 
 type Removal = { kind: "question" | "section" | "sub-section" | "page"; id: string; name: string };
 
-function InlineName({ checklist, onSave }: { checklist: ChecklistOut; onSave: (name: string) => Promise<void> }) {
-  const [editing, setEditing] = useState(false);
+/** The checklist name as a form, opened from "Rename checklist" in the More menu (018 T7). */
+function InlineName({ checklist, onSave, onDone }: { checklist: ChecklistOut; onSave: (name: string) => Promise<void>; onDone: () => void }) {
   const [name, setName] = useState(checklist.name);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  if (!editing) {
-    return (
-      <Button size="sm" variant="ghost" onClick={() => (setName(checklist.name), setEditing(true))} aria-label="Rename checklist">
-        Rename
-      </Button>
-    );
-  }
+  const setEditing = (on: boolean) => {
+    if (!on) onDone();
+  };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
@@ -209,6 +208,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   // The pane open as a sheet on a phone (018 FR-018-14); focus returns to its button on close.
   const [pane, setPane] = useState<"outline" | "settings" | null>(null);
+  const [renaming, setRenaming] = useState(false);
   const outlineButton = useRef<HTMLButtonElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const closePane = (which: "outline" | "settings") => {
@@ -355,30 +355,39 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   return (
     <div className="ga-builder">
       <header className="ga-builder__header">
-        <p className="ga-builder__back">
-          <Link to={libraryPath}>Back to the template builder</Link>
-        </p>
-        <div className="ga-builder__title-row">
-          <h1>{checklist.name}</h1>
-          <span className={status === "draft" ? "ga-forms-badge" : "ga-forms-badge ga-forms-badge--published"}>{STATUS_LABEL[status]}</span>
-          {/* Until a person saves an edit or publishes it (FR-010-07); the service clears the flag. */}
-          {checklist.aiDrafted && draft.saved === 0 ? <span className="ga-forms-badge ga-forms-badge--ai">AI draft</span> : null}
-          {editable && <InlineName key={checklist.name} checklist={checklist} onSave={(name) => saveDetails({ name, description: checklist.description, tagIds: checklist.tagIds, departmentIds: checklist.departmentIds })} />}
-          <p className="ga-builder__save" role="status" aria-label="Save status">
-            {editable ? SAVE_TEXT[draft.status] : ""}
-          </p>
+        {/* One bar: the name and its state on the left, the checklist actions on the right (018 T7). */}
+        <div className="ga-builder__bar">
+          <div className="ga-builder__title-row">
+            {renaming && editable ? (
+              <InlineName
+                key={checklist.name}
+                checklist={checklist}
+                onDone={() => setRenaming(false)}
+                onSave={(name) => saveDetails({ name, description: checklist.description, tagIds: checklist.tagIds, departmentIds: checklist.departmentIds })}
+              />
+            ) : (
+              <h1>{checklist.name}</h1>
+            )}
+            <span className={status === "draft" ? "ga-forms-badge" : "ga-forms-badge ga-forms-badge--published"}>{STATUS_LABEL[status]}</span>
+            {/* Until a person saves an edit or publishes it (FR-010-07); the service clears the flag. */}
+            {checklist.aiDrafted && draft.saved === 0 ? <span className="ga-forms-badge ga-forms-badge--ai">AI draft</span> : null}
+            <p className="ga-builder__save" role="status" aria-label="Save status">
+              {editable ? SAVE_TEXT[draft.status] : ""}
+            </p>
+          </div>
+          <Lifecycle
+            client={client}
+            checklist={checklist}
+            onChecklist={setChecklist}
+            draft={draft}
+            content={content}
+            editable={editable}
+            canArchive={canArchive}
+            onShowProblem={showProblem}
+            onNotice={setNotice}
+            onRename={editable ? () => setRenaming(true) : undefined}
+          />
         </div>
-        <Lifecycle
-          client={client}
-          checklist={checklist}
-          onChecklist={setChecklist}
-          draft={draft}
-          content={content}
-          editable={editable}
-          canArchive={canArchive}
-          onShowProblem={showProblem}
-          onNotice={setNotice}
-        />
         {!canEdit && <p className="ga-builder__readonly">You can view this checklist but not change it.</p>}
         {canEdit && checklist.archived && <p className="ga-builder__readonly">This checklist is archived. Restore it to change it.</p>}
         {(draft.status === "stale" || draft.status === "error") && (
@@ -405,29 +414,43 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         )}
       </header>
 
-      <div className="ga-builder__toolbar" role="group" aria-label="Find questions">
-        <SearchBox label="Search questions" onSearch={(search) => setFilter((f) => ({ ...f, search }))} />
-        <SelectField
+      {/* Find questions in one toolbar to the screen standards (018 T7): search, type, More filters
+          for the rarer ones, and a View menu; applied filters show as chips. */}
+      <FilterBar
+        label="Find questions"
+        search={<SearchBox label="Search questions" onSearch={(search) => setFilter((f) => ({ ...f, search }))} />}
+        chips={[
+          ...(filter.type ? [{ key: "type", label: `Field type: ${TYPE_NAMES[filter.type as keyof typeof TYPE_NAMES] ?? filter.type}`, onRemove: () => setFilter((f) => ({ ...f, type: undefined })) }] : []),
+          ...(filter.mandatory ? [{ key: "mandatory", label: "Mandatory only", onRemove: () => setFilter((f) => ({ ...f, mandatory: false })) }] : []),
+          ...(filter.failed ? [{ key: "failed", label: "Has failed answers", onRemove: () => setFilter((f) => ({ ...f, failed: false })) }] : []),
+        ]}
+        onClear={() => setFilter((f) => ({ search: f.search }))}
+        moreCount={(filter.mandatory ? 1 : 0) + (filter.failed ? 1 : 0)}
+        more={
+          <>
+            <Checkbox label="Mandatory only" checked={filter.mandatory ?? false} onChange={(e) => setFilter((f) => ({ ...f, mandatory: e.target.checked }))} />
+            <Checkbox label="Has failed answers" checked={filter.failed ?? false} onChange={(e) => setFilter((f) => ({ ...f, failed: e.target.checked }))} />
+          </>
+        }
+      >
+        <FilterSelect
           label="Field type"
           value={filter.type ?? ""}
           placeholder="Any type"
           options={Object.entries(TYPE_NAMES).map(([value, label]) => ({ value, label }))}
           onChange={(e) => setFilter((f) => ({ ...f, type: e.target.value || undefined }))}
         />
-        <Checkbox label="Mandatory only" checked={filter.mandatory ?? false} onChange={(e) => setFilter((f) => ({ ...f, mandatory: e.target.checked }))} />
-        <Checkbox label="Has failed answers" checked={filter.failed ?? false} onChange={(e) => setFilter((f) => ({ ...f, failed: e.target.checked }))} />
-        <Button size="sm" onClick={() => setCollapsed(new Set())}>
-          Expand all
-        </Button>
-        {editable && !selecting && (
-          <Button size="sm" onClick={() => setSelecting(true)}>
-            Select questions
-          </Button>
-        )}
-        <Button size="sm" onClick={() => setCollapsed(new Set(containers(content).map((c) => c.id)))}>
-          Collapse all
-        </Button>
-      </div>
+        <ActionMenu
+          label="View"
+          buttonLabel="View options"
+          align="start"
+          items={[
+            { label: "Expand all", onSelect: () => setCollapsed(new Set()) },
+            { label: "Collapse all", onSelect: () => setCollapsed(new Set(containers(content).map((c) => c.id))) },
+            ...(editable && !selecting ? [{ label: "Select questions", onSelect: () => setSelecting(true) }] : []),
+          ]}
+        />
+      </FilterBar>
       {editable && selecting && (
         <BulkBar
           content={content}
