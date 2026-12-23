@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-actions",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "private": true,
   "type": "module",
   "description": "Actions remote: the actions list, action page, raising, my actions, extension review, action settings and assignee rules, and the page for third-party assignees. Talks to the actions service, and to the platform service for department names, through the host API client.",
