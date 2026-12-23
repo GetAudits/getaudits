@@ -1,0 +1,16 @@
+# 015. Tasks
+
+RPI phase 2 output. Follow in order; one pull request per task; every task test first. Each module a task touches raises its patch version (012).
+
+Board: epic #496, feature #520, stories #521 to #523 (US-015-01 to 03), tasks below.
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T1 | Audits internal operation `my_drafts` (#524) | FR-015-07; AC-015-05 | `services/audits/src/getaudits_audits/internal_app.py`, its tests | Returns the caller's in-progress, not archived audits newest change first, reopened ones included; refuses bad args; another tenant's audits never show | todo |
+| T2 | Analytics `GET /brief` (#525) | FR-015-03 to 07; AC-015-02 to 06 | `services/analytics/src/getaudits_analytics/routes/brief.py`, `app.py`, tests, OpenAPI snapshot | AC-015-02 to 06 pass in service tests; OpenAPI snapshot updated | todo |
+| T3 | Brief screen in the analytics remote (#526) | FR-015-02 to 06; AC-015-02, 04, 06 | `web/remotes/analytics/src/brief`, `App.tsx`, generated client, tests | Remote tests for the three lists, the empty Brief, an unavailable source and the greeting pass | todo |
+| T4 | Host landing on the Brief (#527) | FR-015-01; AC-015-01 | `web/host/src/shell/pages.tsx`, host tests | AC-015-01 passes in host tests; host within 184 KB | todo |
+| T5 | The Statement: report PDF restyle (#528) | FR-015-08 to 10; AC-015-07 | `services/reports/src/getaudits_reports/pdf.py`, `tests/test_pdf.py` | AC-015-07 passes; existing PDF tests pass | todo |
+| T6 | Brief in the e2e and visual suites; README and handbook (#529) | AC-015-01, 08 | `web/e2e/tests`, `README.md`, handbook | Landing e2e passes; Brief in the visual suite in light, dark and phone views with no serious axe issue | todo |
+
+## Implementation log
