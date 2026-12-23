@@ -32,7 +32,7 @@
 | ID | Requirement |
 |---|---|
 | FR-016-01 | The header's Go to control looks like a search field: a search icon, the words "Search or go to", and the Ctrl K shortcut shown as a key hint. It opens the command palette as today. On narrow screens it shows the icon only, with the same accessible name. |
-| FR-016-02 | The company switcher is styled in the kit (surface, hairline border, chevron, focus ring); its "Company" label stays as the accessible name but is not shown. It shows only when the user has more than one company, as today. |
+| FR-016-02 | The company switcher is styled in the kit (surface, hairline border, chevron, focus ring); its "Company" label stays as the accessible name but is not shown. It shows in every header, as today. |
 | FR-016-03 | The account menu replaces the name link, the Display menu and the Sign out button: a round initials mark opens a panel with the user's name, Theme and Density, a link to My account and Sign out. |
 | FR-016-04 | The page canvas is centred beside the menu and may be up to 96rem wide (was 80rem), so wide screens do not leave a blank band. Text-heavy pages keep their own narrower measure. |
 | FR-016-05 | The kit offers a Stat tile: a label, a large figure in the display face, an optional change line ("+2.5 points on the 30 days before" or "No earlier data") and an optional Instrument ring. |
@@ -62,7 +62,7 @@ None beyond the screens.
 
 ## Acceptance criteria
 
-- AC-016-01: Given a signed-in user, when any screen loads, then the header shows the search-style Go to with its key hint, the styled company switcher (with two or more companies) and the initials account mark; Ctrl K and the Go to control both open the palette.
+- AC-016-01: Given a signed-in user, when any screen loads, then the header shows the search-style Go to with its key hint, the styled company switcher and the initials account mark; Ctrl K and the Go to control both open the palette.
 - AC-016-02: Given the account menu is open, when the user picks a theme or density, then it applies and is remembered as before; My account and Sign out work from the menu.
 - AC-016-03: Given Home with data, when it loads, then the first row is four Stat tiles and each panel's link is in its header; given no completed audits in the period, then the trend shows "No completed audits in this period." instead of empty axes.
 - AC-016-04: Given Home on a 1440 pixel screen, when it loads, then the filter controls sit on one row and no card is taller than its content needs.

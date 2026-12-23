@@ -29,7 +29,7 @@ describe("display preferences", () => {
     const user = renderAs(ADA);
     await screen.findByRole("heading", { name: "configuration remote" });
     expect(wrapper().dataset.theme).toBe("light");
-    await user.click(screen.getByRole("button", { name: "Display" }));
+    await user.click(screen.getByRole("button", { name: /^Account, / }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Theme" }), "Dark");
     await user.selectOptions(screen.getByRole("combobox", { name: "Density" }), "Compact");
     expect(wrapper().dataset.theme).toBe("dark");

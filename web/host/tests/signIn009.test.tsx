@@ -77,7 +77,7 @@ describe("tenant sign-in address", () => {
       code: "123456",
     });
     expect(await screen.findByRole("heading", { name: "configuration remote" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Account, / })).toBeTruthy();
   });
 
   it("shows a wrong code and does not sign in", async () => {

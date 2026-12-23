@@ -71,7 +71,7 @@ describe("own sign-in page", () => {
       password: "Right-password-1",
     });
     expect(auth.signIn).not.toHaveBeenCalled();
-    expect(await screen.findByRole("button", { name: "Sign out" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^Account, / })).toBeTruthy();
   });
 
   it("shows a wrong password and stays signed out", async () => {

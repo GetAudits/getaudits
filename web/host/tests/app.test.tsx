@@ -55,8 +55,8 @@ describe("host app", () => {
     const user = userEvent.setup();
     const { auth } = renderHost();
     await screen.findByRole("heading", { name: "configuration remote" });
-    // CodeAnt #424: the header name says where it leads.
-    expect(screen.getByRole("link", { name: "My account, Test Admin" })).toBeTruthy();
+    // 016 T2: Sign out sits in the account menu.
+    await user.click(screen.getByRole("button", { name: "Account, Test Admin" }));
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole("heading", { name: "Sign in to GetAudits" })).toBeTruthy();
@@ -70,6 +70,7 @@ describe("host app", () => {
     expect(screen.getByRole("banner").querySelector(".ga-brand svg")).toBeTruthy();
     expect(screen.getByRole("banner").querySelector(".ga-brand")!.textContent).toBe("GetAudits");
     expect(screen.getByRole("contentinfo").textContent).toContain(`\u00a9 ${year} GetAudits`);
+    await user.click(screen.getByRole("button", { name: "Account, Test Admin" }));
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     await screen.findByRole("heading", { name: "Sign in to GetAudits" });
     expect(document.querySelector(".ga-centered .ga-brand svg")).toBeTruthy();

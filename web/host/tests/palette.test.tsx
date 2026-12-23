@@ -57,7 +57,7 @@ describe("command palette (AC-014-05)", () => {
   it("moves with the arrow keys, wraps, and closes on Escape with focus back", async () => {
     const { user } = renderHost();
     await screen.findByRole("heading", { name: "configuration remote" });
-    const trigger = screen.getByRole("button", { name: /Go to/ });
+    const trigger = screen.getByRole("button", { name: "Search or go to" });
     await user.click(trigger);
     const box = await screen.findByRole("combobox", { name: "Find a module" });
     const selected = () => within(screen.getByRole("listbox", { name: "Modules" })).getAllByRole("option").find((o) => o.getAttribute("aria-selected") === "true")?.textContent;
