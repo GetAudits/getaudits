@@ -851,8 +851,11 @@
 
 /* 019: question settings. A question that is off stays on the canvas, dimmed and marked "Off"
    in words (FR-019-01); the dimming is never the only signal. */
-.ga-builder__question.is-off .ga-builder__question-main {
-  opacity: 0.6;
+/* A disabled question: a dashed outline and a quieter background with the "Off" badge; the text
+   keeps full contrast (CodeAnt on #598: opacity would blend it below AA). */
+.ga-builder__question.is-off {
+  border-style: dashed;
+  background: var(--ga-color-surface);
 }
 .ga-forms-badge--off {
   border-style: dashed;

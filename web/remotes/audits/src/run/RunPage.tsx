@@ -264,16 +264,8 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
   // The view page loads its own; here only while the audit is being answered (006 T17).
   const auditActions = useAuditActions(audit && audit.status === "in_progress" && !audit.archived ? audit : null);
 
-  if (loadError) {
-    return (
-      <ErrorPanel
-        title="Could not load this audit"
-        message={loadError.message}
-        onRetry={loadError.status === 404 ? undefined : () => setReloadKey((k) => k + 1)}
-      />
-    );
-  }
   // One stable loader per question, so a picture's short-lived link is read once per showing.
+  // Above every early return, so the hooks keep their order when a failed load is retried.
   const pictureLoaders = useMemo(() => new Map<string, () => Promise<string>>(), [client, auditId]);
   const pictureOf = (questionId: string) => {
     let load = pictureLoaders.get(questionId);
@@ -290,6 +282,15 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
     return load;
   };
 
+  if (loadError) {
+    return (
+      <ErrorPanel
+        title="Could not load this audit"
+        message={loadError.message}
+        onRetry={loadError.status === 404 ? undefined : () => setReloadKey((k) => k + 1)}
+      />
+    );
+  }
   if (!audit || !content) return <Spinner label="Loading audit" />;
   const shownAudit = (out: AuditOut, justSubmitted = false) => {
     setSealed(justSubmitted);

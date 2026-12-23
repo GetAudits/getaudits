@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { createFakeHost } from "@getaudits/dev-host";
 import { HostProvider } from "@getaudits/host-contract";
 import { ToastProvider } from "@getaudits/ui-kit";
@@ -139,5 +141,12 @@ describe("Question settings (019)", () => {
     const gif = new File(["GIF89a"], "anim.gif", { type: "image/gif" });
     fireEvent.change(within(panel).getByLabelText("Add picture"), { target: { files: [gif] } });
     expect((await within(panel).findByRole("alert")).textContent).toBe("Choose a JPEG, PNG or WebP picture.");
+  });
+
+  it("marks Off rows without fading their text, so it keeps full contrast", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/forms.css"), "utf8");
+    const rules = [...css.matchAll(/([^{}]*\.is-off[^{}]*)\{([^}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, , body] of rules) expect(body).not.toMatch(/opacity/);
   });
 });

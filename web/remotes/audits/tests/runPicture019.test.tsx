@@ -69,8 +69,9 @@ function audit() {
   };
 }
 
-function setup() {
+function setup(before?: (fake: ReturnType<typeof fakeAudits>) => void) {
   const fake = fakeAudits([], { audit: audit() });
+  before?.(fake);
   const host = createFakeHost({
     features: REQUIRED_FEATURES,
     apiClient: fake.apiClient,
@@ -117,5 +118,16 @@ describe("Audit run question picture (019 T5)", () => {
     );
     expect(await screen.findByText("Picture not available")).toBeTruthy();
     expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("shows the picture after a failed load is retried (hooks keep their order)", async () => {
+    const { user } = setup((fake) =>
+      fake.failNext("GET", `/api/audits/audits/${ID}`, () =>
+        json(503, { code: "unavailable", message: "Try again shortly.", details: null }),
+      ),
+    );
+    await screen.findByText("Could not load this audit");
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("img", { name: "Is the sink clean?" })).toBeTruthy();
   });
 });
