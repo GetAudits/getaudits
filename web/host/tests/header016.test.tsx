@@ -47,8 +47,8 @@ describe("the composed header", () => {
     await screen.findByRole("heading", { name: "configuration remote" });
     const banner = screen.getByRole("banner");
     expect(within(banner).queryByRole("button", { name: "Display" })).toBeNull();
-    const account = within(banner).getByRole("button", { name: "Account, Test Admin" });
-    expect(account.textContent).toBe("TA");
+    const account = within(banner).getByRole("button", { name: "Account, Test Admin, TA" });
+    expect(account.querySelector(".ga-avatar")?.textContent).toBe("TA");
     await user.click(account);
     expect(within(banner).getByText("Test Admin", { selector: ".ga-account__name" })).toBeTruthy();
     await user.selectOptions(within(banner).getByRole("combobox", { name: "Theme" }), "Dark");
@@ -61,7 +61,7 @@ describe("the composed header", () => {
   it("closes the account menu when My account is followed", async () => {
     const { user } = renderHost();
     await screen.findByRole("heading", { name: "configuration remote" });
-    const account = screen.getByRole("button", { name: "Account, Test Admin" });
+    const account = screen.getByRole("button", { name: "Account, Test Admin, TA" });
     await user.click(account);
     await user.click(screen.getByRole("link", { name: "My account" }));
     await waitFor(() => expect(account.getAttribute("aria-expanded")).toBe("false"));

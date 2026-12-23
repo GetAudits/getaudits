@@ -98,11 +98,19 @@ export function accountInitials(name: string): string {
  * Density (014 T14), My account and Sign out.
  */
 export function AccountMenu({ session, onSignOut }: { session: Session; onSignOut: () => void }) {
+  const initials = accountInitials(session.name) || "?";
   return (
     <FilterButton
       label="Account"
-      buttonLabel={`Account, ${session.name}`}
-      content={<span className="ga-avatar">{accountInitials(session.name) || "?"}</span>}
+      // The name comes from the button's own text: hidden words, then the initials it shows,
+      // so speech users can say what they see. An aria-label here failed axe's
+      // label-content-name-mismatch check in the e2e run (review of pull 549).
+      content={
+        <>
+          <span className="ga-visually-hidden">{`Account, ${session.name},`}</span>{" "}
+          <span className="ga-avatar">{initials}</span>
+        </>
+      }
       done={false}
       align="end"
     >

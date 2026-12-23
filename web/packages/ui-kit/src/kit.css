@@ -71,7 +71,11 @@
 .ga-shell__main {
   flex: 1;
   min-width: 0;
+  box-sizing: border-box;
+  width: 100%;
   max-width: var(--ga-content-max-width);
+  /* Auto side margins centre it; the full width keeps it stretched where the shell stacks on a
+     phone, so wide content scrolls inside instead of widening the page (review of pull 549). */
   margin-inline: auto;
   padding: var(--ga-space-8) var(--ga-space-8) var(--ga-space-12);
 }

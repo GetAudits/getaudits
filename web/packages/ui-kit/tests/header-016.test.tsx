@@ -85,5 +85,7 @@ describe("016 CSS", () => {
   it("centres a wider page canvas (FR-016-04)", () => {
     expect(tokens).toMatch(/--ga-content-max-width:\s*96rem/);
     expect(rule(".ga-shell__main")).toMatch(/margin-inline:\s*auto/);
+    // Stretched on a phone, where the shell stacks, so it never scrolls the page sideways.
+    expect(rule(".ga-shell__main")).toMatch(/width:\s*100%/);
   });
 });
