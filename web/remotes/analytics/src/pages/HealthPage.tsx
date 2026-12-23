@@ -41,7 +41,7 @@ function Check({ check }: { check: CheckResult }) {
 }
 
 /** Configuration health: gaps that stop audits, actions or schedules working, each with a link to fix it (FR-009-17). */
-export function HealthPage({ root }: { root: string }) {
+export function HealthPage() {
   const { apiClient } = useHost();
   const toast = useToast();
   const full = useCan(ANALYTICS.full);

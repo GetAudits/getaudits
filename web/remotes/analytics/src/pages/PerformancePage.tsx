@@ -22,7 +22,7 @@ function Direction({ row }: { row: PerformanceRow }) {
 }
 
 /** The chosen period against the previous one of the same length (FR-007-13). */
-export function PerformancePage({ root }: { root: string }) {
+export function PerformancePage() {
   const { apiClient } = useHost();
   const { query } = useFilters();
   const [groupBy, setGroupBy] = useChoiceParam("groupBy", GROUPS, "location");
@@ -34,7 +34,7 @@ export function PerformancePage({ root }: { root: string }) {
     : undefined;
 
   return (
-    <AnalyticsPage root={root} title="Performance" description={periodText ?? "This period against the previous one."}>
+    <AnalyticsPage title="Performance" description={periodText ?? "This period against the previous one."}>
       <div className="an-toolbar">
         <SelectField
           label="Compare by"

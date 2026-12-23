@@ -10,7 +10,7 @@ import { useListParam } from "../shared/pageParams";
 import { useResource } from "../shared/useResource";
 
 /** Audits grouped by auditor, with an "Auditors" filter (FR-007-14). */
-export function AuditorsPage({ root }: { root: string }) {
+export function AuditorsPage() {
   const { apiClient } = useHost();
   const { query } = useFilters();
   const [chosen, setChosen] = useListParam("auditor");
@@ -26,7 +26,7 @@ export function AuditorsPage({ root }: { root: string }) {
   const choices = options.data?.auditors ?? [];
 
   return (
-    <AnalyticsPage root={root} title="Performance analysis" description="How each auditor's audits compare.">
+    <AnalyticsPage title="Performance analysis" description="How each auditor's audits compare.">
       <div className="an-toolbar">
         <MultiPick label="Auditors" choices={choices} chosen={chosen} onChange={setChosen} />
       </div>

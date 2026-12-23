@@ -22,7 +22,7 @@ const PATTERN_LABELS: Record<(typeof PATTERNS)[number], string> = {
 /** How often answer choices were picked per week or month, as a chart or a table (FR-007-12). */
 const CHART_LINES = 10;
 
-export function TrendsPage({ root }: { root: string }) {
+export function TrendsPage() {
   const { apiClient } = useHost();
   const { query } = useFilters();
   const [interval, setIntervalChoice] = useChoiceParam("interval", INTERVALS, "month");
@@ -48,7 +48,7 @@ export function TrendsPage({ root }: { root: string }) {
   };
 
   return (
-    <AnalyticsPage root={root} title="Trends" description="How often each answer was picked over time.">
+    <AnalyticsPage title="Trends" description="How often each answer was picked over time.">
       <div className="an-toolbar">
         <SelectField
           label="Interval"

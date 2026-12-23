@@ -31,7 +31,7 @@ function Cells({ f, showInProgress }: { f: SummaryFigures; showInProgress: boole
 }
 
 /** Audits grouped by company, location or checklist, with a total row and CSV export (FR-007-11). */
-export function SummaryPage({ root }: { root: string }) {
+export function SummaryPage() {
   const { apiClient } = useHost();
   const toast = useToast();
   const { query } = useFilters();
@@ -56,7 +56,6 @@ export function SummaryPage({ root }: { root: string }) {
 
   return (
     <AnalyticsPage
-      root={root}
       title="Summary"
       description="Audits completed and scores, grouped the way you choose."
       actions={

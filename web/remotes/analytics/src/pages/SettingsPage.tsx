@@ -8,7 +8,7 @@ import { ANALYTICS } from "../features";
 import { useResource } from "../shared/useResource";
 
 /** The tenant's analytics settings; only Full licences may change them (FR-007-29). */
-export function SettingsPage({ root }: { root: string }) {
+export function SettingsPage() {
   const { apiClient } = useHost();
   const toast = useToast();
   const canChange = useCan(ANALYTICS.full);

@@ -44,13 +44,11 @@ export function useKeptFilters(): void {
 
 /** Header and the one filter bar shared by every analytics page (FR-007-01). */
 export function AnalyticsPage({
-  root,
   title,
   description,
   actions,
   children,
 }: {
-  root: string;
   title: string;
   description?: string;
   actions?: ReactNode;

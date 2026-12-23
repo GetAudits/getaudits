@@ -75,6 +75,7 @@ test("a new tenant's owner gets started from a template and asks for one to be b
   await signIn(again, OWNER);
   await expect(again).not.toHaveURL(/\/forms\/get-started/);
   await again.goto("/forms");
-  await expect(again.getByRole("navigation", { name: "Forms" }).getByRole("link", { name: "Get started" })).toBeVisible();
+  // The side menu holds the module pages (017): Forms opens to them on a forms page.
+  await expect(again.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Get started" })).toBeVisible();
   await later.close();
 });

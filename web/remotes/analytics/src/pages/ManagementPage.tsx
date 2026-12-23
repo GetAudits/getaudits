@@ -36,10 +36,10 @@ const days = (v: number | null | undefined) =>
   v === null || v === undefined ? "No data" : `${v} ${v === 1 ? "day" : "days"}`;
 const NO_ON_TIME = "Closed on time figures need closed actions and access to Actions.";
 
-function FullOnly({ root, title, children }: { root: string; title: string; children: React.ReactNode }) {
+function FullOnly({ title, children }: { title: string; children: React.ReactNode }) {
   const full = useCan(ANALYTICS.full);
   return (
-    <AnalyticsPage root={root} title={title} description="Team, contractor and location figures for the chosen filters. Figures describe results; they are not a compliance rating.">
+    <AnalyticsPage title={title} description="Team, contractor and location figures for the chosen filters. Figures describe results; they are not a compliance rating.">
       {full ? children : <EmptyState title="Only Full licences can see the management view" description="Ask an administrator for access." />}
     </AnalyticsPage>
   );
@@ -56,7 +56,7 @@ export function ManagementPage({ root }: { root: string }) {
   const tabs = ai ? MANAGEMENT_TABS : MANAGEMENT_TABS.filter((t) => t !== "ai");
   const [tab, setTab] = useChoiceParam<Tab>("tab", tabs, "managers");
   return (
-    <FullOnly root={root} title="Management view">
+    <FullOnly title="Management view">
       <Tabs label="Management view" idPrefix="mv" tabs={tabs.map((key) => ({ key, label: TAB_LABELS[key] }))} value={tab} onChange={setTab} />
       <div id="mv-panel" role="tabpanel" aria-labelledby={`mv-tab-${tab}`} className="an-tabpanel">
         {tab === "managers" ? <Managers root={root} /> : tab === "contracts" ? <Contracts /> : tab === "ai" ? <AiInsights root={root} /> : <Benchmarking />}
@@ -249,7 +249,7 @@ export function ManagerPage({ root }: { root: string }) {
   const d = result.data;
   const back = <Link to={pageLink(root, "management", search.replace(/^\?/, ""))}>Back to the management view</Link>;
   return (
-    <FullOnly root={root} title={d ? `${d.managerName}'s team by location` : "Manager's team by location"}>
+    <FullOnly title={d ? `${d.managerName}'s team by location` : "Manager's team by location"}>
       <p>{back}</p>
       {!valid ? (
         <EmptyState title="Manager not found" />

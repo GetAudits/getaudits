@@ -110,7 +110,7 @@ function ValueInput({ draft, which, n, id, error, onChange }: { draft: Draft; wh
 }
 
 /** Smart search: audits that meet every condition, within the filters and the user's access (FR-007-21). */
-export function SearchPage({ root }: { root: string }) {
+export function SearchPage() {
   const { apiClient } = useHost();
   const { query } = useFilters();
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -173,7 +173,7 @@ export function SearchPage({ root }: { root: string }) {
   ];
 
   return (
-    <AnalyticsPage root={root} title="Smart search" description="Find audits that meet every condition you add.">
+    <AnalyticsPage title="Smart search" description="Find audits that meet every condition you add.">
       <form onSubmit={search} className="an-conditions" aria-label="Search conditions" noValidate>
         {checked ? (
           <FormErrors
