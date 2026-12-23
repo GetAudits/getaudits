@@ -68,8 +68,6 @@ export { ReorderList, moveItem } from "./data/ReorderList";
 export type { ReorderListProps } from "./data/ReorderList";
 export { SidePanel } from "./layout/SidePanel";
 export type { SidePanelProps } from "./layout/SidePanel";
-export { PhoneFrame } from "./layout/PhoneFrame";
-export type { PhoneFrameProps } from "./layout/PhoneFrame";
 export { BarChart } from "./charts/charts";
 export type {
   BarChartProps,

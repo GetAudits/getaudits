@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { DataTable, type Column } from "../src";
+import { AppShell, DataTable, type Column } from "../src";
 
 const WEB = join(__dirname, "..", "..", "..");
 const KIT_CSS = readFileSync(join(__dirname, "..", "src", "kit.css"), "utf8");
@@ -115,5 +115,32 @@ describe("tables as cards on phones (FR-018-06)", () => {
     const rule = KIT_CSS.match(/@container \(max-width: 48rem\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
     expect(rule).not.toMatch(/\.ga-table thead\s*\{/);
     expect(rule).toMatch(/thead th:not\(:has\(\.ga-table__sort\)\)\s*\{[^}]*clip-path/);
+  });
+});
+
+// Product owner, 23-12-2026: the side menu scrolls on its own, and the page scrolls in its own area.
+describe("separate scroll for the menu and the page", () => {
+  it("puts the page and the footer in one scroll area beside the menu", () => {
+    const { container } = render(
+      <AppShell header={<header>Top</header>} sidebar={<nav aria-label="Menu">Menu</nav>}>
+        <p>Page</p>
+      </AppShell>,
+    );
+    const scroll = container.querySelector(".ga-shell__body > .ga-shell__scroll");
+    expect(scroll?.querySelector("main#ga-main")).toBeTruthy();
+    expect(scroll?.querySelector("footer.ga-footer")).toBeTruthy();
+  });
+
+  it("scrolls the menu and the page apart on wider screens; phones keep one page scroll", () => {
+    const rule = KIT_CSS.match(/@media not all and \(max-width: 48rem\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(rule).toMatch(/\.ga-shell\s*\{[^}]*height:\s*100dvh/);
+    expect(rule).toMatch(/\.ga-sidebar,[^{]*\{[^}]*overflow-y:\s*auto/);
+    expect(rule).toMatch(/\.ga-shell__scroll\s*\{[^}]*overflow-y:\s*auto/);
+  });
+
+  it("draws the open module in the menu's own light text, never the page's selected colour", () => {
+    const rule = (sel: string) => KIT_CSS.match(new RegExp(`${sel.replace(/[.]/g, "\\.")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+    expect(rule(".ga-theme .ga-sidebar__module--current")).toContain("--ga-color-sidebar-active-text");
+    expect(KIT_CSS).not.toMatch(/\.ga-sidebar[^{]*\{[^}]*--ga-color-selected-text/);
   });
 });

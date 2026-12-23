@@ -6,6 +6,8 @@ Owner: product owner. Introduced by feature 018. A screen that breaks a rule her
 
 ## 1. Page frame
 
+Wider than a phone, the header stays in place, and the side menu and the page each scroll on their own, so a long menu never moves the page and the page never moves the menu (product owner, 23-12-2026, #575). The page's footer scrolls with the page. On a phone there is one page scroll and the menu opens as a sheet.
+
 Every page has the same frame, top to bottom:
 
 1. **Breadcrumb** (host, 017): module, then page. Remotes never draw their own page bar.

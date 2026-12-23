@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { PhoneFrame, ReorderList, SidePanel, moveItem } from "../src";
+import { ReorderList, SidePanel, moveItem } from "../src";
 import { expectNoAxeViolations } from "./a11y";
 
 type Row = { id: string; name: string };
@@ -145,18 +145,5 @@ describe("SidePanel", () => {
     expect(screen.queryByRole("complementary")).toBeNull();
     rerender(<SidePanel title="Outline">x</SidePanel>);
     expect(screen.queryByRole("button")).toBeNull();
-  });
-});
-
-describe("PhoneFrame", () => {
-  it("frames its content in a labelled region", async () => {
-    const { container } = render(
-      <PhoneFrame label="Phone preview">
-        <p>Question one</p>
-      </PhoneFrame>,
-    );
-    const region = screen.getByRole("region", { name: "Phone preview" });
-    expect(region.textContent).toContain("Question one");
-    await expectNoAxeViolations(container);
   });
 });
