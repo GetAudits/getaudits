@@ -1291,6 +1291,30 @@
         "title": "CategoryOut",
         "type": "object"
       },
+      "ChecklistPicksOut": {
+        "properties": {
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Users",
+            "type": "array"
+          }
+        },
+        "required": [
+          "users",
+          "roles"
+        ],
+        "title": "ChecklistPicksOut",
+        "type": "object"
+      },
       "CheckoutIn": {
         "properties": {
           "cycle": {
@@ -7456,6 +7480,27 @@
         "summary": "Razorpay webhook (signed; no sign-in)",
         "tags": [
           "billing"
+        ]
+      }
+    },
+    "/api/platform/checklist-picks": {
+      "get": {
+        "operationId": "checklist_picks_api_platform_checklist_picks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistPicksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Active people and roles a question may notify when it fails",
+        "tags": [
+          "checklists"
         ]
       }
     },
