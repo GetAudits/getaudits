@@ -419,3 +419,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 019 | [Question settings: enabled, picture, notify on failure, action required, tags](specs/features/019-question-settings/spec.md) | Done | Approved by merge | 003, 005, 006, 018 |
 | 020 | [Sign-in page: brand panel beside the form](specs/features/020-sign-in-page/spec.md) | Done | Approved by merge | 009, 013, 014 |
 | 021 | [Sign up for a 14-day free trial](specs/features/021-sign-up-trial/spec.md) | In progress | Approved by merge | 009, 013, 020 |
+| 022 | [From trial to paid: plans in rupees, onboarding and payment](specs/features/022-trial-to-paid/spec.md) | In progress | Approved by merge | 008, 009, 021 |
