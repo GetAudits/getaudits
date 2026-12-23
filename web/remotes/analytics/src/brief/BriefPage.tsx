@@ -1,5 +1,5 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { DateTimeText, EmptyState, ErrorPanel, Instrument, PageHeader, Skeleton } from "@getaudits/ui-kit";
+import { DateTimeText, EmptyState, ErrorPanel, Instrument, Skeleton } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -18,6 +18,12 @@ export function greeting(now: Date): string {
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";
   return "Good evening";
+}
+
+/** The local date as `YYYY-MM-DD`, for the `time` element. */
+function isoDay(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 const SERVICE_NAMES: Record<string, string> = { audits: "Audits", schedules: "Schedules" };
@@ -170,7 +176,19 @@ export function BriefPage({ root }: { root: string }) {
   const missing = (brief.data?.unavailable ?? []).map((s) => SERVICE_NAMES[s] ?? s);
   return (
     <div className="an-brief">
-      <PageHeader title={firstName ? `${greeting(now)}, ${firstName}` : greeting(now)} description={today} />
+      {/* The kit's page header, written out so the greeting and the date can be marked as
+          changing with the clock: the visual suite masks them (014 plan A8). */}
+      <div className="ga-page-header">
+        <div>
+          <h1 className="ga-page-header__title">
+            <span data-volatile="">{greeting(now)}</span>
+            {firstName ? `, ${firstName}` : ""}
+          </h1>
+          <p className="ga-page-header__description">
+            <time dateTime={isoDay(now)}>{today}</time>
+          </p>
+        </div>
+      </div>
       {brief.status === "error" ? <ErrorPanel title="Your brief could not be loaded" message={brief.message} onRetry={brief.reload} /> : null}
       {!brief.data && brief.status === "loading" ? <Skeleton label="Loading your brief" /> : null}
       {brief.data ? (

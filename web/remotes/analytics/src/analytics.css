@@ -333,18 +333,23 @@
   color: var(--ga-color-text-muted);
 }
 
-/* The Brief (015 T3): one calm column of what needs the user, the position beside it. */
+/* The Brief (015 T3): one calm column of what needs the user, the position beside it when the
+   page has room. A container query, not a media query, so the side menu being open or collapsed
+   decides as well as the screen; below that width the position follows the lists. */
+.an-brief {
+  container-type: inline-size;
+}
 .an-brief__columns {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--ga-space-8);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ga-space-6);
   align-items: start;
   margin-top: var(--ga-space-6);
 }
-@media (max-width: 52rem) {
+@container (min-width: 48rem) {
   .an-brief__columns {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ga-space-6);
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+    gap: var(--ga-space-8);
   }
 }
 .an-brief__heading {
@@ -378,6 +383,10 @@
   align-items: center;
   padding: var(--ga-space-2) 0;
   border-bottom: 1px solid var(--ga-color-hairline);
+}
+.an-brief__row > a {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .an-brief__meta {
   display: inline-flex;

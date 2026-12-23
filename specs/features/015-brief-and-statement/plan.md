@@ -56,7 +56,7 @@ Internal `my_drafts` (audits): args `user_id` (32 hex), `limit` 1 to 50; answers
 
 ## Screens and parts
 
-`web/remotes/analytics/src/brief/BriefPage.tsx`: `PageHeader` with the greeting and the date; "Needs you" as up to three titled lists (actions, drafts, due) built from kit rows, each with "See all" when `total` is above the items shown; "The position" with `Instrument`, one sentence and a link to the analytics home; `EmptyState` for FR-015-05; one quiet line per unavailable service; `Skeleton` while loading.
+`web/remotes/analytics/src/brief/BriefPage.tsx`: `PageHeader` with the greeting and the date; "Needs you" as up to three titled lists (actions, drafts, due) built from kit rows, each with "See all" when `total` is above the items shown; "The position" with `Instrument`, one sentence and a link to the analytics home; `EmptyState` for FR-015-05; one quiet line per unavailable service; `Skeleton` while loading. Layout (FR-015-11, added in T6): the Brief is a CSS container; at 48rem and wider the position sits in a second column (at least 16rem), below that it follows the lists; row links wrap long names. The visual suite shoots it on a phone (390 px) and a tablet (820 px) after the phone audit run, so a real unfinished audit shows as a row.
 
 ## Outputs
 

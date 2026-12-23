@@ -127,10 +127,14 @@ describe("kit.css design language (014)", () => {
     expect(rule(".ga-dialog__header,\n.ga-dialog__footer")).toMatch(/flex-shrink:\s*0/);
   });
 
-  it("wraps the header on phones so nothing scrolls sideways (014 T4)", () => {
-    const phone = kit.slice(kit.indexOf("@media (max-width: 48rem)"));
-    expect(phone).toMatch(/\.ga-header \{[^}]*flex-wrap:\s*wrap[^}]*height:\s*auto/);
-    expect(phone).toMatch(/\.ga-header__end \{[^}]*flex-wrap:\s*wrap[^}]*min-width:\s*0/);
+  it("wraps the header at any width rather than squeezing it, and never breaks a link or button (014 T4, 015 T6)", () => {
+    // A tablet with the side menu open has too little room too, not only a phone.
+    expect(rule(".ga-header")).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(".ga-header")).toMatch(/min-height:\s*var\(--ga-header-height\)/);
+    expect(rule(".ga-header")).not.toMatch(/(^|[^-])height:\s*var/);
+    expect(rule(".ga-header__end")).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(".ga-header__end")).toMatch(/min-width:\s*0/);
+    expect(rule(".ga-header__end :is(a, button)")).toMatch(/white-space:\s*nowrap/);
   });
 
   it("lets inline code wrap anywhere, so long paths fit a phone (014 T4)", () => {

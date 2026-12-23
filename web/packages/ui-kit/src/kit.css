@@ -78,14 +78,18 @@
   outline: none;
 }
 
-/* Header */
+/* Header. It wraps to a second row whenever its items do not fit, at any width (a tablet with
+   the side menu open is as short of room as a phone), instead of squeezing words onto several
+   lines (014 T4, 015 T6). */
 .ga-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ga-space-4);
-  height: var(--ga-header-height);
-  padding: 0 var(--ga-space-6);
+  gap: var(--ga-space-2) var(--ga-space-4);
+  min-height: var(--ga-header-height);
+  /* Small edges, so one row keeps the header height and only a wrapped header grows. */
+  padding: var(--ga-space-1) var(--ga-space-6);
   background: var(--ga-color-bg);
   border-bottom: 1px solid var(--ga-color-hairline);
 }
@@ -97,8 +101,15 @@
 
 .ga-header__end {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ga-space-3);
+  justify-content: flex-end;
+  gap: var(--ga-space-2) var(--ga-space-3);
+  min-width: 0;
+}
+
+.ga-header__end :is(a, button) {
+  white-space: nowrap;
 }
 
 /* Brand mark and copyright (product owner, 20-12-2026) */
@@ -290,21 +301,13 @@
     flex-direction: column;
   }
 
-  /* Phones: the header wraps to a second row instead of running off the screen (014 T4). */
+  /* Phones: tighter header margins; the end group takes the rest of its row (014 T4). */
   .ga-header {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: var(--ga-header-height);
     padding: var(--ga-space-3) var(--ga-space-4);
-    row-gap: var(--ga-space-2);
   }
 
   .ga-header__end {
     flex: 1 1 auto;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    min-width: 0;
-    row-gap: var(--ga-space-2);
   }
 
   /* Phones: tighter page margins, and page actions move under the title. */

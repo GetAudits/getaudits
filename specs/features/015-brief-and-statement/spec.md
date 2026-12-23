@@ -41,6 +41,7 @@
 | FR-015-08 | The report PDF (the audit report and the summary tables) uses the brand palette: a navy title band with the title in white, dark slate text, hairline table rules, a pale header fill, brand blue for the score bars and the score ring, and the existing red only for failed answers. |
 | FR-015-09 | The audit report shows the score as a ring (the PDF form of the `Instrument`) beside the percentage, and, for a submitted audit, the line "Submitted and recorded" with the submit time in the location's time zone. It never says certified, compliant or approved. |
 | FR-015-10 | Every PDF page carries a footer with the report title, the report number when there is one, and "Page N of M". |
+| FR-015-11 | The Brief fits every screen: the position sits beside the lists only when the Brief itself is at least 48rem wide (so an open side menu counts), and below them otherwise; long names wrap; nothing scrolls sideways on a phone or a tablet. |
 
 ## Business rules
 
@@ -65,7 +66,7 @@ No new table. `my_drafts` reads `audits.audits` (index `audits_auditor`). The Br
 - AC-015-05: Given another tenant's audits and actions, when the Brief loads, then none of them appear (row-level security test).
 - AC-015-06: Given nothing needs the user, when the Brief loads, then it says "Nothing needs you today."
 - AC-015-07: Given a submitted audit, when its PDF is made, then the text holds "Submitted and recorded", the percentage and "Page 1 of", and holds none of certified, compliant, approved.
-- AC-015-08: The Brief passes the 014 visual, axe and motion suite in light, dark and phone views.
+- AC-015-08: The Brief passes the 014 visual, axe and motion suite in light and dark on a desktop, a phone (390 px) and a tablet (820 px), and nothing on it scrolls sideways.
 
 ## Out of scope
 
