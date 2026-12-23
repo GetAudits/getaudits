@@ -85,6 +85,12 @@ class AnswersIn(_Strict):
     changes: Annotated[list[AnswerChange], Field(min_length=1, max_length=MAX_CHANGES)]
 
 
+class PictureLinkOut(_Camel):
+    """A short-lived link to a question's reference picture (019 FR-019-04)."""
+
+    url: str
+
+
 class ScoreOut(_Camel):
     revision: int
     score: float

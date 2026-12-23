@@ -66,6 +66,7 @@ def create_app(
     clock: Callable[[], datetime] = utc_now,
     blob_store: BlobStore | None = None,
     platform: governance.Transport | None = None,
+    forms: governance.Transport | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -109,6 +110,10 @@ def create_app(
             settings.platform_function, settings.platform_invoke_url
         )
     app.state.platform = platform
+    # 019 T3: question picture links come from the forms internal function (plan A4).
+    if forms is None and isinstance(settings, AuditsSettings):
+        forms = governance.transport_for(settings.forms_function, settings.forms_invoke_url)
+    app.state.forms = forms
     app.state.token_verifier = token_verifier
     app.state.grant_verifier = grant_verifier
 
