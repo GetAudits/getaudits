@@ -6,8 +6,8 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterSelect,
   PageHeader,
-  SelectField,
   TextField,
   useToast,
   type Column,
@@ -176,28 +176,28 @@ export function AuditTrailPage() {
               activeCount={activeCount}
               onClear={() => setFilters({})}
             >
-              <SelectField
+              <FilterSelect
                 label="Who"
                 placeholder="Anyone"
                 value={filters.userId ?? ""}
                 options={users}
                 onChange={(e) => set({ userId: e.target.value || undefined })}
               />
-              <SelectField
+              <FilterSelect
                 label="Module"
                 placeholder="Any module"
                 value={filters.module ?? ""}
                 options={choices(facets.modules)}
                 onChange={(e) => set({ module: e.target.value || undefined })}
               />
-              <SelectField
+              <FilterSelect
                 label="Record type"
                 placeholder="Any record"
                 value={filters.recordType ?? ""}
                 options={choices(facets.recordTypes)}
                 onChange={(e) => set({ recordType: e.target.value || undefined })}
               />
-              <SelectField
+              <FilterSelect
                 label="Action"
                 placeholder="Any action"
                 value={filters.action ?? ""}

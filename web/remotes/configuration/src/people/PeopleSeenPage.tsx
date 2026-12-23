@@ -100,8 +100,10 @@ export function PeopleSeenPage() {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox key={`search-${filterKey}`} label="Search people" onSearch={(search) => filter({ search })} />
+              }
             >
-              <SearchBox key={`search-${filterKey}`} label="Search people" onSearch={(search) => filter({ search })} />
               <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
             </FilterBar>
           }

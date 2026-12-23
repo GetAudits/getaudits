@@ -13,6 +13,8 @@ import { expectNoAxeViolations } from "./a11y";
 import { DEPT, fakeActions, GRACE, KOLKATA, ME, problem, QUESTION, row } from "./fakeActions";
 import type { ViewOut } from "../src/api/generated/actions/types.gen";
 
+const filters = () => within(screen.getByRole("search", { name: "Filters" }));
+
 const SAMPLE = [
   row(1),
   row(2, {
@@ -90,15 +92,19 @@ describe("actions list", () => {
   it("filters by assignment, location and archived, with chips that remove one filter", async () => {
     const { fake, user } = setup();
     await screen.findByRole("table", { name: "Actions" });
+    await user.click(filters().getByRole("button", { name: /^Assignment/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Assignment" }), "mine");
     await waitFor(() => expect(fake.last("/api/actions/actions").get("assignment")).toBe("mine"));
     expect(fake.last("/api/actions/actions/overview").get("assignment")).toBe("mine");
+    await user.click(filters().getByRole("button", { name: /^Location/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Location" }), KOLKATA);
     const chip = await screen.findByRole("button", { name: "Remove filter Location: Kolkata site" });
     expect(fake.last("/api/actions/actions").getAll("locationId")).toEqual([KOLKATA]);
     await user.click(chip);
     await waitFor(() => expect(fake.last("/api/actions/actions").getAll("locationId")).toEqual([]));
+    await user.click(filters().getByRole("button", { name: /^Assignment/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Assignment" }), "all");
+    await user.click(filters().getByRole("button", { name: "More filters" }));
     await user.click(screen.getByLabelText("Archived actions"));
     expect(await screen.findByRole("heading", { name: "Archived actions" })).toBeTruthy();
     expect(await screen.findByText("Old fix")).toBeTruthy();
@@ -106,7 +112,8 @@ describe("actions list", () => {
 
   it("restores an archived action when allowed, and hides Restore without archive access", async () => {
     const { user } = setup();
-    await user.click(await screen.findByLabelText("Archived actions"));
+    await user.click(await filters().findByRole("button", { name: "More filters" }));
+    await user.click(screen.getByLabelText("Archived actions"));
     await user.click(await screen.findByRole("button", { name: "Restore ACT-000004" }));
     expect(await screen.findByText("ACT-000004 restored")).toBeTruthy();
   });
@@ -123,6 +130,7 @@ describe("actions list", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     const { fake, user } = setup();
     await screen.findByRole("table", { name: "Actions" });
+    await user.click(filters().getByRole("button", { name: /^Status/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "closed");
     await user.click(screen.getByRole("button", { name: "Export" }));
     await waitFor(() => expect(click).toHaveBeenCalled());

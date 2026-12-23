@@ -4,7 +4,11 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterButton,
+  FilterSelect,
+  formatDate,
   PageHeader,
+  rangeLabel,
   SearchBox,
   SelectField,
   Spinner,
@@ -159,105 +163,131 @@ export function OccurrencesPage({ actions, rowActions, onOpenItem, version = 0 }
     </button>
   );
 
+  const moreCount = [
+    query.startFrom || query.startTo,
+    query.title,
+    query.companyId,
+    query.category,
+    query.frequency,
+    query.checklistId,
+    query.startedBy,
+    query.createdBy,
+    query.reason,
+  ].filter(Boolean).length;
+
   const filterBar = (
-            <FilterBar activeCount={activeFilters(query)} onClear={clear}>
-              <SearchBox
-                key={`search-${filterKey}`}
-                label="Search title, location, checklist or assignee"
-                onSearch={(text) => set({ search: text })}
-              />
-              <TextField label="From" type="date" value={query.from} onChange={(e) => e.target.value && set({ from: e.target.value })} />
-              <TextField label="To" type="date" value={query.to} onChange={(e) => e.target.value && set({ to: e.target.value })} />
-              <TextField
-                label="Starts from"
-                type="time"
-                value={query.startFrom}
-                onChange={(e) => set({ startFrom: e.target.value })}
-              />
-              <TextField label="Starts by" type="time" value={query.startTo} onChange={(e) => set({ startTo: e.target.value })} />
-              <TextField key={`title-${filterKey}`} label="Title" defaultValue={query.title} onBlur={(e) => set({ title: e.target.value.trim() })} />
-              <SelectField
-                label="Company"
-                placeholder="Any company"
-                value={query.companyId}
-                options={options(choices?.companies ?? [])}
-                onChange={(e) => set({ companyId: e.target.value })}
-              />
-              <SelectField
-                label="Location"
-                placeholder="Any location"
-                value={query.locationId}
-                options={options(choices?.locations ?? [])}
-                onChange={(e) => set({ locationId: e.target.value })}
-              />
-              <SelectField
-                label="Department"
-                placeholder="Any department"
-                value={query.departmentId}
-                options={(choices?.departmentIds ?? []).map((id) => ({ value: id, label: departments.label(id) }))}
-                onChange={(e) => set({ departmentId: e.target.value })}
-              />
-              <SelectField
-                label="Category"
-                placeholder="Any category"
-                value={query.category}
-                options={(choices?.categories ?? []).map((c) => ({ value: c, label: c }))}
-                onChange={(e) => set({ category: e.target.value })}
-              />
-              <SelectField
-                label="Frequency"
-                placeholder="Any frequency"
-                value={query.frequency}
-                options={Object.entries(FREQUENCY_LABEL).map(([value, label]) => ({ value, label }))}
-                onChange={(e) => set({ frequency: e.target.value })}
-              />
-              <SelectField
-                label="Checklist"
-                placeholder="Any checklist"
-                value={query.checklistId}
-                options={options(choices?.checklists ?? [])}
-                onChange={(e) => set({ checklistId: e.target.value })}
-              />
-              <SelectField
-                label="Assignee"
-                placeholder="Anyone"
-                value={query.assigneeId}
-                options={options(choices?.assignees ?? [])}
-                onChange={(e) => set({ assigneeId: e.target.value })}
-              />
-              <SelectField
-                label="Started by"
-                placeholder="Anyone"
-                value={query.startedBy}
-                options={options(choices?.startedBy ?? [])}
-                onChange={(e) => set({ startedBy: e.target.value })}
-              />
-              <SelectField
-                label="Started"
-                placeholder="Started or not"
-                value={query.started}
-                options={[
-                  { value: "yes", label: "Started" },
-                  { value: "no", label: "Not started" },
-                ]}
-                onChange={(e) => set({ started: e.target.value as OccurrenceQuery["started"] })}
-              />
-              <SelectField
-                label="Created by"
-                placeholder="Anyone"
-                value={query.createdBy}
-                options={options(choices?.createdBy ?? [])}
-                onChange={(e) => set({ createdBy: e.target.value })}
-              />
-              <TextField key={`reason-${filterKey}`} label="Skip reason" defaultValue={query.reason} onBlur={(e) => set({ reason: e.target.value.trim() })} />
-              {view === "list" ? (
-              <ColumnChooser
-                columns={COLUMNS.map((c) => ({ key: c.key, label: c.header, locked: c.locked }))}
-                visible={visible}
-                onChange={setVisible}
-              />
-              ) : null}
-            </FilterBar>
+    <FilterBar
+      activeCount={activeFilters(query)}
+      onClear={clear}
+      search={
+        <SearchBox
+          key={`search-${filterKey}`}
+          label="Search title, location, checklist or assignee"
+          onSearch={(text) => set({ search: text })}
+        />
+      }
+      resultCount={view === "list" ? page?.total : undefined}
+      resultLabel={(n) => `${n} ${n === 1 ? "occurrence" : "occurrences"}`}
+      more={
+        <>
+          <TextField
+            label="Starts from"
+            type="time"
+            value={query.startFrom}
+            onChange={(e) => set({ startFrom: e.target.value })}
+          />
+          <TextField label="Starts by" type="time" value={query.startTo} onChange={(e) => set({ startTo: e.target.value })} />
+          <TextField key={`title-${filterKey}`} label="Title" defaultValue={query.title} onBlur={(e) => set({ title: e.target.value.trim() })} />
+          <SelectField
+            label="Company"
+            placeholder="Any company"
+            value={query.companyId}
+            options={options(choices?.companies ?? [])}
+            onChange={(e) => set({ companyId: e.target.value })}
+          />
+          <SelectField
+            label="Category"
+            placeholder="Any category"
+            value={query.category}
+            options={(choices?.categories ?? []).map((c) => ({ value: c, label: c }))}
+            onChange={(e) => set({ category: e.target.value })}
+          />
+          <SelectField
+            label="Frequency"
+            placeholder="Any frequency"
+            value={query.frequency}
+            options={Object.entries(FREQUENCY_LABEL).map(([value, label]) => ({ value, label }))}
+            onChange={(e) => set({ frequency: e.target.value })}
+          />
+          <SelectField
+            label="Checklist"
+            placeholder="Any checklist"
+            value={query.checklistId}
+            options={options(choices?.checklists ?? [])}
+            onChange={(e) => set({ checklistId: e.target.value })}
+          />
+          <SelectField
+            label="Started by"
+            placeholder="Anyone"
+            value={query.startedBy}
+            options={options(choices?.startedBy ?? [])}
+            onChange={(e) => set({ startedBy: e.target.value })}
+          />
+          <SelectField
+            label="Created by"
+            placeholder="Anyone"
+            value={query.createdBy}
+            options={options(choices?.createdBy ?? [])}
+            onChange={(e) => set({ createdBy: e.target.value })}
+          />
+          <TextField key={`reason-${filterKey}`} label="Skip reason" defaultValue={query.reason} onBlur={(e) => set({ reason: e.target.value.trim() })} />
+        </>
+      }
+      moreCount={moreCount}
+    >
+      <FilterButton label="Dates" summary={rangeLabel(query.from, query.to, formatDate)}>
+        <TextField label="From" type="date" value={query.from} onChange={(e) => e.target.value && set({ from: e.target.value })} />
+        <TextField label="To" type="date" value={query.to} onChange={(e) => e.target.value && set({ to: e.target.value })} />
+      </FilterButton>
+      <FilterSelect
+        label="Location"
+        placeholder="Any location"
+        value={query.locationId}
+        options={options(choices?.locations ?? [])}
+        onChange={(e) => set({ locationId: e.target.value })}
+      />
+      <FilterSelect
+        label="Department"
+        placeholder="Any department"
+        value={query.departmentId}
+        options={(choices?.departmentIds ?? []).map((id) => ({ value: id, label: departments.label(id) }))}
+        onChange={(e) => set({ departmentId: e.target.value })}
+      />
+      <FilterSelect
+        label="Assignee"
+        placeholder="Anyone"
+        value={query.assigneeId}
+        options={options(choices?.assignees ?? [])}
+        onChange={(e) => set({ assigneeId: e.target.value })}
+      />
+      <FilterSelect
+        label="Started"
+        placeholder="Started or not"
+        value={query.started}
+        options={[
+          { value: "yes", label: "Started" },
+          { value: "no", label: "Not started" },
+        ]}
+        onChange={(e) => set({ started: e.target.value as OccurrenceQuery["started"] })}
+      />
+      {view === "list" ? (
+        <ColumnChooser
+          columns={COLUMNS.map((c) => ({ key: c.key, label: c.header, locked: c.locked }))}
+          visible={visible}
+          onChange={setVisible}
+        />
+      ) : null}
+    </FilterBar>
   );
 
   return (

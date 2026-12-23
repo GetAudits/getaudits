@@ -22,7 +22,7 @@ import { facetsApiMediaFacetsGet, listItemsApiMediaItemsGet } from "../api/gener
 import type { Facets, MediaItem, MediaPage } from "../api/generated/media/types.gen";
 import { MEDIA } from "../features";
 import { useLookups } from "../shared/lookups";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { KIND_LABEL, Thumb } from "../shared/Thumb";
 import { inZone } from "../shared/time";
 import { ACTION_STATUSES, activeCount, filtersUsed, NO_FILTERS, toQuery, type Filters, type Sort, type Tab, type ThumbSize, type View } from "./query";

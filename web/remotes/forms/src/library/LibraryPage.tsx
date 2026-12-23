@@ -9,6 +9,7 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterSelect,
   PageHeader,
   Pagination,
   SearchBox,
@@ -252,9 +253,11 @@ export function LibraryPage({ builderPath }: Props) {
         reset();
         filter({ archived: query.archived });
       }}
+      search={
+        <SearchBox key={`search-${filterKey}`} label="Search checklists" onSearch={(search) => query_({ search })} />
+      }
     >
-      <SearchBox key={`search-${filterKey}`} label="Search checklists" onSearch={(search) => query_({ search })} />
-      <SelectField
+      <FilterSelect
         label="Status"
         value={query.status}
         placeholder="Any status"
@@ -265,14 +268,14 @@ export function LibraryPage({ builderPath }: Props) {
         ]}
         onChange={(e) => query_({ status: e.target.value as ChecklistQuery["status"] })}
       />
-      <SelectField
+      <FilterSelect
         label="Department"
         value={query.department}
         placeholder="Any department"
         options={lookups.departments.map((d) => ({ value: d.id, label: d.label }))}
         onChange={(e) => query_({ department: e.target.value })}
       />
-      <SelectField
+      <FilterSelect
         label="Tag"
         value={query.tag}
         placeholder="Any tag"

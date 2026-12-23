@@ -1,4 +1,4 @@
-import { DateTimeText } from "@getaudits/ui-kit";
+import { DateTimeText, Instrument } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
 import type { AnswerItem, ReportModel, SectionOut } from "../api/generated/reports/types.gen";
 
@@ -168,8 +168,11 @@ function Header({ model, logoSrc }: Props) {
         </Fact>
         <Fact label="Auditor">{h.auditorName}</Fact>
         <Fact label="Score">
-          {num(model.score.score)} of {num(model.score.maxScore)}, {pct(model.score.percentage)},{" "}
-          {model.score.ratingLabel}
+          <Instrument
+            size="lg"
+            value={model.score.percentage}
+            detail={`${num(model.score.score)} of ${num(model.score.maxScore)}, ${model.score.ratingLabel}`}
+          />
         </Fact>
         <Fact label="Failed">{model.score.failedCount}</Fact>
       </dl>

@@ -20,7 +20,7 @@ import { PAGE_SIZES } from "../list/actionsApi";
 import { allActiveRules, listRules, ruleLog, ruleMoves, type RuleQuery, type SettingPicks } from "../settings/settingsApi";
 import { useSettingPicks } from "../settings/useSettingPicks";
 import { ChangeLog } from "../shared/ChangeLog";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { usePagedList } from "../shared/usePagedList";
 import { RuleDialog } from "./RuleDialog";
 import { RULE_TYPE_LABEL, type RuleOut, type RuleType } from "./rulesModel";

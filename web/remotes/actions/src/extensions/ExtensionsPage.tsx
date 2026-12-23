@@ -16,7 +16,7 @@ import { ReasonDialog } from "../action/ReasonDialog";
 import { useActionsClient } from "../api/client";
 import { problemOf } from "../api/errors";
 import { PAGE_SIZES } from "../list/actionsApi";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { timeText } from "../shared/timeText";
 import { usePagedList } from "../shared/usePagedList";
 import {

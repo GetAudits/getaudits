@@ -1,6 +1,7 @@
-import { useId, type KeyboardEvent, type ReactNode } from "react";
+import { Tabs as KitTabs, tabPanelProps } from "@getaudits/ui-kit";
+import { useId, type ReactNode } from "react";
 
-/** Tabs that switch what one panel shows (tabs pattern, arrow keys move and select). */
+/** Tabs that switch what one panel shows: the kit tabs (014 T7) with their panel. */
 export function Tabs<T extends string>({
   label,
   value,
@@ -15,37 +16,16 @@ export function Tabs<T extends string>({
   children: ReactNode;
 }) {
   const base = useId();
-  function onKey(e: KeyboardEvent<HTMLDivElement>): void {
-    const at = options.findIndex((o) => o.value === value);
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = options[(at + step + options.length) % options.length]!;
-    onChange(next.value);
-    document.getElementById(`${base}-${next.value}`)?.focus();
-  }
   return (
     <>
-      <div role="tablist" aria-label={label} className="ga-forms-tabs" onKeyDown={onKey}>
-        {options.map((o) => (
-          <button
-            key={o.value}
-            id={`${base}-${o.value}`}
-            type="button"
-            role="tab"
-            aria-selected={o.value === value}
-            aria-controls={`${base}-panel`}
-            tabIndex={o.value === value ? 0 : -1}
-            className="ga-forms-tabs__tab"
-            onClick={() => onChange(o.value)}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-${value}`}>
-        {children}
-      </div>
+      <KitTabs
+        label={label}
+        idPrefix={base}
+        tabs={options.map((o) => ({ key: o.value, label: o.label }))}
+        value={value}
+        onChange={onChange}
+      />
+      <div {...tabPanelProps(base, value)}>{children}</div>
     </>
   );
 }

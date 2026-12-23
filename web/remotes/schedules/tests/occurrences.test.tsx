@@ -86,13 +86,16 @@ describe("occurrence list", () => {
     const range = defaultRange();
     expect(fake.lastList().get("from")).toBe(range.from);
     expect(fake.lastList().get("to")).toBe(range.to);
+    await user.click(await screen.findByRole("button", { name: /^Location(:|$)/, expanded: false }));
     const location = screen.getByRole("combobox", { name: "Location" });
     await waitFor(() => expect(within(location).getByRole("option", { name: "London site" })).toBeTruthy());
     await user.selectOptions(location, LONDON);
     await waitFor(() => expect(fake.lastList().get("locationId")).toBe(LONDON));
+    await user.click(await screen.findByRole("button", { name: /^Department(:|$)/, expanded: false }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Department" }), DEPT);
     await waitFor(() => expect(fake.lastList().get("departmentId")).toBe(DEPT));
     expect(within(screen.getByRole("combobox", { name: "Department" })).getByRole("option", { name: "Kitchen" })).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: /^Started(:|$)/, expanded: false }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Started" }), "no");
     await waitFor(() => expect(fake.lastList().get("started")).toBe("no"));
     await user.type(screen.getByLabelText("Search title, location, checklist or assignee"), "walk{Enter}");

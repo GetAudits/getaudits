@@ -12,7 +12,7 @@ import {
 import type { WorkflowOut } from "../api/generated/workflows/types.gen";
 import { WORKFLOWS } from "../features";
 import { nameMap, names, usePicks } from "../shared/picks";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { When } from "../shared/When";
 import { describeConditions, type Kind } from "./model";
 

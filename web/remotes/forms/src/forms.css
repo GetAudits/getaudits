@@ -12,30 +12,6 @@
   margin-left: auto;
 }
 
-.ga-forms-tabs {
-  display: flex;
-  gap: var(--ga-space-4);
-  margin-bottom: var(--ga-space-4);
-  border-bottom: 1px solid var(--ga-color-border);
-}
-
-.ga-forms-tabs__tab {
-  padding: var(--ga-space-2) 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--ga-color-link);
-  font: inherit;
-  cursor: pointer;
-}
-
-.ga-forms-tabs__tab[aria-selected="true"] {
-  border-bottom-color: var(--ga-color-primary);
-  color: var(--ga-color-text);
-  font-weight: 600;
-}
-
-.ga-forms-tabs__tab:focus-visible,
 .ga-forms-menu__item:focus-visible,
 .ga-forms-segmented__option input:focus-visible + span {
   outline: 2px solid var(--ga-color-focus);

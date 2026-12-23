@@ -7,9 +7,9 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterSelect,
   PageHeader,
   SearchBox,
-  SelectField,
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
@@ -138,23 +138,25 @@ export function CustomFieldsPage() {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox key={`search-${filterKey}`} label="Search custom fields" onSearch={(search) => filter({ search })} />
+              }
             >
-              <SearchBox key={`search-${filterKey}`} label="Search custom fields" onSearch={(search) => filter({ search })} />
-              <SelectField
+              <FilterSelect
                 label="Type"
                 placeholder="Any type"
                 value={query.fieldType}
                 options={FIELD_TYPES}
                 onChange={(e) => filter({ fieldType: e.target.value as "" | FieldType })}
               />
-              <SelectField
+              <FilterSelect
                 label="Mandatory"
                 placeholder="Any"
                 value={query.mandatory}
                 options={ANY_YES_NO}
                 onChange={(e) => filter({ mandatory: e.target.value as CustomFieldQuery["mandatory"] })}
               />
-              <SelectField
+              <FilterSelect
                 label="In app"
                 placeholder="Any"
                 value={query.showInApp}
@@ -162,7 +164,7 @@ export function CustomFieldsPage() {
                 onChange={(e) => filter({ showInApp: e.target.value as CustomFieldQuery["showInApp"] })}
               />
               {canSeeAssociations ? (
-                <SelectField
+                <FilterSelect
                   label="Association"
                   placeholder="Any association"
                   value={query.associationId}

@@ -903,6 +903,15 @@ jobs:
           name: e2e-results
           path: web/e2e/test-results
           retention-days: 7
+      # 014 T4: screens with no approved snapshot yet, for a person to review and approve
+      # (web/e2e/stack/approve-snapshots.mjs). The folder exists only when there are some.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-unapproved
+          path: web/e2e/test-results/unapproved
+          if-no-files-found: ignore
+          retention-days: 7
 
   gate:
     # Last node for pull requests: the one result to watch, then the automatic merge (no

@@ -9,7 +9,7 @@ import type { ApprovalItem, Counts } from "../api/generated/workflows/types.gen"
 import { WORKFLOWS } from "../features";
 import { nameMap, names, usePicks } from "../shared/picks";
 import { PicksProblem } from "../shared/PicksProblem";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { When } from "../shared/When";
 import { KIND_LABEL, waited } from "./time";
 

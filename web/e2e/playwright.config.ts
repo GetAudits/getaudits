@@ -26,6 +26,9 @@ import {
 // Headless Edge by default (installed on Windows, no browser download); CI sets
 // PW_CHANNEL=chromium after `playwright install chromium` (T26).
 const channel = process.env.PW_CHANNEL ?? "msedge";
+// How long each server of the stack may take to answer. A slower machine starting every service
+// at once can set PW_START_TIMEOUT (milliseconds); CI keeps the default.
+const START_TIMEOUT = Number(process.env.PW_START_TIMEOUT ?? 60_000);
 
 export default defineConfig({
   testDir: "tests",
@@ -35,7 +38,10 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   timeout: 30_000,
-  expect: { timeout: 10_000 },
+  // 014 T4: approved snapshots are rendered on Linux (CI), one folder per spec, no platform
+  // suffix; a small tolerance absorbs anti-aliasing, not layout or colour changes.
+  expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.002 } },
+  snapshotPathTemplate: "{testDir}/__screenshots__/{testFileName}/{arg}{ext}",
   reporter: [["list"]],
   use: {
     baseURL: GATEWAY,
@@ -50,42 +56,42 @@ export default defineConfig({
       cwd: REPO,
       url: `http://127.0.0.1:${ISSUER_PORT}/.well-known/jwks.json`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     {
       command: "uv run python tools/local-stack.py razorpay",
       cwd: REPO,
       url: `http://127.0.0.1:${RAZORPAY_PORT}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     {
       command: "uv run python tools/local-stack.py platform",
       cwd: REPO,
       url: `http://127.0.0.1:${PLATFORM_PORT}/api/platform/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     {
       command: "uv run python tools/local-stack.py forms",
       cwd: REPO,
       url: `http://127.0.0.1:${FORMS_PORT}/api/forms/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     {
       command: "uv run python tools/local-stack.py schedules",
       cwd: REPO,
       url: `http://127.0.0.1:${SCHEDULES_PORT}/api/schedules/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     {
       command: "uv run python tools/local-stack.py audits",
       cwd: REPO,
       url: `http://127.0.0.1:${AUDITS_PORT}/api/audits/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     // Feature 006 APIs (T29).
     ...[
@@ -105,7 +111,7 @@ export default defineConfig({
       cwd: REPO,
       url: `http://127.0.0.1:${port}/api/${service}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     })),
     // Sweepers: a spec posts /events to run one pass, as EventBridge does every 15 minutes.
     ...Object.entries(SWEEPER_PORTS).map(([service, port]) => ({
@@ -113,7 +119,7 @@ export default defineConfig({
       cwd: REPO,
       url: `http://127.0.0.1:${port}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     })),
     // The public API apps behind one local server (011 T12).
     {
@@ -121,7 +127,7 @@ export default defineConfig({
       cwd: REPO,
       url: `http://127.0.0.1:${PUBLIC_PORT}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     // The platform's internal app, which the actions consumer calls (006 plan A3).
     {
@@ -129,7 +135,7 @@ export default defineConfig({
       cwd: REPO,
       url: `http://127.0.0.1:${PLATFORM_INTERNAL_PORT}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     // The audits internal app, which the reports consumer calls (006 plan A4).
     {
@@ -137,7 +143,7 @@ export default defineConfig({
       cwd: REPO,
       url: `http://127.0.0.1:${AUDITS_INTERNAL_PORT}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     // The schedules and actions internal apps, which the analytics API reads (007 plan A4).
     ...Object.entries(INTERNAL_PORTS).map(([service, port]) => ({
@@ -145,7 +151,7 @@ export default defineConfig({
       cwd: REPO,
       url: `http://127.0.0.1:${port}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     })),
     // Events between services (005 plan A3): one consumer app per consuming service, and the
     // relay loop that reads every outbox once a second.
@@ -154,14 +160,14 @@ export default defineConfig({
       cwd: REPO,
       url: `http://127.0.0.1:${port}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     })),
     {
       command: "uv run python tools/local-stack.py relay",
       cwd: REPO,
       wait: { stdout: /relay started/ },
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: START_TIMEOUT,
     },
     {
       command: "node stack/gateway.mjs",

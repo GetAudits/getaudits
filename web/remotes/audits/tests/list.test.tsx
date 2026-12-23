@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
 import App from "../src/App";
 import { REQUIRED_FEATURES } from "../src/features";
-import { chips, initialQuery, last30Days, scoreText, toServer } from "../src/list/auditsApi";
+import { chips, initialQuery, last30Days, toServer } from "../src/list/auditsApi";
 import { AuditsPage } from "../src/list/AuditsPage";
 import { expectNoAxeViolations } from "./a11y";
 import { CO_B, DEPT, fakeAudits, GRACE, KOLKATA, problem, row, SAFETY } from "./fakeAudits";
@@ -74,7 +74,8 @@ describe("audits list", () => {
     expect(within(kolkata).getByText("In progress")).toBeTruthy();
     expect(within(kolkata).getByText("Poor")).toBeTruthy();
     const first = within(table).getByRole("row", { name: /AUD-000001/ });
-    expect(within(first).getByText("8 of 10 (80%)")).toBeTruthy();
+    // AC-014-06: the score is the kit Instrument, figure and detail.
+    expect(first.querySelector(".ga-instrument")!.textContent).toBe("80%8 of 10");
     expect(within(first).getByText("Needs improvement")).toBeTruthy();
     await waitFor(() => expect(within(first).getByText("Kitchen")).toBeTruthy());
     expect(within(first).getByRole("link", { name: "AUD-000001" }).getAttribute("href")).toBe(`/audits/${row(1).id}`);
@@ -100,24 +101,28 @@ describe("audits list", () => {
   it("filters, shows removable chips with names and clears them", async () => {
     const { user, fake } = setup();
     await screen.findByRole("table", { name: "Audits" });
+    await user.click(within(screen.getByRole("search", { name: "Filters" })).getByRole("button", { name: /^Company/ }));
     await waitFor(() => expect(screen.getByRole("option", { name: "Company B" })).toBeTruthy());
     await user.selectOptions(screen.getByRole("combobox", { name: "Company" }), "Company B");
     await waitFor(() => expect(fake.lastList().getAll("companyId")).toEqual([CO_B]));
+    expect(screen.getByRole("button", { name: "Company: Company B" })).toBeTruthy();
+    await user.click(within(screen.getByRole("search", { name: "Filters" })).getByRole("button", { name: /^Status/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "In progress");
     await waitFor(() => expect(fake.lastList().get("status")).toBe("in_progress"));
-    const chipList = screen.getByRole("list", { name: "Active filters" });
+    const chipList = screen.getByRole("list", { name: "Applied filters" });
     expect(within(chipList).getByRole("button", { name: "Remove filter Company: Company B" })).toBeTruthy();
     await user.click(within(chipList).getByRole("button", { name: "Remove filter Status: In progress" }));
     await waitFor(() => expect(fake.lastList().get("status")).toBeNull());
     expect(fake.lastList().getAll("companyId")).toEqual([CO_B]);
-    await user.click(screen.getByRole("button", { name: /Clear filters/ }));
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
     await waitFor(() => expect(fake.lastList().getAll("companyId")).toEqual([]));
-    expect(screen.queryByRole("list", { name: "Active filters" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Applied filters" })).toBeNull();
   });
 
   it("offers versions only for the chosen checklist", async () => {
     const { user, fake } = setup();
     await screen.findByRole("table", { name: "Audits" });
+    await user.click(within(screen.getByRole("search", { name: "Filters" })).getByRole("button", { name: /^Checklist/ }));
     const version = screen.getByRole("combobox", { name: "Version" }) as HTMLSelectElement;
     expect(version.disabled).toBe(true);
     await waitFor(() => expect(screen.getByRole("option", { name: "Fire Safety" })).toBeTruthy());
@@ -196,11 +201,6 @@ describe("list model", () => {
     expect(server.status).toBeUndefined();
     const names = { company: () => "Company B", checklist: () => "", department: () => "Kitchen", location: () => "", auditor: () => "" };
     expect(chips(q, names).map((c) => c.label)).toEqual(["Company: Company B", "Department: Kitchen", "Score from 70%"]);
-  });
-
-  it("writes the score with its percentage, or says there is none", () => {
-    expect(scoreText({ score: 3, maxScore: 4, percentage: 75 })).toBe("3 of 4 (75%)");
-    expect(scoreText({ score: 0, maxScore: 0, percentage: null })).toBe("No score");
   });
 });
 

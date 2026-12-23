@@ -8,9 +8,9 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterSelect,
   PageHeader,
   SearchBox,
-  SelectField,
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
@@ -153,44 +153,46 @@ export function PermissionsPage() {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox key={`search-${filterKey}`} label="Search permission sets" onSearch={(search) => filter({ search })} />
+              }
             >
-              <SearchBox key={`search-${filterKey}`} label="Search permission sets" onSearch={(search) => filter({ search })} />
-              <SelectField
+              <FilterSelect
                 label="Licence"
                 placeholder="Any licence"
                 value={query.licence}
                 options={TIERS.map((t) => ({ value: t, label: TIER_LABEL[t]! }))}
                 onChange={(e) => filter({ licence: e.target.value as PolicyQuery["licence"] })}
               />
-              <SelectField
+              <FilterSelect
                 label="Access to"
                 placeholder="Any feature"
                 value={query.feature}
                 options={features}
                 onChange={(e) => filter({ feature: e.target.value })}
               />
-              <SelectField
+              <FilterSelect
                 label="Scope"
                 placeholder="Any scope"
                 value={query.scope}
                 options={SCOPES}
                 onChange={(e) => filter({ scope: e.target.value as PolicyQuery["scope"] })}
               />
-              <SelectField
+              <FilterSelect
                 label="Data scope"
                 placeholder="Any selection"
                 value={query.dataScope}
                 options={DATA_SCOPES}
                 onChange={(e) => filter({ dataScope: e.target.value as PolicyQuery["dataScope"] })}
               />
-              <SelectField
+              <FilterSelect
                 label="Roles"
                 placeholder="Any"
                 value={query.roles}
                 options={ROLE_USE}
                 onChange={(e) => filter({ roles: e.target.value as PolicyQuery["roles"] })}
               />
-              <SelectField
+              <FilterSelect
                 label="Users"
                 placeholder="Any"
                 value={query.users}

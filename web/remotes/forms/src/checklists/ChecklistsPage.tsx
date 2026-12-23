@@ -96,8 +96,10 @@ export function ChecklistsPage({ builderPath }: { builderPath: (id: string) => s
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox key={`search-${filterKey}`} label="Search checklists" onSearch={(search) => filter({ search })} />
+              }
             >
-              <SearchBox key={`search-${filterKey}`} label="Search checklists" onSearch={(search) => filter({ search })} />
               <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
             </FilterBar>
           }

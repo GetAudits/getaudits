@@ -5,7 +5,7 @@ import { MISSING_NAMES, RESOLUTION_FIELDS, resolutionBody, resolutionValues } fr
 import { FILE_ACCEPT, fileProblem, PHOTO_ACCEPT, postForm, uploadEvidence } from "../action/evidenceFiles";
 import { ApiFailure, isAbort, problemOf, type ApiProblem } from "../api/errors";
 import { STATUS_LABEL } from "../list/actionsApi";
-import { Tabs } from "../shared/Tabs";
+import { Tabs } from "@getaudits/ui-kit";
 import { timeText } from "../shared/timeText";
 import { fromZoneInput } from "../shared/zoneTime";
 import {

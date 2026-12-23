@@ -2,6 +2,8 @@
   "name": "reports",
   "label": "Reports",
   "path": "reports",
+  "group": "insights",
+  "icon": "report",
   "requires": {
     "anyFeature": [
       "feat:reports"

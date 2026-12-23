@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-forms",
-  "version": "1.0.2",
+  "version": "1.0.11",
   "private": true,
   "type": "module",
   "description": "Forms remote: template builder library, checklists and the builder. Talks to the forms service, and to the platform service for lookups, through the host API client.",

@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { useOptionalTheme } from "../theme/ThemeProvider";
+import { useOptionalDensity, useOptionalTheme } from "../theme/ThemeProvider";
 import { cx, focusableIn } from "../util";
 
 export type DialogProps = {
@@ -42,6 +42,7 @@ export function Dialog({
   size = "md",
 }: DialogProps) {
   const theme = useOptionalTheme();
+  const density = useOptionalDensity();
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -89,7 +90,7 @@ export function Dialog({
   }
 
   return createPortal(
-    <div className="ga-theme ga-portal" data-theme={theme}>
+    <div className="ga-theme ga-portal" data-theme={theme} data-density={density === "compact" ? "compact" : undefined}>
       <div
         className="ga-dialog__overlay"
         onMouseDown={(e) => {

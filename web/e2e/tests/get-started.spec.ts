@@ -23,6 +23,7 @@ test("a new tenant's owner gets started from a template and asks for one to be b
   await expect(page.getByRole("article", { name: "Scaffold inspection" })).toBeVisible();
   await expect(page.getByRole("article", { name: "Swimming pool safety check" })).toHaveCount(0);
   await expect(page.getByText("5 templates", { exact: true })).toBeAttached();
+  await page.getByRole("button", { name: /^Industry(:|$)/, expanded: false }).click();
   await page.getByRole("combobox", { name: "Industry" }).selectOption("");
   // FR-008-09: 21 industries with 5 templates each.
   await expect(page.getByText("105 templates", { exact: true })).toBeAttached();

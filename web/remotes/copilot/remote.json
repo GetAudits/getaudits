@@ -2,6 +2,8 @@
   "name": "copilot",
   "label": "Copilot",
   "path": "copilot",
+  "group": "insights",
+  "icon": "sparkle",
   "requires": {
     "anyFeature": [
       "feat:copilot",

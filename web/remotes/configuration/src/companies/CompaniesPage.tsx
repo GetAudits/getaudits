@@ -128,13 +128,15 @@ export function CompaniesPage() {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox
+                    key={`search-${filterKey}`}
+                    label="Search companies"
+                    placeholder="Search by name or code"
+                    onSearch={(search) => filter({ search })}
+                  />
+              }
             >
-              <SearchBox
-                key={`search-${filterKey}`}
-                label="Search companies"
-                placeholder="Search by name or code"
-                onSearch={(search) => filter({ search })}
-              />
               <SearchBox key={`code-${filterKey}`} label="Code" showLabel onSearch={(code) => filter({ code })} />
               <Checkbox
                 label="Show archived"

@@ -1,7 +1,7 @@
 // Public API of @getaudits/ui-kit. Import "@getaudits/ui-kit/tokens.css" and
 // "@getaudits/ui-kit/kit.css" once in the host.
 export { ThemeProvider, useTheme } from "./theme/ThemeProvider";
-export type { ThemeChoice, ThemeName, ThemeProviderProps } from "./theme/ThemeProvider";
+export type { Density, ThemeChoice, ThemeName, ThemeProviderProps } from "./theme/ThemeProvider";
 export { AppShell, Header, PageHeader, Sidebar } from "./layout/AppShell";
 export { BrandMark, Copyright, PRODUCT_NAME, ShieldIcon } from "./layout/Brand";
 export type { BrandMarkProps } from "./layout/Brand";
@@ -9,7 +9,9 @@ export type {
   AppShellProps,
   HeaderProps,
   PageHeaderProps,
+  SidebarGroup,
   SidebarItem,
+  SidebarLinkProps,
   SidebarProps,
 } from "./layout/AppShell";
 
@@ -33,11 +35,13 @@ export { DEFAULT_TOAST_DURATION, ToastProvider, useToast } from "./overlays/Toas
 export type { ToastApi, ToastInput, ToastProviderProps, ToastTone } from "./overlays/Toast";
 
 export { DataTable } from "./data/DataTable";
+export { Instrument, scoreFigure } from "./data/Instrument";
+export type { InstrumentProps } from "./data/Instrument";
 export type { Column, DataTableProps, SortDirection, SortState, TableQuery } from "./data/DataTable";
 export { DEFAULT_PAGE_SIZES, Pagination, totalPages } from "./data/Pagination";
 export type { PaginationProps } from "./data/Pagination";
-export { FilterBar } from "./data/FilterBar";
-export type { FilterBarProps } from "./data/FilterBar";
+export { choiceLabel, FilterBar, FilterButton, FilterChips, FilterSelect, rangeLabel } from "./data/FilterBar";
+export type { FilterBarProps, FilterButtonProps, FilterChip, FilterChipsProps, FilterSelectProps } from "./data/FilterBar";
 export { SearchBox } from "./data/SearchBox";
 export type { SearchBoxProps } from "./data/SearchBox";
 export { DateTimeText, dateFormat, formatDate, formatInZone, setDateFormat } from "./data/DateTimeText";
@@ -51,9 +55,9 @@ export { ColumnChooser } from "./data/ColumnChooser";
 export type { ChooserColumn, ColumnChooserProps } from "./data/ColumnChooser";
 export { downloadCsv, toCsv } from "./data/csv";
 
-export { EmptyState, ErrorPanel, Spinner } from "./states/states";
-export type { EmptyStateProps, ErrorPanelProps, SpinnerProps } from "./states/states";
-export { Icon, ICON_NAMES } from "./states/Icon";
+export { EmptyState, ErrorPanel, Skeleton, Spinner } from "./states/states";
+export type { EmptyStateProps, ErrorPanelProps, SkeletonProps, SpinnerProps } from "./states/states";
+export { Icon, ICON_NAMES, MENU_ICON_NAMES } from "./states/Icon";
 export type { IconProps } from "./states/Icon";
 
 export { ReorderList, moveItem } from "./data/ReorderList";
@@ -73,3 +77,5 @@ export type {
   LineSeries,
   SparklineProps,
 } from "./charts/charts";
+export { Tabs, tabPanelProps } from "./navigation/Tabs";
+export type { TabItem, TabsProps } from "./navigation/Tabs";

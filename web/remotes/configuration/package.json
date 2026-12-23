@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-configuration",
-  "version": "1.0.2",
+  "version": "1.0.11",
   "private": true,
   "type": "module",
   "description": "Configuration remote: companies and locations. Talks only to the platform service, through the host's API client.",

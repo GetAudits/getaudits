@@ -344,6 +344,32 @@ Nothing in this repository deploys by itself: deploy jobs run only on `main`, be
 
 Other products are out of scope for this build (product owner, 18-12-2026).
 
+## Design language (014)
+
+One calm look for every screen, in light and dark: few colours, fine lines, more space, one clear figure per screen. The spec is [014 Design language](specs/features/014-design-language/spec.md); its tasks.md records what was built and why.
+
+Where it lives:
+
+- `web/packages/ui-kit/src/tokens.css`: every colour, font, size, space, radius, shadow and motion value, for both themes. The brand colours (vibrant blue and navy, with dark slate and white) are set here; when the exact brand hex values are known, change them here and nowhere else. `tests/tokens.contrast.test.ts` fails any text or control colour pair below WCAG AA.
+- `web/packages/ui-kit/src/kit.css`: the components, using tokens only (a test rejects raw colours and raw durations).
+- Kit parts every remote uses: `Tabs` (the only tab list; a test fails on any other `role="tablist"`), the filter toolbar (`FilterBar` with search, `FilterButton`, `FilterSelect`, chips, "Clear all" and "More filters"), `Instrument` (every score), `Skeleton` (loading), `DataTable` and `Pagination`.
+- The host: the grouped side menu (Operate, Set up, Insights, then More; each remote's `remote.json` sets `group` and `icon`), the Ctrl+K "Go to" palette, and the "Display" menu (theme: light, dark or match device; density: comfortable or compact), remembered per user on the device.
+- Fonts: Inter for text and Newsreader for titles, served by the host (budget `fonts`, 110 KB).
+
+Rules when you build a screen:
+
+- Use kit parts and tokens; never a raw colour, size or duration in a remote's CSS.
+- Motion uses the motion tokens and stops for people who ask for reduced motion (the kit does this for every element).
+- Nothing on a screen may stick out past the edge of a phone screen.
+
+Checks: the kit tests, and the visual suite `web/e2e/tests/visual.spec.ts`, which visits every built screen in light and dark and checks axe (no serious or critical issue), reduced motion and fit, on a desktop and on a phone. On CI (Linux) it also compares each screen with its approved snapshot. A screen without one does not fail: its shot goes to the `visual-unapproved` artifact. A screen that changed fails and its new shot is in the `e2e-results` artifact. After looking at them, approve with:
+
+```
+pnpm --filter @getaudits/e2e approve-snapshots <downloaded artifact folder>
+```
+
+and commit `web/e2e/tests/__screenshots__/`. On a slower machine, `PW_START_TIMEOUT=180000` gives the local stack longer to start.
+
 ## How a feature is built (SDD + RPI)
 
 ```
@@ -379,4 +405,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 011 | [Public API](specs/features/011-public-api/spec.md) | Implement | Approved by merge | 001 to 007, 009 |
 | 012 | [Module packages: versioned, deployable artifacts on GitHub Packages](specs/features/012-module-packages/spec.md) | Implement | Approved by merge | 001, 010, 011 |
 | 013 | [Deploy on Terraform: dev stage, CI/CD over OIDC, tenant provisioning](specs/features/013-terraform-deploy/spec.md) | Implement | Approved by merge | 001 |
-| 014 | [Design language: "The Private Ledger"](specs/features/014-design-language/spec.md) | Plan | Approved by merge | 001, 005 to 007, 012 |
+| 014 | [Design language: "The Private Ledger"](specs/features/014-design-language/spec.md) | Implement | Approved by merge | 001, 005 to 007, 012 |

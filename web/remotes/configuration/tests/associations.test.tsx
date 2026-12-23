@@ -226,7 +226,8 @@ describe("Associations (FR-002-40 to 43)", () => {
     const { platform, user } = setup();
     const table = await screen.findByRole("table", { name: "Associations" });
     expect((await within(table).findByText("Association 1")).closest("tr")!.textContent).toContain("1 checklist");
-    await user.selectOptions(await screen.findByRole("combobox", { name: "Checklist" }), hex(0xc001));
+    await user.click(await screen.findByRole("button", { name: /^Checklist(:|$)/, expanded: false }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Checklist" }), hex(0xc001));
     await waitFor(() => {
       const q = platform.calls.filter((c) => c.path === "/api/platform/associations").at(-1)!.query;
       expect(q.get("checklistId")).toBe(hex(0xc001));

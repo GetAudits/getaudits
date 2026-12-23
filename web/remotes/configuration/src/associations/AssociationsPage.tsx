@@ -7,9 +7,9 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterSelect,
   PageHeader,
   SearchBox,
-  SelectField,
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
@@ -170,9 +170,11 @@ export function AssociationsPage() {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              search={
+                <SearchBox key={`search-${filterKey}`} label="Search associations" onSearch={(search) => filter({ search })} />
+              }
             >
-              <SearchBox key={`search-${filterKey}`} label="Search associations" onSearch={(search) => filter({ search })} />
-              <SelectField
+              <FilterSelect
                 label="Company"
                 placeholder="Any company"
                 value={query.companyId}
@@ -180,7 +182,7 @@ export function AssociationsPage() {
                 onChange={(e) => filter({ companyId: e.target.value })}
               />
               {canSeeChecklists ? (
-                <SelectField
+                <FilterSelect
                   label="Checklist"
                   placeholder="Any checklist"
                   value={query.checklistId}
@@ -188,14 +190,14 @@ export function AssociationsPage() {
                   onChange={(e) => filterByChecklist(e.target.value)}
                 />
               ) : null}
-              <SelectField
+              <FilterSelect
                 label="Custom field"
                 placeholder="Any custom field"
                 value={query.customFieldId}
                 options={fields}
                 onChange={(e) => filter({ customFieldId: e.target.value })}
               />
-              <SelectField
+              <FilterSelect
                 label="Applies to"
                 placeholder="Any"
                 value={query.appliesTo}

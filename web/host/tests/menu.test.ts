@@ -1,6 +1,6 @@
 import type { Entitlement } from "@getaudits/host-contract";
 import { describe, expect, it } from "vitest";
-import { buildMenu, remoteAllowed, remoteForPath } from "../src/menu/menu";
+import { buildMenu, MENU_GROUP_LIST, remoteAllowed, remoteForPath } from "../src/menu/menu";
 import { CONFIG_REMOTE, MANIFEST, REPORTS_REMOTE } from "./fixtures";
 
 const scope = { hierarchyPaths: [], tags: [], exactEntityIds: [], departments: [] };
@@ -44,5 +44,26 @@ describe("menu", () => {
     expect(remoteForPath(MANIFEST, "/reports")?.name).toBe("reports");
     expect(remoteForPath(MANIFEST, "/config")).toBeUndefined();
     expect(remoteForPath(MANIFEST, "/")).toBeUndefined();
+  });
+});
+
+// 014 T5 (FR-014-04): the menu carries each remote's group and icon; groups in menu order.
+describe("menu groups (014)", () => {
+  it("passes a remote's group and icon to its menu item, and leaves them out when absent", () => {
+    const manifest = {
+      ...MANIFEST,
+      remotes: [{ ...CONFIG_REMOTE, group: "setup" as const, icon: "settings" }, { ...REPORTS_REMOTE }],
+    };
+    const menu = buildMenu(manifest, entitlement(["feat:companies", "feat:reports"]), "FULL");
+    expect(menu[0]).toEqual({ id: "configuration", label: "Configuration", href: "/configuration", group: "setup", icon: "settings" });
+    expect(menu[1]).toEqual({ id: "reports", label: "Reports", href: "/reports" });
+  });
+
+  it("names the groups in the order the menu shows them", () => {
+    expect(MENU_GROUP_LIST).toEqual([
+      { id: "operate", label: "Operate" },
+      { id: "setup", label: "Set up" },
+      { id: "insights", label: "Insights" },
+    ]);
   });
 });

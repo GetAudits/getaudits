@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Spinner } from "../states/states";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Skeleton } from "../states/states";
 import { cx } from "../util";
 import { Pagination } from "./Pagination";
 
@@ -36,6 +36,28 @@ export type DataTableProps<T> = {
   sizeOptions?: number[];
 };
 
+/** True while the element is wider inside than its box, so it scrolls sideways. Watches its size
+ * and its first child (the table), which grow with the rows (014 T4). */
+function useScrollsSideways<E extends HTMLElement>() {
+  const ref = useRef<E>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setScrolls(el.scrollWidth > el.clientWidth + 1);
+    check();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", check);
+      return () => window.removeEventListener("resize", check);
+    }
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, scrolls] as const;
+}
+
 function nextSort(current: SortState | undefined, key: string): SortState {
   if (current?.key !== key) return { key, direction: "asc" };
   return { key, direction: current.direction === "asc" ? "desc" : "asc" };
@@ -66,11 +88,19 @@ export function DataTable<T>({
   rowActions,
   sizeOptions,
 }: DataTableProps<T>) {
+  const [scrollRef, scrolls] = useScrollsSideways<HTMLDivElement>();
   const colCount = columns.length + (rowActions ? 1 : 0);
   return (
     <div className="ga-data-table">
       {filters}
-      <div className="ga-data-table__scroll">
+      {/* A table wider than its box is a named region a keyboard user can reach to scroll it. */}
+      <div
+        ref={scrollRef}
+        className="ga-data-table__scroll"
+        role={scrolls ? "region" : undefined}
+        aria-label={scrolls ? caption : undefined}
+        tabIndex={scrolls ? 0 : undefined}
+      >
         <table className="ga-table" aria-busy={loading || undefined}>
           <caption className="ga-visually-hidden">{caption}</caption>
           <thead>
@@ -127,9 +157,12 @@ export function DataTable<T>({
           </tbody>
         </table>
         {loading ? (
-          <div className="ga-data-table__loading">
-            <Spinner label={`Loading ${caption.toLowerCase()}`} />
-          </div>
+          // First load: rows shaped like the table. A refresh keeps the rows, dimmed (014 T13).
+          rows.length === 0 ? (
+            <Skeleton label={`Loading ${caption.toLowerCase()}`} shape="table" columns={Math.min(colCount, 6)} />
+          ) : (
+            <span className="ga-visually-hidden" role="status">{`Loading ${caption.toLowerCase()}`}</span>
+          )
         ) : null}
       </div>
       <Pagination

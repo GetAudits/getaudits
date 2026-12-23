@@ -1,5 +1,5 @@
 import { useHost, useHostEvent } from "@getaudits/host-contract";
-import { dateFormat, setDateFormat, ToastProvider } from "@getaudits/ui-kit";
+import { dateFormat, setDateFormat, ThemeProvider, ToastProvider } from "@getaudits/ui-kit";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -40,7 +40,8 @@ async function renderShell(me = makeMe()) {
   const onEvent = vi.fn();
   render(
     <MemoryRouter>
-      {/* As HostApp: the shell's banners report errors through toasts. */}
+      {/* As HostApp: the shell's banners report errors through toasts; its Display menu sets the theme. */}
+      <ThemeProvider>
       <ToastProvider>
       <RemotesProvider loader={makeLoader()} fetchImpl={fetchImpl as unknown as typeof fetch}>
         <SessionProvider auth={makeAuth()} apiBase="" fetchImpl={fetchImpl as unknown as typeof fetch}>
@@ -54,6 +55,7 @@ async function renderShell(me = makeMe()) {
         </SessionProvider>
       </RemotesProvider>
       </ToastProvider>
+      </ThemeProvider>
     </MemoryRouter>,
   );
   await screen.findByText("Remote for North Ltd");

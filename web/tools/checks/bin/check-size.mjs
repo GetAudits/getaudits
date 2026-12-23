@@ -3,7 +3,9 @@
 //   check-size host <host dist>                        initial load: index.html and its static imports
 //   check-size remote <remote dist>                    remoteEntry.js, its imports and the exposed module
 //   check-size first-load <host dist> <remote dist>    both together, the first screen a user waits for
+//   check-size fonts <dist>                            every font file, bytes as served (014 T2)
 // Exit 0 within budget, 1 over budget, 2 when the build is missing or not shaped as expected.
+import { statSync } from "node:fs";
 import { join } from "node:path";
 import {
   BuildShapeError,
@@ -19,6 +21,17 @@ import {
 
 function measure(dist, names) {
   const files = names.map((name) => ({ name, bytes: gzipSize(dist, name) }));
+  return { files, bytes: files.reduce((sum, f) => sum + f.bytes, 0) };
+}
+
+/**
+ * Fonts (014 T2): every woff2 or woff file of a build, in bytes as served. woff2 is already
+ * compressed, so gzip would only hide its real weight.
+ */
+export function measureFonts(dist) {
+  const files = listFiles(dist)
+    .filter((name) => /\.woff2?$/.test(name))
+    .map((name) => ({ name, bytes: statSync(join(dist, name)).size }));
   return { files, bytes: files.reduce((sum, f) => sum + f.bytes, 0) };
 }
 
@@ -65,11 +78,11 @@ export function measureRemote(dist) {
   return { ...measure(dist, first), lazy: chunks };
 }
 
-function report(label, result, budgetKb, log) {
+function report(label, result, budgetKb, log, unit = "KB gzip") {
   const limit = budgetKb * 1024;
   const over = result.bytes > limit;
   log(
-    `check-size ${label}: ${kb(result.bytes)} KB gzip of ${budgetKb} KB budget, ` +
+    `check-size ${label}: ${kb(result.bytes)} ${unit} of ${budgetKb} KB budget, ` +
       (over ? `OVER by ${kb(result.bytes - limit)} KB` : "ok") +
       ` (${result.files.length} files)`,
   );
@@ -104,7 +117,11 @@ export function main(argv, { budgets, log }) {
         log,
       );
     }
-    log("Usage: check-size host <dist> | remote <dist> | first-load <host dist> <remote dist>");
+    if (mode === "fonts" && a) {
+      if (typeof budgets.fonts !== "number") throw new BuildShapeError("web/budgets.json has no fonts budget.");
+      return report("fonts", measureFonts(a), budgets.fonts, log, "KB");
+    }
+    log("Usage: check-size host <dist> | remote <dist> | first-load <host dist> <remote dist> | fonts <dist>");
     return 2;
   } catch (err) {
     if (err instanceof BuildShapeError) {

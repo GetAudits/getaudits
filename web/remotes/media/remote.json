@@ -2,6 +2,8 @@
   "name": "media",
   "label": "Media",
   "path": "media",
+  "group": "operate",
+  "icon": "image",
   "requires": {
     "anyFeature": [
       "feat:media"

@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, DataTable, EmptyState, ErrorPanel, FilterBar, PageHeader, SearchBox, SelectField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, PageHeader, SearchBox, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { useNotificationsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -18,6 +18,12 @@ const STATUS_LABEL: Record<string, string> = { sent: "Sent", delivered: "Deliver
 const options = (labels: Record<string, string>, all: string) => [{ value: "", label: all }, ...Object.entries(labels).map(([value, label]) => ({ value, label }))];
 
 /** The query the list and the CSV export share; only set values are sent. */
+const PERIODS = [
+  { value: "7", label: "Last 7 days" },
+  { value: "30", label: "Last 30 days" },
+  { value: "90", label: "Last 90 days" },
+];
+
 export function deliveryQuery(f: Filters): Record<string, string> {
   const out: Record<string, string> = { period: f.period };
   if (f.feature) out.feature = f.feature;
@@ -102,6 +108,9 @@ export function DeliveriesPage() {
     },
   ];
 
+  const featureOptions = options(FEATURE_LABEL, "All features");
+  const channelOptions = options(CHANNEL_LABEL, "All channels");
+  const statusOptions = options(STATUS_LABEL, "All statuses");
   return (
     <>
       <PageHeader
@@ -112,19 +121,20 @@ export function DeliveriesPage() {
           </Button>
         }
       />
-      <SearchBox label="Search the delivery log" placeholder="Recipient or notification" onSearch={(search) => change({ search })} />
-      <FilterBar activeCount={active} onClear={() => change({ feature: "", channel: "", status: "", period: "30" })}>
-        <SelectField id="deliveries-feature" label="Feature" options={options(FEATURE_LABEL, "All features")} value={filters.feature} onChange={(e) => change({ feature: e.target.value })} />
-        <SelectField id="deliveries-channel" label="Channel" options={options(CHANNEL_LABEL, "All channels")} value={filters.channel} onChange={(e) => change({ channel: e.target.value })} />
-        <SelectField id="deliveries-status" label="Status" options={options(STATUS_LABEL, "All statuses")} value={filters.status} onChange={(e) => change({ status: e.target.value })} />
-        <SelectField
+      <FilterBar
+        activeCount={active}
+        onClear={() => change({ feature: "", channel: "", status: "", period: "30" })}
+        search={<SearchBox label="Search the delivery log" placeholder="Recipient or notification" onSearch={(search) => change({ search })} />}
+        resultCount={data?.total}
+        resultLabel={(n) => `${n} ${n === 1 ? "delivery" : "deliveries"}`}
+      >
+        <FilterSelect id="deliveries-feature" label="Feature" options={featureOptions} value={filters.feature} onChange={(e) => change({ feature: e.target.value })} />
+        <FilterSelect id="deliveries-channel" label="Channel" options={channelOptions} value={filters.channel} onChange={(e) => change({ channel: e.target.value })} />
+        <FilterSelect id="deliveries-status" label="Status" options={statusOptions} value={filters.status} onChange={(e) => change({ status: e.target.value })} />
+        <FilterSelect
           id="deliveries-period"
           label="Period"
-          options={[
-            { value: "7", label: "Last 7 days" },
-            { value: "30", label: "Last 30 days" },
-            { value: "90", label: "Last 90 days" },
-          ]}
+          options={PERIODS}
           value={filters.period}
           onChange={(e) => change({ period: e.target.value })}
         />

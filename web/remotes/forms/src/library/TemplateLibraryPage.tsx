@@ -1,4 +1,4 @@
-import { EmptyState, ErrorPanel, FilterBar, PageHeader, Pagination, SearchBox, SelectField } from "@getaudits/ui-kit";
+import { EmptyState, ErrorPanel, FilterBar, FilterSelect, PageHeader, Pagination, SearchBox } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useFormsClient } from "../api/client";
@@ -76,9 +76,11 @@ export function TemplateLibraryPage({ templatePath, defaultIndustry = "", embedd
           chooseIndustry("");
           reset();
         }}
+        search={
+          <SearchBox key={`search-${filterKey}`} label="Search templates" onSearch={(search) => filter({ search })} />
+        }
       >
-        <SearchBox key={`search-${filterKey}`} label="Search templates" onSearch={(search) => filter({ search })} />
-        <SelectField
+        <FilterSelect
           label="Industry"
           value={query.industry}
           placeholder="All industries"

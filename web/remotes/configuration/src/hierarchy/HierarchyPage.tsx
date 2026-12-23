@@ -7,11 +7,13 @@ import {
   ErrorPanel,
   PageHeader,
   Spinner,
+  Tabs,
+  tabPanelProps,
   TreeView,
   useToast,
   type TreeNode,
 } from "@getaudits/ui-kit";
-import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
@@ -21,6 +23,11 @@ import { MoveNodeDialog, NodeFormDialog } from "./NodeDialogs";
 import { TypesDialog } from "./TypesDialog";
 
 type Tab = "locations" | "people";
+
+const HIERARCHY_TABS: { key: Tab; label: string }[] = [
+  { key: "locations", label: "Locations" },
+  { key: "people", label: "People" },
+];
 type Editing = { node?: NodeOut; parent?: NodeOut } | null;
 
 function locationsLabel(n: NodeOut): string {
@@ -117,37 +124,20 @@ export function HierarchyPage() {
     }
   }
 
-  function onTabKey(e: KeyboardEvent) {
-    if (!canSeePeople || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
-    const next: Tab = tab === "locations" ? "people" : "locations";
-    setTab(next);
-    document.getElementById(`hierarchy-tab-${next}`)?.focus();
-  }
-
   return (
     <>
       <PageHeader
         title="Location hierarchy"
         actions={<Button onClick={() => setTypesOpen(true)}>Hierarchy types</Button>}
       />
-      <div className="ga-tabs" role="tablist" aria-label="Hierarchy" onKeyDown={onTabKey}>
-        {(canSeePeople ? (["locations", "people"] as Tab[]) : (["locations"] as Tab[])).map((t) => (
-          <button
-            key={t}
-            id={`hierarchy-tab-${t}`}
-            type="button"
-            role="tab"
-            className="ga-tab"
-            aria-selected={tab === t}
-            aria-controls={`hierarchy-panel-${t}`}
-            tabIndex={tab === t ? 0 : -1}
-            onClick={() => setTab(t)}
-          >
-            {t === "locations" ? "Locations" : "People"}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`hierarchy-panel-${tab}`} aria-labelledby={`hierarchy-tab-${tab}`}>
+      <Tabs
+        label="Hierarchy"
+        idPrefix="hierarchy"
+        tabs={canSeePeople ? HIERARCHY_TABS : HIERARCHY_TABS.slice(0, 1)}
+        value={tab}
+        onChange={setTab}
+      />
+      <div {...tabPanelProps("hierarchy", tab)}>
         {tab === "people" ? (
           <PeopleTab />
         ) : error ? (

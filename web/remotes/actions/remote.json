@@ -2,5 +2,7 @@
   "name": "actions",
   "label": "Actions",
   "path": "actions",
+  "group": "operate",
+  "icon": "check-circle",
   "requires": { "anyFeature": ["feat:actions", "feat:action_settings"] }
 }

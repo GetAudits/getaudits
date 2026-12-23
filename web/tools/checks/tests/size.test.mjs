@@ -105,11 +105,27 @@ describe("check-size main", () => {
     expect(out.text()).toMatch(/mf-manifest\.json/);
   });
 
+  // 014 T2: fonts have their own budget, in bytes as served (woff2 is already compressed).
+  it("fonts: sums every font file of a build against the fonts budget", () => {
+    const out = capture();
+    const dist = makeDist({ ...cleanHost(), "assets/sans-a.woff2": "s".repeat(3000), "assets/serif-a.woff2": "r".repeat(2000) });
+    expect(main(["fonts", dist], { budgets: { ...budgets, fonts: 5 }, log: out.log })).toBe(0);
+    expect(out.text()).toMatch(/check-size fonts: 4\.9 KB of 5 KB budget, ok \(2 files\)/);
+    expect(main(["fonts", dist], { budgets: { ...budgets, fonts: 4 }, log: out.log })).toBe(1);
+    expect(out.text()).toMatch(/fonts: .* OVER/);
+  });
+
+  it("fonts: fails closed without a budget or a folder", () => {
+    const out = capture();
+    expect(main(["fonts", makeDist(cleanHost())], { budgets: { ...budgets, fonts: undefined }, log: out.log })).toBe(2);
+    expect(main(["fonts", "/no/such/dist"], { budgets: { ...budgets, fonts: 1 }, log: out.log })).toBe(2);
+  });
+
   const hostDist = join(WEB, "host/dist");
   const remoteDist = join(WEB, "remotes/configuration/dist");
   const built = existsSync(join(hostDist, "index.html")) && existsSync(join(remoteDist, "mf-manifest.json"));
 
-  it.skipIf(!built)("real host and configuration builds fit 180, 50 and 220 KB", () => {
+  it.skipIf(!built)("real host and configuration builds fit their budgets (host, remote, first load)", () => {
     const out = capture();
     const real = JSON.parse(readFileSync(join(WEB, "budgets.json"), "utf8"));
     expect(main(["host", hostDist], { budgets: real, log: out.log })).toBe(0);

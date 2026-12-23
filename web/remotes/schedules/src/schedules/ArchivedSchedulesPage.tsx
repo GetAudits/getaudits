@@ -99,8 +99,10 @@ export function ArchivedSchedulesPage({ actions, root, canRestore }: ArchivedSch
                 reset();
                 setSearchKey((k) => k + 1);
               }}
+              search={
+                <SearchBox key={searchKey} label="Search titles" onSearch={(text) => filter({ search: text })} />
+              }
             >
-              <SearchBox key={searchKey} label="Search titles" onSearch={(text) => filter({ search: text })} />
             </FilterBar>
           }
         />

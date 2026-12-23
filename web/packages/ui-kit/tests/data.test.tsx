@@ -147,12 +147,28 @@ describe("Pagination", () => {
     expect(onChange).toHaveBeenCalledWith(3, 20);
     rerender(<Pagination page={1} size={20} total={0} onChange={onChange} />);
     expect(screen.getByText("No results")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
+    // With nothing to page through there is no "Page 0 of 0", no page buttons and no size (014 T4).
+    expect(screen.queryByText(/Page 0/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    expect(screen.queryByLabelText("Rows per page")).toBeNull();
   });
 });
 
 describe("SearchBox", () => {
   afterEach(() => vi.useRealTimers());
+
+  it("shows its hidden label as the hint, so the box is never blank (014 T4)", () => {
+    render(<SearchBox label="Search companies" onSearch={() => {}} />);
+    expect(screen.getByRole("searchbox", { name: "Search companies" }).getAttribute("placeholder")).toBe("Search companies");
+  });
+
+  it("keeps a given hint, and adds none when the label shows", () => {
+    const { unmount } = render(<SearchBox label="Search" placeholder="Name or code" onSearch={() => {}} />);
+    expect(screen.getByRole("searchbox").getAttribute("placeholder")).toBe("Name or code");
+    unmount();
+    render(<SearchBox label="Search" showLabel onSearch={() => {}} />);
+    expect(screen.getByRole("searchbox").hasAttribute("placeholder")).toBe(false);
+  });
 
   it("searches after a pause, once per distinct value", () => {
     vi.useFakeTimers();

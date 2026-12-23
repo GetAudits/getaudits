@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, formatDate, formatInZone, PageHeader, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, choiceLabel, formatDate, formatInZone, Instrument, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useAuditsClient } from "../api/client";
@@ -19,7 +19,6 @@ import {
   loadFilterOptions,
   PAGE_SIZES,
   RATING_LABEL,
-  scoreText,
   saveFile,
   STATUS_LABEL,
   todayRange,
@@ -157,7 +156,15 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         // FR-009-04: a submitted audit held for approval says so.
         render: (a) => (a.approvalStatus === "pending" ? `${STATUS_LABEL[a.status]}, ${APPROVAL_LABEL.pending.toLowerCase()}` : STATUS_LABEL[a.status]),
       },
-      { key: "score", header: "Score", sortable: true, align: "end", render: (a) => scoreText(a) },
+      { key: "score", header: "Score", sortable: true, align: "end", render: (a) => (
+          <Instrument
+            size="sm"
+            value={a.percentage}
+            emptyText="No score"
+            detail={a.percentage === null || a.percentage === undefined ? undefined : `${a.score} of ${a.maxScore}`}
+          />
+        ),
+      },
       {
         key: "rating",
         header: "Rating",
@@ -227,109 +234,130 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
   const active = chips(query, names);
   const checklist = choices?.checklists.find((c) => c.id === query.checklistId);
 
+  const companyOptions = options(choices?.companies ?? []);
+  const checklistOptions = options(choices?.checklists ?? []);
+  const locationOptions = options(choices?.locations ?? []);
+  const checklistName = choiceLabel(checklistOptions, query.checklistId);
+  const statusOptions = Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }));
+  const moreCount = [
+    query.departmentId,
+    query.auditorId,
+    query.scoreMin || query.scoreMax,
+    query.updatedFrom || query.updatedTo,
+    query.archived,
+  ].filter(Boolean).length;
+
   const filterBar = (
-    <FilterBar activeCount={active.length} onClear={clear}>
-      <SearchBox
-        key={`search-${filterKey}`}
-        label="Search report no., company, checklist, location or auditor"
-        onSearch={(text) => set({ search: text.trim() })}
-      />
-      <TextField label="Date from" type="date" value={query.dateFrom} onChange={(e) => set({ dateFrom: e.target.value })} />
-      <TextField label="Date to" type="date" value={query.dateTo} onChange={(e) => set({ dateTo: e.target.value })} />
-      <Button variant="secondary" size="sm" onClick={() => set(todayRange())}>
-        Today
-      </Button>
-      <Button variant="secondary" size="sm" onClick={() => set(last30Days())}>
-        Last 30 days
-      </Button>
-      <SelectField
+    <FilterBar
+      activeCount={active.length}
+      onClear={clear}
+      search={
+        <SearchBox
+          key={`search-${filterKey}`}
+          label="Search report no., company, checklist, location or auditor"
+          onSearch={(text) => set({ search: text.trim() })}
+        />
+      }
+      chips={active.map((chip) => ({ key: chip.key, label: chip.label, onRemove: () => removeChip(chip.key) }))}
+      resultCount={page?.total}
+      resultLabel={(n) => `${n} ${n === 1 ? "audit" : "audits"}`}
+      more={
+        <>
+          <SelectField
+            label="Department"
+            placeholder="Any department"
+            value={query.departmentId}
+            options={(choices?.departmentIds ?? []).map((id) => ({ value: id, label: departments.label(id) }))}
+            onChange={(e) => set({ departmentId: e.target.value })}
+          />
+          <SelectField
+            label="Auditor"
+            placeholder="Anyone"
+            value={query.auditorId}
+            options={options(choices?.auditors ?? [])}
+            onChange={(e) => set({ auditorId: e.target.value })}
+          />
+          <TextField
+            label="Score from (%)"
+            type="number"
+            min={0}
+            max={100}
+            value={query.scoreMin}
+            onChange={(e) => set({ scoreMin: e.target.value })}
+          />
+          <TextField
+            label="Score up to (%)"
+            type="number"
+            min={0}
+            max={100}
+            value={query.scoreMax}
+            onChange={(e) => set({ scoreMax: e.target.value })}
+          />
+          <TextField label="Updated from" type="date" value={query.updatedFrom} onChange={(e) => set({ updatedFrom: e.target.value })} />
+          <TextField label="Updated up to" type="date" value={query.updatedTo} onChange={(e) => set({ updatedTo: e.target.value })} />
+          <Checkbox label="Archived" checked={query.archived} onChange={(e) => set({ archived: e.target.checked })} />
+        </>
+      }
+      moreCount={moreCount}
+    >
+      <FilterButton label="Dates" summary={rangeLabel(query.dateFrom, query.dateTo, dateText)}>
+        <TextField label="Date from" type="date" value={query.dateFrom} onChange={(e) => set({ dateFrom: e.target.value })} />
+        <TextField label="Date to" type="date" value={query.dateTo} onChange={(e) => set({ dateTo: e.target.value })} />
+        <div className="ga-audits-quick-dates">
+          <Button variant="secondary" size="sm" onClick={() => set(todayRange())}>
+            Today
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => set(last30Days())}>
+            Last 30 days
+          </Button>
+        </div>
+      </FilterButton>
+      <FilterSelect
         label="Company"
         placeholder="Any company"
         value={query.companyId}
-        options={options(choices?.companies ?? [])}
+        options={companyOptions}
         onChange={(e) => set({ companyId: e.target.value })}
       />
-      <SelectField
-        label="Checklist"
-        placeholder="Any checklist"
-        value={query.checklistId}
-        options={options(choices?.checklists ?? [])}
-        onChange={(e) => set({ checklistId: e.target.value, versionNumber: "" })}
-      />
-      <SelectField
-        label="Version"
-        placeholder="Any version"
-        value={query.versionNumber}
-        disabled={!checklist}
-        options={(checklist?.versions ?? []).map((v) => ({ value: String(v), label: `Version ${v}` }))}
-        onChange={(e) => set({ versionNumber: e.target.value })}
-      />
-      <SelectField
-        label="Department"
-        placeholder="Any department"
-        value={query.departmentId}
-        options={(choices?.departmentIds ?? []).map((id) => ({ value: id, label: departments.label(id) }))}
-        onChange={(e) => set({ departmentId: e.target.value })}
-      />
-      <SelectField
+      <FilterButton label="Checklist" summary={checklistName && (query.versionNumber ? `${checklistName}, version ${query.versionNumber}` : checklistName)}>
+        <SelectField
+          label="Checklist"
+          placeholder="Any checklist"
+          value={query.checklistId}
+          options={checklistOptions}
+          onChange={(e) => set({ checklistId: e.target.value, versionNumber: "" })}
+        />
+        <SelectField
+          label="Version"
+          placeholder="Any version"
+          value={query.versionNumber}
+          disabled={!checklist}
+          options={(checklist?.versions ?? []).map((v) => ({ value: String(v), label: `Version ${v}` }))}
+          onChange={(e) => set({ versionNumber: e.target.value })}
+        />
+      </FilterButton>
+      <FilterSelect
         label="Location"
         placeholder="Any location"
         value={query.locationId}
-        options={options(choices?.locations ?? [])}
+        options={locationOptions}
         onChange={(e) => set({ locationId: e.target.value })}
       />
-      <SelectField
-        label="Auditor"
-        placeholder="Anyone"
-        value={query.auditorId}
-        options={options(choices?.auditors ?? [])}
-        onChange={(e) => set({ auditorId: e.target.value })}
-      />
-      <SelectField
+      <FilterSelect
         label="Status"
         placeholder="Any status"
         value={query.status}
-        options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))}
+        options={statusOptions}
         onChange={(e) => set({ status: e.target.value as AuditQuery["status"] })}
       />
-      <TextField
-        label="Score from (%)"
-        type="number"
-        min={0}
-        max={100}
-        value={query.scoreMin}
-        onChange={(e) => set({ scoreMin: e.target.value })}
-      />
-      <TextField
-        label="Score up to (%)"
-        type="number"
-        min={0}
-        max={100}
-        value={query.scoreMax}
-        onChange={(e) => set({ scoreMax: e.target.value })}
-      />
-      <TextField label="Updated from" type="date" value={query.updatedFrom} onChange={(e) => set({ updatedFrom: e.target.value })} />
-      <TextField label="Updated up to" type="date" value={query.updatedTo} onChange={(e) => set({ updatedTo: e.target.value })} />
-      <Checkbox label="Archived" checked={query.archived} onChange={(e) => set({ archived: e.target.checked })} />
       <ColumnChooser
         columns={columns.map((c) => ({ key: c.key, label: c.header, locked: c.locked }))}
         visible={visible}
         onChange={setVisible}
       />
-      <Button variant="secondary" size="sm" disabled={exporting} onClick={() => void exportRows()}>
+      <Button variant="secondary" disabled={exporting} onClick={() => void exportRows()}>
         {exporting ? "Exporting" : "Export"}
       </Button>
-      {active.length ? (
-        <ul className="ga-audits-chips" aria-label="Active filters">
-          {active.map((chip) => (
-            <li key={chip.key}>
-              <Button variant="ghost" size="sm" aria-label={`Remove filter ${chip.label}`} onClick={() => removeChip(chip.key)}>
-                {chip.label} <span aria-hidden="true">x</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </FilterBar>
   );
 

@@ -35,7 +35,7 @@ export function MultiPick({
   const toggle = (id: string) => onChange(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]);
   return (
     <details className="an-pick">
-      <summary className="an-pick__summary">
+      <summary className="an-pick__summary" data-active={chosen.length ? "true" : undefined}>
         {label}: <span className="an-pick__value">{summary}</span>
       </summary>
       <fieldset className="an-pick__panel">

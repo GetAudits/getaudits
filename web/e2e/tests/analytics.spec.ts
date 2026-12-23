@@ -340,11 +340,12 @@ test("a home layout with two panels hidden and one moved is kept after signing i
     await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible(SLOW);
     return { context, page };
   };
-  const panels = (page: Page) => page.getByRole("heading", { level: 2 }).allTextContents();
+  // The panels' headings in the page content; the side menu has headings of its own (014 T5).
+  const panels = (page: Page) => page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
 
   const first = await open();
+  await expect.poll(() => panels(first.page), SLOW).toContain("Top failures");
   const defaults = await panels(first.page);
-  expect(defaults).toContain("Top failures");
   await first.page.getByRole("button", { name: "Customise" }).click();
   const dialog = first.page.getByRole("dialog", { name: "Customise home" });
   await dialog.getByRole("button", { name: "Hide Top failures" }).click();

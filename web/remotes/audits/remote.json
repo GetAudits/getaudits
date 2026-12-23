@@ -2,5 +2,7 @@
   "name": "audits",
   "label": "Audits",
   "path": "audits",
+  "group": "operate",
+  "icon": "clipboard",
   "requires": { "anyFeature": ["feat:audits"] }
 }
