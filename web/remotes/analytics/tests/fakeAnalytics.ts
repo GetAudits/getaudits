@@ -3,7 +3,7 @@ import type { ApiClient } from "@getaudits/host-contract";
 export type Call = { method: string; path: string; query: URLSearchParams; body: unknown };
 
 export const hex = (n: number) => n.toString(16).padStart(32, "0");
-const json = (status: number, body: unknown) =>
+export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 export const PANELS = [
@@ -41,6 +41,26 @@ export function homeModel(over: Record<string, unknown> = {}) {
     myActions: [
       { actionId: hex(30), number: "ACT-7", title: "Fix the door", status: "open", priority: "High", dueAt: "2027-01-01T00:00:00Z", overdue: true, locationName: "North" },
     ],
+    unavailable: [],
+    ...over,
+  };
+}
+
+/** 015 T3: the Brief, with one item in each list unless `over` says otherwise. */
+export function briefModel(over: Record<string, unknown> = {}) {
+  const home = homeModel();
+  return {
+    period: home.period,
+    previousPeriod: home.previousPeriod,
+    actions: { items: home.myActions, total: 1 },
+    drafts: {
+      items: [
+        { auditId: hex(40), reportNo: "AUD-000040", locationName: "North", checklistName: "Kitchen", timeZone: "Asia/Kolkata", startedAt: "2027-01-05T04:00:00Z", updatedAt: "2027-01-06T05:00:00Z", reopened: true },
+      ],
+      total: 1,
+    },
+    upcoming: { items: home.myUpcoming, total: 1 },
+    position: { averageScore: 82.5, previousAverage: 80, change: 2.5, completed: 10, attention: { locationId: hex(3), locationName: "North", averageScore: 60, audits: 2 } },
     unavailable: [],
     ...over,
   };
@@ -326,7 +346,7 @@ export function insightsAnswer(refreshed: boolean, refreshesLeft: number) {
   };
 }
 
-export function fakeAnalytics(options: { home?: () => Response; options?: Record<string, unknown>; refreshesLeft?: number } = {}) {
+export function fakeAnalytics(options: { home?: () => Response; brief?: () => Response; options?: Record<string, unknown>; refreshesLeft?: number } = {}) {
   const calls: Call[] = [];
   let health = healthModel(false);
   let layout = { visible: [...PANELS], hidden: [] as string[] };
@@ -335,6 +355,7 @@ export function fakeAnalytics(options: { home?: () => Response; options?: Record
   let settings: { includeInProgress: boolean; updatedAt: string | null; updatedBy: string | null } = { includeInProgress: false, updatedAt: null, updatedBy: null };
   function handle(c: Call): Response {
     if (c.method === "GET" && c.path === "/api/analytics/home") return options.home ? options.home() : json(200, homeModel());
+    if (c.method === "GET" && c.path === "/api/analytics/brief") return options.brief ? options.brief() : json(200, briefModel());
     if (c.method === "GET" && c.path === "/api/analytics/options") return json(200, { ...OPTIONS, ...(options.options ?? {}) });
     if (c.method === "GET" && c.path === "/api/analytics/layout") return json(200, { ...layout, available: PANELS });
     if (c.method === "PUT" && c.path === "/api/analytics/layout") {

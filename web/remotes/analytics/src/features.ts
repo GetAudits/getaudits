@@ -10,6 +10,9 @@ export const ANALYTICS = {
   full: "analytics:portal:archive",
 } as const;
 
+/** 015 T3: the Brief offers "Start an audit" only to users who may create audits. */
+export const AUDITS_CREATE = "audit:portal:create";
+
 export const REQUIRED_FEATURES: Record<string, string[]> = {
   "feat:analytics": Object.values(ANALYTICS),
 };
