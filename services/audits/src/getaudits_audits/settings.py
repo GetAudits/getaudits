@@ -15,3 +15,6 @@ class AuditsSettings(BaseServiceSettings):
     # 009 T15 (plan A10): the platform's internal function (AWS) or its local app (127.0.0.1).
     platform_function: str | None = None
     platform_invoke_url: str | None = None
+    # 019 T3 (plan A4): the forms internal function (AWS) or its local app, for picture links.
+    forms_function: str | None = None
+    forms_invoke_url: str | None = None

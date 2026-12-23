@@ -929,6 +929,18 @@ export type PersonSeenPage = {
 };
 
 /**
+ * PictureLinkOut
+ *
+ * A short-lived link to a question's reference picture (019 FR-019-04).
+ */
+export type PictureLinkOut = {
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
  * Position
  *
  * Where the device was, as it reported it (009 T15; FR-009-19).
@@ -1771,6 +1783,40 @@ export type CancelApiAuditsAuditsAuditIdCancelPostResponses = {
 };
 
 export type CancelApiAuditsAuditsAuditIdCancelPostResponse = CancelApiAuditsAuditsAuditIdCancelPostResponses[keyof CancelApiAuditsAuditsAuditIdCancelPostResponses];
+
+export type QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetData = {
+    body?: never;
+    path: {
+        /**
+         * Audit Id
+         */
+        audit_id: string;
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/audits/audits/{audit_id}/questions/{question_id}/picture';
+};
+
+export type QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetError = QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetErrors[keyof QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetErrors];
+
+export type QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PictureLinkOut;
+};
+
+export type QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetResponse = QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetResponses[keyof QuestionPictureApiAuditsAuditsAuditIdQuestionsQuestionIdPictureGetResponses];
 
 export type ReopenApiAuditsAuditsAuditIdReopenPostData = {
     body: ReasonIn;

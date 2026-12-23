@@ -1876,6 +1876,67 @@
         "title": "Picture",
         "type": "object"
       },
+      "PictureLinkOut": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "PictureLinkOut",
+        "type": "object"
+      },
+      "PictureUploadIn": {
+        "additionalProperties": false,
+        "properties": {
+          "contentType": {
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "fileName": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "size": {
+            "minimum": 1.0,
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType",
+          "size"
+        ],
+        "title": "PictureUploadIn",
+        "type": "object"
+      },
+      "PictureUploadOut": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "upload": {
+            "additionalProperties": true,
+            "title": "Upload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "upload"
+        ],
+        "title": "PictureUploadOut",
+        "type": "object"
+      },
       "ProblemOut": {
         "properties": {
           "code": {
@@ -3867,6 +3928,111 @@
         "summary": "Duplicate Checklist",
         "tags": [
           "checklists"
+        ]
+      }
+    },
+    "/api/forms/checklists/{checklist_id}/pictures": {
+      "post": {
+        "description": "A presigned upload for one picture of this checklist, checked before it is sent.",
+        "operationId": "picture_upload_api_forms_checklists__checklist_id__pictures_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checklist_id",
+            "required": true,
+            "schema": {
+              "title": "Checklist Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PictureUploadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureUploadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Picture Upload",
+        "tags": [
+          "pictures"
+        ]
+      }
+    },
+    "/api/forms/checklists/{checklist_id}/pictures/{picture_id}": {
+      "get": {
+        "description": "A short-lived link to show the picture in the builder.",
+        "operationId": "picture_read_api_forms_checklists__checklist_id__pictures__picture_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checklist_id",
+            "required": true,
+            "schema": {
+              "title": "Checklist Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "picture_id",
+            "required": true,
+            "schema": {
+              "title": "Picture Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Picture Read",
+        "tags": [
+          "pictures"
         ]
       }
     },
