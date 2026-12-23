@@ -409,3 +409,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 013 | [Deploy on Terraform: dev stage, CI/CD over OIDC, tenant provisioning](specs/features/013-terraform-deploy/spec.md) | Implement | Approved by merge | 001 |
 | 014 | [Design language: "The Private Ledger"](specs/features/014-design-language/spec.md) | Implement | Approved by merge | 001, 005 to 007, 012 |
 | 015 | [The Brief and the Statement](specs/features/015-brief-and-statement/spec.md) | Implement | Approved by merge | 005 to 007, 014 |
+| 016 | [Composed screens: header, Home and Brief](specs/features/016-composed-screens/spec.md) | Implement | Approved by merge | 007, 014, 015 |
