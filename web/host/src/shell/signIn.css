@@ -523,9 +523,10 @@
   }
 }
 
-/* Reduced motion: nothing moves; every part shows its finished state. */
+/* Reduced motion: nothing moves; every part shows its finished state. The busy button's spinner
+   keeps the kit's slowed turn, so a person can still see that sign-in is working. */
 @media (prefers-reduced-motion: reduce) {
-  .ga-signin *,
+  .ga-signin *:not(.ga-button__spinner),
   .ga-signin__panel::before,
   .ga-signin__panel::after {
     animation: none !important;

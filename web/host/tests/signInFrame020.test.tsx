@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { MemoryRouter } from "react-router";
@@ -58,5 +60,12 @@ describe("sign-in frame (020)", () => {
     renderAt("/login", "fake");
     const card = await screen.findByRole("region", { name: "Sign in to GetAudits" });
     expect(within(card).getByLabelText(/Test user subject/)).toBeTruthy();
+  });
+
+  it("stops its motion under reduced motion but keeps the busy spinner turning", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/shell/signIn.css"), "utf8");
+    const reduced = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reduced).toContain(".ga-signin *:not(.ga-button__spinner)");
+    expect(reduced).toMatch(/animation:\s*none\s*!important/);
   });
 });
