@@ -1,5 +1,5 @@
 // 018 T3: the analytics date range button, presets first, then custom dates.
-import { type DateRange } from "@getaudits/ui-kit";
+import { type DateRange } from "../src/filters/DateRangeField";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";

@@ -70,15 +70,11 @@ export { SidePanel } from "./layout/SidePanel";
 export type { SidePanelProps } from "./layout/SidePanel";
 export { PhoneFrame } from "./layout/PhoneFrame";
 export type { PhoneFrameProps } from "./layout/PhoneFrame";
-export { BarChart, DateRangeField, LineChart } from "./charts/charts";
+export { BarChart } from "./charts/charts";
 export type {
   BarChartProps,
   BarDatum,
   ChartValue,
-  DateRange,
-  DateRangeFieldProps,
-  LineChartProps,
-  LineSeries,
 } from "./charts/charts";
 export { Tabs, tabPanelProps } from "./navigation/Tabs";
 export type { TabItem, TabsProps } from "./navigation/Tabs";

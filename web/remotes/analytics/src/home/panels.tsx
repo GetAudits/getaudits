@@ -1,4 +1,5 @@
-import { BarChart, Card, DateTimeText, EmptyState, LineChart } from "@getaudits/ui-kit";
+import { BarChart, Card, DateTimeText, EmptyState } from "@getaudits/ui-kit";
+import { LineChart } from "../shared/LineChart";
 import { Stat } from "../shared/Stat";
 import type { ReactNode } from "react";
 import { Link } from "react-router";

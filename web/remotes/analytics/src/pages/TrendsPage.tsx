@@ -1,5 +1,6 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, Card, EmptyState, ErrorPanel, LineChart, SelectField, Spinner, tabPanelProps, Tabs, TextField } from "@getaudits/ui-kit";
+import { Button, Card, EmptyState, ErrorPanel, SelectField, Spinner, tabPanelProps, Tabs, TextField } from "@getaudits/ui-kit";
+import { LineChart } from "../shared/LineChart";
 import { useEffect, useState, type FormEvent } from "react";
 import { analyticsFetch } from "../api/client";
 import type { TrendsOut } from "../api/generated/analytics/types.gen";

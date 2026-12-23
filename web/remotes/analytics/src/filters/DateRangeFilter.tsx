@@ -1,4 +1,5 @@
-import { DateRangeField, FilterButton, type DateRange } from "@getaudits/ui-kit";
+import { FilterButton } from "@getaudits/ui-kit";
+import { DateRangeField, type DateRange } from "./DateRangeField";
 
 export type DateRangePreset = "today" | "7d" | "30d" | "quarter";
 
