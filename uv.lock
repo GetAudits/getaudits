@@ -571,7 +571,7 @@ dev = [
 
 [[package]]
 name = "getaudits-audits"
-version = "0.1.3"
+version = "0.1.4"
 source = { editable = "services/audits" }
 dependencies = [
     { name = "alembic" },
@@ -641,7 +641,7 @@ dev = [
 
 [[package]]
 name = "getaudits-forms"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "services/forms" }
 dependencies = [
     { name = "alembic" },
