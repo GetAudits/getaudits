@@ -72,6 +72,21 @@ class Option(_Model):
     na: bool = False
 
 
+class Picture(_Model):
+    """A reference picture shown with the question (019 FR-019-05, plan A3)."""
+
+    key: Annotated[str, StringConstraints(min_length=1, max_length=300)]
+    name: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    content_type: Literal["image/png", "image/jpeg", "image/webp"]
+
+
+class NotifyOnFail(_Model):
+    """Who is emailed when the question is answered with a failed answer (019 FR-019-06)."""
+
+    user_ids: Annotated[list[Id], Field(max_length=10)] = Field(default_factory=list)
+    role_ids: Annotated[list[Id], Field(max_length=5)] = Field(default_factory=list)
+
+
 class _Question(_Model):
     id: Id
     text: Annotated[str, StringConstraints(max_length=2000)] = ""
@@ -82,6 +97,10 @@ class _Question(_Model):
     ] = Field(default_factory=list)
     links: Annotated[list[Link], Field(max_length=5)] = Field(default_factory=list)
     condition: Condition | None = None
+    # 019 plan A1: defaults keep content saved before 019 as it was (AC-019-08).
+    enabled: bool = True
+    picture: Picture | None = None
+    tag_ids: Annotated[list[Id], Field(max_length=10)] = Field(default_factory=list)
 
 
 class DateTimeQuestion(_Question):
@@ -134,6 +153,8 @@ class SliderQuestion(_Question):
 
 class _ChoiceQuestion(_Question):
     options: Annotated[list[Option], Field(max_length=MAX_OPTIONS)] = Field(default_factory=list)
+    notify_on_fail: NotifyOnFail = Field(default_factory=NotifyOnFail)
+    action_required: bool = False
 
 
 IncidentRole = Literal["category", "severity", "classification"]
@@ -344,11 +365,62 @@ def move_problems(content: Content) -> list[Problem]:
     return [p for p in _condition_problems(content) if p.code == "condition_not_earlier"]
 
 
+def without_disabled(content: Content) -> Content:
+    """The version that is published: the draft minus disabled questions (019 plan A2).
+    Pages, sections and subsections stay, even when every question in them is off."""
+
+    def keep(container: Subsection) -> dict:
+        return {"questions": [q for q in container.questions if q.enabled]}
+
+    pages = [
+        page.model_copy(
+            update={
+                "sections": [
+                    section.model_copy(
+                        update={
+                            **keep(section),
+                            "subsections": [
+                                sub.model_copy(update=keep(sub)) for sub in section.subsections
+                            ],
+                        }
+                    )
+                    for section in page.sections
+                ]
+            }
+        )
+        for page in content.pages
+    ]
+    return content.model_copy(update={"pages": pages})
+
+
+def _quoted(q: Question) -> str:
+    return f'"{q.text.strip() or "Untitled question"}"'
+
+
+def _disabled_condition_problems(content: Content) -> list[Problem]:
+    """An enabled question may not depend on a disabled one (FR-019-02, AC-019-02)."""
+    off = {p.question.id: p.question for p in walk(content) if not p.question.enabled}
+    out = []
+    for placed in walk(content):
+        cond = placed.question.condition
+        if placed.question.enabled and cond is not None and cond.question_id in off:
+            message = (
+                f"{_quoted(placed.question)} shows only after {_quoted(off[cond.question_id])},"
+                " which is turned off"
+            )
+            out.append(_problem("condition_on_disabled", message, placed))
+    return out
+
+
 def validate_for_publish(content: Content) -> list[Problem]:
     out: list[Problem] = []
     ids = list(_all_ids(content))
     if len(set(ids)) != len(ids):
         out.append(_problem("duplicate_id", "Two items share an id"))
+    on_disabled = _disabled_condition_problems(content)
+    out.extend(on_disabled)
+    named = {p.question_id for p in on_disabled}
+    content = without_disabled(content)  # what is published is what is checked
     placed = list(walk(content))
     if not placed:
         out.append(_problem("no_questions", "Add at least one question"))
@@ -360,7 +432,7 @@ def validate_for_publish(content: Content) -> list[Problem]:
             out.extend(_choice_problems(q, content.scoring, at))  # type: ignore[arg-type]
         if not _range_ok(q):
             out.append(_problem("bad_range", "Check the minimum, maximum, step and default", at))
-    out.extend(_condition_problems(content))
+    out.extend(p for p in _condition_problems(content) if p.question_id not in named)
     if content.kind == "incident" and not any(
         incident_role(p.question) == "category" for p in placed
     ):

@@ -466,6 +466,11 @@
             "title": "Defaultcomments",
             "type": "array"
           },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
           "help": {
             "default": "",
             "maxLength": 1000,
@@ -495,10 +500,29 @@
             "title": "Mode",
             "type": "string"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "required": {
             "default": false,
             "title": "Required",
             "type": "boolean"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -590,6 +614,11 @@
       "DropdownQuestion": {
         "additionalProperties": false,
         "properties": {
+          "actionRequired": {
+            "default": false,
+            "title": "Actionrequired",
+            "type": "boolean"
+          },
           "condition": {
             "anyOf": [
               {
@@ -608,6 +637,11 @@
             "maxItems": 20,
             "title": "Defaultcomments",
             "type": "array"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
           },
           "help": {
             "default": "",
@@ -644,6 +678,9 @@
             "title": "Links",
             "type": "array"
           },
+          "notifyOnFail": {
+            "$ref": "#/components/schemas/NotifyOnFail"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/Option"
@@ -652,10 +689,29 @@
             "title": "Options",
             "type": "array"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "required": {
             "default": false,
             "title": "Required",
             "type": "boolean"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -698,6 +754,11 @@
             "title": "Defaultcomments",
             "type": "array"
           },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
           "help": {
             "default": "",
             "maxLength": 1000,
@@ -717,6 +778,16 @@
             "title": "Links",
             "type": "array"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "placeholder": {
             "default": "",
             "maxLength": 200,
@@ -727,6 +798,15 @@
             "default": false,
             "title": "Required",
             "type": "boolean"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -1128,6 +1208,11 @@
       "MultipleChoiceQuestion": {
         "additionalProperties": false,
         "properties": {
+          "actionRequired": {
+            "default": false,
+            "title": "Actionrequired",
+            "type": "boolean"
+          },
           "condition": {
             "anyOf": [
               {
@@ -1146,6 +1231,11 @@
             "maxItems": 20,
             "title": "Defaultcomments",
             "type": "array"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
           },
           "help": {
             "default": "",
@@ -1186,6 +1276,9 @@
             "title": "Minselections",
             "type": "integer"
           },
+          "notifyOnFail": {
+            "$ref": "#/components/schemas/NotifyOnFail"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/Option"
@@ -1194,10 +1287,29 @@
             "title": "Options",
             "type": "array"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "required": {
             "default": false,
             "title": "Required",
             "type": "boolean"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -1216,6 +1328,32 @@
           "type"
         ],
         "title": "MultipleChoiceQuestion",
+        "type": "object"
+      },
+      "NotifyOnFail": {
+        "additionalProperties": false,
+        "description": "Who is emailed when the question is answered with a failed answer (019 FR-019-06).",
+        "properties": {
+          "roleIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Roleids",
+            "type": "array"
+          },
+          "userIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Userids",
+            "type": "array"
+          }
+        },
+        "title": "NotifyOnFail",
         "type": "object"
       },
       "NumberQuestion": {
@@ -1250,6 +1388,11 @@
             "maxItems": 20,
             "title": "Defaultcomments",
             "type": "array"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
           },
           "format": {
             "default": "decimal",
@@ -1303,10 +1446,29 @@
             ],
             "title": "Min"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "required": {
             "default": false,
             "title": "Required",
             "type": "boolean"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -1607,6 +1769,11 @@
             "title": "Defaultcomments",
             "type": "array"
           },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
           "help": {
             "default": "",
             "maxLength": 1000,
@@ -1626,6 +1793,16 @@
             "title": "Links",
             "type": "array"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "placeholder": {
             "default": "",
             "maxLength": 200,
@@ -1636,6 +1813,15 @@
             "default": false,
             "title": "Required",
             "type": "boolean"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -1654,6 +1840,40 @@
           "type"
         ],
         "title": "PhoneQuestion",
+        "type": "object"
+      },
+      "Picture": {
+        "additionalProperties": false,
+        "description": "A reference picture shown with the question (019 FR-019-05, plan A3).",
+        "properties": {
+          "contentType": {
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "contentType"
+        ],
+        "title": "Picture",
         "type": "object"
       },
       "ProblemOut": {
@@ -1828,6 +2048,11 @@
             "title": "Defaultcomments",
             "type": "array"
           },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
           "help": {
             "default": "",
             "maxLength": 1000,
@@ -1856,6 +2081,16 @@
             "title": "Links",
             "type": "array"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "required": {
             "default": false,
             "title": "Required",
@@ -1882,6 +2117,15 @@
             ],
             "title": "Style",
             "type": "string"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -2274,6 +2518,11 @@
       "SingleChoiceQuestion": {
         "additionalProperties": false,
         "properties": {
+          "actionRequired": {
+            "default": false,
+            "title": "Actionrequired",
+            "type": "boolean"
+          },
           "condition": {
             "anyOf": [
               {
@@ -2301,6 +2550,11 @@
             ],
             "title": "Display",
             "type": "string"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
           },
           "help": {
             "default": "",
@@ -2337,6 +2591,9 @@
             "title": "Links",
             "type": "array"
           },
+          "notifyOnFail": {
+            "$ref": "#/components/schemas/NotifyOnFail"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/Option"
@@ -2345,10 +2602,29 @@
             "title": "Options",
             "type": "array"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "required": {
             "default": false,
             "title": "Required",
             "type": "boolean"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -2402,6 +2678,11 @@
             "title": "Defaultcomments",
             "type": "array"
           },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
           "help": {
             "default": "",
             "maxLength": 1000,
@@ -2431,6 +2712,16 @@
             "title": "Min",
             "type": "number"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "required": {
             "default": false,
             "title": "Required",
@@ -2440,6 +2731,15 @@
             "default": 1,
             "title": "Step",
             "type": "number"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
@@ -2693,6 +2993,11 @@
             "title": "Defaulttext",
             "type": "string"
           },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
           "format": {
             "default": "short",
             "enum": [
@@ -2728,10 +3033,29 @@
             "title": "Maxlength",
             "type": "integer"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Picture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "required": {
             "default": false,
             "title": "Required",
             "type": "boolean"
+          },
+          "tagIds": {
+            "items": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Tagids",
+            "type": "array"
           },
           "text": {
             "default": "",
