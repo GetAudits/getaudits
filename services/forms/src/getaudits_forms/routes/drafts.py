@@ -7,7 +7,13 @@ again (plan A7; the database trigger enforces it).
 
 from fastapi import APIRouter, BackgroundTasks, Path, Request
 from getaudits_shared.activity import write_activity
-from getaudits_shared.checklist import Content, Problem, move_problems, validate_for_publish
+from getaudits_shared.checklist import (
+    Content,
+    Problem,
+    move_problems,
+    validate_for_publish,
+    without_disabled,
+)
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 
@@ -184,7 +190,8 @@ async def publish_checklist(
     draft = await repo.get_version(ctx.cur, row["draft_version_id"])
     if body.revision is not None and body.revision != draft["revision"]:
         raise ApiError(409, "stale_draft", STALE)
-    problems = validate_for_publish(Content.model_validate(draft["content"]))
+    content = Content.model_validate(draft["content"])
+    problems = validate_for_publish(content)
     if problems:
         raise ApiError(
             422,
@@ -199,13 +206,20 @@ async def publish_checklist(
     )
     first = not (await ctx.cur.fetchone())["any"] and row["published_version_id"] is None
     number = await repo.next_number(ctx.cur, cid)
+    # 019 plan A2: the version leaves out disabled questions; the draft keeps them.
+    published = without_disabled(content)
+    kept_draft = None
+    if published != content:
+        await repo.save_draft(ctx.cur, draft["id"], published)
+        kept_draft = new_id()
+        await repo.insert_draft(ctx.cur, ctx.tenant_id, cid, kept_draft, content)
     await repo.publish_version(ctx.cur, draft["id"], number, ctx.user_id, ctx.grant.user_name)
     await repo.clear_ai_drafted(ctx.cur, cid)
     await repo.set_versions(
         ctx.cur,
         cid,
         ctx.user_id,
-        draft_version_id=None,
+        draft_version_id=kept_draft,
         published_version_id=draft["id"],
         in_use=True,
     )

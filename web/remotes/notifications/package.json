@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-notifications",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "private": true,
   "type": "module",
   "description": "Notifications remote: everyone's in-app notifications and preferences; for administrators, system and custom notifications, email templates with preview, distribution rules, channels, the delivery log with CSV export and broadcasts. Talks to the notifications service, and to the platform and forms services for names, through the host API client.",

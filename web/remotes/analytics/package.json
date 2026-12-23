@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-analytics",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "private": true,
   "type": "module",
   "description": "Analytics remote: the home page with its panels and layout, and the analytics pages, with one filter bar kept in the page address. Talks only to the analytics service (including its /options endpoint for the filter lists), through the host API client.",

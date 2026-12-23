@@ -12,6 +12,9 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "type": "datetime",
         "mode": "datetime"
       }
@@ -28,7 +31,15 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "options": [],
+        "notifyOnFail": {
+          "userIds": [],
+          "roleIds": []
+        },
+        "actionRequired": false,
         "type": "dropdown",
         "incidentRole": null
       }
@@ -45,6 +56,9 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "type": "email",
         "placeholder": ""
       }
@@ -61,7 +75,15 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "options": [],
+        "notifyOnFail": {
+          "userIds": [],
+          "roleIds": []
+        },
+        "actionRequired": false,
         "type": "multiple-choice",
         "minSelections": 0,
         "maxSelections": null
@@ -79,6 +101,9 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "type": "number",
         "format": "decimal",
         "unit": "",
@@ -99,6 +124,9 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "type": "phone",
         "placeholder": "",
         "countryCode": null
@@ -116,6 +144,9 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "type": "rating",
         "style": "stars",
         "scale": 5,
@@ -134,6 +165,9 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "type": "slider",
         "min": 0.0,
         "max": 100.0,
@@ -154,6 +188,9 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "type": "text",
         "format": "short",
         "defaultText": "",
@@ -172,7 +209,15 @@
         "required": false,
         "defaultComments": [],
         "links": [],
+        "enabled": true,
+        "picture": null,
+        "tagIds": [],
         "options": [],
+        "notifyOnFail": {
+          "userIds": [],
+          "roleIds": []
+        },
+        "actionRequired": false,
         "type": "single-choice",
         "display": "button",
         "incidentRole": null

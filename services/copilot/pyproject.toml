@@ -1,6 +1,6 @@
 [project]
 name = "getaudits-copilot"
-version = "0.1.0"
+version = "0.1.1"
 description = "GetAudits copilot service: AI settings, drafts, Copilot answers and insights on Amazon Bedrock (feature 010)."
 requires-python = ">=3.12"
 dependencies = [
