@@ -1,5 +1,6 @@
 import { useHost } from "@getaudits/host-contract";
-import { DataTable, EmptyState, ErrorPanel, Stat, type Column } from "@getaudits/ui-kit";
+import { DataTable, EmptyState, ErrorPanel, type Column } from "@getaudits/ui-kit";
+import { Stat } from "../shared/Stat";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
 import type { PageQuestionRow, QuestionRow, SummaryOut } from "../api/generated/analytics/types.gen";
@@ -24,7 +25,7 @@ function DashboardFigures() {
   const t = result.data?.total;
   if (!t) return null;
   return (
-    <div className="ga-stats">
+    <div className="an-stats">
       <Stat label="Audits completed" value={t.completed} />
       <Stat label="Average score" value={pct(t.averageScore)} score={t.averageScore ?? null} />
       <Stat label="Failed answers" value={t.failedAnswers} />

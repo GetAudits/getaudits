@@ -781,11 +781,6 @@
   opacity: 0.6;
 }
 
-.ga-icon-button {
-  min-width: var(--ga-control-height);
-  padding: 0;
-}
-
 .ga-button__spinner {
   display: inline-block;
   width: 1em;
@@ -1125,37 +1120,6 @@
   position: relative;
 }
 
-/* Date range presets (018): a row of quiet choices above the custom dates. */
-.ga-date-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-2);
-  margin-bottom: var(--ga-space-4);
-}
-
-.ga-date-presets__item {
-  min-height: 2rem;
-  padding: 0 var(--ga-space-3);
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius-full);
-  background: var(--ga-color-surface);
-  color: var(--ga-color-text);
-  font: inherit;
-  font-size: var(--ga-font-size-sm);
-  cursor: pointer;
-}
-
-.ga-date-presets__item:hover {
-  border-color: var(--ga-color-border-strong);
-}
-
-.ga-date-presets__item[aria-pressed="true"] {
-  border-color: var(--ga-color-accent);
-  background: var(--ga-color-selected-bg);
-  color: var(--ga-color-selected-text);
-  font-weight: 600;
-}
-
 /* Phone filters (018): every filter in one sheet; each opens in place, not as a popover. */
 .ga-filter-bar__sheet {
   display: grid;
@@ -1177,7 +1141,6 @@
 .ga-filter-bar--phone .ga-filter-chips__list {
   flex-wrap: nowrap;
   overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .ga-filter-bar--phone .ga-filter-chip {
@@ -1185,27 +1148,15 @@
 }
 
 /* Page header More menu (018). */
-.ga-more-menu {
-  position: relative;
-}
-
-.ga-more-menu__trigger {
-  gap: var(--ga-space-2);
-}
-
 .ga-more-menu__list {
-  position: absolute;
-  inset-inline-end: 0;
-  top: calc(100% + var(--ga-space-1));
-  z-index: 20;
   min-width: 12rem;
   margin: 0;
-  padding: var(--ga-space-1);
+  padding: 0;
   list-style: none;
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius);
-  background: var(--ga-color-surface);
-  box-shadow: var(--ga-shadow-overlay);
+}
+
+.ga-more-menu__item:disabled {
+  color: var(--ga-color-text-muted);
 }
 
 .ga-more-menu__item {
@@ -1227,10 +1178,6 @@
   color: var(--ga-color-selected-text);
 }
 
-.ga-more-menu__item:disabled {
-  color: var(--ga-color-text-muted);
-  cursor: not-allowed;
-}
 
 .ga-filter-button__trigger {
   display: inline-flex;
@@ -1727,51 +1674,6 @@
   margin-top: var(--ga-space-3);
 }
 
-/* Figure tiles (016 FR-016-05): a row of Stat tiles that wraps on narrow screens. */
-.ga-stats {
-  display: grid;
-  gap: var(--ga-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  margin-bottom: var(--ga-space-5);
-}
-
-.ga-stat {
-  background: var(--ga-color-surface-raised);
-  border-radius: var(--ga-radius-lg);
-  box-shadow: var(--ga-shadow-raised);
-  padding: var(--ga-space-4) var(--ga-space-5);
-  display: grid;
-  gap: var(--ga-space-1);
-  align-content: start;
-}
-
-.ga-stat__label {
-  margin: 0;
-  color: var(--ga-color-text-muted);
-  font-size: var(--ga-font-size-sm);
-}
-
-.ga-stat__body {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ga-space-3);
-}
-
-.ga-stat__value {
-  margin: 0;
-  font-family: var(--ga-font-family-display);
-  font-size: var(--ga-font-size-xl);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.ga-stat__change {
-  margin: 0;
-  color: var(--ga-color-text-muted);
-  font-size: var(--ga-font-size-sm);
-}
-
 .ga-card__list {
   list-style: none;
   margin: 0;
@@ -2154,9 +2056,6 @@
   padding: var(--ga-space-1) var(--ga-space-2);
   border-bottom: 1px solid var(--ga-color-border);
   text-align: left;
-}
-.ga-sparkline svg {
-  vertical-align: middle;
 }
 .ga-date-range {
   border: 0;

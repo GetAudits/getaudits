@@ -1,5 +1,6 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { DateTimeText, ErrorPanel, Instrument, Skeleton, Stat } from "@getaudits/ui-kit";
+import { DateTimeText, ErrorPanel, Instrument, Skeleton } from "@getaudits/ui-kit";
+import { Stat } from "../shared/Stat";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -174,7 +175,7 @@ function NeedsYou({ brief, canStart }: { brief: BriefOut; canStart: boolean }) {
 function BriefFigures({ brief }: { brief: BriefOut }) {
   const { actions, drafts, upcoming, position } = brief;
   return (
-    <div className="ga-stats an-brief__figures">
+    <div className="an-stats an-brief__figures">
       {actions ? <Stat label="Your actions" value={actions.total} /> : null}
       {drafts ? <Stat label="Audits to finish" value={drafts.total} /> : null}
       {upcoming ? <Stat label="Audits due" value={upcoming.total} /> : null}

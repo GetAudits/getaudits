@@ -1,4 +1,5 @@
-import { BarChart, Card, DateTimeText, EmptyState, LineChart, Stat } from "@getaudits/ui-kit";
+import { BarChart, Card, DateTimeText, EmptyState, LineChart } from "@getaudits/ui-kit";
+import { Stat } from "../shared/Stat";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { HomeOut } from "../api/generated/analytics/types.gen";
@@ -62,7 +63,7 @@ export function HomeFigures({ home }: { home: HomeOut }) {
   const { current, completedChange } = home.auditsSummary;
   const s = home.scoreSummary;
   return (
-    <div className="ga-stats">
+    <div className="an-stats">
       <Stat label="Audits completed" value={current.completed} change={percentChange(completedChange)} />
       <Stat label="Average score" value={pct(s.averageScore)} change={change(s.change, "points")} score={s.averageScore ?? null} />
       <Stat label="In progress" value={current.inProgress} />

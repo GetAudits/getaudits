@@ -17,8 +17,8 @@ export type {
   SidebarProps,
 } from "./layout/AppShell";
 
-export { Button, IconButton } from "./forms/Button";
-export type { ButtonProps, ButtonVariant, IconButtonProps } from "./forms/Button";
+export { Button } from "./forms/Button";
+export type { ButtonProps, ButtonVariant } from "./forms/Button";
 export { TextField, TextArea, SelectField } from "./forms/inputs";
 export type { SelectFieldProps, SelectOption, TextAreaProps, TextFieldProps } from "./forms/inputs";
 export { Checkbox } from "./forms/Checkbox";
@@ -38,8 +38,6 @@ export type { ToastApi, ToastInput, ToastProviderProps, ToastTone } from "./over
 
 export { DataTable } from "./data/DataTable";
 export { Instrument, scoreFigure } from "./data/Instrument";
-export { Stat } from "./data/Stat";
-export type { StatProps } from "./data/Stat";
 export { Card } from "./layout/Card";
 export type { CardProps } from "./layout/Card";
 export type { InstrumentProps } from "./data/Instrument";
@@ -48,9 +46,6 @@ export { DEFAULT_PAGE_SIZES, Pagination, totalPages } from "./data/Pagination";
 export type { PaginationProps } from "./data/Pagination";
 export { choiceLabel, FilterBar, FilterButton, FilterChips, FilterSelect, rangeLabel } from "./data/FilterBar";
 export type { FilterBarProps, FilterButtonProps, FilterChip, FilterChipsProps, FilterSelectProps } from "./data/FilterBar";
-export { DateRangeFilter, presetRange } from "./data/DateRangeFilter";
-export type { DateRangeFilterProps, DateRangePreset } from "./data/DateRangeFilter";
-export { NARROW_QUERY, useMediaQuery } from "./layout/useMediaQuery";
 export { SearchBox } from "./data/SearchBox";
 export type { SearchBoxProps } from "./data/SearchBox";
 export { DateTimeText, dateFormat, formatDate, formatInZone, setDateFormat } from "./data/DateTimeText";
@@ -75,7 +70,7 @@ export { SidePanel } from "./layout/SidePanel";
 export type { SidePanelProps } from "./layout/SidePanel";
 export { PhoneFrame } from "./layout/PhoneFrame";
 export type { PhoneFrameProps } from "./layout/PhoneFrame";
-export { BarChart, DateRangeField, LineChart, Sparkline } from "./charts/charts";
+export { BarChart, DateRangeField, LineChart } from "./charts/charts";
 export type {
   BarChartProps,
   BarDatum,
@@ -84,7 +79,6 @@ export type {
   DateRangeFieldProps,
   LineChartProps,
   LineSeries,
-  SparklineProps,
 } from "./charts/charts";
 export { Tabs, tabPanelProps } from "./navigation/Tabs";
 export type { TabItem, TabsProps } from "./navigation/Tabs";

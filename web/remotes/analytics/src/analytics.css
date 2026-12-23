@@ -354,3 +354,75 @@
   color: var(--ga-color-text-muted);
   font-size: var(--ga-font-size-sm);
 }
+
+/* Date range presets (018 T3): a row of quiet choices above the custom dates. */
+.ga-date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+  margin-bottom: var(--ga-space-4);
+}
+
+.ga-date-presets__item[aria-pressed="true"] {
+  border-color: var(--ga-color-accent);
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
+  font-weight: 600;
+}
+
+.ga-date-presets__item {
+  min-height: 2rem;
+  padding: 0 var(--ga-space-3);
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius-full);
+  background: var(--ga-color-surface);
+  color: var(--ga-color-text);
+  font: inherit;
+  font-size: var(--ga-font-size-sm);
+  cursor: pointer;
+}
+
+/* Figure tiles (016 FR-016-05; from the kit in 018): a row of Stat tiles that wraps on narrow screens. */
+.an-stats {
+  display: grid;
+  gap: var(--ga-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-bottom: var(--ga-space-5);
+}
+
+.an-stat {
+  background: var(--ga-color-surface-raised);
+  border-radius: var(--ga-radius-lg);
+  box-shadow: var(--ga-shadow-raised);
+  padding: var(--ga-space-4) var(--ga-space-5);
+  display: grid;
+  gap: var(--ga-space-1);
+  align-content: start;
+}
+
+.an-stat__label {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.an-stat__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-3);
+}
+
+.an-stat__value {
+  margin: 0;
+  font-family: var(--ga-font-family-display);
+  font-size: var(--ga-font-size-xl);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.an-stat__change {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}

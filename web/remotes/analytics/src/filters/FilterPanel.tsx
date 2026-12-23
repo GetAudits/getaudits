@@ -1,4 +1,5 @@
-import { Button, Checkbox, DateRangeFilter, ErrorPanel, FilterBar, FilterButton, SelectField, type FilterChip } from "@getaudits/ui-kit";
+import { Button, Checkbox, ErrorPanel, FilterBar, FilterButton, SelectField, type FilterChip } from "@getaudits/ui-kit";
+import { DateRangeFilter } from "./DateRangeFilter";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Options } from "../api/generated/analytics/types.gen";
 import { defaultFilters, isIsoDate, MAX_DAYS, type Filters, type ListKey } from "./filters";

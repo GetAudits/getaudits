@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { BarChart, DateRangeField, LineChart, Sparkline } from "../src";
+import { BarChart, DateRangeField, LineChart } from "../src";
 import { expectNoAxeViolations } from "./a11y";
 
 // 007 T16 (plan A17; BR-007-07, AC-007-11): every chart shows the same numbers as text.
@@ -135,20 +135,6 @@ describe("LineChart", () => {
     render(<LineChart title="Score" labels={labels} series={[{ name: "Score", points: [80, null, 95] }]} />);
     const d = screen.getByRole("figure").querySelector("path.ga-line")?.getAttribute("d") ?? "";
     expect(d.match(/M/g)).toHaveLength(2);
-  });
-});
-
-describe("Sparkline", () => {
-  it("is described in words and its drawing is hidden from screen readers", async () => {
-    const { container } = render(<Sparkline label="Score, last 8 weeks" values={[70, 72, null, 90]} />);
-    expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
-    expect(screen.getByText("Score, last 8 weeks: from 70 to 90, lowest 70, highest 90")).toBeTruthy();
-    await expectNoAxeViolations(container);
-  });
-
-  it("handles no values", () => {
-    render(<Sparkline label="Score" values={[null]} />);
-    expect(screen.getByText("Score: no data")).toBeTruthy();
   });
 });
 

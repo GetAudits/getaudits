@@ -66,7 +66,7 @@ describe("analytics pages", () => {
     const completed = await screen.findByRole("group", { name: "Audits completed" });
     expect(within(completed).getByText("5")).toBeTruthy();
     const score = screen.getByRole("group", { name: "Average score" });
-    expect(score.querySelector(".ga-stat__value")?.textContent).toBe("81%");
+    expect(score.querySelector(".an-stat__value")?.textContent).toBe("81%");
     expect(screen.getByRole("group", { name: "Failed answers" })).toBeTruthy();
     expect(last(fake, "/api/analytics/summary")?.query.get("checklist")).toBe(hex(1));
   });

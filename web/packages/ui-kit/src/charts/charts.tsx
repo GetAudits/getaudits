@@ -234,43 +234,6 @@ export function LineChart({
   );
 }
 
-export type SparklineProps = {
-  /** Read with the numbers, for example "Score, last 8 weeks". */
-  label: string;
-  values: ChartValue[];
-  format?: (value: number) => string;
-};
-
-export function Sparkline({ label, values, format = plain }: SparklineProps) {
-  const known = values.filter((v): v is number => v !== null && !Number.isNaN(v));
-  const first = known[0];
-  const last = known[known.length - 1];
-  const summary =
-    first !== undefined && last !== undefined
-      ? `${label}: from ${format(first)} to ${format(last)}, lowest ${format(
-          Math.min(...known),
-        )}, highest ${format(Math.max(...known))}`
-      : `${label}: no data`;
-  const w = 80;
-  const h = 20;
-  const lo = Math.min(...known, 0);
-  const hi = Math.max(lo + 1, ...known);
-  const step = values.length > 1 ? w / (values.length - 1) : 0;
-  const d = linePath(
-    values,
-    (i) => i * step,
-    (v) => h - 2 - ((v - lo) / (hi - lo)) * (h - 4),
-  );
-  return (
-    <span className="ga-sparkline">
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
-        <path className="ga-line ga-line--0" d={d} fill="none" />
-      </svg>
-      <span className="ga-visually-hidden">{summary}</span>
-    </span>
-  );
-}
-
 export type DateRange = { from: string; to: string };
 
 export type DateRangeFieldProps = DateRange & {

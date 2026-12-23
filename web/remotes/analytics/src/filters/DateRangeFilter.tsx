@@ -1,5 +1,4 @@
-import { DateRangeField, type DateRange } from "../charts/charts";
-import { FilterButton } from "./FilterBar";
+import { DateRangeField, FilterButton, type DateRange } from "@getaudits/ui-kit";
 
 export type DateRangePreset = "today" | "7d" | "30d" | "quarter";
 
@@ -49,7 +48,8 @@ export type DateRangeFilterProps = DateRange & {
 };
 
 /**
- * The toolbar's date range button (screen standards 2): presets first, then a custom From and To.
+ * The analytics toolbar's date range button (screen standards 2; 018 T3), kept in this module
+ * because only analytics filters by date, so the host does not carry it for every page: presets first, then a custom From and To.
  * Its button names the preset in use, or the two dates when none matches.
  */
 export function DateRangeFilter({ label, from, to, onChange, maxDays, today, align, onClose }: DateRangeFilterProps) {

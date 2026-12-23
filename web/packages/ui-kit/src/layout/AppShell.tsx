@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
+import { FilterButton } from "../data/FilterBar";
 import { Icon } from "../states/Icon";
 import { BrandMark, Copyright } from "./Brand";
 
@@ -300,64 +301,32 @@ export type PageHeaderProps = {
   more?: PageAction[];
 };
 
-/** The header's More menu: a disclosure of buttons; Escape or a choice closes it and focus returns. */
+/** The header's More menu: the kit's filter button as a menu of buttons; a choice closes it. */
 function MoreMenu({ items }: { items: PageAction[] }) {
-  const [open, setOpen] = useState(false);
-  const listId = useId();
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const close = () => {
-    setOpen(false);
-    button.current?.focus();
-  };
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
   return (
-    <div
-      ref={root}
-      className="ga-more-menu"
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
-          e.stopPropagation();
-          close();
+    <div className="ga-more-menu">
+      <FilterButton
+        label="More"
+        buttonLabel="More actions"
+        align="end"
+        done={false}
+        content={
+          <>
+            More
+            <span className="ga-filter-button__caret" aria-hidden="true" />
+          </>
         }
-      }}
-    >
-      <button
-        ref={button}
-        type="button"
-        className="ga-button ga-button--secondary ga-button--md ga-more-menu__trigger"
-        aria-label="More actions"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen((v) => !v)}
       >
-        More
-        <span className="ga-filter-button__caret" aria-hidden="true" />
-      </button>
-      <ul id={listId} className="ga-more-menu__list" hidden={!open}>
-        {items.map((item) => (
-          <li key={item.label}>
-            <button
-              type="button"
-              className="ga-more-menu__item"
-              disabled={item.disabled}
-              onClick={() => {
-                item.onSelect();
-                close();
-              }}
-            >
-              {item.label}
-            </button>
-          </li>
-        ))}
-      </ul>
+        <ul className="ga-more-menu__list">
+          {items.map((item) => (
+            <li key={item.label}>
+              <button type="button" className="ga-more-menu__item" data-close disabled={item.disabled} onClick={item.onSelect}>
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </FilterButton>
     </div>
   );
 }

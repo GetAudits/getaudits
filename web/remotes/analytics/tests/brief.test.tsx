@@ -118,9 +118,9 @@ describe("composed Brief (016 T5)", () => {
   it("shows a figure tile for each list with its full total, and the average score", async () => {
     setup(briefModel({ actions: { items: [], total: 0 }, drafts: { items: [], total: 0 }, upcoming: { items: [], total: 57 } }));
     const tile = async (name: string) => screen.findByRole("group", { name });
-    expect((await tile("Your actions")).querySelector(".ga-stat__value")?.textContent).toBe("0");
-    expect((await tile("Audits to finish")).querySelector(".ga-stat__value")?.textContent).toBe("0");
-    expect((await tile("Audits due")).querySelector(".ga-stat__value")?.textContent).toBe("57");
+    expect((await tile("Your actions")).querySelector(".an-stat__value")?.textContent).toBe("0");
+    expect((await tile("Audits to finish")).querySelector(".an-stat__value")?.textContent).toBe("0");
+    expect((await tile("Audits due")).querySelector(".an-stat__value")?.textContent).toBe("57");
     expect((await tile("Average score")).querySelector(".ga-instrument")).toBeTruthy();
   });
 

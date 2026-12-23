@@ -151,8 +151,8 @@ describe("composed home (016 T4)", () => {
   it("leads with four figure tiles and puts each panel's link in its header", async () => {
     const { view } = setup();
     await screen.findByRole("heading", { level: 2, name: "Top failures" });
-    const tiles = screen.getAllByRole("group").filter((g) => g.classList.contains("ga-stat"));
-    expect(tiles.map((t) => t.querySelector(".ga-stat__label")?.textContent)).toEqual([
+    const tiles = screen.getAllByRole("group").filter((g) => g.classList.contains("an-stat"));
+    expect(tiles.map((t) => t.querySelector(".an-stat__label")?.textContent)).toEqual([
       "Audits completed",
       "Average score",
       "In progress",
@@ -160,7 +160,7 @@ describe("composed home (016 T4)", () => {
     ]);
     expect(within(tiles[0]!).getByText("10")).toBeTruthy();
     expect(within(tiles[0]!).getByText("+2% against the previous period")).toBeTruthy();
-    expect(tiles[1]!.querySelector(".ga-stat__value")?.textContent).toBe("82.5%");
+    expect(tiles[1]!.querySelector(".an-stat__value")?.textContent).toBe("82.5%");
     expect(within(tiles[1]!).getByText("+2.5 points")).toBeTruthy();
     expect(tiles[1]!.querySelector(".ga-instrument")).toBeTruthy();
     const trend = screen.getByRole("region", { name: "Score trend" });
