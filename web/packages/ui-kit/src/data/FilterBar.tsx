@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../forms/Button";
 import { SelectField, type SelectFieldProps } from "../forms/inputs";
 import { SidePanel } from "../layout/SidePanel";
+import { NARROW_QUERY, useMediaQuery } from "../layout/useMediaQuery";
+import { Dialog } from "../overlays/Dialog";
 
 /** One applied filter, shown as a removable chip. */
 export type FilterChip = {
@@ -29,6 +31,10 @@ export type FilterBarProps = {
   more?: ReactNode;
   /** Number of the filters in `more` that are set, shown on its button. */
   moreCount?: number;
+  /** Called by Apply in the More filters panel and the phone sheet (018); without it they show Done. */
+  onApply?: () => void;
+  /** Clears only the filters in `more`; shows Clear in the More filters panel (018). */
+  onClearMore?: () => void;
 };
 
 const defaultResultLabel = (n: number) => `${n} ${n === 1 ? "result" : "results"}`;
@@ -49,14 +55,71 @@ export function FilterBar({
   resultLabel = defaultResultLabel,
   more,
   moreCount = 0,
+  onApply,
+  onClearMore,
 }: FilterBarProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const moreId = useId();
   const moreButton = useRef<HTMLButtonElement>(null);
+  // Below 48rem every filter moves into one full-height sheet (018, FR-018-04).
+  const phone = useMediaQuery(NARROW_QUERY) && Boolean(children || more);
+  const setCount = chips ? chips.length : activeCount;
   const closeMore = () => {
     setMoreOpen(false);
     moreButton.current?.focus();
   };
+  const applyMore = () => {
+    onApply?.();
+    closeMore();
+  };
+  const count =
+    resultCount === undefined ? null : (
+      <p className="ga-filter-bar__count" role="status">
+        {resultLabel(resultCount)}
+      </p>
+    );
+  const chipRow = chips && chips.length > 0 ? <FilterChips chips={chips} onClear={onClear} /> : null;
+
+  if (phone) {
+    const apply = () => {
+      onApply?.();
+      setSheetOpen(false);
+    };
+    return (
+      <div className="ga-filter-bar ga-filter-bar--phone" role="search" aria-label={label}>
+        <div className="ga-filter-bar__row">
+          {search ? <div className="ga-filter-bar__search">{search}</div> : null}
+          <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>
+            {setCount > 0 ? `Filters (${setCount})` : "Filters"}
+          </Button>
+          {count}
+        </div>
+        {chipRow}
+        <Dialog
+          open={sheetOpen}
+          title="Filters"
+          onClose={() => setSheetOpen(false)}
+          footer={
+            <>
+              {onClear ? (
+                <Button variant="ghost" onClick={onClear}>
+                  Clear all
+                </Button>
+              ) : null}
+              <Button onClick={apply}>{onApply ? "Apply" : "Done"}</Button>
+            </>
+          }
+        >
+          <div className="ga-filter-bar__sheet">
+            {children}
+            {more}
+          </div>
+        </Dialog>
+      </div>
+    );
+  }
+
   return (
     <div className="ga-filter-bar" role="search" aria-label={label}>
       <div className="ga-filter-bar__row">
@@ -74,22 +137,31 @@ export function FilterBar({
             {moreCount > 0 ? `More filters (${moreCount})` : "More filters"}
           </Button>
         ) : null}
-        {resultCount === undefined ? null : (
-          <p className="ga-filter-bar__count" role="status">
-            {resultLabel(resultCount)}
-          </p>
-        )}
+        {count}
         {!chips && onClear && activeCount > 0 ? (
           <Button variant="ghost" size="sm" onClick={onClear}>
             Clear filters ({activeCount})
           </Button>
         ) : null}
       </div>
-      {chips && chips.length > 0 ? <FilterChips chips={chips} onClear={onClear} /> : null}
+      {chipRow}
       {more ? (
         // Kept mounted while closed so a half-typed field keeps its text.
         <div id={moreId} hidden={!moreOpen}>
-          <SidePanel title="More filters" onClose={closeMore} footer={<Button onClick={closeMore}>Done</Button>}>
+          <SidePanel
+            title="More filters"
+            onClose={closeMore}
+            footer={
+              <>
+                {onClearMore ? (
+                  <Button variant="ghost" onClick={onClearMore}>
+                    Clear
+                  </Button>
+                ) : null}
+                <Button onClick={applyMore}>{onApply ? "Apply" : "Done"}</Button>
+              </>
+            }
+          >
             <div className="ga-filter-bar__more">{more}</div>
           </SidePanel>
         </div>
@@ -151,6 +223,8 @@ export type FilterButtonProps = {
   buttonLabel?: string;
   /** Whether the popover ends with a "Done" button; a menu of links leaves it out. */
   done?: boolean;
+  /** Called each time the popover closes, however it closes; a toolbar applies its filter here (018). */
+  onClose?: () => void;
 };
 
 /**
@@ -158,8 +232,15 @@ export type FilterButtonProps = {
  * pattern: the button says whether it is open and which region it controls).
  * Escape, "Done" or a click outside closes it and focus returns to the button.
  */
-export function FilterButton({ label, summary, children, align = "start", content, buttonLabel, done = true }: FilterButtonProps) {
+export function FilterButton({ label, summary, children, align = "start", content, buttonLabel, done = true, onClose }: FilterButtonProps) {
   const [open, setOpen] = useState(false);
+  const wasOpen = useRef(false);
+  const closed = useRef(onClose);
+  closed.current = onClose;
+  useEffect(() => {
+    if (wasOpen.current && !open) closed.current?.();
+    wasOpen.current = open;
+  }, [open]);
   const popId = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -221,10 +302,10 @@ export function FilterButton({ label, summary, children, align = "start", conten
         id={popId}
         className={align === "end" ? "ga-filter-button__pop ga-filter-button__pop--end" : "ga-filter-button__pop"}
         hidden={!open}
-        // A menu of links (no Done) closes when one is followed (016 T2), and focus returns to
-        // its button so it is not lost with the hidden link (review of #549).
+        // A menu of links (no Done) closes when one is followed (016 T2), or when a button marked
+        // `data-close` is pressed (018), and focus returns to its button (review of #549).
         onClick={done ? undefined : (e) => {
-          if ((e.target as Element).closest("a")) close(true);
+          if ((e.target as Element).closest("a, [data-close]")) close(true);
         }}
       >
         {children}

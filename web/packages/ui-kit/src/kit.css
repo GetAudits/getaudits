@@ -781,11 +781,6 @@
   opacity: 0.6;
 }
 
-.ga-icon-button {
-  min-width: var(--ga-control-height);
-  padding: 0;
-}
-
 .ga-button__spinner {
   display: inline-block;
   width: 1em;
@@ -930,6 +925,22 @@
 
 .ga-dialog--lg {
   max-width: 56rem;
+}
+
+/* Dialogs as full-height sheets on phones (018 FR-018-07), clear of the device's safe areas. */
+@media (max-width: 48rem) {
+  .ga-dialog__overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .ga-dialog {
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 .ga-dialog__header,
@@ -1109,6 +1120,65 @@
   position: relative;
 }
 
+/* Phone filters (018): every filter in one sheet; each opens in place, not as a popover. */
+.ga-filter-bar__sheet {
+  display: grid;
+  gap: var(--ga-space-4);
+}
+
+.ga-filter-bar__sheet .ga-filter-button__trigger {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.ga-filter-bar__sheet .ga-filter-button__pop {
+  position: static;
+  min-width: 0;
+  margin-top: var(--ga-space-2);
+  box-shadow: none;
+}
+
+.ga-filter-bar--phone .ga-filter-chips__list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.ga-filter-bar--phone .ga-filter-chip {
+  flex: 0 0 auto;
+}
+
+/* Page header More menu (018). */
+.ga-more-menu__list {
+  min-width: 12rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-more-menu__item:disabled {
+  color: var(--ga-color-text-muted);
+}
+
+.ga-more-menu__item {
+  display: block;
+  width: 100%;
+  padding: var(--ga-space-2) var(--ga-space-3);
+  border: 0;
+  border-radius: var(--ga-radius);
+  background: none;
+  color: var(--ga-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ga-more-menu__item:hover:not(:disabled),
+.ga-more-menu__item:focus-visible {
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-selected-text);
+}
+
+
 .ga-filter-button__trigger {
   display: inline-flex;
   align-items: center;
@@ -1250,6 +1320,66 @@
 
 .ga-search__input {
   min-width: 14rem;
+}
+
+/* Tables as cards on phones (018 FR-018-06): the table lays out by its own width, so a table
+   in a narrow card stacks too. Each cell shows its column name; the header row stays for
+   screen readers. Turn off with DataTable stack={false}. */
+.ga-data-table {
+  container-type: inline-size;
+}
+
+@container (max-width: 48rem) {
+  .ga-data-table--stack .ga-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ga-data-table--stack .ga-table,
+  .ga-data-table--stack .ga-table tbody,
+  .ga-data-table--stack .ga-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .ga-data-table--stack .ga-table tr {
+    margin-bottom: var(--ga-space-3);
+    padding: var(--ga-space-3) var(--ga-space-4);
+    border: 1px solid var(--ga-color-hairline);
+    border-radius: var(--ga-radius-lg);
+    background: var(--ga-color-surface-raised);
+  }
+
+  .ga-data-table--stack .ga-table td {
+    display: grid;
+    grid-template-columns: minmax(6rem, 40%) minmax(0, 1fr);
+    gap: var(--ga-space-2);
+    padding: var(--ga-space-1) 0;
+    border: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .ga-data-table--stack .ga-table td::before {
+    content: attr(data-label);
+    color: var(--ga-color-text-muted);
+    font-size: var(--ga-font-size-sm);
+  }
+
+  /* The first cell is the card's title: no label, full width. */
+  .ga-data-table--stack .ga-table td:first-child {
+    grid-template-columns: minmax(0, 1fr);
+    font-weight: var(--ga-font-weight-medium);
+  }
+
+  .ga-data-table--stack .ga-table td:first-child::before,
+  .ga-data-table--stack .ga-table td[colspan]::before {
+    content: none;
+  }
 }
 
 .ga-data-table__scroll {
@@ -1531,6 +1661,17 @@
   flex-wrap: wrap;
   gap: var(--ga-space-1);
   justify-content: space-between;
+}
+
+.ga-card__title {
+  margin: 0;
+  font-family: var(--ga-font-family-display);
+  font-size: var(--ga-font-size-lg);
+  font-weight: var(--ga-font-weight-medium);
+}
+
+.ga-card__head + * {
+  margin-top: var(--ga-space-3);
 }
 
 .ga-card__list {
@@ -1872,41 +2013,6 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.ga-line-chart__svg {
-  width: 100%;
-  height: 12rem;
-  border-bottom: 1px solid var(--ga-color-border-strong);
-}
-.ga-line {
-  stroke-width: 2;
-  fill: none;
-  vector-effect: non-scaling-stroke;
-}
-.ga-line--0 {
-  stroke: var(--ga-color-primary);
-}
-.ga-line--1 {
-  stroke: var(--ga-color-text);
-}
-.ga-line--2 {
-  stroke: var(--ga-color-success-text);
-}
-.ga-line--3 {
-  stroke: var(--ga-color-danger-text);
-}
-.ga-chart__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-3);
-  list-style: none;
-  padding: 0;
-  margin: var(--ga-space-2) 0 0;
-}
-.ga-chart__legend li {
-  display: flex;
-  align-items: center;
-  gap: var(--ga-space-1);
-}
 .ga-chart__table table {
   border-collapse: collapse;
 }
@@ -1916,25 +2022,6 @@
   border-bottom: 1px solid var(--ga-color-border);
   text-align: left;
 }
-.ga-sparkline svg {
-  vertical-align: middle;
-}
-.ga-date-range {
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-.ga-date-range__inputs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-2);
-}
-.ga-date-range__part {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ga-space-1);
-}
-
 /* Motion and polish (board item 374). Durations and easings are tokens; the last block turns
    all of it off for people who ask their system for reduced motion. */
 @keyframes ga-rise {
@@ -2111,4 +2198,17 @@
   font-family: inherit;
   font-size: var(--ga-font-size-sm);
   font-weight: var(--ga-font-weight-regular);
+}
+
+/* Touch screens (018 FR-018-08): controls at least 44 pixels high, so a finger finds them. */
+@media (pointer: coarse) {
+  .ga-button,
+  .ga-input,
+  .ga-select,
+  .ga-filter-button__trigger,
+  .ga-theme .ga-sidebar__link,
+  .ga-sidebar__module,
+  .ga-tab {
+    min-block-size: 44px;
+  }
 }

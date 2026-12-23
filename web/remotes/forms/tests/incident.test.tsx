@@ -51,20 +51,20 @@ describe("incident checklist in the builder", () => {
     expect((kind as HTMLSelectElement).value).toBe("audit");
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
     await user.click(screen.getByRole("menuitem", { name: "Edit" }));
-    expect(within(screen.getByRole("dialog", { name: "Edit question" })).queryByRole("combobox", { name: /Incident role/ })).toBeNull();
-    await user.click(within(screen.getByRole("dialog", { name: "Edit question" })).getByRole("button", { name: "Cancel" }));
+    expect(within(screen.getByRole("complementary", { name: "Question settings" })).queryByRole("combobox", { name: /Incident role/ })).toBeNull();
+    await user.click(within(screen.getByRole("complementary", { name: "Question settings" })).getByRole("button", { name: "Done" }));
 
-    await user.selectOptions(kind, "incident");
+    await user.selectOptions(screen.getByRole("combobox", { name: /Checklist kind/ }), "incident");
     await waitFor(() => expect((lastContent() as unknown as { kind?: string })?.kind).toBe("incident"));
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
     await user.click(screen.getByRole("menuitem", { name: "Edit" }));
-    const dialog = screen.getByRole("dialog", { name: "Edit question" });
+    const dialog = screen.getByRole("complementary", { name: "Question settings" });
     await user.selectOptions(within(dialog).getByRole("combobox", { name: /Incident role/ }), "category");
     await expectNoAxeViolations(view.container);
-    await user.click(within(dialog).getByRole("button", { name: "Save question" }));
+    await user.click(within(dialog).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions[0]!.incidentRole).toBe("category"));
 
-    await user.selectOptions(kind, "audit");
+    await user.selectOptions(screen.getByRole("combobox", { name: /Checklist kind/ }), "audit");
     await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions[0]!.incidentRole).toBeUndefined());
   });
 });

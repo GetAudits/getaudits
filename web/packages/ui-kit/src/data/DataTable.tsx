@@ -34,6 +34,8 @@ export type DataTableProps<T> = {
   emptyState?: ReactNode;
   rowActions?: (row: T) => ReactNode;
   sizeOptions?: number[];
+  /** Below 48rem of its own width, rows show as cards (018 FR-018-06). Default on. */
+  stack?: boolean;
 };
 
 /** True while the element is wider inside than its box, so it scrolls sideways. Watches its size
@@ -86,12 +88,13 @@ export function DataTable<T>({
   loading = false,
   emptyState,
   rowActions,
+  stack = true,
   sizeOptions,
 }: DataTableProps<T>) {
   const [scrollRef, scrolls] = useScrollsSideways<HTMLDivElement>();
   const colCount = columns.length + (rowActions ? 1 : 0);
   return (
-    <div className="ga-data-table">
+    <div className={cx("ga-data-table", stack && "ga-data-table--stack")}>
       {filters}
       {/* A table wider than its box is a named region a keyboard user can reach to scroll it. */}
       <div
@@ -144,13 +147,13 @@ export function DataTable<T>({
               rows.map((row) => (
                 <tr key={getRowId(row)}>
                   {columns.map((col) => (
-                    <td key={col.key} className={cx(col.align === "end" && "ga-table__cell--end")}>
+                    <td key={col.key} className={cx(col.align === "end" && "ga-table__cell--end")} data-label={col.header}>
                       {col.render
                         ? col.render(row)
                         : String((row as Record<string, unknown>)[col.key] ?? "")}
                     </td>
                   ))}
-                  {rowActions ? <td className="ga-table__cell--end">{rowActions(row)}</td> : null}
+                  {rowActions ? <td className="ga-table__cell--end" data-label="Actions">{rowActions(row)}</td> : null}
                 </tr>
               ))
             )}

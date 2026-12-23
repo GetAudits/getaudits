@@ -169,13 +169,14 @@ describe("Template library", () => {
     await screen.findByRole("article", { name: "scaffold check" });
     expect(lastList(lib.calls).get("industry")).toBe("construction");
     expect(screen.queryByRole("article", { name: "kitchen close down" })).toBeNull();
-    await user.click(await screen.findByRole("button", { name: /^Industry(:|$)/, expanded: false }));
-    await screen.findByRole("option", { name: "Construction (2)" });
-    await user.selectOptions(screen.getByLabelText("Industry"), "");
+    // Industries are chips (018 FR-018-12), each a pressed or unpressed button with its count.
+    const industries = screen.getByRole("group", { name: "Industry" });
+    expect((await within(industries).findByRole("button", { name: "Construction 2" })).getAttribute("aria-pressed")).toBe("true");
+    await user.click(within(industries).getByRole("button", { name: "All industries" }));
     await screen.findByRole("article", { name: "kitchen close down" });
     expect(lastList(lib.calls).get("industry")).toBeNull();
     expect(screen.getByTestId("where").textContent).toBe("/forms/templates");
-    await user.selectOptions(screen.getByLabelText("Industry"), "food-hospitality");
+    await user.click(within(industries).getByRole("button", { name: /^Food/ }));
     await waitFor(() => expect(screen.queryByRole("article", { name: "scaffold check" })).toBeNull());
     expect(screen.getByTestId("where").textContent).toBe("/forms/templates?industry=food-hospitality");
   });
@@ -225,7 +226,10 @@ describe("Template page", () => {
 
   it("uses the template with a new name and departments, then opens the builder (AC-008-04)", async () => {
     const { lib, user } = setup(path);
-    await user.click(await screen.findByRole("button", { name: "Use this template" }));
+    // The action sits in the summary panel beside the preview (018 FR-018-13, AC-018-06).
+    const summary = await screen.findByRole("complementary", { name: "About this template" });
+    expect(within(summary).getByText(/ question/)).toBeTruthy();
+    await user.click(within(summary).getByRole("button", { name: "Use this template" }));
     const dialog = await screen.findByRole("dialog", { name: "Use this template" });
     const name = within(dialog).getByRole("textbox", { name: /Name/ });
     expect((name as HTMLInputElement).value).toBe("scaffold check");

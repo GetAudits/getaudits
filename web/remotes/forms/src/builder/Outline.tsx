@@ -10,6 +10,9 @@ type Props = {
   editable: boolean;
   onMove: (from: number, to: number) => void;
   onAdd: () => void;
+  /** Open as a sheet on a phone (018 FR-018-14); `onClose` then shows its close button. */
+  open?: boolean;
+  onClose?: () => void;
 };
 
 function countMatches(page: Page, matches: Set<string>): number {
@@ -24,9 +27,9 @@ function countMatches(page: Page, matches: Set<string>): number {
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Pages with their question counts (FR-003-10); while filtering, the matches on each page. */
-export function Outline({ pages, selectedId, onSelect, matches, editable, onMove, onAdd }: Props) {
+export function Outline({ pages, selectedId, onSelect, matches, editable, onMove, onAdd, open = false, onClose }: Props) {
   return (
-    <SidePanel title="Outline" side="start" className="ga-builder__outline">
+    <SidePanel title="Outline" side="start" className={open ? "ga-builder__outline is-open" : "ga-builder__outline"} onClose={open ? onClose : undefined}>
       <ReorderList
         label="Pages"
         items={pages}

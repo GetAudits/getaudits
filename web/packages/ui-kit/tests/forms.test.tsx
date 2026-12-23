@@ -7,7 +7,6 @@ import {
   Checkbox,
   FormErrors,
   FormRow,
-  IconButton,
   SelectField,
   TagField,
   TextArea,
@@ -129,7 +128,7 @@ describe("TagField", () => {
   });
 });
 
-describe("Button and IconButton", () => {
+describe("Button", () => {
   it("defaults to type button and runs with Enter", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
@@ -153,11 +152,6 @@ describe("Button and IconButton", () => {
     expect(button.getAttribute("aria-busy")).toBe("true");
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
-  });
-
-  it("icon button is named by its label", () => {
-    render(<IconButton label="Edit company" icon="✎" />);
-    expect(screen.getByRole("button", { name: "Edit company" })).toBeTruthy();
   });
 });
 
@@ -196,7 +190,6 @@ describe("form set accessibility", () => {
         <Button variant="primary" type="submit">
           Save
         </Button>
-        <IconButton label="More" icon="..." />
       </form>,
     );
     await expectNoAxeViolations(container);

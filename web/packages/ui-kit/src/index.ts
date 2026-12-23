@@ -9,6 +9,7 @@ export type {
   AppShellProps,
   BreadcrumbItem,
   HeaderProps,
+  PageAction,
   PageHeaderProps,
   SidebarGroup,
   SidebarItem,
@@ -16,8 +17,8 @@ export type {
   SidebarProps,
 } from "./layout/AppShell";
 
-export { Button, IconButton } from "./forms/Button";
-export type { ButtonProps, ButtonVariant, IconButtonProps } from "./forms/Button";
+export { Button } from "./forms/Button";
+export type { ButtonProps, ButtonVariant } from "./forms/Button";
 export { TextField, TextArea, SelectField } from "./forms/inputs";
 export type { SelectFieldProps, SelectOption, TextAreaProps, TextFieldProps } from "./forms/inputs";
 export { Checkbox } from "./forms/Checkbox";
@@ -37,6 +38,8 @@ export type { ToastApi, ToastInput, ToastProviderProps, ToastTone } from "./over
 
 export { DataTable } from "./data/DataTable";
 export { Instrument, scoreFigure } from "./data/Instrument";
+export { Card } from "./layout/Card";
+export type { CardProps } from "./layout/Card";
 export type { InstrumentProps } from "./data/Instrument";
 export type { Column, DataTableProps, SortDirection, SortState, TableQuery } from "./data/DataTable";
 export { DEFAULT_PAGE_SIZES, Pagination, totalPages } from "./data/Pagination";
@@ -67,16 +70,11 @@ export { SidePanel } from "./layout/SidePanel";
 export type { SidePanelProps } from "./layout/SidePanel";
 export { PhoneFrame } from "./layout/PhoneFrame";
 export type { PhoneFrameProps } from "./layout/PhoneFrame";
-export { BarChart, DateRangeField, LineChart, Sparkline } from "./charts/charts";
+export { BarChart } from "./charts/charts";
 export type {
   BarChartProps,
   BarDatum,
   ChartValue,
-  DateRange,
-  DateRangeFieldProps,
-  LineChartProps,
-  LineSeries,
-  SparklineProps,
 } from "./charts/charts";
 export { Tabs, tabPanelProps } from "./navigation/Tabs";
 export type { TabItem, TabsProps } from "./navigation/Tabs";

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { cx } from "../util";
 
 export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
@@ -32,25 +32,5 @@ export function Button({
       {loading ? <span className="ga-button__spinner" aria-hidden="true" /> : null}
       {children}
     </button>
-  );
-}
-
-export type IconButtonProps = Omit<ButtonProps, "children" | "aria-label"> & {
-  /** Accessible name, also shown as the tooltip. */
-  label: string;
-  icon: ReactNode;
-};
-
-export function IconButton({ label, icon, className, variant = "ghost", ...rest }: IconButtonProps) {
-  return (
-    <Button
-      {...rest}
-      variant={variant}
-      aria-label={label}
-      title={label}
-      className={cx("ga-icon-button", className)}
-    >
-      <span aria-hidden="true">{icon}</span>
-    </Button>
   );
 }

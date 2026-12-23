@@ -1,5 +1,6 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, EmptyState, ErrorPanel, LineChart, SelectField, Spinner, TextField } from "@getaudits/ui-kit";
+import { Button, Card, EmptyState, ErrorPanel, SelectField, Spinner, tabPanelProps, Tabs, TextField } from "@getaudits/ui-kit";
+import { LineChart } from "../shared/LineChart";
 import { useEffect, useState, type FormEvent } from "react";
 import { analyticsFetch } from "../api/client";
 import type { TrendsOut } from "../api/generated/analytics/types.gen";
@@ -69,58 +70,69 @@ export function TrendsPage() {
           <TextField label="Choice text" value={draftText} maxLength={100} onChange={(e) => setDraftText(e.target.value)} />
           <Button type="submit">Search</Button>
         </form>
-        <SelectField
-          label="View"
-          value={view}
-          options={[
-            { value: "chart", label: "Chart" },
-            { value: "table", label: "Table" },
-          ]}
-          onChange={(e) => setView(e.target.value as (typeof VIEWS)[number])}
-        />
       </div>
-      {result.status === "error" && !d ? (
-        <ErrorPanel title="The trends could not be loaded" message={result.message} onRetry={result.reload} />
-      ) : !d ? (
-        <Spinner label="Loading the trends" />
-      ) : d.series.length === 0 ? (
-        <EmptyState title="No answers for these filters" />
-      ) : view === "chart" ? (
-        <>
-          {grouped ? <p className="an-notice">The 10 most picked choices are drawn; the rest are grouped as Other.</p> : null}
-          {d.truncated ? <p className="an-notice">Only the most picked choices are counted. Narrow the filters to see the rest.</p> : null}
-          <LineChart
-            title="Times picked"
-            labels={labels}
-            periodHeader={shown === "month" ? "Month" : "Week"}
-            series={d.chart.map((s) => ({ name: s.label, points: s.counts }))}
+      {/* The view switch sits on the card it changes (018 FR-018-11); the address keeps it. */}
+      <Card
+        title="Times picked"
+        action={
+          <Tabs
+            label="View"
+            idPrefix="an-trends-view"
+            variant="segmented"
+            tabs={[
+              { key: "chart", label: "Chart" },
+              { key: "table", label: "Table" },
+            ]}
+            value={view}
+            onChange={setView}
           />
-        </>
-      ) : (
-        <div className="an-table-wrap">
-          <table className="ga-table">
-            <caption className="ga-visually-hidden">Times each choice was picked per {shown}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Choice</th>
-                <th scope="col">{shown === "month" ? "Month" : "Week"}</th>
-                <th scope="col" className="an-num">Times picked</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.series.flatMap((s) =>
-                s.counts.map((count, i) => (
-                  <tr key={`${s.label}-${d.periods[i]}`}>
-                    <th scope="row">{s.label}</th>
-                    <td>{labels[i]}</td>
-                    <td className="an-num">{count}</td>
+        }
+      >
+        <div {...tabPanelProps("an-trends-view", view)}>
+          {result.status === "error" && !d ? (
+            <ErrorPanel title="The trends could not be loaded" message={result.message} onRetry={result.reload} />
+          ) : !d ? (
+            <Spinner label="Loading the trends" />
+          ) : d.series.length === 0 ? (
+            <EmptyState title="No answers for these filters" />
+          ) : view === "chart" ? (
+            <>
+              {grouped ? <p className="an-notice">The 10 most picked choices are drawn; the rest are grouped as Other.</p> : null}
+              {d.truncated ? <p className="an-notice">Only the most picked choices are counted. Narrow the filters to see the rest.</p> : null}
+              <LineChart
+                title="Times picked"
+                labels={labels}
+                periodHeader={shown === "month" ? "Month" : "Week"}
+                series={d.chart.map((s) => ({ name: s.label, points: s.counts }))}
+              />
+            </>
+          ) : (
+            <div className="an-table-wrap">
+              <table className="ga-table">
+                <caption className="ga-visually-hidden">Times each choice was picked per {shown}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Choice</th>
+                    <th scope="col">{shown === "month" ? "Month" : "Week"}</th>
+                    <th scope="col" className="an-num">Times picked</th>
                   </tr>
-                )),
-              )}
-            </tbody>
-          </table>
+                </thead>
+                <tbody>
+                  {d.series.flatMap((s) =>
+                    s.counts.map((count, i) => (
+                      <tr key={`${s.label}-${d.periods[i]}`}>
+                        <th scope="row">{s.label}</th>
+                        <td>{labels[i]}</td>
+                        <td className="an-num">{count}</td>
+                      </tr>
+                    )),
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-      )}
+      </Card>
     </AnalyticsPage>
   );
 }

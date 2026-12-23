@@ -295,6 +295,13 @@ test.describe("phone", () => {
     await page.goto("/analytics/brief");
     await both(page, { name: "phone-brief", path: "/analytics/brief" });
   });
+
+  test("analytics Home on a phone, light and dark (016)", async ({ page }) => {
+    await signIn(page, ADMIN_B);
+    await page.goto("/analytics");
+    await settled(page);
+    await both(page, { name: "phone-analytics-home", path: "/analytics" });
+  });
 });
 
 test.describe("tablet", () => {
@@ -305,4 +312,32 @@ test.describe("tablet", () => {
     await page.goto("/analytics/brief");
     await both(page, { name: "tablet-brief", path: "/analytics/brief" });
   });
+
+  test("analytics Home on a tablet, light and dark (016)", async ({ page }) => {
+    await signIn(page, ADMIN_B);
+    await page.goto("/analytics");
+    await settled(page);
+    await both(page, { name: "tablet-analytics-home", path: "/analytics" });
+  });
 });
+
+// 016 T6 (FR-016-14, AC-016-06): the composed header, Home and the Brief on wide screens.
+for (const width of [1440, 1920]) {
+  test.describe(`desktop ${width}`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test(`header, Home and the Brief at ${width} pixels, light and dark (016)`, async ({ page }) => {
+      await signIn(page, ADMIN_B);
+      for (const screen of [
+        { name: `w${width}-analytics-home`, path: "/analytics" },
+        { name: `w${width}-brief`, path: "/analytics/brief" },
+      ]) {
+        await test.step(screen.name, async () => {
+          await page.goto(screen.path);
+          await settled(page);
+          await both(page, screen);
+        });
+      }
+    });
+  });
+}

@@ -1,4 +1,4 @@
-import { EmptyState, ErrorPanel, FilterBar, FilterSelect, PageHeader, Pagination, SearchBox } from "@getaudits/ui-kit";
+import { EmptyState, ErrorPanel, FilterBar, PageHeader, Pagination, SearchBox } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useFormsClient } from "../api/client";
@@ -80,14 +80,24 @@ export function TemplateLibraryPage({ templatePath, defaultIndustry = "", embedd
           <SearchBox key={`search-${filterKey}`} label="Search templates" onSearch={(search) => filter({ search })} />
         }
       >
-        <FilterSelect
-          label="Industry"
-          value={query.industry}
-          placeholder="All industries"
-          options={industries.map((i) => ({ value: i.id, label: `${i.label} (${i.count})` }))}
-          onChange={(e) => chooseIndustry(e.target.value)}
-        />
       </FilterBar>
+      {/* Industries as chips (018 FR-018-12): one tap each; the row scrolls on a phone. */}
+      <div className="ga-forms-industries" role="group" aria-label="Industry">
+        <button type="button" className="ga-forms-industry" aria-pressed={!query.industry} onClick={() => chooseIndustry("")}>
+          All industries
+        </button>
+        {industries.map((i) => (
+          <button
+            key={i.id}
+            type="button"
+            className="ga-forms-industry"
+            aria-pressed={query.industry === i.id}
+            onClick={() => chooseIndustry(i.id)}
+          >
+            {i.label} <span className="ga-forms-industry__count">{i.count}</span>
+          </button>
+        ))}
+      </div>
       {error ? (
         <ErrorPanel title="Could not load the templates" message={error.message} onRetry={reload} />
       ) : (

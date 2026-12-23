@@ -90,6 +90,15 @@
 }
 
 :root {
+  /* Breakpoints (018 FR-018-08; specs/screen-standards.md section 7): phones below sm, tablets
+     to md, laptops to lg, wide above. Media queries cannot read custom properties, so CSS
+     writes these values literally; a kit test refuses any other width. */
+  --ga-bp-sm: 48rem;
+  --ga-bp-md: 64rem;
+  --ga-bp-lg: 96rem;
+}
+
+:root {
   /* Type: an interface sans with tabular figures, a display serif for titles and hero figures. */
   --ga-font-family: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ga-font-family-display: "Newsreader Variable", Georgia, "Times New Roman", serif;

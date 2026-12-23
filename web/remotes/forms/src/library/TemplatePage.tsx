@@ -73,30 +73,36 @@ export function TemplatePage({ libraryPath, builderPath }: Props) {
       <p>
         <Link to={libraryPath}>Back to the template library</Link>
       </p>
-      <PageHeader
-        title={t.name}
-        description={`${t.industryLabel}. ${countsOf(t)}. Version ${t.version}.`}
-        actions={
-          canCreate ? (
-            <Button variant="primary" onClick={() => setUsing(true)}>
-              Use this template
-            </Button>
-          ) : undefined
-        }
-      />
-      <p>{t.description}</p>
-      {t.standardNamed ? <p className="ga-forms-note">{STANDARD_NOTE}</p> : null}
-      <Tabs
-        label="Template views"
-        value={tab}
-        options={[
-          { value: "preview", label: "Preview" },
-          { value: "sample", label: "Sample report" },
-        ]}
-        onChange={setTab}
-      >
-        {tab === "preview" ? <ChecklistContent content={t.content as unknown as Content} /> : <SampleReport id={t.id} />}
-      </Tabs>
+      <PageHeader title={t.name} />
+      {/* The summary stays in view while the preview scrolls; on a phone it sits above the
+          preview and Use this template rides in a bottom bar (018 FR-018-13). */}
+      <div className="ga-forms-template">
+        <aside className="ga-forms-template__summary" aria-label="About this template">
+          <p className="ga-forms-card__meta">{`${t.industryLabel}. ${countsOf(t)}. Version ${t.version}.`}</p>
+          <p>{t.description}</p>
+          {t.standardNamed ? <p className="ga-forms-note">{STANDARD_NOTE}</p> : null}
+          {canCreate ? (
+            <div className="ga-forms-template__action">
+              <Button variant="primary" onClick={() => setUsing(true)}>
+                Use this template
+              </Button>
+            </div>
+          ) : null}
+        </aside>
+        <div className="ga-forms-template__main">
+          <Tabs
+            label="Template views"
+            value={tab}
+            options={[
+              { value: "preview", label: "Preview" },
+              { value: "sample", label: "Sample report" },
+            ]}
+            onChange={setTab}
+          >
+            {tab === "preview" ? <ChecklistContent content={t.content as unknown as Content} /> : <SampleReport id={t.id} />}
+          </Tabs>
+        </div>
+      </div>
       {using ? (
         <UseDialog
           t={t}

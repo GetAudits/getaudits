@@ -1,4 +1,4 @@
-import { PageHeader } from "@getaudits/ui-kit";
+import { PageHeader, type PageAction } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -47,17 +47,20 @@ export function AnalyticsPage({
   title,
   description,
   actions,
+  more,
   children,
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
+  /** Less used actions, such as Export, in the header's More menu (018 FR-018-11). */
+  more?: PageAction[];
   children: ReactNode;
 }) {
   useKeptFilters();
   return (
     <div className="an-page">
-      <PageHeader title={title} description={description} actions={actions} />
+      <PageHeader title={title} description={description} actions={actions} more={more} />
       <FilterPanel />
       {children}
     </div>

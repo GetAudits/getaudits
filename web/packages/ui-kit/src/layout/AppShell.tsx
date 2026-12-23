@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { FilterButton } from "../data/FilterBar";
 import { Icon } from "../states/Icon";
 import { BrandMark, Copyright } from "./Brand";
 
@@ -289,16 +290,61 @@ export function Breadcrumb({
   );
 }
 
-export type PageHeaderProps = { title: string; description?: ReactNode; actions?: ReactNode };
+/** One less used page action, listed in the header's More menu (018, FR-018-02). */
+export type PageAction = { label: string; onSelect: () => void; disabled?: boolean };
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
+export type PageHeaderProps = {
+  title: string;
+  description?: ReactNode;
+  actions?: ReactNode;
+  /** Less used actions (Export, Print, Duplicate), shown in a "More" menu after `actions`. */
+  more?: PageAction[];
+};
+
+/** The header's More menu: the kit's filter button as a menu of buttons; a choice closes it. */
+function MoreMenu({ items }: { items: PageAction[] }) {
+  return (
+    <div className="ga-more-menu">
+      <FilterButton
+        label="More"
+        buttonLabel="More actions"
+        align="end"
+        done={false}
+        content={
+          <>
+            More
+            <span className="ga-filter-button__caret" aria-hidden="true" />
+          </>
+        }
+      >
+        <ul className="ga-more-menu__list">
+          {items.map((item) => (
+            <li key={item.label}>
+              <button type="button" className="ga-more-menu__item" data-close disabled={item.disabled} onClick={item.onSelect}>
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </FilterButton>
+    </div>
+  );
+}
+
+export function PageHeader({ title, description, actions, more }: PageHeaderProps) {
+  const hasMore = Boolean(more && more.length > 0);
   return (
     <div className="ga-page-header">
       <div>
         <h1 className="ga-page-header__title">{title}</h1>
         {description ? <p className="ga-page-header__description">{description}</p> : null}
       </div>
-      {actions ? <div className="ga-page-header__actions">{actions}</div> : null}
+      {actions || hasMore ? (
+        <div className="ga-page-header__actions">
+          {actions}
+          {hasMore ? <MoreMenu items={more!} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

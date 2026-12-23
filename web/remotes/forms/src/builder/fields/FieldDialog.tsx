@@ -1,5 +1,5 @@
-import { Button, Checkbox, Dialog, FormErrors, SelectField, TextArea, TextField } from "@getaudits/ui-kit";
-import { useId, useState } from "react";
+import { Button, Checkbox, Dialog, FormErrors, SelectField, SidePanel, TextArea, TextField } from "@getaudits/ui-kit";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { problemOf } from "../../api/errors";
 import { TYPE_NAMES } from "../../shared/ChecklistContent";
 import { INCIDENT_ROLES, isChoice, questionLabel, takesIncidentRole, type IncidentRole, type Question } from "../model";
@@ -30,130 +30,73 @@ type Props = {
   onSaveFavourite: (name: string, fieldType: string, settings: Record<string, unknown>) => Promise<void>;
 };
 
-/** Settings for one question: text, help, mandatory, default comments, links, type settings, answers. */
-export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, incidentRolesTaken, onSave, onClose, onSaveFavourite }: Props) {
-  const idPrefix = `field-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [editing, setEditing] = useState<Editing>(() => startEditing(question));
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [comment, setComment] = useState("");
-  const [favName, setFavName] = useState<string | null>(null);
-  const [favError, setFavError] = useState<string>();
-  const [favBusy, setFavBusy] = useState(false);
-  const [favSaved, setFavSaved] = useState(false);
-  const q = editing.q;
-  const typeName = TYPE_NAMES[q.type] ?? q.type;
+type Change = (fn: (e: Editing) => void) => void;
 
-  const change = (fn: (e: Editing) => void) =>
+/** A group of settings that folds (018 FR-018-17); every group starts open. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="ga-builder__group" open>
+      <summary className="ga-builder__group-title">{title}</summary>
+      <div className="ga-builder__group-body">{children}</div>
+    </details>
+  );
+}
+
+function useEditing(question: Question) {
+  const [editing, setEditing] = useState<Editing>(() => startEditing(question));
+  const change: Change = (fn) =>
     setEditing((current) => {
       const next = { q: structuredClone(current.q), nums: { ...current.nums }, scores: { ...current.scores } };
       fn(next);
       return next;
     });
+  return { editing, change };
+}
 
-  const save = () => {
-    const out = finishEditing(editing, scoring);
-    if ("errors" in out) {
-      setErrors(out.errors);
-      return;
-    }
-    onSave(out.question);
-  };
+type FieldsProps = {
+  editing: Editing;
+  change: Change;
+  errors: Record<string, string>;
+  idPrefix: string;
+  showType: boolean;
+  earlier: Question[];
+  scoring: boolean;
+  fieldTypes: FieldTypes;
+  incidentRolesTaken?: Map<IncidentRole, Question>;
+  /** The last group, Details: the favourite controls. */
+  details: ReactNode;
+};
 
-  const saveFavourite = async () => {
-    const name = (favName ?? "").trim();
-    if (!name) {
-      setFavError("Enter a name");
-      return;
-    }
-    const out = finishEditing(editing, scoring);
-    if ("errors" in out) {
-      setErrors(out.errors);
-      return;
-    }
-    setFavBusy(true);
-    try {
-      await onSaveFavourite(name, out.question.type, toFavouriteSettings(out.question));
-      setFavName(null);
-      setFavError(undefined);
-      setFavSaved(true);
-    } catch (err) {
-      setFavError(problemOf(err).message);
-    } finally {
-      setFavBusy(false);
-    }
-  };
-
-  const summary = Object.entries(errors).map(([key, message]) => ({ message, field: `${idPrefix}-${key}` }));
+/**
+ * One question's settings in folding groups (018 FR-018-17): the question text, then Answers,
+ * Help, Rules, Follow-up and Details. Shared by the add dialog and the settings panel.
+ */
+function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, scoring, fieldTypes, incidentRolesTaken, details }: FieldsProps) {
+  const [comment, setComment] = useState("");
+  const q = editing.q;
+  const typeName = TYPE_NAMES[q.type] ?? q.type;
   const comments = q.defaultComments ?? [];
   const links = q.links ?? [];
-
   return (
-    <Dialog
-      open
-      size="lg"
-      title={mode === "add" ? `Add ${typeName} question` : "Edit question"}
-      onClose={onClose}
-      footer={
-        <div className="ga-actions">
-          <Button variant="primary" onClick={save}>
-            Save question
-          </Button>
-          {favName === null && (
-            <Button onClick={() => (setFavName(""), setFavSaved(false))}>Save as favourite</Button>
-          )}
-          <Button onClick={onClose}>Cancel</Button>
-        </div>
-      }
-    >
-      <form
-        noValidate
-        className="ga-builder__field-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save();
+    <>
+      {showType && <p className="ga-forms-card__meta">{`Field type: ${typeName}`}</p>}
+      <TextArea
+        id={`${idPrefix}-text`}
+        label="Question"
+        required
+        rows={2}
+        maxLength={2000}
+        value={q.text ?? ""}
+        error={errors.text}
+        onChange={(e) => {
+          const value = e.target.value;
+          change((x) => {
+            x.q.text = value;
+          });
         }}
-      >
-        <FormErrors errors={summary} />
-        {mode === "edit" && <p className="ga-forms-card__meta">{`Field type: ${typeName}`}</p>}
-        <TextArea
-          id={`${idPrefix}-text`}
-          label="Question"
-          required
-          rows={2}
-          maxLength={2000}
-          value={q.text ?? ""}
-          error={errors.text}
-          onChange={(e) => {
-            const value = e.target.value;
-            change((x) => {
-              x.q.text = value;
-            });
-          }}
-        />
-        <TextArea
-          label="Help text"
-          hint="Shown to the auditor under the question."
-          rows={2}
-          maxLength={1000}
-          value={q.help ?? ""}
-          onChange={(e) => {
-            const value = e.target.value;
-            change((x) => {
-              x.q.help = value;
-            });
-          }}
-        />
-        <Checkbox
-          label="Mandatory"
-          checked={q.required ?? false}
-          onChange={(e) => {
-            const value = e.target.checked;
-            change((x) => {
-              x.q.required = value;
-            });
-          }}
-        />
+      />
 
+      <Group title="Answers">
         {incidentRolesTaken && takesIncidentRole(q.type) ? (
           <SelectField
             label="Incident role"
@@ -188,64 +131,22 @@ export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, inci
             onChange={change}
           />
         )}
+      </Group>
 
-        <ConditionEditor editing={editing} earlier={earlier} errors={errors} idPrefix={idPrefix} onChange={change} />
-
-        <fieldset className="ga-builder__list-editor">
-          <legend>Default comments</legend>
-          <p className="ga-forms-card__meta">Comments the auditor can pick instead of typing.</p>
-          {comments.length > 0 && (
-            <ul className="ga-forms-chips">
-              {comments.map((c, i) => (
-                <li key={`${c}-${i}`} className="ga-forms-badge">
-                  {c}{" "}
-                  <button
-                    type="button"
-                    className="ga-builder__chip-remove"
-                    aria-label={`Remove comment ${c}`}
-                    onClick={() =>
-                      change((x) => {
-                        x.q.defaultComments = (x.q.defaultComments ?? []).filter((_, j) => j !== i);
-                      })
-                    }
-                  >
-                    <span aria-hidden="true">×</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="ga-builder__inline-add">
-            <TextField
-              label="New default comment"
-              maxLength={500}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  (e.currentTarget.form?.querySelector("[data-add-comment]") as HTMLButtonElement | null)?.click();
-                }
-              }}
-            />
-            <Button
-              size="sm"
-              data-add-comment
-              disabled={!comment.trim() || comments.length >= MAX_COMMENTS}
-              onClick={() => {
-                const value = comment.trim();
-                if (!value) return;
-                change((x) => {
-                  x.q.defaultComments = [...(x.q.defaultComments ?? []), value];
-                });
-                setComment("");
-              }}
-            >
-              Add comment
-            </Button>
-          </div>
-        </fieldset>
-
+      <Group title="Help">
+        <TextArea
+          label="Help text"
+          hint="Shown to the auditor under the question."
+          rows={2}
+          maxLength={1000}
+          value={q.help ?? ""}
+          onChange={(e) => {
+            const value = e.target.value;
+            change((x) => {
+              x.q.help = value;
+            });
+          }}
+        />
         <fieldset className="ga-builder__list-editor">
           <legend>Links</legend>
           <p className="ga-forms-card__meta">Up to five links the auditor can open, such as a policy.</p>
@@ -306,23 +207,268 @@ export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, inci
             Add link
           </Button>
         </fieldset>
+      </Group>
 
-        {favName !== null && (
-          <fieldset className="ga-builder__list-editor">
-            <legend>Save as favourite</legend>
-            <TextField label="Favourite name" maxLength={100} value={favName} error={favError} onChange={(e) => setFavName(e.target.value)} />
-            <div className="ga-actions">
-              <Button size="sm" variant="primary" loading={favBusy} onClick={() => void saveFavourite()}>
-                Save favourite
-              </Button>
-              <Button size="sm" onClick={() => setFavName(null)}>
-                Cancel favourite
-              </Button>
-            </div>
-          </fieldset>
-        )}
-        {favSaved && <p role="status">Saved as a favourite. Find it in the palette when adding a question.</p>}
+      <Group title="Rules">
+        <Checkbox
+          label="Mandatory"
+          checked={q.required ?? false}
+          onChange={(e) => {
+            const value = e.target.checked;
+            change((x) => {
+              x.q.required = value;
+            });
+          }}
+        />
+        <ConditionEditor editing={editing} earlier={earlier} errors={errors} idPrefix={idPrefix} onChange={change} />
+      </Group>
+
+      <Group title="Follow-up">
+        <fieldset className="ga-builder__list-editor">
+          <legend>Default comments</legend>
+          <p className="ga-forms-card__meta">Comments the auditor can pick instead of typing.</p>
+          {comments.length > 0 && (
+            <ul className="ga-forms-chips">
+              {comments.map((c, i) => (
+                <li key={`${c}-${i}`} className="ga-forms-badge">
+                  {c}{" "}
+                  <button
+                    type="button"
+                    className="ga-builder__chip-remove"
+                    aria-label={`Remove comment ${c}`}
+                    onClick={() =>
+                      change((x) => {
+                        x.q.defaultComments = (x.q.defaultComments ?? []).filter((_, j) => j !== i);
+                      })
+                    }
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="ga-builder__inline-add">
+            <TextField
+              label="New default comment"
+              maxLength={500}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  (e.currentTarget.closest(".ga-builder__list-editor")?.querySelector("[data-add-comment]") as HTMLButtonElement | null)?.click();
+                }
+              }}
+            />
+            <Button
+              size="sm"
+              data-add-comment
+              disabled={!comment.trim() || comments.length >= MAX_COMMENTS}
+              onClick={() => {
+                const value = comment.trim();
+                if (!value) return;
+                change((x) => {
+                  x.q.defaultComments = [...(x.q.defaultComments ?? []), value];
+                });
+                setComment("");
+              }}
+            >
+              Add comment
+            </Button>
+          </div>
+        </fieldset>
+      </Group>
+
+      <Group title="Details">{details}</Group>
+    </>
+  );
+}
+
+/** Save as favourite: a name, then the field's settings stored for this user (AC-003-09). */
+function Favourite({
+  current,
+  onErrors,
+  onSaveFavourite,
+}: {
+  current: () => ReturnType<typeof finishEditing>;
+  onErrors: (errors: Record<string, string>) => void;
+  onSaveFavourite: Props["onSaveFavourite"];
+}) {
+  const [favName, setFavName] = useState<string | null>(null);
+  const [favError, setFavError] = useState<string>();
+  const [favBusy, setFavBusy] = useState(false);
+  const [favSaved, setFavSaved] = useState(false);
+  const saveFavourite = async () => {
+    const name = (favName ?? "").trim();
+    if (!name) {
+      setFavError("Enter a name");
+      return;
+    }
+    const out = current();
+    if ("errors" in out) {
+      onErrors(out.errors);
+      return;
+    }
+    setFavBusy(true);
+    try {
+      await onSaveFavourite(name, out.question.type, toFavouriteSettings(out.question));
+      setFavName(null);
+      setFavError(undefined);
+      setFavSaved(true);
+    } catch (err) {
+      setFavError(problemOf(err).message);
+    } finally {
+      setFavBusy(false);
+    }
+  };
+  return (
+    <>
+      {favName === null ? (
+        <Button size="sm" onClick={() => (setFavName(""), setFavSaved(false))}>
+          Save as favourite
+        </Button>
+      ) : (
+        <fieldset className="ga-builder__list-editor">
+          <legend>Save as favourite</legend>
+          <TextField label="Favourite name" maxLength={100} value={favName} error={favError} onChange={(e) => setFavName(e.target.value)} />
+          <div className="ga-actions">
+            <Button size="sm" variant="primary" loading={favBusy} onClick={() => void saveFavourite()}>
+              Save favourite
+            </Button>
+            <Button size="sm" onClick={() => setFavName(null)}>
+              Cancel favourite
+            </Button>
+          </div>
+        </fieldset>
+      )}
+      {favSaved && <p role="status">Saved as a favourite. Find it in the Add menu when adding a question.</p>}
+    </>
+  );
+}
+
+/** Adding a question: its settings in a dialog, saved with Save question. */
+export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, incidentRolesTaken, onSave, onClose, onSaveFavourite }: Props) {
+  const idPrefix = `field-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const { editing, change } = useEditing(question);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const typeName = TYPE_NAMES[editing.q.type] ?? editing.q.type;
+
+  const save = () => {
+    const out = finishEditing(editing, scoring);
+    if ("errors" in out) {
+      setErrors(out.errors);
+      return;
+    }
+    onSave(out.question);
+  };
+
+  const summary = Object.entries(errors).map(([key, message]) => ({ message, field: `${idPrefix}-${key}` }));
+
+  return (
+    <Dialog
+      open
+      size="lg"
+      title={mode === "add" ? `Add ${typeName} question` : "Edit question"}
+      onClose={onClose}
+      footer={
+        <div className="ga-actions">
+          <Button variant="primary" onClick={save}>
+            Save question
+          </Button>
+          <Button onClick={onClose}>Cancel</Button>
+        </div>
+      }
+    >
+      <form
+        noValidate
+        className="ga-builder__field-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
+      >
+        <FormErrors errors={summary} />
+        <QuestionFields
+          editing={editing}
+          change={change}
+          errors={errors}
+          idPrefix={idPrefix}
+          showType={mode === "edit"}
+          earlier={earlier}
+          scoring={scoring}
+          fieldTypes={fieldTypes}
+          incidentRolesTaken={incidentRolesTaken}
+          details={<Favourite current={() => finishEditing(editing, scoring)} onErrors={setErrors} onSaveFavourite={onSaveFavourite} />}
+        />
       </form>
     </Dialog>
+  );
+}
+
+/**
+ * Editing a question in the builder's properties panel (018 FR-018-17, AC-018-11): no dialog
+ * and no Save press; each change that passes the checks goes into the draft, which saves itself.
+ * A change that fails a check shows its message and is kept here until it is put right.
+ */
+export function QuestionPanel({
+  question,
+  earlier,
+  scoring,
+  fieldTypes,
+  incidentRolesTaken,
+  onSave,
+  onClose,
+  onSaveFavourite,
+}: Omit<Props, "mode">) {
+  const idPrefix = `field-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const { editing, change } = useEditing(question);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const first = useRef(true);
+  const save = useRef(onSave);
+  save.current = onSave;
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const out = finishEditing(editing, scoring);
+    if ("errors" in out) {
+      setErrors(out.errors);
+      return;
+    }
+    setErrors({});
+    save.current(out.question);
+  }, [editing, scoring]);
+
+  return (
+    <SidePanel
+      title="Question settings"
+      className="ga-builder__settings ga-builder__settings--question is-open"
+      onClose={onClose}
+      footer={
+        <div className="ga-actions">
+          <Button variant="primary" onClick={onClose}>
+            Done
+          </Button>
+        </div>
+      }
+    >
+      <form noValidate className="ga-builder__field-form" onSubmit={(e) => e.preventDefault()}>
+        <p className="ga-forms-card__meta">Changes save as you make them.</p>
+        <QuestionFields
+          editing={editing}
+          change={change}
+          errors={errors}
+          idPrefix={idPrefix}
+          showType
+          earlier={earlier}
+          scoring={scoring}
+          fieldTypes={fieldTypes}
+          incidentRolesTaken={incidentRolesTaken}
+          details={<Favourite current={() => finishEditing(editing, scoring)} onErrors={setErrors} onSaveFavourite={onSaveFavourite} />}
+        />
+      </form>
+    </SidePanel>
   );
 }
