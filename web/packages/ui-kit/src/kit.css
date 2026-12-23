@@ -1443,27 +1443,7 @@
   border-radius: var(--ga-radius);
 }
 
-/* Module sub navigation, summaries and hints (feature 002) */
-.ga-subnav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-4);
-  margin-bottom: var(--ga-space-4);
-  border-bottom: 1px solid var(--ga-color-border);
-}
-
-.ga-subnav__link {
-  padding: var(--ga-space-2) 0;
-  color: var(--ga-color-link);
-  text-decoration: none;
-}
-
-.ga-subnav__link[aria-current="page"] {
-  color: var(--ga-color-text);
-  font-weight: 600;
-  border-bottom: 2px solid var(--ga-color-primary);
-}
-
+/* Module summaries and hints (feature 002); module pages are in the side menu (017) */
 .ga-summary,
 .ga-preview {
   margin-bottom: var(--ga-space-4);

@@ -25,12 +25,9 @@ function renderApp(features: Record<string, string[]>, path = "/configuration") 
 }
 
 describe("configuration remote shell", () => {
-  it("opens users when only users are allowed, with links only to allowed screens", async () => {
+  it("opens users when only users are allowed", async () => {
     renderApp({ "feat:users": ["user:portal:view"] });
     expect(await screen.findByRole("heading", { name: "Users" })).toBeTruthy();
-    const nav = screen.getByRole("navigation", { name: "Configuration" });
-    expect(nav.textContent).toContain("Users");
-    expect(nav.textContent).not.toContain("Companies");
   });
 
   // Screens load lazily (plan A10 of feature 002), so the headings arrive after a moment.
@@ -55,12 +52,10 @@ describe("configuration remote shell", () => {
     expect(screen.getByRole("link", { name: /Go to/ }).getAttribute("href")).toBe("/configuration/companies");
   });
 
-  it("links to sibling screens from the module root, whatever screen is open", async () => {
+  // AC-017-04: the side menu lists the pages (017); the screen draws no page bar of its own.
+  it("draws no page bar, whatever screen is open", async () => {
     renderApp(REQUIRED_FEATURES, "/configuration/permissions");
-    const nav = screen.getByRole("navigation", { name: "Configuration" });
-    const hrefs = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(hrefs).toContain("/configuration/locations");
-    expect(hrefs.every((h) => /^\/configuration\/[a-z-]+$/.test(h ?? ""))).toBe(true);
     expect(await screen.findByRole("heading", { name: "Permission sets" })).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "Configuration" })).toBeNull();
   });
 });

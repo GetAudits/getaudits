@@ -4,5 +4,54 @@
   "path": "actions",
   "group": "operate",
   "icon": "check-circle",
-  "requires": { "anyFeature": ["feat:actions", "feat:action_settings"] }
+  "requires": {
+    "anyFeature": [
+      "feat:actions",
+      "feat:action_settings"
+    ]
+  },
+  "pages": [
+    {
+      "path": "",
+      "label": "Manage actions",
+      "anyAction": [
+        "action:portal:view"
+      ]
+    },
+    {
+      "path": "mine",
+      "label": "My actions",
+      "anyAction": [
+        "action:portal:view"
+      ]
+    },
+    {
+      "path": "extensions",
+      "label": "Extension requests",
+      "anyAction": [
+        "action:portal:view"
+      ]
+    },
+    {
+      "path": "schedules",
+      "label": "Action schedules",
+      "anyAction": [
+        "action_schedule:portal:view"
+      ]
+    },
+    {
+      "path": "settings",
+      "label": "Action settings",
+      "anyAction": [
+        "action_setting:portal:view"
+      ]
+    },
+    {
+      "path": "assignees",
+      "label": "Assignee rules",
+      "anyAction": [
+        "action_setting:portal:view"
+      ]
+    }
+  ]
 }

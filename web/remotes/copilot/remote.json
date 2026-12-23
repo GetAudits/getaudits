@@ -9,5 +9,21 @@
       "feat:copilot",
       "feat:ai_settings"
     ]
-  }
+  },
+  "pages": [
+    {
+      "path": "",
+      "label": "Copilot",
+      "anyAction": [
+        "copilot:portal:view"
+      ]
+    },
+    {
+      "path": "settings",
+      "label": "AI settings",
+      "anyAction": [
+        "ai_setting:portal:view"
+      ]
+    }
+  ]
 }

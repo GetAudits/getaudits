@@ -4,7 +4,6 @@ import { lazy, Suspense, useState, type ReactNode } from "react";
 import {
   Link,
   Navigate,
-  NavLink,
   Route,
   Routes,
   useLocation,
@@ -89,36 +88,6 @@ export default function App() {
   const wrap = (node: ReactNode) => <Lazy>{node}</Lazy>;
   return (
     <>
-      <nav aria-label="Actions" className="ga-subnav">
-        {canView ? (
-          <>
-            <NavLink end to={root} className="ga-subnav__link">
-              Manage actions
-            </NavLink>
-            <NavLink to={`${root}mine`} className="ga-subnav__link">
-              My actions
-            </NavLink>
-            <NavLink to={`${root}extensions`} className="ga-subnav__link">
-              Extension requests
-            </NavLink>
-          </>
-        ) : null}
-        {canSchedules ? (
-          <NavLink to={`${root}schedules`} className="ga-subnav__link">
-            Action schedules
-          </NavLink>
-        ) : null}
-        {canSettings ? (
-          <>
-            <NavLink to={`${root}settings`} className="ga-subnav__link">
-              Action settings
-            </NavLink>
-            <NavLink to={`${root}assignees`} className="ga-subnav__link">
-              Assignee rules
-            </NavLink>
-          </>
-        ) : null}
-      </nav>
       <Routes>
         {canSettings ? (
           <>

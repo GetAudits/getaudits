@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ReactNode } from "react";
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from "react-router";
+import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { AI_SETTINGS, COPILOT } from "./features";
 import "./copilot.css";
 
@@ -51,14 +51,6 @@ export default function App() {
   );
   return (
     <>
-      {ask && settings ? (
-        <nav className="ga-copilot-tabs" aria-label="Copilot">
-          <NavLink to={root} end>
-            Copilot
-          </NavLink>
-          <NavLink to={`${root}settings`}>AI settings</NavLink>
-        </nav>
-      ) : null}
       <Routes>
         <Route index element={ask ? chat(<ChatRoute root={root} />) : <Navigate replace to={`${root}settings`} />} />
         <Route path="c/:conversationId" element={chat(<ChatRoute root={root} />)} />

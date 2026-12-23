@@ -29,13 +29,12 @@ describe("forms remote", () => {
   it("opens on the template builder library", async () => {
     renderApp();
     expect(await screen.findByRole("heading", { name: "Template builder" })).toBeTruthy();
-    const nav = screen.getByRole("navigation", { name: "Forms" });
-    expect(nav.textContent).toContain("Checklists");
+    // AC-017-04: the side menu lists the pages (017); no page bar on the screen.
+    expect(screen.queryByRole("navigation", { name: "Forms" })).toBeNull();
   });
 
-  it("moves between the library and the Checklists screen", async () => {
-    renderApp();
-    await userEvent.setup().click(await screen.findByRole("link", { name: "Checklists" }));
+  it("opens the Checklists screen at its own address", async () => {
+    renderApp(REQUIRED_FEATURES, "/forms/checklists");
     expect(await screen.findByRole("heading", { name: "Checklists" })).toBeTruthy();
   });
 

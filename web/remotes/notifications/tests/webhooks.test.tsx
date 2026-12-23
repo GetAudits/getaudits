@@ -104,7 +104,6 @@ describe("webhooks", () => {
     expect(within(row).getByText("Audit submitted")).toBeTruthy();
     expect(within(row).getByText("Active")).toBeTruthy();
     expect(within(table).getByText("Paused after 20 failed tries")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Webhooks" })).toBeTruthy();
     await expectNoAxeViolations(view.container);
   });
 
@@ -197,7 +196,6 @@ describe("webhooks", () => {
   it("hides Webhooks without the settings feature", async () => {
     setup(<App />, { path: "/notifications/webhooks", features: {}, override: webhooksApi() });
     expect(await screen.findByText("No access")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Webhooks" })).toBeNull();
   });
 });
 

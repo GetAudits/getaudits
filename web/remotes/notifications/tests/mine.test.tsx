@@ -91,19 +91,15 @@ describe("my preferences", () => {
 });
 
 describe("module navigation", () => {
-  it("shows settings links only to those who hold them and guards the routes", async () => {
+  it("guards the settings routes for those who do not hold them", async () => {
     setup(<App />, { features: {}, path: "/notifications/templates" });
-    const nav = screen.getByRole("navigation", { name: "Notifications" });
-    expect(within(nav).getAllByRole("link").map((l) => l.textContent)).toEqual(["My notifications", "My preferences"]);
     expect(screen.getByText("No access")).toBeTruthy();
   });
 
-  it("shows every area to an administrator", async () => {
+  // AC-017-04: the side menu lists the pages (017); the screen draws no page bar of its own.
+  it("draws no page bar for an administrator", async () => {
     setup(<App />);
-    const nav = screen.getByRole("navigation", { name: "Notifications" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(10);
-    expect(within(nav).getByRole("link", { name: "Webhooks" }).getAttribute("href")).toBe("/notifications/webhooks");
-    expect(within(nav).getByRole("link", { name: "Distribution rules" }).getAttribute("href")).toBe("/notifications/rules");
     await screen.findByRole("heading", { name: "My notifications" });
+    expect(screen.queryByRole("navigation", { name: "Notifications" })).toBeNull();
   });
 });

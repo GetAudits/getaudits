@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ReactNode } from "react";
-import { Link, NavLink, Route, Routes, useLocation, useParams } from "react-router";
+import { Link, Route, Routes, useLocation, useParams } from "react-router";
 import { REPORTS } from "./features";
 import "./reports.css";
 
@@ -28,21 +28,12 @@ function Lazy({ children }: { children: ReactNode }) {
 /** Exposed `./App`: summary reports, the report of one audit and report settings, under `/reports/*`. */
 export default function App() {
   const canView = useCan(REPORTS.view);
-  const canEdit = useCan(REPORTS.edit);
   const root = useModuleRoot();
   if (!canView) {
     return <EmptyState title="No access to reports" description="Ask an administrator for access to reports." />;
   }
   return (
     <>
-      <nav aria-label="Reports" className="ga-subnav">
-        <NavLink end to={root} className="ga-subnav__link">
-          Summary reports
-        </NavLink>
-        <NavLink to={`${root}settings`} className="ga-subnav__link">
-          {canEdit ? "Report settings" : "Report settings (view)"}
-        </NavLink>
-      </nav>
       <Routes>
         <Route index element={<Lazy><SummaryPage /></Lazy>} />
         <Route path="settings" element={<Lazy><SettingsPage /></Lazy>} />

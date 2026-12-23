@@ -3,7 +3,7 @@ import { HostProvider } from "@getaudits/host-contract";
 import { ToastProvider } from "@getaudits/ui-kit";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { REQUIRED_FEATURES } from "../src/features";
@@ -15,7 +15,13 @@ import { fakeAnalytics, hex, TRENDS } from "./fakeAnalytics";
 
 function Where() {
   const { pathname, search } = useLocation();
-  return <output data-testid="where">{`${pathname}${search}`}</output>;
+  return (
+    <>
+      <output data-testid="where">{`${pathname}${search}`}</output>
+      {/* What a side menu link does (017): opens a page with no query. */}
+      <Link to="/analytics/trends">Menu: Trends</Link>
+    </>
+  );
 }
 
 function setup(path: string, fake = fakeAnalytics()) {
@@ -157,7 +163,8 @@ describe("analytics pages", () => {
   it("keeps the filters, and only the filters, when moving between pages", async () => {
     const { user } = setup(`/analytics/summary?groupBy=checklist&company=${hex(2)}`);
     await screen.findByRole("rowheader", { name: "Total" });
-    await user.click(within(screen.getByRole("navigation", { name: "Analytics pages" })).getByRole("link", { name: "Trends" }));
+    // AC-017-05: a menu link carries no query; the page gets the last filters back, and only them.
+    await user.click(screen.getByRole("link", { name: "Menu: Trends" }));
     await waitFor(() => expect(where()).toBe(`/analytics/trends?company=${hex(2)}`));
   });
 });

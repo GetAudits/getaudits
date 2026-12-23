@@ -8,5 +8,84 @@
     "anyFeature": [
       "feat:analytics"
     ]
-  }
+  },
+  "pages": [
+    {
+      "path": "brief",
+      "label": "Brief"
+    },
+    {
+      "path": "",
+      "label": "Home"
+    },
+    {
+      "path": "dashboard",
+      "label": "Dashboard"
+    },
+    {
+      "path": "summary",
+      "label": "Summary"
+    },
+    {
+      "path": "trends",
+      "label": "Trends"
+    },
+    {
+      "path": "performance",
+      "label": "Performance"
+    },
+    {
+      "path": "performance/auditors",
+      "label": "Performance analysis"
+    },
+    {
+      "path": "actions",
+      "label": "Action plan"
+    },
+    {
+      "path": "incidents",
+      "label": "Incidents"
+    },
+    {
+      "path": "incidents/summary",
+      "label": "Incident summary"
+    },
+    {
+      "path": "insights",
+      "label": "Insights"
+    },
+    {
+      "path": "search",
+      "label": "Smart search"
+    },
+    {
+      "path": "search/answers",
+      "label": "Dynamic search"
+    },
+    {
+      "path": "export",
+      "label": "Export"
+    },
+    {
+      "path": "management",
+      "label": "Management view",
+      "anyAction": [
+        "analytics:portal:archive"
+      ]
+    },
+    {
+      "path": "configuration-health",
+      "label": "Configuration health",
+      "anyAction": [
+        "analytics:portal:archive"
+      ]
+    },
+    {
+      "path": "settings",
+      "label": "Settings",
+      "anyAction": [
+        "analytics:portal:archive"
+      ]
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ReactNode } from "react";
-import { Link, NavLink, Route, Routes, useLocation, useParams } from "react-router";
+import { Link, Route, Routes, useLocation, useParams } from "react-router";
 import { RULES, SETTINGS } from "./features";
 import "./notifications.css";
 
@@ -44,30 +44,9 @@ export default function App() {
   const canSettings = useCan(SETTINGS.view);
   const canRules = useCan(RULES.view);
   const root = useModuleRoot();
-  const links: [string, string, boolean][] = [
-    ["", "My notifications", true],
-    ["preferences", "My preferences", true],
-    ["system", "System notifications", canSettings],
-    ["custom", "Custom notifications", canSettings],
-    ["templates", "Email templates", canSettings],
-    ["rules", "Distribution rules", canRules],
-    ["channels", "Channels", canSettings],
-    ["deliveries", "Delivery log", canSettings],
-    ["broadcasts", "Broadcasts", canSettings],
-    ["webhooks", "Webhooks", canSettings],
-  ];
   const guard = (allowed: boolean, page: ReactNode) => (allowed ? <Lazy>{page}</Lazy> : NO_ACCESS);
   return (
     <>
-      <nav aria-label="Notifications" className="ga-subnav">
-        {links
-          .filter(([, , shown]) => shown)
-          .map(([path, label]) => (
-            <NavLink key={path} end={path === ""} to={`${root}${path}`} className="ga-subnav__link">
-              {label}
-            </NavLink>
-          ))}
-      </nav>
       <Routes>
         <Route index element={<Lazy><InboxPage /></Lazy>} />
         <Route path="preferences" element={<Lazy><PreferencesPage /></Lazy>} />
