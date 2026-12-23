@@ -1,0 +1,18 @@
+# 019. Tasks
+
+RPI phase 2 output. Follow in order; one pull request per task group; every task test first. Each module a task touches raises its patch version (012).
+
+Board: epic #496, feature #581, stories #582 to #585 (US-019-01 to 04), tasks below.
+
+| # | Task | FR / AC | Files | Done when | Status |
+|---|---|---|---|---|---|
+| T1 | Shared model fields; publish drops disabled questions and refuses conditions on them (#586) | FR-019-01, 02; AC-019-01, 02, 08 | `services/shared/.../checklist.py`, `services/forms` publish, tests, regenerated forms client | Old content validates with defaults; a published version has no disabled question; a condition on a disabled question is refused with both names | to do |
+| T2 | Submit event carries the new keys; actions raise on action required; notifications email on notify (#587) | FR-019-05, 06, 09; AC-019-04, 05 | `services/audits` (`submitted_data`), `services/actions` consumer, `services/notifications` notices and template, tests | A failed question with action required raises one action under a manual configuration; notify sends one email per person who has email on | to do |
+| T3 | Pictures: forms upload and read links, internal picture link, audits picture read, Terraform grant (#588) | FR-019-03, 04; BR-019-03 | `services/forms` routes and internal app, `services/audits` route, `deploy/terraform/dev/services.tf`, tests | Upload link only for an editor; read links only under the tenant prefix; cross-tenant test; `terraform validate` clean | to do |
+| T4 | Builder: settings panel groups, row marks, Tag filter, Show disabled questions (#589) | FR-019-01, 07, 08; AC-019-06, 07 | `web/remotes/forms` settings panel, rows, toolbar, tests | Each new setting saves as it changes; disabled rows dimmed and marked "Off"; Tag filter narrows the canvas; the failed-answer hint shows | to do |
+| T5 | Audit run shows the question picture (#590) | FR-019-04; AC-019-03 | `web/remotes/audits` run, tests | The picture shows with the question text as alt text, full size on request, "Picture not available" when the link fails | to do |
+| T6 | End to end and docs (#591) | AC-019-01 to 08 | `web/e2e/tests`, README, handbook, `specs/screen-coverage.md` | Builder to run to email and action path passes end to end | to do |
+
+## Implementation log
+
+- 23-12-2026: spec, research, plan and tasks written together (constitution amendment 1).
