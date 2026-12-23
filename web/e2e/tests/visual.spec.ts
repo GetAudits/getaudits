@@ -223,6 +223,28 @@ test("sign-in page, light and dark", async ({ page }) => {
   }
 });
 
+// 020 T2 (AC-020-01, 02): the brand panel beside the card from 960 pixels up, a band above it on
+// phones and tablets; nothing sticks out at any width, in either theme.
+for (const width of [390, 820, 1280, 1920]) {
+  test(`sign-in frame at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width < 960 ? 844 : 900 });
+    await page.goto("/login");
+    await expect(page.getByRole("region", { name: "Sign in to GetAudits" })).toBeVisible();
+    const points = page.getByRole("complementary", { name: "About GetAudits" }).getByText("Act on what fails");
+    if (width >= 960) await expect(points).toBeVisible();
+    else await expect(points).toBeHidden();
+    for (const theme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.evaluate(() => document.fonts.ready);
+      const label = `sign-in at ${width} (${theme})`;
+      await noSeriousIssues(page, label);
+      await nothingMoves(page, label);
+      await fitsTheScreen(page, label);
+      await shoot(page, `sign-in-${width}-${theme}`);
+    }
+  });
+}
+
 for (const [module, screens] of Object.entries(MODULES)) {
   test(`${module}: every screen, light and dark`, async ({ page }) => {
     test.setTimeout(30_000 + screens.length * 20_000);
