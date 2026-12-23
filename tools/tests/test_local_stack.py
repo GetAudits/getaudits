@@ -178,6 +178,9 @@ def test_audits_environment_uses_a_local_folder_for_files(tmp_path: Path) -> Non
     assert env["GETAUDITS_LOCAL_BLOBS_SECRET"] == "ab" * 32
     # Never the bucket: local runs keep files on this machine.
     assert "GETAUDITS_AUDIT_FILES_BUCKET" not in env
+    assert env["GETAUDITS_FORMS_INVOKE_URL"] == (
+        f"http://127.0.0.1:{stack.FORMS_INTERNAL_PORT}/invoke"
+    )
     # 009 T15: governance's location rules come from the platform's internal app.
     assert env["GETAUDITS_PLATFORM_INVOKE_URL"] == (
         f"http://127.0.0.1:{stack.PLATFORM_INTERNAL_PORT}/invoke"
@@ -368,10 +371,14 @@ def test_analytics_api_reaches_the_internal_apps_it_reads() -> None:
         assert env[f"GETAUDITS_{name}_INVOKE_URL"] == f"http://127.0.0.1:{port}/invoke"
 
 
-def test_009_forms_internal_app_has_its_own_port_and_role() -> None:
+def test_009_forms_internal_app_has_its_own_port_and_role(tmp_path: Path) -> None:
     assert stack.FORMS_INTERNAL_PORT == 8727
-    env = stack.internal_env("postgresql://u:p@127.0.0.1:5433/postgres", "getaudits_e2e", "forms")
+    (tmp_path / stack.BLOBS_SECRET).write_text("s", encoding="utf-8")
+    url = "postgresql://u:p@127.0.0.1:5433/postgres"
+    env = stack.internal_env(url, "getaudits_e2e", "forms", tmp_path)
     assert "forms_app" in env["GETAUDITS_DATABASE_URL"]
+    # 019 plan A4: it signs question picture links in the same folder as the forms API.
+    assert env["GETAUDITS_LOCAL_BLOBS_DIR"] == str(tmp_path / stack.BLOBS)
 
 
 def test_007_processes_have_their_own_ports() -> None:

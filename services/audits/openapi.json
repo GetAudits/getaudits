@@ -1545,6 +1545,20 @@
         "title": "PersonSeenPage",
         "type": "object"
       },
+      "PictureLinkOut": {
+        "description": "A short-lived link to a question's reference picture (019 FR-019-04).",
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "PictureLinkOut",
+        "type": "object"
+      },
       "Position": {
         "additionalProperties": false,
         "description": "Where the device was, as it reported it (009 T15; FR-009-19).",
@@ -3324,6 +3338,57 @@
           }
         },
         "summary": "Cancel an audit in progress: archived with the reason cancelled (FR-005-20)",
+        "tags": [
+          "audits"
+        ]
+      }
+    },
+    "/api/audits/audits/{audit_id}/questions/{question_id}/picture": {
+      "get": {
+        "operationId": "question_picture_api_audits_audits__audit_id__questions__question_id__picture_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A short-lived link to the question's reference picture (019 FR-019-04)",
         "tags": [
           "audits"
         ]

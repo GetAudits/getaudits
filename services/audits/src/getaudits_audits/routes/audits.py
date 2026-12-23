@@ -11,9 +11,10 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Request
 from getaudits_shared import outbox
 from getaudits_shared.activity import write_activity
-from getaudits_shared.checklist import Content
+from getaudits_shared.checklist import Content, walk
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
+from getaudits_shared.internal import InternalCallError, InternalRefusal
 from getaudits_shared.timeutil import validate_timezone
 from psycopg import sql
 from psycopg.types.json import Jsonb
@@ -26,6 +27,7 @@ from getaudits_audits.schemas import (
     AttachmentOut,
     AuditOut,
     Location,
+    PictureLinkOut,
     ScoreOut,
     StartableChecklist,
     StartIn,
@@ -457,6 +459,35 @@ async def start_audit(body: StartIn, ctx: Context, request: Request) -> AuditOut
 async def get_audit(audit_id: str, ctx: Context) -> AuditOut:
     ctx.require(VIEW)
     return await full(ctx, audit_id)
+
+
+@router.get(
+    "/audits/{audit_id}/questions/{question_id}/picture",
+    response_model=PictureLinkOut,
+    response_model_by_alias=True,
+    summary="A short-lived link to the question's reference picture (019 FR-019-04)",
+)
+async def question_picture(
+    audit_id: str, question_id: str, ctx: Context, request: Request
+) -> PictureLinkOut:
+    ctx.require(VIEW)
+    row = await load(ctx, audit_id, VIEW)
+    content = Content.model_validate(row["content"])
+    question = next((p.question for p in walk(content) if p.question.id == question_id), None)
+    if question is None or question.picture is None:
+        raise ApiError(404, "not_found", "This question has no picture")
+    forms: governance.Transport | None = getattr(request.app.state, "forms", None)
+    if forms is None:
+        raise ApiError(503, "pictures_unavailable", "Pictures cannot be shown right now")
+    try:
+        found = await forms.call("picture_link", ctx.tenant_id, key=question.picture.key)
+    except InternalRefusal as exc:
+        if exc.code == "not_found":
+            raise ApiError(404, "not_found", "The picture is no longer there") from exc
+        raise ApiError(503, "pictures_unavailable", "Pictures cannot be shown right now") from exc
+    except InternalCallError as exc:
+        raise ApiError(503, "pictures_unavailable", "Pictures cannot be shown right now") from exc
+    return PictureLinkOut(url=found["url"])
 
 
 @router.put(

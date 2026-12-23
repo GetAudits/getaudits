@@ -469,6 +469,8 @@ def audits_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, st
     return {
         **_module_env(audits_url(url, name)),
         **_platform_invoke(),
+        # 019 plan A4: question picture links from the forms internal app.
+        "GETAUDITS_FORMS_INVOKE_URL": f"http://127.0.0.1:{FORMS_INTERNAL_PORT}/invoke",
         "GETAUDITS_LOCAL_BLOBS_DIR": str(stack_dir / BLOBS),
         "GETAUDITS_LOCAL_BLOBS_SECRET": (stack_dir / BLOBS_SECRET)
         .read_text(encoding="utf-8")
@@ -576,7 +578,8 @@ def internal_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR)
     009 T12). The
     actions one signs links to evidence for the media gallery (009 T7)."""
     env = {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
-    if service == "actions":
+    if service in ("actions", "forms"):
+        # The forms one signs links to question pictures for the audit run (019 plan A4).
         env.update(_blobs_env(stack_dir))
     return env
 

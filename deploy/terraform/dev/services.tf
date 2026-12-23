@@ -152,7 +152,9 @@ module "forms" {
     GETAUDITS_PLATFORM_FUNCTION        = local.internal["platform"]
   }, var.support_email == "" ? {} : { GETAUDITS_SUPPORT_EMAIL = var.support_email })
   migrate_environment = merge(local.email_environment, var.support_email == "" ? {} : { GETAUDITS_SUPPORT_EMAIL = var.support_email })
-  policy_statements   = concat([local.bucket_rw["forms-requests"], local.invoke["platform"]], local.email_statements)
+  # 019 plan A4: the internal function signs question picture links for the audit run.
+  event_environment = { GETAUDITS_TEMPLATE_REQUESTS_BUCKET = local.bucket_name["forms-requests"] }
+  policy_statements = concat([local.bucket_rw["forms-requests"], local.invoke["platform"]], local.email_statements)
 }
 
 module "schedules" {
@@ -204,9 +206,10 @@ module "audits" {
   api_environment = merge(local.access_jwks, {
     GETAUDITS_AUDIT_FILES_BUCKET = local.bucket_name["audits-attachments"]
     GETAUDITS_PLATFORM_FUNCTION  = local.internal["platform"]
+    GETAUDITS_FORMS_FUNCTION     = local.internal["forms"] # 019 plan A4: question pictures
   })
   event_environment = { GETAUDITS_AUDIT_FILES_BUCKET = local.bucket_name["audits-attachments"] }
-  policy_statements = [local.bucket_rw["audits-attachments"], local.invoke["platform"]]
+  policy_statements = [local.bucket_rw["audits-attachments"], local.invoke["platform"], local.invoke["forms"]]
 }
 
 module "actions" {

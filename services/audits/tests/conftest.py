@@ -178,6 +178,29 @@ class FakePlatform:
 PLATFORM = FakePlatform()
 
 
+class FakeForms:
+    """The forms internal `picture_link` (019 plan A4): a link for keys in `pictures`, which
+    tests fill per tenant; any other key is refused as forms refuses it."""
+
+    def __init__(self) -> None:
+        self.pictures: dict[tuple[str, str], str] = {}
+        self.calls: list[tuple[str, dict]] = []
+
+    async def call(self, op: str, tenant_id: str, **args):
+        from getaudits_shared.internal import InternalCallError, InternalRefusal
+
+        self.calls.append((tenant_id, args))
+        if op != "picture_link":
+            raise InternalCallError(f"{op} unavailable in this test")
+        url = self.pictures.get((tenant_id, args.get("key", "")))
+        if url is None:
+            raise InternalRefusal("not_found", "Picture not found.")
+        return {"url": url}
+
+
+FORMS = FakeForms()
+
+
 @pytest.fixture(autouse=True)
 def governance_rules():
     """Capture off unless a test sets other rules; reset after each test."""
@@ -217,6 +240,7 @@ def api(migrated_db, fake_issuer, tmp_path_factory):
         clock=lambda: NOW,
         blob_store=blobs,
         platform=PLATFORM,
+        forms=FORMS,
     )
     with TestClient(
         app,
