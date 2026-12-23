@@ -47,6 +47,8 @@ export type SidebarItem = {
   icon?: string;
   /** The module's pages (017 FR-017-02); with two or more the entry opens to list them. */
   children?: SidebarItem[];
+  /** Shown after the label, link or fold-open button alike, such as an unread count. */
+  badge?: ReactNode;
 };
 
 export type SidebarGroup = { id: string; label: string };
@@ -120,6 +122,7 @@ export function Sidebar({
         <>
           {item.icon && !child ? <Icon name={item.icon} size={18} /> : null}
           <span className="ga-sidebar__label">{item.label}</span>
+          {item.badge}
         </>
       ),
     };
@@ -157,6 +160,7 @@ export function Sidebar({
         >
           {item.icon ? <Icon name={item.icon} size={18} /> : null}
           <span className="ga-sidebar__label">{item.label}</span>
+          {item.badge}
           <span className="ga-sidebar__chevron" aria-hidden="true" />
         </button>
         {isOpen ? (

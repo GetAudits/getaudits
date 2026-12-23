@@ -88,7 +88,8 @@ async function unread(call: ServiceCall): Promise<number> {
   return (res.body as Json).count as number;
 }
 
-const notificationsLink = (page: Page) => page.getByRole("navigation").getByRole("link", { name: /^Notifications/ });
+// Notifications opens to its pages (017), so its menu entry is a button carrying the count.
+const notificationsLink = (page: Page) => page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: /^Notifications/ });
 
 test("a failed answer raises an action, the report goes out and the assignee is told", async ({ page, browser, request }) => {
   test.setTimeout(240_000);

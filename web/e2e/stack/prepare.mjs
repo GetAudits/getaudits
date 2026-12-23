@@ -131,6 +131,14 @@ const moduleEntries = MODULES.filter((name) => name !== "analytics").map((name) 
   entry: remoteEntry(name, MODULE_VERSION),
 }));
 
+function fromRemote(name, version) {
+  return {
+    ...JSON.parse(readFileSync(join(REPO, "web/remotes", name, "remote.json"), "utf8")),
+    version,
+    entry: remoteEntry(name, version),
+  };
+}
+
 const analyticsEntry = {
   ...JSON.parse(readFileSync(join(REPO, "web/remotes/analytics", "remote.json"), "utf8")),
   version: MODULE_VERSION,
@@ -141,38 +149,12 @@ const manifest = {
   schema: 1,
   remotes: [
     analyticsEntry,
-    {
-      name: "configuration",
-      version: VERSIONS[0],
-      entry: remoteEntry("configuration", VERSIONS[0]),
-      label: "Configuration",
-      path: "configuration",
-      requires: { anyFeature: ["feat:companies", "feat:locations"], licences: ["FULL"] },
-    },
-    {
-      name: "forms",
-      version: FORMS_VERSION,
-      entry: remoteEntry("forms", FORMS_VERSION),
-      label: "Forms",
-      path: "forms",
-      requires: { anyFeature: ["feat:checklists"] },
-    },
-    {
-      name: "schedules",
-      version: SCHEDULES_VERSION,
-      entry: remoteEntry("schedules", SCHEDULES_VERSION),
-      label: "Schedules",
-      path: "schedules",
-      requires: { anyFeature: ["feat:schedules"] },
-    },
-    {
-      name: "audits",
-      version: AUDITS_VERSION,
-      entry: remoteEntry("audits", AUDITS_VERSION),
-      label: "Audits",
-      path: "audits",
-      requires: { anyFeature: ["feat:audits"] },
-    },
+    // Each entry comes from the module's own remote.json (its menu group, icon and pages, 017),
+    // with the version and entry this stack built.
+    fromRemote("configuration", VERSIONS[0]),
+    fromRemote("forms", FORMS_VERSION),
+    fromRemote("schedules", SCHEDULES_VERSION),
+    fromRemote("audits", AUDITS_VERSION),
     ...moduleEntries,
   ],
 };

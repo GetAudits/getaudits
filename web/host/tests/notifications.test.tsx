@@ -53,6 +53,19 @@ const calls = (f: ReturnType<typeof makeFetch>, suffix: string) => f.mock.calls.
 afterEach(() => vi.useRealTimers());
 
 describe("unread count (FR-006-36)", () => {
+  it("shows the count on Notifications when it opens to its pages (017)", async () => {
+    const withPages = {
+      ...NOTIFICATIONS_REMOTE,
+      pages: [
+        { path: "", label: "Inbox" },
+        { path: "settings", label: "Settings" },
+      ],
+    };
+    renderHost(makeFetch({ remotes: [CONFIG_REMOTE, withPages] }));
+    const nav = await screen.findByRole("navigation", { name: "Main" });
+    expect(await within(nav).findByRole("button", { name: "Notifications, 3 unread" })).toBeTruthy();
+  });
+
   it("shows the count on the Notifications entry, read as unread, with the access grant", async () => {
     const fetchImpl = makeFetch();
     renderHost(fetchImpl);
