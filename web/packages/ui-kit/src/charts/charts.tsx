@@ -29,6 +29,8 @@ export type BarChartProps = {
   /** Makes each bar a button; the chosen bar has `aria-pressed`. */
   onSelect?: (datum: BarDatum) => void;
   selectedId?: string;
+  /** The line shown when there is nothing to draw (016 FR-016-07). */
+  emptyText?: string;
 };
 
 export function BarChart({
@@ -40,12 +42,13 @@ export function BarChart({
   format = plain,
   onSelect,
   selectedId,
+  emptyText = "No data for this period.",
 }: BarChartProps) {
   if (data.length === 0) {
     return (
       <figure className="ga-chart">
         <figcaption className="ga-chart__title">{title}</figcaption>
-        <p className="ga-chart__empty">No data for this period.</p>
+        <p className="ga-chart__empty">{emptyText}</p>
       </figure>
     );
   }
@@ -106,6 +109,8 @@ export type LineChartProps = {
   /** Header of the label column of the table. */
   periodHeader?: string;
   format?: (value: number) => string;
+  /** Shown with the title instead of empty axes when no point has a value (016 FR-016-07). */
+  emptyText?: string;
 };
 
 const DASHES = ["none", "8 4", "2 4", "10 4 2 4"];
@@ -139,10 +144,19 @@ export function LineChart({
   series,
   periodHeader = "Period",
   format = plain,
+  emptyText = "No data for this period.",
 }: LineChartProps) {
   const [tableShown, setTableShown] = useState(false);
   const captionId = useId();
-  const values = series.flatMap((s) => s.points.filter((p): p is number => p !== null));
+  const values = series.flatMap((s) => s.points.filter((p): p is number => p !== null && !Number.isNaN(p)));
+  if (values.length === 0) {
+    return (
+      <figure className="ga-chart ga-line-chart">
+        <figcaption className="ga-chart__title">{title}</figcaption>
+        <p className="ga-chart__empty">{emptyText}</p>
+      </figure>
+    );
+  }
   const y = scale(values);
   const step = labels.length > 1 ? (W - 2 * PAD) / (labels.length - 1) : 0;
   const x = (i: number) => PAD + i * step;

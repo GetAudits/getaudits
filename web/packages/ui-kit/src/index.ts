@@ -37,6 +37,10 @@ export type { ToastApi, ToastInput, ToastProviderProps, ToastTone } from "./over
 
 export { DataTable } from "./data/DataTable";
 export { Instrument, scoreFigure } from "./data/Instrument";
+export { Stat } from "./data/Stat";
+export type { StatProps } from "./data/Stat";
+export { Card } from "./layout/Card";
+export type { CardProps } from "./layout/Card";
 export type { InstrumentProps } from "./data/Instrument";
 export type { Column, DataTableProps, SortDirection, SortState, TableQuery } from "./data/DataTable";
 export { DEFAULT_PAGE_SIZES, Pagination, totalPages } from "./data/Pagination";

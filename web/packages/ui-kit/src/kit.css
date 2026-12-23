@@ -1533,6 +1533,62 @@
   justify-content: space-between;
 }
 
+.ga-card__title {
+  margin: 0;
+  font-family: var(--ga-font-family-display);
+  font-size: var(--ga-font-size-lg);
+  font-weight: var(--ga-font-weight-medium);
+}
+
+.ga-card__head + * {
+  margin-top: var(--ga-space-3);
+}
+
+/* Figure tiles (016 FR-016-05): a row of Stat tiles that wraps on narrow screens. */
+.ga-stats {
+  display: grid;
+  gap: var(--ga-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-bottom: var(--ga-space-5);
+}
+
+.ga-stat {
+  background: var(--ga-color-surface-raised);
+  border-radius: var(--ga-radius-lg);
+  box-shadow: var(--ga-shadow-raised);
+  padding: var(--ga-space-4) var(--ga-space-5);
+  display: grid;
+  gap: var(--ga-space-1);
+  align-content: start;
+}
+
+.ga-stat__label {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-stat__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-3);
+}
+
+.ga-stat__value {
+  margin: 0;
+  font-family: var(--ga-font-family-display);
+  font-size: var(--ga-font-size-xl);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ga-stat__change {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
 .ga-card__list {
   list-style: none;
   margin: 0;
