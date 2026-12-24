@@ -162,7 +162,7 @@ describe("composed home (016 T4)", () => {
     expect(within(tiles[0]!).getByText("+2% against the previous period")).toBeTruthy();
     expect(tiles[1]!.querySelector(".an-stat__value")?.textContent).toBe("82.5%");
     expect(within(tiles[1]!).getByText("+2.5 points")).toBeTruthy();
-    expect(tiles[1]!.querySelector(".ga-instrument")).toBeTruthy();
+    expect(tiles[1]!.querySelector(".ga-score__bar")).toBeTruthy();
     const trend = screen.getByRole("region", { name: "Score trend" });
     const head = trend.querySelector(".ga-card__head") as HTMLElement;
     expect(within(head).getByRole("link", { name: "Open trends" })).toBeTruthy();

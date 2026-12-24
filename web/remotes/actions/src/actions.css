@@ -24,8 +24,9 @@
   display: grid;
   min-width: 6rem;
   padding: var(--ga-space-2) var(--ga-space-3);
-  border: 1px solid var(--ga-color-border);
-  background: none;
+  border: 1px solid var(--ga-color-hairline);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface-raised);
   color: var(--ga-color-text);
   font: inherit;
   text-align: left;

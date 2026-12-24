@@ -33,6 +33,10 @@
   margin-inline-start: auto;
 }
 
+.ga-report__score {
+  margin: var(--ga-space-5) 0 var(--ga-space-6);
+}
+
 .ga-report__facts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));

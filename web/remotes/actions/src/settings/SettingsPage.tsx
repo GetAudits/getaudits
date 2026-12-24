@@ -106,7 +106,7 @@ export function SettingsPage({ root }: { root: string }) {
     <>
       <PageHeader
         title="Action settings"
-        actions={canCreate ? <Button onClick={() => navigate(`${root}settings/new`)}>Add configuration</Button> : null}
+        actions={canCreate ? <Button variant="primary" onClick={() => navigate(`${root}settings/new`)}>Add configuration</Button> : null}
       />
       <Tabs label="Action settings" idPrefix="settings" tabs={TABS} value={tab} onChange={changeTab} />
       <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>

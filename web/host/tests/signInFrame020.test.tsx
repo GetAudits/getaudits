@@ -29,21 +29,14 @@ describe("sign-in frame (020)", () => {
     expect(within(card).getByText("Welcome back. Use your work email.")).toBeTruthy();
     expect(within(card).getByLabelText(/^Email/)).toBeTruthy();
     const panel = screen.getByRole("complementary", { name: "About GetAudits" });
-    expect(within(panel).getByText("Every audit, on record.")).toBeTruthy();
-    const [points, steps] = within(panel).getAllByRole("list");
-    expect(within(points!).getAllByRole("listitem").map((li) => li.querySelector("strong")!.textContent)).toEqual([
-      "Run audits on any device",
-      "Act on what fails",
-      "See every site at a glance",
-      "Never miss a round",
-      "Reports ready to share",
-      "Build checklists your way",
-    ]);
-    expect(within(steps!).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "1Build a checklist",
-      "2Run it on site",
-      "3Act and report",
-    ]);
+    expect(within(panel).getByText("Every answer, on the record.")).toBeTruthy();
+    // 023: one audit strip, which the line under it puts in words, so it is hidden from readers.
+    const strip = panel.querySelector(".ga-strip")!;
+    const count = (kind: string) => (strip.querySelector(`.ga-strip__${kind}`)?.getAttribute("d")?.match(/M/g) ?? []).length;
+    expect(strip.getAttribute("aria-hidden")).toBe("true");
+    expect(within(panel).getByText("One audit, 44 questions. The tall marks are the three that failed.")).toBeTruthy();
+    expect(count("p") + count("f") + count("n") + count("o")).toBe(44);
+    expect(count("f")).toBe(3);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByText(/All rights reserved/)).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();

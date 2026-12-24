@@ -50,8 +50,8 @@ describe("smart search (FR-007-21)", () => {
     expect(last(fake, "/api/analytics/search/audits")?.body).toEqual({ conditions: [{ field: "score", op: "lt", value: 60 }] });
     const found = await screen.findByRole("link", { name: "R-0030" });
     expect(found.getAttribute("href")).toBe(`/reports/${hex(30)}`);
-    // AC-014-06: the score is the kit Instrument with the same figure as audits and reports.
-    expect(found.closest("tr")!.querySelector(".ga-instrument")!.textContent).toBe("55%");
+    // AC-014-06: the score is the kit Score with the same figure as audits and reports.
+    expect(found.closest("tr")!.querySelector(".ga-score")!.textContent).toBe("55%");
     await expectNoAxeViolations(view.container);
 
     await user.click(screen.getByRole("button", { name: "Clear" }));

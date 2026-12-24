@@ -6,12 +6,12 @@ Owner: product owner. Introduced by feature 018. A screen that breaks a rule her
 
 ## 1. Page frame
 
-Wider than a phone, the header stays in place, and the side menu and the page each scroll on their own, so a long menu never moves the page and the page never moves the menu (product owner, 23-12-2026, #575). The page's footer scrolls with the page. On a phone there is one page scroll and the menu opens as a sheet.
+Wider than a phone, the header stays in place, and the area rail, the page column and the page each scroll on their own, so a long menu never moves the page and the page never moves the menu (product owner, 23-12-2026, #575). The page's footer scrolls with the page. On a phone there is one page scroll and the menu opens as a sheet.
 
 Every page has the same frame, top to bottom:
 
-1. **Breadcrumb** (host, 017): module, then page. Remotes never draw their own page bar.
-2. **Page header** (kit `PageHeader`): the title in the display serif, one plain sentence saying what the page is for, and on the right at most one primary action. Other actions go in a "More" menu beside it. Export, print and share are always in that menu, never loose buttons.
+1. **Breadcrumb** (host, 017 and 023): area, then page. Remotes never draw their own page bar.
+2. **Page header** (kit `PageHeader`): the title in Archivo, set wide, one plain sentence saying what the page is for, and on the right at most one primary action. Other actions go in a "More" menu beside it. Export, print and share are always in that menu, never loose buttons.
 3. **Toolbar** (section 2), when the page filters or searches.
 4. **Figures strip** (section 3), when the page summarises.
 5. **Body**: one main card, or a grid of cards that keep to their content height.
@@ -42,13 +42,13 @@ Rules:
 
 ## 3. Figures
 
-A summary page opens with a **figures strip**: three to five kit `Stat` tiles in one row. Each shows a label, the figure, and where it exists the change against the previous period of the same length ("+12% on the previous 30 days"). Scores use the `Instrument` ring (014). Figures come from existing reads; a strip never invents a number the API does not return.
+A summary page opens with a **figures strip**: three to five kit `Stat` tiles in one row. Each shows a label, the figure, and where it exists the change against the previous period of the same length ("+12% on the previous 30 days"). One audit's score is the figure with its audit strip (kit `Score` with `marks`, 023); a score over many audits is the figure with a bar (`ScoreBar`). There are no score rings. Figures come from existing reads; a strip never invents a number the API does not return.
 
 Charts:
 
 - One chart per card, with a title that says what it shows ("Completed audits by day").
 - A chart and its table are the same data: the card has a Chart or Table switch, and the table is the accessible form of the chart.
-- Status breakdowns (in progress, completed, rejected) are one stacked bar or a ring with a legend that shows counts, never four separate rings.
+- Status breakdowns (in progress, completed, rejected) are one stacked bar with a legend that shows counts.
 - An empty chart says so in one line inside a short card ("No audits in these dates. Try a wider range."), not a blank half-screen.
 
 ## 4. Lists
@@ -91,9 +91,9 @@ GetAudits works the same on every device; only the layout changes. Widths are te
 
 | Width | Layout |
 |---|---|
-| Below 48rem (phones) | One column. The side menu opens from the Menu button. Toolbar: search on its own line, then one "Filters" button that opens a full-height sheet with every filter; applied chips scroll sideways. Tables become stacked cards (name, status, two key fields, More). Dialogs and side panels open as full-height sheets. The primary action sits in a bar fixed to the bottom. Builder: canvas only; outline and properties open as sheets. |
-| 48rem to 64rem (tablets) | Side menu collapsed to icons. Toolbar wraps onto two lines. Figures strip two per row. Builder: outline and canvas; properties open as a side panel over the canvas. Gallery two columns. |
-| 64rem to 96rem (laptops) | Full side menu, one toolbar row, figures in one row, builder in three panes, gallery three columns. |
+| Below 48rem (phones) | One column. The six areas are a bar at the bottom of the screen; an area's pages open from the Menu button. Toolbar: search on its own line, then one "Filters" button that opens a full-height sheet with every filter; applied chips scroll sideways. Tables become stacked cards (name, status, two key fields, More). Dialogs and side panels open as full-height sheets. The primary action sits in a bar fixed to the bottom. Builder: canvas only; outline and properties open as sheets. |
+| 48rem to 64rem (tablets) | The area rail stays; an area's pages open over the screen. Toolbar wraps onto two lines. Figures strip two per row. Builder: outline and canvas; properties open as a side panel over the canvas. Gallery two columns. |
+| 64rem to 96rem (laptops) | Area rail and page column, one toolbar row, figures in one row, builder in three panes, gallery three columns. |
 | Above 96rem (wide) | Same as laptop, centred, with margin. Gallery four columns. |
 
 Rules:

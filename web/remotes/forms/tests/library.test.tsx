@@ -45,7 +45,7 @@ const lastList = (calls: { method: string; path: string; query: URLSearchParams 
 
 beforeEach(() => sessionStorage.clear());
 
-describe("Template builder library", () => {
+describe("Checklist builder library", () => {
   it("shows checklists as cards with status, version, counts, departments and owner", async () => {
     setup();
     const card = await screen.findByRole("article", { name: "Kitchen hygiene" });
@@ -73,7 +73,7 @@ describe("Template builder library", () => {
   it("shows archived checklists on their own tab with Restore", async () => {
     const { user, forms } = setup();
     await screen.findByRole("article", { name: "Kitchen hygiene" });
-    await user.click(screen.getByRole("tab", { name: "Archived forms" }));
+    await user.click(screen.getByRole("tab", { name: "Archived checklists" }));
     const card = await screen.findByRole("article", { name: "Old audit" });
     expect(lastList(forms.calls).get("archived")).toBe("true");
     await user.click(within(card).getByRole("button", { name: "Actions for Old audit" }));

@@ -50,12 +50,17 @@ function setup(features: Record<string, string[]> = REQUIRED_FEATURES, rows = SA
 
 describe("audits list", () => {
   it("shows the recorded columns with names, local times, score and rating", async () => {
-    setup();
+    const { user } = setup();
     const table = await screen.findByRole("table", { name: "Audits" });
-    const headers = within(table)
-      .getAllByRole("columnheader")
-      .map((h) => h.textContent?.replace(/[^A-Za-z. ]/g, "").trim());
-    expect(headers.slice(0, 12)).toEqual([
+    const shown = () =>
+      within(table)
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent?.replace(/[^A-Za-z. ]/g, "").trim());
+    // 023: the list opens with the columns people read; the chooser adds the rest.
+    expect(shown()).toEqual(["Report no.", "Checklist", "Location", "Date", "Auditor", "Status", "Score", "Rating"]);
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    for (const name of ["Company", "Version", "Department", "Last updated"]) await user.click(screen.getByRole("checkbox", { name }));
+    expect(shown()).toEqual([
       "Report no.",
       "Company",
       "Checklist",
@@ -74,8 +79,8 @@ describe("audits list", () => {
     expect(within(kolkata).getByText("In progress")).toBeTruthy();
     expect(within(kolkata).getByText("Poor")).toBeTruthy();
     const first = within(table).getByRole("row", { name: /AUD-000001/ });
-    // AC-014-06: the score is the kit Instrument, figure and detail.
-    expect(first.querySelector(".ga-instrument")!.textContent).toBe("80%8 of 10");
+    // AC-014-06: the score is the kit Score, figure and detail.
+    expect(first.querySelector(".ga-score")!.textContent).toBe("80%8 of 10");
     expect(within(first).getByText("Needs improvement")).toBeTruthy();
     await waitFor(() => expect(within(first).getByText("Kitchen")).toBeTruthy());
     expect(within(first).getByRole("link", { name: "AUD-000001" }).getAttribute("href")).toBe(`/audits/${row(1).id}`);
@@ -186,7 +191,7 @@ describe("audits list", () => {
   it("has no accessibility violations", async () => {
     const { view } = setup();
     const table = await screen.findByRole("table", { name: "Audits" });
-    await waitFor(() => expect(within(table).getAllByText("Kitchen").length).toBeGreaterThan(0));
+    await waitFor(() => expect(within(table).getAllByText("AUD-000001").length).toBeGreaterThan(0));
     await expectNoAxeViolations(view.container);
   });
 });

@@ -102,7 +102,7 @@ type Props = {
 };
 
 /**
- * Template builder library (FR-003-01 to 07): My forms and Archived forms as cards or a list,
+ * Checklist builder library (FR-003-01 to 07): My forms and Archived forms as cards or a list,
  * filters and sort, bulk actions, and a menu per checklist.
  */
 export function LibraryPage({ builderPath }: Props) {
@@ -354,7 +354,7 @@ export function LibraryPage({ builderPath }: Props) {
   return (
     <>
       <PageHeader
-        title="Template builder"
+        title="Checklist builder"
         description="Build, publish and manage the checklists auditors use."
         actions={
           canCreate ? (
@@ -380,8 +380,8 @@ export function LibraryPage({ builderPath }: Props) {
         label="Checklist lists"
         value={query.archived ? "archived" : "active"}
         options={[
-          { value: "active", label: "My forms" },
-          { value: "archived", label: "Archived forms" },
+          { value: "active", label: "My checklists" },
+          { value: "archived", label: "Archived checklists" },
         ]}
         onChange={(v) => query_({ archived: v === "archived" })}
       >

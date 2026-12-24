@@ -1,3 +1,6 @@
+// The signed-in frame is a lazy chunk; loading it here keeps the first test of a file from timing
+// the cold import.
+import "../src/shell/HostShell";
 import { vi } from "vitest";
 import type { AuthProvider } from "../src/auth";
 import type { MeResponse } from "../src/session/me";

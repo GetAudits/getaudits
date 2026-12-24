@@ -2,7 +2,10 @@
 // "@getaudits/ui-kit/kit.css" once in the host.
 export { ThemeProvider, useTheme } from "./theme/ThemeProvider";
 export type { Density, ThemeChoice, ThemeName, ThemeProviderProps } from "./theme/ThemeProvider";
-export { AppShell, Breadcrumb, Header, PageHeader, Sidebar } from "./layout/AppShell";
+export { AppShell, Breadcrumb, Header, PageHeader } from "./layout/AppShell";
+export { AreaMenu } from "./layout/AreaMenu";
+export type { AreaMenuProps, MenuArea, MenuLinkProps, MenuPage, MenuSection } from "./layout/AreaMenu";
+export { useMediaQuery } from "./layout/useMediaQuery";
 export { BrandMark, Copyright, PRODUCT_NAME, ShieldIcon } from "./layout/Brand";
 export type { BrandMarkProps } from "./layout/Brand";
 export type {
@@ -11,10 +14,7 @@ export type {
   HeaderProps,
   PageAction,
   PageHeaderProps,
-  SidebarGroup,
   SidebarItem,
-  SidebarLinkProps,
-  SidebarProps,
 } from "./layout/AppShell";
 
 export { Button } from "./forms/Button";
@@ -37,10 +37,12 @@ export { DEFAULT_TOAST_DURATION, ToastProvider, useToast } from "./overlays/Toas
 export type { ToastApi, ToastInput, ToastProviderProps, ToastTone } from "./overlays/Toast";
 
 export { DataTable } from "./data/DataTable";
-export { Instrument, scoreFigure } from "./data/Instrument";
+export { AuditStrip, stripText } from "./data/AuditStrip";
+export { Score, ScoreBar, scoreFigure } from "./data/Score";
 export { Card } from "./layout/Card";
 export type { CardProps } from "./layout/Card";
-export type { InstrumentProps } from "./data/Instrument";
+export type { AuditStripProps } from "./data/AuditStrip";
+export type { ScoreProps } from "./data/Score";
 export type { Column, DataTableProps, SortDirection, SortState, TableQuery } from "./data/DataTable";
 export { DEFAULT_PAGE_SIZES, Pagination, totalPages } from "./data/Pagination";
 export type { PaginationProps } from "./data/Pagination";

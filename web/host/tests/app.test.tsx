@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { MemoryRouter, useLocation } from "react-router";
@@ -67,8 +67,8 @@ describe("host app", () => {
     renderHost();
     await screen.findByRole("heading", { name: "configuration remote" });
     const year = new Date().getFullYear();
-    expect(screen.getByRole("banner").querySelector(".ga-brand svg")).toBeTruthy();
-    expect(screen.getByRole("banner").querySelector(".ga-brand")!.textContent).toBe("GetAudits");
+    expect(document.querySelector(".ga-menu__mark .ga-brand svg")).toBeTruthy();
+    expect(document.querySelector(".ga-menu__mark .ga-brand")!.textContent).toBe("GetAudits");
     expect(screen.getByRole("contentinfo").textContent).toContain(`\u00a9 ${year} GetAudits`);
     await user.click(screen.getByRole("button", { name: "Account, Test Admin, TA" }));
     await user.click(screen.getByRole("button", { name: "Sign out" }));
@@ -129,8 +129,13 @@ describe("menu and route guard (AC-001-02)", () => {
     await screen.findByRole("heading", { name: "configuration remote" });
     const nav = screen.getByRole("navigation", { name: "Main" });
     const links = [...nav.querySelectorAll("a")].map((a) => a.textContent);
-    expect(links).toEqual(["Configuration"]);
-    expect(screen.getByRole("link", { name: "Configuration" }).getAttribute("aria-current")).toBe("page");
+    // The account page is everyone's, so Today is always there; Setup holds the module's page.
+    expect(links).toEqual(["Today", "Setup", "Configuration"]);
+    expect(within(nav).getByRole("link", { name: "Setup" }).getAttribute("aria-current")).toBe("true");
+    expect(within(nav).getByRole("link", { name: "Configuration" }).getAttribute("aria-current")).toBe("page");
+    // Below the module's page, the breadcrumb leads back to it (023).
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(within(crumbs).getByRole("link", { name: "Configuration" })).toBeTruthy();
   });
 
   it("a module the user may not open goes to not allowed, without loading it", async () => {

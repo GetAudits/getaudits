@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-media",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "private": true,
   "type": "module",
   "description": "Media remote: the media gallery of photos, videos and documents from audits and actions, with filters, item view and download, and media reports (PDFs of chosen items). Talks to the media service, and to the platform service for department and tag names, through the host API client.",

@@ -76,7 +76,7 @@ describe("audits list export and saved views", () => {
     await waitFor(() => expect(click).toHaveBeenCalled());
     const q = fake.last("/api/audits/audits/export");
     expect(q.get("columns")).toBe(
-      "reportNo,companyName,checklistName,versionNumber,locationName,auditDate,updatedAt,auditorName,status,score,maxScore,percentage,rating",
+      "reportNo,checklistName,locationName,auditDate,auditorName,status,score,maxScore,percentage,rating",
     );
     expect(q.get("status")).toBe("submitted");
     expect(q.get("page")).toBeNull();

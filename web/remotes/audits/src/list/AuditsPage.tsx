@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, choiceLabel, formatDate, formatInZone, Instrument, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, choiceLabel, formatDate, formatInZone, Score, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useAuditsClient } from "../api/client";
@@ -51,6 +51,9 @@ const SORT_COLUMN = Object.fromEntries(Object.entries(SORTABLE).map(([col, key])
   SortKey,
   string
 >;
+
+/** Columns a person can add with the column chooser; the list opens without them (023). */
+const EXTRA_COLUMNS = new Set(["company", "version", "department", "updated"]);
 
 /** A calendar date in the tenant's format (009 T17; FR-009-20). */
 const dateText = (iso: string): string => formatDate(iso);
@@ -112,6 +115,7 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         header: "Report no.",
         sortable: true,
         locked: true,
+        nowrap: true,
         render: (a) => <Link to={`${root}${a.id}`}>{a.reportNo}</Link>,
       },
       { key: "company", header: "Company", sortable: true, render: (a) => a.companyName },
@@ -138,7 +142,7 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         render: (a) => (a.departmentIds.length ? a.departmentIds.map((id) => departments.label(id)).join(", ") : "None"),
       },
       { key: "location", header: "Location", sortable: true, render: (a) => a.locationName },
-      { key: "date", header: "Date", sortable: true, render: (a) => dateText(a.auditDate) },
+      { key: "date", header: "Date", nowrap: true, sortable: true, render: (a) => dateText(a.auditDate) },
       {
         key: "updated",
         header: "Last updated",
@@ -156,10 +160,11 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
         // FR-009-04: a submitted audit held for approval says so.
         render: (a) => (a.approvalStatus === "pending" ? `${STATUS_LABEL[a.status]}, ${APPROVAL_LABEL.pending.toLowerCase()}` : STATUS_LABEL[a.status]),
       },
-      { key: "score", header: "Score", sortable: true, align: "end", render: (a) => (
-          <Instrument
+      { key: "score", header: "Score", sortable: true, render: (a) => (
+          <Score
             size="sm"
             value={a.percentage}
+            marks={a.marks}
             emptyText="No score"
             detail={a.percentage === null || a.percentage === undefined ? undefined : `${a.score} of ${a.maxScore}`}
           />
@@ -173,7 +178,7 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
     ],
     [departments, root],
   );
-  const [visible, setVisible] = useState(() => columns.map((c) => c.key));
+  const [visible, setVisible] = useState(() => columns.filter((c) => !EXTRA_COLUMNS.has(c.key)).map((c) => c.key));
 
   const set = (patch: Partial<AuditQuery>) => filter(patch);
   const onTable = (t: TableQuery) => {

@@ -10,9 +10,10 @@ export type ButtonProps = ComponentProps<"button"> & {
   loading?: boolean;
 };
 
-/** A button that defaults to `type="button"` so it never submits a form by accident. */
+/** A button that defaults to `type="button"` so it never submits a form by accident. A form's submit button is
+ * the primary one unless told otherwise (023). */
 export function Button({
-  variant = "secondary",
+  variant,
   size = "md",
   loading = false,
   disabled,
@@ -21,11 +22,12 @@ export function Button({
   type = "button",
   ...rest
 }: ButtonProps) {
+  const look = variant ?? (type === "submit" ? "primary" : "secondary");
   return (
     <button
       {...rest}
       type={type}
-      className={cx("ga-button", `ga-button--${variant}`, `ga-button--${size}`, className)}
+      className={cx("ga-button", `ga-button--${look}`, `ga-button--${size}`, className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
     >

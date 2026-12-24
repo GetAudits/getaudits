@@ -82,9 +82,10 @@ describe("kit.css design language (014)", () => {
     expect(rule(".ga-input,\n.ga-tags")).toMatch(/min-height:\s*var\(--ga-control-height\)/);
   });
 
-  it("sets titles in the display serif", () => {
+  it("sets titles in the display face, wide", () => {
     for (const s of [".ga-page-header__title", ".ga-dialog__title", ".ga-empty-state__title", ".ga-side-panel__title"]) {
       expect(rule(s), s).toMatch(/font-family:\s*var\(--ga-font-family-display\)/);
+      expect(rule(s), s).toMatch(/font-stretch:\s*var\(--ga-font-stretch-display\)/);
     }
   });
 
@@ -96,11 +97,13 @@ describe("kit.css design language (014)", () => {
     expect(rule(".ga-data-table__scroll")).not.toMatch(/border:/);
   });
 
-  it("gives cards and dialogs the large radius and depth, not borders", () => {
+  it("gives cards and dialogs the large radius; a card is a hairline, a dialog has depth (023)", () => {
     for (const s of [".ga-card", ".ga-dialog"]) {
       expect(rule(s), s).toMatch(/border-radius:\s*var\(--ga-radius-lg\)/);
-      expect(rule(s), s).not.toMatch(/border:\s*1px/);
     }
+    expect(rule(".ga-card")).toMatch(/border:\s*1px solid var\(--ga-color-hairline\)/);
+    expect(rule(".ga-card")).not.toMatch(/box-shadow/);
+    expect(rule(".ga-dialog")).not.toMatch(/border:\s*1px/);
   });
 
   it("keeps buttons still on hover (quiet motion)", () => {

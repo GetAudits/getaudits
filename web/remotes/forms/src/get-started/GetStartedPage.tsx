@@ -39,7 +39,7 @@ type Props = {
 /**
  * Get started (FR-008-01 to 08): five ways to get a first checklist and Skip to home. The host
  * sends a user here on first sign in while the tenant still needs it (plan A8); from then on it is
- * reachable from the Forms menu. The tab is kept in `?tab=` so links and the back button work.
+ * reachable from the Checklists menu. The tab is kept in `?tab=` so links and the back button work.
  */
 export function GetStartedPage({ root, builderPath, deps }: Props) {
   const canEdit = useCan(ACTIONS.edit);
@@ -93,7 +93,7 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
     <>
       <PageHeader
         title="Get started"
-        description="Choose how to make your first checklist. You can come back here from the Forms menu at any time."
+        description="Choose how to make your first checklist. You can come back here from the Checklists menu at any time."
         actions={
           <>
             <Link to={requestsPath}>My requests</Link>
@@ -235,7 +235,7 @@ function Scratch({ canCreate, builderPath }: { canCreate: boolean; builderPath: 
       </p>
       {canCreate ? (
         <Button variant="primary" onClick={() => setCreating(true)}>
-          Take me to the template builder
+          Take me to the checklist builder
         </Button>
       ) : null}
       {creating ? (

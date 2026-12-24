@@ -12,8 +12,8 @@ const saved = (page: Page) => expect(page.getByRole("status", { name: "Save stat
 test("an administrator builds, publishes and then changes a checklist", async ({ page }) => {
   const name = unique("E2E Kitchen");
   await signIn(page, USERS.admin);
-  await openFromMenu(page, "Forms", "Template builder");
-  await expect(page.getByRole("heading", { level: 1, name: "Template builder" })).toBeVisible();
+  await openFromMenu(page, "Checklists", "Checklist builder");
+  await expect(page.getByRole("heading", { level: 1, name: "Checklist builder" })).toBeVisible();
 
   // AC-003-01: a new checklist opens in the builder on its draft and is listed as Draft.
   await createChecklist(page, name);
@@ -33,8 +33,8 @@ test("an administrator builds, publishes and then changes a checklist", async ({
   await expect(history.getByRole("listitem")).toContainText("1 question, 1 section, maximum score 1");
   await history.getByRole("button", { name: "Close" }).first().click();
 
-  // The breadcrumb leads back to the module (018 T7).
-  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Forms" }).click();
+  // The breadcrumb leads back to the list (018 T7, 023).
+  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Checklist builder" }).click();
   const card = page.getByRole("article", { name });
   await expect(card).toContainText("Published");
   await expect(card).toContainText("Version 1");
@@ -92,7 +92,7 @@ test("a person limited to one checklist sees only that checklist", async ({ page
 // Lite users read checklists (feature 003 plan A9): they can open one but not change it.
 test("an auditor can read checklists but not build them", async ({ page }) => {
   await signIn(page, USERS.auditor);
-  await openFromMenu(page, "Forms", "Template builder");
-  await expect(page.getByRole("heading", { level: 1, name: "Template builder" })).toBeVisible();
+  await openFromMenu(page, "Checklists", "Checklist builder");
+  await expect(page.getByRole("heading", { level: 1, name: "Checklist builder" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start from scratch" })).toHaveCount(0);
 });

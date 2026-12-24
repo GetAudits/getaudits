@@ -141,6 +141,26 @@ export function failedQuestions(content: ChecklistContent, answers: Answers): st
     .map((q) => q.id);
 }
 
+/**
+ * One letter per visible question in reading order, `.` between sections (023 FR-023-05): `f`
+ * failed, `n` not applicable, `p` passed or answered, `o` not answered yet. The kit's audit strip
+ * draws it; the services build the same text for the audits list and the report.
+ */
+export function marks(content: ChecklistContent, answers: Answers): string {
+  const shown = new Set(visibleQuestions(content, answers).map((q) => q.id));
+  const letter = (q: ChecklistQuestion) => {
+    const chosen = isChoice(q) ? picked(q, answers[q.id]) : [];
+    if (chosen.some((o) => o.failed)) return "f";
+    if (empty(answers[q.id])) return "o";
+    return chosen.some((o) => o.na) ? "n" : "p";
+  };
+  return content.pages
+    .flatMap((p) => (p.sections ?? []).flatMap((s) => [s, ...(s.subsections ?? [])]))
+    .map((box) => (box.questions ?? []).filter((q) => shown.has(q.id)).map(letter).join(""))
+    .filter(Boolean)
+    .join(".");
+}
+
 /** Percentage to one decimal, half up (BR-003-04), or null when nothing can be scored. The
  * audits service computes it the same way, so both agree on every value. */
 export function percentage(total: number, max: number): number | null {

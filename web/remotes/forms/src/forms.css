@@ -70,8 +70,8 @@
   gap: var(--ga-space-2);
   height: 100%;
   padding: var(--ga-space-4);
-  border: 1px solid var(--ga-color-border);
-  border-radius: 8px;
+  border: 1px solid var(--ga-color-hairline);
+  border-radius: var(--ga-radius-lg);
   background: var(--ga-color-surface-raised);
 }
 
@@ -79,6 +79,20 @@
   display: flex;
   align-items: flex-start;
   gap: var(--ga-space-2);
+}
+
+/* The card's title says which checklist the box picks; its own label is for screen readers. */
+.ga-forms-card__head .ga-field {
+  margin: 0;
+}
+
+.ga-forms-card__head .ga-check__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .ga-forms-card__title {
@@ -237,7 +251,7 @@
 
 .ga-builder__layout {
   display: grid;
-  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(220px, 300px);
+  grid-template-columns: minmax(180px, 13rem) minmax(0, 1fr) minmax(220px, 17rem);
   gap: var(--ga-space-4);
   align-items: start;
 }
@@ -297,18 +311,25 @@
     width: auto;
     overflow-y: auto;
     border-radius: 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     background: var(--ga-color-surface-raised);
   }
 }
 
+/* The two arrows stack, so nested cards keep their width. */
+.ga-builder__main .ga-reorder__moves {
+  flex-direction: column;
+}
+
 .ga-builder__main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ga-space-3);
   min-width: 0;
 }
 
 .ga-builder__page-link {
+  font: inherit;
   width: 100%;
   text-align: start;
   border: 0;
@@ -348,6 +369,7 @@
 
 .ga-builder__section-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ga-space-2);
   margin-top: var(--ga-space-2);
 }
@@ -619,6 +641,7 @@
 
 .ga-forms-choice__title {
   font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
   font-size: var(--ga-font-size-lg);
   font-weight: 600;
 }
@@ -728,9 +751,10 @@
   .ga-forms-template__action {
     position: fixed;
     inset-inline: 0;
-    bottom: 0;
+    /* Above the area bar. */
+    bottom: calc(4rem + env(safe-area-inset-bottom));
     z-index: 10;
-    padding: var(--ga-space-3) var(--ga-space-4) calc(var(--ga-space-3) + env(safe-area-inset-bottom));
+    padding: var(--ga-space-3) var(--ga-space-4);
     border-top: 1px solid var(--ga-color-border);
     background: var(--ga-color-surface-raised);
   }

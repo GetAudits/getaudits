@@ -176,7 +176,7 @@ export function AssigneeRulesPage() {
         title="Assignee rules"
         actions={
           canCreate ? (
-            <Button disabled={!ready(picks)} onClick={() => setEditing({ rule: null })}>
+            <Button variant="primary" disabled={!ready(picks)} onClick={() => setEditing({ rule: null })}>
               Add rule
             </Button>
           ) : null

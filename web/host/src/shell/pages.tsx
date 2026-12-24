@@ -4,7 +4,11 @@ import { Link, Navigate, useLocation } from "react-router";
 import { Centered } from "./Centered";
 import { CompanyProvider } from "../session/CompanyProvider";
 import { useSession } from "../session/SessionProvider";
-import { HostShell, useMenu } from "./HostShell";
+import { useMenu } from "../menu/useMenu";
+
+// The signed-in frame is its own chunk, so the sign-in page does not carry the menu (023 A7).
+const loadShell = () => import("./HostShell");
+const HostShell = lazy(() => loadShell().then((m) => ({ default: m.HostShell })));
 
 const PasswordDuePage = lazy(() =>
   import("./account").then((m) => ({ default: m.PasswordDuePage })),
@@ -28,6 +32,12 @@ const ERROR_TEXT: Record<string, string> = {
 export function RequireSession() {
   const { state, reload, signOut } = useSession();
   const location = useLocation();
+  const signedOut = state.status === "signed-out";
+  // Fetch the frame while the session loads, so nobody waits for one after the other. A failed
+  // fetch is reported by the lazy component below, not here.
+  useEffect(() => {
+    if (!signedOut) loadShell().catch(() => undefined);
+  }, [signedOut]);
 
   if (state.status === "starting" || state.status === "loading") {
     return (
@@ -68,7 +78,15 @@ export function RequireSession() {
   if (state.me.user.mustChangePassword) return <PasswordDue />;
   return (
     <CompanyProvider me={state.me} session={state.session}>
-      <HostShell />
+      <Suspense
+        fallback={
+          <Centered>
+            <Spinner label="Loading GetAudits" />
+          </Centered>
+        }
+      >
+        <HostShell />
+      </Suspense>
     </CompanyProvider>
   );
 }

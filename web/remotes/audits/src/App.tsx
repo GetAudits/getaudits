@@ -41,7 +41,7 @@ export default function App() {
         index
         element={
           <Lazy>
-            <AuditsPage root={root} actions={canCreate ? <Link to={`${root}start`}>Start audit</Link> : null} />
+            <AuditsPage root={root} actions={canCreate ? <Link className="ga-button ga-button--primary ga-button--md" to={`${root}start`}>Start audit</Link> : null} />
           </Lazy>
         }
       />

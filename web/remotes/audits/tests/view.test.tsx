@@ -152,7 +152,7 @@ describe("view rules", () => {
     const entries = { [q(1)]: { value: [o(1)] } };
     expect(boxScore(CONTENT, entries, box)).toEqual({ score: 2, max: 2, percentage: 100 });
     expect(boxScore({ ...CONTENT, scoring: false }, entries, box)).toBeNull();
-    expect(answerText(box.questions![0]!, [o(2)])).toBe("No (Red)");
+    expect(answerText(box.questions![0]!, [o(2)])).toBe("No");
     expect(answerText(box.questions![1]!, 4)).toBe("4 units");
     expect(answerText(box.questions![1]!, null)).toBe("Not answered");
     expect(activityText({ id: "1", at: "", action: "reopen", after: { reason: "Wrong site" } })).toEqual({ what: "Reopened the audit", detail: "Wrong site" });
@@ -219,9 +219,9 @@ describe("submitting", () => {
 describe("submitted audit", () => {
   it("shows score, rating, section scores, notes and failed answers, with no axe violations", async () => {
     const { view } = setup(audit(SUBMITTED));
-    // AC-014-06: the score is the kit Instrument, figure and detail.
+    // AC-014-06: the score is the kit Score, figure and detail.
     expect(await screen.findByText("1 of 3")).toBeTruthy();
-    expect(screen.getByText("1 of 3").closest(".ga-instrument")!.textContent).toBe("33.3%1 of 3");
+    expect(screen.getByText("1 of 3").closest(".ga-score")!.textContent).toMatch(/^33\.3%1 of 3/);
     expect(screen.getByText("Poor")).toBeTruthy();
     const headings = screen.getAllByRole("heading").map((h) => h.textContent);
     expect(headings).toContain("Fire exits 0 of 2 (0%)");

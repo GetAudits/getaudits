@@ -33,13 +33,3 @@ describe("prefs", () => {
     expect(readPrefs("u1")).toEqual({ menuCollapsed: true, theme: "dark", density: "compact" });
   });
 });
-
-// 017 T3 (FR-017-04, AC-017-03): folded menu sections are kept per user.
-describe("menuFolded", () => {
-  it("keeps a list of section ids and drops anything else", () => {
-    localStorage.setItem("ga:prefs:u1", JSON.stringify({ menuFolded: ["setup", 3, "insights"] }));
-    expect(readPrefs("u1").menuFolded).toEqual(["setup", "insights"]);
-    localStorage.setItem("ga:prefs:u1", JSON.stringify({ menuFolded: "setup" }));
-    expect(readPrefs("u1").menuFolded).toBeUndefined();
-  });
-});

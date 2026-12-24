@@ -67,7 +67,7 @@ export function TemplateLibraryPage({ templatePath, defaultIndustry = "", embedd
   return (
     <>
       {embedded ? null : (
-        <PageHeader title="Start from template" description="Pick a ready made checklist for your industry, preview it, and make it your own." />
+        <PageHeader title="Template library" description="Pick a ready made checklist for your industry, preview it, and make it your own." />
       )}
       <FilterBar
         activeCount={active}

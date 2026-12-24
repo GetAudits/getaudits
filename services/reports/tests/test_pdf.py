@@ -164,7 +164,7 @@ def fill(hex_colour: str) -> bytes:
     return f"{fp_str(c.red, c.green, c.blue)} rg".encode()
 
 
-NAVY, BLUE, TRACK = "#0B1F3A", "#2563EB", "#E2E8F0"
+NAVY, BLUE, FAIL_MARK = "#0B1F3A", "#2563EB", "#D2401A"
 
 
 def test_ac_015_07_the_statement_records_without_certifying(api, tenant, in_tenant, internal):
@@ -177,15 +177,16 @@ def test_ac_015_07_the_statement_records_without_certifying(api, tenant, in_tena
     assert model.report_no.encode() in pdf
     for word in (b"certified", b"compliant", b"approved"):
         assert word not in pdf.lower()
-    # The navy title band, the blue score ring and bars over the ring's pale track.
-    assert fill(NAVY) in pdf and fill(BLUE) in pdf and fill(TRACK) in pdf
+    # The navy title band, the section bars over a pale track, and the strip's failed mark.
+    assert fill(NAVY) in pdf and fill(BLUE) in pdf
+    assert fill(FAIL_MARK) in pdf
 
 
-def test_an_unscored_report_draws_no_ring(api, tenant, in_tenant, internal):
+def test_an_unscored_report_says_so_and_keeps_its_strip(api, tenant, in_tenant, internal):
     model = model_of(api, tenant, in_tenant, internal)
     model.score.percentage = None
     pdf = render(model, images=no_images, logos={}, compress=False)
-    assert fill(TRACK) not in pdf
+    assert fill(FAIL_MARK) in pdf
     assert b"Not scored" in pdf
 
 

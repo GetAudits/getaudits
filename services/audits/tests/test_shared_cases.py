@@ -10,9 +10,10 @@ from pathlib import Path
 import pytest
 from getaudits_audits.answers import percentage, rating
 from getaudits_audits.submit import problems
-from getaudits_shared.checklist import Content
+from getaudits_shared.checklist import Content, marks
 
 CASES = Path(__file__).parents[3] / "web" / "packages" / "checklist" / "tests" / "submitCases.json"
+MARKS = json.loads(CASES.with_name("marksCases.json").read_text(encoding="utf-8"))
 DATA = json.loads(CASES.read_text(encoding="utf-8"))
 CONTENT = Content.model_validate(DATA["content"])
 
@@ -30,3 +31,9 @@ def test_percentages_and_ratings_match_the_shared_cases() -> None:
         assert percentage(total, maximum) == expected
     for value, expected in DATA["ratings"]:
         assert rating(value) == expected
+
+
+@pytest.mark.parametrize("case", MARKS["cases"], ids=lambda c: c["name"])
+def test_marks_match_the_shared_cases(case: dict) -> None:
+    """023 FR-023-05: the strip reads the same from the service and in the browser."""
+    assert marks(Content.model_validate(MARKS["content"]), case["answers"]) == case["marks"]

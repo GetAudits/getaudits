@@ -290,8 +290,9 @@
 }
 .an-brief__heading {
   font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
   font-size: var(--ga-font-size-xl);
-  font-weight: var(--ga-font-weight-regular);
+  font-weight: var(--ga-font-weight-strong);
   margin: 0 0 var(--ga-space-4);
 }
 .an-brief__group + .an-brief__group {
@@ -386,14 +387,13 @@
 .an-stats {
   display: grid;
   gap: var(--ga-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 45%), 1fr));
   margin-bottom: var(--ga-space-5);
 }
 
 .an-stat {
-  background: var(--ga-color-surface-raised);
+  border: 1px solid var(--ga-color-hairline);
   border-radius: var(--ga-radius-lg);
-  box-shadow: var(--ga-shadow-raised);
   padding: var(--ga-space-4) var(--ga-space-5);
   display: grid;
   gap: var(--ga-space-1);
@@ -416,7 +416,9 @@
 .an-stat__value {
   margin: 0;
   font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
   font-size: var(--ga-font-size-xl);
+  font-weight: var(--ga-font-weight-strong);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }

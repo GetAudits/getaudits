@@ -198,7 +198,7 @@ describe("Get started", () => {
 
   it("Start from scratch opens the create dialog and then the builder (FR-008-05)", async () => {
     const { user } = setup({ start: "/forms/get-started?tab=scratch" });
-    await user.click(await screen.findByRole("button", { name: "Take me to the template builder" }));
+    await user.click(await screen.findByRole("button", { name: "Take me to the checklist builder" }));
     const dialog = await screen.findByRole("dialog", { name: "New checklist" });
     await user.type(within(dialog).getByRole("textbox", { name: /Name/ }), "Opening checks");
     await user.click(within(dialog).getByRole("button", { name: "Create and open" }));

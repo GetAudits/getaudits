@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AppShell, BrandMark, Copyright, Header, Sidebar, ThemeProvider } from "../src";
+import { AppShell, AreaMenu, BrandMark, Copyright, Header, ThemeProvider } from "../src";
 import { expectNoAxeViolations } from "./a11y";
 
 const YEAR = new Date().getFullYear();
@@ -37,7 +37,7 @@ describe("Header and AppShell branding", () => {
   it("puts the copyright in a footer on every shell page", async () => {
     const { container } = render(
       <ThemeProvider defaultTheme="light">
-        <AppShell header={<Header />} sidebar={<Sidebar label="Main" items={[]} />}>
+        <AppShell header={<Header />} sidebar={<AreaMenu label="Main" areas={[{ id: "a", label: "Audits", icon: "clipboard", href: "/", sections: [] }]} expanded={false} />}>
           <h1>Page</h1>
         </AppShell>
       </ThemeProvider>,

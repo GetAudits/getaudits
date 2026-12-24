@@ -216,7 +216,7 @@ export function RaiseDialog({ open, onClose, onRaised, source = null }: RaiseDia
             </p>
           ) : null}
           {source ? (
-            <dl className="ga-actions-details">
+            <dl className="ga-facts">
               <div>
                 <dt>Audit</dt>
                 <dd>

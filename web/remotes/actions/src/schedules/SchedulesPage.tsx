@@ -231,7 +231,7 @@ export function SchedulesPage({ root }: { root: string }) {
       <PageHeader
         title="Action schedules"
         description="Task actions raised on a repeating pattern, once for each due date."
-        actions={canCreate ? <Button onClick={() => void openEditor(null)}>Add task schedule</Button> : null}
+        actions={canCreate ? <Button variant="primary" onClick={() => void openEditor(null)}>Add task schedule</Button> : null}
       />
       {picksError ? <ErrorPanel title="Could not load the lists to choose from" message={picksError.message} code={picksError.code} /> : null}
       <Tabs label="Action schedules" idPrefix="schedules" tabs={TABS} value={tab} onChange={changeTab} />

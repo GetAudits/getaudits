@@ -85,7 +85,7 @@ export function ArchivableList<T extends Row>(p: ArchivableListProps<T>) {
 
   return (
     <>
-      <PageHeader title={p.title} actions={canCreate ? <Button disabled={!ready} onClick={p.onAdd}>{p.addLabel}</Button> : null} />
+      <PageHeader title={p.title} actions={canCreate ? <Button variant="primary" disabled={!ready} onClick={p.onAdd}>{p.addLabel}</Button> : null} />
       {p.notice}
       <Tabs
         label={p.title}

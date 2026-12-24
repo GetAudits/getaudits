@@ -63,7 +63,7 @@ function ListRoute({ root }: { root: string }) {
         key={questionId}
         root={root}
         questionId={questionId}
-        actions={canCreate ? <Button onClick={() => setRaising(true)}>Create action</Button> : null}
+        actions={canCreate ? <Button variant="primary" onClick={() => setRaising(true)}>Create action</Button> : null}
       />
       {raising ? (
         <RaiseDialog

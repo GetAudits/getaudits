@@ -14,6 +14,8 @@ export type Column<T> = {
   render?: (row: T) => ReactNode;
   sortable?: boolean;
   align?: "start" | "end";
+  /** Keeps a number, code or date on one line. */
+  nowrap?: boolean;
 };
 
 export type DataTableProps<T> = {
@@ -147,7 +149,7 @@ export function DataTable<T>({
               rows.map((row) => (
                 <tr key={getRowId(row)}>
                   {columns.map((col) => (
-                    <td key={col.key} className={cx(col.align === "end" && "ga-table__cell--end")} data-label={col.header}>
+                    <td key={col.key} className={cx(col.align === "end" && "ga-table__cell--end", col.nowrap && "ga-table__cell--nowrap")} data-label={col.header}>
                       {col.render
                         ? col.render(row)
                         : String((row as Record<string, unknown>)[col.key] ?? "")}

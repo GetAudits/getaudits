@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query, Request, Response
-from getaudits_shared.checklist import Content, failed_questions, walk
+from getaudits_shared.checklist import Content, failed_questions, marks, walk
 from getaudits_shared.csvexport import MAX_ROWS, csv_text
 from getaudits_shared.errors import ApiError
 from psycopg import sql
@@ -21,6 +21,7 @@ from getaudits_audits.routes.audits import (
     IN_PROGRESS,
     STATUS_NAMES,
     SUBMITTED,
+    contents_of,
     event,
     full,
     load,
@@ -358,14 +359,18 @@ async def list_audits(
             " a.location_name, a.time_zone, a.audit_date, a.updated_at, a.auditor_id,"
             " a.auditor_name, a.status, a.archived, a.score, a.max_score, a.percentage,"
             " a.failed_count, a.approval_status, a.person_seen_id, a.person_seen_name,"
-            " a.group_ref, a.group_name FROM audits.audits a WHERE {} ORDER BY {}"
+            " a.group_ref, a.group_name, a.version_id, a.answers"
+            " FROM audits.audits a WHERE {} ORDER BY {}"
             " LIMIT %s OFFSET %s"
         ).format(condition, order),
         [*params, size, (page - 1) * size],
     )
+    rows = await ctx.cur.fetchall()
+    contents = await contents_of(ctx, {r["version_id"] for r in rows})
     items = []
-    for r in await ctx.cur.fetchall():
+    for r in rows:
         pct = None if r["percentage"] is None else float(r["percentage"])
+        content = contents.get(r["version_id"])
         items.append(
             AuditRow(
                 id=r["id"],
@@ -390,6 +395,7 @@ async def list_audits(
                 percentage=pct,
                 rating=rating(pct),
                 failed_count=r["failed_count"],
+                marks=None if content is None else marks(content, values_of(r["answers"])),
                 approval_status=r["approval_status"],
                 person_seen_id=r["person_seen_id"],
                 person_seen_name=r["person_seen_name"],

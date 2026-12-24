@@ -1,5 +1,5 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { DateTimeText, ErrorPanel, Instrument, Skeleton } from "@getaudits/ui-kit";
+import { DateTimeText, ErrorPanel, Score, Skeleton } from "@getaudits/ui-kit";
 import { Stat } from "../shared/Stat";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
@@ -84,14 +84,14 @@ function Position({ brief, root }: { brief: BriefOut; root: string }) {
       </h2>
       {scored ? (
         <div className="an-brief__figure">
-          <Instrument value={p.averageScore} size="lg" />
+          <Score value={p.averageScore} size="lg" />
           <p className="an-brief__sentence">{`Average score over the last 30 days. ${parts.join(". ")}.`}</p>
         </div>
       ) : (
         <p className="an-brief__sentence">No audits were completed in the last 30 days.</p>
       )}
       <p className="an-brief__more">
-        <Link to={root}>Open analytics</Link>
+        <Link to={root}>Open Insights</Link>
       </p>
     </section>
   );

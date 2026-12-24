@@ -618,6 +618,31 @@ def failed_questions(content: Content, answers: Answers) -> list[str]:
     return out
 
 
+def marks(content: Content, answers: Answers) -> str:
+    """One letter per visible question in reading order, `.` between sections (023 FR-023-05).
+
+    `f` failed, `n` not applicable, `p` passed or answered, `o` not answered yet.
+    """
+    shown = {q.id for q in visible_questions(content, answers)}
+    failed = set(failed_questions(content, answers))
+    sections: dict[str, str] = {}
+    for placed in walk(content):
+        q = placed.question
+        if q.id not in shown:
+            continue
+        chosen = answers.get(q.id)
+        if q.id in failed:
+            letter = "f"
+        elif chosen is None or chosen in ("", []):
+            letter = "o"
+        elif q.type in CHOICE_TYPES and any(o.na and o.id in chosen for o in q.options):  # type: ignore[union-attr]
+            letter = "n"
+        else:
+            letter = "p"
+        sections[placed.section.id] = sections.get(placed.section.id, "") + letter
+    return ".".join(sections.values())
+
+
 class AnswerError(ValueError):
     """An answer that does not fit its question (BR-005-05)."""
 

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Instrument } from "@getaudits/ui-kit";
+import { ScoreBar } from "@getaudits/ui-kit";
 
 export type StatProps = {
   label: string;
@@ -7,11 +7,11 @@ export type StatProps = {
   value: ReactNode;
   /** One line against an earlier period, for example "+2.5 points on the 30 days before". */
   change?: string;
-  /** A score from 0 to 100: draws a small Instrument ring beside the figure. */
+  /** A score from 0 to 100: draws a bar under the figure. */
   score?: number | null;
 };
 
-/** A figure tile (016 FR-016-05; moved here from the kit in 018, as only analytics shows figures): a label, a large figure, an optional change line and ring. */
+/** A figure tile (016 FR-016-05; moved here from the kit in 018, as only analytics shows figures): a label, a large figure, an optional change line and bar. */
 export function Stat({ label, value, change, score }: StatProps) {
   const labelId = useId();
   return (
@@ -21,8 +21,8 @@ export function Stat({ label, value, change, score }: StatProps) {
       </p>
       <div className="an-stat__body">
         <p className="an-stat__value">{value}</p>
-        {score !== undefined ? <Instrument value={score} size="sm" /> : null}
       </div>
+      {typeof score === "number" ? <ScoreBar value={score} /> : null}
       {change ? <p className="an-stat__change">{change}</p> : null}
     </div>
   );

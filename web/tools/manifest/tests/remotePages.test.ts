@@ -32,7 +32,7 @@ describe("remote pages (BR-017-02)", () => {
 
   it("finds the remotes that list pages", () => {
     expect(remotes.map((r) => r.name).sort()).toEqual(
-      ["actions", "analytics", "configuration", "copilot", "forms", "notifications", "reports"].sort(),
+      ["actions", "analytics", "configuration", "copilot", "forms", "media", "notifications", "reports", "workflows"].sort(),
     );
   });
 

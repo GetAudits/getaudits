@@ -1,22 +1,25 @@
-/* 020: the sign-in frame, a navy brand panel beside the form card; a band above it when narrow. */
+/* The sign-in frame (020, redrawn in 023): a navy panel with one large audit strip beside the
+   form; a band above it when narrow. */
 .ga-signin {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   min-height: 100vh;
-  background: var(--ga-color-bg);
+  background: var(--ga-color-surface-raised);
 }
 
 .ga-signin__panel {
+  /* The panel is navy in both themes, so the strip takes the navy marks. */
+  --ga-color-mark: var(--ga-color-sidebar-mark);
+  --ga-color-mark-fail: var(--ga-color-sidebar-mark-fail);
+  --ga-color-mark-na: var(--ga-color-sidebar-mark-na);
+
   display: flex;
   flex-direction: column;
-  gap: var(--ga-space-4);
+  gap: var(--ga-space-6);
   padding: var(--ga-space-6) var(--ga-space-5);
   color: var(--ga-color-sidebar-text);
-  background:
-    radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--ga-color-sidebar-accent) 22%, transparent), transparent 55%),
-    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--ga-color-sidebar-accent) 12%, transparent), transparent 45%),
-    var(--ga-color-sidebar-bg);
+  background: var(--ga-color-sidebar-bg);
 }
 
 .ga-signin__panel .ga-brand {
@@ -29,147 +32,56 @@
 
 .ga-signin__headline {
   margin: 0;
+  max-width: 12ch;
   font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
   font-size: var(--ga-font-size-xl);
   font-weight: var(--ga-font-weight-strong);
   line-height: var(--ga-line-height-display);
   color: var(--ga-color-sidebar-active-text);
 }
 
+.ga-signin__panel .ga-strip {
+  height: 4rem;
+  margin-top: var(--ga-space-5);
+  transform-origin: bottom;
+  animation: ga-signin-grow calc(var(--ga-motion-slow) * 2) ease-out both;
+}
+
 .ga-signin__summary {
-  margin: var(--ga-space-2) 0 0;
-  max-width: 36rem;
-  color: var(--ga-color-sidebar-text);
+  margin: var(--ga-space-3) 0 0;
+  max-width: 48ch;
   line-height: var(--ga-line-height-body);
-}
-
-/* Narrow screens keep the band short: the points and steps show from 60rem up. */
-.ga-signin__points,
-.ga-signin__steps {
-  display: none;
-}
-
-.ga-signin__points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ga-space-5) var(--ga-space-6);
-}
-
-.ga-signin__point {
-  display: flex;
-  gap: var(--ga-space-3);
-  align-items: flex-start;
-}
-
-.ga-signin__point strong {
-  display: block;
-  color: var(--ga-color-sidebar-active-text);
-  font-weight: var(--ga-font-weight-strong);
-}
-
-.ga-signin__point-text {
-  display: block;
-  margin-top: var(--ga-space-1);
-  color: var(--ga-color-sidebar-muted);
-  font-size: var(--ga-font-size-sm);
-  line-height: var(--ga-line-height-body);
-}
-
-.ga-signin__point-icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--ga-color-sidebar-rule);
-  border-radius: var(--ga-radius-lg);
-  background: var(--ga-color-sidebar-hover);
-  color: var(--ga-color-sidebar-accent);
-}
-
-.ga-signin__steps {
-  border-top: 1px solid var(--ga-color-sidebar-rule);
-  padding-top: var(--ga-space-5);
-}
-
-.ga-signin__steps-title {
-  margin: 0 0 var(--ga-space-3);
-  color: var(--ga-color-sidebar-muted);
-  font-size: var(--ga-font-size-xs);
-  font-weight: var(--ga-font-weight-strong);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.ga-signin__steps-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-3) var(--ga-space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ga-signin__step {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ga-space-2);
-  color: var(--ga-color-sidebar-text);
-  font-weight: var(--ga-font-weight-medium);
-}
-
-.ga-signin__step-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: var(--ga-radius-full);
-  background: var(--ga-color-sidebar-active-bg);
-  color: var(--ga-color-sidebar-active-text);
-  font-size: var(--ga-font-size-xs);
-  font-variant-numeric: var(--ga-font-numeric);
 }
 
 .ga-signin__side {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: var(--ga-space-4);
-  padding: var(--ga-space-6) var(--ga-space-4);
+  gap: var(--ga-space-6);
+  padding: var(--ga-space-8) var(--ga-space-5);
 }
 
 .ga-signin__card {
-  box-sizing: border-box;
   width: 100%;
-  max-width: 26rem;
-  padding: var(--ga-space-6);
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius-lg);
-  background: var(--ga-color-surface-raised);
-  box-shadow: var(--ga-shadow-raised);
+  max-width: 24rem;
 }
 
 .ga-signin__card h1 {
   margin: 0;
-  font-size: var(--ga-font-size-lg);
+  font-size: var(--ga-font-size-xl);
 }
 
 .ga-signin__lead {
-  margin: var(--ga-space-1) 0 0;
+  margin: var(--ga-space-2) 0 0;
   color: var(--ga-color-text-muted);
-  font-size: var(--ga-font-size-sm);
 }
 
 .ga-signin__body {
   display: flex;
   flex-direction: column;
   gap: var(--ga-space-4);
-  margin-top: var(--ga-space-5);
+  margin-top: var(--ga-space-6);
 }
 
 .ga-signin__body form {
@@ -182,353 +94,53 @@
   width: 100%;
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 64rem) {
   .ga-signin {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     grid-template-rows: minmax(100vh, auto);
   }
 
   .ga-signin__panel {
-    justify-content: space-between;
-    gap: var(--ga-space-12);
-    padding: var(--ga-space-12) var(--ga-space-12);
+    padding: var(--ga-space-12);
   }
 
   .ga-signin__pitch {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ga-space-8);
-    max-width: 40rem;
+    margin-top: auto;
   }
 
   .ga-signin__headline {
-    font-size: var(--ga-font-size-2xl);
+    font-size: var(--ga-font-size-3xl);
+  }
+
+  .ga-signin__panel .ga-strip {
+    height: 9.5rem;
+    max-width: 100% !important;
+    margin-top: var(--ga-space-8);
   }
 
   .ga-signin__summary {
-    margin-top: calc(-1 * var(--ga-space-4));
-    font-size: var(--ga-font-size-lg);
-  }
-
-  .ga-signin__points {
-    display: grid;
-  }
-
-  .ga-signin__steps {
-    display: block;
+    margin-top: var(--ga-space-5);
   }
 
   .ga-signin__side {
     justify-content: center;
     padding: var(--ga-space-12) var(--ga-space-8);
   }
-
-  .ga-signin__card {
-    padding: var(--ga-space-8);
-  }
-
-  .ga-signin__card h1 {
-    font-size: var(--ga-font-size-xl);
-  }
 }
 
-/* 020 motion: entrance, drifting glows, the example audit's loop and the steps in turn. All of it
-   is timed from the motion tokens, eases without bouncing, and stops under reduced motion, where
-   every element shows its finished state. */
-.ga-signin__panel {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.ga-signin__panel::before,
-.ga-signin__panel::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 32rem;
-  height: 32rem;
-  border-radius: var(--ga-radius-full);
-  background: radial-gradient(circle, color-mix(in srgb, var(--ga-color-sidebar-accent) 28%, transparent), transparent 65%);
-  pointer-events: none;
-  animation: ga-signin-drift calc(var(--ga-motion-slow) * 80) ease-in-out infinite alternate;
-}
-
-.ga-signin__panel::before {
-  top: -12rem;
-  left: -10rem;
-}
-
-.ga-signin__panel::after {
-  right: -14rem;
-  bottom: -14rem;
-  opacity: 0.6;
-  animation-delay: calc(var(--ga-motion-slow) * -40);
-}
-
-.ga-signin__panel > .ga-brand,
-.ga-signin__headline,
-.ga-signin__summary,
-.ga-signin__example,
-.ga-signin__point,
-.ga-signin__steps,
-.ga-signin__card {
-  animation: ga-signin-rise calc(var(--ga-motion-slow) * 2.4) ease-out both;
-}
-
-.ga-signin__headline {
-  animation-delay: var(--ga-motion-fast);
-}
-
-.ga-signin__summary {
-  animation-delay: var(--ga-motion-base);
-}
-
-.ga-signin__example {
-  animation-delay: var(--ga-motion-slow);
-}
-
-.ga-signin__point {
-  animation-delay: calc(var(--ga-motion-slow) * 1.6 + var(--ga-signin-i, 0) * var(--ga-motion-fast) * 0.6);
-}
-
-.ga-signin__steps {
-  animation-delay: calc(var(--ga-motion-slow) * 3);
-}
-
-.ga-signin__card {
-  animation-delay: var(--ga-motion-fast);
-}
-
-/* The example audit card. */
-.ga-signin__example {
-  display: none;
-  max-width: 24rem;
-  padding: var(--ga-space-4);
-  border: 1px solid var(--ga-color-sidebar-rule);
-  border-radius: var(--ga-radius-lg);
-  background: color-mix(in srgb, var(--ga-color-sidebar-hover) 85%, transparent);
-  box-shadow: var(--ga-shadow-overlay);
-  backdrop-filter: blur(6px);
-}
-
-.ga-signin__example-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ga-space-3);
-  margin-bottom: var(--ga-space-3);
-}
-
-.ga-signin__example-tag {
-  padding: 0 var(--ga-space-2);
-  border-radius: var(--ga-radius-full);
-  background: var(--ga-color-sidebar-active-bg);
-  color: var(--ga-color-sidebar-muted);
-  font-size: var(--ga-font-size-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.ga-signin__example-title {
-  color: var(--ga-color-sidebar-active-text);
-  font-weight: var(--ga-font-weight-strong);
-}
-
-.ga-signin__example-body {
-  display: flex;
-  align-items: center;
-  gap: var(--ga-space-4);
-}
-
-.ga-signin__example-rows {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--ga-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ga-signin__example-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ga-space-2);
-  color: var(--ga-color-sidebar-text);
-  font-size: var(--ga-font-size-sm);
-}
-
-.ga-signin__example-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: var(--ga-radius-full);
-  background: var(--ga-color-success-bg);
-  color: var(--ga-color-success-text);
-  font-size: var(--ga-font-size-xs);
-  font-weight: var(--ga-font-weight-strong);
-  animation: ga-signin-tick calc(var(--ga-motion-slow) * 32) ease-out infinite backwards;
-  animation-delay: calc(var(--ga-motion-slow) * 4 + var(--ga-signin-i, 0) * var(--ga-motion-slow) * 3);
-}
-
-.ga-signin__example-row.is-failed .ga-signin__example-mark {
-  background: var(--ga-color-danger-bg);
-  color: var(--ga-color-danger-text);
-}
-
-.ga-signin__example-action {
-  padding: 0 var(--ga-space-2);
-  border: 1px solid var(--ga-color-sidebar-accent);
-  border-radius: var(--ga-radius-full);
-  color: var(--ga-color-sidebar-accent);
-  font-size: var(--ga-font-size-xs);
-  animation: ga-signin-chip calc(var(--ga-motion-slow) * 32) ease-out infinite backwards;
-  animation-delay: calc(var(--ga-motion-slow) * 4);
-}
-
-.ga-signin__example-ring {
-  flex: none;
-}
-
-.ga-signin__example-ring circle {
-  fill: none;
-  stroke-width: 5;
-}
-
-.ga-signin__example-track {
-  stroke: var(--ga-color-sidebar-rule);
-}
-
-.ga-signin__example-fill {
-  stroke: var(--ga-color-sidebar-accent);
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 33;
-  transform: rotate(-90deg);
-  transform-origin: center;
-  animation: ga-signin-ring calc(var(--ga-motion-slow) * 32) ease-in-out infinite backwards;
-  animation-delay: calc(var(--ga-motion-slow) * 4);
-}
-
-.ga-signin__example-ring text {
-  fill: var(--ga-color-sidebar-active-text);
-  font-family: var(--ga-font-family);
-  font-size: 0.75rem;
-  font-weight: var(--ga-font-weight-strong);
-  font-variant-numeric: var(--ga-font-numeric);
-}
-
-/* The steps take turns being lit. */
-.ga-signin__step-number {
-  animation: ga-signin-step calc(var(--ga-motion-slow) * 24) ease-in-out infinite;
-  animation-delay: calc(var(--ga-motion-slow) * 4 + var(--ga-signin-i, 0) * var(--ga-motion-slow) * 8);
-}
-
-@media (min-width: 60rem) {
-  .ga-signin__example {
-    display: block;
-  }
-}
-
-@keyframes ga-signin-rise {
+@keyframes ga-signin-grow {
   from {
-    opacity: 0;
-    transform: translateY(0.75rem);
+    transform: scaleY(0);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 
-@keyframes ga-signin-drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(4rem, 3rem, 0) scale(1.15);
-  }
-}
-
-/* Pending (dim, small), then ticked for most of the loop, then pending again. */
-@keyframes ga-signin-tick {
-  0%,
-  4% {
-    opacity: 0.25;
-    transform: scale(0.6);
-  }
-  10%,
-  86% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  94%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes ga-signin-chip {
-  0%,
-  26% {
-    opacity: 0;
-    transform: translateX(-0.5rem);
-  }
-  32%,
-  86% {
-    opacity: 1;
-    transform: none;
-  }
-  94%,
-  100% {
-    opacity: 0;
-    transform: translateX(-0.5rem);
-  }
-}
-
-@keyframes ga-signin-ring {
-  0%,
-  4% {
-    stroke-dashoffset: 100;
-  }
-  34%,
-  86% {
-    stroke-dashoffset: 33;
-  }
-  96%,
-  100% {
-    stroke-dashoffset: 100;
-  }
-}
-
-@keyframes ga-signin-step {
-  0%,
-  100% {
-    background: var(--ga-color-sidebar-active-bg);
-    box-shadow: none;
-  }
-  8%,
-  30% {
-    background: var(--ga-color-sidebar-accent);
-    box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--ga-color-sidebar-accent) 25%, transparent);
-  }
-  40% {
-    background: var(--ga-color-sidebar-active-bg);
-    box-shadow: none;
-  }
-}
-
-/* Reduced motion: nothing moves; every part shows its finished state. The busy button's spinner
-   keeps the kit's slowed turn, so a person can still see that sign-in is working. */
+/* Reduced motion: nothing moves. The busy button's spinner keeps the kit's slowed turn, so a
+   person can still see that sign-in is working. */
 @media (prefers-reduced-motion: reduce) {
-  .ga-signin *:not(.ga-button__spinner),
-  .ga-signin__panel::before,
-  .ga-signin__panel::after {
+  .ga-signin *:not(.ga-button__spinner) {
     animation: none !important;
   }
 }

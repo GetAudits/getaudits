@@ -28,11 +28,10 @@ body,
   max-width: 16rem;
 }
 
-/* Phones: the company picker takes its own row in the wrapped header (014 T4). */
+/* Phones: one header row (023): menu, company, search, account; the picker takes what is left. */
 @media (max-width: 48rem) {
   .ga-company-switcher {
-    flex: 1 1 100%;
-    order: -1;
+    flex: 1 1 0;
     min-width: 0;
   }
 
@@ -46,6 +45,14 @@ body,
     min-width: 0;
     max-width: none;
   }
+
+  .ga-header .ga-goto {
+    order: 1;
+  }
+
+  .ga-header .ga-filter-button {
+    order: 2;
+  }
 }
 
 /* The account menu (016 FR-016-03): the name over Theme and Density, then My account and Sign
@@ -53,6 +60,7 @@ body,
 .ga-account__name {
   margin: 0 0 var(--ga-space-3);
   font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
   font-size: var(--ga-font-size-lg);
 }
 

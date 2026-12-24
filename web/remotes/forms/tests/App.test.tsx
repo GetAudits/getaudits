@@ -26,9 +26,9 @@ function renderApp(features: Record<string, string[]> = REQUIRED_FEATURES, path 
 }
 
 describe("forms remote", () => {
-  it("opens on the template builder library", async () => {
+  it("opens on the checklist builder library", async () => {
     renderApp();
-    expect(await screen.findByRole("heading", { name: "Template builder" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Checklist builder" })).toBeTruthy();
     // AC-017-04: the side menu lists the pages (017); no page bar on the screen.
     expect(screen.queryByRole("navigation", { name: "Forms" })).toBeNull();
   });
