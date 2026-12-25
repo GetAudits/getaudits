@@ -34,9 +34,15 @@ TABLES = {
     "ai_switch",
     "sign_up_attempts",
     "trial_reminders",
+    "help_requests",
+    "help_messages",
+    "staff_notes",
+    "staff_log",
+    "staff_members",
 }
-# Belongs to no tenant; only a function reaches it (0022, test_sign_in_limits_026.py).
-NOT_TENANT = {"sign_in_failures"}
+# Belong to no tenant. Only a function reaches the first (0022, test_sign_in_limits_026.py);
+# everyone reads the second, and only the tenant with staff writes it (0023, test_help_027.py).
+NOT_TENANT = {"sign_in_failures", "announcements"}
 
 
 def tables(conn) -> set[str]:

@@ -424,6 +424,11 @@ def platform_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, 
         "GETAUDITS_RAZORPAY_WEBHOOK_SECRET": RAZORPAY_WEBHOOK_SECRET,
         "GETAUDITS_RAZORPAY_BASE_URL": f"http://127.0.0.1:{RAZORPAY_PORT}/v1",
         "GETAUDITS_BILLING_PLANS": json.dumps(BILLING_PLANS),
+        # 027: the second demo company plays GetAudits; its Owner is the first product owner.
+        "GETAUDITS_STAFF_TENANT": f"{SEED_PREFIX}B",
+        "GETAUDITS_PUBLIC_ORIGIN": GATEWAY_ORIGIN,
+        "GETAUDITS_MAIL_FILE": str(stack_dir / MAIL_FILE),
+        "GETAUDITS_SUPPORT_EMAIL": SUPPORT_EMAIL,
         **EDGE_ENV,
     }
 
