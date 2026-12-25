@@ -40,7 +40,7 @@ export function renderBuilder(features: Record<string, string[]> = REQUIRED_FEAT
       <HostProvider value={host}>
         <ToastProvider>
           <Routes>
-            <Route path="/forms/builder/:id" element={<BuilderPage libraryPath="/forms/" autosaveDelay={options.autosaveDelay ?? 30} />} />
+            <Route path="/forms/builder/:id" element={<BuilderPage libraryPath="/forms/" usesPath={(id) => `/forms/used/${id}`} autosaveDelay={options.autosaveDelay ?? 30} />} />
           </Routes>
         </ToastProvider>
       </HostProvider>

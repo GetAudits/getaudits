@@ -97,7 +97,7 @@ export function GuidesPage({ guidePath }: { guidePath: (id: string) => string })
 /** One guide, at `get-started/learn/:guide`. */
 export function GuidePage({ backPath }: { backPath: string }) {
   const g = GUIDES.find((x) => x.id === useParams().guide);
-  const back = <Link to={backPath}>Back to Learn</Link>;
+  const back = <Link data-back to={backPath}>Back to Learn</Link>;
   if (!g) return <EmptyState title="Guide not found" action={back} />;
   return (
     <>

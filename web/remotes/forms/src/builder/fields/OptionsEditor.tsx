@@ -1,6 +1,7 @@
 import { Button, Checkbox, SelectField, TextField } from "@getaudits/ui-kit";
 import { ReorderList, moveItem } from "@getaudits/ui-parts/reorder";
 import { useState } from "react";
+import { RowMenu } from "../../shared/RowMenu";
 import { newId, type Option } from "../model";
 import { applyPreset, type Editing, type Preset } from "./edit";
 
@@ -37,7 +38,7 @@ export function OptionsEditor({ editing, presets, colours, scoring, errors, idPr
 
   return (
     <fieldset className="ga-builder__options">
-      <legend>Answers</legend>
+      <legend className="ga-visually-hidden">Answers</legend>
       <div className="ga-builder__preset">
         <SelectField
           label="Answer preset"
@@ -62,6 +63,7 @@ export function OptionsEditor({ editing, presets, colours, scoring, errors, idPr
         <p className="ga-forms-card__meta">No answers yet. Use a preset or add answers.</p>
       ) : (
         <ReorderList
+          quiet
           label="Answers"
           items={options}
           getKey={(o) => o.id}
@@ -71,9 +73,9 @@ export function OptionsEditor({ editing, presets, colours, scoring, errors, idPr
               if ("options" in e.q) e.q.options = moveItem(e.q.options ?? [], from, to);
             })
           }
-          renderItem={(o, i) => (
-            <fieldset className="ga-builder__option">
-              <legend>{`Answer ${i + 1}`}</legend>
+          renderItem={(o, i, moves) => (
+            <fieldset className="ga-builder__option" data-scored={scoring || undefined}>
+              <legend className="ga-visually-hidden">{`Answer ${i + 1}`}</legend>
               <TextField label="Label" value={o.label ?? ""} maxLength={200} onChange={(e) => setOption(o.id, { label: e.target.value })} />
               <SelectField
                 label="Colour"
@@ -99,6 +101,26 @@ export function OptionsEditor({ editing, presets, colours, scoring, errors, idPr
                   }}
                 />
               )}
+              {scoring && o.na ? <span /> : null}
+              <span data-reorder-menu>
+                <RowMenu
+                  label={`Actions for answer ${i + 1}`}
+                  items={[
+                    ...(moves.up ? [{ label: "Move up", onSelect: moves.up }] : []),
+                    ...(moves.down ? [{ label: "Move down", onSelect: moves.down }] : []),
+                    {
+                      label: `Remove answer ${i + 1}`,
+                      tone: "danger" as const,
+                      onSelect: () =>
+                        onChange((e) => {
+                          if ("options" in e.q) e.q.options = (e.q.options ?? []).filter((x) => x.id !== o.id);
+                          delete e.scores[o.id];
+                        }),
+                    },
+                  ]}
+                />
+              </span>
+              <div className="ga-builder__option-rules">
               <Checkbox label="Failed" checked={o.failed ?? false} onChange={(e) => setOption(o.id, { failed: e.target.checked })} />
               <Checkbox label="Photo required" checked={o.requirePhoto ?? false} onChange={(e) => setOption(o.id, { requirePhoto: e.target.checked })} />
               <Checkbox label="Comment required" checked={o.requireComment ?? false} onChange={(e) => setOption(o.id, { requireComment: e.target.checked })} />
@@ -107,19 +129,7 @@ export function OptionsEditor({ editing, presets, colours, scoring, errors, idPr
                 checked={o.na ?? false}
                 onChange={(e) => setOption(o.id, { na: e.target.checked, ...(e.target.checked ? { failed: false } : {}) })}
               />
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={`Remove answer ${i + 1}`}
-                onClick={() =>
-                  onChange((e) => {
-                    if ("options" in e.q) e.q.options = (e.q.options ?? []).filter((x) => x.id !== o.id);
-                    delete e.scores[o.id];
-                  })
-                }
-              >
-                Remove
-              </Button>
+              </div>
             </fieldset>
           )}
         />

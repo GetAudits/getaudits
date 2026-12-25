@@ -1,5 +1,6 @@
 import { Button, ConfirmDialog, Dialog } from "@getaudits/ui-kit";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import type { FormsClient } from "../api/client";
 import { problemOf, unwrap } from "../api/errors";
 import {
@@ -11,7 +12,8 @@ import {
 import type { ProblemOut } from "../api/generated/forms/types.gen";
 import type { ChecklistOut } from "../library/checklistsApi";
 import { containerOf, findQuestion, questionLabel, type Content } from "./model";
-import { ActionMenu, type MenuAction } from "./ActionMenu";
+import { RowMenu } from "../shared/RowMenu";
+import { UsedBy } from "../uses/UsedBy";
 import { Preview } from "./Preview";
 import type { Draft } from "./useDraft";
 import { VersionHistory } from "./VersionHistory";
@@ -30,6 +32,8 @@ type Props = {
   onNotice: (message: string) => void;
   /** Shows "Rename checklist" in the More menu (018 T7). */
   onRename?: () => void;
+  /** The page that shows where this checklist is used (028). */
+  usesPath: string;
 };
 
 /** Where a publish problem is, in words: page, section and question. */
@@ -48,13 +52,14 @@ export function problemPlace(content: Content, p: ProblemOut): string {
  * Publish, discard, unpublish, version history and preview (FR-003-21, 30 to 34). Publish first
  * saves anything unsaved and sends the saved revision, so what is published is what was checked.
  */
-export function Lifecycle({ client, checklist, onChecklist, draft, content, editable, canArchive, onShowProblem, onNotice, onRename }: Props) {
+export function Lifecycle({ client, checklist, onChecklist, draft, content, editable, canArchive, onShowProblem, onNotice, onRename, usesPath }: Props) {
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<ProblemOut[] | null>(null);
   const [confirm, setConfirm] = useState<"discard" | "unpublish" | null>(null);
   const [history, setHistory] = useState(false);
   const [preview, setPreview] = useState(false);
   const [note, setNote] = useState("");
+  const navigate = useNavigate();
   const path = { checklist_id: checklist.id };
   const hasDraft = draft.state.phase === "ready" && (draft.state.hasDraft || draft.saved > 0);
   const published = checklist.publishedVersion !== null && checklist.publishedVersion !== undefined;
@@ -132,19 +137,21 @@ export function Lifecycle({ client, checklist, onChecklist, draft, content, edit
           </Button>
         )}
         {/* Less used actions sit in one menu, so the bar keeps one row (018 T7). */}
-        <ActionMenu
-          label="More"
-          buttonLabel="More checklist actions"
+        <RowMenu
+          label="More checklist actions"
           items={[
             ...(onRename ? [{ label: "Rename checklist", onSelect: onRename }] : []),
+            { label: "Where it is used", onSelect: () => navigate(usesPath) },
             ...(published ? [{ label: "Version history", onSelect: () => setHistory(true) }] : []),
             ...(editable && published && hasDraft ? [{ label: "Discard draft", onSelect: () => setConfirm("discard") }] : []),
             ...(canArchive && !checklist.archived && checklist.inUse
               ? [{ label: "Unpublish", onSelect: () => setConfirm("unpublish"), tone: "danger" as const }]
               : []),
-          ] satisfies MenuAction[]}
+          ]}
         />
       </div>
+      {/* Before a new version goes out, who it reaches (FR-028-06). */}
+      {published && hasDraft ? <UsedBy checklistId={checklist.id} usesPath={usesPath} /> : null}
       {published && !checklist.inUse && <p className="ga-builder__readonly">Not in use for new audits.</p>}
       {note && <p className="ga-builder__readonly">{note}</p>}
 

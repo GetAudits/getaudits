@@ -33,7 +33,7 @@ function setup(change?: (questions: Q[]) => void) {
       <HostProvider value={host}>
         <ToastProvider>
           <Routes>
-            <Route path="/forms/builder/:id" element={<BuilderPage libraryPath="/forms/" autosaveDelay={30} />} />
+            <Route path="/forms/builder/:id" element={<BuilderPage usesPath={(id) => `/forms/used/${id}`} libraryPath="/forms/" autosaveDelay={30} />} />
           </Routes>
         </ToastProvider>
       </HostProvider>
@@ -50,7 +50,7 @@ function setup(change?: (questions: Q[]) => void) {
 async function openSettings(user: ReturnType<typeof userEvent.setup>, name: string) {
   await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
   await user.click(screen.getByRole("button", { name: `Actions for ${name}` }));
-  await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+  await user.click(screen.getByRole("button", { name: "Edit" }));
   return screen.getByRole("complementary", { name: "Question settings" });
 }
 
@@ -65,7 +65,7 @@ describe("Question settings (019)", () => {
     await user.click(enabled);
     await waitFor(() => expect(lastSaved()[0]?.enabled).toBe(false));
     const row = view.container.querySelector(`#question-${lastSaved()[0]!.id}`)!;
-    expect(row.className).toContain("is-off");
+    expect(row.hasAttribute("data-off")).toBe(true);
     expect(within(row as HTMLElement).getByText("Off")).toBeTruthy();
     await expectNoAxeViolations(view.container);
   });
@@ -98,7 +98,7 @@ describe("Question settings (019)", () => {
     await user.click(within(panel).getByRole("button", { name: "Done" }));
     const section = screen.getByRole("region", { name: "Floors" });
     expect(within(section).getAllByText("Frequency: Daily").length).toBeGreaterThan(0);
-    const trigger = screen.getByRole("button", { name: /^Tag/ });
+    const trigger = screen.getByRole("button", { name: "More filters" });
     await user.click(trigger);
     const pop = document.getElementById(trigger.getAttribute("aria-controls")!)!;
     await user.selectOptions(within(pop).getByLabelText("Tag"), TAG_DAILY);
@@ -145,7 +145,7 @@ describe("Question settings (019)", () => {
 
   it("marks Off rows without fading their text, so it keeps full contrast", () => {
     const css = readFileSync(resolve(process.cwd(), "src/forms.css"), "utf8");
-    const rules = [...css.matchAll(/([^{}]*\.is-off[^{}]*)\{([^}]*)\}/g)];
+    const rules = [...css.matchAll(/([^{}]*\[data-off\][^{}]*)\{([^}]*)\}/g)];
     expect(rules.length).toBeGreaterThan(0);
     for (const [, , body] of rules) expect(body).not.toMatch(/opacity/);
   });

@@ -1,66 +1,81 @@
 import { Button, SidePanel } from "@getaudits/ui-kit";
-import { ReorderList } from "@getaudits/ui-parts/reorder";
-import { countQuestions, type Page } from "./model";
+import { countQuestions, type Page, type Section } from "./model";
 
 type Props = {
   pages: Page[];
   selectedId: string;
-  onSelect: (pageId: string) => void;
+  /** The section in view, marked in the list. */
+  sectionId: string | null;
+  onSelect: (pageId: string, sectionId?: string) => void;
   /** Matching question ids while a search or filter is on. */
   matches: Set<string> | null;
   editable: boolean;
-  onMove: (from: number, to: number) => void;
   onAdd: () => void;
   /** Open as a sheet on a phone (018 FR-018-14); `onClose` then shows its close button. */
   open?: boolean;
   onClose?: () => void;
 };
 
-function countMatches(page: Page, matches: Set<string>): number {
-  let n = 0;
-  for (const s of page.sections ?? []) {
-    for (const q of s.questions ?? []) if (matches.has(q.id)) n += 1;
-    for (const sub of s.subsections ?? []) for (const q of sub.questions ?? []) if (matches.has(q.id)) n += 1;
-  }
-  return n;
+const sectionIds = (s: Section) => [...(s.questions ?? []), ...(s.subsections ?? []).flatMap((sub) => sub.questions ?? [])].map((q) => q.id);
+
+const words = (n: number, matching: boolean) => (matching ? `${n} ${n === 1 ? "match" : "matches"}` : `${n} ${n === 1 ? "question" : "questions"}`);
+
+/** One line of the outline: a name and its count, read out as "Floors, 4 questions". */
+function Entry({ title, n, matching, className, current, onClick }: { title: string; n: number; matching: boolean; className: string; current: "true" | "location" | undefined; onClick: () => void }) {
+  return (
+    <button type="button" className={className} aria-label={`${title}, ${words(n, matching)}`} aria-current={current} onClick={onClick}>
+      <span>{title}</span>
+      <span className="ga-builder__outline-count">{n}</span>
+    </button>
+  );
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** Pages with their question counts (FR-003-10); while filtering, the matches on each page. */
-export function Outline({ pages, selectedId, onSelect, matches, editable, onMove, onAdd, open = false, onClose }: Props) {
+/** Pages and their sections with their question counts (FR-003-10, FR-029-09). */
+export function Outline({ pages, selectedId, sectionId, onSelect, matches, editable, onAdd, open = false, onClose }: Props) {
+  const matching = matches !== null;
   return (
     <SidePanel title="Outline" side="start" className={open ? "ga-builder__outline is-open" : "ga-builder__outline"} onClose={open ? onClose : undefined} modal={open}>
-      <ReorderList
-        label="Pages"
-        items={pages}
-        getKey={(p) => p.id}
-        getLabel={(p) => p.title?.trim() || "Untitled page"}
-        onMove={onMove}
-        disabled={!editable || matches !== null}
-        renderItem={(page) => {
-          const title = page.title?.trim() || "Untitled page";
-          const count = matches
-            ? plural(countMatches(page, matches), "match", "matches")
-            : plural(countQuestions(page), "question", "questions");
+      <ul className="ga-builder__outline-list" aria-label="Pages">
+        {pages.map((page) => {
+          const sections = page.sections ?? [];
+          const here = page.id === selectedId;
           return (
-            <button
-              type="button"
-              className="ga-builder__page-link"
-              aria-current={page.id === selectedId ? "true" : undefined}
-              onClick={() => onSelect(page.id)}
-            >
-              {`${title}, ${count}`}
-            </button>
+            <li key={page.id}>
+              <Entry
+                className="ga-builder__page-link"
+                title={page.title?.trim() || "Untitled page"}
+                n={matches ? sections.flatMap(sectionIds).filter((id) => matches.has(id)).length : countQuestions(page)}
+                matching={matching}
+                current={here ? "true" : undefined}
+                onClick={() => onSelect(page.id)}
+              />
+              {sections.length > 0 && (
+                <ul>
+                  {sections.map((s) => {
+                    const ids = sectionIds(s);
+                    return (
+                      <li key={s.id}>
+                        <Entry
+                          className="ga-builder__section-link"
+                          title={s.title?.trim() || "Untitled section"}
+                          n={matches ? ids.filter((id) => matches.has(id)).length : ids.length}
+                          matching={matching}
+                          current={here && s.id === sectionId ? "location" : undefined}
+                          onClick={() => onSelect(page.id, s.id)}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </li>
           );
-        }}
-      />
+        })}
+      </ul>
       {editable && (
-        <div className="ga-builder__panel-actions">
-          <Button size="sm" onClick={onAdd}>
-            Add page
-          </Button>
-        </div>
+        <Button size="sm" variant="ghost" onClick={onAdd}>
+          Add page
+        </Button>
       )}
     </SidePanel>
   );

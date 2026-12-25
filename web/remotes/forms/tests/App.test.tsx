@@ -42,7 +42,7 @@ describe("forms remote", () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Actions for Kitchen hygiene" }));
-    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" })).toBeTruthy();
     expect(await screen.findByRole("complementary", { name: "Outline" })).toBeTruthy();
   });
