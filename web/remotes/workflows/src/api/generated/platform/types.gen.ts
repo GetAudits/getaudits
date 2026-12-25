@@ -493,7 +493,7 @@ export type BillingOut = {
     /**
      * Source
      */
-    source: 'provider' | 'support' | null;
+    source: 'provider' | 'support' | 'trial' | null;
 };
 
 /**
@@ -3012,6 +3012,50 @@ export type SignInTokens = {
      * @deprecated
      */
     refreshToken?: string;
+};
+
+/**
+ * SignUpIn
+ */
+export type SignUpIn = {
+    /**
+     * Companyname
+     */
+    companyName: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Firstname
+     */
+    firstName: string;
+    /**
+     * Lastname
+     */
+    lastName: string;
+    /**
+     * Website
+     */
+    website?: string;
+};
+
+/**
+ * SignUpOut
+ */
+export type SignUpOut = {
+    /**
+     * Companycode
+     */
+    companyCode: string;
+    /**
+     * Signinpath
+     */
+    signInPath: string;
+    /**
+     * Trialdays
+     */
+    trialDays: number;
 };
 
 /**
@@ -6523,6 +6567,31 @@ export type SignInMethodsApiPlatformSignInTenantCodeGetResponses = {
 };
 
 export type SignInMethodsApiPlatformSignInTenantCodeGetResponse = SignInMethodsApiPlatformSignInTenantCodeGetResponses[keyof SignInMethodsApiPlatformSignInTenantCodeGetResponses];
+
+export type SignUpForTrialApiPlatformSignUpPostData = {
+    body: SignUpIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-up';
+};
+
+export type SignUpForTrialApiPlatformSignUpPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SignUpForTrialApiPlatformSignUpPostError = SignUpForTrialApiPlatformSignUpPostErrors[keyof SignUpForTrialApiPlatformSignUpPostErrors];
+
+export type SignUpForTrialApiPlatformSignUpPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: SignUpOut;
+};
+
+export type SignUpForTrialApiPlatformSignUpPostResponse = SignUpForTrialApiPlatformSignUpPostResponses[keyof SignUpForTrialApiPlatformSignUpPostResponses];
 
 export type ListCategoriesApiPlatformTagCategoriesGetData = {
     body?: never;

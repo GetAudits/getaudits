@@ -77,6 +77,48 @@
   color: var(--ga-color-text-muted);
 }
 
+.ga-signin__foot {
+  margin: var(--ga-space-5) 0 0;
+  padding-top: var(--ga-space-4);
+  border-top: 1px solid var(--ga-color-border);
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-signin__done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ga-space-3);
+}
+
+.ga-signin__done p {
+  margin: 0;
+}
+
+.ga-signin__address {
+  padding: var(--ga-space-3);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface);
+  font-family: var(--ga-font-numeric);
+  overflow-wrap: anywhere;
+}
+
+/* Two short fields side by side, one above the other when there is no room. */
+.ga-signin__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--ga-space-4);
+}
+
+/* Out of sight without leaving the page's width; only programs fill it. */
+.ga-signin__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .ga-signin__body {
   display: flex;
   flex-direction: column;

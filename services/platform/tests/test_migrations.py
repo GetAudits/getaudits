@@ -32,6 +32,7 @@ TABLES = {
     "billing_profiles",
     "mobile_codes",
     "ai_switch",
+    "sign_up_attempts",
 }
 
 

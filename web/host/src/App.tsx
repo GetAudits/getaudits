@@ -16,6 +16,9 @@ const CallbackPage = lazy(() =>
 const TenantLoginPage = lazy(() =>
   import("./shell/signIn").then((m) => ({ default: m.TenantLoginPage })),
 );
+const SignUpPage = lazy(() =>
+  import("./shell/SignUpPage").then((m) => ({ default: m.SignUpPage })),
+);
 const AccountPage = lazy(() => import("./shell/account").then((m) => ({ default: m.AccountPage })));
 // Lazy since 009 T30, to keep the first load in budget: only outside assignees open it.
 const AssigneeRoute = lazy(() =>
@@ -31,6 +34,14 @@ export function HostRoutes() {
         element={
           <Suspense fallback={<Spinner label="Loading" />}>
             <LoginPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/sign-up"
+        element={
+          <Suspense fallback={wait}>
+            <SignUpPage />
           </Suspense>
         }
       />

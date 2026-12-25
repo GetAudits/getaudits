@@ -103,15 +103,31 @@ def parse_catalogue(raw: str | None) -> Catalogue:
         raise ValueError(f"billing_plans is not a valid plan catalogue: {exc}") from exc
 
 
-def read_only(expires_at: datetime | None, now: datetime) -> bool:
-    """A20: read only from seven days after the plan expired; never without an expiry."""
-    return expires_at is not None and now >= expires_at + READ_ONLY_AFTER
+TRIAL = "trial"
+TRIAL_NAME = "Free trial"
+
+
+def read_only_from(expires_at: datetime | None, source: str | None = None) -> datetime | None:
+    """When the tenant turns read only: a free trial at its end (021 plan A2), any other plan
+    seven days after it expired (A20); never without an expiry."""
+    if expires_at is None:
+        return None
+    return expires_at if source == TRIAL else expires_at + READ_ONLY_AFTER
+
+
+def read_only(expires_at: datetime | None, now: datetime, source: str | None = None) -> bool:
+    start = read_only_from(expires_at, source)
+    return start is not None and now >= start
 
 
 async def tenant_read_only(cur: AsyncCursor, now: datetime | None = None) -> bool:
-    await cur.execute("SELECT expires_at FROM platform.tenant_plans")
+    await cur.execute("SELECT expires_at, source FROM platform.tenant_plans")
     row = await cur.fetchone()
-    return read_only(row["expires_at"] if row else None, now or datetime.now(UTC))
+    return read_only(
+        row["expires_at"] if row else None,
+        now or datetime.now(UTC),
+        row["source"] if row else None,
+    )
 
 
 def read_actions(actions: Iterable[str]) -> frozenset[str]:
@@ -148,6 +164,8 @@ def renewal_notice(
     if plan is None:
         return None
     expires = plan["expires_at"]
+    if plan.get("source") == TRIAL and expires is not None:
+        return _trial_notice(expires, owner=owner, date_format=date_format, now=now)
     if read_only(expires, now):
         then = "Renew in Billing." if owner else "Ask the account Owner to renew."
         ended = day_text(expires, date_format)
@@ -165,6 +183,19 @@ def renewal_notice(
             f" {day_text(expires + READ_ONLY_AFTER, date_format)}. Renew in Billing."
         )
     return None
+
+
+def _trial_notice(expires: datetime, *, owner: bool, date_format: str, now: datetime) -> str | None:
+    """021 FR-021-05, 06: the Owner sees the days left; at the end everyone sees it is read only."""
+    if now >= expires:
+        then = "Choose a plan in Billing." if owner else "Ask the account Owner to choose a plan."
+        ended = day_text(expires, date_format)
+        return f"This account is read only: the free trial ended on {ended}. {then}"
+    if not owner:
+        return None
+    left = max(1, -(-(expires - now) // timedelta(days=1)))
+    days = "1 day" if left == 1 else f"{left} days"
+    return f"Free trial: {days} left. Choose a plan in Billing."
 
 
 async def read_plan(cur: AsyncCursor) -> dict[str, Any] | None:

@@ -93,7 +93,9 @@ async def get_me(
         billing=MeBilling(
             expires_at=plan["expires_at"] if plan else None,
             payment_state=plan["payment_state"] if plan else "ok",
-            read_only=read_only(plan["expires_at"] if plan else None, now),
+            read_only=read_only(
+                plan["expires_at"] if plan else None, now, plan["source"] if plan else None
+            ),
             notice=renewal_notice(
                 plan, owner=bool(user["is_owner"]), date_format=governance["date_format"], now=now
             ),

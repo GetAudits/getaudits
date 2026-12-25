@@ -27,7 +27,7 @@ The catalogue moves into `deploy/billing/plans.json` (prices, seats, listed feat
 | Catalogue | `deploy/billing/plans.json` | Starter and Business, monthly and yearly, paise, seats, listed features; per stage Razorpay plan ids (empty until made) |
 | Prices | `services/platform/.../routes/pricing.py` | `GET /pricing`, no token: plans with code, name, seats, and per cycle `amountPaise` and `currency: INR` |
 | Catalogue load | `settings.py`, `billing.py` | The catalogue from `plans.json` (bundled in the image) with the stage's plan ids; the secret's `plans` still wins when present, so 009 keeps working |
-| Reminders | `services/platform/.../trial_reminders.py`, migration 0020, Terraform | `platform.trial_reminders` (tenant, kind, sent at), a definer function listing trials ending within 4 days, a daily scheduled function, email to the Owner, each kind once |
+| Reminders | `services/platform/.../trial_reminders.py`, migration 0021, Terraform | `platform.trial_reminders` (tenant, kind, sent at), a definer function listing trials ending within 4 days, a daily scheduled function, email to the Owner, each kind once |
 | Plan cards | `web/packages/ui-kit` `PlanCards` | Cards with a Monthly / Yearly switch, used by sign-up and Billing |
 | Sign-up | `web/host/src/shell/SignUpPage.tsx` | Plan cards under the form, from `/pricing` |
 | Welcome | `web/remotes/forms` Get started | Trial card: days left (from `/me`), four steps with done marks |

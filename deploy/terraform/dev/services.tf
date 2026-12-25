@@ -59,7 +59,7 @@ locals {
 }
 
 resource "random_password" "keys" {
-  for_each = toset(["actions-third-party", "reports-link-key"])
+  for_each = toset(["actions-third-party", "platform-sign-up", "reports-link-key"])
   length   = 64
   special  = false
 }
@@ -114,6 +114,7 @@ module "platform" {
     GETAUDITS_ACCESS_SIGNER         = "kms"
     GETAUDITS_ACCESS_KMS_KEY_ID     = aws_kms_key.access_grant.key_id
     GETAUDITS_PUBLIC_API_USAGE_PLAN = "${local.name}-public"
+    GETAUDITS_SIGN_UP_HASH_KEY      = random_password.keys["platform-sign-up"].result
   })
   # Operator provisioning (feature 013): the migration function invites a new tenant's Owner.
   migrate_environment = { GETAUDITS_USER_POOL_ID = aws_cognito_user_pool.main.id }

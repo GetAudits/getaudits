@@ -890,7 +890,8 @@
               {
                 "enum": [
                   "provider",
-                  "support"
+                  "support",
+                  "trial"
                 ],
                 "type": "string"
               },
@@ -5023,6 +5024,72 @@
           "expiresIn"
         ],
         "title": "SignInTokens",
+        "type": "object"
+      },
+      "SignUpIn": {
+        "properties": {
+          "companyName": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Companyname",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "firstName": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Firstname",
+            "type": "string"
+          },
+          "lastName": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Lastname",
+            "type": "string"
+          },
+          "website": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyName",
+          "firstName",
+          "lastName",
+          "email"
+        ],
+        "title": "SignUpIn",
+        "type": "object"
+      },
+      "SignUpOut": {
+        "properties": {
+          "companyCode": {
+            "title": "Companycode",
+            "type": "string"
+          },
+          "signInPath": {
+            "title": "Signinpath",
+            "type": "string"
+          },
+          "trialDays": {
+            "title": "Trialdays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "companyCode",
+          "signInPath",
+          "trialDays"
+        ],
+        "title": "SignUpOut",
         "type": "object"
       },
       "SupportIn": {
@@ -11340,6 +11407,47 @@
         "summary": "Sign-in methods at a tenant's address (FR-009-35); no token needed",
         "tags": [
           "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-up": {
+      "post": {
+        "operationId": "sign_up_for_trial_api_platform_sign_up_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignUpOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign up for a free trial (021); no token needed",
+        "tags": [
+          "sign-up"
         ]
       }
     },

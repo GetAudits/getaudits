@@ -17,6 +17,7 @@ import io
 import json
 import logging
 import re
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
@@ -29,11 +30,13 @@ from getaudits_shared.errors import ApiError
 from getaudits_shared.mail import Email
 
 from getaudits_platform.billing import (
-    READ_ONLY_AFTER,
     TOTAL_COUNT,
+    TRIAL,
+    TRIAL_NAME,
     Plan,
     apply_subscription,
     read_only,
+    read_only_from,
     read_plan,
     read_seats,
     record_event,
@@ -82,6 +85,15 @@ def _owner(ctx: RequestContext) -> None:
         raise ApiError(403, "owner_only", "Only the account Owner can see and change billing")
 
 
+def _plan_name(plan: Plan | None, row: Mapping[str, Any] | None) -> str | None:
+    """The catalogue's name for the plan; a free trial is "Free trial" (021 FR-021-05)."""
+    if row is None:
+        return None
+    if row["source"] == TRIAL:
+        return TRIAL_NAME
+    return plan.name if plan else row["plan_code"]
+
+
 def _features(plan: Plan | None) -> list[PlanFeature]:
     if plan is None:
         return []
@@ -122,17 +134,18 @@ async def _billing(ctx: RequestContext, setup: BillingSetup) -> BillingOut:
     if plan is not None and plan_row["cycle"] in plan.cycles and limits["FULL"] is not None:
         renewal = plan.cycles[plan_row["cycle"]].amount_paise * limits["FULL"]
     expires = plan_row["expires_at"] if plan_row else None
+    source = plan_row["source"] if plan_row else None
     profile = await _profile(ctx)
     return BillingOut(
         plan_code=plan_row["plan_code"] if plan_row else None,
-        plan_name=(plan.name if plan else plan_row["plan_code"]) if plan_row else None,
+        plan_name=_plan_name(plan, plan_row),
         cycle=plan_row["cycle"] if plan_row else None,
         expires_at=expires,
         renewal_amount_paise=renewal,
         payment_state=plan_row["payment_state"] if plan_row else "ok",
         source=plan_row["source"] if plan_row else None,
-        read_only=read_only(expires, now),
-        read_only_from=expires + READ_ONLY_AFTER if expires else None,
+        read_only=read_only(expires, now, source),
+        read_only_from=read_only_from(expires, source),
         seats=[
             BillingSeatsOut(licence_type=t, used=used.get(t, 0), limit=limits[t]) for t in TIERS
         ],
