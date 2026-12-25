@@ -5,8 +5,10 @@ import {
   ErrorPanel,
   PageHeader,
   SearchBox,
+  Status,
   useToast,
   type Column,
+  type StatusTone,
   type TableQuery,
 } from "@getaudits/ui-kit";
 import { useCallback, useMemo, useState } from "react";
@@ -29,6 +31,8 @@ import {
 } from "./extensionsApi";
 
 type Deciding = { request: ExtensionOut; verb: "approve" | "reject" };
+
+const STATUS_TONE: Record<string, StatusTone> = { pending: "wait", approved: "ok", rejected: "bad" };
 
 /**
  * Extension review (FR-006-12, 13): requests in scope by tab, with search. Approve and Reject
@@ -79,11 +83,16 @@ export function ExtensionsPage({ root }: { root: string }) {
         key: "status",
         header: "Status",
         render: (e) => (
-          <span>
-            {EXTENSION_STATUS[e.status]}
-            {e.decidedByName ? ` by ${e.decidedByName}` : ""}
-            {e.decisionNote ? `: ${e.decisionNote}` : ""}
-          </span>
+          <>
+            <Status tone={STATUS_TONE[e.status]}>{EXTENSION_STATUS[e.status]}</Status>
+            {e.decidedByName || e.decisionNote ? (
+              <span className="ga-sub">
+                {e.decidedByName ? `By ${e.decidedByName}` : ""}
+                {e.decidedByName && e.decisionNote ? ": " : ""}
+                {e.decisionNote}
+              </span>
+            ) : null}
+          </>
         ),
       },
     ],
@@ -96,7 +105,7 @@ export function ExtensionsPage({ root }: { root: string }) {
 
   return (
     <>
-      <PageHeader title="Extension requests" />
+      <PageHeader title="Extension requests" description="People asking for more time to finish an action." />
       <Tabs
         label="Extension requests"
         idPrefix="extensions"
@@ -125,6 +134,7 @@ export function ExtensionsPage({ root }: { root: string }) {
             onChange={onTable}
             loading={loading}
             emptyState={<EmptyState title={query.search ? "No requests match the search" : "No requests here"} />}
+            inlineActions
             rowActions={(e) =>
               e.canDecide ? (
                 <>

@@ -391,7 +391,7 @@ export function ConfigurationEditor({ root }: { root: string }) {
                 onChange={(customFields) =>
                   setS({ customFields, mandatoryFields: s.mandatoryFields.filter((f) => customFields.includes(f) || (SYSTEM_FIELDS as readonly string[]).includes(f)) })
                 }
-                emptyText="No active custom fields. Add them in Configuration, Custom fields."
+                emptyText="No active custom fields. Add them in Setup, Custom fields."
               />
               <Choices
                 legend="Mandatory fields"

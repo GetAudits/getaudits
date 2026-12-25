@@ -2,6 +2,7 @@ import {
   Button,
   EmptyState,
   ErrorPanel,
+  formatDate,
   formatInZone,
   PageHeader,
   Spinner,
@@ -315,7 +316,7 @@ export function ActionPage({ root }: ActionPageProps) {
 
       <section aria-labelledby="ga-action-details">
         <h2 id="ga-action-details">Details</h2>
-        <dl className="ga-actions-details">
+        <dl className="ga-facts">
           <div>
             <dt>Status</dt>
             <dd>
@@ -408,7 +409,7 @@ export function ActionPage({ root }: ActionPageProps) {
       {action.auditId ? (
         <section aria-labelledby="ga-action-source">
           <h2 id="ga-action-source">Source audit</h2>
-          <dl className="ga-actions-details">
+          <dl className="ga-facts">
             <div>
               <dt>Report no.</dt>
               <dd>
@@ -421,7 +422,7 @@ export function ActionPage({ root }: ActionPageProps) {
             </div>
             <div>
               <dt>Audit date</dt>
-              <dd>{action.auditDate ?? "None"}</dd>
+              <dd>{action.auditDate ? formatDate(action.auditDate) : "None"}</dd>
             </div>
             <div>
               <dt>Question</dt>
@@ -477,7 +478,7 @@ export function ActionPage({ root }: ActionPageProps) {
             </div>
           </form>
         ) : (
-          <dl className="ga-actions-details">
+          <dl className="ga-facts">
             {RESOLUTION_FIELDS.filter((f) => values[f.key]).map((f) => (
               <div key={f.key}>
                 <dt>{f.label}</dt>

@@ -1,4 +1,4 @@
-import { DateTimeText, Instrument } from "@getaudits/ui-kit";
+import { DateTimeText, formatDate, Score } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
 import type { AnswerItem, ReportModel, SectionOut } from "../api/generated/reports/types.gen";
 
@@ -151,6 +151,14 @@ function Header({ model, logoSrc }: Props) {
       </div>
       <h1 className="ga-report__title">{model.title}</h1>
       {model.description ? <p>{model.description}</p> : null}
+      <div className="ga-report__score">
+        <Score
+          size="lg"
+          value={model.score.percentage}
+          marks={model.marks}
+          detail={`${num(model.score.score)} of ${num(model.score.maxScore)}, ${model.score.ratingLabel}`}
+        />
+      </div>
       <dl className="ga-report__facts">
         <Fact label="Report">{model.reportNo}</Fact>
         <Fact label="Checklist">
@@ -162,18 +170,11 @@ function Header({ model, logoSrc }: Props) {
           {h.locationCode ? ` (${h.locationCode})` : ""}
         </Fact>
         {address ? <Fact label="Address">{address}</Fact> : null}
-        <Fact label="Audit date">{h.auditDate}</Fact>
+        <Fact label="Audit date">{formatDate(h.auditDate)}</Fact>
         <Fact label="Submitted">
           <DateTimeText value={h.submittedAt} timeZone={h.timeZone} />
         </Fact>
         <Fact label="Auditor">{h.auditorName}</Fact>
-        <Fact label="Score">
-          <Instrument
-            size="lg"
-            value={model.score.percentage}
-            detail={`${num(model.score.score)} of ${num(model.score.maxScore)}, ${model.score.ratingLabel}`}
-          />
-        </Fact>
         <Fact label="Failed">{model.score.failedCount}</Fact>
       </dl>
     </header>
@@ -210,7 +211,7 @@ function History({ model }: { model: ReportModel }) {
                 {p.reportNo}
                 {p.current ? " (this audit)" : ""}
               </td>
-              <td>{p.auditDate}</td>
+              <td>{formatDate(p.auditDate)}</td>
               <td>{pct(p.percentage)}</td>
               <td>{p.rating ? p.rating.replace("_", " ") : "None"}</td>
             </tr>

@@ -1,4 +1,15 @@
-import { Button, Checkbox, ConfirmDialog, ErrorPanel, ReorderList, moveItem, Spinner, TextArea, TextField, useToast } from "@getaudits/ui-kit";
+import {
+  Button,
+  Checkbox,
+  ConfirmDialog,
+  ErrorPanel,
+  SettingsSection,
+  Spinner,
+  TextArea,
+  TextField,
+  useToast,
+} from "@getaudits/ui-kit";
+import { moveItem, ReorderList } from "@getaudits/ui-parts/reorder";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useReportsClient } from "../api/client";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
@@ -165,7 +176,7 @@ export function SettingsEditor({ checklistId, checklistName, canEdit, canArchive
           void save();
         }}
       >
-        <p className="ga-reports-settings__status">{status}</p>
+        <SettingsSection title="Cover" help="The words at the top of the first page.">
         <TextField
           id="ga-report-title"
           label="Title"
@@ -176,8 +187,40 @@ export function SettingsEditor({ checklistId, checklistName, canEdit, canArchive
           error={errors.title}
           onChange={(e) => update({ title: e.currentTarget.value })}
         />
-        <fieldset className="ga-reports-settings__parts">
-          <legend>Parts, in order</legend>
+        <Checkbox
+          label="Show a description under the title"
+          checked={draft.description.enabled}
+          disabled={readOnly}
+          onChange={(e) => update({ description: { ...draft.description, enabled: e.currentTarget.checked } })}
+        />
+        <TextArea
+          id="ga-report-description"
+          label="Description"
+          value={draft.description.text}
+          maxLength={TEXT_MAX}
+          readOnly={readOnly}
+          error={errors.description}
+          onChange={(e) => update({ description: { ...draft.description, text: e.currentTarget.value } })}
+        />
+        </SettingsSection>
+        <SettingsSection title="Confidentiality" help="Shown at the foot of every page.">
+        <Checkbox
+          label="Show the confidentiality text"
+          checked={draft.confidentiality.enabled}
+          disabled={readOnly}
+          onChange={(e) => update({ confidentiality: { ...draft.confidentiality, enabled: e.currentTarget.checked } })}
+        />
+        <TextArea
+          id="ga-report-confidentiality"
+          label="Confidentiality text"
+          value={draft.confidentiality.text}
+          maxLength={TEXT_MAX}
+          readOnly={readOnly}
+          error={errors.confidentiality}
+          onChange={(e) => update({ confidentiality: { ...draft.confidentiality, text: e.currentTarget.value } })}
+        />
+        </SettingsSection>
+        <SettingsSection title="Parts, in order" help="Untick a part to leave it out. Move the parts to change their order.">
           {errors.parts ? <p className="ga-field__error" role="alert">{errors.parts}</p> : null}
           <ReorderList
             label="Report parts"
@@ -198,37 +241,8 @@ export function SettingsEditor({ checklistId, checklistName, canEdit, canArchive
               />
             )}
           />
-        </fieldset>
-        <Checkbox
-          label="Show a description under the title"
-          checked={draft.description.enabled}
-          disabled={readOnly}
-          onChange={(e) => update({ description: { ...draft.description, enabled: e.currentTarget.checked } })}
-        />
-        <TextArea
-          id="ga-report-description"
-          label="Description"
-          value={draft.description.text}
-          maxLength={TEXT_MAX}
-          readOnly={readOnly}
-          error={errors.description}
-          onChange={(e) => update({ description: { ...draft.description, text: e.currentTarget.value } })}
-        />
-        <Checkbox
-          label="Show the confidentiality text"
-          checked={draft.confidentiality.enabled}
-          disabled={readOnly}
-          onChange={(e) => update({ confidentiality: { ...draft.confidentiality, enabled: e.currentTarget.checked } })}
-        />
-        <TextArea
-          id="ga-report-confidentiality"
-          label="Confidentiality text"
-          value={draft.confidentiality.text}
-          maxLength={TEXT_MAX}
-          readOnly={readOnly}
-          error={errors.confidentiality}
-          onChange={(e) => update({ confidentiality: { ...draft.confidentiality, text: e.currentTarget.value } })}
-        />
+        </SettingsSection>
+        <SettingsSection title="Logos" help="PNG or JPEG, at most 1 MB each.">
         <div className="ga-reports-settings__logos">
           {errors.logos ? <p className="ga-field__error" role="alert">{errors.logos}</p> : null}
           <LogoField label="Primary logo" logos={logos} value={draft.primary} disabled={readOnly} onChange={(primary) => update({ primary })} />
@@ -255,7 +269,8 @@ export function SettingsEditor({ checklistId, checklistName, canEdit, canArchive
             ) : null}
           </div>
         ) : null}
-        <div className="ga-reports-settings__buttons">
+        </SettingsSection>
+        <div className="ga-save-bar">
           {canEdit ? (
             <Button type="submit" variant="primary" loading={saving}>
               Save settings
@@ -271,6 +286,7 @@ export function SettingsEditor({ checklistId, checklistName, canEdit, canArchive
               Use the settings for all checklists
             </Button>
           ) : null}
+          <p>{status}</p>
         </div>
       </form>
       {sample ? (

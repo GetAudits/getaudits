@@ -17,7 +17,7 @@ export function MyActionsPage({ root }: { root: string }) {
 
   const columns = useMemo<Column<ActionOut>[]>(
     () => [
-      { key: "number", header: "Action no.", render: (a) => <Link to={`${root}${a.id}`}>{a.number}</Link> },
+      { key: "number", nowrap: true, header: "Action no.", render: (a) => <Link to={`${root}${a.id}`}>{a.number}</Link> },
       { key: "title", header: "Title", render: (a) => a.title },
       {
         key: "status",

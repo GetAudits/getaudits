@@ -1,5 +1,6 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, formatDate, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, Checkbox, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, formatDate, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { ColumnChooser } from "@getaudits/ui-parts/columns";
 import { timeText } from "../shared/timeText";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -405,7 +406,7 @@ export function ActionsPage({ root, actions, questionId = "" }: ActionsPageProps
 
   return (
     <>
-      <PageHeader title={query.archived ? "Archived actions" : "Manage actions"} actions={actions} />
+      <PageHeader title={query.archived ? "Archived actions" : "Actions"} actions={actions} />
       <SavedViews<ViewQuery> list="actions" current={viewQuery} onApply={applyView} />
       <div role="group" aria-label="Actions by status" className="ga-actions-overview">
         {OVERVIEW.map((o) => (
