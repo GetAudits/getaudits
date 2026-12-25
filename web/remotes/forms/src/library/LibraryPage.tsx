@@ -26,6 +26,7 @@ import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
 import { Tabs } from "../shared/Choice";
 import { RowMenu, type MenuItem } from "../shared/RowMenu";
+import { AddHere, useMore } from "@getaudits/ui-parts/add-here";
 import { useLookups, type Lookups } from "../shared/useLookups";
 import { usePagedList } from "../shared/usePagedList";
 import { ChecklistDetailsDialog } from "./ChecklistDetailsDialog";
@@ -99,10 +100,12 @@ type Props = {
  */
 export function LibraryPage({ builderPath }: Props) {
   const client = useFormsClient();
-  const { session, entitlement } = useHost();
+  const host = useHost();
+  const { session, entitlement } = host;
   const toast = useToast();
   const navigate = useNavigate();
   const lookups = useLookups();
+  const [allDepartments, moreDepartment] = useMore(lookups.departments);
   const canCreate = useCan(ACTIONS.create);
   const canEdit = useCan(ACTIONS.edit);
   const canArchive = useCan(ACTIONS.archive);
@@ -295,13 +298,24 @@ export function LibraryPage({ builderPath }: Props) {
         onChange={(e) => setBulkKind(e.target.value as BulkKind | "")}
       />
       {bulkKind === "assign_department" ? (
+        <>
         <SelectField
           label="Department to assign"
           value={bulkDepartment}
           placeholder="Choose a department"
-          options={lookups.departments.map((d) => ({ value: d.id, label: d.label }))}
+          options={allDepartments.map((d) => ({ value: d.id, label: d.label }))}
           onChange={(e) => setBulkDepartment(e.target.value)}
         />
+        <AddHere
+            host={host}
+            kind="department"
+            onAdded={(item) => {
+              moreDepartment({ id: item.id, label: item.name });
+              setBulkDepartment(item.id);
+              lookups.reload();
+            }}
+          />
+          </>
       ) : null}
       <Button
         disabled={busy || selected.size === 0 || !bulkKind || (bulkKind === "assign_department" && !bulkDepartment)}

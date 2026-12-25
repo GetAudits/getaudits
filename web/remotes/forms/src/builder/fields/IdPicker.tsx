@@ -1,4 +1,4 @@
-import { TagField } from "@getaudits/ui-kit";
+import { TagField, type TagFieldProps } from "@getaudits/ui-kit";
 
 export type Named = { id: string; label: string };
 
@@ -14,6 +14,7 @@ export function IdPicker({
   onChange,
   max,
   disabled,
+  action,
 }: {
   label: string;
   hint?: string;
@@ -22,6 +23,7 @@ export function IdPicker({
   onChange: (ids: string[]) => void;
   max: number;
   disabled?: boolean;
+  action?: TagFieldProps["action"];
 }) {
   // Names are matched without case, so each must be unique without case too: a repeat gets the
   // next free number, even when a real name already reads like "Ann (2)".
@@ -40,6 +42,7 @@ export function IdPicker({
       hint={hint}
       maxTags={max}
       disabled={disabled}
+      action={action}
       options={labelled.map((i) => i.label)}
       value={value.map((id) => byId.get(id) ?? "Removed")}
       onChange={(labels) =>

@@ -9,6 +9,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, it } from "vitest";
 import App from "../src/App";
 import { REQUIRED_FEATURES } from "../src/features";
+import { fakeSettings } from "./fakeSettings";
 import { CO_A, fakeActions, hex } from "./fakeActions";
 
 const NEW = hex(777);
@@ -65,4 +66,35 @@ it("adds a location while raising an action and chooses it", async () => {
   await user.click(await screen.findByRole("button", { name: "Save location" }));
   await waitFor(() => expect((within(dialog).getByRole("combobox", { name: /Location/ }) as HTMLSelectElement).selectedOptions[0]!.text).toBe("New site"));
   expect((within(dialog).getByLabelText(/Title/) as HTMLInputElement).value).toBe("Broken gate");
+});
+
+it("adds a location to an assignee rule and chooses it", async () => {
+  const fake = fakeSettings({});
+  const AddLocation = ({ onAdded }: AddDialogProps) => (
+    <button type="button" onClick={() => onAdded({ id: NEW, name: "New site", detail: { code: "N1", companyName: "Company A" } })}>
+      Save location
+    </button>
+  );
+  const host = createFakeHost({
+    features: { ...REQUIRED_FEATURES, "feat:locations": ["location:portal:create"] },
+    apiClient: fake.apiClient,
+    modules: { "configuration/AddLocation": { default: AddLocation } },
+  }).host();
+  render(
+    <MemoryRouter initialEntries={["/actions/assignees"]}>
+      <HostProvider value={host}>
+        <ToastProvider>
+          <Routes>
+            <Route path="/actions/*" element={<App />} />
+          </Routes>
+        </ToastProvider>
+      </HostProvider>
+    </MemoryRouter>,
+  );
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Add rule" }, { timeout: 5000 }));
+  const dialog = await screen.findByRole("dialog", { name: "Add assignee rule" });
+  await user.click(within(dialog).getByRole("button", { name: "Add location" }));
+  await user.click(await screen.findByRole("button", { name: "Save location" }));
+  expect((within(dialog).getByRole("checkbox", { name: /New site \(N1\)/ }) as HTMLInputElement).checked).toBe(true);
 });

@@ -8,6 +8,7 @@ import { BrowserRouter } from "react-router";
 import { HostApp } from "./App";
 import { createAuthProvider } from "./auth";
 import { readConfig } from "./config";
+import { CrashScreen } from "./shell/CrashScreen";
 
 const config = readConfig();
 const root = createRoot(document.getElementById("root")!);
@@ -16,9 +17,11 @@ createAuthProvider(config).then(
   (auth) =>
     root.render(
       <StrictMode>
-        <BrowserRouter>
-          <HostApp auth={auth} apiBase={config.apiBase} />
-        </BrowserRouter>
+        <CrashScreen>
+          <BrowserRouter>
+            <HostApp auth={auth} apiBase={config.apiBase} />
+          </BrowserRouter>
+        </CrashScreen>
       </StrictMode>,
     ),
   (error: unknown) => {

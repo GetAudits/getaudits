@@ -123,9 +123,10 @@ export function Dialog({
           </div>
           <div className="ga-dialog__body" ref={bodyRef}>
             {description ? (
-              <p className="ga-dialog__description" id={descriptionId}>
+              // Not a paragraph: some descriptions hold paragraphs of their own.
+              <div className="ga-dialog__description" id={descriptionId}>
                 {description}
-              </p>
+              </div>
             ) : null}
             {children}
           </div>

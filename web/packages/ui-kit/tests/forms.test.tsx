@@ -122,7 +122,8 @@ describe("TagField", () => {
     expect(container.querySelectorAll("datalist option")).toHaveLength(1);
     await user.type(input, "south{Enter}");
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    expect(describedText(input)).toBe("Choose a tag from the list");
+    expect(describedText(input)).toBe('"south" is not in the list');
+    expect((input as HTMLInputElement).value).toBe("south");
     expect(input.getAttribute("aria-invalid")).toBe("true");
     await expectNoAxeViolations(container);
   });

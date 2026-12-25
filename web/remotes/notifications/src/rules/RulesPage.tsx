@@ -1,3 +1,6 @@
+import { useHost } from "@getaudits/host-contract";
+import { AddHere } from "@getaudits/ui-parts/add-here";
+import { useGrowingPicks } from "../shared/useGrowingPicks";
 import { Button, Checkbox, Dialog, ErrorPanel, FormErrors, SelectField, Status, TextField, useToast, type Column, type FormError } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNotificationsClient } from "../api/client";
@@ -13,7 +16,7 @@ import {
 import type { RuleOut, TemplateOut } from "../api/generated/notifications/types.gen";
 import { RULES } from "../features";
 import { ArchivableList } from "../shared/ArchivableList";
-import { PickList } from "../shared/PickList";
+import { PickList } from "@getaudits/ui-parts/pick-list";
 import { asOptions, nameMap, names, usePicks, type Picks } from "../shared/picks";
 import { describeRecipients, recipientDraft, recipientProblem, RecipientsField, toRecipients, type RecipientDraft } from "../shared/RecipientsField";
 
@@ -32,9 +35,11 @@ export function ruleProblems(d: Draft): Problems {
 
 const SERVER_FIELD: Record<string, keyof Problems> = { no_recipients: "recipients", unknown_template: "template" };
 
-function RuleDialog({ rule, picks, templates, onClose, onSaved }: { rule: RuleOut | null; picks: Picks; templates: TemplateOut[]; onClose: () => void; onSaved: () => void }) {
+function RuleDialog({ rule, picks: loaded, templates, onClose, onSaved }: { rule: RuleOut | null; picks: Picks; templates: TemplateOut[]; onClose: () => void; onSaved: () => void }) {
   const client = useNotificationsClient();
   const toast = useToast();
+  const host = useHost();
+  const { picks, more } = useGrowingPicks(loaded);
   const [d, setD] = useState<Draft>({
     name: rule?.name ?? "",
     templateId: rule?.templateId ?? templates.find((t) => t.defaultKey === "completion")?.id ?? "",
@@ -107,7 +112,18 @@ function RuleDialog({ rule, picks, templates, onClose, onSaved }: { rule: RuleOu
       />
       <Checkbox label="Active" hint="Only active rules send reports." checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} />
       {picks.checklists ? (
-        <PickList legend="Checklists (none chosen means all)" options={asOptions(picks.checklists)} value={d.checklistIds} onChange={(checklistIds) => setD({ ...d, checklistIds })} emptyText="No published checklists." />
+        <PickList legend="Checklists (none chosen means all)" options={asOptions(picks.checklists)} value={d.checklistIds} onChange={(checklistIds) => setD({ ...d, checklistIds })} emptyText="No published checklists."
+          add={
+            <AddHere
+              host={host}
+              kind="checklist"
+              onAdded={(item) => {
+                more.checklist(item);
+                setD((x) => ({ ...x, checklistIds: [...x.checklistIds, item.id] }));
+              }}
+            />
+          }
+        />
       ) : (
         <p className="ga-notice__meta">You cannot read checklists, so this rule keeps the checklists it has ({d.checklistIds.length || "all"}).</p>
       )}
@@ -117,6 +133,16 @@ function RuleDialog({ rule, picks, templates, onClose, onSaved }: { rule: RuleOu
         value={d.locationIds}
         onChange={(locationIds) => setD({ ...d, locationIds })}
         emptyText="No locations in your access."
+        add={
+          <AddHere
+            host={host}
+            kind="location"
+            onAdded={(item) => {
+              more.location(item);
+              setD((x) => ({ ...x, locationIds: [...x.locationIds, item.id] }));
+            }}
+          />
+        }
       />
       <RecipientsField legend="Send the report to" idPrefix="rule" value={d.recipients} onChange={(recipients) => setD({ ...d, recipients })} picks={picks} allowEmails error={problems.recipients} />
     </Dialog>

@@ -2,13 +2,18 @@ import { useState, type ComponentType, type ReactNode } from "react";
 import "./add.css";
 
 /** The new item an exposed add dialog hands back (024 plan A1). */
-export type AddedItem = { id: string; name: string };
+export type AddedItem = {
+  id: string;
+  name: string;
+  /** What a list shows or needs beside the name, for example a location's code and company. */
+  detail?: Record<string, string>;
+};
 
 /** What every exposed add dialog takes, plus its own starting values. */
 export type AddDialogProps = { onClose: () => void; onAdded: (item: AddedItem) => void };
 
 /** The part of the host this needs; passed in, so this package stays free of the contract. */
-type ModuleLoader = { loadModule: (remote: string, exposed: string) => Promise<{ default: unknown }> };
+export type ModuleLoader = { loadModule: (remote: string, exposed: string) => Promise<{ default: unknown }> };
 
 type Form = ComponentType<AddDialogProps & Record<string, unknown>>;
 
@@ -16,11 +21,11 @@ type Form = ComponentType<AddDialogProps & Record<string, unknown>>;
  * What a module exposes: the dialog, or a loader for it. The loader keeps the dialog out of that
  * module's own first load, and a failure to load it is caught here like any other.
  */
-async function loadForm(host: ModuleLoader, remote: string, exposed: string): Promise<Form> {
-  let found = (await host.loadModule(remote, exposed)).default;
+async function loadForm(source: () => Promise<{ default: unknown }>, name: string): Promise<Form> {
+  let found = (await source()).default;
   const load = (found as { load?: unknown } | null | undefined)?.load;
   if (typeof load === "function") found = ((await load()) as { default: unknown }).default;
-  if (typeof found !== "function") throw new Error(`${remote}/${exposed} is not a dialog`);
+  if (typeof found !== "function") throw new Error(`${name} is not a dialog`);
   return found as Form;
 }
 
@@ -30,6 +35,8 @@ export type AddInPlaceOptions = {
   /** The module that owns the item, and the dialog it exposes. */
   remote: string;
   exposed: string;
+  /** Loads the dialog itself, inside the module that owns it. */
+  load?: () => Promise<{ default: unknown }>;
   /** The button's words, for example "Add location". */
   label: string;
   /** Starting values for the dialog, for example the company chosen on the page. */
@@ -61,7 +68,7 @@ export function AddButton({ label, busy = false, onClick }: { label: string; bus
  * the host when the button is pressed; if that fails the page says so and carries on.
  */
 export function useAddInPlace(host: ModuleLoader, options: AddInPlaceOptions): { button: ReactNode; dialog: ReactNode } {
-  const { allowed, remote, exposed, label, props, onAdded } = options;
+  const { allowed, remote, exposed, load, label, props, onAdded } = options;
   const [Form, setForm] = useState<Form | null>(null);
   const [state, setState] = useState<"closed" | "loading" | "open" | "failed">("closed");
   if (!allowed) return { button: null, dialog: null };
@@ -70,7 +77,7 @@ export function useAddInPlace(host: ModuleLoader, options: AddInPlaceOptions): {
     if (state === "loading") return;
     if (Form) return setState("open");
     setState("loading");
-    loadForm(host, remote, exposed).then(
+    loadForm(load ?? (() => host.loadModule(remote, exposed)), `${remote}/${exposed}`).then(
       (form) => {
         setForm(() => form);
         setState("open");

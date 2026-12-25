@@ -8,12 +8,12 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { REQUIRED_FEATURES } from "../src/features";
 import { fakeWorkflows, type FakeOptions } from "./fakeWorkflows";
 
-export type SetupOptions = FakeOptions & { features?: Record<string, string[]>; path?: string };
+export type SetupOptions = FakeOptions & { features?: Record<string, string[]>; path?: string; modules?: Record<string, { default: unknown }> };
 
 /** Renders `element` under `/workflows/*` with a fake host and the in-memory API. */
 export function setup(element: ReactNode, options: SetupOptions = {}) {
   const fake = fakeWorkflows(options);
-  const host = createFakeHost({ features: options.features ?? REQUIRED_FEATURES, apiClient: fake.apiClient }).host();
+  const host = createFakeHost({ features: options.features ?? REQUIRED_FEATURES, apiClient: fake.apiClient, modules: options.modules }).host();
   const user = userEvent.setup();
   const view = render(
     <MemoryRouter initialEntries={[options.path ?? "/workflows/"]}>

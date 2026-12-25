@@ -29,9 +29,21 @@ A form that picks from another list is a dead end when that list is empty or lac
 | Start a group audit | Location, group audit, person seen |
 | New schedule | Location, checklist |
 | Raise action | Location |
-| Checklist details (new checklist, use a template) | Department |
+| Checklist details (new checklist, use a template) | Tag, department |
+| Question settings in the checklist builder | Tag |
+| Checklist builder, bulk assign | Department |
 | Association | Location, custom field, department |
+| Location | Tag, hierarchy node |
+| Department, person, hierarchy node, access policy | Tag; a hierarchy node also offers its type |
+| Assignee rule | Location, checklist |
+| Task schedule for actions | Location |
+| Action configuration | Department, checklist, custom field |
+| Broadcast | Location |
+| Distribution rule | Checklist, location |
+| Custom notification | Checklist, location, department |
+| Approval workflow | Location, checklist, department |
 
+- **FR-024-09:** A tag or department typed in a box that is not in the list stays typed, the message names it, and the Add button offers to create it under that name.
 - **FR-024-08:** Empty lists elsewhere that a start or a create would fill offer that step as a link (All audits: Start audit).
 
 ## Acceptance criteria
@@ -42,9 +54,11 @@ A form that picks from another list is a dead end when that list is empty or lac
 - AC-024-04: Given a half filled schedule, when a location is added from it, then what was filled in is still there and the location is ticked.
 - AC-024-05: Given the dialog cannot be loaded, then the page shows a message and the rest of the form still works.
 
+- AC-024-06: Given someone types a tag that does not exist, when they press Add tag and save, then the tag is chosen on the form and nothing else on it changed.
+
 ## Out of scope
 
-Adding people, roles or permissions in place: they give access, so they stay on their own screens. Building a checklist's questions in a dialog.
+Adding people, roles or permissions in place: they give access, so they stay on their own screens. Adding a company from the location form: a new company is not in anybody's access until it is granted. Filters on list pages: they choose from what exists. Building a checklist's questions in a dialog.
 
 ## Open questions
 

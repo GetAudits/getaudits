@@ -6,7 +6,6 @@ import {
   FormErrors,
   SelectField,
   Spinner,
-  TagField,
   TextArea,
   TextField,
   type FormError,
@@ -18,7 +17,7 @@ import {
   isEmptySelection,
   type ChecklistSelectionValue,
 } from "../shared/ChecklistSelection";
-import { useTagOptions } from "../shared/useTagOptions";
+import { TagPicker } from "../shared/TagPicker";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
 import { TIER_LABEL, TIERS, type Tier } from "../users/usersApi";
@@ -71,7 +70,6 @@ function initialLevels(policy?: PolicyOut): Record<string, Level> {
  */
 export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
   const client = usePlatformClient();
-  const tagOptions = useTagOptions();
   const { entitlement } = useHost();
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const nameId = `policy-name-${ids}`;
@@ -444,13 +442,11 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
             onNames={onLocationNames}
           />
           <HierarchyPicker value={nodeIds} onChange={setNodeIds} onNames={onNodeNames} />
-          <TagField
+          <TagPicker
             label="Location tags"
             hint={
-              tagOptions.hint ??
               "Locations with any of these tags are included, now and when tagged later."
             }
-            options={tagOptions.options}
             value={locationTags}
             onChange={setLocationTags}
           />

@@ -35,3 +35,5 @@ The configuration and forms remotes expose their create forms. A small hook in `
 | A1 | Every exposed dialog takes `onClose` and `onAdded({ id, name })`, plus the company or location to start from | Decided |
 | A2 | Start pages look for the new checklist every 3 seconds for up to 2 minutes, then say to try again shortly | Decided |
 | A3 | No new package | Decided |
+| A4 | Each kind that can be added is one row in `ADDABLE` (`ui-parts/add-here`): its module, dialog, name and permissions. A form offers it with one `AddHere`; `useMore` keeps new items beside the loaded list, so the form is never reloaded | Decided |
+| A5 | The three copies of the pick list are one part in `ui-parts` | Decided |

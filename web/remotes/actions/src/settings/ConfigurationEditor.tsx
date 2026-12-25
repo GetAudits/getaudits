@@ -1,4 +1,5 @@
-import { useCan } from "@getaudits/host-contract";
+import { AddHere, useMore } from "@getaudits/ui-parts/add-here";
+import { useCan, useHost } from "@getaudits/host-contract";
 import {
   Button,
   Checkbox,
@@ -19,7 +20,7 @@ import { useActionsClient } from "../api/client";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
 import { SETTINGS } from "../features";
 import { ChangeLog } from "../shared/ChangeLog";
-import { PickList } from "../shared/PickList";
+import { PickList } from "@getaudits/ui-parts/pick-list";
 import { configurationLog, createConfiguration, getConfiguration, updateConfiguration } from "./settingsApi";
 import {
   APPLY_LABEL,
@@ -116,6 +117,10 @@ export function ConfigurationEditor({ root }: { root: string }) {
   const navigate = useNavigate();
   const mayWrite = useCan(creating ? SETTINGS.create : SETTINGS.edit);
   const { picks, error: picksError, retry: retryPicks } = useSettingPicks();
+  const host = useHost();
+  const [departments, moreDepartment] = useMore(picks?.departments ?? []);
+  const [checklists, moreChecklist] = useMore(picks?.checklists ?? []);
+  const [fields, moreField] = useMore(picks?.fields ?? []);
   const [loaded, setLoaded] = useState<ConfigurationOut | null>(null);
   const [loadError, setLoadError] = useState<ApiProblem | null>(null);
   const [draft, setDraft] = useState<ConfigurationDraft | null>(creating ? newConfiguration() : null);
@@ -157,7 +162,7 @@ export function ConfigurationEditor({ root }: { root: string }) {
   const set = (patch: Partial<ConfigurationDraft>) => setDraft({ ...d, ...patch });
   const setS = (patch: Partial<FullSettings>) => setDraft({ ...d, settings: { ...s, ...patch } });
 
-  const fieldName = (id: string) => picks?.fields.find((f) => f.id === id)?.name ?? "A custom field";
+  const fieldName = (id: string) => fields.find((f) => f.id === id)?.name ?? "A custom field";
   const shownFields: { id: string; label: string }[] = [
     ...s.systemFields.map((f) => ({ id: f, label: SYSTEM_FIELD_LABEL[f] })),
     ...s.customFields.map((f) => ({ id: f, label: fieldName(f) })),
@@ -252,10 +257,20 @@ export function ConfigurationEditor({ root }: { root: string }) {
             {d.scope === "departments" ? (
               <PickList
                 legend="Departments"
-                options={(picks?.departments ?? []).map((x) => ({ id: x.id, label: x.name }))}
+                options={departments.map((x) => ({ id: x.id, label: x.name }))}
                 value={d.scopeDepartmentIds}
                 onChange={(ids) => set({ scopeDepartmentIds: ids })}
                 emptyText="No active departments."
+                add={
+                  <AddHere
+                    host={host}
+                    kind="department"
+                    onAdded={(item) => {
+                      moreDepartment({ id: item.id, name: item.name });
+                      set({ scopeDepartmentIds: [...d.scopeDepartmentIds, item.id] });
+                    }}
+                  />
+                }
               />
             ) : null}
             {d.scope === "checklists" ? (
@@ -264,10 +279,20 @@ export function ConfigurationEditor({ root }: { root: string }) {
               ) : (
                 <PickList
                   legend="Checklists"
-                  options={(picks?.checklists ?? []).map((x) => ({ id: x.id, label: x.name }))}
+                  options={checklists.map((x) => ({ id: x.id, label: x.name }))}
                   value={d.scopeChecklistIds}
                   onChange={(ids) => set({ scopeChecklistIds: ids })}
                   emptyText="No published checklists."
+                  add={
+                    <AddHere
+                      host={host}
+                      kind="checklist"
+                      onAdded={(item) => {
+                        moreChecklist({ id: item.id, name: item.name });
+                        set({ scopeChecklistIds: [...d.scopeChecklistIds, item.id] });
+                      }}
+                    />
+                  }
                 />
               )
             ) : null}
@@ -386,12 +411,22 @@ export function ConfigurationEditor({ root }: { root: string }) {
               />
               <PickList
                 legend="Custom fields"
-                options={(picks?.fields ?? []).map((f) => ({ id: f.id, label: f.name, hint: f.fieldType.replace(/_/g, " ") }))}
+                options={fields.map((f) => ({ id: f.id, label: f.name, hint: f.fieldType.replace(/_/g, " ") }))}
                 value={s.customFields}
                 onChange={(customFields) =>
                   setS({ customFields, mandatoryFields: s.mandatoryFields.filter((f) => customFields.includes(f) || (SYSTEM_FIELDS as readonly string[]).includes(f)) })
                 }
-                emptyText="No active custom fields. Add them in Setup, Custom fields."
+                emptyText="No active custom fields."
+                add={
+                  <AddHere
+                    host={host}
+                    kind="customField"
+                    onAdded={(item) => {
+                      moreField({ id: item.id, name: item.name, fieldType: item.detail?.fieldType ?? "" });
+                      setS({ customFields: [...s.customFields, item.id] });
+                    }}
+                  />
+                }
               />
               <Choices
                 legend="Mandatory fields"

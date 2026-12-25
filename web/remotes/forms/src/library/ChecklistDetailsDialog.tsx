@@ -1,6 +1,6 @@
-import { useCan, useHost } from "@getaudits/host-contract";
+import { useHost } from "@getaudits/host-contract";
 import { Button, Dialog, FormErrors, TagField, TextArea, TextField } from "@getaudits/ui-kit";
-import { useAddInPlace } from "@getaudits/ui-parts/add";
+import { AddHere, useMore } from "@getaudits/ui-parts/add-here";
 import { useId, useState, type FormEvent } from "react";
 import { problemOf } from "../api/errors";
 import type { Lookups, Named } from "../shared/useLookups";
@@ -41,20 +41,10 @@ export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, title,
   const [departments, setDepartments] = useState(
     labelsOf((checklist?.departmentIds ?? []).filter((id) => knownDepts.has(id)), lookups.departmentLabel),
   );
-  // Departments added from here, usable before the names are read again.
-  const [added, setAdded] = useState<Named[]>([]);
-  const allDepartments = [...lookups.departments, ...added.filter((a) => !knownDepts.has(a.id))];
-  const addDepartment = useAddInPlace(useHost(), {
-    allowed: useCan("department:portal:create"),
-    remote: "configuration",
-    exposed: "AddDepartment",
-    label: "Add department",
-    onAdded: (item) => {
-      setAdded((list) => [...list, { id: item.id, label: item.name }]);
-      setDepartments((list) => [...list, item.name]);
-      lookups.reload();
-    },
-  });
+  // Added from here, usable before the names are read again.
+  const host = useHost();
+  const [allTags, moreTag] = useMore(lookups.tags);
+  const [allDepartments, moreDepartment] = useMore(lookups.departments);
   const [nameError, setNameError] = useState<string | undefined>();
   const [errors, setErrors] = useState<{ message: string }[]>([]);
   const [saving, setSaving] = useState(false);
@@ -72,7 +62,7 @@ export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, title,
       await onSave({
         name: name.trim(),
         description,
-        tagIds: [...idsOf(tags, lookups.tags), ...keptTags],
+        tagIds: [...idsOf(tags, allTags), ...keptTags],
         departmentIds: [...idsOf(departments, allDepartments), ...keptDepts],
       });
     } catch (err) {
@@ -112,10 +102,22 @@ export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, title,
         <TagField
           label="Tags"
           hint={hint}
-          options={lookups.tags.map((t) => t.label)}
+          options={allTags.map((t) => t.label)}
           value={tags}
           onChange={setTags}
           maxTags={50 - keptTags.length}
+          action={(typed) => (
+            <AddHere
+              host={host}
+              kind="tag"
+              typed={typed}
+              onAdded={(item) => {
+                moreTag({ id: item.id, label: item.name });
+                setTags((list) => [...list, item.name]);
+                lookups.reload();
+              }}
+            />
+          )}
         />
         <TagField
           label="Departments"
@@ -124,10 +126,20 @@ export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, title,
           value={departments}
           onChange={setDepartments}
           maxTags={50 - keptDepts.length}
+          action={(typed) => (
+            <AddHere
+              host={host}
+              kind="department"
+              typed={typed}
+              onAdded={(item) => {
+                moreDepartment({ id: item.id, label: item.name });
+                setDepartments((list) => [...list, item.name]);
+                lookups.reload();
+              }}
+            />
+          )}
         />
-        {addDepartment.button}
       </form>
-      {addDepartment.dialog}
     </Dialog>
   );
 }

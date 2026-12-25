@@ -26,3 +26,10 @@ body,
 .ga-public > :nth-child(2) {
   flex: 1;
 }
+
+/* The page shown when the frame itself fails. */
+.ga-crash {
+  max-width: 32rem;
+  margin: 15vh auto 0;
+  padding: var(--ga-space-4);
+}

@@ -67,8 +67,8 @@ export default function AddChecklist({ onClose, onAdded }: AddDialogProps) {
         setMade(item);
       }
       if (!item) return;
-      await unwrap(publishApiFormsChecklistsChecklistIdPublishPost({ client, path: { checklist_id: item.id }, body: {} }));
-      onAdded(item);
+      const version = await unwrap(publishApiFormsChecklistsChecklistIdPublishPost({ client, path: { checklist_id: item.id }, body: {} }));
+      onAdded({ ...item, detail: { versionId: version.id } });
     } catch (err) {
       const problem = problemOf(err);
       if (problem.code === "duplicate_name" || problem.fieldErrors.name) setNameError(problem.fieldErrors.name ?? problem.message);

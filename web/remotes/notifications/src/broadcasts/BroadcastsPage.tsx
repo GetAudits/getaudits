@@ -1,3 +1,6 @@
+import { useHost } from "@getaudits/host-contract";
+import { AddHere } from "@getaudits/ui-parts/add-here";
+import { useGrowingPicks } from "../shared/useGrowingPicks";
 import { Button, Dialog, ErrorPanel, FormErrors, SelectField, Status, TextArea, TextField, useToast, type StatusTone, type Column, type FormError } from "@getaudits/ui-kit";
 import { useCallback, useState } from "react";
 import { useNotificationsClient } from "../api/client";
@@ -12,7 +15,7 @@ import {
 import type { BroadcastIn, BroadcastOut } from "../api/generated/notifications/types.gen";
 import { SETTINGS } from "../features";
 import { ArchivableList } from "../shared/ArchivableList";
-import { PickList } from "../shared/PickList";
+import { PickList } from "@getaudits/ui-parts/pick-list";
 import { asOptions, usePicks, type Picks } from "../shared/picks";
 import { VIEWER_ZONE, When } from "../shared/When";
 
@@ -65,9 +68,11 @@ function newDraft(): Draft {
   return { message: "", startsAt: toLocalInput(start.toISOString()), endsAt: toLocalInput(end.toISOString()), frequency: "once", roles: [], locationIds: [] };
 }
 
-function BroadcastDialog({ item, picks, onClose, onSaved }: { item: BroadcastOut | null; picks: Picks; onClose: () => void; onSaved: () => void }) {
+function BroadcastDialog({ item, picks: loaded, onClose, onSaved }: { item: BroadcastOut | null; picks: Picks; onClose: () => void; onSaved: () => void }) {
   const client = useNotificationsClient();
   const toast = useToast();
+  const host = useHost();
+  const { picks, more } = useGrowingPicks(loaded);
   const [d, setD] = useState<Draft>(
     item
       ? { message: item.message, startsAt: toLocalInput(item.startsAt), endsAt: toLocalInput(item.endsAt), frequency: item.frequency === "daily" ? "daily" : "once", roles: [...(item.audience.roles ?? [])], locationIds: [...(item.audience.locationIds ?? [])] }
@@ -145,6 +150,16 @@ function BroadcastDialog({ item, picks, onClose, onSaved }: { item: BroadcastOut
           value={d.locationIds}
           onChange={(locationIds) => setD({ ...d, locationIds })}
           emptyText="No locations in your access."
+          add={
+            <AddHere
+              host={host}
+              kind="location"
+              onAdded={(item) => {
+                more.location(item);
+                setD((x) => ({ ...x, locationIds: [...x.locationIds, item.id] }));
+              }}
+            />
+          }
         />
       </fieldset>
     </Dialog>

@@ -1,23 +1,24 @@
-import { Button, Dialog, FormErrors, Icon, Spinner, TagField, TextField } from "@getaudits/ui-kit";
+import { Button, Dialog, FormErrors, Icon, Spinner, TextField } from "@getaudits/ui-kit";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
-import { useTagOptions } from "../shared/useTagOptions";
+import { TagPicker } from "../shared/TagPicker";
 import { departmentIcons, type DepartmentIn, type DepartmentOut } from "./departmentsApi";
 
 type Props = {
   department?: DepartmentOut;
+  /** Starting name for a new department, for example what was typed on another screen (024). */
+  initialName?: string;
   onClose: () => void;
   onSave: (body: DepartmentIn) => Promise<void>;
 };
 
 /** Create or edit a department: name, built-in icon and catalogue tags (FR-002-31, plan A2). */
-export function DepartmentFormDialog({ department, onClose, onSave }: Props) {
+export function DepartmentFormDialog({ department, initialName, onClose, onSave }: Props) {
   const client = usePlatformClient();
-  const tagOptions = useTagOptions();
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const formId = `department-form-${ids}`;
-  const [name, setName] = useState(department?.name ?? "");
+  const [name, setName] = useState(department?.name ?? initialName ?? "");
   const [icon, setIcon] = useState(department?.icon ?? "building");
   const [tags, setTags] = useState<string[]>(department?.tags ?? []);
   const [icons, setIcons] = useState<string[] | null>(null);
@@ -100,10 +101,8 @@ export function DepartmentFormDialog({ department, onClose, onSave }: Props) {
             ))
           )}
         </fieldset>
-        <TagField
+        <TagPicker
           label="Tags"
-          hint={tagOptions.hint}
-          options={tagOptions.options}
           value={tags}
           onChange={setTags}
           maxTags={50}
