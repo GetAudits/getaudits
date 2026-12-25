@@ -8,7 +8,9 @@ import {
   visibleQuestions,
   type Answers,
   type ChecklistContent,
+  marks,
 } from "../src/index";
+import MARKS from "./marksCases.json";
 import SCORE from "./scoreCases.json";
 import SUBMIT from "./submitCases.json";
 
@@ -55,4 +57,12 @@ describe("percentage and rating", () => {
       expect(rating(value as number | null)).toBe(expected);
     }
   });
+});
+
+describe("marks, the same cases as the services (023 FR-023-05)", () => {
+  for (const c of MARKS.cases) {
+    it(c.name, () => {
+      expect(marks(MARKS.content as unknown as ChecklistContent, c.answers as Answers)).toBe(c.marks);
+    });
+  }
 });

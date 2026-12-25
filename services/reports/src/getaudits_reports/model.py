@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from getaudits_shared.checklist import (
     Content,
     Question,
+    marks,
     percentage,
     section_scores,
     visible_questions,
@@ -202,6 +203,9 @@ class ReportModel(_Camel):
     parts: list[Part]
     header: Header
     score: ScoreOut
+    # 023 (FR-023-05): one letter per question shown, "." between sections. It has a default so
+    # the API gains an optional field, which older clients may ignore.
+    marks: str = ""
     history: list[HistoryPoint]
     summary: str
     sections: list[SectionOut]
@@ -438,6 +442,7 @@ async def build_report(
         parts=parts,
         header=header,
         score=score,
+        marks=marks(content, values),
         history=history if history is not None else await _history(cur, copy),
         summary=summary_sentence(header, score),
         sections=[

@@ -251,6 +251,9 @@ class AuditRow(_Camel):
     percentage: float | None
     rating: Rating
     failed_count: int
+    # 023 (FR-023-05): one letter per visible question, "." between sections; none when the
+    # checklist version cannot be read.
+    marks: str | None = None
     approval_status: ApprovalStatus = "none"
     # 009 T21 (FR-009-26, 28).
     person_seen_id: str | None = None
@@ -399,6 +402,7 @@ class GroupRunAudit(_Camel):
     status: Status
     archived: bool
     percentage: float | None
+    marks: str | None = None
 
 
 class GroupRunOut(_Camel):

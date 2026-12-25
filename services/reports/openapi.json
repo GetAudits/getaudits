@@ -1022,6 +1022,11 @@
           "logos": {
             "$ref": "#/components/schemas/LogosOut"
           },
+          "marks": {
+            "default": "",
+            "title": "Marks",
+            "type": "string"
+          },
           "parts": {
             "items": {
               "enum": [

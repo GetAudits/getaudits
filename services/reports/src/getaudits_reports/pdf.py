@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from PIL import Image as PILImage
 from reportlab.graphics.charts.barcharts import VerticalBarChart
-from reportlab.graphics.shapes import Circle, Drawing, String, Wedge
+from reportlab.graphics.shapes import Drawing, Rect
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -39,7 +39,7 @@ from getaudits_reports.model import AnswerItem, FileOut, Logo, ReportModel
 PHOTO_WIDTH = 8 * cm
 LOGO_HEIGHT = 1.6 * cm
 MARGIN = 1.8 * cm
-RING_SIZE = 2.6 * cm
+STRIP_HEIGHT = 0.9 * cm
 # The brand palette (015 FR-015-08; 014 plan, Tokens): navy band, dark slate text, hairlines,
 # brand blue for the score; red only for failed answers.
 NAVY = colors.HexColor("#0B1F3A")
@@ -50,6 +50,13 @@ HEAD_FILL = colors.HexColor("#F1F5F9")
 BLUE = colors.HexColor("#2563EB")
 TRACK = colors.HexColor("#E2E8F0")
 FAILED = colors.HexColor("#B3261E")
+# How tall each mark of the audit strip is, as a share of the strip, and its colour.
+STRIP_MARKS = {
+    "p": (0.58, colors.HexColor("#2B4A78")),
+    "f": (1.0, colors.HexColor("#D2401A")),
+    "n": (0.24, colors.HexColor("#74859E")),
+    "o": (0.08, colors.HexColor("#74859E")),
+}
 
 _styles = getSampleStyleSheet()
 TITLE = ParagraphStyle(
@@ -70,6 +77,9 @@ BODY = ParagraphStyle(
     "ga-body", parent=_styles["BodyText"], fontSize=9.5, leading=12.5, textColor=INK
 )
 SMALL = ParagraphStyle("ga-small", parent=BODY, fontSize=8.5, textColor=MUTED)
+FIGURE = ParagraphStyle(
+    "ga-figure", parent=BODY, fontName="Helvetica-Bold", fontSize=26, leading=30
+)
 BAD = ParagraphStyle("ga-bad", parent=BODY, textColor=FAILED)
 QUESTION = ParagraphStyle("ga-q", parent=BODY, fontName="Helvetica-Bold")
 
@@ -128,33 +138,21 @@ def _band(title: str, width: float) -> Table:
     return band
 
 
-def _ring(percentage: float) -> Drawing:
-    """The score as a blue ring over a pale track with the figure inside: the PDF form of the
-    screen's `Instrument` (FR-015-09)."""
-    size = RING_SIZE
-    centre, radius = size / 2, size / 2
-    share = max(0.0, min(100.0, percentage)) / 100
-    ring = Drawing(size, size)
-    ring.add(Circle(centre, centre, radius, fillColor=TRACK, strokeColor=None))
-    if share >= 1:
-        ring.add(Circle(centre, centre, radius, fillColor=BLUE, strokeColor=None))
-    elif share > 0:
-        ring.add(
-            Wedge(centre, centre, radius, 90 - 360 * share, 90, fillColor=BLUE, strokeColor=None)
-        )
-    ring.add(Circle(centre, centre, radius * 0.78, fillColor=colors.white, strokeColor=None))
-    ring.add(
-        String(
-            centre,
-            centre - 4.5,
-            _pct(percentage),
-            textAnchor="middle",
-            fontName="Helvetica-Bold",
-            fontSize=13,
-            fillColor=INK,
-        )
-    )
-    return ring
+def _strip(marks: str, width: float) -> Drawing:
+    """The audit as one mark per question, the PDF form of the screen's strip (023 FR-023-05).
+    Height tells the marks apart, so a black and white print still reads."""
+    units = sum(5 if m == "." else 8 for m in marks) - 2
+    step = min(1.0, width / units)
+    out = Drawing(width, STRIP_HEIGHT)
+    x = 0.0
+    for m in marks:
+        if m == ".":
+            x += 5 * step
+            continue
+        share, colour = STRIP_MARKS[m]
+        out.add(Rect(x, 0, 6 * step, STRIP_HEIGHT * share, fillColor=colour, strokeColor=None))
+        x += 8 * step
+    return out
 
 
 def _numbered(left: str) -> type[Canvas]:
@@ -263,11 +261,14 @@ class _Builder:
             ],
             ["Failed", str(s.failed_count)],
         ]
-        ringed = s.percentage is not None
-        details_width = self.width - (RING_SIZE + 0.8 * cm if ringed else 0)
+        out.append(_p(_pct(s.percentage), FIGURE))
+        if m.marks:
+            out.append(Spacer(1, 6))
+            out.append(_strip(m.marks, self.width))
+        out.append(Spacer(1, 8))
         table = Table(
             [[_p(k, SMALL), _p(v)] for k, v in rows],
-            colWidths=[3.5 * cm, details_width - 3.5 * cm],
+            colWidths=[3.5 * cm, self.width - 3.5 * cm],
             hAlign="LEFT",
         )
         table.setStyle(
@@ -278,25 +279,7 @@ class _Builder:
                 ]
             )
         )
-        if s.percentage is None:
-            out.append(table)
-            return out
-        pair = Table(
-            [[_ring(s.percentage), table]],
-            colWidths=[RING_SIZE + 0.8 * cm, details_width],
-            hAlign="LEFT",
-        )
-        pair.setStyle(
-            TableStyle(
-                [
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    # The details keep the band's right edge: no padding around the cells.
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                ]
-            )
-        )
-        out.append(pair)
+        out.append(table)
         return out
 
     def history(self) -> list[Flowable]:

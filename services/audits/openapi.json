@@ -807,6 +807,17 @@
             "title": "Locationname",
             "type": "string"
           },
+          "marks": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marks"
+          },
           "maxScore": {
             "title": "Maxscore",
             "type": "number"
@@ -1148,6 +1159,17 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "marks": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marks"
           },
           "percentage": {
             "anyOf": [

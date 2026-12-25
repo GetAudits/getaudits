@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Query, Request
 from getaudits_shared.activity import write_activity
+from getaudits_shared.checklist import marks
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 from getaudits_shared.timeutil import validate_timezone
@@ -20,10 +21,12 @@ from psycopg import sql
 
 from getaudits_audits import governance
 from getaudits_audits.access import CREATE, VIEW, AuditsContext, Context, covers, path_id
+from getaudits_audits.answers import values_of
 from getaudits_audits.routes.audits import (
     STATUS_NAMES,
     SUBMITTED,
     begin,
+    contents_of,
     person_seen,
     person_seen_setting,
     startable_checklist,
@@ -655,8 +658,8 @@ async def group_run(group_ref: str, ctx: Context) -> GroupRunOut:
     await ctx.cur.execute(
         sql.SQL(
             "SELECT a.id, a.report_no, a.checklist_id, a.checklist_name, a.status, a.archived,"
-            " a.percentage, a.group_id, a.group_name, a.location_name, a.audit_date,"
-            " g.checklist_ids FROM audits.audits a"
+            " a.percentage, a.group_id, a.group_name, a.location_name, a.audit_date, a.version_id,"
+            " a.answers, g.checklist_ids FROM audits.audits a"
             " LEFT JOIN audits.group_audits g ON g.tenant_id = a.tenant_id AND g.id = a.group_id"
             " WHERE a.group_ref = %s AND {} ORDER BY a.report_no"
         ).format(ctx.visible_sql(VIEW, "a")),
@@ -667,6 +670,7 @@ async def group_run(group_ref: str, ctx: Context) -> GroupRunOut:
         raise ApiError(404, "not_found", "Group audit run not found")
     order = {c: i for i, c in enumerate(rows[0]["checklist_ids"] or [])}
     rows.sort(key=lambda r: (order.get(r["checklist_id"], len(order)), r["report_no"]))
+    contents = await contents_of(ctx, {r["version_id"] for r in rows})
     audits = [
         GroupRunAudit(
             id=r["id"],
@@ -676,6 +680,9 @@ async def group_run(group_ref: str, ctx: Context) -> GroupRunOut:
             status=STATUS_NAMES[r["status"]],
             archived=r["archived"],
             percentage=None if r["percentage"] is None else float(r["percentage"]),
+            marks=marks(contents[r["version_id"]], values_of(r["answers"]))
+            if r["version_id"] in contents
+            else None,
         )
         for r in rows
     ]

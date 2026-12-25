@@ -608,6 +608,10 @@ export type ReportModel = {
     history: Array<HistoryPoint>;
     logos: LogosOut;
     /**
+     * Marks
+     */
+    marks?: string;
+    /**
      * Parts
      */
     parts: Array<'header' | 'history' | 'summary' | 'sections' | 'failed' | 'answers' | 'actions' | 'setup' | 'confidentiality'>;
