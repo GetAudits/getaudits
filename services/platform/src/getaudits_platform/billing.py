@@ -91,8 +91,9 @@ class Catalogue(BaseModel):
 
     @property
     def on_sale(self) -> bool:
-        """True when Razorpay has at least one of the plans."""
-        return any(c.provider_plan_id for p in self.plans for c in p.cycles.values())
+        """True when Razorpay has every plan and cycle, so no card offers one checkout refuses."""
+        ids = [c.provider_plan_id for p in self.plans for c in p.cycles.values()]
+        return bool(ids) and all(ids)
 
     def by_provider_plan(self, provider_plan_id: str) -> tuple[Plan, Cycle] | None:
         for plan in self.plans:

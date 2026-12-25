@@ -22,5 +22,5 @@ Board: epic #496, feature #614, stories #615 (US-022-01), #616 (US-022-02) and #
 - 25-12-2026, T3 (#620): the read only banner already linked the Owner to Billing (009), so it did not change. Billing looks again when the person comes back from the checkout tab.
 - 25-12-2026, T4 (#621): `/me` billing gains `trial`. The welcome counts published checklists, people and submitted audits through each module's own list.
 - 25-12-2026, T5 (#622): days are whole calendar days (UTC). If a run is missed the email goes with the next one and says the real number of days left; a trial that ended more than 2 days ago gets none. The function is `getaudits-<stage>-platform-trials`, daily at 09:00 in India.
-- 25-12-2026, T6 (#623): the command writes the secret to a file outside the repository and prints no secret, instead of printing the JSON. The secret holds the keys only (plan A3). No `httpx`: it uses the platform's own Razorpay client.
+- 25-12-2026, T6 (#623): the command writes the secret to a file outside the repository and prints no secret, instead of printing the JSON. The secret holds the keys and the webhook secret, not the plans (plan A3). No `httpx`: it uses the platform's own Razorpay client.
 - 25-12-2026, T7 (#624): `web/e2e/tests/trial-to-paid.spec.ts`. The local stack now sells the repository's plans, so `billing.spec.ts` reads Starter.
