@@ -2963,8 +2963,7 @@
           "version",
           "standardNamed",
           "questionCount",
-          "sectionCount",
-          "sections"
+          "sectionCount"
         ],
         "title": "TemplateCard",
         "type": "object"
@@ -3035,7 +3034,6 @@
           "standardNamed",
           "questionCount",
           "sectionCount",
-          "sections",
           "content",
           "sampleAnswers"
         ],

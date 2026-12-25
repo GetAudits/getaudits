@@ -74,7 +74,7 @@ export function QuickLook({ template: t, href, onClose, onUse }: Props) {
           {`The questions could not be loaded. ${error}`}
         </p>
       ) : null}
-      {t.sections.map((s, i) => (
+      {t.sections?.map((s, i) => (
         <details key={s.id} className="ga-forms-look__section" open={i === 0}>
           <summary>
             <span>{s.title}</span>

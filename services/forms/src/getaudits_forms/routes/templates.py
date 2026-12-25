@@ -21,7 +21,7 @@ from getaudits_shared.checklist import (
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 from getaudits_shared.pagination import Page, PageParams
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic.alias_generators import to_camel
 
 from getaudits_forms.access import CREATE, VIEW, Context
@@ -60,7 +60,8 @@ class TemplateCard(_Camel):
     standard_named: bool
     question_count: int
     section_count: int
-    sections: list[TemplateSection]
+    # Not required in the contract: a page loaded before this field was added keeps working.
+    sections: list[TemplateSection] = Field(default_factory=list)
 
 
 class TemplateOut(TemplateCard):

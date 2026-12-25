@@ -88,7 +88,7 @@ export function TemplatePage({ libraryPath, builderPath }: Props) {
           <p>{t.description}</p>
           <CoverageBar sections={t.sections} />
           <ul className="ga-forms-template__sections" aria-label="Sections">
-            {t.sections.map((s) => (
+            {t.sections?.map((s) => (
               <li key={s.id}>
                 <button type="button" onClick={() => goTo(s.id)}>
                   {s.title}

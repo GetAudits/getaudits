@@ -1641,7 +1641,7 @@ export type TemplateCard = {
     /**
      * Sections
      */
-    sections: Array<TemplateSection>;
+    sections?: Array<TemplateSection>;
     /**
      * Standardnamed
      */
@@ -1699,7 +1699,7 @@ export type TemplateOut = {
     /**
      * Sections
      */
-    sections: Array<TemplateSection>;
+    sections?: Array<TemplateSection>;
     /**
      * Standardnamed
      */

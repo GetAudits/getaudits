@@ -199,7 +199,7 @@ function TemplateCardView({ t, href, action }: { t: TemplateCard; href: string; 
       <div className="ga-forms-card__covers">
         <CoverageBar sections={t.sections} />
         <ul aria-label="Sections">
-          {t.sections.map((s) => (
+          {t.sections?.map((s) => (
             <li key={s.id}>{s.title}</li>
           ))}
         </ul>
