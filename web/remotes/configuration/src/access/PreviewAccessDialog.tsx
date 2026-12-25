@@ -74,7 +74,10 @@ export function PreviewAccessDialog({ policies, initial, onClose }: PreviewAcces
             label={p.name}
             checked={chosen.includes(p.id)}
             disabled={!chosen.includes(p.id) && chosen.length >= MAX}
-            onChange={(e) => setChosen((c) => (e.target.checked ? [...c, p.id] : c.filter((id) => id !== p.id)))}
+            onChange={(e) => {
+              const on = e.target.checked;
+              setChosen((c) => (on ? [...c, p.id] : c.filter((id) => id !== p.id)));
+            }}
           />
         ))}
       </fieldset>

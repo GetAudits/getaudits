@@ -138,7 +138,10 @@ export function CustomFieldFormDialog({ field, onClose, onSave }: Props) {
                 key={o}
                 label={o}
                 checked={defaultList.includes(o)}
-                onChange={(e) => setDefaultList((l) => (e.target.checked ? [...l, o] : l.filter((v) => v !== o)))}
+                onChange={(e) => {
+                  const on = e.target.checked;
+                  setDefaultList((l) => (on ? [...l, o] : l.filter((v) => v !== o)));
+                }}
               />
             ))}
           </fieldset>

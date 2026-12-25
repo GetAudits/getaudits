@@ -453,7 +453,10 @@ export function ActionPage({ root }: ActionPageProps) {
                   inputMode="decimal"
                   required={required.has(f.key)}
                   value={values[f.key] ?? ""}
-                  onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                  onChange={(e) => {
+                    const typed = e.target.value;
+                    setValues((v) => ({ ...v, [f.key]: typed }));
+                  }}
                 />
               ) : (
                 <TextArea
@@ -462,7 +465,10 @@ export function ActionPage({ root }: ActionPageProps) {
                   required={required.has(f.key)}
                   maxLength={4000}
                   value={values[f.key] ?? ""}
-                  onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                  onChange={(e) => {
+                    const typed = e.target.value;
+                    setValues((v) => ({ ...v, [f.key]: typed }));
+                  }}
                 />
               ),
             )}

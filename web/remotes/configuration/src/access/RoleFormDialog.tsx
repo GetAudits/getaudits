@@ -114,8 +114,10 @@ export function RoleFormDialog({ role, onClose, onSave }: RoleFormDialogProps) {
                   key={p.id}
                   label={`${p.name} (${TIER_LABEL[p.licenceType] ?? p.licenceType})`}
                   checked={chosen.includes(p.id)}
-                  onChange={(e) =>
-                    setChosen((c) => (e.target.checked ? [...c, p.id] : c.filter((id) => id !== p.id)))
+                  onChange={(e) => {
+                    const on = e.target.checked;
+                    setChosen((c) => (on ? [...c, p.id] : c.filter((id) => id !== p.id)));
+                  }
                   }
                 />
               ))

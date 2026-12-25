@@ -568,7 +568,10 @@ function ActionView({ calls, id, onBack, onSessionEnded, signOut }: ViewProps) {
                 inputMode="decimal"
                 hint={required.has(f.key) ? "Needed before you submit." : "Optional."}
                 value={values[f.key] ?? ""}
-                onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                onChange={(e) => {
+                  const typed = e.target.value;
+                  setValues((v) => ({ ...v, [f.key]: typed }));
+                }}
               />
             ) : (
               <TextArea
@@ -578,7 +581,10 @@ function ActionView({ calls, id, onBack, onSessionEnded, signOut }: ViewProps) {
                 maxLength={4000}
                 hint={required.has(f.key) ? "Needed before you submit." : "Optional."}
                 value={values[f.key] ?? ""}
-                onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                onChange={(e) => {
+                  const typed = e.target.value;
+                  setValues((v) => ({ ...v, [f.key]: typed }));
+                }}
               />
             ),
           )}

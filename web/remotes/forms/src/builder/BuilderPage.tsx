@@ -437,8 +437,14 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
         moreCount={(filter.mandatory ? 1 : 0) + (filter.failed ? 1 : 0)}
         more={
           <>
-            <Checkbox label="Mandatory only" checked={filter.mandatory ?? false} onChange={(e) => setFilter((f) => ({ ...f, mandatory: e.target.checked }))} />
-            <Checkbox label="Has failed answers" checked={filter.failed ?? false} onChange={(e) => setFilter((f) => ({ ...f, failed: e.target.checked }))} />
+            <Checkbox label="Mandatory only" checked={filter.mandatory ?? false} onChange={(e) => {
+              const on = e.target.checked;
+              setFilter((f) => ({ ...f, mandatory: on }));
+            }} />
+            <Checkbox label="Has failed answers" checked={filter.failed ?? false} onChange={(e) => {
+              const on = e.target.checked;
+              setFilter((f) => ({ ...f, failed: on }));
+            }} />
           </>
         }
       >
@@ -447,7 +453,10 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
           value={filter.type ?? ""}
           placeholder="Any type"
           options={Object.entries(TYPE_NAMES).map(([value, label]) => ({ value, label }))}
-          onChange={(e) => setFilter((f) => ({ ...f, type: e.target.value || undefined }))}
+          onChange={(e) => {
+            const typed = e.target.value;
+            setFilter((f) => ({ ...f, type: typed || undefined }));
+          }}
         />
         {lookups.tags.length > 0 && (
           <FilterSelect
@@ -455,7 +464,10 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
             value={filter.tag ?? ""}
             placeholder="Any tag"
             options={lookups.tags.map((t) => ({ value: t.id, label: t.label }))}
-            onChange={(e) => setFilter((f) => ({ ...f, tag: e.target.value || undefined }))}
+            onChange={(e) => {
+              const typed = e.target.value;
+              setFilter((f) => ({ ...f, tag: typed || undefined }));
+            }}
           />
         )}
         <ActionMenu

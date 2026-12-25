@@ -315,13 +315,19 @@ export function RaiseDialog({ open, onClose, onRaised, source = null }: RaiseDia
                   />
                   {shown.thirdParty ? (
                     <div className="ga-actions-outsider">
-                      <TextField label="Name of someone outside GetAudits" value={outsider.name} onChange={(e) => setOutsider((o) => ({ ...o, name: e.target.value }))} />
+                      <TextField label="Name of someone outside GetAudits" value={outsider.name} onChange={(e) => {
+                        const typed = e.target.value;
+                        setOutsider((o) => ({ ...o, name: typed }));
+                      }} />
                       <TextField
                         label="Their email"
                         type="email"
                         value={outsider.email}
                         error={outsiderError ?? undefined}
-                        onChange={(e) => setOutsider((o) => ({ ...o, email: e.target.value }))}
+                        onChange={(e) => {
+                          const typed = e.target.value;
+                          setOutsider((o) => ({ ...o, email: typed }));
+                        }}
                       />
                       <Button variant="secondary" size="sm" onClick={addOutsider}>
                         Add by email
