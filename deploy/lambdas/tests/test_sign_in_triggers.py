@@ -3,6 +3,11 @@ custom sign-in finishes only with a proof the platform redeems."""
 
 from __future__ import annotations
 
+import io
+import json
+import runpy
+import sys
+import types
 from typing import Any
 
 import pytest
@@ -121,3 +126,24 @@ def test_verify_is_right_only_when_the_platform_redeems_the_proof():
         raise RuntimeError("down")
 
     assert handler(good, None, broken)["response"] == {"answerCorrect": False}
+
+
+def test_in_lambda_the_client_is_made_at_start_and_reused(monkeypatch: pytest.MonkeyPatch):
+    # Loading boto3 during a request used up the 5 seconds Cognito waits (#678).
+    made: list[str] = []
+
+    class Client:
+        def invoke(self, **_: Any) -> dict[str, Any]:
+            result = {"ok": True, "result": {"passwordSignIn": True}}
+            return {"Payload": io.BytesIO(json.dumps(result).encode())}
+
+    fake = types.ModuleType("boto3")
+    fake.client = lambda name: made.append(name) or Client()  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "boto3", fake)
+    monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "sign-in")
+    monkeypatch.setenv("GETAUDITS_PLATFORM_FUNCTION", "platform-internal")
+    started = runpy.run_module("lambdas.sign_in.handler")
+    assert made == ["lambda"]
+    for _ in range(2):
+        started["handler"](event("PreAuthentication_Authentication"), None)
+    assert made == ["lambda"]
