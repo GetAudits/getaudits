@@ -102,6 +102,12 @@ const SCREENS: Screen[] = [
     Page: lazy(() => import("./governance/GovernancePage").then((m) => ({ default: m.GovernancePage }))),
   },
   {
+    path: "sessions",
+    label: "Who is signed in",
+    action: ACTIONS.governance.view,
+    Page: lazy(() => import("./sessions/SessionsPage").then((m) => ({ default: m.SessionsPage }))),
+  },
+  {
     path: "audit-trail",
     label: "Audit trail",
     action: ACTIONS.auditTrail.view,

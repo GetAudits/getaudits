@@ -43,10 +43,10 @@ export async function createCognitoAuth(
     automaticSilentRenew: false,
   });
   const fetchImpl: typeof fetch = platform.fetchImpl ?? ((...args) => fetch(...args));
-  const session = (step: "refresh" | "end") =>
+  const session = (step: "refresh" | "end", token?: string) =>
     fetchImpl(`${platform.apiBase}/api/platform/sign-in/${step}`, {
       method: "POST",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       credentials: "same-origin",
     });
 
@@ -126,10 +126,12 @@ export async function createCognitoAuth(
       }
     },
     async signOut() {
-      const hosted = Boolean((await manager.getUser())?.refresh_token);
+      const user = await manager.getUser();
+      const hosted = Boolean(user?.refresh_token);
       await manager.removeUser();
-      // Signed out here even when the platform cannot be reached.
-      if (!hosted) await session("end").catch(() => undefined);
+      // Signed out here even when the platform cannot be reached. The token says which session
+      // leaves the list of who is signed in (031).
+      if (!hosted) await session("end", user?.access_token).catch(() => undefined);
       // Only a hosted sign-in has a hosted session to end.
       else if (config.logoutUrl) {
         const url = new URL(config.logoutUrl);

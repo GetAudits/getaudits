@@ -1,36 +1,16 @@
 import { Button, ErrorPanel, PageHeader, SettingsSection, TextField } from "@getaudits/ui-kit";
-import { Fragment, useMemo, useState, type FormEvent } from "react";
-import { createApiClient, readApiError } from "../api/client";
+import { Fragment, useState, type FormEvent } from "react";
+import { readApiError } from "../api/client";
 import { useSession } from "../session/SessionProvider";
+import { post, useApi } from "./accountApi";
 import { Centered } from "./Centered";
+import { MySessions } from "./MySessions";
 
 /*
  * My account (009 T30; FR-009-36, 37): change my password, and verify my mobile number so I can
  * sign in with a code. Loaded only when opened, or when a password has expired, so it stays out of
  * the host's first load.
  */
-
-function useApi() {
-  const { auth, apiBase, fetchImpl } = useSession();
-  return useMemo(
-    () =>
-      createApiClient({
-        baseUrl: apiBase,
-        getToken: () => auth.getAccessToken(),
-        getCompanyId: () => null,
-        fetchImpl,
-      }),
-    [auth, apiBase, fetchImpl],
-  );
-}
-
-function post(api: ReturnType<typeof useApi>, path: string, body?: unknown) {
-  return api.fetch(path, {
-    method: "POST",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-}
 
 export function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   const api = useApi();
@@ -218,6 +198,7 @@ export function AccountPage() {
         </SettingsSection>
       ) : null}
       {governance?.mobileSignIn ? <MobileSection /> : null}
+      <MySessions />
     </>
   );
 }

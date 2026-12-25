@@ -1,0 +1,14 @@
+/* My account: where I am signed in (031). */
+.ga-sessions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ga-sessions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-3);
+  padding-block: var(--ga-space-3);
+  border-block-end: 1px solid var(--ga-color-hairline);
+}

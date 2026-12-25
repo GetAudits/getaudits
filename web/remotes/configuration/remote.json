@@ -113,6 +113,13 @@
       ]
     },
     {
+      "path": "sessions",
+      "label": "Who is signed in",
+      "anyAction": [
+        "governance:portal:view"
+      ]
+    },
+    {
       "path": "audit-trail",
       "label": "Audit trail",
       "anyAction": [

@@ -70,6 +70,7 @@ export function makeFetch({ me = makeMe(), manifest = MANIFEST as unknown }: { m
     const path = String(url);
     if (path.endsWith("/remotes.json")) return json(manifest);
     if (path.endsWith("/api/platform/me")) return json(me);
+    if (path.endsWith("/api/platform/me/sessions")) return json([]);
     return json({ items: [], total: 0, totalPages: 0, page: 1, size: 20 });
   });
 }

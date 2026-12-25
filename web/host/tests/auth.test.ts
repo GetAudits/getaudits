@@ -22,7 +22,7 @@ describe("FakeAuthProvider", () => {
     await auth.signIn({ subject: "admin" });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("http://localhost:8099/token");
-    expect(JSON.parse(String(init.body))).toEqual({ sub: "admin" });
+    expect(JSON.parse(String(init.body))).toEqual({ sub: "admin", origin_jti: expect.any(String) });
     expect(await auth.getAccessToken()).toBe("fake-token");
     expect(sessionStorage.getItem("ga.fake.subject")).toBe("admin");
     expect(JSON.stringify(sessionStorage)).not.toContain("fake-token");
@@ -236,7 +236,11 @@ describe("staying signed in", () => {
     const auth = await setup(fetchImpl, "https://hosted.example.test/logout");
     await auth.useTokens(signedIn("s-1", 3600));
     await auth.signOut();
-    expect(fetchImpl).toHaveBeenCalledWith("/api/platform/sign-in/end", expect.anything());
+    // The token tells the platform which session leaves the list of who is signed in (031).
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "/api/platform/sign-in/end",
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: expect.stringMatching(/^Bearer ./) }) }),
+    );
     expect(await auth.getAccessToken()).toBeNull();
   });
 });

@@ -3,7 +3,7 @@ import { Button, Checkbox, FormErrors, SelectField, SettingsSection, useToast } 
 import { useState, type FormEvent } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
-import { EXPIRY_OPTIONS, IDLE_OPTIONS, saveSignIn, type GovernanceOut, type SignInIn } from "./governanceApi";
+import { EXPIRY_OPTIONS, IDLE_OPTIONS, MAX_HOURS_OPTIONS, saveSignIn, type GovernanceOut, type SignInIn } from "./governanceApi";
 
 // 009 T30 (FR-009-35 to 37; AC-009-13): how people sign in, saved on its own by the Owner, and
 // never changed by Reset to defaults so a reset cannot lock anyone out.
@@ -13,6 +13,7 @@ const signInOf = (g: GovernanceOut): SignInIn => ({
   mobileSignIn: g.mobileSignIn ?? false,
   passwordExpiryDays: (g.passwordExpiryDays ?? 0) as SignInIn["passwordExpiryDays"],
   sessionIdleMinutes: (g.sessionIdleMinutes ?? 15) as SignInIn["sessionIdleMinutes"],
+  sessionMaxHours: (g.sessionMaxHours ?? 0) as SignInIn["sessionMaxHours"],
 });
 
 export function SignInSettings({
@@ -113,6 +114,13 @@ export function SignInSettings({
           onChange={(e) =>
             set({ sessionIdleMinutes: Number(e.target.value) as SignInIn["sessionIdleMinutes"] })
           }
+        />
+        <SelectField
+          label="Sign in again at least every"
+          hint="However active a person is. It applies at once to everyone who is signed in, you too."
+          value={String(draft.sessionMaxHours)}
+          options={MAX_HOURS_OPTIONS}
+          onChange={(e) => set({ sessionMaxHours: Number(e.target.value) as SignInIn["sessionMaxHours"] })}
         />
       </SettingsSection>
       {owner ? (

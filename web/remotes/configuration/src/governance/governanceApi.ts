@@ -34,6 +34,13 @@ export const IDLE_OPTIONS = [
   { value: "240", label: "4 hours" },
   { value: "480", label: "8 hours" },
 ];
+/** Hours a session may last whatever the activity (031). */
+export const MAX_HOURS_OPTIONS = [
+  { value: "0", label: "30 days" },
+  { value: "12", label: "12 hours" },
+  { value: "24", label: "1 day" },
+  { value: "168", label: "7 days" },
+];
 export const EXPIRY_OPTIONS = [
   { value: "0", label: "Off" },
   { value: "90", label: "Every 90 days" },
