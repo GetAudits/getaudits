@@ -1,5 +1,4 @@
-import { Checkbox, SelectField, TextArea, TextField } from "@getaudits/ui-kit";
-import type { ReactNode } from "react";
+import { Checkbox, SelectField, SettingsSection, TextArea, TextField } from "@getaudits/ui-kit";
 import type { Resolved } from "../api/generated/schedules/types.gen";
 import { PickGroup, resolvedText } from "./PickGroup";
 import {
@@ -46,15 +45,6 @@ function Radios<T extends string>({
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="ga-schedules-wizard__section" aria-label={title}>
-      <h3>{title}</h3>
-      {children}
-    </section>
-  );
-}
-
 export function DetailsStep({
   draft,
   set,
@@ -75,6 +65,7 @@ export function DetailsStep({
   }));
   return (
     <>
+      <SettingsSection title="Name">
       <SelectField
         label="Company"
         required
@@ -107,7 +98,8 @@ export function DetailsStep({
         maxLength={2000}
         onChange={(e) => set({ description: e.target.value })}
       />
-      <Section title="Where">
+      </SettingsSection>
+      <SettingsSection title="Where" help="Pick places, or a tag to include every place that has it.">
         <PickGroup
           legend="Location tags"
           options={lists.locationTags}
@@ -126,8 +118,8 @@ export function DetailsStep({
         <p className="ga-field__hint">
           {resolvedText(resolved.locations?.length ?? 0, "location", "locations", (resolved.locations ?? []).map((l) => l.name))}
         </p>
-      </Section>
-      <Section title="What">
+      </SettingsSection>
+      <SettingsSection title="What" help="Pick checklists, or a department to include all of its checklists.">
         <PickGroup
           legend="Departments"
           options={departments}
@@ -146,8 +138,8 @@ export function DetailsStep({
         <p className="ga-field__hint">
           {resolvedText(resolved.checklists?.length ?? 0, "checklist", "checklists", (resolved.checklists ?? []).map((c) => c.name))}
         </p>
-      </Section>
-      <Section title="Who">
+      </SettingsSection>
+      <SettingsSection title="Who">
         <PickGroup
           legend="User tags"
           options={lists.userTags}
@@ -182,7 +174,7 @@ export function DetailsStep({
           checked={draft.responsibleOnly}
           onChange={(e) => set({ responsibleOnly: e.target.checked })}
         />
-      </Section>
+      </SettingsSection>
     </>
   );
 }
@@ -200,6 +192,7 @@ export function ConfigurationStep({ draft, set, errors }: StepProps) {
   const repeats = draft.kind !== "once";
   return (
     <>
+      <SettingsSection title="How often">
       <SelectField
         label="Frequency"
         required
@@ -320,6 +313,8 @@ export function ConfigurationStep({ draft, set, errors }: StepProps) {
           ) : null}
         </>
       ) : null}
+      </SettingsSection>
+      <SettingsSection title="Time of day" help="Local time at each location.">
       <TextField
         label="Start time"
         hint="24-hour clock, HH:MM."
@@ -350,6 +345,7 @@ export function ConfigurationStep({ draft, set, errors }: StepProps) {
           each occurrence in its location's time zone.
         </p>
       </details>
+      </SettingsSection>
     </>
   );
 }
@@ -358,6 +354,7 @@ export function RemindersStep({ draft, set }: StepProps) {
   const leads = LEAD_TIMES.map((o) => ({ id: String(o.value), label: o.label }));
   return (
     <>
+      <SettingsSection title="Reminders" help="Reminders are sent by notifications once they are switched on. Choose up to 5 of each.">
       <SelectField
         label="Due soon"
         hint="An occurrence shows as due soon this long before its window starts."
@@ -381,7 +378,8 @@ export function RemindersStep({ draft, set }: StepProps) {
         empty=""
         filterFrom={99}
       />
-      <p className="ga-field__hint">Reminders are sent by notifications once they are switched on. Choose up to 5 of each.</p>
+      </SettingsSection>
+      <SettingsSection title="Access">
       <Checkbox
         label="Lock occurrences to their window"
         hint="A locked occurrence's audit can only start inside its window."
@@ -395,6 +393,7 @@ export function RemindersStep({ draft, set }: StepProps) {
         options={[{ value: "0", label: "Not allowed" }, ...LEAD_TIMES.map((o) => ({ value: String(o.value), label: `Up to ${o.label} late` }))]}
         onChange={(e) => set({ lateMinutes: Number(e.target.value) })}
       />
+      </SettingsSection>
     </>
   );
 }

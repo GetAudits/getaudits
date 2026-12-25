@@ -6,11 +6,19 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterButton,
+  FilterSelect,
   PageHeader,
   Pagination,
   SearchBox,
   SelectField,
   Spinner,
+  Status,
+  Tabs,
+  ViewSwitch,
+  formatDate,
+  rangeLabel,
+  useListView,
   TextField,
   type Column,
 } from "@getaudits/ui-kit";
@@ -22,10 +30,9 @@ import { facetsApiMediaFacetsGet, listItemsApiMediaItemsGet } from "../api/gener
 import type { Facets, MediaItem, MediaPage } from "../api/generated/media/types.gen";
 import { MEDIA } from "../features";
 import { useLookups } from "../shared/lookups";
-import { Tabs } from "@getaudits/ui-kit";
 import { KIND_LABEL, Thumb } from "../shared/Thumb";
 import { inZone } from "../shared/time";
-import { ACTION_STATUSES, activeCount, filtersUsed, NO_FILTERS, toQuery, type Filters, type Sort, type Tab, type ThumbSize, type View } from "./query";
+import { ACTION_STATUSES, activeCount, filtersUsed, NO_FILTERS, toQuery, type Filters, type Sort, type Tab, type ThumbSize } from "./query";
 import { MAX_ITEMS, ReportDialog } from "./ReportDialog";
 
 const PAGE_SIZE = 24;
@@ -52,7 +59,7 @@ export function GalleryPage({ root }: { root: string }) {
   const lookups = useLookups();
   const [tab, setTab] = useState<Tab>("all");
   const [sort, setSort] = useState<Sort>("newest");
-  const [view, setView] = useState<View>("cards");
+  const [view, setView] = useListView("Media", "grid");
   const [thumb, setThumb] = useState<ThumbSize>("medium");
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [page, setPage] = useState(1);
@@ -160,14 +167,19 @@ export function GalleryPage({ root }: { root: string }) {
       header: "Select",
       render: (r) => <Checkbox label={`Select ${r.fileName}`} checked={selected.has(r.id)} onChange={(e) => toggle(r, e.target.checked)} />,
     },
-    { key: "file", header: "File", render: (r) => <Link to={`${root}items/${r.id}`}>{r.fileName}</Link> },
+    { key: "file", header: "File", render: (r) => (
+        <Link className="ga-media-row" aria-label={r.fileName} to={`${root}items/${r.id}`}>
+          <Thumb item={r} />
+          {r.fileName}
+        </Link>
+      ) },
     { key: "kind", header: "Type", render: (r) => KIND_LABEL[r.kind] },
     { key: "from", header: "From", render: (r) => origin(r) },
     { key: "question", header: "Question", render: (r) => r.questionText ?? "None" },
     { key: "where", header: "Location", render: (r) => r.locationName ?? "None" },
     { key: "by", header: "Captured or uploaded by", render: (r) => r.capturedByName ?? "Unknown" },
     { key: "at", header: "Captured", render: (r) => inZone(r.capturedAt, r.timeZone) },
-    { key: "failed", header: "Result", render: (r) => (r.failed ? "Failed question" : "") },
+    { key: "failed", header: "Result", render: (r) => (r.failed ? <Status tone="bad">Failed</Status> : null) },
   ];
 
   const counts = data?.counts;
@@ -176,11 +188,12 @@ export function GalleryPage({ root }: { root: string }) {
       <PageHeader
         title="Media gallery"
         description="Photos, videos and documents from audits and actions you can see."
-        actions={<Link to={`${root}reports`}>Media reports</Link>}
+        actions={<Link className="ga-button ga-button--secondary" to={`${root}reports`}>Media reports</Link>}
       />
       <Tabs
         label="Media types"
         idPrefix="media"
+        variant="segmented"
         tabs={[
           { key: "all", label: "All", count: counts?.all },
           { key: "photo", label: "Photos", count: counts?.photo },
@@ -194,11 +207,63 @@ export function GalleryPage({ root }: { root: string }) {
         }}
       />
       <div id="media-panel" role="tabpanel" aria-labelledby={`media-tab-${tab}`}>
-        <div className="ga-media-toolbar">
-          <SearchBox label="Search media" placeholder="File, question, comment or report number" defaultValue={filters.q} onSearch={(q) => change({ q })} />
-          <SelectField
+        <FilterBar
+          label="Media filters"
+          search={<SearchBox label="Search media" placeholder="File, question, comment or report number" defaultValue={filters.q} onSearch={(q) => change({ q })} />}
+          resultCount={data?.total}
+          resultLabel={(n) => `${n} ${n === 1 ? "file" : "files"}`}
+          activeCount={activeCount(filters)}
+          onClear={() => {
+            setFilters((f) => ({ ...NO_FILTERS, q: f.q }));
+            setPage(1);
+          }}
+          moreCount={activeCount({ ...filters, dateFrom: "", dateTo: "", locationId: "" })}
+          more={
+            <>
+              {pick("source", "Source", [
+                { value: "audit", label: "Audits" },
+                { value: "action", label: "Actions" },
+              ])}
+              {text("reportNo", "Report number")}
+              {pick("companyId", "Company", named(facets.companies))}
+              {pick("checklistId", "Checklist", named(facets.checklists))}
+              {pick(
+                "departmentId",
+                "Department",
+                facets.departmentIds.map((id) => ({ value: id, label: lookups.department(id) })),
+              )}
+              {pick("questionId", "Question", named(facets.questions))}
+              {pick(
+                "tagId",
+                "Question tag",
+                facets.tagIds.map((id) => ({ value: id, label: lookups.tag(id) })),
+              )}
+              {pick("capturedBy", "Captured or uploaded by", named(facets.people))}
+              {pick("auditorId", "Auditor", named(facets.people))}
+              {pick("actionStatus", "Action status", ACTION_STATUSES.map((s) => ({ value: s.value, label: s.label })))}
+              {text("scoreMin", "Lowest score (%)", "number", { min: "0", max: "100" })}
+              {text("scoreMax", "Highest score (%)", "number", { min: "0", max: "100" })}
+              {text("answer", "Answer")}
+              <Checkbox label="Failed questions only" checked={filters.failedOnly} onChange={(e) => change({ failedOnly: e.target.checked })} />
+              <Checkbox label="Has comments" checked={filters.hasComment} onChange={(e) => change({ hasComment: e.target.checked })} />
+            </>
+          }
+        >
+          <FilterButton label="Dates" summary={rangeLabel(filters.dateFrom, filters.dateTo, formatDate)}>
+            {text("dateFrom", "From", "date")}
+            {text("dateTo", "To", "date")}
+          </FilterButton>
+          <FilterSelect
+            id="media-locationId"
+            label="Location"
+            options={[any("Any"), ...named(facets.locations)]}
+            value={filters.locationId}
+            onChange={(e) => change({ locationId: e.target.value })}
+          />
+          <FilterSelect
             id="media-sort"
             label="Sort"
+            unsetValue="newest"
             options={[
               { value: "newest", label: "Newest first" },
               { value: "oldest", label: "Oldest first" },
@@ -209,20 +274,11 @@ export function GalleryPage({ root }: { root: string }) {
               setPage(1);
             }}
           />
-          <SelectField
-            id="media-view"
-            label="View"
-            options={[
-              { value: "cards", label: "Cards" },
-              { value: "list", label: "List" },
-            ]}
-            value={view}
-            onChange={(e) => setView(e.target.value as View)}
-          />
-          {view === "cards" ? (
-            <SelectField
+          {view === "grid" ? (
+            <FilterSelect
               id="media-thumb"
               label="Thumbnail size"
+              unsetValue="medium"
               options={[
                 { value: "small", label: "Small" },
                 { value: "medium", label: "Medium" },
@@ -232,46 +288,7 @@ export function GalleryPage({ root }: { root: string }) {
               onChange={(e) => setThumb(e.target.value as ThumbSize)}
             />
           ) : null}
-        </div>
-        <FilterBar
-          label="Media filters"
-          activeCount={activeCount(filters)}
-          onClear={() => {
-            setFilters((f) => ({ ...NO_FILTERS, q: f.q }));
-            setPage(1);
-          }}
-        >
-          <div className="ga-media-filters">
-            {pick("source", "Source", [
-              { value: "audit", label: "Audits" },
-              { value: "action", label: "Actions" },
-            ])}
-            {text("dateFrom", "From", "date")}
-            {text("dateTo", "To", "date")}
-            {text("reportNo", "Report number")}
-            {pick("companyId", "Company", named(facets.companies))}
-            {pick("locationId", "Location", named(facets.locations))}
-            {pick("checklistId", "Checklist", named(facets.checklists))}
-            {pick(
-              "departmentId",
-              "Department",
-              facets.departmentIds.map((id) => ({ value: id, label: lookups.department(id) })),
-            )}
-            {pick("questionId", "Question", named(facets.questions))}
-            {pick(
-              "tagId",
-              "Question tag",
-              facets.tagIds.map((id) => ({ value: id, label: lookups.tag(id) })),
-            )}
-            {pick("capturedBy", "Captured or uploaded by", named(facets.people))}
-            {pick("auditorId", "Auditor", named(facets.people))}
-            {pick("actionStatus", "Action status", ACTION_STATUSES.map((s) => ({ value: s.value, label: s.label })))}
-            {text("scoreMin", "Lowest score (%)", "number", { min: "0", max: "100" })}
-            {text("scoreMax", "Highest score (%)", "number", { min: "0", max: "100" })}
-            {text("answer", "Answer")}
-            <Checkbox label="Failed questions only" checked={filters.failedOnly} onChange={(e) => change({ failedOnly: e.target.checked })} />
-            <Checkbox label="Has comments" checked={filters.hasComment} onChange={(e) => change({ hasComment: e.target.checked })} />
-          </div>
+          <ViewSwitch view={view} onChange={setView} />
         </FilterBar>
         <div className="ga-media-select-bar" aria-live="polite">
           <span>{selected.size === 1 ? "1 item selected" : `${selected.size} items selected`}</span>
@@ -295,6 +312,7 @@ export function GalleryPage({ root }: { root: string }) {
         ) : view === "list" ? (
           <DataTable
             caption="Media"
+            views={false}
             columns={columns}
             rows={rows}
             getRowId={(r) => r.id}
@@ -320,6 +338,11 @@ export function GalleryPage({ root }: { root: string }) {
                 <li key={r.id} className="ga-media-card" data-selected={selected.has(r.id)}>
                   <Link to={`${root}items/${r.id}`} aria-label={`Open ${r.fileName}`}>
                     <Thumb item={r} />
+                    {r.failed ? (
+                      <span className="ga-media-card__flag">
+                        <Status tone="bad">Failed</Status>
+                      </span>
+                    ) : null}
                   </Link>
                   <span className="ga-media-card__title">{r.fileName}</span>
                   <p className="ga-media-card__meta">

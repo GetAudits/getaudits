@@ -1,4 +1,4 @@
-import { Button, ErrorPanel, Spinner } from "@getaudits/ui-kit";
+import { Button, ErrorPanel, Spinner, Switch } from "@getaudits/ui-kit";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useSchedulesClient } from "../api/client";
 import { problemOf } from "../api/errors";
@@ -89,13 +89,16 @@ export function CalendarView({ query, onOpen, version = 0 }: CalendarViewProps) 
   return (
     <section aria-label="Calendar" className="ga-schedules-calendar">
       <div className="ga-schedules-toolbar">
-        <div role="group" aria-label="Calendar view" className="ga-schedules-tabs">
-          {(["month", "week"] as const).map((m) => (
-            <button key={m} type="button" className="ga-schedules-tabs__tab" aria-pressed={mode === m} onClick={() => setMode(m)}>
-              {m === "month" ? "Month" : "Week"}
-            </button>
-          ))}
-        </div>
+        <h2 aria-live="polite">{title}</h2>
+        <Switch
+          label="Calendar view"
+          options={[
+            { value: "month", label: "Month" },
+            { value: "week", label: "Week" },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
         <Button variant="secondary" size="sm" onClick={() => step(-1)}>
           {mode === "month" ? "Previous month" : "Previous week"}
         </Button>
@@ -106,7 +109,6 @@ export function CalendarView({ query, onOpen, version = 0 }: CalendarViewProps) 
           {mode === "month" ? "Next month" : "Next week"}
         </Button>
       </div>
-      <h2 aria-live="polite">{title}</h2>
       {error ? (
         <ErrorPanel title="Could not load the calendar" message={error.message} code={error.code} onRetry={() => setTries((n) => n + 1)} />
       ) : null}

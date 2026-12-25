@@ -1,4 +1,4 @@
-import { EmptyState, ErrorPanel, PageHeader, Spinner } from "@getaudits/ui-kit";
+import { formatDate, EmptyState, ErrorPanel, PageHeader, Spinner, Status } from "@getaudits/ui-kit";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useMediaClient } from "../api/client";
@@ -112,7 +112,7 @@ export function ItemPage({ root, itemId }: { root: string; itemId: string }) {
           </Row>
           {item.questionText ? <Row label="Question">{item.questionText}</Row> : null}
           {item.answer ? <Row label="Answer">{item.answer}</Row> : null}
-          <Row label="Result">{item.failed ? "Failed question" : "Not failed"}</Row>
+          <Row label="Result">{item.failed ? <Status tone="bad">Failed question</Status> : "Not failed"}</Row>
           {item.comment ? <Row label="Comment">{item.comment}</Row> : null}
           {item.percentage !== null ? <Row label="Score">{`${item.percentage}%`}</Row> : null}
           {status ? <Row label="Action status">{status}</Row> : null}
@@ -124,7 +124,7 @@ export function ItemPage({ root, itemId }: { root: string; itemId: string }) {
           <Row label="Captured or uploaded by">{item.capturedByName ?? "Unknown"}</Row>
           <Row label="Captured">{inZone(item.capturedAt, zone)}</Row>
           {item.auditorName ? <Row label="Auditor">{item.auditorName}</Row> : null}
-          {item.auditDate ? <Row label="Audit date">{item.auditDate}</Row> : null}
+          {item.auditDate ? <Row label="Audit date">{formatDate(item.auditDate)}</Row> : null}
           {item.submittedAt ? <Row label="Submitted">{inZone(item.submittedAt, zone)}</Row> : null}
         </dl>
       </div>

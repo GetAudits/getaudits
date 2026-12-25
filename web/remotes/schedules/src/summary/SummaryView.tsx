@@ -51,7 +51,7 @@ export function SummaryView({ query, version = 0 }: { query: OccurrenceQuery; ve
       {!data && !error ? <Spinner label="Loading the summary" /> : null}
       {data && data.groups.length === 0 ? <p>No occurrences for these dates and filters.</p> : null}
       {data && data.groups.length > 0 ? (
-        <table className="ga-schedules-wizard__counts">
+        <table className="ga-table">
           <caption>Summary by {label.toLowerCase()}</caption>
           <thead>
             <tr>
