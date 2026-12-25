@@ -1,4 +1,5 @@
 import "@getaudits/ui-kit/menu.css";
+import "./shell.css";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useHost, type Session } from "@getaudits/host-contract";
 import {
@@ -10,6 +11,7 @@ import {
   Header,
   Icon,
   SelectField,
+  ShieldIcon,
   useMediaQuery,
   useTheme,
   type Density,
@@ -17,8 +19,7 @@ import {
   type ThemeChoice,
 } from "@getaudits/ui-kit";
 import { Link, Outlet, useLocation } from "react-router";
-import { areaOf, buildAreas, pagesOf } from "../menu/areas";
-import { breadcrumbFor } from "../menu/menu";
+import { areaOf, breadcrumbFor, buildAreas, pagesOf } from "../menu/areas";
 import { useMenu } from "../menu/useMenu";
 import {
   BroadcastBanners,
@@ -36,6 +37,8 @@ const CommandPalette = lazy(() => import("./CommandPalette"));
 const NARROW_MENU = "(max-width: 64rem)";
 const MENU_BUTTON = "ga-menu-button";
 const MENU_PAGES = "ga-menu-pages";
+/** Every screen by area (025). */
+const HOME = "/home";
 /** The menu id of My notifications. */
 const INBOX = `${NOTIFICATIONS_REMOTE}/`;
 
@@ -228,6 +231,11 @@ export function HostShell() {
     <AppShell
       header={
         <Header title={null}>
+          {/* The menu's own mark is hidden on a phone, so the way home sits here (025). */}
+          <Link to={HOME} className="ga-home-link" {...(pathname === HOME ? { "aria-current": "page" as const } : {})}>
+            <ShieldIcon size={26} />
+            <span className="ga-visually-hidden">GetAudits home</span>
+          </Link>
           {area ? (
             <button
               id={MENU_BUTTON}
@@ -262,6 +270,8 @@ export function HostShell() {
           overlay={narrow}
           onClose={closeMenu}
           pagesId={MENU_PAGES}
+          homeHref={HOME}
+          atHome={pathname === HOME}
           renderLink={(item, { children, ...props }) => (
             <Link to={item.href} {...props}>
               {children}

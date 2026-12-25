@@ -7,8 +7,13 @@ import {
   type RemoteEntry,
   type RemotesManifest,
 } from "@getaudits/host-contract";
-import type { BreadcrumbItem, MenuArea, SidebarItem } from "@getaudits/ui-kit";
-import { ACCOUNT_PAGE, areaOf, pagesOf } from "./areas";
+import type { MenuPage, SidebarItem } from "@getaudits/ui-kit";
+
+// `areas.ts` may import this file but not the other way round: this one loads with the first page
+// and the list of areas only with the signed-in frame (025).
+
+/** The host's own page, which no module lists. */
+export const ACCOUNT_PAGE: MenuPage = { id: "account", label: "My account", href: "/account" };
 
 /**
  * Whether the user may open a remote: their licence is in `requires.licences` and they hold one
@@ -77,17 +82,6 @@ export function activePage(manifest: RemotesManifest, pathname: string): string 
     if (fits && (best === undefined || p.path.length > best.length)) best = p.path;
   }
   return best === undefined ? remote.name : `${remote.name}/${best}`;
-}
-
-/** The breadcrumb for the current page (023 FR-023-05): the area, then the page. */
-export function breadcrumbFor(areas: MenuArea[], activeId: string | undefined, pathname = ""): BreadcrumbItem[] {
-  const area = areaOf(areas, activeId);
-  if (!area) return [];
-  const page = pagesOf(area).find((p) => p.id === activeId);
-  if (!page) return [{ label: area.label }];
-  // Below a listed page (one checklist, one audit) its name leads back to it.
-  const below = pathname.startsWith(`${page.href}/`) && pathname !== `${page.href}/`;
-  return [{ label: area.label, href: area.href }, { label: page.label, ...(below ? { href: page.href } : {}) }];
 }
 
 /** The remote that owns a pathname, by its first segment. */

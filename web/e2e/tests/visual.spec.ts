@@ -25,6 +25,7 @@ type Screen = { name: string; path: string };
 const MODULES: Record<string, Screen[]> = {
   shell: [
     { name: "home", path: "/" },
+    { name: "all-screens", path: "/home" },
     { name: "account", path: "/account" },
   ],
   configuration: [

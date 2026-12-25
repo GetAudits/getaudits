@@ -4,8 +4,8 @@ import { resolve } from "node:path";
 import type { SidebarItem } from "@getaudits/ui-kit";
 import type { RemoteEntry } from "@getaudits/host-contract";
 import { describe, expect, it } from "vitest";
-import { AREAS, areaOf, buildAreas, pagesOf } from "../src/menu/areas";
-import { activePage, breadcrumbFor } from "../src/menu/menu";
+import { AREAS, areaOf, breadcrumbFor, buildAreas, pagesOf } from "../src/menu/areas";
+import { activePage } from "../src/menu/menu";
 
 const remotesDir = resolve(process.cwd(), "../remotes");
 const remotes = readdirSync(remotesDir, { withFileTypes: true })

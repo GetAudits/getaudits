@@ -43,6 +43,10 @@ export type AreaMenuProps = {
   onClose?: () => void;
   /** Id of the page list, for the button that opens it. */
   pagesId?: string;
+  /** Address the brand mark opens (025); without it the mark is plain. */
+  homeHref?: string;
+  /** True on the page the brand mark opens. */
+  atHome?: boolean;
   /** The host passes its router link; the kit never imports the router. */
   renderLink?: (item: { href: string }, props: MenuLinkProps) => ReactNode;
 };
@@ -60,6 +64,8 @@ export function AreaMenu({
   overlay = false,
   onClose,
   pagesId,
+  homeHref,
+  atHome = false,
   renderLink = ({ href }, props) => <a href={href} {...props} />,
 }: AreaMenuProps) {
   const ownId = useId();
@@ -98,9 +104,25 @@ export function AreaMenu({
       }}
     >
       <div className="ga-menu__rail">
-        <span className="ga-menu__mark">
-          <BrandMark size={28} />
-        </span>
+        {homeHref ? (
+          renderLink(
+            { href: homeHref },
+            {
+              className: "ga-menu__mark ga-menu__mark--link",
+              ...(atHome ? { "aria-current": "page" as const } : {}),
+              children: (
+                <>
+                  <BrandMark size={28} />{" "}
+                  <span className="ga-visually-hidden">home</span>
+                </>
+              ),
+            },
+          )
+        ) : (
+          <span className="ga-menu__mark">
+            <BrandMark size={28} />
+          </span>
+        )}
         <ul className="ga-menu__areas" aria-label="Areas">
           {areas.map((a) => (
             <li key={a.id}>

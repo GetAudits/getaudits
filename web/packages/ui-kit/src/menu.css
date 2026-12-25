@@ -23,6 +23,15 @@
   min-height: 2.75rem;
 }
 
+.ga-theme .ga-menu__mark--link {
+  border-radius: var(--ga-radius);
+  text-decoration: none;
+}
+
+.ga-theme .ga-menu__mark--link:hover {
+  background: var(--ga-color-sidebar-hover);
+}
+
 .ga-menu__mark .ga-brand {
   flex-direction: column;
   gap: 2px;
@@ -69,6 +78,7 @@
 }
 
 /* The rail is navy in both themes, so its focus ring is the light one. */
+.ga-theme .ga-menu__mark--link:focus-visible,
 .ga-theme .ga-menu__area:focus-visible {
   box-shadow: 0 0 0 3px var(--ga-color-sidebar-accent);
 }
