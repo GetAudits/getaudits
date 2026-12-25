@@ -9,6 +9,11 @@
   person's temporary password, a session for `POST /sign-in/password/new`, which sets their own.
   A wrong email and a wrong password answer the same.
 
+- `POST /sign-in/refresh`: new tokens for the session, so a page refresh or a new tab stays signed
+  in. The refresh token travels only in a cookie page scripts cannot read (`SESSION_COOKIE`), set
+  by each sign-in above; the browser keeps the other tokens in memory.
+- `POST /sign-in/end`: sign out: the refresh token is revoked and the cookie removed.
+
 No token is needed, so these routes say nothing about who has an account: asking for a code for
 a number nobody has verified, or for a number past its five codes this hour, answers like any
 other and only sends nothing (CodeAnt on #423). Every answer counts
@@ -27,12 +32,17 @@ from pydantic import Field
 
 from getaudits_platform import mobile_codes
 from getaudits_platform.context import ACTIVE
-from getaudits_platform.identity import IdentityError, PasswordChallenge
+from getaudits_platform.identity import IdentityError, PasswordChallenge, Tokens
 from getaudits_platform.schemas.base import ApiModel
 from getaudits_platform.sms import SmsError
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["sign-in"])
+
+# Host only, over HTTPS, never sent from another site, and sent only to these routes. It has no
+# lifetime, so it ends with the browser; the host ends it sooner when nobody is active.
+SESSION_COOKIE = "ga_session"
+SESSION_PATH = "/api/platform/sign-in"
 
 TenantCode = Annotated[str, Path(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
 
@@ -53,9 +63,24 @@ class CodeAnswer(CodeRequest):
 
 
 class SignInTokens(ApiModel):
+    """A new session's tokens. The refresh token travels only in the session cookie, which page
+    scripts cannot read; its field stays in the contract, always empty (#650)."""
+
     id_token: str
     access_token: str
-    refresh_token: str
+    refresh_token: str = Field(
+        default="",
+        description="Always empty: the refresh token is only in the session cookie.",
+        json_schema_extra={"deprecated": True},
+    )
+    expires_in: int
+
+
+class SessionTokens(ApiModel):
+    """A renewed session's tokens. The refresh token stays in its cookie."""
+
+    id_token: str
+    access_token: str
     expires_in: int
 
 
@@ -178,7 +203,9 @@ def sign_in_message(code: str) -> str:
     response_model_by_alias=True,
     summary="Answer a sign-in code and get tokens (FR-009-36, AC-009-13); no token needed",
 )
-async def answer_sign_in_code(request: Request, body: CodeAnswer) -> SignInTokens:
+async def answer_sign_in_code(
+    request: Request, response: Response, body: CodeAnswer
+) -> SignInTokens:
     tenant = await _tenant(request, body.tenant_code)
     if not _mobile_on(request, tenant):
         raise ApiError(409, "mobile_sign_in_off", "This organisation does not sign in by mobile")
@@ -207,7 +234,27 @@ async def answer_sign_in_code(request: Request, body: CodeAnswer) -> SignInToken
         if exc.code == "identity_refused":
             raise ApiError(401, "code_wrong", "The code is wrong or has expired") from exc
         raise ApiError(503, "identity_unavailable", "Sign-in is not available now") from exc
-    return SignInTokens(**tokens.__dict__)
+    return _signed_in(response, tokens)
+
+
+def _keep_session(response: Response, refresh_token: str) -> None:
+    response.set_cookie(
+        SESSION_COOKIE,
+        refresh_token,
+        path=SESSION_PATH,
+        secure=True,
+        httponly=True,
+        samesite="strict",
+    )
+
+
+def _signed_in(response: Response, tokens: Tokens) -> SignInTokens:
+    """Puts the refresh token in the cookie and answers with the others."""
+    _keep_session(response, tokens.refresh_token)
+    response.headers["Cache-Control"] = "no-store"
+    return SignInTokens(
+        id_token=tokens.id_token, access_token=tokens.access_token, expires_in=tokens.expires_in
+    )
 
 
 def _client_id(request: Request) -> str:
@@ -247,7 +294,9 @@ def _refused(exc: IdentityError) -> ApiError:
     response_model_exclude_none=True,
     summary="Sign in with email and password (013 T9); no token needed",
 )
-async def sign_in_with_password(request: Request, body: PasswordSignIn) -> PasswordSignInResult:
+async def sign_in_with_password(
+    request: Request, response: Response, body: PasswordSignIn
+) -> PasswordSignInResult:
     identity = _identity(request)
     try:
         result = await asyncio.to_thread(
@@ -260,7 +309,7 @@ async def sign_in_with_password(request: Request, body: PasswordSignIn) -> Passw
         raise _refused(exc) from exc
     if isinstance(result, PasswordChallenge):
         return PasswordSignInResult(new_password_session=result.session)
-    return PasswordSignInResult(tokens=SignInTokens(**result.__dict__))
+    return PasswordSignInResult(tokens=_signed_in(response, result))
 
 
 @router.post(
@@ -269,7 +318,7 @@ async def sign_in_with_password(request: Request, body: PasswordSignIn) -> Passw
     response_model_by_alias=True,
     summary="Choose your own password at first sign-in and get tokens (013 T9); no token needed",
 )
-async def set_new_password(request: Request, body: NewPassword) -> SignInTokens:
+async def set_new_password(request: Request, response: Response, body: NewPassword) -> SignInTokens:
     identity = _identity(request)
     try:
         tokens = await asyncio.to_thread(
@@ -285,4 +334,54 @@ async def set_new_password(request: Request, body: NewPassword) -> SignInTokens:
                 401, "sign_in_expired", "This sign-in has expired. Start again."
             ) from exc
         raise _refused(exc) from exc
-    return SignInTokens(**tokens.__dict__)
+    return _signed_in(response, tokens)
+
+
+@router.post(
+    "/sign-in/refresh",
+    response_model=SessionTokens,
+    response_model_by_alias=True,
+    summary="New tokens for the session in the cookie, so a page refresh stays signed in",
+)
+async def refresh_session(request: Request, response: Response) -> SessionTokens:
+    held = request.cookies.get(SESSION_COOKIE)
+    if not held:
+        raise ApiError(401, "signed_out", "Sign in to continue")
+    identity = _identity(request)
+    try:
+        tokens = await asyncio.to_thread(
+            identity.refresh, refresh_token=held, client_id=_client_id(request)
+        )
+    except IdentityError as exc:
+        if exc.code in ("identity_refused", "identity_not_found"):
+            raise ApiError(401, "signed_out", "Sign in to continue") from exc
+        raise _refused(exc) from exc
+    response.headers["Cache-Control"] = "no-store"
+    if tokens.refresh_token != held:
+        _keep_session(response, tokens.refresh_token)
+    return SessionTokens(
+        id_token=tokens.id_token, access_token=tokens.access_token, expires_in=tokens.expires_in
+    )
+
+
+@router.post(
+    "/sign-in/end",
+    status_code=204,
+    response_class=Response,
+    summary="Sign out: end the session in the cookie",
+)
+async def end_session(request: Request) -> Response:
+    held = request.cookies.get(SESSION_COOKIE)
+    if held:
+        try:
+            await asyncio.to_thread(
+                _identity(request).end_session, refresh_token=held, client_id=_client_id(request)
+            )
+        except (IdentityError, ApiError):
+            # The browser forgets the session either way.
+            log.warning("a session could not be ended at the sign-in service")
+    out = Response(status_code=204)
+    out.delete_cookie(
+        SESSION_COOKIE, path=SESSION_PATH, secure=True, httponly=True, samesite="strict"
+    )
+    return out

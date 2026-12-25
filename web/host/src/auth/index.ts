@@ -13,5 +13,5 @@ export async function createAuthProvider(config: HostConfig): Promise<AuthProvid
     return new FakeAuthProvider(config.fakeIssuerUrl);
   }
   const { createCognitoAuth } = await import("./cognito");
-  return createCognitoAuth(config.cognito);
+  return createCognitoAuth(config.cognito, { apiBase: config.apiBase });
 }

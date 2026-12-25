@@ -75,11 +75,19 @@ describe("Governance sign-in section", () => {
     expect(screen.getByText(/at least 10 characters/)).toBeTruthy();
     await user.click(mobile);
     await user.selectOptions(screen.getByRole("combobox", { name: /Password expiry/ }), "90");
+    const idle = screen.getByRole("combobox", { name: /Sign out after no activity/ });
+    expect((idle as HTMLSelectElement).value).toBe("15");
+    await user.selectOptions(idle, "30");
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole("button", { name: "Save sign-in settings" }));
     await screen.findByText("Sign-in settings saved.");
     const put = calls.find((c) => c.path === "/api/platform/governance/sign-in")!;
-    expect(put.body).toEqual({ passwordSignIn: true, mobileSignIn: true, passwordExpiryDays: 90 });
+    expect(put.body).toEqual({
+      passwordSignIn: true,
+      mobileSignIn: true,
+      passwordExpiryDays: 90,
+      sessionIdleMinutes: 30,
+    });
   });
 
   it("keeps at least one method on", async () => {

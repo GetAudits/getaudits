@@ -3,8 +3,20 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { readApiError } from "../api/client";
 import { safeReturnTo, type CodeTokens } from "../auth/types";
+import { IDLE_NOTICE_KEY } from "../session/activity";
 import { useSession } from "../session/SessionProvider";
 import { SignInFrame } from "./SignInFrame";
+
+/** Says why the sign-in page is showing, once, after an idle sign-out. */
+function IdleNotice() {
+  const [idle] = useState(() => sessionStorage.getItem(IDLE_NOTICE_KEY) !== null);
+  useEffect(() => sessionStorage.removeItem(IDLE_NOTICE_KEY), []);
+  return idle ? (
+    <p className="ga-notice" role="status">
+      You were signed out because GetAudits was not used for a while. Sign in to carry on.
+    </p>
+  ) : null;
+}
 
 type PasswordAnswer = { tokens?: CodeTokens; newPasswordSession?: string };
 
@@ -156,6 +168,7 @@ export function LoginPage() {
   if (auth.kind === "cognito") {
     return (
       <SignInFrame lead="Welcome back. Use your work email.">
+        <IdleNotice />
         <PasswordSignIn returnTo={returnTo} />
       </SignInFrame>
     );
@@ -176,6 +189,7 @@ export function LoginPage() {
 
   return (
     <SignInFrame lead="Welcome back. Use your work email.">
+      <IdleNotice />
       {error ? <ErrorPanel title="Sign-in failed" message={error} /> : null}
       <form onSubmit={submit}>
         {auth.kind === "fake" ? (

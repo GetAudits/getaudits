@@ -25,6 +25,15 @@ import type {
 
 export type { GovernanceIn, GovernanceOut, SignInIn, TrailEntry, TrailFacets, TrailPage };
 
+/** Minutes without activity before people are signed out. */
+export const IDLE_OPTIONS = [
+  { value: "5", label: "5 minutes" },
+  { value: "15", label: "15 minutes" },
+  { value: "30", label: "30 minutes" },
+  { value: "60", label: "1 hour" },
+  { value: "240", label: "4 hours" },
+  { value: "480", label: "8 hours" },
+];
 export const EXPIRY_OPTIONS = [
   { value: "0", label: "Off" },
   { value: "90", label: "Every 90 days" },

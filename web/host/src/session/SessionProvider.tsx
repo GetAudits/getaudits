@@ -10,6 +10,7 @@ import {
 } from "react";
 import { createApiClient, readApiError } from "../api/client";
 import type { AuthProvider, SignInOptions } from "../auth";
+import { ACTIVITY_KEY, IDLE_MINUTES, IDLE_NOTICE_KEY, idleLeft, markActive, readActivity } from "./activity";
 import { toSession, type MeResponse } from "./me";
 
 export type SessionState =
@@ -29,7 +30,7 @@ export type SessionContextValue = {
   reload: () => Promise<void>;
   signIn: (options?: SignInOptions) => Promise<void>;
   /** Emits `signed-out` first, so remotes can drop their state, then ends the session. */
-  signOut: () => Promise<void>;
+  signOut: (why?: "idle") => Promise<void>;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -45,6 +46,13 @@ export type SessionProviderProps = {
   children: ReactNode;
 };
 
+/** Ends the sign-in here and, through the activity record, in the browser's other tabs. */
+async function end(auth: AuthProvider, why?: "idle"): Promise<void> {
+  localStorage.removeItem(ACTIVITY_KEY);
+  if (why) sessionStorage.setItem(IDLE_NOTICE_KEY, "1");
+  await auth.signOut();
+}
+
 /** Restores the sign-in, loads `GET /api/platform/me`, and holds the result for the host. */
 export function SessionProvider({
   auth,
@@ -58,6 +66,12 @@ export function SessionProvider({
   const reload = useCallback(async () => {
     setState({ status: "loading" });
     try {
+      const held = readActivity();
+      if (held && idleLeft(held) <= 0) {
+        await end(auth, "idle");
+        setState({ status: "signed-out" });
+        return;
+      }
       if (!(await auth.restore())) {
         setState({ status: "signed-out" });
         return;
@@ -78,7 +92,9 @@ export function SessionProvider({
         return;
       }
       const me = (await res.json()) as MeResponse;
-      setState({ status: "ready", me, session: toSession(me) });
+      const session = toSession(me);
+      markActive(me.governance?.sessionIdleMinutes ?? IDLE_MINUTES);
+      setState({ status: "ready", me, session });
     } catch (error) {
       setState({
         status: "error",
@@ -97,11 +113,14 @@ export function SessionProvider({
     [auth, reload],
   );
 
-  const signOut = useCallback(async () => {
-    bus.emit("signed-out", {});
-    await auth.signOut();
-    setState({ status: "signed-out" });
-  }, [auth, bus]);
+  const signOut = useCallback(
+    async (why?: "idle") => {
+      bus.emit("signed-out", {});
+      await end(auth, why);
+      setState({ status: "signed-out" });
+    },
+    [auth, bus],
+  );
 
   useEffect(() => {
     void reload();

@@ -2122,6 +2122,11 @@
             "title": "Passwordsignin",
             "type": "boolean"
           },
+          "sessionIdleMinutes": {
+            "default": 15,
+            "title": "Sessionidleminutes",
+            "type": "integer"
+          },
           "smsAvailable": {
             "default": false,
             "title": "Smsavailable",
@@ -2862,6 +2867,11 @@
             "default": true,
             "title": "Passwordsignin",
             "type": "boolean"
+          },
+          "sessionIdleMinutes": {
+            "default": 15,
+            "title": "Sessionidleminutes",
+            "type": "integer"
           },
           "stampPhotos": {
             "title": "Stampphotos",
@@ -4790,6 +4800,30 @@
         "title": "SeatsOut",
         "type": "object"
       },
+      "SessionTokens": {
+        "description": "A renewed session's tokens. The refresh token stays in its cookie.",
+        "properties": {
+          "accessToken": {
+            "title": "Accesstoken",
+            "type": "string"
+          },
+          "expiresIn": {
+            "title": "Expiresin",
+            "type": "integer"
+          },
+          "idToken": {
+            "title": "Idtoken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idToken",
+          "accessToken",
+          "expiresIn"
+        ],
+        "title": "SessionTokens",
+        "type": "object"
+      },
       "SettingLocation": {
         "properties": {
           "code": {
@@ -4913,6 +4947,25 @@
           "passwordSignIn": {
             "title": "Passwordsignin",
             "type": "boolean"
+          },
+          "sessionIdleMinutes": {
+            "anyOf": [
+              {
+                "enum": [
+                  5,
+                  15,
+                  30,
+                  60,
+                  240,
+                  480
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessionidleminutes"
           }
         },
         "required": [
@@ -4942,6 +4995,7 @@
         "type": "object"
       },
       "SignInTokens": {
+        "description": "A new session's tokens. The refresh token travels only in the session cookie, which page\nscripts cannot read; its field stays in the contract, always empty (#650).",
         "properties": {
           "accessToken": {
             "title": "Accesstoken",
@@ -4956,6 +5010,9 @@
             "type": "string"
           },
           "refreshToken": {
+            "default": "",
+            "deprecated": true,
+            "description": "Always empty: the refresh token is only in the session cookie.",
             "title": "Refreshtoken",
             "type": "string"
           }
@@ -4963,7 +5020,6 @@
         "required": [
           "idToken",
           "accessToken",
-          "refreshToken",
           "expiresIn"
         ],
         "title": "SignInTokens",
@@ -11127,6 +11183,20 @@
         ]
       }
     },
+    "/api/platform/sign-in/end": {
+      "post": {
+        "operationId": "end_session_api_platform_sign_in_end_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sign out: end the session in the cookie",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
     "/api/platform/sign-in/password": {
       "post": {
         "operationId": "sign_in_with_password_api_platform_sign_in_password_post",
@@ -11204,6 +11274,27 @@
           }
         },
         "summary": "Choose your own password at first sign-in and get tokens (013 T9); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/refresh": {
+      "post": {
+        "operationId": "refresh_session_api_platform_sign_in_refresh_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "New tokens for the session in the cookie, so a page refresh stays signed in",
         "tags": [
           "sign-in"
         ]

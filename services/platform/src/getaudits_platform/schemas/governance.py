@@ -9,6 +9,7 @@ from getaudits_platform.schemas.base import ApiModel
 
 Capture = Literal["off", "optional", "required"]
 Accuracy = Literal["standard", "strict"]
+IdleMinutes = Literal[5, 15, 30, 60, 240, 480]
 DateFormat = Literal["D MMM YYYY", "DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"]
 
 
@@ -27,6 +28,8 @@ class SignInIn(ApiModel):
     password_sign_in: bool
     mobile_sign_in: bool
     password_expiry_days: Literal[0, 90, 180]
+    # Left out by a client built before it: the saved choice stays.
+    session_idle_minutes: IdleMinutes | None = None
 
     @model_validator(mode="after")
     def _one_method(self) -> "SignInIn":
@@ -42,6 +45,7 @@ class GovernanceOut(GovernanceIn):
     password_sign_in: bool = True
     mobile_sign_in: bool = False
     password_expiry_days: int = 0
+    session_idle_minutes: int = 15
     # The sign-in service's rule for every tenant, shown read only (FR-009-37).
     min_password_length: int = 10
     # Whether this deployment can send SMS; mobile sign-in cannot be turned on without it.
@@ -63,3 +67,5 @@ class MeGovernance(ApiModel):
     password_sign_in: bool = True
     mobile_sign_in: bool = False
     min_password_length: int = 10
+    # Minutes without activity before the host signs the person out.
+    session_idle_minutes: int = 15

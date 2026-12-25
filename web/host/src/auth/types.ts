@@ -9,7 +9,6 @@ export type SignInOptions = {
 export type CodeTokens = {
   idToken: string;
   accessToken: string;
-  refreshToken: string;
   expiresIn: number;
 };
 

@@ -10,7 +10,7 @@ import { json, makeAuth, makeFetch, makeLoader, makeMe, MANIFEST } from "./fixtu
 // 009 T30: the tenant's sign-in address, mobile code sign-in, the forced password change and
 // verifying a mobile number (FR-009-35 to 37, AC-009-13). Made-up values only.
 
-const TOKENS = { idToken: "id", accessToken: "access", refreshToken: "refresh", expiresIn: 3600 };
+const TOKENS = { idToken: "id", accessToken: "access", expiresIn: 3600 };
 
 function renderHost(
   auth: ReturnType<typeof makeAuth>,

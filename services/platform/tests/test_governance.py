@@ -78,6 +78,7 @@ def test_defaults_until_saved(api, tenants):
         "passwordSignIn": True,
         "mobileSignIn": False,
         "minPasswordLength": 10,
+        "sessionIdleMinutes": 15,
     }
 
 

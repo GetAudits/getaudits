@@ -3,7 +3,7 @@ import { Button, Checkbox, FormErrors, SelectField, SettingsSection, useToast } 
 import { useState, type FormEvent } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
-import { EXPIRY_OPTIONS, saveSignIn, type GovernanceOut, type SignInIn } from "./governanceApi";
+import { EXPIRY_OPTIONS, IDLE_OPTIONS, saveSignIn, type GovernanceOut, type SignInIn } from "./governanceApi";
 
 // 009 T30 (FR-009-35 to 37; AC-009-13): how people sign in, saved on its own by the Owner, and
 // never changed by Reset to defaults so a reset cannot lock anyone out.
@@ -12,6 +12,7 @@ const signInOf = (g: GovernanceOut): SignInIn => ({
   passwordSignIn: g.passwordSignIn ?? true,
   mobileSignIn: g.mobileSignIn ?? false,
   passwordExpiryDays: (g.passwordExpiryDays ?? 0) as SignInIn["passwordExpiryDays"],
+  sessionIdleMinutes: (g.sessionIdleMinutes ?? 15) as SignInIn["sessionIdleMinutes"],
 });
 
 export function SignInSettings({
@@ -102,6 +103,15 @@ export function SignInSettings({
           disabled={!draft.passwordSignIn}
           onChange={(e) =>
             set({ passwordExpiryDays: Number(e.target.value) as SignInIn["passwordExpiryDays"] })
+          }
+        />
+        <SelectField
+          label="Sign out after no activity"
+          hint="People see a warning a minute before. A change applies the next time each person opens or refreshes GetAudits."
+          value={String(draft.sessionIdleMinutes)}
+          options={IDLE_OPTIONS}
+          onChange={(e) =>
+            set({ sessionIdleMinutes: Number(e.target.value) as SignInIn["sessionIdleMinutes"] })
           }
         />
       </SettingsSection>
