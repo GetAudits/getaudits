@@ -162,7 +162,7 @@
 
 .ga-reference__nav {
   position: sticky;
-  top: var(--ga-space-4);
+  top: calc(var(--ga-sticky-top) + var(--ga-space-4));
   display: grid;
 }
 

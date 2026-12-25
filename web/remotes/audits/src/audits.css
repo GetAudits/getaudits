@@ -128,7 +128,7 @@
 /* Run screen (005 T13, T14). */
 .ga-audits-run__summary {
   position: sticky;
-  top: 0;
+  top: var(--ga-sticky-top);
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
@@ -138,6 +138,11 @@
   padding: var(--ga-space-3) 0;
   border-bottom: 1px solid var(--ga-color-hairline);
   background: var(--ga-color-bg);
+}
+
+/* A question that takes the focus stops below the bar above, not under it. */
+.ga-audits-run :is([id^="question-"], input, textarea, select, button) {
+  scroll-margin-top: 10rem;
 }
 
 .ga-audits-run__summary p {

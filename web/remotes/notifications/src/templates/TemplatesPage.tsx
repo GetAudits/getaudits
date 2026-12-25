@@ -356,11 +356,11 @@ export function TemplatesPage() {
         <ConfirmDialog
           open
           title={`${moving.archived ? "Restore" : "Archive"} ${moving.name}?`}
-          message={
+          message={`${
             moving.archived
               ? "Distribution rules can choose it again."
               : "Distribution rules can no longer choose it. A template an active rule uses cannot be archived."
-          }
+          }${dirty ? " Your unsaved changes to it are lost." : ""}`}
           confirmLabel={moving.archived ? "Restore" : "Archive"}
           tone={moving.archived ? "primary" : "danger"}
           busy={busy}

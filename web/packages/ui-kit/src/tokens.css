@@ -51,7 +51,7 @@
   /* The audit strip (023 FR-023-07). Fail is used only for a failed answer or something late. */
   --ga-color-mark: #2b4a78;
   --ga-color-mark-fail: #d2401a;
-  --ga-color-mark-na: #b9c6d6;
+  --ga-color-mark-na: #74859e;
   /* The chosen area on the navy rail. */
   --ga-color-rail-active-bg: #ffffff;
   --ga-color-rail-active-text: #0b1f3a;
@@ -103,7 +103,7 @@
   --ga-color-ground: #0a1322;
   --ga-color-mark: #8fb0df;
   --ga-color-mark-fail: #ff7a52;
-  --ga-color-mark-na: #3f516c;
+  --ga-color-mark-na: #74859e;
   --ga-color-rail-active-bg: #ffffff;
   --ga-color-rail-active-text: #0b1f3a;
   --ga-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
@@ -162,6 +162,8 @@
   --ga-rail-width: 5.5rem;
   --ga-pages-width: 13.5rem;
   --ga-header-height: 4.25rem;
+  /* Where sticky parts stop; the shell raises it to the header height on wide screens. */
+  --ga-sticky-top: 0px;
 
   /* Density: Comfortable by default, Compact for long tables (FR-014-11). */
   --ga-control-height: 2.75rem;

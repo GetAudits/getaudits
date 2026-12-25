@@ -103,6 +103,9 @@
   }
 
   .ga-shell__scroll {
+    /* What sticks inside the sheet, and what is scrolled to, stays below the header. */
+    --ga-sticky-top: var(--ga-header-height);
+    scroll-padding-top: var(--ga-header-height);
     margin-top: 0.625rem;
     border-radius: 1.375rem 0 0 0;
   }
@@ -875,6 +878,10 @@
 .ga-button--danger.ga-button--sm {
   background: var(--ga-color-surface-raised);
   border-color: var(--ga-color-border);
+  color: var(--ga-color-danger-text);
+}
+
+.ga-theme a.ga-button--danger.ga-button--sm {
   color: var(--ga-color-danger-text);
 }
 
@@ -2301,6 +2308,14 @@
   overflow-x: auto;
   border-radius: var(--ga-radius);
   background: var(--ga-color-surface);
+}
+
+/* On a narrow screen every option stays in sight: the choices wrap instead of scrolling. */
+@media (max-width: 48rem) {
+  .ga-switch {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 .ga-switch button {

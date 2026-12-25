@@ -52,6 +52,14 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.ga-media-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
 .ga-media-select-bar {
   display: flex;
   flex-wrap: wrap;

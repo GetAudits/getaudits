@@ -38,7 +38,9 @@ export function TreeView({ label, nodes, selectedId, onSelect, defaultExpanded }
   const [focusId, setFocusId] = useState<string | null>(null);
   const refs = useRef(new Map<string, HTMLLIElement>());
   const visible = useMemo(() => flatten(nodes, expanded), [nodes, expanded]);
-  const active = focusId ?? selectedId ?? visible[0]?.node.id ?? null;
+  // Only a node in sight can hold the tree's tab stop; an archived or hidden one gives way.
+  const inSight = (id: string | null | undefined) => (visible.some((v) => v.node.id === id) ? id : undefined);
+  const active = inSight(focusId) ?? inSight(selectedId) ?? visible[0]?.node.id ?? null;
 
   function focus(id: string | undefined) {
     if (!id) return;

@@ -54,8 +54,8 @@ FAILED = colors.HexColor("#B3261E")
 STRIP_MARKS = {
     "p": (0.58, colors.HexColor("#2B4A78")),
     "f": (1.0, colors.HexColor("#D2401A")),
-    "n": (0.24, colors.HexColor("#8A9BB0")),
-    "o": (0.08, colors.HexColor("#8A9BB0")),
+    "n": (0.24, colors.HexColor("#74859E")),
+    "o": (0.08, colors.HexColor("#74859E")),
 }
 
 _styles = getSampleStyleSheet()

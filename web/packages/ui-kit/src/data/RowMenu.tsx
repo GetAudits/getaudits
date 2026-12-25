@@ -41,10 +41,17 @@ export function RowMenu({ label, items }: { label: string; items: ReactNode[] })
       if (!list.current?.contains(target) && !button.current?.contains(target)) setOpen(false);
     };
     document.addEventListener("mousedown", outside);
-    document.addEventListener("scroll", outside, true);
+    // Scrolling closes it from under the keyboard, so focus goes back to the button.
+    const scrolled = (e: Event) => {
+      if (list.current?.contains(e.target as Node)) return;
+      const inside = list.current?.contains(document.activeElement);
+      setOpen(false);
+      if (inside) button.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("scroll", scrolled, true);
     return () => {
       document.removeEventListener("mousedown", outside);
-      document.removeEventListener("scroll", outside, true);
+      document.removeEventListener("scroll", scrolled, true);
     };
   }, [open]);
 

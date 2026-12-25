@@ -42,6 +42,12 @@ describe("AreaMenu (023)", () => {
     const onClose = vi.fn();
     render(<AreaMenu label="Main" areas={areas} activeArea="setup" activePage="l" expanded overlay onClose={onClose} />);
     expect(document.activeElement?.textContent).toContain("Locations");
+    const links = screen.getAllByRole("link");
+    links[links.length - 1]!.focus();
+    fireEvent.keyDown(document.activeElement!, { key: "Tab" });
+    expect(document.activeElement).toBe(links[0]);
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(links[links.length - 1]);
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     fireEvent.click(document.querySelector(".ga-menu__scrim")!);
     fireEvent.click(screen.getByRole("link", { name: "Locations" }));

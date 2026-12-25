@@ -610,7 +610,7 @@ export type ReportModel = {
     /**
      * Marks
      */
-    marks: string;
+    marks?: string;
     /**
      * Parts
      */

@@ -142,7 +142,7 @@ export function LineChart({
           {title}
         </figcaption>
         <div className={!written.length ? "an-line" : only ? "an-line an-line--end" : "an-line an-line--names"} aria-hidden="true">
-          <div className="an-line__plot" onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)}>
+          <div className="an-line__plot" onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onPointerCancel={() => setAt(null)}>
             {steps.map((v) => (
               <span key={v} className="an-line__tick" style={{ top: top(v) }}>
                 <span>{format(v)}</span>
