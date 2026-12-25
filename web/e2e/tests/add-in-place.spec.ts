@@ -41,4 +41,17 @@ test("a new company starts its first audit without leaving the page", async ({ p
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page).not.toHaveURL(/\/audits\/start/);
   await expect(page.getByText("Opening checks").first()).toBeVisible();
+
+  // T5 (AC-024-06): a tag that does not exist yet is added from Use this template, under what was typed.
+  await page.goto("/forms/templates?industry=retail");
+  await page.getByRole("article").first().getByRole("link").click();
+  await page.getByRole("button", { name: "Use this template" }).click();
+  const details = page.getByRole("dialog", { name: "Use this template" });
+  await details.getByLabel("Tags", { exact: true }).fill("High");
+  await details.getByRole("button", { name: 'Add tag "High"' }).click();
+  const tag = page.getByRole("dialog", { name: "Add tag" });
+  await tag.getByLabel(/^New category name/).fill("Risk");
+  await tag.getByRole("button", { name: "Create tag" }).click();
+  await expect(tag).toBeHidden();
+  await expect(details.getByRole("button", { name: "Remove Risk: High" })).toBeVisible();
 });

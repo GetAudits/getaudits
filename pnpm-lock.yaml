@@ -662,6 +662,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)
@@ -830,6 +833,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)

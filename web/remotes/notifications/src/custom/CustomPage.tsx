@@ -1,3 +1,7 @@
+import { useHost } from "@getaudits/host-contract";
+import type { AddedItem } from "@getaudits/ui-parts/add";
+import { AddHere } from "@getaudits/ui-parts/add-here";
+import { useGrowingPicks } from "../shared/useGrowingPicks";
 import { Button, Checkbox, Dialog, ErrorPanel, FormErrors, SelectField, Spinner, Status, TextField, useToast, type Column, type FormError } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useState } from "react";
 import { useFormsClient, useNotificationsClient } from "../api/client";
@@ -13,7 +17,7 @@ import type { CustomOut } from "../api/generated/notifications/types.gen";
 import { SETTINGS } from "../features";
 import { ArchivableList } from "../shared/ArchivableList";
 import { ChannelChoice, channelText, FEATURE_LABEL } from "../shared/labels";
-import { PickList } from "../shared/PickList";
+import { PickList } from "@getaudits/ui-parts/pick-list";
 import { asOptions, loadQuestions, usePicks, type Picks, type QuestionPick } from "../shared/picks";
 import { describeRecipients, RecipientsField } from "../shared/RecipientsField";
 import { customProblems, fromCustom, newCustom, toCustomIn, TRIGGERS, triggerText, type CustomDraft, type CustomProblems, type Feature } from "./customModel";
@@ -26,23 +30,30 @@ const SERVER_FIELD: Record<string, keyof CustomProblems> = {
   emails_not_allowed: "recipients",
 };
 
-function QuestionPicker({ picks, value, onChange, error }: { picks: Picks; value: string[]; onChange: (ids: string[]) => void; error?: string }) {
+function QuestionPicker({ picks, onChecklistAdded, value, onChange, error }: { picks: Picks; onChecklistAdded: (item: AddedItem) => void; value: string[]; onChange: (ids: string[]) => void; error?: string }) {
   const forms = useFormsClient();
+  const host = useHost();
   const [checklistId, setChecklistId] = useState("");
   const [questions, setQuestions] = useState<QuestionPick[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const checklist = picks.checklists?.find((c) => c.id === checklistId);
+  const versionId = checklist?.versionId;
 
   useEffect(() => {
-    if (!checklist) return;
+    if (versionId === undefined) return;
+    if (!versionId) {
+      // Just added, and its version could not be read (024).
+      setLoadError("Could not load the questions of the new checklist. Reload the page to choose them.");
+      return;
+    }
     const controller = new AbortController();
     setQuestions(null);
     setLoadError(null);
-    loadQuestions(forms, checklist.versionId, controller.signal).then(setQuestions, (err: unknown) => {
+    loadQuestions(forms, versionId, controller.signal).then(setQuestions, (err: unknown) => {
       if (!isAbort(err)) setLoadError(problemOf(err).message);
     });
     return () => controller.abort();
-  }, [forms, checklist]);
+  }, [forms, versionId]);
 
   if (picks.checklists === null) return <p className="ga-notice__meta">You cannot read checklists, so the chosen questions ({value.length}) cannot be changed here.</p>;
   return (
@@ -54,6 +65,14 @@ function QuestionPicker({ picks, value, onChange, error }: { picks: Picks; value
         options={picks.checklists.map((c) => ({ value: c.id, label: c.name }))}
         value={checklistId}
         onChange={(e) => setChecklistId(e.target.value)}
+      />
+      <AddHere
+        host={host}
+        kind="checklist"
+        onAdded={(item) => {
+          onChecklistAdded(item);
+          setChecklistId(item.id);
+        }}
       />
       {loadError ? <p className="ga-field__error" role="alert">{loadError}</p> : null}
       {checklist && questions === null && !loadError ? <Spinner label="Loading questions" /> : null}
@@ -70,9 +89,11 @@ function QuestionPicker({ picks, value, onChange, error }: { picks: Picks; value
   );
 }
 
-function CustomDialog({ item, picks, onClose, onSaved }: { item: CustomOut | null; picks: Picks; onClose: () => void; onSaved: () => void }) {
+function CustomDialog({ item, picks: loaded, onClose, onSaved }: { item: CustomOut | null; picks: Picks; onClose: () => void; onSaved: () => void }) {
   const client = useNotificationsClient();
   const toast = useToast();
+  const host = useHost();
+  const { picks, more } = useGrowingPicks(loaded);
   const [d, setD] = useState<CustomDraft>(item ? fromCustom(item) : newCustom());
   const [problems, setProblems] = useState<CustomProblems>({});
   const [topError, setTopError] = useState<string | null>(null);
@@ -152,7 +173,7 @@ function CustomDialog({ item, picks, onClose, onSaved }: { item: CustomOut | nul
       {d.trigger === "overdue_days" ? (
         <TextField id="custom-days" label="Days overdue" type="number" min={1} max={365} required value={d.days} error={problems.days} onChange={(e) => set({ days: e.target.value })} />
       ) : null}
-      {d.trigger === "failed_question" ? <QuestionPicker picks={picks} value={d.questionIds} onChange={(questionIds) => set({ questionIds })} error={problems.questions} /> : null}
+      {d.trigger === "failed_question" ? <QuestionPicker picks={picks} onChecklistAdded={more.checklist} value={d.questionIds} onChange={(questionIds) => set({ questionIds })} error={problems.questions} /> : null}
       <fieldset className="ga-picklist">
         <legend>Only for (none chosen means all)</legend>
         <PickList legend="Companies" options={asOptions(picks.companies)} value={d.companyIds} onChange={(companyIds) => set({ companyIds })} emptyText="No companies in your access." />
@@ -162,9 +183,41 @@ function CustomDialog({ item, picks, onClose, onSaved }: { item: CustomOut | nul
           value={d.locationIds}
           onChange={(locationIds) => set({ locationIds })}
           emptyText="No locations in your access."
+          add={
+            <AddHere
+              host={host}
+              kind="location"
+              onAdded={(item) => {
+                more.location(item);
+                setD((x) => ({ ...x, locationIds: [...x.locationIds, item.id] }));
+              }}
+            />
+          }
         />
-        {picks.checklists ? <PickList legend="Checklists" options={asOptions(picks.checklists)} value={d.checklistIds} onChange={(checklistIds) => set({ checklistIds })} emptyText="No published checklists." /> : null}
-        {d.feature === "audits" ? <PickList legend="Departments" options={asOptions(picks.departments)} value={d.departmentIds} onChange={(departmentIds) => set({ departmentIds })} emptyText="No departments." /> : null}
+        {picks.checklists ? <PickList legend="Checklists" options={asOptions(picks.checklists)} value={d.checklistIds} onChange={(checklistIds) => set({ checklistIds })} emptyText="No published checklists."
+          add={
+            <AddHere
+              host={host}
+              kind="checklist"
+              onAdded={(item) => {
+                more.checklist(item);
+                setD((x) => ({ ...x, checklistIds: [...x.checklistIds, item.id] }));
+              }}
+            />
+          }
+        /> : null}
+        {d.feature === "audits" ? <PickList legend="Departments" options={asOptions(picks.departments)} value={d.departmentIds} onChange={(departmentIds) => set({ departmentIds })} emptyText="No departments."
+          add={
+            <AddHere
+              host={host}
+              kind="department"
+              onAdded={(item) => {
+                more.department(item);
+                setD((x) => ({ ...x, departmentIds: [...x.departmentIds, item.id] }));
+              }}
+            />
+          }
+        /> : null}
       </fieldset>
       <RecipientsField legend="Recipients" idPrefix="custom" value={d.recipients} onChange={(recipients) => set({ recipients })} picks={picks} allowEmails={false} error={problems.recipients} />
       <ChannelChoice value={d.channels} onChange={(channels) => set({ channels })} error={problems.channels} />

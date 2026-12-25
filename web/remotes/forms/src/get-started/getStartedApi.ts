@@ -3,6 +3,7 @@ import { unwrap } from "../api/errors";
 import {
   createRequestApiFormsLibraryRequestsPost,
   listRequestsApiFormsLibraryRequestsGet,
+  requestFileApiFormsLibraryRequestsRequestIdFileGet,
   uploadUrlApiFormsLibraryRequestsUploadUrlPost,
 } from "../api/generated/forms/sdk.gen";
 import type { PageRequestOut, RequestIn, RequestOut } from "../api/generated/forms/types.gen";
@@ -56,6 +57,10 @@ export function fileProblem(file: File): string | null {
   if (file.size > MAX_FILE_BYTES) return "The file must be 10 MB or smaller.";
   return null;
 }
+
+/** A short-lived link to the file sent with a request (BR-008-03). */
+export const requestFileLink = (client: FormsClient, id: string) =>
+  unwrap(requestFileApiFormsLibraryRequestsRequestIdFileGet({ client, path: { request_id: id } }));
 
 export const getGetStarted = (platform: PlatformClient, signal?: AbortSignal) =>
   unwrap(getGetStartedApiPlatformTenantGetStartedGet({ client: platform, signal }));

@@ -122,7 +122,8 @@ describe("TagField", () => {
     expect(container.querySelectorAll("datalist option")).toHaveLength(1);
     await user.type(input, "south{Enter}");
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    expect(describedText(input)).toBe("Choose a tag from the list");
+    expect(describedText(input)).toBe('"south" is not in the list');
+    expect((input as HTMLInputElement).value).toBe("south");
     expect(input.getAttribute("aria-invalid")).toBe("true");
     await expectNoAxeViolations(container);
   });
@@ -138,6 +139,28 @@ describe("Button", () => {
     button.focus();
     await user.keyboard("{Enter}");
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the keyboard's place while loading, and does not submit its form again", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    const form = (loading: boolean) => (
+      <form aria-label="Name" onSubmit={onSubmit}>
+        <input aria-label="Name" />
+        <Button type="submit" loading={loading}>
+          Save
+        </Button>
+      </form>
+    );
+    const { rerender } = render(form(false));
+    const save = screen.getByRole("button", { name: "Save" });
+    await user.click(save);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    rerender(form(true));
+    expect(document.activeElement).toBe(save);
+    await user.click(save);
+    await user.type(screen.getByRole("textbox"), "x{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it("blocks clicks while loading", async () => {

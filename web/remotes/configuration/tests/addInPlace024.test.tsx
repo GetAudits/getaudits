@@ -70,7 +70,7 @@ describe("dialogs other modules open (024)", () => {
     expect([company.value, company.disabled]).toEqual([hex(2), true]);
     await user.type(within(dialog).getByRole("textbox", { name: /^Name/ }), "New site");
     await user.click(submit(dialog));
-    await waitFor(() => expect(onAdded).toHaveBeenCalledWith({ id: hex(999), name: "New site" }));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith({ id: hex(999), name: "New site", detail: expect.objectContaining({ companyName: "Company Two" }) }));
     expect(posts[0]).toMatchObject({ path: "/api/platform/locations", body: { name: "New site", companyId: hex(2) } });
   });
 

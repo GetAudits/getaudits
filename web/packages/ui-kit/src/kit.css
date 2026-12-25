@@ -644,7 +644,7 @@
   color: var(--ga-color-on-primary);
 }
 
-.ga-button--primary:hover:not(:disabled) {
+.ga-button--primary:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--ga-color-primary-hover);
 }
 
@@ -680,7 +680,7 @@
   color: var(--ga-color-danger-text);
 }
 
-.ga-button--danger.ga-button--sm:hover:not(:disabled) {
+.ga-button--danger.ga-button--sm:hover:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--ga-color-danger);
 }
 
@@ -689,7 +689,7 @@
   border-color: transparent;
 }
 
-.ga-button:disabled {
+.ga-button:is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -1835,19 +1835,19 @@
   transition-timing-function: var(--ga-ease-out);
 }
 
-.ga-button:hover:not(:disabled) {
+.ga-button:hover:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--ga-color-text-muted);
 }
 
-.ga-button--primary:hover:not(:disabled) {
+.ga-button--primary:hover:not(:disabled, [aria-disabled="true"]) {
   box-shadow: var(--ga-glow-primary);
 }
 
-.ga-button:active:not(:disabled) {
+.ga-button:active:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--ga-color-surface);
 }
 
-.ga-button--primary:active:not(:disabled) {
+.ga-button--primary:active:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--ga-color-primary-hover);
 }
 

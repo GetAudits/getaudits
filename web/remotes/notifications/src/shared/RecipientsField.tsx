@@ -1,6 +1,6 @@
 import { SelectField, TextArea } from "@getaudits/ui-kit";
 import type { Recipients } from "../api/generated/notifications/types.gen";
-import { PickList } from "./PickList";
+import { PickList } from "@getaudits/ui-parts/pick-list";
 import { asOptions, type Picks } from "./picks";
 
 export type RecipientDraft = { users: string[]; roles: string[]; hierarchyLevel: string; emails: string };

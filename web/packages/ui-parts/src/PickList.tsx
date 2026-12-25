@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 export type PickOption = { id: string; label: string; hint?: string };
 
@@ -13,10 +13,12 @@ export type PickListProps = {
   emptyText?: string;
   /** Label of a chosen id that is not offered (archived, out of scope, another checklist). */
   missingLabel?: string;
+  /** An `AddHere` for a choice that is missing. */
+  add?: ReactNode;
 };
 
 /** A searchable list of checkboxes for choosing several items; chosen ones stay listed first. */
-export function PickList({ legend, options, value, onChange, error, disabled, emptyText = "Nothing to choose.", missingLabel = "No longer available" }: PickListProps) {
+export function PickList({ legend, options, value, onChange, error, disabled, emptyText = "Nothing to choose.", missingLabel = "No longer available", add }: PickListProps) {
   const id = useId();
   const [filter, setFilter] = useState("");
   const chosen = new Set(value);
@@ -62,6 +64,7 @@ export function PickList({ legend, options, value, onChange, error, disabled, em
           </li>
         ))}
       </ul>
+      {add}
       {error ? (
         <p id={`${id}-error`} className="ga-field__error" role="alert">
           {error}

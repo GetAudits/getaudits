@@ -5,7 +5,6 @@ import {
   FormErrors,
   FormRow,
   SelectField,
-  TagField,
   TextField,
   type FormError,
   type SelectOption,
@@ -15,7 +14,8 @@ import { isAbort, problemOf } from "../api/errors";
 import type { Client } from "../api/generated/client";
 import { CODE_PATTERN, NAME_MAX } from "../companies/CompanyFormDialog";
 import { listHierarchyNodes, type HierarchyNodeOut, type LocationIn, type LocationOut } from "./locationsApi";
-import { useTagOptions } from "../shared/useTagOptions";
+import { AddHere } from "@getaudits/ui-parts/add-here";
+import { TagPicker } from "../shared/TagPicker";
 import { defaultTimeZone, isValidTimeZone, timeZoneOptions } from "./timeZones";
 
 /** Limits from services/platform/src/getaudits_platform/schemas/locations.py. */
@@ -149,8 +149,8 @@ export type LocationFormDialogProps = {
 
 /** Create or edit a location. The server checks every rule again. */
 export function LocationFormDialog({ client, location, companyId, onClose, onSubmit }: LocationFormDialogProps) {
-  const { company, companies } = useHost();
-  const tagOptions = useTagOptions();
+  const host = useHost();
+  const { company, companies } = host;
   const editing = location !== undefined;
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const fieldId = (f: Field) => `location-${f}-${ids}`;
@@ -294,11 +294,22 @@ export function LocationFormDialog({ client, location, companyId, onClose, onSub
             onChange={(e) => set("hierarchyNodeId", e.target.value)}
           />
         </FormRow>
-        <TagField
+        {nodes.state === "ready" ? (
+          <AddHere
+            host={host}
+            kind="hierarchyNode"
+            load={() => import("../add/AddNode")}
+            onAdded={(item) => {
+              const made = { id: item.id, name: item.name, hierarchyType: item.detail?.hierarchyType ?? "" } as HierarchyNodeOut;
+              setNodes((n) => (n.state === "ready" ? { state: "ready", nodes: [...n.nodes, made] } : n));
+              set("hierarchyNodeId", item.id);
+            }}
+          />
+        ) : null}
+        <TagPicker
           id={fieldId("tags")}
           label="Tags"
-          hint={tagOptions.hint ?? "Choose tags from the catalogue; press Enter after each."}
-          options={tagOptions.options}
+          hint={"Choose tags from the catalogue; press Enter after each."}
           maxTags={TAGS_MAX}
           value={values.tags}
           error={errors.tags}

@@ -86,6 +86,7 @@ function fake(start: { industry: string | null; done?: boolean } = { industry: n
         requests.unshift(made);
         return json(201, made);
       }
+      if (/\/library\/requests\/[^/]+\/file$/.test(p)) return json(200, { url: "https://store.invalid/kitchen.pdf" });
       if (p === "/api/forms/library/requests") return json(200, { items: requests, total: requests.length, page: 1, size: 24, totalPages: 1 });
       if (p === "/api/forms/checklists" && method === "POST") return json(201, checklist(42, { name: String(body.name) }));
       return problem(404, "not_found", "Not found");
@@ -246,6 +247,10 @@ describe("Build it for me (FR-008-06, AC-008-05)", () => {
     const row = (await screen.findByRole("cell", { name: "REQ-000001" })).closest("tr")!;
     expect(within(row).getByText("Received")).toBeTruthy();
     expect(within(row).getByText(/kitchen\.pdf/)).toBeTruthy();
+    const opened = vi.spyOn(window, "open").mockReturnValue(null);
+    await user.click(within(row).getByRole("button", { name: "Open kitchen.pdf" }));
+    await waitFor(() => expect(opened).toHaveBeenCalledWith("https://store.invalid/kitchen.pdf", "_blank", "noopener"));
+    opened.mockRestore();
     await expectNoAxeViolations(view.container);
   });
 

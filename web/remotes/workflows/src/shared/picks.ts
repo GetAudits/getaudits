@@ -3,7 +3,7 @@ import { useFormsClient, usePlatformClient, type FormsClient, type PlatformClien
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
 import { publishedApiFormsPublishedGet } from "../api/generated/forms/sdk.gen";
 import { workflowPicksApiPlatformWorkflowPicksGet } from "../api/generated/platform/sdk.gen";
-import type { PickOption } from "./PickList";
+import type { PickOption } from "@getaudits/ui-parts/pick-list";
 
 export type Named = { id: string; name: string };
 

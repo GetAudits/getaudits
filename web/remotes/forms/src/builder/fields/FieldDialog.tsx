@@ -1,3 +1,5 @@
+import { AddHere, useMore } from "@getaudits/ui-parts/add-here";
+import { useHost } from "@getaudits/host-contract";
 import { Button, Checkbox, Dialog, FormErrors, SelectField, SidePanel, TextArea, TextField } from "@getaudits/ui-kit";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { problemOf } from "../../api/errors";
@@ -20,7 +22,7 @@ const MAX_TAGS = 10;
  * What the 019 settings need from the builder (FR-019-03, 05, 07): picture storage, the people and
  * roles to email, and the organisation's tags.
  */
-export type QuestionExtras = { pictures: PictureApi; picks: Picks; tags: Named[] };
+export type QuestionExtras = { pictures: PictureApi; picks: Picks; tags: Named[]; onTagAdded: () => void };
 const MAX_COMMENTS = 50;
 
 type Props = {
@@ -85,6 +87,8 @@ type FieldsProps = {
  * Help, Rules, Follow-up and Details. Shared by the add dialog and the settings panel.
  */
 function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, scoring, fieldTypes, incidentRolesTaken, details, extras }: FieldsProps) {
+  const host = useHost();
+  const [allTags, moreTag] = useMore(extras.tags);
   const [comment, setComment] = useState("");
   const q = editing.q;
   const typeName = TYPE_NAMES[q.type] ?? q.type;
@@ -332,7 +336,7 @@ function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, 
         <IdPicker
           label="Tags"
           hint="Up to 10 of your organisation's tags, to find and report on questions."
-          items={extras.tags}
+          items={allTags}
           max={MAX_TAGS}
           value={q.tagIds ?? []}
           onChange={(ids) =>
@@ -340,6 +344,20 @@ function QuestionFields({ editing, change, errors, idPrefix, showType, earlier, 
               x.q.tagIds = ids;
             })
           }
+          action={(typed) => (
+            <AddHere
+              host={host}
+              kind="tag"
+              typed={typed}
+              onAdded={(item) => {
+                moreTag({ id: item.id, label: item.name });
+                change((x) => {
+                  x.q.tagIds = [...(x.q.tagIds ?? []), item.id];
+                });
+                extras.onTagAdded();
+              }}
+            />
+          )}
         />
         {details}
       </Group>

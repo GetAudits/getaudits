@@ -1,3 +1,6 @@
+import { useHost } from "@getaudits/host-contract";
+import { AddHere } from "@getaudits/ui-parts/add-here";
+import { useGrowingPicks } from "../shared/useGrowingPicks";
 import { Button, Checkbox, ErrorPanel, FormErrors, PageHeader, SelectField, SettingsSection, Spinner, TagField, TextField, useToast, type FormError } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -9,7 +12,7 @@ import {
   getWorkflowApiWorkflowsWorkflowsWorkflowIdGet,
 } from "../api/generated/workflows/sdk.gen";
 import type { WorkflowOut } from "../api/generated/workflows/types.gen";
-import { PickList } from "../shared/PickList";
+import { PickList } from "@getaudits/ui-parts/pick-list";
 import { asOptions, usePicks, type Picks } from "../shared/picks";
 import { bodyOf, draftOf, emptyLevel, MAX_DUE_HOURS, MAX_LEVELS, newDraft, problemsOf, type Kind, type LevelDraft, type Problems, type WorkflowDraft } from "./model";
 
@@ -85,10 +88,12 @@ function LevelFields({ n, level, picks, problems, onChange, onRemove, onMove, co
 
 const SERVER_FIELD: Record<string, string> = { kind_fixed: "levels" };
 
-function Editor({ root, existing, kind, picks }: { root: string; existing: WorkflowOut | null; kind: Kind; picks: Picks }) {
+function Editor({ root, existing, kind, picks: loaded }: { root: string; existing: WorkflowOut | null; kind: Kind; picks: Picks }) {
   const client = useWorkflowsClient();
   const toast = useToast();
   const navigate = useNavigate();
+  const host = useHost();
+  const { picks, more } = useGrowingPicks(loaded);
   const [d, setD] = useState<WorkflowDraft>(() => (existing ? draftOf(existing) : newDraft(kind)));
   const [problems, setProblems] = useState<Problems>({});
   const [topError, setTopError] = useState<string | null>(null);
@@ -179,13 +184,52 @@ function Editor({ root, existing, kind, picks }: { root: string; existing: Workf
           value={d.locationIds}
           onChange={(locationIds) => setD({ ...d, locationIds })}
           emptyText="No locations in your access."
+          add={
+            <AddHere
+              host={host}
+              kind="location"
+              props={d.companyIds.length === 1 ? { companyId: d.companyIds[0] } : undefined}
+              onAdded={(item) => {
+                more.location(item);
+                const company = item.detail?.companyId;
+                setD((x) => ({
+                  ...x,
+                  // A location outside the chosen companies would be left out, so its company joins them.
+                  companyIds: company && x.companyIds.length && !x.companyIds.includes(company) ? [...x.companyIds, company] : x.companyIds,
+                  locationIds: [...x.locationIds, item.id],
+                }));
+              }}
+            />
+          }
         />
         {picks.checklists ? (
-          <PickList legend="Checklists" options={asOptions(picks.checklists)} value={d.checklistIds} onChange={(checklistIds) => setD({ ...d, checklistIds })} emptyText="No published checklists." />
+          <PickList legend="Checklists" options={asOptions(picks.checklists)} value={d.checklistIds} onChange={(checklistIds) => setD({ ...d, checklistIds })} emptyText="No published checklists."
+            add={
+              <AddHere
+                host={host}
+                kind="checklist"
+                onAdded={(item) => {
+                  more.checklist(item);
+                  setD((x) => ({ ...x, checklistIds: [...x.checklistIds, item.id] }));
+                }}
+              />
+            }
+          />
         ) : (
           <p className="ga-picklist__hint">You cannot read checklists, so this workflow keeps the checklists it has ({d.checklistIds.length || "all"}).</p>
         )}
-        <PickList legend="Departments" options={asOptions(picks.departments)} value={d.departmentIds} onChange={(departmentIds) => setD({ ...d, departmentIds })} emptyText="No departments." />
+        <PickList legend="Departments" options={asOptions(picks.departments)} value={d.departmentIds} onChange={(departmentIds) => setD({ ...d, departmentIds })} emptyText="No departments."
+          add={
+            <AddHere
+              host={host}
+              kind="department"
+              onAdded={(item) => {
+                more.department(item);
+                setD((x) => ({ ...x, departmentIds: [...x.departmentIds, item.id] }));
+              }}
+            />
+          }
+        />
         <PickList legend="Submitted by people in roles" options={asOptions(picks.roles)} value={d.submitterRoleIds} onChange={(submitterRoleIds) => setD({ ...d, submitterRoleIds })} emptyText="No roles." />
 
         </SettingsSection>

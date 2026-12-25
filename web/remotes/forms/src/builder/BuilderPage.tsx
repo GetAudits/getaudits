@@ -195,7 +195,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   // 019: picture storage, people and roles to email, and tags for the question settings.
   const picks = useChecklistPicks(editable);
   const pictures = useMemo(() => pictureApi(client, checklistId), [client, checklistId]);
-  const extras: QuestionExtras = useMemo(() => ({ pictures, picks, tags: lookups.tags }), [pictures, picks, lookups.tags]);
+  const extras: QuestionExtras = useMemo(() => ({ pictures, picks, tags: lookups.tags, onTagAdded: lookups.reload }), [pictures, picks, lookups.tags, lookups.reload]);
   const content = draft.state.phase === "ready" ? draft.state.content : null;
 
   const [pageId, setPageId] = useState("");

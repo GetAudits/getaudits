@@ -11,7 +11,9 @@
     "./columns": "./src/ColumnChooser.tsx",
     "./reorder": "./src/ReorderList.tsx",
     "./plans": "./src/Plans.tsx",
-    "./add": "./src/useAddInPlace.tsx"
+    "./add": "./src/useAddInPlace.tsx",
+    "./add-here": "./src/AddHere.tsx",
+    "./pick-list": "./src/PickList.tsx"
   },
   "sideEffects": [
     "*.css"

@@ -147,7 +147,8 @@ describe("Location form", () => {
     // Tags come from the catalogue: a name outside it is not added.
     await waitFor(() => expect(dialog.querySelectorAll("datalist option").length).toBeGreaterThan(0));
     await user.type(tags, "kitchen{Enter}spare{Enter}");
-    expect(within(dialog).getByText("Choose a tag from the list")).toBeTruthy();
+    expect(within(dialog).getByText('"spare" is not in the list')).toBeTruthy();
+    await user.clear(tags);
     await user.type(tags, "night{Enter}");
     await user.type(field(dialog, /^Street/), "1 Quay Road");
     await user.type(field(dialog, /^City/), "Bristol");

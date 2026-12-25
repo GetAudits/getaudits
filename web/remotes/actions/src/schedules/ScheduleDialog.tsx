@@ -1,8 +1,11 @@
+import { useHost } from "@getaudits/host-contract";
+import { AddHere, useMore } from "@getaudits/ui-parts/add-here";
+import { addedLocation } from "../shared/addedLocation";
 import { Button, Checkbox, Dialog, FormErrors, SelectField, TextField, useToast, type FormError } from "@getaudits/ui-kit";
 import { useState } from "react";
 import { useActionsClient } from "../api/client";
 import { problemOf } from "../api/errors";
-import { PickList } from "../shared/PickList";
+import { PickList } from "@getaudits/ui-parts/pick-list";
 import { fieldOfProblem, fromSchedule, newSchedule, scheduleProblems, toScheduleIn, type ScheduleDraft, type ScheduleProblems } from "./scheduleModel";
 import { FREQUENCY_LABEL, saveSchedule, today, WEEKDAYS, type ActionScheduleOut, type Frequency, type SchedulePicks } from "./schedulesApi";
 
@@ -32,6 +35,8 @@ export function ScheduleDialog({ schedule, picks, onClose, onSaved }: ScheduleDi
   const [problems, setProblems] = useState<ScheduleProblems>({});
   const [topError, setTopError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const host = useHost();
+  const [locations, moreLocation] = useMore(picks.locations);
   const configuration = picks.configurations.find((c) => c.id === d.configurationId);
   const priorities = configuration?.priorities ?? [];
   const missingConfiguration = schedule && !configuration ? schedule.configurationName : null;
@@ -121,9 +126,17 @@ export function ScheduleDialog({ schedule, picks, onClose, onSaved }: ScheduleDi
         hint="Dates follow the location's time zone."
         options={[
           { value: "", label: "Choose a location" },
-          ...picks.locations.map((l) => ({ value: l.id, label: `${l.code ? `${l.name} (${l.code})` : l.name}, ${l.companyName}` })),
+          ...locations.map((l) => ({ value: l.id, label: `${l.code ? `${l.name} (${l.code})` : l.name}, ${l.companyName}` })),
         ]}
         onChange={(e) => setD({ ...d, locationId: e.target.value })}
+      />
+      <AddHere
+        host={host}
+        kind="location"
+        onAdded={(item) => {
+          moreLocation(addedLocation(item));
+          setD((x) => ({ ...x, locationId: item.id }));
+        }}
       />
       <PickList
         legend="Assignees (optional)"

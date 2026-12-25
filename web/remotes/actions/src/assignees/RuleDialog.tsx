@@ -1,8 +1,11 @@
+import { useHost } from "@getaudits/host-contract";
+import { AddHere, useMore } from "@getaudits/ui-parts/add-here";
 import { Button, Dialog, FormErrors, SelectField, TextField, useToast, type FormError } from "@getaudits/ui-kit";
 import { useState } from "react";
 import { useActionsClient } from "../api/client";
 import { problemOf } from "../api/errors";
-import { PickList } from "../shared/PickList";
+import { PickList } from "@getaudits/ui-parts/pick-list";
+import { addedLocation } from "../shared/addedLocation";
 import { saveRule, type SettingPicks } from "../settings/settingsApi";
 import { fromRule, needs, newRule, RULE_TYPE_LABEL, ruleProblems, toRuleIn, type RuleDraft, type RuleOut, type RuleProblems, type RuleType } from "./rulesModel";
 
@@ -26,6 +29,9 @@ export function RuleDialog({ rule, picks, onClose, onSaved }: RuleDialogProps) {
   const [outsideName, setOutsideName] = useState("");
   const [outsideEmail, setOutsideEmail] = useState("");
   const [outsideError, setOutsideError] = useState<string | undefined>();
+  const host = useHost();
+  const [locations, moreLocation] = useMore(picks.locations);
+  const [checklists, moreChecklist] = useMore(picks.checklists ?? []);
   const need = needs(d.ruleType);
   const people = d.assignees.filter((a) => a.userId).map((a) => a.userId!);
   const outside = d.assignees.filter((a) => a.email);
@@ -102,11 +108,21 @@ export function RuleDialog({ rule, picks, onClose, onSaved }: RuleDialogProps) {
       {need.mayLocate ? (
         <PickList
           legend={need.locations ? "Locations" : "Locations (optional)"}
-          options={picks.locations.map((l) => ({ id: l.id, label: l.code ? `${l.name} (${l.code})` : l.name, hint: l.companyName }))}
+          options={locations.map((l) => ({ id: l.id, label: l.code ? `${l.name} (${l.code})` : l.name, hint: l.companyName }))}
           value={d.locationIds}
           onChange={(locationIds) => setD({ ...d, locationIds })}
           error={problems.locations}
           emptyText="No active locations in your scope."
+          add={
+            <AddHere
+              host={host}
+              kind="location"
+              onAdded={(item) => {
+                moreLocation(addedLocation(item));
+                setD((x) => ({ ...x, locationIds: [...x.locationIds, item.id] }));
+              }}
+            />
+          }
         />
       ) : null}
       {need.checklists ? (
@@ -115,11 +131,21 @@ export function RuleDialog({ rule, picks, onClose, onSaved }: RuleDialogProps) {
         ) : (
           <PickList
             legend="Checklists"
-            options={picks.checklists.map((c) => ({ id: c.id, label: c.name }))}
+            options={checklists.map((c) => ({ id: c.id, label: c.name }))}
             value={d.checklistIds}
             onChange={(checklistIds) => setD({ ...d, checklistIds })}
             error={problems.checklists}
             emptyText="No published checklists."
+            add={
+              <AddHere
+                host={host}
+                kind="checklist"
+                onAdded={(item) => {
+                  moreChecklist({ id: item.id, name: item.name });
+                  setD((x) => ({ ...x, checklistIds: [...x.checklistIds, item.id] }));
+                }}
+              />
+            }
           />
         )
       ) : null}

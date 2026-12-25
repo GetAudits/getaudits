@@ -23,6 +23,8 @@ export default defineConfig({
         "./AddPersonSeen": "./src/add/exposed/AddPersonSeen.ts",
         "./AddGroupAudit": "./src/add/exposed/AddGroupAudit.ts",
         "./AddDepartment": "./src/add/exposed/AddDepartment.ts",
+        "./AddTag": "./src/add/exposed/AddTag.ts",
+        "./AddCustomField": "./src/add/exposed/AddCustomField.ts",
       },
       manifest: true,
       shared: {
