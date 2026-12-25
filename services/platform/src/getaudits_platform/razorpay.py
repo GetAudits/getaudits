@@ -9,6 +9,8 @@ Only what billing needs, from Razorpay's API reference (research R13 lists the p
   `subscription.updated`. UPI and eMandate subscriptions cannot be updated (a 400).
 - `POST /v1/subscriptions/{id}/cancel` ends one.
 - `GET /v1/invoices/?subscription_id=...` lists a subscription's invoices.
+- `POST /v1/plans` makes a plan and `GET /v1/plans` lists them, newest first, a page at a time;
+  only `tools/razorpay_setup.py` uses these (022 FR-022-09).
 - Webhooks carry `X-Razorpay-Signature`, the hex HMAC SHA-256 of the raw body with the webhook
   secret, and `x-razorpay-event-id`, unique per event.
 
@@ -31,6 +33,7 @@ from typing import Any, Protocol
 
 API = "https://api.razorpay.com/v1"
 TIMEOUT_SECONDS = 20
+PAGE = 100
 
 
 class ProviderError(Exception):
@@ -114,6 +117,22 @@ class Razorpay:
             raise ProviderError(
                 0, "provider_unreachable", "The payment provider did not answer"
             ) from exc
+
+    def list_plans(self) -> list[dict[str, Any]]:
+        plans: list[dict[str, Any]] = []
+        while True:
+            query = urllib.parse.urlencode({"count": PAGE, "skip": len(plans)})
+            items = self._call("GET", f"/plans?{query}").get("items") or []
+            plans.extend(items)
+            if len(items) < PAGE:
+                return plans
+
+    def create_plan(
+        self, *, period: str, name: str, amount_paise: int, notes: dict[str, str]
+    ) -> dict[str, Any]:
+        item = {"name": name, "amount": amount_paise, "currency": "INR"}
+        body = {"period": period, "interval": 1, "item": item, "notes": notes}
+        return self._call("POST", "/plans", body)
 
     async def _run(
         self, method: str, path: str, body: dict[str, Any] | None = None
