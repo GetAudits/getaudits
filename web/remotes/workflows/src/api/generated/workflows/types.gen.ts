@@ -188,6 +188,46 @@ export type ApprovalPage = {
 };
 
 /**
+ * ChecklistUse
+ */
+export type ChecklistUse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * ChecklistUses
+ */
+export type ChecklistUses = {
+    /**
+     * Hidden
+     *
+     * How many more there are outside the caller's access
+     */
+    hidden: number;
+    /**
+     * Items
+     */
+    items: Array<ChecklistUse>;
+    /**
+     * Total
+     *
+     * How many the caller may see
+     */
+    total: number;
+};
+
+/**
  * Counts
  */
 export type Counts = {
@@ -785,6 +825,36 @@ export type SignatureUploadApiWorkflowsApprovalsApprovalIdSignaturePostResponses
 };
 
 export type SignatureUploadApiWorkflowsApprovalsApprovalIdSignaturePostResponse = SignatureUploadApiWorkflowsApprovalsApprovalIdSignaturePostResponses[keyof SignatureUploadApiWorkflowsApprovalsApprovalIdSignaturePostResponses];
+
+export type ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Checklist Id
+         */
+        checklist_id: string;
+    };
+    query?: never;
+    url: '/api/workflows/checklist-uses/{checklist_id}';
+};
+
+export type ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetError = ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetErrors[keyof ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetErrors];
+
+export type ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChecklistUses;
+};
+
+export type ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetResponse = ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetResponses[keyof ChecklistUsesApiWorkflowsChecklistUsesChecklistIdGetResponses];
 
 export type HealthApiWorkflowsHealthGetData = {
     body?: never;

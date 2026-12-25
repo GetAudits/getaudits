@@ -129,6 +129,46 @@ export type ChecklistPicks = {
 };
 
 /**
+ * ChecklistUse
+ */
+export type ChecklistUse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * ChecklistUses
+ */
+export type ChecklistUses = {
+    /**
+     * Hidden
+     *
+     * How many more there are outside the caller's access
+     */
+    hidden: number;
+    /**
+     * Items
+     */
+    items: Array<ChecklistUse>;
+    /**
+     * Total
+     *
+     * How many the caller may see
+     */
+    total: number;
+};
+
+/**
  * FilterOptionsOut
  *
  * Choices for the occurrence filters, from what the caller can see (FR-004-20).
@@ -1104,6 +1144,36 @@ export type ValidationError = {
      */
     type: string;
 };
+
+export type ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Checklist Id
+         */
+        checklist_id: string;
+    };
+    query?: never;
+    url: '/api/schedules/checklist-uses/{checklist_id}';
+};
+
+export type ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetError = ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetErrors[keyof ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetErrors];
+
+export type ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChecklistUses;
+};
+
+export type ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetResponse = ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetResponses[keyof ChecklistUsesApiSchedulesChecklistUsesChecklistIdGetResponses];
 
 export type HealthApiSchedulesHealthGetData = {
     body?: never;
