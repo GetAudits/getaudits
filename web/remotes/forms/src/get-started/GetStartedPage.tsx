@@ -12,6 +12,7 @@ import { listIndustries, type IndustryOut } from "../library/templatesApi";
 import { useLookups } from "../shared/useLookups";
 import { getGetStarted, putGetStarted, type GetStartedIn, type GetStartedOut, type SendDeps } from "./getStartedApi";
 import { LearnList } from "./learn";
+import { TrialWelcome } from "./TrialWelcome";
 import { BuildForm, TemplateRequestForm } from "./RequestForms";
 
 export type TabId = "template" | "scratch" | "build" | "request" | "learn";
@@ -106,6 +107,7 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
           </Button>
         }
       />
+      <TrialWelcome />
       <div className="ga-forms-choices" role="group" aria-label="Ways to get started">
         {CHOICES.map((c) => (
           <button

@@ -130,3 +130,5 @@ class MeBilling(ApiModel):
     read_only: bool
     # The banner text for this person, in the tenant's date format; null when there is none.
     notice: str | None = None
+    # On a free trial, or after one with no plan chosen (022 FR-022-04).
+    trial: bool = False

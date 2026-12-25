@@ -2780,6 +2780,11 @@
           "readOnly": {
             "title": "Readonly",
             "type": "boolean"
+          },
+          "trial": {
+            "default": false,
+            "title": "Trial",
+            "type": "boolean"
           }
         },
         "required": [
