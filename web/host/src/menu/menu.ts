@@ -7,7 +7,8 @@ import {
   type RemoteEntry,
   type RemotesManifest,
 } from "@getaudits/host-contract";
-import type { BreadcrumbItem, SidebarGroup, SidebarItem } from "@getaudits/ui-kit";
+import type { BreadcrumbItem, MenuArea, SidebarItem } from "@getaudits/ui-kit";
+import { ACCOUNT_PAGE, areaOf, pagesOf } from "./areas";
 
 /**
  * Whether the user may open a remote: their licence is in `requires.licences` and they hold one
@@ -44,10 +45,12 @@ export function buildMenu(
 ): SidebarItem[] {
   return manifest.remotes
     .filter((r) => remoteAllowed(r, entitlement, licence))
-    .map((r) => {
+    .flatMap((r) => {
       const children = (r.pages ?? [])
         .filter((p) => (p.ownerOnly ? owner : !p.anyAction?.length || p.anyAction.some((a) => can(entitlement, a))))
         .map((p) => ({ id: `${r.name}/${p.path}`, label: p.label, href: pageHref(r, p.path) }));
+      // Every page needs a permission the user lacks: nothing in this module to open.
+      if (r.pages?.length && !children.length) return [];
       return {
         id: r.name,
         label: r.label,
@@ -60,10 +63,11 @@ export function buildMenu(
 }
 
 /**
- * The menu id of the current page (017 plan A3): the listed page whose address is the longest
+ * The menu id of the current page (017 plan A3; `account` is the host's own page): the listed page whose address is the longest
  * prefix of the pathname, else the module, else nothing.
  */
 export function activePage(manifest: RemotesManifest, pathname: string): string | undefined {
+  if (pathname === ACCOUNT_PAGE.href) return ACCOUNT_PAGE.id;
   const remote = remoteForPath(manifest, pathname);
   if (!remote) return undefined;
   const rest = pathname.split("/").filter(Boolean).slice(1).join("/");
@@ -75,23 +79,16 @@ export function activePage(manifest: RemotesManifest, pathname: string): string 
   return best === undefined ? remote.name : `${remote.name}/${best}`;
 }
 
-/** The breadcrumb for the current menu id (017 FR-017-07): the module, then the page. */
-export function breadcrumbFor(items: SidebarItem[], activeId: string | undefined): BreadcrumbItem[] {
-  if (!activeId) return [];
-  for (const item of items) {
-    if (item.id === activeId) return [{ label: item.label }];
-    const page = item.children?.find((c) => c.id === activeId);
-    if (page) return [{ label: item.label, href: item.href }, { label: page.label }];
-  }
-  return [];
+/** The breadcrumb for the current page (023 FR-023-05): the area, then the page. */
+export function breadcrumbFor(areas: MenuArea[], activeId: string | undefined, pathname = ""): BreadcrumbItem[] {
+  const area = areaOf(areas, activeId);
+  if (!area) return [];
+  const page = pagesOf(area).find((p) => p.id === activeId);
+  if (!page) return [{ label: area.label }];
+  // Below a listed page (one checklist, one audit) its name leads back to it.
+  const below = pathname.startsWith(`${page.href}/`) && pathname !== `${page.href}/`;
+  return [{ label: area.label, href: area.href }, { label: page.label, ...(below ? { href: page.href } : {}) }];
 }
-
-/** Side menu groups in the order the menu shows them (014 FR-014-04). */
-export const MENU_GROUP_LIST: SidebarGroup[] = [
-  { id: "operate", label: "Operate" },
-  { id: "setup", label: "Set up" },
-  { id: "insights", label: "Insights" },
-];
 
 /** The remote that owns a pathname, by its first segment. */
 export function remoteForPath(manifest: RemotesManifest, pathname: string): RemoteEntry | undefined {

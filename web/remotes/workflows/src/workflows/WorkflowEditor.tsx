@@ -1,4 +1,4 @@
-import { Button, Checkbox, ErrorPanel, FormErrors, PageHeader, SelectField, Spinner, TagField, TextField, useToast, type FormError } from "@getaudits/ui-kit";
+import { Button, Checkbox, ErrorPanel, FormErrors, PageHeader, SelectField, SettingsSection, Spinner, TagField, TextField, useToast, type FormError } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useWorkflowsClient } from "../api/client";
@@ -160,10 +160,12 @@ function Editor({ root, existing, kind, picks }: { root: string; existing: Workf
         }}
       >
         <FormErrors errors={errors} />
+        <SettingsSection title="Workflow">
         <TextField id="workflow-name" label="Name" required value={d.name} error={problems.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
 
-        <h2 className="ga-workflows-editor__heading">Applies to</h2>
-        <p className="ga-picklist__hint">Choose nothing in a list to apply to all of them.</p>
+        </SettingsSection>
+
+        <SettingsSection title="Applies to" help="Choose nothing in a list to apply to all of them.">
         <PickList
           legend="Companies"
           options={asOptions(picks.companies)}
@@ -186,8 +188,9 @@ function Editor({ root, existing, kind, picks }: { root: string; existing: Workf
         <PickList legend="Departments" options={asOptions(picks.departments)} value={d.departmentIds} onChange={(departmentIds) => setD({ ...d, departmentIds })} emptyText="No departments." />
         <PickList legend="Submitted by people in roles" options={asOptions(picks.roles)} value={d.submitterRoleIds} onChange={(submitterRoleIds) => setD({ ...d, submitterRoleIds })} emptyText="No roles." />
 
-        <h2 className="ga-workflows-editor__heading">Conditions</h2>
-        <p className="ga-picklist__hint">Every condition you set must hold. With none set, every submission in scope needs approval.</p>
+        </SettingsSection>
+
+        <SettingsSection title="Conditions" help="Every condition you set must hold. With none set, every submission in scope needs approval.">
         {audit ? (
           <>
             <TextField
@@ -208,8 +211,9 @@ function Editor({ root, existing, kind, picks }: { root: string; existing: Workf
           </>
         )}
 
-        <h2 className="ga-workflows-editor__heading">Approval levels</h2>
-        <p className="ga-picklist__hint">Levels run in order. Nobody approves their own submission.</p>
+        </SettingsSection>
+
+        <SettingsSection title="Approval levels" help="Levels run in order. Nobody approves their own submission.">
         {d.levels.map((level, i) => (
           <LevelFields
             key={i}
@@ -231,11 +235,12 @@ function Editor({ root, existing, kind, picks }: { root: string; existing: Workf
         <Button disabled={d.levels.length >= MAX_LEVELS} onClick={() => setD({ ...d, levels: [...d.levels, emptyLevel()] })}>
           Add level
         </Button>
-        <div className="ga-workflows-editor__save">
+        </SettingsSection>
+        <div className="ga-save-bar">
           <Button type="submit" variant="primary" loading={saving}>
             Save workflow
           </Button>
-          <Link to={root}>Cancel</Link>
+          <Link className="ga-button ga-button--ghost" to={root}>Cancel</Link>
         </div>
       </form>
     </section>
@@ -288,7 +293,7 @@ export function WorkflowEditor({ root, workflowId, kind = "audit" }: WorkflowEdi
   }
   if (!picks || (workflowId && !existing)) return <Spinner label="Loading" />;
   if (existing?.status === "archived") {
-    return <ErrorPanel title="This workflow is archived" message="Restore it from Archived workflows before changing it." />;
+    return <ErrorPanel title="This workflow is archived" message="Restore it from the archived workflows before changing it." />;
   }
   return <Editor root={root} existing={existing} kind={existing?.kind ?? kind} picks={picks} />;
 }

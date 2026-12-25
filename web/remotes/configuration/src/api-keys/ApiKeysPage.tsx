@@ -6,7 +6,11 @@ import {
   DateTimeText,
   EmptyState,
   ErrorPanel,
+  FilterBar,
   PageHeader,
+  SearchBox,
+  Status,
+  Switch,
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
@@ -34,13 +38,23 @@ import { SecretDialog } from "./SecretDialog";
 const when = (value: string | null, fallback: string) =>
   value ? <DateTimeText value={value} timeZone={VIEWER_ZONE} /> : fallback;
 
+type View = "all" | "active" | "ended";
+const VIEWS: { value: View; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "active", label: "Active" },
+  { value: "ended", label: "Ended" },
+];
+
 const COLUMNS: Column<ApiKeyOut>[] = [
   {
     key: "name",
     header: "Name",
     render: (k) => (
       <>
-        {k.name} <code>{k.prefix}</code>
+        {k.name}
+        <span className="ga-sub">
+          <code>{k.prefix}</code>
+        </span>
       </>
     ),
   },
@@ -76,15 +90,16 @@ const COLUMNS: Column<ApiKeyOut>[] = [
   {
     key: "status",
     header: "Status",
-    render: (k) =>
-      k.previousSecretUntil && k.status === "active" ? (
+    render: (k) => (
         <>
-          {STATUS_LABEL[k.status]}, old secret works until{" "}
-          <DateTimeText value={k.previousSecretUntil} timeZone={VIEWER_ZONE} />
+          <Status tone={k.status === "active" ? "ok" : "quiet"}>{STATUS_LABEL[k.status]}</Status>
+          {k.previousSecretUntil && k.status === "active" ? (
+            <span className="ga-sub">
+              Old secret works until <DateTimeText value={k.previousSecretUntil} timeZone={VIEWER_ZONE} />
+            </span>
+          ) : null}
         </>
-      ) : (
-        STATUS_LABEL[k.status]
-      ),
+    ),
   },
 ];
 
@@ -105,6 +120,8 @@ export function ApiKeysPage() {
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);
   const [version, setVersion] = useState(0);
+  const [view, setView] = useState<View>("all");
+  const [text, setText] = useState("");
   const [creating, setCreating] = useState(false);
   const [shown, setShown] = useState<Shown | null>(null);
   const [rotating, setRotating] = useState<ApiKeyOut | null>(null);
@@ -143,6 +160,9 @@ export function ApiKeysPage() {
     return () => abort.abort();
   }, [client, version]);
 
+  const visible = (data?.items ?? []).filter(
+    (k) => (view === "all" || (k.status === "active") === (view === "active")) && k.name.toLowerCase().includes(text.trim().toLowerCase()),
+  );
   const limits = data?.limits;
   const active = data?.items.filter((k) => k.status === "active").length ?? 0;
   const full = limits ? active >= limits.maxActiveKeys : false;
@@ -165,46 +185,42 @@ export function ApiKeysPage() {
     <>
       <PageHeader
         title="API keys"
+        description="Let another system read or write your data. A key acts as itself, not as a person, and the activity log names it."
         actions={
-          canCreate ? (
-            <Button variant="primary" disabled={full} onClick={() => setCreating(true)}>
-              New API key
-            </Button>
-          ) : undefined
+          <>
+            <Link to={referencePath}>API reference</Link>
+            {canCreate ? (
+              <Button variant="primary" className="ga-button--add" disabled={full} onClick={() => setCreating(true)}>
+                Add API key
+              </Button>
+            ) : null}
+          </>
         }
+        more={[{ label: "Download OpenAPI document", onSelect: () => void download(), disabled: downloading }]}
       />
-      <p>
-        Keys let your other systems use the GetAudits public API. A key acts as itself, not as a person, and the
-        activity log names it.
-      </p>
-      <p>
-        <Link to={referencePath}>Read the API reference</Link>{" "}
-        <Button size="sm" onClick={() => void download()} disabled={downloading}>
-          Download OpenAPI document
-        </Button>
-      </p>
-      {limits ? (
-        <p>
-          Each key may make {limits.perSecond} requests a second, with bursts of {limits.burst}, and{" "}
-          {limits.perDay.toLocaleString("en-GB")} requests a day; above that the API answers 429.
-          {limits.bestEffort ? " These limits are applied on a best-effort basis." : ""} You can have{" "}
-          {limits.maxActiveKeys} active keys{full ? "; revoke one to make another" : ""}.
-        </p>
-      ) : null}
       {error ? (
         <ErrorPanel title="Could not load API keys" message={error.message} onRetry={reload} />
       ) : (
         <DataTable
           caption="API keys"
           columns={COLUMNS}
-          rows={data?.items ?? []}
+          rows={visible}
           getRowId={(k) => k.id}
           page={1}
-          size={Math.max(data?.items.length ?? 0, 1)}
-          total={data?.items.length ?? 0}
+          size={Math.max(visible.length, 1)}
+          total={visible.length}
           loading={loading}
           onChange={() => undefined}
-          emptyState={<EmptyState title="No API keys yet" description="Create a key to connect another system." />}
+          emptyState={data?.items.length ? <EmptyState title="No keys match" /> : <EmptyState title="No API keys yet" description="Create a key to connect another system." />}
+          filters={
+            <FilterBar
+              resultCount={data ? visible.length : undefined}
+              resultLabel={(n) => `${n} ${n === 1 ? "key" : "keys"}`}
+              search={<SearchBox label="Search keys" onSearch={setText} />}
+            >
+              <Switch label="Status" options={VIEWS} value={view} onChange={setView} />
+            </FilterBar>
+          }
           rowActions={(k) =>
             k.status === "active" ? (
               <>
@@ -223,6 +239,14 @@ export function ApiKeysPage() {
           }
         />
       )}
+      {limits ? (
+        <p className="ga-hint">
+          Each key may make {limits.perSecond} requests a second, with bursts of {limits.burst}, and{" "}
+          {limits.perDay.toLocaleString("en-GB")} requests a day; above that the API answers 429.
+          {limits.bestEffort ? " These limits are applied on a best-effort basis." : ""} You can have{" "}
+          {limits.maxActiveKeys} active keys{full ? "; revoke one to make another" : ""}.
+        </p>
+      ) : null}
       {creating ? (
         <ApiKeyFormDialog
           onClose={() => setCreating(false)}

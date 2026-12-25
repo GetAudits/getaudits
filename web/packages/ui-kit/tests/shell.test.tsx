@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { AppShell, Header, PageHeader, Sidebar, ThemeProvider, useTheme } from "../src";
+import { describe, expect, it, vi } from "vitest";
+import { AppShell, AreaMenu, Header, PageHeader, ThemeProvider, useTheme } from "../src";
 import { expectNoAxeViolations } from "./a11y";
 
-const items = [
-  { id: "configuration", label: "Configuration", href: "/configuration" },
-  { id: "audits", label: "Audits", href: "/audits" },
+const areas = [
+  { id: "setup", label: "Setup", icon: "settings", href: "/setup", sections: [{ pages: [{ id: "companies", label: "Companies", href: "/setup" }] }] },
+  { id: "audits", label: "Audits", icon: "clipboard", href: "/audits", sections: [] },
 ];
 
 function Shell() {
@@ -13,7 +13,7 @@ function Shell() {
     <ThemeProvider defaultTheme="light">
       <AppShell
         header={<Header title="GetAudits">right side</Header>}
-        sidebar={<Sidebar label="Main" items={items} activeId="configuration" />}
+        sidebar={<AreaMenu label="Main" areas={areas} activeArea="setup" activePage="companies" expanded />}
       >
         <PageHeader title="Companies" description="All companies" actions={<button>Add</button>} />
       </AppShell>
@@ -37,11 +37,21 @@ describe("AppShell", () => {
     expect(skip.getAttribute("href")).toBe("#ga-main");
   });
 
-  it("marks the active menu item", () => {
+  it("marks the active page and area", () => {
     render(<Shell />);
-    const active = screen.getByRole("link", { name: "Configuration" });
+    const active = screen.getByRole("link", { name: "Companies" });
     expect(active.getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Audits" }).getAttribute("aria-current")).toBeNull();
+  });
+
+  it("tells the sheet how tall the header is, so sticky parts stay below a wrapped one", () => {
+    let measure = () => {};
+    vi.stubGlobal("ResizeObserver", class { constructor(run: () => void) { measure = run; } observe() {} disconnect() {} });
+    const { container } = render(<AppShell header={<Header />} sidebar={null}>Page</AppShell>);
+    vi.spyOn(container.querySelector<HTMLElement>(".ga-header")!, "offsetHeight", "get").mockReturnValue(120);
+    measure();
+    expect(container.querySelector<HTMLElement>(".ga-shell__scroll")!.style.getPropertyValue("--ga-header-now")).toBe("120px");
+    vi.unstubAllGlobals();
   });
 
   it("has no axe violations", async () => {

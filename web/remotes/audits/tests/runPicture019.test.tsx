@@ -97,7 +97,7 @@ describe("Audit run question picture (019 T5)", () => {
     const { view } = setup();
     const img = await screen.findByRole("img", { name: "Is the sink clean?" });
     expect(img.getAttribute("src")).toBe(`${PICTURE_BASE}${WITH}.png`);
-    expect(screen.getAllByRole("img").length).toBe(1);
+    expect(document.querySelectorAll("img").length).toBe(1);
     await expectNoAxeViolations(view.container);
   });
 
@@ -117,7 +117,7 @@ describe("Audit run question picture (019 T5)", () => {
       json(404, { code: "not_found", message: "This question has no picture.", details: null }),
     );
     expect(await screen.findByText("Picture not available")).toBeTruthy();
-    expect(screen.queryByRole("img")).toBeNull();
+    expect(document.querySelector("img")).toBeNull();
   });
 
   it("shows the picture after a failed load is retried (hooks keep their order)", async () => {

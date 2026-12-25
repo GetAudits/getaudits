@@ -8,6 +8,7 @@ import {
   SearchBox,
   SelectField,
   Spinner,
+  Switch,
   TextField,
   type FormError,
 } from "@getaudits/ui-kit";
@@ -225,7 +226,7 @@ export function StartPage({ root }: StartPageProps) {
   if (loadError) {
     return (
       <>
-        <PageHeader title="Start a new audit" actions={<Link to={root}>Back to audits</Link>} />
+        <PageHeader title="Start a new audit" description="Choose where you are and which checklist you are using." />
         <ErrorPanel title="Could not load the start screen" message={loadError.message} code={loadError.code} onRetry={() => setReloadKey((k) => k + 1)} />
       </>
     );
@@ -273,31 +274,26 @@ export function StartPage({ root }: StartPageProps) {
     </fieldset>
   );
 
-  const modes: { key: Mode; label: string }[] = [
-    { key: "location", label: "Start with location" },
-    { key: "checklist", label: "Start with checklist" },
+  const modes: { value: Mode; label: string }[] = [
+    { value: "location", label: "Start with location" },
+    { value: "checklist", label: "Start with checklist" },
   ];
 
   return (
     <>
       <PageHeader
         title="Start a new audit"
+        description="Choose where you are and which checklist you are using."
         actions={
           <>
-            <Link to={`${root}start-group`}>Start a group audit</Link> <Link to={root}>Back to audits</Link>
+            <Link className="ga-button ga-button--secondary" to={`${root}start-group`}>Start a group audit</Link>
           </>
         }
       />
-      <div role="group" aria-label="Start mode" className="ga-audits-tabs">
-        {modes.map((m) => (
-          <button key={m.key} type="button" className="ga-audits-tabs__tab" aria-pressed={choices.mode === m.key} onClick={() => set({ mode: m.key })}>
-            {m.label}
-          </button>
-        ))}
-      </div>
+      <Switch label="Start mode" options={modes} value={choices.mode} onChange={(mode) => set({ mode })} />
       {choices.occurrenceId ? <p className="ga-audits-start__note">Starting from a scheduled audit. The audit will be linked to it.</p> : null}
       <form
-        className="ga-audits-start"
+        className="ga-audits-start ga-audits-start--split"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -306,6 +302,7 @@ export function StartPage({ root }: StartPageProps) {
       >
         {shown && problems.length ? <FormErrors errors={problems} /> : null}
         {startError ? <FormErrors title="Could not start the audit" errors={[{ message: startError.message }]} /> : null}
+        <div className="ga-audits-start__main">
         <SelectField
           label="Company"
           required
@@ -315,6 +312,8 @@ export function StartPage({ root }: StartPageProps) {
         />
         {choices.mode === "location" ? locationField : checklistField}
         {choices.mode === "location" ? checklistField : locationField}
+        </div>
+        <aside className="ga-audits-start__aside" aria-label="Setup details">
         <TextField
           label="Date"
           type="date"
@@ -365,6 +364,7 @@ export function StartPage({ root }: StartPageProps) {
             {starting ? "Starting" : "Start"}
           </Button>
         </div>
+        </aside>
       </form>
     </>
   );

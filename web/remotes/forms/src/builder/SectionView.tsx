@@ -1,4 +1,5 @@
-import { Button, ReorderList, TextArea, TextField } from "@getaudits/ui-kit";
+import { Button, TextArea, TextField } from "@getaudits/ui-kit";
+import { ReorderList } from "@getaudits/ui-parts/reorder";
 import { useId, useState, type FormEvent } from "react";
 import { TYPE_NAMES } from "../shared/ChecklistContent";
 import { RowMenu } from "../shared/RowMenu";

@@ -19,18 +19,14 @@ export async function signIn(page: Page, subject: string): Promise<void> {
   await expect(page.getByRole("combobox", { name: "Company" })).toBeVisible();
 }
 
-/** Picks a company in the host's switcher by the start of its name. */
-/**
- * Opens a page from the side menu (017): a module with several pages is a button that opens its
- * list; the page is a link in that list.
- */
-export async function openFromMenu(page: Page, module: string, pageLabel: string): Promise<void> {
+/** Opens a page from the menu (023): the area opens its first page and lists the others beside it. */
+export async function openFromMenu(page: Page, area: string, pageLabel: string): Promise<void> {
   const menu = page.getByRole("navigation", { name: "Main" });
-  const button = menu.getByRole("button", { name: module, exact: true });
-  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
-  await menu.getByRole("list", { name: module }).getByRole("link", { name: pageLabel, exact: true }).click();
+  await menu.getByRole("link", { name: area, exact: true }).click();
+  await menu.getByRole("link", { name: pageLabel, exact: true }).click();
 }
 
+/** Picks a company in the host's switcher by the start of its name. */
 export async function selectCompany(page: Page, name: string): Promise<void> {
   const switcher = page.getByRole("combobox", { name: "Company" });
   const value = await switcher.locator("option", { hasText: name }).getAttribute("value");

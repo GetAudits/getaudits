@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { EmptyState, ErrorPanel, SelectField, Spinner, useToast } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, Spinner, Switch, useToast } from "@getaudits/ui-kit";
 import { useState } from "react";
 import { analyticsFetch } from "../api/client";
 import { ApiFailure } from "../api/errors";
@@ -7,8 +7,11 @@ import type { SummaryFigures, SummaryOut } from "../api/generated/analytics/type
 import { useFilters } from "../filters/useFilters";
 import { AnalyticsPage } from "../shared/AnalyticsPage";
 import { saveCsv } from "../shared/download";
-import { num } from "../shared/format";
+import { num, pct } from "../shared/format";
+import { Meter } from "../shared/Meter";
 import { useChoiceParam } from "../shared/pageParams";
+import { ScoreSplit, ScoreSplitKey } from "../shared/ScoreSplit";
+import { Stat } from "../shared/Stat";
 import { useResource } from "../shared/useResource";
 
 const GROUPS = ["location", "company", "checklist"] as const;
@@ -19,13 +22,15 @@ function Cells({ f, showInProgress }: { f: SummaryFigures; showInProgress: boole
     <>
       <td className="an-num">{f.completed}</td>
       {showInProgress ? <td className="an-num">{num(f.inProgress)}</td> : null}
-      <td className="an-num">{num(f.averageScore)}</td>
-      <td className="an-num">{num(f.lowestScore)}</td>
-      <td className="an-num">{num(f.highestScore)}</td>
+      <td>
+        <Meter value={f.averageScore} low={(f.averageScore ?? 100) < 70} />
+      </td>
+      <td className="an-num">{pct(f.lowestScore)}</td>
+      <td className="an-num">{pct(f.highestScore)}</td>
       <td className="an-num">{f.failedAnswers}</td>
-      <td className="an-num">{f.above90}</td>
-      <td className="an-num">{f.from70To89}</td>
-      <td className="an-num">{f.below70}</td>
+      <td>
+        <ScoreSplit high={f.above90} mid={f.from70To89} low={f.below70} />
+      </td>
     </>
   );
 }
@@ -58,15 +63,23 @@ export function SummaryPage() {
     <AnalyticsPage
       title="Summary"
       description="Audits completed and scores, grouped the way you choose."
-      more={[{ label: exporting ? "Exporting CSV" : "Export CSV", onSelect: () => void exportCsv(), disabled: exporting || !d || d.items.length === 0 }]}
+      actions={
+        <Button onClick={() => void exportCsv()} loading={exporting} disabled={exporting || !d || d.items.length === 0}>
+          Export CSV
+        </Button>
+      }
     >
-      <div className="an-toolbar">
-        <SelectField
-          label="Group by"
-          value={groupBy}
-          options={GROUPS.map((g) => ({ value: g, label: GROUP_LABELS[g] }))}
-          onChange={(e) => setGroupBy(e.target.value as (typeof GROUPS)[number])}
-        />
+      {d && d.items.length ? (
+        <div className="an-stats">
+          <Stat label="Average score" value={pct(d.total.averageScore)} score={d.total.averageScore ?? null} />
+          <Stat label="Audits completed" value={d.total.completed} />
+          <Stat label="Failed answers" value={d.total.failedAnswers} />
+          <Stat label="Lowest score" value={pct(d.total.lowestScore)} />
+        </div>
+      ) : null}
+      <div className="an-toolbar an-toolbar--split">
+        <Switch label="Group by" options={GROUPS.map((g) => ({ value: g, label: `By ${GROUP_LABELS[g].toLowerCase()}` }))} value={groupBy} onChange={setGroupBy} />
+        {d && d.items.length ? <ScoreSplitKey /> : null}
       </div>
       {result.status === "error" && !d ? (
         <ErrorPanel title="The summary could not be loaded" message={result.message} onRetry={result.reload} />
@@ -83,13 +96,11 @@ export function SummaryPage() {
                 <th scope="col">{GROUP_LABELS[groupBy]}</th>
                 <th scope="col" className="an-num">Audits completed</th>
                 {showInProgress ? <th scope="col" className="an-num">In progress</th> : null}
-                <th scope="col" className="an-num">Average score</th>
+                <th scope="col">Average score</th>
                 <th scope="col" className="an-num">Lowest score</th>
                 <th scope="col" className="an-num">Highest score</th>
                 <th scope="col" className="an-num">Failed answers</th>
-                <th scope="col" className="an-num">90% and above</th>
-                <th scope="col" className="an-num">70% to 89%</th>
-                <th scope="col" className="an-num">Below 70%</th>
+                <th scope="col">Audits by score</th>
               </tr>
             </thead>
             <tbody>

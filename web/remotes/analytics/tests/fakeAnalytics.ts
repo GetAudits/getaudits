@@ -7,15 +7,15 @@ export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 export const PANELS = [
-  "start",
-  "my_upcoming",
-  "my_actions",
-  "audits_summary",
-  "score_summary",
   "score_trend",
-  "checklist_scores",
   "locations_attention",
+  "my_actions",
+  "my_upcoming",
   "top_failures",
+  "checklist_scores",
+  "score_summary",
+  "audits_summary",
+  "start",
 ];
 
 export function homeModel(over: Record<string, unknown> = {}) {

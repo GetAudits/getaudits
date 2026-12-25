@@ -36,6 +36,10 @@ const MENU_PATHS: Record<string, string> = {
   report: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7",
   sparkle: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  // The areas of the menu (023).
+  today: "M4 6h16M4 12h10M4 18h6",
+  flag: "M5 21V4h13l-3 4.5 3 4.5H5",
+  list: "M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1",
   menu: "M4 6h16M4 12h16M4 18h16",
   "panel-left": "M3 4h18v16H3zM9 4v16",
   // The header's Go to, drawn as a search field (016 T2).

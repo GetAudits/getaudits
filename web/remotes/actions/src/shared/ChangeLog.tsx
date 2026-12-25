@@ -77,6 +77,7 @@ export function ChangeLog({ caption, load, nameOf }: ChangeLogProps) {
   if (error) return <ErrorPanel title="Could not load the change log" message={error.message} code={error.code} onRetry={reload} />;
   return (
     <DataTable
+      views={false}
       caption={caption}
       columns={columns}
       rows={data?.items ?? []}

@@ -153,15 +153,15 @@ describe("People seen (FR-009-25)", () => {
 
     await user.type(screen.getByRole("searchbox", { name: "Search people" }), "ben");
     await waitFor(() => expect(audits.calls.at(-1)?.query.get("search")).toBe("ben"));
-    await user.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await waitFor(() => expect(audits.calls.at(-1)?.query.get("status")).toBe("archived"));
   });
 
   it("adds a person at specific locations and asks for a name first", async () => {
     const { audits, user } = setup(PeopleSeenPage);
     await screen.findByText("Ana Diaz");
-    await user.click(screen.getByRole("button", { name: "New person" }));
-    const dialog = await screen.findByRole("dialog", { name: "New person seen" });
+    await user.click(screen.getByRole("button", { name: "Add person" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add person seen" });
     await user.click(within(dialog).getByRole("button", { name: "Add person" }));
     expect(await within(dialog).findByText("Enter a name")).toBeTruthy();
     expect(await axe(dialog)).toHaveNoViolations();
@@ -185,19 +185,21 @@ describe("People seen (FR-009-25)", () => {
   it("edits, archives after confirming, and restores", async () => {
     const { audits, user } = setup(PeopleSeenPage);
     await screen.findByText("Ben Ross");
+    await user.click(await screen.findByRole("button", { name: "Actions for Ben Ross" }));
     await user.click(screen.getByRole("button", { name: "Edit Ben Ross" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Ben Ross" });
     await user.type(within(dialog).getByRole("textbox", { name: /Role/ }), "Porter");
     await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(lastBody(audits, "PUT", `/api/audits/people-seen/${hex(2)}`)).toMatchObject({ role: "Porter" }));
 
+    await user.click(await screen.findByRole("button", { name: "Actions for Ben Ross" }));
     await user.click(await screen.findByRole("button", { name: "Archive Ben Ross" }));
     const confirm = await screen.findByRole("dialog", { name: "Archive person?" });
     await user.click(within(confirm).getByRole("button", { name: "Archive" }));
     await waitFor(() =>
       expect(audits.calls.some((c) => c.method === "POST" && c.path === `/api/audits/people-seen/${hex(2)}/archive`)).toBe(true),
     );
-    await user.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await user.click(await screen.findByRole("button", { name: "Restore Old Hand" }));
     await waitFor(() =>
       expect(audits.calls.some((c) => c.path === `/api/audits/people-seen/${hex(3)}/restore`)).toBe(true),
@@ -207,9 +209,10 @@ describe("People seen (FR-009-25)", () => {
   it("offers no changes to a user who can only view", async () => {
     setup(PeopleSeenPage, { "feat:people_seen": ["person_seen:portal:view"] });
     await screen.findByText("Ana Diaz");
-    expect(screen.queryByRole("button", { name: "New person" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add person" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit Ana Diaz" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Archive Ana Diaz" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Actions for Ana Diaz" })).toBeNull();
   });
 });
 
@@ -227,8 +230,8 @@ describe("Group audits (FR-009-27)", () => {
   it("creates a group of published checklists in the chosen order", async () => {
     const { audits, user } = setup(GroupAuditsPage);
     await screen.findByText("Morning round");
-    await user.click(screen.getByRole("button", { name: "New group audit" }));
-    const dialog = await screen.findByRole("dialog", { name: "New group audit" });
+    await user.click(screen.getByRole("button", { name: "Add group audit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add group audit" });
     await within(dialog).findByRole("button", { name: "Add Opening checks" });
     // Only published checklists that are available for audits are offered.
     expect(within(dialog).queryByRole("button", { name: "Add Draft only" })).toBeNull();
@@ -255,8 +258,8 @@ describe("Group audits (FR-009-27)", () => {
   it("keeps focus in the checklist list after Add and Remove (CodeAnt on #419)", async () => {
     const { user } = setup(GroupAuditsPage);
     await screen.findByText("Morning round");
-    await user.click(screen.getByRole("button", { name: "New group audit" }));
-    const dialog = await screen.findByRole("dialog", { name: "New group audit" });
+    await user.click(screen.getByRole("button", { name: "Add group audit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add group audit" });
     await user.click(await within(dialog).findByRole("button", { name: "Add Opening checks" }));
     await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toMatch(/^Add /));
     await user.click(within(dialog).getByRole("button", { name: "Add Fire safety" }));
@@ -269,6 +272,7 @@ describe("Group audits (FR-009-27)", () => {
   it("shows a taken name and a checklist the server refuses on the right field", async () => {
     const { audits, user } = setup(GroupAuditsPage);
     await screen.findByText("Morning round");
+    await user.click(await screen.findByRole("button", { name: "Actions for Morning round" }));
     await user.click(screen.getByRole("button", { name: "Edit Morning round" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Morning round" });
     expect(within(dialog).getByText(/Closing checks \(no longer available for audits\)/)).toBeTruthy();
@@ -299,12 +303,13 @@ describe("Group audits (FR-009-27)", () => {
 
   it("archives a group after confirming and restores an archived one", async () => {
     const { audits, user } = setup(GroupAuditsPage);
+    await user.click(await screen.findByRole("button", { name: "Actions for Morning round" }));
     await user.click(await screen.findByRole("button", { name: "Archive Morning round" }));
     const confirm = await screen.findByRole("dialog", { name: "Archive group audit?" });
     expect(confirm.textContent).toContain("can no longer be started");
     await user.click(within(confirm).getByRole("button", { name: "Archive" }));
     await waitFor(() => expect(audits.calls.some((c) => c.path === `/api/audits/group-audits/${hex(10)}/archive`)).toBe(true));
-    await user.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await user.click(await screen.findByRole("button", { name: "Restore Retired round" }));
     await waitFor(() => expect(audits.calls.some((c) => c.path === `/api/audits/group-audits/${hex(11)}/restore`)).toBe(true));
   });

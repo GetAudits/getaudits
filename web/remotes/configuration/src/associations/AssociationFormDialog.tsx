@@ -120,7 +120,7 @@ export function AssociationFormDialog({ association, onClose, onSave }: Props) {
   return (
     <Dialog
       open
-      title={association ? `Edit ${association.name}` : "New association"}
+      title={association ? `Edit ${association.name}` : "Add association"}
       onClose={onClose}
       dismissDisabled={saving}
       size="lg"

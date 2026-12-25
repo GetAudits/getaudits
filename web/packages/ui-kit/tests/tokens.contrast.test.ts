@@ -15,6 +15,10 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--ga-color-on-danger", "--ga-color-danger"],
   ["--ga-color-danger-text", "--ga-color-bg"],
   ["--ga-color-success-text", "--ga-color-bg"],
+  ["--ga-color-success-text", "--ga-color-success-bg"],
+  ["--ga-color-wait-text", "--ga-color-wait-bg"],
+  ["--ga-color-danger-text", "--ga-color-danger-bg"],
+  ["--ga-color-accent-text", "--ga-color-selected-bg"],
   // 017 T2: the menu is navy in both themes, with its own text colours.
   ["--ga-color-sidebar-text", "--ga-color-sidebar-bg"],
   ["--ga-color-sidebar-text", "--ga-color-sidebar-hover"],
@@ -33,6 +37,13 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--ga-color-text-muted", "--ga-color-surface-raised"],
   ["--ga-color-link", "--ga-color-surface"],
 ];
+// 023: the page column on the ground, the chosen area, and the marks of the audit strip.
+TEXT_PAIRS.push(
+  ["--ga-color-text", "--ga-color-ground"],
+  ["--ga-color-text-muted", "--ga-color-ground"],
+  ["--ga-color-rail-active-text", "--ga-color-rail-active-bg"],
+  ["--ga-color-on-primary", "--ga-color-primary-hover"],
+);
 // Non-text parts (focus ring, borders of inputs, the brass marks) need 3:1 (WCAG 1.4.11).
 const UI_PAIRS: Array<[string, string]> = [
   ["--ga-color-focus", "--ga-color-bg"],
@@ -41,8 +52,15 @@ const UI_PAIRS: Array<[string, string]> = [
   ["--ga-color-border-strong", "--ga-color-surface"],
   ["--ga-color-accent", "--ga-color-bg"],
   ["--ga-color-accent", "--ga-color-surface"],
+  ["--ga-color-mark", "--ga-color-bg"],
+  ["--ga-color-mark-fail", "--ga-color-bg"],
+  ["--ga-color-mark-na", "--ga-color-bg"],
+  ["--ga-color-mark-na", "--ga-color-surface"],
+  ["--ga-color-mark-na", "--ga-color-surface-raised"],
   ["--ga-color-sidebar-accent", "--ga-color-sidebar-active-bg"],
   ["--ga-color-sidebar-accent", "--ga-color-sidebar-bg"],
+  ["--ga-color-sidebar-mark", "--ga-color-sidebar-bg"],
+  ["--ga-color-sidebar-mark-fail", "--ga-color-sidebar-bg"],
 ];
 
 describe("contrast helpers", () => {
@@ -116,8 +134,8 @@ describe("design language tokens", () => {
     }
   });
 
-  it("names the display serif and the interface sans", () => {
-    expect(css).toMatch(/--ga-font-family:\s*"Inter Variable"/);
-    expect(css).toMatch(/--ga-font-family-display:\s*"Newsreader Variable"/);
+  it("names one family for reading and for titles, titles set wide (023)", () => {
+    expect(css).toMatch(/--ga-font-family:\s*"Archivo Variable"/);
+    expect(css).toMatch(/--ga-font-family-display:\s*"Archivo Variable"/);
   });
 });

@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { cx } from "../util";
 
 export type TreeNode = {
   id: string;
@@ -39,7 +38,9 @@ export function TreeView({ label, nodes, selectedId, onSelect, defaultExpanded }
   const [focusId, setFocusId] = useState<string | null>(null);
   const refs = useRef(new Map<string, HTMLLIElement>());
   const visible = useMemo(() => flatten(nodes, expanded), [nodes, expanded]);
-  const active = focusId ?? selectedId ?? visible[0]?.node.id ?? null;
+  // Only a node in sight can hold the tree's tab stop; an archived or hidden one gives way.
+  const inSight = (id: string | null | undefined) => (visible.some((v) => v.node.id === id) ? id : undefined);
+  const active = inSight(focusId) ?? inSight(selectedId) ?? visible[0]?.node.id ?? null;
 
   function focus(id: string | undefined) {
     if (!id) return;
@@ -101,7 +102,7 @@ export function TreeView({ label, nodes, selectedId, onSelect, defaultExpanded }
             aria-expanded={hasChildren ? expanded.has(item.node.id) : undefined}
             aria-selected={item.node.id === selectedId}
             tabIndex={item.node.id === active ? 0 : -1}
-            className={cx("ga-tree__item", item.node.id === selectedId && "ga-tree__item--selected")}
+            className={item.node.id === selectedId ? "ga-tree__item ga-tree__item--selected" : "ga-tree__item"}
             style={{ paddingInlineStart: `calc(${item.level - 1} * var(--ga-space-4))` }}
             onKeyDown={(event) => onKeyDown(event, item, index)}
             onFocus={() => setFocusId(item.node.id)}

@@ -1,6 +1,6 @@
 import { PageHeader, type PageAction } from "@getaudits/ui-kit";
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { FilterPanel } from "../filters/FilterPanel";
 
@@ -20,16 +20,21 @@ export function filterSearch(search: string): string {
 /**
  * Keeps the analytics filters between pages now that the side menu, not a page bar, moves
  * between them (017 FR-017-09): filters in the address are remembered for the session, and a
- * page opened without any gets the last ones back, still in the address (FR-007-02).
+ * page opened without any gets the last ones back, still in the address (FR-007-02). Filters
+ * cleared while the page is open are forgotten, so Clear all stays cleared (023).
  */
 export function useKeptFilters(): void {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  const opened = useRef<string | null>(null);
   useEffect(() => {
     const kept = filterSearch(search);
+    const cleared = !kept && opened.current === pathname;
+    opened.current = pathname;
     let saved: string | null = null;
     try {
       if (kept) sessionStorage.setItem(FILTERS_KEY, kept);
+      else if (cleared) sessionStorage.removeItem(FILTERS_KEY);
       else saved = sessionStorage.getItem(FILTERS_KEY);
     } catch {
       return; // storage blocked: pages still work with their default filters

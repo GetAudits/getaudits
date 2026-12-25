@@ -194,3 +194,13 @@ export function localParts(iso: string, timeZone: string): { date: string; time:
   const time = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
   return { date, time };
 }
+
+/** One schedule's own dates, for its page. */
+export function scheduleDates(
+  client: SchedulesClient,
+  scheduleId: string,
+  query: { page: number; size: number; from: string; to: string },
+  signal: AbortSignal,
+): Promise<OccurrencePage> {
+  return unwrap(listOccurrencesApiSchedulesOccurrencesGet({ client, signal, query: { ...query, scheduleId, sort: "date", direction: "asc" } }));
+}

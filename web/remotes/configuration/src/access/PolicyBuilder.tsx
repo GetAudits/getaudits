@@ -6,12 +6,12 @@ import {
   FormErrors,
   SelectField,
   Spinner,
-  Stepper,
   TagField,
   TextArea,
   TextField,
   type FormError,
 } from "@getaudits/ui-kit";
+import { Stepper } from "@getaudits/ui-parts/stepper";
 import { Fragment, useCallback, useEffect, useId, useMemo, useState } from "react";
 import {
   ChecklistSelection,
@@ -231,7 +231,7 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
   return (
     <Dialog
       open
-      title={policy ? `Edit ${policy.name}` : "New permission set"}
+      title={policy ? `Edit ${policy.name}` : "Add permission set"}
       onClose={onClose}
       dismissDisabled={saving}
       size="lg"

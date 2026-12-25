@@ -40,15 +40,18 @@ test("a saved date format shows on every date, and the change is in the audit tr
   // 014: each filter is a button that opens its field.
   await filters.getByRole("button", { name: /^Module(:|$)/ }).click();
   await filters.getByRole("combobox", { name: "Module" }).selectOption({ label: "Configuration" });
+  await filters.getByRole("button", { name: /^More filters/ }).click();
   await filters.getByRole("button", { name: /^Record type(:|$)/ }).click();
-  await filters.getByRole("combobox", { name: "Record type" }).selectOption({ label: "Governance" });
+  await page.getByRole("combobox", { name: "Record type" }).selectOption({ label: "Governance" });
+  // The first Done closes the field, the last one the side panel.
+  await page.getByRole("button", { name: "Done" }).last().click();
   const table = page.getByRole("table", { name: "Audit trail" });
   // The platform writes its own trail row in the same transaction; no event delay here.
   const row = table.getByRole("row").filter({ hasText: "Update" }).first();
   await expect(row).toBeVisible(SLOW);
   await expect(row).toContainText("Configuration");
   await expect(row).toContainText(/date format/i);
-  await expect(row.getByRole("cell").first()).toHaveText(/^\d{4}-\d{2}-\d{2}, \d{2}:\d{2}/);
+  await expect(row.locator('td[data-label="When"]')).toHaveText(/^\d{4}-\d{2}-\d{2}, \d{2}:\d{2}/);
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export CSV" }).click();

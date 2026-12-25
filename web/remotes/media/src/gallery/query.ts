@@ -2,7 +2,6 @@ import type { ListItemsApiMediaItemsGetData } from "../api/generated/media";
 
 export type Tab = "all" | "photo" | "video" | "document";
 export type Sort = "newest" | "oldest";
-export type View = "cards" | "list";
 export type ThumbSize = "small" | "medium" | "large";
 
 /** The gallery's filters as the person set them; empty strings mean "any". */

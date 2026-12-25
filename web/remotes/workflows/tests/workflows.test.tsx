@@ -64,19 +64,28 @@ describe("workflows list (FR-009-01)", () => {
     expect(row.textContent).toContain("Score below 80");
     expect(row.textContent).toContain("2");
     await expectNoAxeViolations(view.container);
-    await user.click(screen.getByRole("tab", { name: "Action workflows" }));
+    await user.click(screen.getByRole("button", { name: "Actions" }));
     expect((await screen.findByRole("table", { name: "Action workflows" })).textContent).toContain("Priority High");
     expect(fake.calls.some((c) => c.path === "/api/workflows/workflows" && c.query.get("kind") === "action")).toBe(true);
   });
 
   it("archives after asking, then the workflow leaves the active list", async () => {
     const { user } = setup(<App />);
+    await user.click(await screen.findByRole("button", { name: "Actions for Workflow 1" }));
     await user.click(await screen.findByRole("button", { name: "Archive Workflow 1" }));
     const dialog = await screen.findByRole("dialog", { name: "Archive Workflow 1?" });
     expect(dialog.textContent).toContain("Approvals already pending carry on");
     await user.click(within(dialog).getByRole("button", { name: "Archive" }));
     expect(await screen.findByText("Workflow 1 archived")).toBeTruthy();
-    expect(await screen.findByText("No audit workflows yet.")).toBeTruthy();
+    expect(await screen.findByText("No audit workflows yet")).toBeTruthy();
+  });
+
+  it("switches to the archived workflows, which cannot be changed", async () => {
+    const { user } = setup(<App />, { workflows: [workflow(1), workflow(2, { status: "archived" })] });
+    await screen.findByRole("link", { name: "Workflow 1" });
+    await user.click(screen.getByRole("button", { name: "Archived" }));
+    expect(await screen.findByRole("button", { name: "Restore Workflow 2" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Workflow 2" })).toBeNull();
   });
 
   it("restores from Archived workflows", async () => {
@@ -89,7 +98,7 @@ describe("workflows list (FR-009-01)", () => {
   it("hides set up from someone who only decides approvals", async () => {
     setup(<App />, { features: { "feat:approvals": ["approval:portal:view", "approval:portal:edit"] } });
     expect(await screen.findByRole("heading", { name: "Pending approvals" })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Workflows" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Approval workflows" })).toBeNull();
   });
 });
 

@@ -146,11 +146,8 @@ describe("Pagination", () => {
     await user.click(screen.getByRole("button", { name: "Last" }));
     expect(onChange).toHaveBeenCalledWith(3, 20);
     rerender(<Pagination page={1} size={20} total={0} onChange={onChange} />);
-    expect(screen.getByText("No results")).toBeTruthy();
-    // With nothing to page through there is no "Page 0 of 0", no page buttons and no size (014 T4).
-    expect(screen.queryByText(/Page 0/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
-    expect(screen.queryByLabelText("Rows per page")).toBeNull();
+    // With nothing to page through there are no paging controls at all (014 T4, 023).
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 });
 

@@ -30,6 +30,7 @@ getaudits/ (this repository)
     host/                 shell app
     remotes/<module>/     one per module
     packages/ui-kit/      shared UI kit
+    packages/ui-parts/    charts, stepper and other larger parts, bundled by the remotes that use them
   services/<module>/      Python microservices, created per feature
   deploy/terraform/       AWS infrastructure as code (Terraform)
   deploy/lambdas/         Cognito trigger code
@@ -140,7 +141,7 @@ Plans and applies go through `cd/tf-dev.sh` with the dev account's profile; it p
 
 ## Forms module
 
-Feature 003 builds Forms: the `forms` remote (`web/remotes/forms`) and the forms service (`services/forms`, schema `forms`). Screens: the Template builder library (My forms and Archived forms, as cards or a list, with bulk actions), Checklists, and the builder itself (pages, sections, ten question types, answer presets, favourites, conditions, scoring, bulk edit, autosave, publish with checks, version history, discard, unpublish and a phone preview). A checklist has one editable draft and frozen published versions; audits always use a published version.
+Feature 003 builds Forms: the `forms` remote (`web/remotes/forms`) and the forms service (`services/forms`, schema `forms`). Screens: the Checklist builder library (My checklists and Archived checklists, as cards or a list, with bulk actions), Checklists, and the builder itself (pages, sections, ten question types, answer presets, favourites, conditions, scoring, bulk edit, autosave, publish with checks, version history, discard, unpublish and a phone preview). A checklist has one editable draft and frozen published versions; audits always use a published version.
 
 The forms service does not read the platform's tables. It learns who may do what from an access grant (ADR-005): the host asks the platform for one (`GET /api/platform/me/access-grant?service=forms`), keeps it for its five minutes and sends it as `X-Access-Grant` on every `/api/forms/*` call; remotes never see it. The service checks the Cognito token as usual, then the grant's signature, audience, expiry and that it belongs to the same person and tenant, and takes the checklist actions and scope from it. Settings:
 
@@ -352,11 +353,11 @@ Where it lives:
 
 - `web/packages/ui-kit/src/tokens.css`: every colour, font, size, space, radius, shadow and motion value, for both themes. The brand colours (vibrant blue and navy, with dark slate and white) are set here; when the exact brand hex values are known, change them here and nowhere else. `tests/tokens.contrast.test.ts` fails any text or control colour pair below WCAG AA.
 - `web/packages/ui-kit/src/kit.css`: the components, using tokens only (a test rejects raw colours and raw durations).
-- Kit parts every remote uses: `Tabs` (the only tab list; a test fails on any other `role="tablist"`), the filter toolbar (`FilterBar` with search, `FilterButton`, `FilterSelect`, chips, "Clear all" and "More filters"), `Instrument` (every score), `Skeleton` (loading), `DataTable` and `Pagination`.
-- The host: the grouped navy side menu (Operate, Set up, Insights, then More; each remote's `remote.json` sets `group`, `icon` and its `pages`, so a module opens to the pages the user may see, with the current page marked and a breadcrumb above every screen; remotes draw no page bars, 017), the Ctrl+K "Go to" palette, and the "Display" menu (theme: light, dark or match device; density: comfortable or compact), remembered per user on the device.
-- Fonts: Inter for text and Newsreader for titles, served by the host (budget `fonts`, 110 KB).
+- Kit parts every remote uses: `Tabs` (the only tab list; a test fails on any other `role="tablist"`), the filter toolbar (`FilterBar` with search, `FilterButton`, `FilterSelect`, chips, "Clear all" and "More filters"), `Score` and `AuditStrip` (one audit, one mark per question), `ScoreBar` (a score over many audits), `Skeleton` (loading), `DataTable` and `Pagination`.
+- The host: the six-area menu (023): Today, Audits, Actions, Checklists, Insights and Setup in a navy rail, each area's pages in a column beside it, and the areas as a bottom bar on a phone. `web/host/src/menu/areas.ts` says which area each page is in; each remote's `remote.json` still lists its `pages`, and a page no area names falls back by the remote's `group`. A breadcrumb sits above every screen; remotes draw no page bars. The Ctrl+K "Go to" palette, and the "Display" menu (theme: light, dark or match device; density: comfortable or compact), remembered per user on the device.
+- Font: Archivo for everything, set wide for titles and large figures, served by the host (budget `fonts`, 110 KB).
 - The Brief (015): a user who may open analytics lands on `/analytics/brief` (host `HomePage`), which shows what needs them (their actions, audits to finish, audits due) and the position over the last 30 days, from `GET /analytics/v1/brief`; drafts come from the audits internal operation `my_drafts`. Spec: [015 The Brief and the Statement](specs/features/015-brief-and-statement/spec.md).
-- The report PDF (015, "the Statement"): `services/reports/src/getaudits_reports/pdf.py` uses the same brand colours with built-in Helvetica, a navy title band, a score ring, "Submitted and recorded" (never certified) and "Page N of M".
+- The report PDF (015, "the Statement"): `services/reports/src/getaudits_reports/pdf.py` uses the same brand colours with built-in Helvetica, a navy title band, the score with its audit strip, "Submitted and recorded" (never certified) and "Page N of M".
 
 Rules when you build a screen:
 
@@ -420,3 +421,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 020 | [Sign-in page: brand panel beside the form](specs/features/020-sign-in-page/spec.md) | Done | Approved by merge | 009, 013, 014 |
 | 021 | [Sign up for a 14-day free trial](specs/features/021-sign-up-trial/spec.md) | In progress | Approved by merge | 009, 013, 020 |
 | 022 | [From trial to paid: plans in rupees, onboarding and payment](specs/features/022-trial-to-paid/spec.md) | In progress | Approved by merge | 008, 009, 021 |
+| 023 | [Six-area design: new menu, new look, audit strip](specs/features/023-six-area-design/spec.md) | In progress | Approved by merge | 014 to 020 |

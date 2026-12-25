@@ -49,9 +49,9 @@ function OccurrencesRoute({ root }: { root: string }) {
       <OccurrencesPage
         actions={
           <>
-            {canCreate ? <Link to={`${root}new`}>New schedule</Link> : null}
             {canCreate ? <Link to={`${root}import`}>Import schedules</Link> : null}
             <Link to={`${root}archived`}>Archived schedules</Link>
+            {canCreate ? <Link className="ga-button ga-button--primary ga-button--add" to={`${root}new`}>New schedule</Link> : null}
           </>
         }
         rowActions={(occurrence, reload) => (

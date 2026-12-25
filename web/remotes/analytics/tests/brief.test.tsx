@@ -69,7 +69,7 @@ describe("the Brief", () => {
     expect(position.textContent).toContain("+2.5 points on the 30 days before");
     expect(position.textContent).toContain("10 audits completed");
     expect(position.textContent).toContain("North needs attention, at 60%");
-    expect(within(position).getByRole("link", { name: "Open analytics" }).getAttribute("href")).toBe("/analytics/");
+    expect(within(position).getByRole("link", { name: "Open Insights" }).getAttribute("href")).toBe("/analytics/");
   });
 
   it("links to the full list when there are more than shown", async () => {
@@ -121,7 +121,7 @@ describe("composed Brief (016 T5)", () => {
     expect((await tile("Your actions")).querySelector(".an-stat__value")?.textContent).toBe("0");
     expect((await tile("Audits to finish")).querySelector(".an-stat__value")?.textContent).toBe("0");
     expect((await tile("Audits due")).querySelector(".an-stat__value")?.textContent).toBe("57");
-    expect((await tile("Average score")).querySelector(".ga-instrument")).toBeTruthy();
+    expect((await tile("Average score")).querySelector(".ga-score__bar")).toBeTruthy();
   });
 
   it("leaves out the tile of a list that could not be loaded", async () => {

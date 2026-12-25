@@ -1,24 +1,24 @@
-import { Dialog, Icon, type SidebarGroup, type SidebarItem } from "@getaudits/ui-kit";
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Dialog, Icon, type MenuArea, type MenuPage } from "@getaudits/ui-kit";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router";
+import { pagesOf } from "../menu/areas";
 import "./palette.css";
 
+/** One line of the palette: a page and the area it is in. */
+export type PaletteEntry = MenuPage & { area: string; icon: string };
+
 export type CommandPaletteProps = {
-  /** What the user may open: the same list the menu shows, so entitlement is applied once. */
-  items: SidebarItem[];
-  groups: SidebarGroup[];
+  /** What the user may open: the same areas the menu shows, so entitlement is applied once. */
+  areas: MenuArea[];
   onClose: () => void;
 };
 
-/** Items whose name, or group name, contains every word typed, in menu order. */
-export function matchItems(items: SidebarItem[], groups: SidebarGroup[], text: string): SidebarItem[] {
+/** Pages whose name, or area name, contains every word typed, in menu order (023 FR-023-05). */
+export function matchPages(areas: MenuArea[], text: string): PaletteEntry[] {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return items;
-  const groupName = new Map(groups.map((g) => [g.id, g.label.toLowerCase()]));
-  return items.filter((item) => {
-    const haystack = `${item.label.toLowerCase()} ${groupName.get(item.group ?? "") ?? ""}`;
-    return words.every((w) => haystack.includes(w));
-  });
+  return areas
+    .flatMap((a) => pagesOf(a).map((p) => ({ ...p, area: a.label, icon: a.icon })))
+    .filter((p) => words.every((w) => `${p.label} ${p.area}`.toLowerCase().includes(w)));
 }
 
 /**
@@ -26,18 +26,23 @@ export function matchItems(items: SidebarItem[], groups: SidebarGroup[], text: s
  * arrows move, Enter opens and Escape closes. The combobox pattern: focus stays in the box and
  * the active option is announced through `aria-activedescendant`. Loaded lazily by the shell.
  */
-export default function CommandPalette({ items, groups, onClose }: CommandPaletteProps) {
+export default function CommandPalette({ areas, onClose }: CommandPaletteProps) {
   const navigate = useNavigate();
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const optionId = (i: number) => `${listId}-option-${i}`;
-  const shown = useMemo(() => matchItems(items, groups, text), [items, groups, text]);
+  const shown = useMemo(() => matchPages(areas, text), [areas, text]);
   const at = Math.min(active, Math.max(shown.length - 1, 0));
-  const groupLabel = new Map(groups.map((g) => [g.id, g.label]));
 
-  const open = (item: SidebarItem | undefined) => {
+  // The list scrolls, so the chosen page is brought into view as the arrows move.
+  const chosen = shown.length ? optionId(at) : undefined;
+  useEffect(() => {
+    if (chosen) document.getElementById(chosen)?.scrollIntoView?.({ block: "nearest" });
+  }, [chosen]);
+
+  const open = (item: PaletteEntry | undefined) => {
     if (!item) return;
     onClose();
     void navigate(item.href);
@@ -69,12 +74,12 @@ export default function CommandPalette({ items, groups, onClose }: CommandPalett
           className="ga-input ga-palette__input"
           type="text"
           role="combobox"
-          aria-label="Find a module"
+          aria-label="Find a page"
           aria-expanded="true"
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={shown.length ? optionId(at) : undefined}
-          placeholder="Type a module name"
+          aria-activedescendant={chosen}
+          placeholder="Type a page name"
           autoComplete="off"
           spellCheck={false}
           value={text}
@@ -84,7 +89,7 @@ export default function CommandPalette({ items, groups, onClose }: CommandPalett
           }}
           onKeyDown={onKeyDown}
         />
-        <ul id={listId} className="ga-palette__list" role="listbox" aria-label="Modules">
+        <ul id={listId} className="ga-palette__list" role="listbox" aria-label="Pages">
           {shown.map((item, i) => (
             <li
               key={item.id}
@@ -96,17 +101,15 @@ export default function CommandPalette({ items, groups, onClose }: CommandPalett
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => open(item)}
             >
-              {item.icon ? <Icon name={item.icon} size={18} /> : <span className="ga-palette__dot" aria-hidden="true" />}
+              <Icon name={item.icon} size={18} />
               <span className="ga-palette__label">{item.label}</span>
-              {item.group && groupLabel.has(item.group) ? (
-                <span className="ga-palette__group">{groupLabel.get(item.group)}</span>
-              ) : null}
+              <span className="ga-palette__group">{item.area}</span>
             </li>
           ))}
         </ul>
         {shown.length === 0 ? (
           <p className="ga-palette__empty" role="status">
-            No module matches "{text}".
+            No page matches "{text}".
           </p>
         ) : null}
         <p className="ga-palette__keys" aria-hidden="true">

@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, DataTable, DateTimeText, EmptyState, ErrorPanel, SelectField, useToast, type Column } from "@getaudits/ui-kit";
+import { Button, DataTable, DateTimeText, EmptyState, ErrorPanel, Status, Switch, useToast, type Column } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -7,8 +7,9 @@ import type { ActionPlanOut, ActionRow } from "../api/generated/analytics/types.
 import { MultiPick } from "../filters/FilterPanel";
 import { useFilters, useOptions } from "../filters/useFilters";
 import { AnalyticsPage } from "../shared/AnalyticsPage";
-import { day, num } from "../shared/format";
+import { day } from "../shared/format";
 import { useChoiceParam, useListParam, useTableParams } from "../shared/pageParams";
+import { Stat } from "../shared/Stat";
 import { useResource } from "../shared/useResource";
 
 const SHOW = ["all", "overdue", "due_week", "open", "closed"] as const;
@@ -26,11 +27,12 @@ const STATUS_LABELS: Record<string, string> = {
   rejected: "Rejected",
   closed: "Closed",
 };
+const STATUS_TONES: Record<string, "run" | "ok" | "bad" | "quiet"> = { open: "run", in_progress: "run", submitted: "run", rejected: "bad", closed: "ok" };
 const SIZES = [25, 50, 100] as const;
 
 type Outcome = { number: string; sent: boolean; reason?: string };
 
-const delayed = (days: number | null | undefined) => (days ? `${days} ${days === 1 ? "day" : "days"}` : "");
+const delayed = (days: number) => `${days} ${days === 1 ? "day" : "days"} late`;
 
 /** Why the actions service refused a reminder, in words (FR-007-17). */
 async function remindOne(fetcher: (path: string, init: RequestInit) => Promise<Response>, row: ActionRow): Promise<Outcome> {
@@ -100,30 +102,45 @@ export function ActionPlanPage() {
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const columns: Column<ActionRow>[] = [
     {
-      key: "select",
-      header: "Select",
+      key: "title",
+      header: "Action",
       render: (r) => (
-        <input type="checkbox" aria-label={`Select ${r.number}`} checked={selected.includes(r.actionId)} onChange={() => toggle(r.actionId)} />
+        <>
+          <input
+            type="checkbox"
+            className="an-check"
+            aria-label={`Select ${r.number}`}
+            checked={selected.includes(r.actionId)}
+            onChange={() => toggle(r.actionId)}
+          />
+          <Link className="an-name" to={`/actions/${r.actionId}`} aria-label={`${r.number}: ${r.title ?? "Action"}`}>
+            {r.title ?? r.number}
+          </Link>
+          <span className="ga-sub">
+            {[r.title ? r.number : null, r.auditDate ? `audited ${day(r.auditDate)}` : null].filter(Boolean).join(", ")}
+          </span>
+        </>
       ),
     },
-    { key: "number", header: "Number", render: (r) => <Link to={`/actions/${r.actionId}`}>{r.number}</Link> },
-    { key: "title", header: "Title", render: (r) => r.title ?? "" },
     { key: "locationName", header: "Location", render: (r) => r.locationName ?? "" },
-    { key: "auditDate", header: "Audit date", render: (r) => (r.auditDate ? day(r.auditDate) : "") },
-    { key: "status", header: "Status", render: (r) => STATUS_LABELS[r.status] ?? r.status },
     { key: "assignees", header: "Assignees", render: (r) => r.assignees.join(", ") },
     { key: "priority", header: "Priority", render: (r) => r.priority ?? "" },
     {
       key: "dueAt",
       header: "Due",
-      render: (r) => (r.dueAt ? <DateTimeText value={r.dueAt} timeZone={r.timeZone ?? "UTC"} /> : ""),
+      render: (r) => (
+        <>
+          {r.dueAt ? <DateTimeText value={r.dueAt} timeZone={r.timeZone ?? "UTC"} /> : ""}
+          {r.delayedBy ? <strong className="ga-sub an-overdue">{delayed(r.delayedBy)}</strong> : null}
+          {r.requestedDueAt ? (
+            <span className="ga-sub">
+              Asked for <DateTimeText value={r.requestedDueAt} timeZone={r.timeZone ?? "UTC"} />
+            </span>
+          ) : null}
+        </>
+      ),
     },
-    { key: "delayedBy", header: "Delayed by", render: (r) => delayed(r.delayedBy) },
-    {
-      key: "requestedDueAt",
-      header: "Requested due date",
-      render: (r) => (r.requestedDueAt ? <DateTimeText value={r.requestedDueAt} timeZone={r.timeZone ?? "UTC"} /> : ""),
-    },
+    { key: "status", header: "Status", render: (r) => <Status tone={STATUS_TONES[r.status]}>{STATUS_LABELS[r.status] ?? r.status}</Status> },
   ];
   const counts = d?.counts;
 
@@ -137,13 +154,21 @@ export function ActionPlanPage() {
         </Button>
       }
     >
+      {counts ? (
+        <div className="an-stats">
+          <Stat label="Open" value={counts.open} change={`${counts.overdue} overdue`} />
+          <Stat label="In progress" value={counts.inProgress} />
+          <Stat label="Submitted" value={counts.submitted} change="Waiting for a check" />
+          <Stat label="Rejected" value={counts.rejected} />
+          <Stat
+            label="Closed"
+            value={counts.closed}
+            change={typeof counts.averageDaysToClose === "number" ? `In ${counts.averageDaysToClose} days on average` : undefined}
+          />
+        </div>
+      ) : null}
       <div className="an-toolbar">
-        <SelectField
-          label="Show only"
-          value={show}
-          options={SHOW.map((s) => ({ value: s, label: SHOW_LABELS[s] }))}
-          onChange={(e) => setShow(e.target.value as (typeof SHOW)[number])}
-        />
+        <Switch label="Show only" options={SHOW.map((s) => ({ value: s, label: SHOW_LABELS[s] }))} value={show} onChange={setShow} />
         <MultiPick label="Assignee" choices={options.data?.assignees ?? []} chosen={assignees} onChange={setAssignees} />
         <MultiPick
           label="Priority"
@@ -152,26 +177,6 @@ export function ActionPlanPage() {
           onChange={setPriorities}
         />
       </div>
-      {counts ? (
-        <dl className="an-figures">
-          {(
-            [
-              ["Open", counts.open],
-              ["In progress", counts.inProgress],
-              ["Submitted", counts.submitted],
-              ["Overdue", counts.overdue],
-              ["Rejected", counts.rejected],
-              ["Closed", counts.closed],
-              ["Average days to close", num(counts.averageDaysToClose)],
-            ] as [string, number | string][]
-          ).map(([label, value]) => (
-            <div key={label} className="an-figures__item">
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
       {outcomes ? (
         <div role="status" className="an-outcomes">
           <p>

@@ -8,8 +8,8 @@ test("an API key made in the product calls the public API until it is revoked", 
   const name = `E2E sync ${Date.now().toString(36)}`;
   await signIn(page, USERS.admin);
   await page.goto("/configuration/api-keys");
-  await page.getByRole("button", { name: "New API key" }).click();
-  const form = page.getByRole("dialog", { name: "New API key" });
+  await page.getByRole("button", { name: "Add API key" }).click();
+  const form = page.getByRole("dialog", { name: "Add API key" });
   await form.getByLabel("Name").fill(name);
   await form.getByRole("checkbox", { name: "Write locations" }).check();
   await form.getByRole("button", { name: "Create key" }).click();
@@ -36,6 +36,7 @@ test("an API key made in the product calls the public API until it is revoked", 
   expect(noKey.status()).toBe(401);
   expect((await noKey.json()).error.code).toBe("missing_key");
 
+  await page.getByRole("button", { name: `Actions for ${name}` }).click();
   await page.getByRole("button", { name: `Revoke ${name}` }).click();
   await page.getByRole("dialog", { name: "Revoke key?" }).getByRole("button", { name: "Revoke" }).click();
   await expect(page.getByText(`${name} revoked`)).toBeVisible();
@@ -53,7 +54,7 @@ test("the reference is open without a key and readable in the product", async ({
 
   await signIn(page, USERS.admin);
   await page.goto("/configuration/api-keys");
-  await page.getByRole("link", { name: "Read the API reference" }).click();
+  await page.getByRole("main").getByRole("link", { name: "API reference" }).first().click();
   await expect(page.getByRole("heading", { name: "API reference" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "GET /v1/locations", exact: true })).toBeVisible();
 });

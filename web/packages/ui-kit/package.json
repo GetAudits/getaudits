@@ -9,7 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
-    "./kit.css": "./src/kit.css"
+    "./kit.css": "./src/kit.css",
+    "./menu.css": "./src/menu.css"
   },
   "sideEffects": ["*.css"],
   "scripts": {
@@ -22,6 +23,7 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@getaudits/ui-parts": "workspace:*",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",

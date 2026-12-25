@@ -6,8 +6,6 @@ import { isChoice, percentage, questionMax, visibleQuestions, type Problem } fro
 import type { ActivityOut } from "../api/generated/audits/types.gen";
 import { valuesOf, type Entries, type RunBox, type RunContent, type RunQuestion } from "../run/runModel";
 
-const COLOUR: Record<string, string> = { green: "Green", red: "Red", amber: "Amber", blue: "Blue", purple: "Purple", grey: "Grey" };
-
 /** Score of one section or subsection's visible choice questions, as the service counts it. */
 export function boxScore(content: RunContent, entries: Entries, box: RunBox): { score: number; max: number; percentage: number | null } | null {
   if (content.scoring === false) return null;
@@ -38,7 +36,7 @@ export function answerText(q: RunQuestion, value: unknown): string {
   if (isChoice(q) && Array.isArray(value)) {
     return (q.options ?? [])
       .filter((o) => value.includes(o.id))
-      .map((o) => `${o.label || "Untitled answer"} (${COLOUR[o.colour ?? "grey"] ?? o.colour})`)
+      .map((o) => o.label || "Untitled answer")
       .join(", ");
   }
   if (q.type === "rating") return `${String(value)} of ${q.scale ?? 5}`;

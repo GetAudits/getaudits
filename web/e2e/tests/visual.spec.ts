@@ -157,7 +157,7 @@ async function fitsTheScreen(page: Page, label: string): Promise<void> {
       for (let a = el.parentElement; a; a = a.parentElement) {
         // The menu and the page scroll areas (#575) scroll only up and down; what sticks out of them
         // sideways still counts.
-        if (a.classList.contains("ga-shell__scroll") || a.classList.contains("ga-sidebar")) continue;
+        if (a.classList.contains("ga-shell__scroll") || a.classList.contains("ga-menu__pages")) continue;
         const x = getComputedStyle(a).overflowX;
         const box = a.getBoundingClientRect();
         if (x !== "visible" && box.right <= width + 1 && box.left >= -1) return true;
@@ -223,16 +223,16 @@ test("sign-in page, light and dark", async ({ page }) => {
   }
 });
 
-// 020 T2 (AC-020-01, 02): the brand panel beside the card from 960 pixels up, a band above it on
+// 020 T2 (AC-020-01, 02): the brand panel beside the form from 1024 pixels up, a band above it on
 // phones and tablets; nothing sticks out at any width, in either theme.
 for (const width of [390, 820, 1280, 1920]) {
   test(`sign-in frame at ${width} pixels`, async ({ page }) => {
     await page.setViewportSize({ width, height: width < 960 ? 844 : 900 });
     await page.goto("/login");
     await expect(page.getByRole("region", { name: "Sign in to GetAudits" })).toBeVisible();
-    const points = page.getByRole("complementary", { name: "About GetAudits" }).getByText("Act on what fails", { exact: true });
-    if (width >= 960) await expect(points).toBeVisible();
-    else await expect(points).toBeHidden();
+    const panel = page.getByRole("complementary", { name: "About GetAudits" });
+    await expect(panel.getByText("Every answer, on the record.")).toBeVisible();
+    await expect(panel.locator(".ga-strip")).toBeVisible();
     for (const theme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.evaluate(() => document.fonts.ready);

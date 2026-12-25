@@ -205,8 +205,8 @@ describe("password expiry and my account", () => {
           : json({}),
     );
     renderHost(makeAuth(), fetchImpl, "/account");
-    expect(await screen.findByRole("heading", { name: "Password" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Mobile number" })).toBeNull();
+    expect(await screen.findByRole("group", { name: "Password" })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Mobile number" })).toBeNull();
   });
 });
 

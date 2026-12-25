@@ -1,27 +1,30 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import "@getaudits/ui-kit/menu.css";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useHost, type Session } from "@getaudits/host-contract";
 import {
   AppShell,
+  AreaMenu,
   Breadcrumb,
   Button,
   FilterButton,
   Header,
   Icon,
   SelectField,
-  Sidebar,
+  useMediaQuery,
   useTheme,
   type Density,
-  type SidebarItem,
+  type MenuPage,
   type ThemeChoice,
 } from "@getaudits/ui-kit";
 import { Link, Outlet, useLocation } from "react-router";
-import { activePage, breadcrumbFor, buildMenu, MENU_GROUP_LIST } from "../menu/menu";
+import { areaOf, buildAreas, pagesOf } from "../menu/areas";
+import { breadcrumbFor } from "../menu/menu";
+import { useMenu } from "../menu/useMenu";
 import {
   BroadcastBanners,
   NOTIFICATIONS_REMOTE,
   useUnreadCount,
 } from "../notifications/notifications";
-import { useRemotes } from "../remotes/RemotesProvider";
 import { useCompanySelection } from "../session/CompanyProvider";
 import { readPrefs, writePrefs } from "../session/prefs";
 import { useSession } from "../session/SessionProvider";
@@ -29,22 +32,16 @@ import { useSession } from "../session/SessionProvider";
 // The command palette is its own chunk: the shell carries only the shortcut and the button (plan A6).
 const CommandPalette = lazy(() => import("./CommandPalette"));
 
+/** Below this width the pages of an area open over the screen (`--ga-bp-md`). */
+const NARROW_MENU = "(max-width: 64rem)";
+const MENU_BUTTON = "ga-menu-button";
+const MENU_PAGES = "ga-menu-pages";
+/** The menu id of My notifications. */
+const INBOX = `${NOTIFICATIONS_REMOTE}/`;
+
 /** True for Ctrl+K, or Cmd+K on a Mac, without other modifiers. */
 export function isPaletteKey(e: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">): boolean {
   return (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";
-}
-
-/** Menu items the user may open, from the manifest and their entitlement. */
-export function useMenu(): { items: SidebarItem[]; activeId?: string } {
-  const { state } = useRemotes();
-  const { entitlement, session } = useHost();
-  const { pathname } = useLocation();
-  if (state.status !== "ready") return { items: [] };
-  return {
-    items: buildMenu(state.manifest, entitlement, session.licenceType, session.owner === true),
-    // The current page when the module lists its pages, else the module (017 plan A3).
-    activeId: activePage(state.manifest, pathname),
-  };
 }
 
 export function CompanySwitcher() {
@@ -188,18 +185,26 @@ export function HostShell() {
   const { session, company } = useHost();
   const { signOut } = useSession();
   const { items: menuItems, activeId } = useMenu();
+  const { pathname } = useLocation();
   const unread = useUnreadCount();
   // The unread count rides on the Notifications entry, a link or a fold-open button (017).
-  const menu = unread
-    ? menuItems.map((item) => (item.id === NOTIFICATIONS_REMOTE ? { ...item, badge: <UnreadBadge count={unread} /> } : item))
-    : menuItems;
+  const areas = useMemo(() => {
+    const badge = unread ? <UnreadBadge count={unread} /> : undefined;
+    // The unread count rides on My notifications, and on its area so it shows from anywhere.
+    return buildAreas(menuItems).map((area) => {
+      const inbox = badge && pagesOf(area).some((p) => p.id === INBOX || p.id === NOTIFICATIONS_REMOTE);
+      if (!inbox) return area;
+      const mark = (p: MenuPage) => (p.id === INBOX || p.id === NOTIFICATIONS_REMOTE ? { ...p, badge } : p);
+      return { ...area, badge, sections: area.sections.map((s) => ({ ...s, pages: s.pages.map(mark) })) };
+    });
+  }, [menuItems, unread]);
+  const area = areaOf(areas, activeId);
+  // Beside the screen on a wide window (and remembered); over it, one visit at a time, below.
+  const narrow = useMediaQuery(NARROW_MENU);
   const [menuCollapsed, setMenuCollapsed] = useState(() => readPrefs(session.userId).menuCollapsed ?? false);
-  const [menuFolded, setMenuFolded] = useState(() => readPrefs(session.userId).menuFolded ?? []);
-  const toggleGroup = (groupId: string) => {
-    const next = menuFolded.includes(groupId) ? menuFolded.filter((g) => g !== groupId) : [...menuFolded, groupId];
-    setMenuFolded(next);
-    writePrefs(session.userId, { menuFolded: next });
-  };
+  const [menuOpen, setMenuOpen] = useState(false);
+  const expanded = narrow ? menuOpen : !menuCollapsed;
+  useEffect(() => setMenuOpen(false), [activeId, narrow]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -211,14 +216,31 @@ export function HostShell() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const toggleMenu = () => {
-    const next = !menuCollapsed;
-    setMenuCollapsed(next);
-    writePrefs(session.userId, { menuCollapsed: next });
+    if (narrow) return setMenuOpen(!menuOpen);
+    setMenuCollapsed(!menuCollapsed);
+    writePrefs(session.userId, { menuCollapsed: !menuCollapsed });
+  };
+  const closeMenu = () => {
+    setMenuOpen(false);
+    document.getElementById(MENU_BUTTON)?.focus();
   };
   return (
     <AppShell
       header={
-        <Header>
+        <Header title={null}>
+          {area ? (
+            <button
+              id={MENU_BUTTON}
+              type="button"
+              className="ga-menu-button"
+              aria-expanded={expanded}
+              aria-controls={expanded ? MENU_PAGES : undefined}
+              onClick={toggleMenu}
+            >
+              <Icon name="menu" size={20} />
+              <span className="ga-visually-hidden">Menu: {area.label} pages</span>
+            </button>
+          ) : null}
           <button type="button" className="ga-goto" aria-keyshortcuts="Control+K Meta+K" onClick={() => setPaletteOpen(true)}>
             <Icon name="search" size={16} />
             <span className="ga-goto__text">Search or go to</span>
@@ -231,15 +253,15 @@ export function HostShell() {
         </Header>
       }
       sidebar={
-        <Sidebar
+        <AreaMenu
           label="Main"
-          items={menu}
-          groups={MENU_GROUP_LIST}
-          activeId={activeId}
-          collapsed={menuCollapsed}
-          foldedGroups={menuFolded}
-          onToggleGroup={toggleGroup}
-          onToggleCollapsed={toggleMenu}
+          areas={areas}
+          activeArea={area?.id}
+          activePage={activeId}
+          expanded={expanded}
+          overlay={narrow}
+          onClose={closeMenu}
+          pagesId={MENU_PAGES}
           renderLink={(item, { children, ...props }) => (
             <Link to={item.href} {...props}>
               {children}
@@ -252,7 +274,7 @@ export function HostShell() {
       <BroadcastBanners />
       <div key={company.id} className="ga-remote-area" data-company-id={company.id}>
         <Breadcrumb
-          items={breadcrumbFor(menu, activeId)}
+          items={breadcrumbFor(areas, activeId, pathname)}
           renderLink={(item, className) => (
             <Link className={className} to={item.href}>
               {item.label}
@@ -263,7 +285,7 @@ export function HostShell() {
       </div>
       {paletteOpen ? (
         <Suspense fallback={null}>
-          <CommandPalette items={menu} groups={MENU_GROUP_LIST} onClose={() => setPaletteOpen(false)} />
+          <CommandPalette areas={areas} onClose={() => setPaletteOpen(false)} />
         </Suspense>
       ) : null}
     </AppShell>

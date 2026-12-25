@@ -102,11 +102,23 @@ test("a photo from a submitted audit is in the gallery and goes into a media rep
   await expect(page.getByRole("heading", { name: "Media gallery" })).toBeVisible(SLOW);
   await page.getByRole("searchbox", { name: "Search media" }).fill(FILE);
   await page.getByRole("searchbox", { name: "Search media" }).press("Enter");
+  await page.getByRole("button", { name: "More filters" }).click();
   await page.getByLabel("Failed questions only").check();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   const card = page.getByRole("listitem").filter({ hasText: FILE });
   await expect(card).toHaveCount(1, SLOW);
   await expect(card).toContainText("Photo from Audit");
   await expect(card.getByRole("img")).toHaveAttribute("alt", `Photo for ${QUESTION}`);
+
+  // The same file as a row, then back to cards; the choice is remembered (023).
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(page.getByRole("table", { name: "Media" }).getByRole("link", { name: FILE })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("table", { name: "Media" })).toBeVisible(SLOW);
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search media" }).fill(FILE);
+  await page.getByRole("searchbox", { name: "Search media" }).press("Enter");
+  await expect(card).toHaveCount(1, SLOW);
 
   // The item page shows the photo large with its question, answer and the audit it came from.
   await card.getByRole("link", { name: `Open ${FILE}` }).click();

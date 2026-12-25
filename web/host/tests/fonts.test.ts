@@ -1,4 +1,4 @@
-// 014 T2 (FR-014-02): the fonts the tokens name are self-hosted, Latin weight-axis files only,
+// 014 T2, 023 T1: the font the tokens name is self-hosted, one Latin file with both axes,
 // swapped in, and the interface font is preloaded by the page.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -24,11 +24,11 @@ describe("fonts", () => {
     }
   });
 
-  it("serves only Latin weight-axis woff2 files that exist, with swap", () => {
-    expect(faces).toHaveLength(2);
+  it("serves one Latin woff2 file with the width axis, which exists, with swap", () => {
+    expect(faces).toHaveLength(1);
     for (const face of faces) {
       const url = src(face)!;
-      expect(url).toMatch(/-latin-wght-normal\.woff2$/);
+      expect(url).toMatch(/-latin-wdth-normal\.woff2$/);
       expect(existsSync(resolve(host, "src", url)), url).toBe(true);
       expect(face).toMatch(/font-display:\s*swap/);
       expect(face).toMatch(/unicode-range:/);
@@ -38,6 +38,6 @@ describe("fonts", () => {
   it("loads the faces before the kit, and preloads the interface font", () => {
     expect(main.indexOf('import "./fonts.css"')).toBeGreaterThanOrEqual(0);
     expect(main.indexOf('import "./fonts.css"')).toBeLessThan(main.indexOf("tokens.css"));
-    expect(html).toMatch(/rel="preload"\s+href="[^"]*inter-latin-wght-normal\.woff2"\s+as="font"/);
+    expect(html).toMatch(/rel="preload"\s+href="[^"]*archivo-latin-wdth-normal\.woff2"\s+as="font"/);
   });
 });

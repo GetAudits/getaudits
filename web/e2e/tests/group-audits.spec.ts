@@ -33,8 +33,8 @@ test("a group audit starts one audit per checklist, with the person seen where a
   // People seen (FR-009-25): all locations.
   await page.goto("/configuration/people-seen");
   await expect(page.getByRole("heading", { name: "People seen" })).toBeVisible(SLOW);
-  await page.getByRole("button", { name: "New person" }).click();
-  const personDialog = page.getByRole("dialog", { name: "New person seen" });
+  await page.getByRole("button", { name: "Add person" }).click();
+  const personDialog = page.getByRole("dialog", { name: "Add person seen" });
   await personDialog.getByRole("textbox", { name: /^Name/ }).fill(PERSON);
   await personDialog.getByRole("textbox", { name: /^Role/ }).fill("Resident");
   await personDialog.getByRole("button", { name: "Add person" }).click();
@@ -44,8 +44,8 @@ test("a group audit starts one audit per checklist, with the person seen where a
   // Group audits (FR-009-27): the two checklists, the one that asks first.
   await page.goto("/configuration/group-audits");
   await expect(page.getByRole("heading", { name: "Group audits" })).toBeVisible(SLOW);
-  await page.getByRole("button", { name: "New group audit" }).click();
-  const groupDialog = page.getByRole("dialog", { name: "New group audit" });
+  await page.getByRole("button", { name: "Add group audit" }).click();
+  const groupDialog = page.getByRole("dialog", { name: "Add group audit" });
   await groupDialog.getByRole("textbox", { name: /^Name/ }).fill(GROUP);
   const search = groupDialog.getByRole("searchbox", { name: "Search published checklists" });
   for (const name of [ASKS, PLAIN]) {
@@ -65,7 +65,7 @@ test("a group audit starts one audit per checklist, with the person seen where a
   const location = page.getByRole("combobox", { name: /^Location/ });
   await location.selectOption({ label: (await location.locator("option", { hasText: SITE }).first().textContent()) ?? SITE });
   await page.getByRole("combobox", { name: /^Group audit/ }).selectOption({ label: GROUP }, SLOW);
-  await expect(page.getByRole("region", { name: "Checklists in this group" }).getByRole("listitem")).toHaveText([ASKS, PLAIN]);
+  await expect(page.getByRole("group", { name: "Checklists in this group" }).getByRole("listitem")).toHaveText([ASKS, PLAIN]);
   // The first checklist requires the person seen: Start says so until one is chosen.
   await page.getByRole("button", { name: "Start group audit" }).click();
   await expect(page.getByText("Choose the person seen").first()).toBeVisible();

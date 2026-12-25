@@ -1,7 +1,6 @@
 import { useCan } from "@getaudits/host-contract";
 import {
   Button,
-  ColumnChooser,
   ConfirmDialog,
   DataTable,
   DateTimeText,
@@ -11,10 +10,14 @@ import {
   FilterSelect,
   PageHeader,
   SearchBox,
+  Status,
+  Switch,
   useToast,
   type Column,
   type SortState,
+  type StatusTone,
 } from "@getaudits/ui-kit";
+import { ColumnChooser } from "@getaudits/ui-parts/columns";
 import { useCallback, useEffect, useState } from "react";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
@@ -45,6 +48,9 @@ type Editing = { mode: "invite" } | { mode: "edit"; user: UserOut } | null;
 const time = (value: string | null | undefined) =>
   value ? <DateTimeText value={value} timeZone={VIEWER_ZONE} /> : "";
 
+const STATUS_TONE: Record<string, StatusTone> = { active: "ok", invited: "run", expired: "wait" };
+const STATUSES = [{ value: "", label: "All but archived" }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))];
+
 const COLUMNS: (Column<UserOut> & { locked?: boolean })[] = [
   {
     key: "user",
@@ -54,13 +60,12 @@ const COLUMNS: (Column<UserOut> & { locked?: boolean })[] = [
     render: (u) => (
       <>
         {u.name}
-        {u.isOwner ? <span className="ga-tag"> Owner</span> : null}
-        <br />
-        <span className="ga-hint">{u.email}</span>
+        {u.isOwner ? " (Owner)" : null}
+        <span className="ga-sub">{u.email}</span>
       </>
     ),
   },
-  { key: "status", header: "Status", render: (u) => <span className="ga-tag">{STATUS_LABEL[u.displayStatus]}</span> },
+  { key: "status", header: "Status", render: (u) => <Status tone={STATUS_TONE[u.displayStatus]}>{STATUS_LABEL[u.displayStatus]}</Status> },
   { key: "licence", header: "Licence", render: (u) => TIER_LABEL[u.licenceType] ?? u.licenceType },
   { key: "role", header: "Role", render: (u) => u.roleName ?? "No role" },
   { key: "tags", header: "Tags", render: (u) => u.tags.join(", ") },
@@ -72,17 +77,20 @@ const COLUMNS: (Column<UserOut> & { locked?: boolean })[] = [
 function SeatSummary({ seats }: { seats: LicenceSeatsOut }) {
   const n = seats.noAccessCount;
   return (
-    <section aria-label="Licence seats" className="ga-summary">
-      <ul className="ga-summary__list">
-        {seats.tiers.map((t) => (
-          <li key={t.licenceType}>
-            {TIER_LABEL[t.licenceType]}:{" "}
-            {t.seats === null || t.seats === undefined ? `${t.used} used, no limit` : `${t.used} of ${t.seats} used`}
-          </li>
-        ))}
+    <section aria-label="Licence seats" className="ga-seats__box">
+      <ul className="ga-seats">
+        {seats.tiers.map((t) => {
+          const limited = t.seats !== null && t.seats !== undefined;
+          return (
+            <li key={t.licenceType}>
+              <strong>{t.used}</strong> {limited ? `of ${t.seats}` : ""} {TIER_LABEL[t.licenceType]} licences{limited ? "" : ", no limit"}
+              {limited ? <meter min={0} max={Math.max(t.seats!, 1)} value={t.used} aria-label={`${TIER_LABEL[t.licenceType]} licences used`} /> : null}
+            </li>
+          );
+        })}
       </ul>
       {n > 0 ? (
-        <p>
+        <p className="ga-hint">
           {n} active {n === 1 ? "user has" : "users have"} no access defined.
         </p>
       ) : null}
@@ -151,10 +159,11 @@ export function UsersPage() {
     <>
       <PageHeader
         title="Users"
+        description="Who can sign in, what they can do and where."
         actions={
           canInvite ? (
-            <Button variant="primary" onClick={() => setEditing({ mode: "invite" })}>
-              Invite user
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ mode: "invite" })}>
+              Invite someone
             </Button>
           ) : undefined
         }
@@ -182,6 +191,8 @@ export function UsersPage() {
           emptyState={<EmptyState title="No users found" description="Change the filters or invite someone." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "user" : "users"}`}
               activeCount={activeFilters}
               onClear={() => {
                 setFilterKey((k) => k + 1);
@@ -196,22 +207,21 @@ export function UsersPage() {
                   />
               }
             >
+              <Switch
+                label="Status"
+                options={STATUSES}
+                value={query.status}
+                onChange={(status) => filter({ status: status as UserQuery["status"] })}
+              />
               <FilterSelect
-                label="Filter by licence"
+                label="Licence"
                 placeholder="All licences"
                 options={TIERS.map((t) => ({ value: t, label: TIER_LABEL[t]! }))}
                 value={query.licence}
                 onChange={(e) => filter({ licence: e.target.value as UserQuery["licence"] })}
               />
               <FilterSelect
-                label="Filter by status"
-                placeholder="All but archived"
-                options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))}
-                value={query.status}
-                onChange={(e) => filter({ status: e.target.value as UserQuery["status"] })}
-              />
-              <FilterSelect
-                label="Filter by access"
+                label="Access"
                 placeholder="Any access"
                 options={[
                   { value: "none", label: "No access defined" },

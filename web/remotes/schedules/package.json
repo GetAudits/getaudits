@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-schedules",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "private": true,
   "type": "module",
   "description": "Schedules remote: occurrence list, calendar, summary, the schedule wizard and import. Talks to the schedules service, and to the platform and forms services for lookups, through the host API client.",
@@ -24,6 +24,7 @@
     "@getaudits/dev-host": "workspace:*",
     "@getaudits/host-contract": "workspace:*",
     "@getaudits/ui-kit": "workspace:*",
+    "@getaudits/ui-parts": "workspace:*",
     "@hey-api/openapi-ts": "0.99.0",
     "@module-federation/vite": "1.26.1",
     "@testing-library/dom": "10.4.2",

@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, Checkbox, EmptyState, ErrorPanel, PageHeader, Pagination, Spinner, useToast } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, PageHeader, Pagination, Spinner, Switch, useToast } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useNotificationsClient } from "../api/client";
@@ -62,6 +62,7 @@ export function InboxPage() {
     <>
       <PageHeader
         title="My notifications"
+        description="What has happened since you last looked. Notifications are kept for 90 days."
         actions={
           <Button variant="secondary" disabled={busy || !data?.items.some((i) => !i.read)} onClick={() => void markAll()}>
             Mark all as read
@@ -69,16 +70,19 @@ export function InboxPage() {
         }
       />
       <div className="ga-toolbar">
-        <Checkbox
-          label="Unread only"
-          checked={unread}
-          onChange={(e) => {
-            setUnread(e.target.checked);
+        <Switch
+          label="Show"
+          options={[
+            { value: "all", label: "All" },
+            { value: "unread", label: "Unread" },
+          ]}
+          value={unread ? "unread" : "all"}
+          onChange={(v) => {
+            setUnread(v === "unread");
             setPage((p) => ({ ...p, page: 1 }));
           }}
         />
       </div>
-      <p className="ga-notice__meta">Notifications are kept for 90 days.</p>
       {error ? (
         <ErrorPanel title="Could not load your notifications" message={error.message} code={error.code} onRetry={() => setAttempt((n) => n + 1)} />
       ) : !data ? (
@@ -94,7 +98,7 @@ export function InboxPage() {
                 <li key={item.id} className={item.read ? "ga-notice" : "ga-notice ga-notice--unread"}>
                   <div>
                     <p className="ga-notice__title">
-                      {item.read ? null : <span className="ga-badge">Unread</span>}{" "}
+                      {item.read ? null : <span className="ga-visually-hidden">Unread: </span>}{" "}
                       {to ? (
                         <Link to={to} onClick={() => (item.read ? undefined : void markRead(item))}>
                           {item.title}

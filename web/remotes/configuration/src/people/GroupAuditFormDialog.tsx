@@ -1,4 +1,5 @@
-import { Button, Dialog, FormErrors, ReorderList, SearchBox, Spinner, TextField } from "@getaudits/ui-kit";
+import { Button, Dialog, FormErrors, SearchBox, Spinner, TextField } from "@getaudits/ui-kit";
+import { ReorderList } from "@getaudits/ui-parts/reorder";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { isAbort, problemOf } from "../api/errors";
 import { LocationPicker } from "../access/DataPickers";
@@ -115,7 +116,7 @@ export function GroupAuditFormDialog({ group, onClose, onSave }: Props) {
   return (
     <Dialog
       open
-      title={group ? `Edit ${group.name}` : "New group audit"}
+      title={group ? `Edit ${group.name}` : "Add group audit"}
       onClose={onClose}
       dismissDisabled={saving}
       size="lg"

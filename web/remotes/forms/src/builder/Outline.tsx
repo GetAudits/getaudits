@@ -1,4 +1,5 @@
-import { Button, ReorderList, SidePanel } from "@getaudits/ui-kit";
+import { Button, SidePanel } from "@getaudits/ui-kit";
+import { ReorderList } from "@getaudits/ui-parts/reorder";
 import { countQuestions, type Page } from "./model";
 
 type Props = {

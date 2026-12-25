@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { apiAs, publishedChecklist, seed, signIn, USERS } from "./helpers";
+import { apiAs, publishedChecklist, seed, signIn, USERS, openFromMenu } from "./helpers";
 
 // Feature 004 (T16): the schedules remote and service through the gateway, as CloudFront routes
 // them in AWS. One admin plans two weekly schedules; the auditor sees only their own; a skip needs
@@ -91,7 +91,7 @@ test.describe.serial("schedules", () => {
     const context = await browser.newContext();
     const auditor = await context.newPage();
     await signIn(auditor, USERS.auditor);
-    await auditor.getByRole("link", { name: "Schedules" }).click();
+    await openFromMenu(auditor, "Audits", "Schedules");
     await expect(await rowsFor(auditor, MINE)).toHaveCount(4, LIST);
     await expect(await rowsFor(auditor, OTHERS)).toHaveCount(0);
     await expect(auditor.getByRole("link", { name: "New schedule" })).toHaveCount(0);

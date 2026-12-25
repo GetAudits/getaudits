@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-analytics",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "private": true,
   "type": "module",
   "description": "Analytics remote: the home page with its panels and layout, and the analytics pages, with one filter bar kept in the page address. Talks only to the analytics service (including its /options endpoint for the filter lists), through the host API client.",
@@ -24,6 +24,7 @@
     "@getaudits/dev-host": "workspace:*",
     "@getaudits/host-contract": "workspace:*",
     "@getaudits/ui-kit": "workspace:*",
+    "@getaudits/ui-parts": "workspace:*",
     "@hey-api/openapi-ts": "0.99.0",
     "@module-federation/vite": "1.26.1",
     "@testing-library/dom": "10.4.2",

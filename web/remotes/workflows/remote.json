@@ -9,5 +9,21 @@
       "feat:workflows",
       "feat:approvals"
     ]
-  }
+  },
+  "pages": [
+    {
+      "path": "",
+      "label": "Approval workflows",
+      "anyAction": [
+        "workflow:portal:view"
+      ]
+    },
+    {
+      "path": "approvals",
+      "label": "Pending approvals",
+      "anyAction": [
+        "approval:portal:view"
+      ]
+    }
+  ]
 }

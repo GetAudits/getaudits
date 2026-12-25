@@ -1,4 +1,4 @@
-import { Button, Dialog, ErrorPanel, FormErrors, SelectField, TextArea, TextField, useToast, type Column, type FormError } from "@getaudits/ui-kit";
+import { Button, Dialog, ErrorPanel, FormErrors, SelectField, Status, TextArea, TextField, useToast, type StatusTone, type Column, type FormError } from "@getaudits/ui-kit";
 import { useCallback, useState } from "react";
 import { useNotificationsClient } from "../api/client";
 import { problemOf, unwrap } from "../api/errors";
@@ -151,6 +151,7 @@ function BroadcastDialog({ item, picks, onClose, onSaved }: { item: BroadcastOut
   );
 }
 
+const STATUS_TONE: Record<string, StatusTone> = { scheduled: "run", active: "ok" };
 const STATUS_LABEL: Record<string, string> = { scheduled: "Scheduled", active: "Showing now", ended: "Ended", archived: "Archived" };
 
 export function acknowledgedText(b: BroadcastOut): string {
@@ -174,16 +175,16 @@ export function BroadcastsPage() {
     { key: "ends", header: "Ends", render: (b) => <When value={b.endsAt} /> },
     { key: "frequency", header: "Frequency", render: (b) => (b.frequency === "daily" ? "Daily" : "Once") },
     { key: "audience", header: "Audience", render: (b) => (b.audience.roles?.length || b.audience.locationIds?.length ? `${b.audience.roles?.length ?? 0} roles, ${b.audience.locationIds?.length ?? 0} locations` : "Everyone") },
-    { key: "status", header: "Status", render: (b) => STATUS_LABEL[b.status] ?? b.status },
     { key: "ack", header: "Acknowledged", render: acknowledgedText },
+    { key: "status", header: "Status", render: (b) => <Status tone={STATUS_TONE[b.status]}>{STATUS_LABEL[b.status] ?? b.status}</Status> },
   ];
   return (
     <>
       <ArchivableList
         title="Broadcasts"
+        description="A message at the top of the screen for everyone, or for some."
         noun="broadcasts"
         addLabel="Add broadcast"
-        idPrefix="broadcasts"
         actions={SETTINGS}
         load={load}
         columns={columns}

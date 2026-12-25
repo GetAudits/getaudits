@@ -14,6 +14,7 @@ const TemplateLibraryPage = lazy(() =>
 const TemplatePage = lazy(() => import("./library/TemplatePage").then((m) => ({ default: m.TemplatePage })));
 const GetStartedPage = lazy(() => import("./get-started/GetStartedPage").then((m) => ({ default: m.GetStartedPage })));
 const MyRequestsPage = lazy(() => import("./get-started/MyRequestsPage").then((m) => ({ default: m.MyRequestsPage })));
+const GuidesPage = lazy(() => import("./get-started/learn").then((m) => ({ default: m.GuidesPage })));
 const GuidePage = lazy(() => import("./get-started/learn").then((m) => ({ default: m.GuidePage })));
 const BuilderPage = lazy(() => import("./builder/BuilderPage").then((m) => ({ default: m.BuilderPage })));
 
@@ -32,7 +33,7 @@ function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Spinner label="Loading" />}>{children}</Suspense>;
 }
 
-/** Exposed `./App`: Template builder, Checklists, the template library and the builder, under `/forms/*`. */
+/** Exposed `./App`: Checklist builder, Checklists, the template library and the builder, under `/forms/*`. */
 export default function App() {
   const canView = useCan(ACTIONS.view);
   const root = useModuleRoot();
@@ -93,6 +94,14 @@ export default function App() {
           }
         />
         <Route
+          path="get-started/learn"
+          element={
+            <Lazy>
+              <GuidesPage guidePath={(id) => `${root}get-started/learn/${id}`} />
+            </Lazy>
+          }
+        />
+        <Route
           path="get-started/learn/:guide"
           element={
             <Lazy>
@@ -110,7 +119,7 @@ export default function App() {
         />
         <Route
           path="*"
-          element={<EmptyState title="Page not found" action={<Link to={root}>Go to the template builder</Link>} />}
+          element={<EmptyState title="Page not found" action={<Link to={root}>Go to the checklist builder</Link>} />}
         />
       </Routes>
     </>

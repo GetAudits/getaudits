@@ -83,7 +83,7 @@ export function CompanyFormDialog({ company, onClose, onSubmit }: CompanyFormDia
   return (
     <Dialog
       open
-      title={editing ? "Edit company" : "New company"}
+      title={editing ? "Edit company" : "Add company"}
       onClose={onClose}
       dismissDisabled={busy}
       footer={

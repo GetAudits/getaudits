@@ -42,35 +42,76 @@ describe("system notifications", () => {
 });
 
 describe("email templates", () => {
-  it("adds a template with a placeholder, previews it safely and saves", async () => {
+  it("adds a template with a placeholder, previews it safely as it is written, and saves", async () => {
     const { fake, user } = setup(<App />, { path: "/notifications/templates" });
-    await screen.findByRole("table", { name: "Active templates" });
-    expect(await screen.findByText("Completion notice (shipped with GetAudits)")).toBeTruthy();
+    const list = await screen.findByRole("list", { name: "Active templates" });
+    expect(within(list).getByRole("button", { name: "Completion notice", current: true })).toBeTruthy();
+    expect(screen.getByText(/Shipped with GetAudits/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Add template" }));
-    const dialog = await screen.findByRole("dialog", { name: "Add email template" });
-    await user.type(within(dialog).getByLabelText(/^Name/), "Weekly");
-    await user.type(within(dialog).getByLabelText(/^Subject/), "Audit {{{{report_number}}");
-    await user.type(within(dialog).getByLabelText(/^Message/), "Site ");
-    await user.click(await within(dialog).findByRole("button", { name: "Insert Location" }));
-    await user.click(within(dialog).getByRole("button", { name: "Preview" }));
-    const frame = await within(dialog).findByTitle("Email preview");
-    expect(frame.getAttribute("sandbox")).toBe("");
-    expect(within(dialog).getByText("Audit AUD-000001")).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const form = await screen.findByRole("form", { name: "New template" });
+    await user.type(within(form).getByLabelText(/^Name/), "Weekly");
+    await user.type(within(form).getByLabelText(/^Subject/), "Audit {{{{report_number}}");
+    await user.type(within(form).getByLabelText(/^Message/), "Site ");
+    await user.click(await within(form).findByRole("button", { name: "Insert Location" }));
+    const preview = screen.getByRole("region", { name: "Preview" });
+    expect(await within(preview).findByText("Audit AUD-000001")).toBeTruthy();
+    expect(within(preview).getByTitle("Email preview").getAttribute("sandbox")).toBe("");
+    await user.click(within(form).getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("form", { name: "Weekly" })).toBeTruthy();
     expect(fake.lastBody("POST", "/api/notifications/templates")).toEqual({ name: "Weekly", subject: "Audit {{report_number}}", body: "Site {{location}}" });
   });
 
+  it("asks before leaving unsaved changes", async () => {
+    const { user } = setup(<App />, { path: "/notifications/templates", templates: [template(2), template(3)] });
+    await user.type(await screen.findByLabelText(/^Name/), " changed");
+    await user.click(screen.getByRole("button", { name: "Template 3" }));
+    const ask = screen.getByRole("dialog", { name: "Leave without saving?" });
+    await user.click(within(ask).getByRole("button", { name: "Cancel" }));
+    expect((screen.getByLabelText(/^Name/) as HTMLInputElement).value).toBe("Template 2 changed");
+    await user.click(screen.getByRole("button", { name: "Template 3" }));
+    await user.click(screen.getByRole("button", { name: "Leave" }));
+    expect((screen.getByLabelText(/^Name/) as HTMLInputElement).value).toBe("Template 3");
+  });
+
+  it("keeps the form and the keyboard's place after saving", async () => {
+    const { fake, user } = setup(<App />, { path: "/notifications/templates", templates: [template(2)] });
+    await user.type(await screen.findByLabelText(/^Name/), " new");
+    const save = screen.getByRole("button", { name: "Save" });
+    await user.click(save);
+    expect(await screen.findByRole("form", { name: "Template 2 new" })).toBeTruthy();
+    await waitFor(() => expect(fake.called("GET", "/api/notifications/templates")).toHaveLength(2));
+    await screen.findByRole("button", { name: "Template 2 new", current: true });
+    expect(document.activeElement).toBe(save);
+  });
+
+  it("opens a template added while looking at the archived ones", async () => {
+    const { user } = setup(<App />, { path: "/notifications/templates", templates: [template(2), template(3, { archived: true })] });
+    await screen.findByRole("form", { name: "Template 2" });
+    await user.click(screen.getByRole("button", { name: "Archived" }));
+    await screen.findByRole("form", { name: "Template 3" });
+    await user.click(screen.getByRole("button", { name: "Add template" }));
+    await user.type(screen.getByLabelText(/^Name/), "Weekly");
+    await user.type(screen.getByLabelText(/^Subject/), "Audit");
+    await user.type(screen.getByLabelText(/^Message/), "Hello");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("form", { name: "Weekly" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Active templates" })).toBeTruthy();
+  });
+
+  it("lets a viewer read a template and change nothing", async () => {
+    setup(<App />, { path: "/notifications/templates", templates: [template(2)], features: { "feat:notifications_admin": [SETTINGS.view] } });
+    expect(((await screen.findByLabelText(/^Name/)) as HTMLInputElement).disabled).toBe(true);
+    for (const name of ["Add template", "Save", "Archive Template 2"]) expect(screen.queryByRole("button", { name })).toBeNull();
+  });
+
   it("explains a version conflict on save", async () => {
-    const t = template(2);
     const { user } = setup(<App />, {
       path: "/notifications/templates",
-      templates: [t],
+      templates: [template(2)],
       override: (c) => (c.method === "PUT" ? problem(409, "version_conflict", "Someone saved this template after you opened it") : undefined),
     });
-    await user.click(await screen.findByRole("button", { name: "Change Template 2" }));
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
-    expect(await screen.findByText(/Close and open it again/)).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/Reload the page to see their changes/)).toBeTruthy();
   });
 
   it("archives after confirming, and the template moves to Archived", async () => {
@@ -79,7 +120,7 @@ describe("email templates", () => {
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive" }));
     expect(await screen.findByText("Template 2 archived")).toBeTruthy();
     expect(fake.called("POST", `/api/notifications/templates/${template(2).id}/archive`)).toHaveLength(1);
-    await user.click(screen.getByRole("tab", { name: "Archived" }));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     expect(await screen.findByRole("button", { name: "Restore Template 2" })).toBeTruthy();
   });
 
@@ -90,7 +131,7 @@ describe("email templates", () => {
 
   it("has no accessibility violations", async () => {
     const { view } = setup(<App />, { path: "/notifications/templates" });
-    await screen.findByRole("table", { name: "Active templates" });
+    await screen.findByRole("list", { name: "Active templates" });
     await expectNoAxeViolations(view.container);
   });
 });
@@ -138,7 +179,8 @@ describe("distribution rules", () => {
     expect(within(row).getByText("Template 1")).toBeTruthy();
     expect(within(row).getByText("Site One")).toBeTruthy();
     expect(within(row).getByText("1 person")).toBeTruthy();
-    await user.click(await within(row).findByRole("button", { name: "Change Rule 1" }));
+    await user.click(await screen.findByRole("button", { name: "Actions for Rule 1" }));
+    await user.click(await screen.findByRole("button", { name: "Change Rule 1" }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(fake.lastBody("PUT", `/api/notifications/distribution-rules/${r.id}`)?.version).toBe(1));
   });
@@ -220,8 +262,10 @@ describe("custom notifications", () => {
     const { fake, user } = setup(<App />, { path: "/notifications/custom", customs: [c] });
     const row = await screen.findByRole("row", { name: /Custom 1/ });
     expect(within(row).getByText("Overdue by more than 5 days")).toBeTruthy();
-    expect(within(row).getByText("On, escalates after 24 h")).toBeTruthy();
-    await user.click(await within(row).findByRole("button", { name: "Change Custom 1" }));
+    expect(within(row).getByText("Escalates after 24 h")).toBeTruthy();
+    expect(within(row).getByText("On")).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "Actions for Custom 1" }));
+    await user.click(await screen.findByRole("button", { name: "Change Custom 1" }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(fake.lastBody("PUT", `/api/notifications/custom-notifications/${c.id}`)?.version).toBe(2));
   });

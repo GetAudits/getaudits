@@ -1,13 +1,15 @@
-import { useHost } from "@getaudits/host-contract";
+import { useCan, useHost } from "@getaudits/host-contract";
 import { DataTable, EmptyState, ErrorPanel, type Column } from "@getaudits/ui-kit";
 import { Stat } from "../shared/Stat";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
 import type { PageQuestionRow, QuestionRow, SummaryOut } from "../api/generated/analytics/types.gen";
+import { ANALYTICS } from "../features";
 import { useFilters } from "../filters/useFilters";
 import { pageLink } from "../home/panels";
 import { AnalyticsPage } from "../shared/AnalyticsPage";
-import { num, pct } from "../shared/format";
+import { pct } from "../shared/format";
+import { Meter } from "../shared/Meter";
 import { useTableParams } from "../shared/pageParams";
 import { useResource } from "../shared/useResource";
 
@@ -26,9 +28,9 @@ function DashboardFigures() {
   if (!t) return null;
   return (
     <div className="an-stats">
+      <Stat label="Failed answers" value={t.failedAnswers} change={`Across ${t.completed} ${t.completed === 1 ? "audit" : "audits"}`} />
+      <Stat label="Average score" value={pct(t.averageScore)} />
       <Stat label="Audits completed" value={t.completed} />
-      <Stat label="Average score" value={pct(t.averageScore)} score={t.averageScore ?? null} />
-      <Stat label="Failed answers" value={t.failedAnswers} />
       {t.inProgress === null || t.inProgress === undefined ? null : <Stat label="In progress" value={t.inProgress} />}
     </div>
   );
@@ -37,6 +39,7 @@ function DashboardFigures() {
 /** Questions for the filter, sorted by failure rate by default, paged on the server (FR-007-09). */
 export function DashboardPage({ root }: { root: string }) {
   const { apiClient } = useHost();
+  const canExport = useCan(ANALYTICS.export);
   const { query, search } = useFilters();
   const [table, setTable] = useTableParams(SORT_KEYS);
   const q = query({
@@ -58,28 +61,40 @@ export function DashboardPage({ root }: { root: string }) {
       header: "Question",
       sortable: true,
       render: (r) => (
+        <>
         <Link to={pageLink(root, `dashboard/${r.checklistId}/${encodeURIComponent(r.questionId)}`, detailSearch)}>
           {r.questionText ?? "Untitled question"}
         </Link>
+          <span className="ga-sub">{[r.checklistName, r.sectionTitle].filter(Boolean).join(", ")}</span>
+        </>
       ),
     },
-    { key: "sectionTitle", header: "Section", sortable: true, render: (r) => r.sectionTitle ?? "" },
-    { key: "checklistName", header: "Checklist", sortable: true, render: (r) => r.checklistName ?? "" },
     { key: "answered", header: "Answered", sortable: true, align: "end" },
     { key: "failed", header: "Failed", sortable: true, align: "end" },
-    { key: "failureRate", header: "Failure rate", sortable: true, align: "end", render: (r) => pct(r.failureRate) },
-    { key: "averageScore", header: "Average score", sortable: true, align: "end", render: (r) => num(r.averageScore) },
+    { key: "failureRate", header: "Failure rate", sortable: true, render: (r) => <Meter value={r.failureRate} low /> },
+    { key: "averageScore", header: "Average score", sortable: true, align: "end", render: (r) => pct(r.averageScore) },
     { key: "comments", header: "Comments", sortable: true, align: "end" },
   ];
 
   const data = result.data;
   return (
-    <AnalyticsPage title="Analytics dashboard" description="How each question was answered for the chosen filters.">
+    <AnalyticsPage
+      title="Dashboard"
+      description="How each question was answered for the chosen filters."
+      actions={
+        canExport ? (
+          <Link className="ga-button ga-button--secondary" to={pageLink(root, "export", detailSearch, { type: "answers" })}>
+            Export
+          </Link>
+        ) : null
+      }
+    >
       <DashboardFigures />
       {result.status === "error" && !data ? (
         <ErrorPanel title="The questions could not be loaded" message={result.message} onRetry={result.reload} />
       ) : (
         <DataTable
+          views={false}
           caption="Questions"
           columns={columns}
           rows={data?.items ?? []}

@@ -136,7 +136,7 @@ describe("Builder", () => {
   it("keeps the name, save state and actions in one bar with the rare actions in More", async () => {
     const { user } = setup();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
-    expect(screen.queryByRole("link", { name: "Back to the template builder" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Back to the checklist builder" })).toBeNull();
     const actions = screen.getByRole("group", { name: "Checklist actions" });
     expect(within(actions).getByRole("button", { name: "Preview" })).toBeTruthy();
     expect(within(actions).queryByRole("button", { name: "Rename checklist" })).toBeNull();
@@ -278,6 +278,6 @@ describe("Builder", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByText("This record no longer exists.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Back to the template builder" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to the checklist builder" })).toBeTruthy();
   });
 });

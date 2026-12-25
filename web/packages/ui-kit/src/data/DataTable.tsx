@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Skeleton } from "../states/states";
 import { cx } from "../util";
 import { Pagination } from "./Pagination";
+import { flatActions, RowMenu } from "./RowMenu";
+import { useListView, ViewSwitch } from "./ViewSwitch";
 
 export type SortDirection = "asc" | "desc";
 export type SortState = { key: string; direction: SortDirection } | null;
@@ -14,6 +16,8 @@ export type Column<T> = {
   render?: (row: T) => ReactNode;
   sortable?: boolean;
   align?: "start" | "end";
+  /** Keeps a number, code or date on one line. */
+  nowrap?: boolean;
 };
 
 export type DataTableProps<T> = {
@@ -32,10 +36,17 @@ export type DataTableProps<T> = {
   filters?: ReactNode;
   loading?: boolean;
   emptyState?: ReactNode;
+  /** The row's buttons and links. One stays as it is; two or more go into a "..." menu (023). */
   rowActions?: (row: T) => ReactNode;
+  /** Names the row in its menu, "Actions for <name>"; defaults to the row's name or title. */
+  rowName?: (row: T) => string;
+  /** Keeps two or more actions side by side, for a decision such as Approve or Refuse. */
+  inlineActions?: boolean;
   sizeOptions?: number[];
   /** Below 48rem of its own width, rows show as cards (018 FR-018-06). Default on. */
   stack?: boolean;
+  /** Offers the rows as a list or as a grid of cards, remembered per caption (023). Default on. */
+  views?: boolean;
 };
 
 /** True while the element is wider inside than its box, so it scrolls sideways. Watches its size
@@ -70,6 +81,11 @@ function ariaSort(sort: SortState | undefined, key: string): "ascending" | "desc
   return sort.direction === "asc" ? "ascending" : "descending";
 }
 
+function nameOf(row: unknown): string {
+  const { name, title } = row as { name?: unknown; title?: unknown };
+  return String(name ?? title ?? "this row");
+}
+
 /**
  * Controlled, server-paged table. It never sorts or slices `rows` itself: every change goes to
  * `onChange`, and a sort change goes back to page 1.
@@ -88,14 +104,27 @@ export function DataTable<T>({
   loading = false,
   emptyState,
   rowActions,
+  rowName = nameOf,
+  inlineActions = false,
   stack = true,
   sizeOptions,
+  views = true,
 }: DataTableProps<T>) {
+  const [view, setView] = useListView(caption);
+  const grid = views && view === "grid";
   const [scrollRef, scrolls] = useScrollsSideways<HTMLDivElement>();
+  const actionsOf = (row: T) => {
+    const items = flatActions(rowActions!(row));
+    return inlineActions || items.length < 2 ? items : <RowMenu label={`Actions for ${rowName(row)}`} items={items} />;
+  };
   const colCount = columns.length + (rowActions ? 1 : 0);
   return (
-    <div className={cx("ga-data-table", stack && "ga-data-table--stack")}>
-      {filters}
+    <div className={cx("ga-data-table", stack && "ga-data-table--stack", grid && "ga-data-table--grid")}>
+      {/* The filters keep their place in the tree whatever the rows do, so typing is never lost. */}
+      <div className="ga-data-table__bar">
+        <div className="ga-data-table__filters">{filters}</div>
+        {views && rows.length > 0 ? <ViewSwitch view={view} onChange={setView} /> : null}
+      </div>
       {/* A table wider than its box is a named region a keyboard user can reach to scroll it. */}
       <div
         ref={scrollRef}
@@ -133,7 +162,7 @@ export function DataTable<T>({
               ))}
               {rowActions ? (
                 <th scope="col" className="ga-table__cell--end">
-                  Actions
+                  <span className="ga-visually-hidden">Actions</span>
                 </th>
               ) : null}
             </tr>
@@ -147,13 +176,13 @@ export function DataTable<T>({
               rows.map((row) => (
                 <tr key={getRowId(row)}>
                   {columns.map((col) => (
-                    <td key={col.key} className={cx(col.align === "end" && "ga-table__cell--end")} data-label={col.header}>
+                    <td key={col.key} className={cx(col.align === "end" && "ga-table__cell--end", col.nowrap && "ga-table__cell--nowrap")} data-label={col.header}>
                       {col.render
                         ? col.render(row)
                         : String((row as Record<string, unknown>)[col.key] ?? "")}
                     </td>
                   ))}
-                  {rowActions ? <td className="ga-table__cell--end" data-label="Actions">{rowActions(row)}</td> : null}
+                  {rowActions ? <td className="ga-table__cell--end" data-label="Actions">{actionsOf(row)}</td> : null}
                 </tr>
               ))
             )}

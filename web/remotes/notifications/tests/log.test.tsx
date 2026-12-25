@@ -18,10 +18,11 @@ describe("delivery log", () => {
   it("lists what was sent with the status and reason, and filters by status and period", async () => {
     const { fake, user } = setup(<App />, { path: "/notifications/deliveries" });
     const row = await screen.findByRole("row", { name: /Ada Lovelace/ });
-    expect(within(row).getByText("Bounced: Mailbox full")).toBeTruthy();
+    expect(within(row).getByText("Bounced")).toBeTruthy();
+    expect(within(row).getByText("Mailbox full")).toBeTruthy();
     expect(within(row).getByText("Email")).toBeTruthy();
     expect(fake.calls.find((c) => c.path === "/api/notifications/deliveries")?.query.get("period")).toBe("30");
-    await user.selectOptions(screen.getByLabelText("Status"), "bounced");
+    await user.click(screen.getByRole("button", { name: "Bounced" }));
     await user.selectOptions(screen.getByLabelText("Period"), "7");
     await waitFor(() => {
       const last = fake.called("GET", "/api/notifications/deliveries").at(-1)!;
@@ -59,9 +60,9 @@ describe("channels", () => {
   it("shows whether each channel is enabled and how many notifications use it", async () => {
     const { view } = setup(<App />, { path: "/notifications/channels" });
     const email = await screen.findByRole("row", { name: /Email/ });
-    expect(within(email).getByText("Not enabled")).toBeTruthy();
-    expect(within(email).getByText("4")).toBeTruthy();
-    expect(within(screen.getByRole("row", { name: /In-app/ })).getByText("11")).toBeTruthy();
+    expect(within(email).getByText("Not set up")).toBeTruthy();
+    expect(within(email).getByText("4 notifications")).toBeTruthy();
+    expect(within(screen.getByRole("row", { name: /In-app/ })).getByText("11 notifications")).toBeTruthy();
     await expectNoAxeViolations(view.container);
   });
 });

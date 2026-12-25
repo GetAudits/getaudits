@@ -50,6 +50,7 @@ describe("Checklists screen", () => {
     const { user, forms } = setup();
     await screen.findByRole("table", { name: "Checklists" });
     await waitFor(() => expect(screen.getByText("Frequency: Daily")).toBeTruthy());
+    await user.click(await screen.findByRole("button", { name: "Actions for Kitchen hygiene" }));
     await user.click(screen.getByRole("button", { name: "Edit details of Kitchen hygiene" }));
     const dialog = screen.getByRole("dialog", { name: "Edit details" });
     const name = within(dialog).getByRole("textbox", { name: /Name/ });
@@ -80,6 +81,7 @@ describe("Checklists screen", () => {
 
   it("opens a checklist in the builder", async () => {
     const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Actions for Pool safety" }));
     await user.click(await screen.findByRole("button", { name: "Open Pool safety" }));
     expect(await screen.findByText(`Builder for ${checklist(2).id}`)).toBeTruthy();
   });

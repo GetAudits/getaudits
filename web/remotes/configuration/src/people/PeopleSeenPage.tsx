@@ -1,13 +1,14 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   EmptyState,
   ErrorPanel,
   FilterBar,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -30,11 +31,19 @@ import {
 import { PersonSeenFormDialog } from "./PersonSeenFormDialog";
 
 const COLUMNS: Column<PersonSeenOut>[] = [
-  { key: "name", header: "Name", render: (p) => p.name },
-  { key: "reference", header: "Reference", render: (p) => p.reference },
+  {
+    key: "name",
+    header: "Person",
+    render: (p) => (
+      <>
+        {p.name}
+        {p.reference ? <span className="ga-sub">{p.reference}</span> : null}
+      </>
+    ),
+  },
   { key: "role", header: "Role", render: (p) => p.role },
   { key: "locations", header: "Locations", render: (p) => locationsText(p.locationIds) },
-  { key: "status", header: "Status", render: (p) => (p.archived ? "Archived" : "Active") },
+  { key: "status", header: "Status", render: (p) => <RecordStatus archived={p.archived} /> },
 ];
 
 type Editing = { person?: PersonSeenOut } | null;
@@ -71,10 +80,11 @@ export function PeopleSeenPage() {
     <>
       <PageHeader
         title="People seen"
+        description="People an auditor can say they met on site. They do not sign in."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({})}>
-              New person
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({})}>
+              Add person
             </Button>
           ) : undefined
         }
@@ -95,6 +105,8 @@ export function PeopleSeenPage() {
           emptyState={<EmptyState title="No people found" description="Change the filters or add a person." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "person" : "people"}`}
               activeCount={activeFilters}
               onClear={() => {
                 setFilterKey((k) => k + 1);
@@ -104,7 +116,7 @@ export function PeopleSeenPage() {
                 <SearchBox key={`search-${filterKey}`} label="Search people" onSearch={(search) => filter({ search })} />
               }
             >
-              <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
             </FilterBar>
           }
           rowActions={(p) => (

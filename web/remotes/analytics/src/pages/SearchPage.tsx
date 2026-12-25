@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, DataTable, EmptyState, ErrorPanel, FormErrors, Instrument, SelectField, TextField, type Column } from "@getaudits/ui-kit";
+import { Button, DataTable, EmptyState, ErrorPanel, FormErrors, Score, SelectField, TextField, type Column } from "@getaudits/ui-kit";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -168,7 +168,7 @@ export function SearchPage() {
     { key: "locationName", header: "Location", render: (r) => r.locationName ?? "" },
     { key: "auditDate", header: "Date", render: (r) => day(r.auditDate) },
     { key: "auditorName", header: "Auditor", render: (r) => r.auditorName ?? "" },
-    { key: "score", header: "Score", render: (r) => <Instrument size="sm" value={r.score} emptyText="No data" /> },
+    { key: "score", header: "Score", render: (r) => <Score size="sm" value={r.score} emptyText="No data" /> },
     { key: "status", header: "Status", render: (r) => (r.status === "in_progress" ? "In progress" : "Submitted") },
   ];
 

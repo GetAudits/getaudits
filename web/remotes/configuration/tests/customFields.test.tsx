@@ -131,8 +131,8 @@ describe("Custom fields", () => {
 
   it("creates a single choice field with options and a default", async () => {
     const { platform, user } = setup();
-    await user.click(await screen.findByRole("button", { name: "New custom field" }));
-    const dialog = await screen.findByRole("dialog", { name: "New custom field" });
+    await user.click(await screen.findByRole("button", { name: "Add custom field" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add custom field" });
     await user.type(within(dialog).getByLabelText(/Field name/), "colour");
     await user.selectOptions(within(dialog).getByLabelText(/^Type/), "single_choice");
     await user.type(within(dialog).getByRole("textbox", { name: /Options/ }), "Red{Enter}Blue{Enter}");
@@ -154,8 +154,8 @@ describe("Custom fields", () => {
 
   it("asks for options on a list field and sends nothing", async () => {
     const { platform, user } = setup();
-    await user.click(await screen.findByRole("button", { name: "New custom field" }));
-    const dialog = await screen.findByRole("dialog", { name: "New custom field" });
+    await user.click(await screen.findByRole("button", { name: "Add custom field" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add custom field" });
     await user.type(within(dialog).getByLabelText(/Field name/), "size");
     await user.selectOptions(within(dialog).getByLabelText(/^Type/), "multi_choice");
     await user.click(within(dialog).getByRole("button", { name: "Create field" }));
@@ -168,8 +168,8 @@ describe("Custom fields", () => {
     platform.failNext("POST", "/api/platform/custom-fields", () =>
       problem(409, "duplicate_field_name", "A custom field with this field name already exists", { field: "fieldName" }),
     );
-    await user.click(await screen.findByRole("button", { name: "New custom field" }));
-    const dialog = await screen.findByRole("dialog", { name: "New custom field" });
+    await user.click(await screen.findByRole("button", { name: "Add custom field" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add custom field" });
     await user.type(within(dialog).getByLabelText(/Field name/), "field_1");
     await user.click(within(dialog).getByRole("button", { name: "Create field" }));
     const input = within(dialog).getByLabelText(/Field name/);
@@ -179,6 +179,7 @@ describe("Custom fields", () => {
 
   it("edits without changing the type, archives after confirming and restores", async () => {
     const { platform, user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Actions for field_2" }));
     await user.click(await screen.findByRole("button", { name: "Edit field_2" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit field_2" });
     expect((within(dialog).getByLabelText(/^Type/) as HTMLSelectElement).disabled).toBe(true);
@@ -187,13 +188,14 @@ describe("Custom fields", () => {
     await waitFor(() =>
       expect(lastBody(platform, "PUT", `/api/platform/custom-fields/${hex(2)}`)).toMatchObject({ displayName: "Colour", fieldType: "single_choice" }),
     );
+    await user.click(await screen.findByRole("button", { name: "Actions for field_1" }));
     await user.click(await screen.findByRole("button", { name: "Archive field_1" }));
     const confirm = await screen.findByRole("dialog", { name: "Archive custom field?" });
     await user.click(within(confirm).getByRole("button", { name: "Archive" }));
     await waitFor(() =>
       expect(platform.calls.some((c) => c.path === `/api/platform/custom-fields/${hex(1)}/archive`)).toBe(true),
     );
-    await user.click(screen.getByLabelText("Show archived"));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await user.click(await screen.findByRole("button", { name: "Restore field_1" }));
     await waitFor(() =>
       expect(platform.calls.some((c) => c.path === `/api/platform/custom-fields/${hex(1)}/restore`)).toBe(true),
@@ -221,7 +223,8 @@ describe("Custom fields", () => {
   it("offers no changes to a view-only admin", async () => {
     setup({ "feat:custom_fields": ["custom_field:portal:view"] });
     await screen.findByRole("table", { name: "Custom fields" });
-    expect(screen.queryByRole("button", { name: "New custom field" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add custom field" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit field_1" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Actions for field_1" })).toBeNull();
   });
 });

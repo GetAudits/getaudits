@@ -1,4 +1,5 @@
-import { cx } from "../util";
+import { cx } from "./util";
+import "./stepper.css";
 
 export type StepperProps = {
   steps: string[];

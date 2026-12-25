@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-configuration",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "private": true,
   "type": "module",
   "description": "Configuration remote: companies and locations. Talks only to the platform service, through the host's API client.",
@@ -24,6 +24,7 @@
     "@getaudits/dev-host": "workspace:*",
     "@getaudits/host-contract": "workspace:*",
     "@getaudits/ui-kit": "workspace:*",
+    "@getaudits/ui-parts": "workspace:*",
     "@hey-api/openapi-ts": "0.99.0",
     "@module-federation/vite": "1.26.1",
     "@testing-library/dom": "10.4.2",

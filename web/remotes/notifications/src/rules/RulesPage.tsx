@@ -1,4 +1,4 @@
-import { Button, Checkbox, Dialog, ErrorPanel, FormErrors, SelectField, TextField, useToast, type Column, type FormError } from "@getaudits/ui-kit";
+import { Button, Checkbox, Dialog, ErrorPanel, FormErrors, SelectField, Status, TextField, useToast, type Column, type FormError } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNotificationsClient } from "../api/client";
 import { isAbort, problemOf, unwrap } from "../api/errors";
@@ -150,11 +150,11 @@ export function RulesPage() {
   const locations = useMemo(() => nameMap(picks?.locations), [picks]);
   const columns: Column<RuleOut>[] = [
     { key: "name", header: "Name", render: (r) => r.name },
-    { key: "status", header: "Status", render: (r) => (r.active ? "Active" : "Paused") },
     { key: "template", header: "Email template", render: (r) => r.templateName },
     { key: "checklists", header: "Checklists", render: (r) => (picks?.checklists === null && r.checklistIds.length ? `${r.checklistIds.length} checklists` : names(r.checklistIds, checklists, "All")) },
     { key: "locations", header: "Locations", render: (r) => names(r.locationIds, locations, "All") },
     { key: "recipients", header: "Recipients", render: (r) => describeRecipients(r.recipients, picks) },
+    { key: "status", header: "Status", render: (r) => <Status tone={r.active ? "ok" : "wait"}>{r.active ? "Active" : "Paused"}</Status> },
   ];
   const ready = picks !== null && templates !== null;
 
@@ -162,9 +162,9 @@ export function RulesPage() {
     <>
       <ArchivableList
         title="Distribution rules"
+        description="Who receives a report when an audit is submitted."
         noun="rules"
         addLabel="Add rule"
-        idPrefix="rules"
         actions={RULES}
         load={load}
         columns={columns}

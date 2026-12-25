@@ -152,7 +152,7 @@ describe("run screen", () => {
   it("shows the header, progress and every control on the first page, with no axe violations", async () => {
     const { view } = setup();
     expect(await screen.findByRole("heading", { name: "Fire Safety (version 2)" })).toBeTruthy();
-    expect(screen.getByText(/AUD-0007 · London site · 2026-12-18 · Dev User/)).toBeTruthy();
+    expect(screen.getByText(/AUD-0007 · London site · 18 Dec 2026 · Dev User/)).toBeTruthy();
     expect(screen.getByText(/0 of 1 required answered/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /Yes.*Green/ }).getAttribute("aria-pressed")).toBe("false");
     expect(screen.getByRole("spinbutton", { name: "Extinguishers" })).toBeTruthy();
@@ -180,7 +180,7 @@ describe("run screen", () => {
       [q(1)]: { value: [o(2)], note: "Cleared later" },
       [q(2)]: { value: "Pallets" },
     });
-    expect(screen.getByText(/Score:/).closest("p")!.textContent).toContain("0 of 2");
+    expect(screen.getByText(/0 of 2/)).toBeTruthy();
     expect(fake.saves()[0]).toMatchObject({ baseRevision: 3 });
   });
 

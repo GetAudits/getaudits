@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   EmptyState,
@@ -36,7 +36,7 @@ const COLUMNS: Column<RoleOut>[] = [
     render: (r) => (
       <>
         {r.name}
-        {r.isSystem ? <span className="ga-tag"> System</span> : null}
+        {r.isSystem ? <span className="ga-sub">Built in</span> : null}
       </>
     ),
   },
@@ -74,10 +74,11 @@ export function RolesPage() {
     <>
       <PageHeader
         title="Roles"
+        description="A role bundles permission sets. Give each person one role."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({})}>
-              New role
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({})}>
+              Add role
             </Button>
           ) : undefined
         }
@@ -98,12 +99,10 @@ export function RolesPage() {
           onChange={({ page, size }) => setPage(page, size)}
           emptyState={<EmptyState title="No roles found" />}
           filters={
-            <FilterBar activeCount={query.archived ? 1 : 0} onClear={() => filter({ archived: false })}>
-              <Checkbox
-                label="Show archived"
-                checked={query.archived}
-                onChange={(e) => filter({ archived: e.target.checked })}
-              />
+            <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "role" : "roles"}`} activeCount={query.archived ? 1 : 0} onClear={() => filter({ archived: false })}>
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
             </FilterBar>
           }
           rowActions={(r) =>

@@ -8,5 +8,21 @@
     "anyFeature": [
       "feat:media"
     ]
-  }
+  },
+  "pages": [
+    {
+      "path": "",
+      "label": "Media gallery",
+      "anyAction": [
+        "media:portal:view"
+      ]
+    },
+    {
+      "path": "reports",
+      "label": "Media reports",
+      "anyAction": [
+        "media:portal:view"
+      ]
+    }
+  ]
 }

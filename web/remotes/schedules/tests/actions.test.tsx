@@ -149,8 +149,12 @@ describe("view schedule", () => {
   it("shows the schedule and archives it after confirming", async () => {
     const { fake, user } = setup(`/schedules/${OWNER.id}`);
     expect(await screen.findByRole("heading", { name: "Morning walks" })).toBeTruthy();
-    expect(screen.getByText("London site")).toBeTruthy();
-    expect(screen.getByText("Fire Safety")).toBeTruthy();
+    expect(screen.getByText("London site", { selector: "dd" })).toBeTruthy();
+    expect(screen.getByText("Fire Safety", { selector: "dd" })).toBeTruthy();
+    // Its own dates, asked for by schedule (023).
+    expect(await screen.findByRole("table", { name: "Dates of this schedule" })).toBeTruthy();
+    const dates = fake.calls.find((c) => c.path === "/api/schedules/occurrences")!;
+    expect(dates.query.get("scheduleId")).toBe(OWNER.id);
     expect(screen.getByRole("link", { name: "Edit" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Clone" })).toBeTruthy();
     const log = await screen.findByRole("list", { name: "Schedule activity" });

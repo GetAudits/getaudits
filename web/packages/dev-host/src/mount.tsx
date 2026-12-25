@@ -1,5 +1,6 @@
 import "@getaudits/ui-kit/tokens.css";
 import "@getaudits/ui-kit/kit.css";
+import "@getaudits/ui-kit/menu.css";
 import { StrictMode, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";

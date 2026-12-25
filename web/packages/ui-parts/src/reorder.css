@@ -1,0 +1,73 @@
+/* ReorderList: loaded by the modules that use it, not by the host (023). */
+.ga-reorder__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ga-space-2);
+}
+
+.ga-reorder__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ga-space-2);
+  position: relative;
+}
+
+.ga-reorder__item--dragging {
+  opacity: 0.6;
+}
+
+.ga-reorder__item[data-drop="before"] {
+  box-shadow: 0 -3px 0 var(--ga-color-primary);
+}
+
+.ga-reorder__item[data-drop="after"] {
+  box-shadow: 0 3px 0 var(--ga-color-primary);
+}
+
+.ga-reorder__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ga-reorder__handle,
+.ga-reorder__move {
+  border: 1px solid var(--ga-color-border);
+  background: var(--ga-color-surface-raised);
+  color: var(--ga-color-text-muted);
+  border-radius: var(--ga-radius);
+  min-width: 28px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.ga-reorder__handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.ga-reorder__move:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.ga-reorder__moves {
+  display: flex;
+  gap: var(--ga-space-1);
+}
+
+@media (pointer: coarse) {
+  .ga-reorder__handle,
+  .ga-reorder__move {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.ga-reorder__handle:focus-visible,
+.ga-reorder__move:focus-visible {
+  outline: none;
+  box-shadow: var(--ga-focus-ring);
+}

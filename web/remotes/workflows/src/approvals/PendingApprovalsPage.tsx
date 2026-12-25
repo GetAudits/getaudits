@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { DataTable, ErrorPanel, PageHeader, SelectField, type Column } from "@getaudits/ui-kit";
+import { DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, PageHeader, Status, Tabs, type Column } from "@getaudits/ui-kit";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useWorkflowsClient } from "../api/client";
@@ -9,7 +9,6 @@ import type { ApprovalItem, Counts } from "../api/generated/workflows/types.gen"
 import { WORKFLOWS } from "../features";
 import { nameMap, names, usePicks } from "../shared/picks";
 import { PicksProblem } from "../shared/PicksProblem";
-import { Tabs } from "@getaudits/ui-kit";
 import { When } from "../shared/When";
 import { KIND_LABEL, waited } from "./time";
 
@@ -58,7 +57,7 @@ export function PendingApprovalsPage({ root }: { root: string }) {
 
   const people = useMemo(() => nameMap(picks?.users), [picks]);
   const columns: Column<ApprovalItem>[] = [
-    { key: "reference", header: "Reference", render: (a) => <Link to={`${root}approvals/${a.id}`}>{a.reference || KIND_LABEL[a.kind]}</Link> },
+    { key: "reference", header: "Record", render: (a) => <Link to={`${root}approvals/${a.id}`}>{a.reference || KIND_LABEL[a.kind]}</Link> },
     { key: "kind", header: "Type", render: (a) => KIND_LABEL[a.kind] ?? a.kind },
     { key: "workflow", header: "Workflow", render: (a) => a.workflowName },
     { key: "level", header: "Level", render: (a) => `${a.level} of ${a.levels}` },
@@ -70,8 +69,8 @@ export function PendingApprovalsPage({ root }: { root: string }) {
       header: "Due",
       render: (a) => (
         <>
-          <When value={a.dueAt} />
-          {a.overdue ? <span className="ga-workflows-badge ga-workflows-badge--late"> Overdue</span> : null}
+          <When value={a.dueAt} />{" "}
+          {a.overdue ? <Status tone="bad">Overdue</Status> : null}
         </>
       ),
     },
@@ -82,12 +81,13 @@ export function PendingApprovalsPage({ root }: { root: string }) {
     <section className="ga-workflows">
       <PageHeader
         title="Pending approvals"
-        description="Audits and actions waiting for sign off. Open one to approve or reject it."
-        actions={canSetUp ? <Link to={root}>Workflows</Link> : undefined}
+        description="Audits and actions waiting for a decision. Open one to approve or reject it."
+        actions={canSetUp ? <Link className="ga-button ga-button--secondary" to={root}>Approval workflows</Link> : undefined}
       />
       <Tabs
         label="Pending approvals"
         idPrefix="approvals"
+        variant="segmented"
         tabs={[
           { key: "all", label: "All", count: counts?.all },
           { key: "audit", label: "Audits", count: counts?.audit },
@@ -119,22 +119,24 @@ export function PendingApprovalsPage({ root }: { root: string }) {
               setSize(q.size);
             }}
             filters={
-              <SelectField
-                id="approvals-approver"
-                label="Approver"
-                options={[
-                  { value: "me", label: "Me" },
-                  { value: "none", label: "Not me" },
-                  { value: "any", label: "Anyone" },
-                ]}
-                value={approver}
-                onChange={(e) => {
-                  setApprover(e.target.value as Approver);
-                  setPage(1);
-                }}
-              />
+              <FilterBar resultCount={data?.total} resultLabel={(n) => `${n} waiting`}>
+                <FilterSelect
+                  id="approvals-approver"
+                  label="Approver"
+                  options={[
+                    { value: "me", label: "Me" },
+                    { value: "none", label: "Not me" },
+                    { value: "any", label: "Anyone" },
+                  ]}
+                  value={approver}
+                  onChange={(e) => {
+                    setApprover(e.target.value as Approver);
+                    setPage(1);
+                  }}
+                />
+              </FilterBar>
             }
-            emptyState={<p>{approver === "me" ? "Nothing is waiting for you." : "Nothing is waiting for approval."}</p>}
+            emptyState={<EmptyState title={approver === "me" ? "Nothing is waiting for you" : "Nothing is waiting for approval"} description="Submitted audits and actions appear here when a workflow needs a decision." />}
           />
         )}
       </div>

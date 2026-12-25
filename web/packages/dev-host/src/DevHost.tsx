@@ -1,11 +1,11 @@
 import { HostProvider } from "@getaudits/host-contract";
 import {
   AppShell,
+  AreaMenu,
   BrandMark,
   Button,
   Header,
   SelectField,
-  Sidebar,
   ThemeProvider,
   ToastProvider,
   useTheme,
@@ -59,7 +59,14 @@ function Frame({ app: App, name = "Remote", fakeHost }: Required<Pick<DevHostPro
           </Button>
         </Header>
       }
-      sidebar={<Sidebar label="Main" items={[{ id: "remote", label: name, href: "/" }]} activeId="remote" />}
+      sidebar={
+        <AreaMenu
+          label="Main"
+          areas={[{ id: "remote", label: name, icon: "grid", href: "/", sections: [] }]}
+          activeArea="remote"
+          expanded={false}
+        />
+      }
     >
       {signedOut ? (
         <p>Signed out (stub host). Reload the page to start again.</p>

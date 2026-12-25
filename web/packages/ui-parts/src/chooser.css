@@ -1,0 +1,16 @@
+/* ColumnChooser: loaded by the modules that use it, not by the host (023). */
+.ga-chooser {
+  position: relative;
+  display: inline-block;
+}
+
+.ga-chooser__panel {
+  position: absolute;
+  z-index: 10;
+  min-width: 12rem;
+  margin: var(--ga-space-1) 0 0;
+  padding: var(--ga-space-3);
+  background: var(--ga-color-surface-raised);
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+}

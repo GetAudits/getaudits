@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   EmptyState,
@@ -9,6 +9,7 @@ import {
   FilterBar,
   FilterSelect,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -57,7 +58,7 @@ const COLUMNS: Column<AssociationOut>[] = [
   { key: "checklists", header: "Checklists", render: (a) => checklistSummary(a) },
   { key: "appliesTo", header: "Applies to", render: (a) => APPLIES_LABEL[a.appliesTo] ?? a.appliesTo },
   { key: "customFields", header: "Custom fields", render: (a) => names(a.customFields) },
-  { key: "status", header: "Status", render: (a) => (a.status === 1 ? "Active" : "Archived") },
+  { key: "status", header: "Status", render: (a) => <RecordStatus archived={a.status !== 1} /> },
 ];
 
 type Option = { value: string; label: string };
@@ -140,11 +141,11 @@ export function AssociationsPage() {
     <>
       <PageHeader
         title="Associations"
-        description="Tie checklists to locations and custom fields. Several associations can apply to one checklist."
+        description="Which custom fields are asked, on which checklists and where."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({})}>
-              New association
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({})}>
+              Add association
             </Button>
           ) : undefined
         }
@@ -165,6 +166,8 @@ export function AssociationsPage() {
           emptyState={<EmptyState title="No associations found" description="Change the filters or add an association." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "association" : "associations"}`}
               activeCount={activeFilters}
               onClear={() => {
                 setFilterKey((k) => k + 1);
@@ -174,6 +177,7 @@ export function AssociationsPage() {
                 <SearchBox key={`search-${filterKey}`} label="Search associations" onSearch={(search) => filter({ search })} />
               }
             >
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
               <FilterSelect
                 label="Company"
                 placeholder="Any company"
@@ -204,7 +208,6 @@ export function AssociationsPage() {
                 options={APPLIES_TO}
                 onChange={(e) => filter({ appliesTo: e.target.value as "" | AppliesTo })}
               />
-              <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
             </FilterBar>
           }
           rowActions={(a) => (

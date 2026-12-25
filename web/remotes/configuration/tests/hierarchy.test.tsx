@@ -190,7 +190,7 @@ describe("Location hierarchy", () => {
 
   it("lists archived nodes and restores one", async () => {
     const { platform, user } = setup();
-    await user.click(await screen.findByRole("checkbox", { name: "Show archived" }));
+    await user.click(await screen.findByRole("button", { name: "Archived" }));
     await user.click(await screen.findByRole("button", { name: "Restore Closed region" }));
     await waitFor(() =>
       expect(platform.calls.some((c) => c.method === "POST" && c.path === `/api/platform/hierarchy-nodes/${hex(5)}/restore`)).toBe(true),

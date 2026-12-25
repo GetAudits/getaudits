@@ -1,89 +1,111 @@
 /*
- * GetAudits design tokens: "The Private Ledger" (feature 014). Brand colours (product owner,
- * 22-12-2026): vibrant blue and navy, with dark slate and white. Exact brand hex values were not
- * given; these are chosen in those families and can be swapped here alone. Light theme: white and
- * slate surfaces, navy for actions, vibrant blue as the accent for what is precious (score rings,
- * the seal, the active menu marker, the active tab). Dark theme: dark slate surfaces, white text,
- * light vibrant blue for actions. Text pairs reach 4.5:1 and marks and control borders 3:1 in
- * both themes (tests/tokens.contrast.test.ts). Use the tokens, never raw colours, in components.
+ * GetAudits design tokens (014, restyled by 023 from the accepted wireframes). Brand colours
+ * (product owner, 22-12-2026): vibrant blue and navy, with slate and white; swap them here alone.
+ * Text pairs reach 4.5:1 and marks and control borders 3:1 in both themes
+ * (tests/tokens.contrast.test.ts). Use the tokens, never raw colours, in components.
  */
 :root,
 [data-theme="light"] {
   --ga-color-bg: #ffffff;
-  --ga-color-surface: #f5f7fa;
+  --ga-color-surface: #f4f7fb;
   --ga-color-surface-raised: #ffffff;
-  --ga-color-text: #0f172a;
-  --ga-color-text-muted: #475569;
-  --ga-color-border: #e2e8f0;
-  --ga-color-hairline: #e2e8f0;
-  --ga-color-border-strong: #64748b;
-  --ga-color-link: #1d4ed8;
+  --ga-color-text: #0b1f3a;
+  --ga-color-text-muted: #4a5b74;
+  --ga-color-border: #d6dfea;
+  --ga-color-hairline: #d6dfea;
+  --ga-color-border-strong: #77879d;
+  --ga-color-link: #1a51c4;
   --ga-color-primary: #0b1f3a;
-  --ga-color-primary-hover: #13294d;
+  --ga-color-primary-hover: #1f5fe0;
   --ga-color-on-primary: #ffffff;
-  --ga-color-accent: #2563eb;
-  --ga-color-accent-text: #1d4ed8;
-  --ga-color-danger: #b42318;
+  --ga-color-accent: #1f5fe0;
+  --ga-color-accent-text: #1a51c4;
+  --ga-color-danger: #b03210;
   --ga-color-on-danger: #ffffff;
-  --ga-color-danger-text: #b42318;
-  --ga-color-danger-bg: #fef3f2;
-  --ga-color-success-text: #067647;
-  --ga-color-success-bg: #ecfdf3;
-  --ga-color-focus: #2563eb;
+  --ga-color-danger-text: #b03210;
+  --ga-color-danger-bg: #fdebe4;
+  --ga-color-success-text: #0f6a4c;
+  --ga-color-success-bg: #e0f3ec;
+  --ga-color-wait-text: #7a5200;
+  --ga-color-wait-bg: #fbf0d5;
+  --ga-color-focus: #1f5fe0;
   /* The side menu is navy in both themes (017 FR-017-05, plan A6). */
   --ga-color-sidebar-bg: #0b1f3a;
-  --ga-color-sidebar-text: #e2e8f0;
+  --ga-color-sidebar-text: #c6d3e6;
   --ga-color-sidebar-muted: #94a3b8;
-  --ga-color-sidebar-hover: #132a4c;
+  --ga-color-sidebar-hover: #17305a;
   --ga-color-sidebar-rule: #1e3a5f;
-  --ga-color-sidebar-accent: #60a5fa;
-  --ga-color-sidebar-active-bg: #1a3560;
+  --ga-color-sidebar-accent: #6ba1ff;
+  --ga-color-sidebar-active-bg: #17305a;
   --ga-color-sidebar-active-text: #ffffff;
+  --ga-color-sidebar-mark: #4a78b8;
+  --ga-color-sidebar-mark-fail: #ff7a52;
+  --ga-color-sidebar-mark-na: #29466f;
   /* Selected rows, active filters and counts outside the menu keep a light tint (017 fix). */
-  --ga-color-selected-bg: #e6eeff;
+  --ga-color-selected-bg: #e3ecfd;
   --ga-color-selected-text: #0b1f3a;
   --ga-color-overlay: rgba(11, 31, 58, 0.45);
-  --ga-color-row-hover: #f1f5ff;
-  --ga-shadow-raised: 0 1px 2px rgba(11, 31, 58, 0.05), 0 6px 20px rgba(11, 31, 58, 0.07);
-  --ga-shadow-overlay: 0 24px 48px rgba(11, 31, 58, 0.18);
+  --ga-color-row-hover: #f4f7fb;
+  /* Behind the sheet: the ground the page column of the menu sits on (023). */
+  --ga-color-ground: #e9eef5;
+  /* The audit strip (023 FR-023-07). Fail is used only for a failed answer or something late. */
+  --ga-color-mark: #2b4a78;
+  --ga-color-mark-fail: #d2401a;
+  --ga-color-mark-na: #74859e;
+  /* The chosen area on the navy rail. */
+  --ga-color-rail-active-bg: #ffffff;
+  --ga-color-rail-active-text: #0b1f3a;
+  --ga-shadow-raised: 0 1px 2px rgba(11, 31, 58, 0.18), 0 0 0 rgba(11, 31, 58, 0);
+  --ga-shadow-overlay: 0 18px 50px rgba(11, 31, 58, 0.18);
   --ga-glow-primary: 0 4px 14px rgba(37, 99, 235, 0.25);
 }
 
 [data-theme="dark"] {
-  --ga-color-bg: #0f172a;
-  --ga-color-surface: #162032;
-  --ga-color-surface-raised: #1e293b;
-  --ga-color-text: #f8fafc;
-  --ga-color-text-muted: #94a3b8;
-  --ga-color-border: #2b3a52;
-  --ga-color-hairline: #243049;
-  --ga-color-border-strong: #7c8ba1;
-  --ga-color-link: #7db2ff;
-  --ga-color-primary: #60a5fa;
-  --ga-color-primary-hover: #93c5fd;
-  --ga-color-on-primary: #0f172a;
-  --ga-color-accent: #60a5fa;
-  --ga-color-accent-text: #7db2ff;
-  --ga-color-danger: #ff8f85;
-  --ga-color-on-danger: #0f172a;
-  --ga-color-danger-text: #ff8f85;
-  --ga-color-danger-bg: #2a1614;
-  --ga-color-success-text: #5fd39a;
-  --ga-color-success-bg: #10261b;
-  --ga-color-focus: #7db2ff;
+  --ga-color-bg: #121e31;
+  --ga-color-surface: #18263c;
+  --ga-color-surface-raised: #1c2b44;
+  --ga-color-text: #eef3fa;
+  --ga-color-text-muted: #a3b2c7;
+  --ga-color-border: #273750;
+  --ga-color-hairline: #273750;
+  --ga-color-border-strong: #7687a0;
+  --ga-color-link: #8ab4ff;
+  --ga-color-primary: #6ba1ff;
+  --ga-color-primary-hover: #8ab4ff;
+  --ga-color-on-primary: #081425;
+  --ga-color-accent: #6ba1ff;
+  --ga-color-accent-text: #8ab4ff;
+  --ga-color-danger: #ff9b7b;
+  --ga-color-on-danger: #081425;
+  --ga-color-danger-text: #ff9b7b;
+  --ga-color-danger-bg: #3a1d16;
+  --ga-color-success-text: #74d3ae;
+  --ga-color-success-bg: #12322a;
+  --ga-color-wait-text: #f0c566;
+  --ga-color-wait-bg: #362a10;
+  --ga-color-focus: #6ba1ff;
   /* The side menu is navy in both themes (017 FR-017-05, plan A6). */
-  --ga-color-sidebar-bg: #0b1f3a;
-  --ga-color-sidebar-text: #e2e8f0;
+  --ga-color-sidebar-bg: #070e1a;
+  --ga-color-sidebar-text: #c6d3e6;
   --ga-color-sidebar-muted: #94a3b8;
-  --ga-color-sidebar-hover: #132a4c;
+  --ga-color-sidebar-hover: #17305a;
   --ga-color-sidebar-rule: #1e3a5f;
-  --ga-color-sidebar-accent: #60a5fa;
-  --ga-color-sidebar-active-bg: #1a3560;
+  --ga-color-sidebar-accent: #6ba1ff;
+  --ga-color-sidebar-active-bg: #17305a;
   --ga-color-sidebar-active-text: #ffffff;
-  --ga-color-selected-bg: #1e2a44;
-  --ga-color-selected-text: #f8fafc;
+  --ga-color-sidebar-mark: #4a78b8;
+  --ga-color-sidebar-mark-fail: #ff7a52;
+  --ga-color-sidebar-mark-na: #29466f;
+  --ga-color-selected-bg: #1b3052;
+  --ga-color-selected-text: #eef3fa;
   --ga-color-overlay: rgba(0, 0, 0, 0.6);
-  --ga-color-row-hover: #1a2438;
+  --ga-color-row-hover: #18263c;
+  --ga-color-ground: #0a1322;
+  --ga-color-mark: #8fb0df;
+  --ga-color-mark-fail: #ff7a52;
+  --ga-color-mark-na: #74859e;
+  --ga-color-rail-active-bg: #ffffff;
+  --ga-color-rail-active-text: #0b1f3a;
   --ga-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
   --ga-shadow-overlay: 0 24px 48px rgba(0, 0, 0, 0.55);
   --ga-glow-primary: 0 4px 14px rgba(96, 165, 250, 0.22);
@@ -99,15 +121,16 @@
 }
 
 :root {
-  /* Type: an interface sans with tabular figures, a display serif for titles and hero figures. */
-  --ga-font-family: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --ga-font-family-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  /* Type: one family, Archivo (023): normal width for reading, wide for titles and large figures. */
+  --ga-font-family: "Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ga-font-family-display: "Archivo Variable", system-ui, "Segoe UI", sans-serif;
+  --ga-font-stretch-display: 115%;
   --ga-font-numeric: tabular-nums lining-nums;
   --ga-font-size-xs: 0.75rem;
   --ga-font-size-sm: 0.875rem;
   --ga-font-size-md: 1rem;
   --ga-font-size-lg: 1.25rem;
-  --ga-font-size-xl: 1.75rem;
+  --ga-font-size-xl: 2rem;
   --ga-font-size-2xl: 2.5rem;
   --ga-font-size-3xl: 3.5rem;
   --ga-font-weight-regular: 400;
@@ -130,15 +153,19 @@
   --ga-content-max-width: 96rem;
 
   /* Shape. */
-  --ga-radius: 8px;
-  --ga-radius-lg: 10px;
+  --ga-radius: 10px;
+  --ga-radius-lg: 16px;
   --ga-radius-full: 999px;
   --ga-focus-ring: 0 0 0 3px var(--ga-color-focus);
 
   /* Shell. */
-  --ga-sidebar-width: 16rem;
-  --ga-sidebar-width-collapsed: 4.25rem;
-  --ga-header-height: 3.5rem;
+  --ga-rail-width: 5.5rem;
+  --ga-pages-width: 13.5rem;
+  --ga-header-height: 4.25rem;
+  /* The height drawn now: the header measures itself, as it grows when its items wrap. */
+  --ga-header-now: var(--ga-header-height);
+  /* Where sticky parts stop; the shell raises it to the header height on wide screens. */
+  --ga-sticky-top: 0px;
 
   /* Density: Comfortable by default, Compact for long tables (FR-014-11). */
   --ga-control-height: 2.75rem;

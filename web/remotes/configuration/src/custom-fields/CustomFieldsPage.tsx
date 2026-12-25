@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   EmptyState,
@@ -9,6 +9,7 @@ import {
   FilterBar,
   FilterSelect,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -35,12 +36,20 @@ import {
 
 const yesNo = (v: boolean) => (v ? "Yes" : "No");
 const COLUMNS: Column<CustomFieldOut>[] = [
-  { key: "fieldName", header: "Field name", render: (f) => f.fieldName },
-  { key: "displayName", header: "Display name", render: (f) => f.label },
+  {
+    key: "fieldName",
+    header: "Field",
+    render: (f) => (
+      <>
+        {f.label}
+        <span className="ga-sub">{f.fieldName}</span>
+      </>
+    ),
+  },
   { key: "type", header: "Type", render: (f) => TYPE_LABEL[f.fieldType] ?? f.fieldType },
   { key: "mandatory", header: "Mandatory", render: (f) => yesNo(f.mandatory) },
   { key: "inApp", header: "In app", render: (f) => yesNo(f.showInApp) },
-  { key: "status", header: "Status", render: (f) => (f.status === 1 ? "Active" : "Archived") },
+  { key: "status", header: "Status", render: (f) => <RecordStatus archived={f.status !== 1} /> },
 ];
 const ASSOCIATIONS_COLUMN: Column<CustomFieldOut> = {
   key: "associations",
@@ -109,10 +118,11 @@ export function CustomFieldsPage() {
     <>
       <PageHeader
         title="Custom fields"
+        description="Extra details asked when an audit starts."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({})}>
-              New custom field
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({})}>
+              Add custom field
             </Button>
           ) : undefined
         }
@@ -133,6 +143,8 @@ export function CustomFieldsPage() {
           emptyState={<EmptyState title="No custom fields found" description="Change the filters or add a field." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "custom field" : "custom fields"}`}
               activeCount={activeFilters}
               onClear={() => {
                 setFilterKey((k) => k + 1);
@@ -142,6 +154,7 @@ export function CustomFieldsPage() {
                 <SearchBox key={`search-${filterKey}`} label="Search custom fields" onSearch={(search) => filter({ search })} />
               }
             >
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
               <FilterSelect
                 label="Type"
                 placeholder="Any type"
@@ -172,9 +185,9 @@ export function CustomFieldsPage() {
                   onChange={(e) => filter({ associationId: e.target.value })}
                 />
               ) : null}
-              <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
             </FilterBar>
           }
+          rowName={(f) => f.fieldName}
           rowActions={(f) => (
             <>
               {canEdit && f.status === 1 ? (
