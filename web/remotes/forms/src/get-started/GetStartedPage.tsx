@@ -263,7 +263,7 @@ function Scratch({ canCreate, builderPath }: { canCreate: boolean; builderPath: 
   return (
     <section aria-label="Start from scratch">
       <p>
-        The template builder lets you add pages, sections and questions, with scores, photos and comments where you need them.
+        The checklist builder lets you add pages, sections and questions, with scores, photos and comments where you need them.
         Name your checklist, build it, then publish it when it is ready for auditors.
       </p>
       {canCreate ? (
