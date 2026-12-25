@@ -7,6 +7,6 @@ export default defineConfig({
     setupFiles: ["./tests/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
     // Vitest blanks CSS imports by default, `?raw` included; the contrast and kit.css tests read the files.
-    css: { include: [/(tokens|kit|card|charts|chooser|reorder|stepper)\.css/] },
+    css: { include: [/(tokens|kit|menu|card|charts|chooser|reorder|stepper)\.css/] },
   },
 });

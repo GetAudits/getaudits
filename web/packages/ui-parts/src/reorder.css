@@ -65,3 +65,9 @@
     min-height: 44px;
   }
 }
+
+.ga-reorder__handle:focus-visible,
+.ga-reorder__move:focus-visible {
+  outline: none;
+  box-shadow: var(--ga-focus-ring);
+}

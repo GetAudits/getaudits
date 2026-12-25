@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AppShell, AreaMenu, Header, PageHeader, ThemeProvider, useTheme } from "../src";
 import { expectNoAxeViolations } from "./a11y";
 
@@ -42,6 +42,16 @@ describe("AppShell", () => {
     const active = screen.getByRole("link", { name: "Companies" });
     expect(active.getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Audits" }).getAttribute("aria-current")).toBeNull();
+  });
+
+  it("tells the sheet how tall the header is, so sticky parts stay below a wrapped one", () => {
+    let measure = () => {};
+    vi.stubGlobal("ResizeObserver", class { constructor(run: () => void) { measure = run; } observe() {} disconnect() {} });
+    const { container } = render(<AppShell header={<Header />} sidebar={null}>Page</AppShell>);
+    vi.spyOn(container.querySelector<HTMLElement>(".ga-header")!, "offsetHeight", "get").mockReturnValue(120);
+    measure();
+    expect(container.querySelector<HTMLElement>(".ga-shell__scroll")!.style.getPropertyValue("--ga-header-now")).toBe("120px");
+    vi.unstubAllGlobals();
   });
 
   it("has no axe violations", async () => {

@@ -5,10 +5,11 @@ import chooser from "../../ui-parts/src/chooser.css?raw";
 import reorder from "../../ui-parts/src/reorder.css?raw";
 import stepper from "../../ui-parts/src/stepper.css?raw";
 import main from "../src/kit.css?raw";
+import menu from "../src/menu.css?raw";
 import tokens from "../src/tokens.css?raw";
 
 // The styles of the kit subpaths follow the same rules as the main file (023).
-const kit = [main, card, charts, chooser, reorder, stepper].join("\n");
+const kit = [main, menu, card, charts, chooser, reorder, stepper].join("\n");
 
 describe("kit.css", () => {
   it("uses tokens, never raw colours", () => {

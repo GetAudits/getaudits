@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { FilterButton } from "../data/FilterBar";
 import { BrandMark, Copyright } from "./Brand";
 
@@ -32,8 +32,16 @@ export type HeaderProps = { title?: ReactNode; children?: ReactNode };
 
 /** Top bar; the title defaults to the brand mark (shield then GetAudits). */
 export function Header({ title = <BrandMark />, children }: HeaderProps) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => el.parentElement?.style.setProperty("--ga-header-now", `${el.offsetHeight}px`));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <header className="ga-header">
+    <header ref={ref} className="ga-header">
       <span className="ga-header__title">{title}</span>
       <div className="ga-header__end">{children}</div>
     </header>
