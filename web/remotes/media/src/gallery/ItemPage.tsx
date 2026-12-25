@@ -56,7 +56,7 @@ export function ItemPage({ root, itemId }: { root: string; itemId: string }) {
     return () => abort.abort();
   }, [client, itemId, attempt]);
 
-  const back = <Link to={root}>Back to the media gallery</Link>;
+  const back = <Link data-back to={root}>Back to the media gallery</Link>;
   if (error) {
     if (error.status === 404) {
       return <EmptyState title="File not found" description="It was removed, or it is outside your access." action={back} />;

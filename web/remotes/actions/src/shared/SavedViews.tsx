@@ -27,6 +27,8 @@ export type SavedViewsProps<Q extends Record<string, unknown>> = {
 export function SavedViews<Q extends Record<string, unknown>>({ list, current, onApply }: SavedViewsProps<Q>) {
   const client = useActionsClient();
   const toast = useToast();
+  // On a phone the row shows once there is a view to choose or a change to save (029).
+  const [first] = useState(() => JSON.stringify(current));
   const [views, setViews] = useState<ViewOut[]>([]);
   const [chosen, setChosen] = useState("");
   const [saving, setSaving] = useState(false);
@@ -123,7 +125,7 @@ export function SavedViews<Q extends Record<string, unknown>>({ list, current, o
   };
 
   return (
-    <div className="ga-actions-views" role="group" aria-label="Saved views">
+    <div className="ga-actions-views ga-saved-views" data-idle={views.length === 0 && JSON.stringify(current) === first} role="group" aria-label="Saved views">
       <SelectField
         label="Saved view"
         placeholder="No saved view"

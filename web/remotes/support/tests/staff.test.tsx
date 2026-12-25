@@ -142,7 +142,7 @@ describe("staff pages", () => {
 
   it("writes an announcement and ends one early", async () => {
     const { fake, user } = setup("/support/announcements");
-    await user.click(await screen.findByRole("button", { name: "End Short pause on 3 January now" }));
+    await user.click(await screen.findByRole("button", { name: "End now: Short pause on 3 January" }));
     await waitFor(() => expect(fake.sent("PUT")[0]![1]).toMatchObject({ title: "Short pause on 3 January", audience: "everyone" }));
     await user.click(screen.getByRole("button", { name: "New announcement" }));
     await user.type(screen.getByLabelText(/Title/), "Add in place");

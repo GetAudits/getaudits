@@ -810,3 +810,11 @@
 .an-check ~ .ga-sub {
   margin-left: 1.75rem;
 }
+
+/* Phones (029): the value at a line's end keeps to the room beside the plot. */
+@media (max-width: 48rem) {
+  .an-line__end {
+    width: 5rem;
+    padding-left: var(--ga-space-1);
+  }
+}

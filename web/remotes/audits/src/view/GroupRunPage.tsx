@@ -28,7 +28,7 @@ export function GroupRunPage({ root }: GroupRunPageProps) {
     return () => abort.abort();
   }, [audits, groupRef, reloadKey]);
 
-  const back = <Link to={root}>Back to audits</Link>;
+  const back = <Link data-back to={root}>Back to audits</Link>;
   if (error) {
     return (
       <>

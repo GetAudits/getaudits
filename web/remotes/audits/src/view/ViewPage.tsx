@@ -234,7 +234,7 @@ export function ViewPage({ audit, root, attachments, onChanged, sealed = false }
       <PageHeader
         title={`${audit.checklistName} (version ${audit.versionNumber})`}
         description={`${audit.reportNo} · ${audit.location.name} · ${formatDate(audit.auditDate)} · ${audit.auditorName}`}
-        actions={<Link to={root}>Back to audits</Link>}
+        actions={<Link data-back to={root}>Back to audits</Link>}
       />
       {sealed && audit.status === "submitted" ? <Seal when={submitted} auditorName={audit.auditorName} reportNo={audit.reportNo} /> : null}
       <GroupAndPerson root={root} audit={audit} />

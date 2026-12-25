@@ -88,7 +88,7 @@ export function ReportPage({ root }: { root: string }) {
           onRetry={withdrawn ? undefined : () => setAttempt((n) => n + 1)}
         />
         <p>
-          <Link to={root}>Back to summary reports</Link>
+          <Link data-back to={root}>Back to summary reports</Link>
         </p>
       </>
     );

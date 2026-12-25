@@ -692,3 +692,76 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Running an audit on a phone (029): one short line of state, the strip, then the questions; the
+   next thing to do is at the bottom. */
+.ga-audits-run-bar {
+  position: fixed;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-3);
+  padding: var(--ga-space-3) var(--ga-space-4) calc(var(--ga-space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ga-color-hairline);
+  background: var(--ga-color-bg);
+  box-shadow: var(--ga-shadow-overlay);
+}
+
+.ga-audits-run-bar p {
+  display: grid;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.ga-audits-run-bar p span {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+@media (max-width: 48rem) {
+  .ga-audits-run__summary {
+    top: 0;
+    gap: var(--ga-space-1) var(--ga-space-4);
+    justify-content: space-between;
+    margin-bottom: var(--ga-space-3);
+    padding: var(--ga-space-2) 0;
+    font-size: var(--ga-font-size-sm);
+  }
+
+  /* The bar at the bottom says this. */
+  .ga-audits-run__summary > p:not([class]) {
+    display: none;
+  }
+
+  .ga-audits-run__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ga-space-3);
+    padding-bottom: 2rem;
+  }
+
+  .ga-audits-run__pages[data-single="true"] {
+    display: none;
+  }
+
+  /* Pages: a row that slides, instead of a list above every question. */
+  .ga-audits-run__pages ul {
+    display: flex;
+    gap: var(--ga-space-2);
+    overflow-x: auto;
+    margin-top: var(--ga-space-2);
+    scrollbar-width: none;
+  }
+
+  .ga-audits-run__pages li {
+    flex: none;
+  }
+
+  .ga-audits-run__pages button {
+    min-height: var(--ga-control-height);
+    border-color: var(--ga-color-hairline);
+  }
+}

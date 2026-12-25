@@ -408,7 +408,7 @@ export function ActionsPage({ root, actions, questionId = "" }: ActionsPageProps
     <>
       <PageHeader title={query.archived ? "Archived actions" : "Actions"} actions={actions} />
       <SavedViews<ViewQuery> list="actions" current={viewQuery} onApply={applyView} />
-      <div role="group" aria-label="Actions by status" className="ga-actions-overview">
+      <div role="group" aria-label="Actions by status" className="ga-actions-overview ga-slide">
         {OVERVIEW.map((o) => (
           <button
             key={o.key}
