@@ -66,6 +66,7 @@ A new customer's first minutes decide whether they stay. An empty product with a
 ### Access
 
 - **FR-008-18** Reading the library needs checklist read access; Use this template needs checklist create (edit) access; requests need checklist edit access; the industry choice and finishing get started need checklist full access.
+- **FR-008-19** Each template card shows its sections and how the questions divide between them. Quick look opens beside the list with every section and question, the FR-008-14 note where it applies, a link to the full preview, and Use this template for people who may create checklists (amendment, 25-12-2026).
 
 ## Business rules
 
@@ -100,6 +101,7 @@ A new customer's first minutes decide whether they stay. An empty product with a
 - **AC-008-07** Given tenant A's request, when a tenant B user lists requests or opens its file, then nothing is returned (cross-tenant tests).
 - **AC-008-08** Every library template parses, passes the publish rules, has at least one scored question and contains no compliance claim words (a CI test).
 - **AC-008-09** Every get started and library page passes an automated accessibility check with no serious or critical issues.
+- **AC-008-10** Given the template library, when a person opens Quick look on a card, then they see its sections and questions, can use the template from there, and closing it returns them to the same place in the list.
 
 ## Out of scope
 

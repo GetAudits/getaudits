@@ -59,7 +59,7 @@ function QuestionView({ q }: { q: Question }) {
 function SectionView({ s, level }: { s: Subsection & { subsections?: Subsection[] }; level: 3 | 4 }) {
   const Heading = level === 3 ? "h3" : "h4";
   return (
-    <section className="ga-forms-preview__section" aria-label={s.title || "Untitled section"}>
+    <section id={`section-${s.id}`} tabIndex={-1} className="ga-forms-preview__section" aria-label={s.title || "Untitled section"}>
       <Heading>{s.title || "Untitled section"}</Heading>
       {s.help ? <p className="ga-forms-card__meta">{s.help}</p> : null}
       <ol>

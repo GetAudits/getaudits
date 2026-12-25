@@ -44,6 +44,12 @@ class IndustryOut(_Camel):
     count: int
 
 
+class TemplateSection(_Camel):
+    id: str
+    title: str
+    question_count: int
+
+
 class TemplateCard(_Camel):
     id: str
     industry: str
@@ -54,6 +60,7 @@ class TemplateCard(_Camel):
     standard_named: bool
     question_count: int
     section_count: int
+    sections: list[TemplateSection]
 
 
 class TemplateOut(TemplateCard):
@@ -96,6 +103,15 @@ def _library(request: Request) -> Library:
 
 def _card(t: Template) -> TemplateCard:
     f = t.file
+    sections = [
+        TemplateSection(
+            id=s.id,
+            title=s.title,
+            question_count=len(s.questions) + sum(len(sub.questions) for sub in s.subsections),
+        )
+        for page in f.content.pages
+        for s in page.sections
+    ]
     return TemplateCard(
         id=f.id,
         industry=f.industry,
@@ -105,7 +121,8 @@ def _card(t: Template) -> TemplateCard:
         version=f.version,
         standard_named=f.standard_named,
         question_count=t.question_count,
-        section_count=sum(len(p.sections) for p in f.content.pages),
+        section_count=len(sections),
+        sections=sections,
     )
 
 

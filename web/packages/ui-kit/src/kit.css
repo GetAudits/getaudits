@@ -840,6 +840,19 @@
   max-width: 56rem;
 }
 
+/* A drawer: full height on the far side, the page still in view beside it. */
+.ga-dialog__overlay--end {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.ga-dialog__overlay--end .ga-dialog {
+  max-width: 32rem;
+  max-height: none;
+  border-radius: 0;
+}
+
 /* Dialogs as full-height sheets on phones (018 FR-018-07), clear of the device's safe areas. */
 @media (max-width: 48rem) {
   .ga-dialog__overlay {
