@@ -55,8 +55,10 @@ resource "aws_lambda_function" "trigger" {
   handler          = "handler.handler"
   filename         = each.value.output_path
   source_code_hash = each.value.output_base64sha256
-  # Cognito waits 5 seconds for a trigger and retries a timeout.
-  timeout = 5
+  # Cognito waits 5 seconds for a trigger and retries a timeout. Lambda gives CPU by memory: at
+  # 128 MB loading boto3 alone could use the 5 seconds (#678).
+  timeout     = 5
+  memory_size = each.key == "sign_in" ? 1024 : 128
   environment {
     variables = each.key == "sign_in" ? { GETAUDITS_PLATFORM_FUNCTION = local.platform_internal } : {}
   }

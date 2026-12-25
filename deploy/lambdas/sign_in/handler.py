@@ -23,6 +23,7 @@ import json
 import os
 import re
 from collections.abc import Callable
+from functools import cache
 from typing import Any
 
 # The shapes the pre-token trigger and getaudits_shared accept: 32 lowercase hex, or a UUID.
@@ -34,10 +35,21 @@ class Refused(Exception):  # noqa: N818  (Cognito shows the message; the name re
     """Raising from a pre-authentication trigger refuses the sign-in."""
 
 
-def _platform(op: str, tenant_id: str, args: dict[str, Any]) -> Any:
+@cache
+def _client() -> Any:
     import boto3
 
-    answer = boto3.client("lambda").invoke(
+    return boto3.client("lambda")
+
+
+# In Lambda the client is made while the function starts, where the time does not count towards
+# the 5 seconds Cognito waits for a trigger. Made during a request it used most of them (#678).
+if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+    _client()
+
+
+def _platform(op: str, tenant_id: str, args: dict[str, Any]) -> Any:
+    answer = _client().invoke(
         FunctionName=os.environ["GETAUDITS_PLATFORM_FUNCTION"],
         InvocationType="RequestResponse",
         Payload=json.dumps({"op": op, "tenant_id": tenant_id, "args": args}),
