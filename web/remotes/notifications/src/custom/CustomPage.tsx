@@ -40,7 +40,12 @@ function QuestionPicker({ picks, onChecklistAdded, value, onChange, error }: { p
   const versionId = checklist?.versionId;
 
   useEffect(() => {
-    if (!versionId) return;
+    if (versionId === undefined) return;
+    if (!versionId) {
+      // Just added, and its version could not be read (024).
+      setLoadError("Could not load the questions of the new checklist. Reload the page to choose them.");
+      return;
+    }
     const controller = new AbortController();
     setQuestions(null);
     setLoadError(null);

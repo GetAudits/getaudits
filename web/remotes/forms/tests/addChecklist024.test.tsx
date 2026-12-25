@@ -33,6 +33,7 @@ function open(node: ReactNode, modules = {}) {
         return json(200, { items, total: items.length, page: 1, size: 24, totalPages: 1 });
       }
       if (url.pathname.endsWith("/publish")) return refusals.shift()?.() ?? json(200, checklist(77));
+      if (url.pathname.endsWith("/versions")) return json(200, [{ id: hex(702) }, { id: hex(701) }]);
       if (url.pathname.endsWith("/use")) return json(201, checklist(77, { name: String(body.name) }));
       return problem(404, "not_found", "Not found");
     },
@@ -60,7 +61,7 @@ describe("Add checklist", () => {
     expect((within(dialog).getByRole("textbox", { name: /Checklist name/ }) as HTMLInputElement).value).toBe("Kitchen close down");
     await expectNoAxeViolations(dialog);
     await user.click(within(dialog).getByRole("button", { name: "Add checklist" }));
-    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(expect.objectContaining({ id: checklist(77).id, name: "Kitchen close down" })));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith({ id: checklist(77).id, name: "Kitchen close down", detail: { versionId: hex(702) } }));
     expect(posts(calls)).toEqual(["/api/forms/library/templates/kitchen/use", `/api/forms/checklists/${checklist(77).id}/publish`]);
   });
 

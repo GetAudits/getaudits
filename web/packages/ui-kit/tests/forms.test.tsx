@@ -141,6 +141,28 @@ describe("Button", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the keyboard's place while loading, and does not submit its form again", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    const form = (loading: boolean) => (
+      <form aria-label="Name" onSubmit={onSubmit}>
+        <input aria-label="Name" />
+        <Button type="submit" loading={loading}>
+          Save
+        </Button>
+      </form>
+    );
+    const { rerender } = render(form(false));
+    const save = screen.getByRole("button", { name: "Save" });
+    await user.click(save);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    rerender(form(true));
+    expect(document.activeElement).toBe(save);
+    await user.click(save);
+    await user.type(screen.getByRole("textbox"), "x{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it("blocks clicks while loading", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

@@ -3,7 +3,7 @@ import { Button, Dialog, FormErrors, SearchBox, Spinner, TextField } from "@geta
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useFormsClient } from "../api/client";
 import { isAbort, problemOf, unwrap } from "../api/errors";
-import { publishApiFormsChecklistsChecklistIdPublishPost } from "../api/generated/forms/sdk.gen";
+import { listVersionsApiFormsChecklistsChecklistIdVersionsGet, publishApiFormsChecklistsChecklistIdPublishPost } from "../api/generated/forms/sdk.gen";
 import "../forms.css";
 import { countsOf, DEFAULT_TEMPLATE_QUERY, listTemplates, STANDARD_NOTE, useTemplate, type TemplateCard } from "./templatesApi";
 
@@ -67,8 +67,11 @@ export default function AddChecklist({ onClose, onAdded }: AddDialogProps) {
         setMade(item);
       }
       if (!item) return;
-      const version = await unwrap(publishApiFormsChecklistsChecklistIdPublishPost({ client, path: { checklist_id: item.id }, body: {} }));
-      onAdded({ ...item, detail: { versionId: version.id } });
+      const path = { checklist_id: item.id };
+      await unwrap(publishApiFormsChecklistsChecklistIdPublishPost({ client, path, body: {} }));
+      // Newest first. A form that needs no version still gets the checklist if this read fails.
+      const versionId = await unwrap(listVersionsApiFormsChecklistsChecklistIdVersionsGet({ client, path })).then((v) => v[0]?.id, () => undefined);
+      onAdded({ ...item, detail: versionId ? { versionId } : undefined });
     } catch (err) {
       const problem = problemOf(err);
       if (problem.code === "duplicate_name" || problem.fieldErrors.name) setNameError(problem.fieldErrors.name ?? problem.message);

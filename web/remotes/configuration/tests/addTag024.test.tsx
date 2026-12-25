@@ -17,9 +17,10 @@ const hex = (n: number) => n.toString(16).padStart(32, "0");
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const ROOT = { id: hex(50), name: "Company", code: "ROOT", hierarchyType: "root", hierarchyTypeId: hex(60), hierarchyTypeName: "Root", parentId: null, path: "", status: 1, tags: [], childCount: 0, locationCount: 0 };
 
-function open(node: ReactNode, { categories = [] as { id: string; name: string }[], refuseTag = 0, features = REQUIRED_FEATURES as Record<string, string[]> } = {}) {
+function open(node: ReactNode, { categories = [] as { id: string; name: string }[], refuseTag = 0, failLoads = 0, features = REQUIRED_FEATURES as Record<string, string[]> } = {}) {
   const posts: { path: string; body: Record<string, unknown> }[] = [];
   let refusals = refuseTag;
+  let failures = failLoads;
   const apiClient: ApiClient = {
     async fetch(path, init = {}) {
       const url = new URL(path, "http://fake.invalid");
@@ -29,6 +30,7 @@ function open(node: ReactNode, { categories = [] as { id: string; name: string }
         if (url.pathname.endsWith("/tags") && refusals-- > 0) return problem(409, "duplicate_name", "That tag exists");
         return json(201, { ...body, id: hex(900 + posts.length), hierarchyTypeName: "Region" });
       }
+      if (url.pathname.endsWith("/tag-categories") && failures-- > 0) return problem(500, "internal", "Something broke");
       if (url.pathname.endsWith("/tag-categories")) return json(200, categories.map((c) => ({ ...c, status: 1, tags: [] })));
       if (url.pathname.endsWith("/departments/icons")) return json(200, ["building"]);
       if (url.pathname.endsWith("/tag-labels")) return json(200, ["Region: North"]);
@@ -72,6 +74,13 @@ describe("add a tag in place (024)", () => {
     await user.click(screen.getByRole("button", { name: "Create tag" }));
     await waitFor(() => expect(onAdded).toHaveBeenCalledTimes(1));
     expect(posts.filter((p) => p.path.endsWith("/tag-categories"))).toHaveLength(1);
+  });
+
+  it("lets the person try again when the categories do not load", async () => {
+    const { user } = open(<AddTag initialName="High" onClose={vi.fn()} onAdded={vi.fn()} />, { categories: [{ id: hex(1), name: "Region" }], failLoads: 1 });
+    await user.click(await screen.findByRole("button", { name: /retry|try again/i }));
+    expect(((await screen.findByRole("combobox", { name: /Category/ })) as HTMLSelectElement).value).toBe(hex(1));
+    expect(screen.getByDisplayValue("High")).toBeTruthy();
   });
 
   it("offers what was typed in a tag box, chooses the new tag and keeps the form", async () => {

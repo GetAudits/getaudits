@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, MouseEvent } from "react";
 import { cx } from "../util";
 
 export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
@@ -6,7 +6,8 @@ export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 export type ButtonProps = ComponentProps<"button"> & {
   variant?: ButtonVariant;
   size?: "sm" | "md";
-  /** Shows a busy indicator and blocks clicks while an action runs. */
+  /** Shows a busy indicator and ignores clicks while an action runs. The button is not `disabled`
+   * then: a browser takes the focus off a disabled button, and the keyboard loses its place. */
   loading?: boolean;
 };
 
@@ -20,6 +21,7 @@ export function Button({
   className,
   children,
   type = "button",
+  onClick,
   ...rest
 }: ButtonProps) {
   const look = variant ?? (type === "submit" ? "primary" : "secondary");
@@ -28,8 +30,11 @@ export function Button({
       {...rest}
       type={type}
       className={cx("ga-button", `ga-button--${look}`, `ga-button--${size}`, className)}
-      disabled={disabled || loading}
+      disabled={disabled}
+      aria-disabled={loading || rest["aria-disabled"]}
       aria-busy={loading || undefined}
+      // Pressing Enter in a field also arrives here, as a click on the form's submit button.
+      onClick={loading ? (e: MouseEvent) => e.preventDefault() : onClick}
     >
       {loading ? <span className="ga-button__spinner" aria-hidden="true" /> : null}
       {children}

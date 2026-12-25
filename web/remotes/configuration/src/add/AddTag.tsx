@@ -1,5 +1,5 @@
 import type { AddDialogProps } from "@getaudits/ui-parts/add";
-import { Button, Dialog, FormErrors, SelectField, Spinner, TextField } from "@getaudits/ui-kit";
+import { Button, Dialog, ErrorPanel, FormErrors, SelectField, Spinner, TextField } from "@getaudits/ui-kit";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
@@ -27,9 +27,12 @@ export default function AddTag({ initialName = "", onClose, onAdded }: AddDialog
   const [errors, setErrors] = useState<Errors>({});
   const [formErrors, setFormErrors] = useState<{ message: string }[]>([]);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const abort = new AbortController();
+    setLoadError(null);
     listCategories(client, false, abort.signal).then(
       (list) => {
         setCategories(list.map((c) => ({ id: c.id, name: c.name })));
@@ -37,13 +40,11 @@ export default function AddTag({ initialName = "", onClose, onAdded }: AddDialog
         setCategoryId(same?.id ?? (typedCategory || list.length === 0 ? NEW : list.length === 1 ? list[0]!.id : ""));
       },
       (err: unknown) => {
-        if (isAbort(err)) return;
-        setCategories([]);
-        setFormErrors([{ message: `Tag categories could not be loaded. ${problemOf(err).message}` }]);
+        if (!isAbort(err)) setLoadError(problemOf(err).message);
       },
     );
     return () => abort.abort();
-  }, [client, typedCategory]);
+  }, [client, typedCategory, attempt]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -99,7 +100,9 @@ export default function AddTag({ initialName = "", onClose, onAdded }: AddDialog
       <form id={formId} onSubmit={(e) => void submit(e)} noValidate>
         <FormErrors errors={formErrors} />
         <TextField label="Tag name" required maxLength={100} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
-        {categories === null ? (
+        {loadError ? (
+          <ErrorPanel title="Could not load the tag categories" message={loadError} onRetry={() => setAttempt((n) => n + 1)} />
+        ) : categories === null ? (
           <Spinner label="Loading tag categories" />
         ) : (
           <>
