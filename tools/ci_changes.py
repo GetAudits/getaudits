@@ -69,6 +69,7 @@ AREAS: dict[str, list[str]] = {
         "services/shared/",
         "web/packages/checklist/tests/scoreCases.json",  # shared with the web package
         "web/packages/checklist/tests/submitCases.json",
+        "web/packages/checklist/tests/marksCases.json",
         "web/packages/checklist/tests/answerCases.json",
         *_PYTHON_ROOT,
     ],

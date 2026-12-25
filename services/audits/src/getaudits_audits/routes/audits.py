@@ -18,6 +18,7 @@ from getaudits_shared.internal import InternalCallError, InternalRefusal
 from getaudits_shared.timeutil import validate_timezone
 from psycopg import sql
 from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 
 from getaudits_audits import governance
 from getaudits_audits.access import CREATE, EDIT, VIEW, AuditsContext, Context, path_id
@@ -113,6 +114,21 @@ async def load(ctx: AuditsContext, audit_id: str, action: str, *, lock: bool = F
     if row is None:
         raise ApiError(404, "not_found", "Audit not found")
     return row
+
+
+async def contents_of(ctx: AuditsContext, version_ids: set[str]) -> dict[str, Content]:
+    """Each checklist version once, for the rows' marks; one that does not read is left out."""
+    await ctx.cur.execute(
+        "SELECT version_id, content FROM audits.checklist_versions WHERE version_id = ANY(%s)",
+        (list(version_ids),),
+    )
+    out: dict[str, Content] = {}
+    for r in await ctx.cur.fetchall():
+        try:
+            out[r["version_id"]] = Content.model_validate(r["content"])
+        except ValidationError:
+            continue
+    return out
 
 
 def to_out(row: dict[str, Any], attachments: list[AttachmentOut] | None = None) -> AuditOut:

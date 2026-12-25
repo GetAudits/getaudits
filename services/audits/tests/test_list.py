@@ -69,6 +69,7 @@ def test_list_shows_the_columns_and_hides_archived(api, tenant, in_tenant):
         "percentage": 100,
         "rating": "good",
         "failedCount": 0,
+        "marks": "pp",
         "approvalStatus": "none",
         "personSeenId": None,
         "personSeenName": None,
@@ -152,3 +153,25 @@ def test_filter_options_come_from_what_the_caller_can_see(api, tenant, in_tenant
         api.client.get(f"{URL}/audits/filters", headers=api.as_user(tenant, [CREATE])).status_code
         == 403
     )
+
+
+def test_marks_follow_each_audits_own_answers_and_stay_in_the_tenant(
+    api, tenant, in_tenant, migrated_db
+):
+    """023 FR-023-05: one letter per visible question; an unreadable version gives none."""
+    w = world(api, tenant, in_tenant)
+    assert {i["id"]: i["marks"] for i in listed(api, tenant)["items"]} == {
+        w["a"]: "pp",
+        w["b"]: "oo",
+    }
+    assert listed(api, tenant, headers=api.as_user("f" * 32))["items"] == []
+
+    with migrated_db.admin() as conn:
+        conn.execute(
+            "UPDATE audits.checklist_versions SET content = %s::jsonb WHERE version_id ="
+            " (SELECT version_id FROM audits.audits WHERE id = %s)",
+            ('{"pages": 1}', w["b"]),
+        )
+    found = {i["id"]: i["marks"] for i in listed(api, tenant)["items"]}
+    assert found[w["a"]] == "pp"
+    assert found[w["b"]] is None
