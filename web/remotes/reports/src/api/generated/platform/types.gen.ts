@@ -1205,6 +1205,10 @@ export type GovernanceOut = {
      */
     passwordSignIn?: boolean;
     /**
+     * Sessionidleminutes
+     */
+    sessionIdleMinutes?: number;
+    /**
      * Smsavailable
      */
     smsAvailable?: boolean;
@@ -1620,6 +1624,10 @@ export type MeGovernance = {
      * Passwordsignin
      */
     passwordSignIn?: boolean;
+    /**
+     * Sessionidleminutes
+     */
+    sessionIdleMinutes?: number;
     /**
      * Stampphotos
      */
@@ -2852,6 +2860,26 @@ export type SeatsOut = {
 };
 
 /**
+ * SessionTokens
+ *
+ * A renewed session's tokens. The refresh token stays in its cookie.
+ */
+export type SessionTokens = {
+    /**
+     * Accesstoken
+     */
+    accessToken: string;
+    /**
+     * Expiresin
+     */
+    expiresIn: number;
+    /**
+     * Idtoken
+     */
+    idToken: string;
+};
+
+/**
  * SettingLocation
  */
 export type SettingLocation = {
@@ -2937,6 +2965,10 @@ export type SignInIn = {
      * Passwordsignin
      */
     passwordSignIn: boolean;
+    /**
+     * Sessionidleminutes
+     */
+    sessionIdleMinutes?: 5 | 15 | 30 | 60 | 240 | 480 | null;
 };
 
 /**
@@ -6373,6 +6405,22 @@ export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses = {
 
 export type AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponse = AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses[keyof AnswerSignInCodeApiPlatformSignInCodeAnswerPostResponses];
 
+export type EndSessionApiPlatformSignInEndPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/end';
+};
+
+export type EndSessionApiPlatformSignInEndPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type EndSessionApiPlatformSignInEndPostResponse = EndSessionApiPlatformSignInEndPostResponses[keyof EndSessionApiPlatformSignInEndPostResponses];
+
 export type SignInWithPasswordApiPlatformSignInPasswordPostData = {
     body: PasswordSignIn;
     path?: never;
@@ -6422,6 +6470,22 @@ export type SetNewPasswordApiPlatformSignInPasswordNewPostResponses = {
 };
 
 export type SetNewPasswordApiPlatformSignInPasswordNewPostResponse = SetNewPasswordApiPlatformSignInPasswordNewPostResponses[keyof SetNewPasswordApiPlatformSignInPasswordNewPostResponses];
+
+export type RefreshSessionApiPlatformSignInRefreshPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/refresh';
+};
+
+export type RefreshSessionApiPlatformSignInRefreshPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionTokens;
+};
+
+export type RefreshSessionApiPlatformSignInRefreshPostResponse = RefreshSessionApiPlatformSignInRefreshPostResponses[keyof RefreshSessionApiPlatformSignInRefreshPostResponses];
 
 export type SignInMethodsApiPlatformSignInTenantCodeGetData = {
     body?: never;

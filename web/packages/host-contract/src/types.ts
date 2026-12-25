@@ -18,6 +18,8 @@ export type Governance = {
   passwordSignIn?: boolean;
   mobileSignIn?: boolean;
   minPasswordLength?: number;
+  /** Minutes without activity before the host signs the person out; 15 when absent. */
+  sessionIdleMinutes?: number;
 };
 
 export type Session = {

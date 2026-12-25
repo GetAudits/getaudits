@@ -107,7 +107,28 @@ def test_only_the_owner_changes_sign_in_and_one_method_stays_on(api, tenants, sm
         "password_sign_in": True,
         "mobile_sign_in": True,
         "password_expiry_days": 90,
+        "session_idle_minutes": 15,
     }
+
+
+def test_the_idle_limit_is_15_minutes_until_the_owner_changes_it(api, tenants, sms):
+    a = tenants["a"]
+    owner = api.as_user(a, "owner")
+
+    def limit() -> int:
+        me = api.client.get(ME, headers=api.as_user(a, "admin")).json()
+        return me["governance"]["sessionIdleMinutes"]
+
+    assert limit() == 15
+    assert (
+        api.client.put(GOV, json={**ON, "sessionIdleMinutes": 7}, headers=owner).status_code == 422
+    )
+    r = api.client.put(GOV, json={**ON, "sessionIdleMinutes": 30}, headers=owner)
+    assert r.status_code == 200, r.text
+    assert r.json()["sessionIdleMinutes"] == limit() == 30
+    # A client that does not know the setting leaves it as it is.
+    api.client.put(GOV, json=ON, headers=owner)
+    assert limit() == 30
 
 
 def test_mobile_sign_in_cannot_be_turned_on_without_sms(api, tenants):

@@ -125,15 +125,20 @@ async def put_sign_in(
                 409, "sms_unavailable", "Text messages are not set up, so mobile sign-in stays off"
             )
         before = await read_governance(ctx.cur)
+        values = body.model_dump()
+        if values["session_idle_minutes"] is None:
+            values["session_idle_minutes"] = before["session_idle_minutes"]
         await ctx.cur.execute(
             "INSERT INTO platform.governance_settings (tenant_id, password_sign_in,"
-            " mobile_sign_in, password_expiry_days, updated_at, updated_by) VALUES (%(tenant)s,"
-            " %(password_sign_in)s, %(mobile_sign_in)s, %(password_expiry_days)s, now(), %(user)s)"
+            " mobile_sign_in, password_expiry_days, session_idle_minutes, updated_at, updated_by)"
+            " VALUES (%(tenant)s, %(password_sign_in)s, %(mobile_sign_in)s,"
+            " %(password_expiry_days)s, %(session_idle_minutes)s, now(), %(user)s)"
             " ON CONFLICT (tenant_id) DO UPDATE SET password_sign_in = excluded.password_sign_in,"
             " mobile_sign_in = excluded.mobile_sign_in,"
             " password_expiry_days = excluded.password_expiry_days,"
+            " session_idle_minutes = excluded.session_idle_minutes,"
             " updated_at = excluded.updated_at, updated_by = excluded.updated_by",
-            {**body.model_dump(), "tenant": ctx.tenant_id, "user": ctx.user["id"]},
+            {**values, "tenant": ctx.tenant_id, "user": ctx.user["id"]},
         )
         after = await read_governance(ctx.cur)
         await write_activity(

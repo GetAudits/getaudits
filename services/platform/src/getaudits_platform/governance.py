@@ -25,6 +25,8 @@ SIGN_IN_DEFAULTS: dict[str, Any] = {
     "password_sign_in": True,
     "mobile_sign_in": False,
     "password_expiry_days": 0,
+    # Minutes without activity before the browser signs the person out.
+    "session_idle_minutes": 15,
 }
 SIGN_IN_FIELDS = tuple(SIGN_IN_DEFAULTS)
 # The user pool's minimum password length (plan A17; set in the base stack), shown read only.
@@ -37,7 +39,7 @@ async def read_governance(cur: AsyncCursor) -> dict[str, Any]:
     await cur.execute(
         "SELECT capture_at_start, capture_at_completion, stamp_photos, gallery_photo_details,"
         " accuracy, date_format, password_sign_in, mobile_sign_in, password_expiry_days,"
-        " updated_at, updated_by FROM platform.governance_settings"
+        " session_idle_minutes, updated_at, updated_by FROM platform.governance_settings"
     )
     row = await cur.fetchone()
     out = (
@@ -75,5 +77,11 @@ def audit_fields(settings: dict[str, Any]) -> dict[str, Any]:
 
 
 def me_fields(settings: dict[str, Any]) -> dict[str, Any]:
-    keys = (*AUDIT_FIELDS, "password_sign_in", "mobile_sign_in", "min_password_length")
+    keys = (
+        *AUDIT_FIELDS,
+        "password_sign_in",
+        "mobile_sign_in",
+        "min_password_length",
+        "session_idle_minutes",
+    )
     return {key: settings[key] for key in keys}

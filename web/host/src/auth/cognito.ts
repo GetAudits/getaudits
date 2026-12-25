@@ -1,4 +1,5 @@
 import type { HostConfig } from "../config";
+import { readActivity } from "../session/activity";
 import {
   jwtClaims,
   safeReturnTo,
@@ -11,16 +12,21 @@ type OidcModule = typeof import("oidc-client-ts");
 
 /**
  * Cognito hosted UI with authorization code and PKCE (plan A2), through `oidc-client-ts`, which is
- * loaded only when this provider is created. Tokens are held in memory only (risk R9): after a
- * reload the user signs in again, and the hosted UI session usually returns them at once.
- * A mobile code sign-in (009 plan A17) hands its tokens over with `useTokens`; they are kept and
- * renewed with the refresh token like hosted sign-in tokens. The admin scope lets a person change
- * their own password through the platform (009 T29).
+ * loaded only when this provider is created. Tokens are held in memory only (risk R9). GetAudits'
+ * own sign-ins (email and password, mobile code) hand their tokens over with `useTokens`; the
+ * platform keeps their refresh token in a cookie page scripts cannot read, and answers new tokens
+ * for it, which is how a page refresh, a new tab and an expired token carry on. The admin scope
+ * lets a person change their own password through the platform (009 T29).
  */
+type SessionTokens = Omit<CodeTokens, "refreshToken">;
+
+/** Renewed this long before a token expires, so a request never leaves with a dying one. */
+const RENEW_SECONDS = 60;
 const SCOPE = "openid email profile aws.cognito.signin.user.admin";
 
 export async function createCognitoAuth(
   config: HostConfig["cognito"],
+  platform: { apiBase: string; fetchImpl?: typeof fetch },
   origin: string = window.location.origin,
   load: () => Promise<OidcModule> = () => import("oidc-client-ts"),
 ): Promise<AuthProvider> {
@@ -35,14 +41,65 @@ export async function createCognitoAuth(
     scope: SCOPE,
     userStore: new WebStorageStateStore({ store: memory }),
     stateStore: new WebStorageStateStore({ store: sessionStorage }),
-    automaticSilentRenew: true,
+    // Renewed when a token is asked for, below.
+    automaticSilentRenew: false,
   });
+  const fetchImpl: typeof fetch = platform.fetchImpl ?? ((...args) => fetch(...args));
+  const session = (step: "refresh" | "end") =>
+    fetchImpl(`${platform.apiBase}/api/platform/sign-in/${step}`, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+    });
+
+  async function keep(tokens: SessionTokens): Promise<void> {
+    await manager.storeUser(
+      new User({
+        id_token: tokens.idToken,
+        access_token: tokens.accessToken,
+        token_type: "Bearer",
+        scope: SCOPE,
+        profile: jwtClaims(tokens.idToken) as ConstructorParameters<typeof User>[0]["profile"],
+        expires_at: Math.floor(Date.now() / 1000) + tokens.expiresIn,
+      }),
+    );
+  }
+
+  /** False when the session is over; throws when the platform cannot be reached. */
+  async function askAgain(): Promise<boolean> {
+    const held = await manager.getUser();
+    const res = await session("refresh");
+    if (res.status === 401) {
+      await manager.removeUser();
+      return false;
+    }
+    if (!res.ok) throw new Error("GetAudits could not check your sign-in. Try again.");
+    const tokens = (await res.json()) as SessionTokens;
+    // Someone else signed in in another tab: this tab's page is not theirs.
+    if (held && held.profile.sub !== jwtClaims(tokens.idToken).sub) {
+      await manager.removeUser();
+      return false;
+    }
+    await keep(tokens);
+    return true;
+  }
+
+  // Requests that need a new token at the same moment share one renewal.
+  let renewing: Promise<boolean> | null = null;
+  const renew = () => {
+    renewing ??= askAgain().finally(() => {
+      renewing = null;
+    });
+    return renewing;
+  };
 
   return {
     kind: "cognito",
     async restore() {
       const user = await manager.getUser();
-      return Boolean(user && !user.expired);
+      if (user && !user.expired) return true;
+      // Nobody has signed in here, or they signed out: no need to ask.
+      return readActivity() ? renew() : false;
     },
     async signIn(options: SignInOptions = {}) {
       await manager.signinRedirect({ state: { returnTo: safeReturnTo(options.returnTo) } });
@@ -52,25 +109,29 @@ export async function createCognitoAuth(
       return safeReturnTo((user.state as { returnTo?: unknown } | undefined)?.returnTo);
     },
     async useTokens(tokens: CodeTokens) {
-      const user = new User({
-        id_token: tokens.idToken,
-        access_token: tokens.accessToken,
-        refresh_token: tokens.refreshToken,
-        token_type: "Bearer",
-        scope: SCOPE,
-        profile: jwtClaims(tokens.idToken) as ConstructorParameters<typeof User>[0]["profile"],
-        expires_at: Math.floor(Date.now() / 1000) + tokens.expiresIn,
-      });
-      await manager.storeUser(user);
-      await manager.events.load(user);
+      await keep(tokens);
     },
     async getAccessToken() {
       const user = await manager.getUser();
-      return user && !user.expired ? user.access_token : null;
+      if (!user) return null;
+      if ((user.expires_in ?? 0) > RENEW_SECONDS) return user.access_token;
+      try {
+        // A hosted sign-in holds its own refresh token; ours is in the platform's cookie.
+        if (user.refresh_token) return (await manager.signinSilent())?.access_token ?? null;
+        if (!(await renew())) return null;
+        return (await manager.getUser())?.access_token ?? null;
+      } catch {
+        // Offline, for example: use what is left of the token held.
+        return user.expired ? null : user.access_token;
+      }
     },
     async signOut() {
+      const hosted = Boolean((await manager.getUser())?.refresh_token);
       await manager.removeUser();
-      if (config.logoutUrl) {
+      // Signed out here even when the platform cannot be reached.
+      if (!hosted) await session("end").catch(() => undefined);
+      // Only a hosted sign-in has a hosted session to end.
+      else if (config.logoutUrl) {
         const url = new URL(config.logoutUrl);
         url.searchParams.set("client_id", config.clientId);
         url.searchParams.set("logout_uri", `${origin}/login`);

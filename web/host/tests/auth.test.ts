@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createCognitoAuth } from "../src/auth/cognito";
 import { FakeAuthProvider } from "../src/auth/fake";
 import { safeReturnTo } from "../src/auth/types";
+import { markActive } from "../src/session/activity";
 import { toSession } from "../src/session/me";
 import { json, makeMe } from "./fixtures";
 
@@ -63,7 +64,11 @@ describe("Cognito sign-in", () => {
       constructor(s: Record<string, unknown>) {
         settings.push(s);
       }
-      getUser = vi.fn(async () => ({ expired: false, access_token: "cognito-token" }));
+      getUser = vi.fn(async () => ({
+        expired: false,
+        expires_in: 3600,
+        access_token: "cognito-token",
+      }));
       signinRedirect = signinRedirect;
       signinRedirectCallback = vi.fn(async () => ({ state: { returnTo: "//evil.example" } }));
       removeUser = vi.fn();
@@ -71,6 +76,7 @@ describe("Cognito sign-in", () => {
     const load = async () => ({ UserManager, WebStorageStateStore, InMemoryWebStorage }) as never;
     const auth = await createCognitoAuth(
       { authority: "https://issuer.example.test/pool", clientId: "client-1", logoutUrl: "" },
+      { apiBase: "" },
       "https://app.example.test",
       load,
     );
@@ -86,7 +92,6 @@ describe("Cognito sign-in", () => {
 
   it("keeps a mobile code sign-in's tokens as the session and asks for the admin scope", async () => {
     const stored: unknown[] = [];
-    const loaded: unknown[] = [];
     let scope = "";
     class InMemoryWebStorage {}
     class WebStorageStateStore {
@@ -100,12 +105,12 @@ describe("Cognito sign-in", () => {
         scope = String(s.scope);
       }
       storeUser = vi.fn(async (user: unknown) => void stored.push(user));
-      events = { load: vi.fn(async (user: unknown) => void loaded.push(user)) };
     }
     const load = async () =>
       ({ User, UserManager, WebStorageStateStore, InMemoryWebStorage }) as never;
     const auth = await createCognitoAuth(
       { authority: "https://i.example.test/p", clientId: "c", logoutUrl: "" },
+      { apiBase: "" },
       "https://app.example.test",
       load,
     );
@@ -113,14 +118,118 @@ describe("Cognito sign-in", () => {
     const idToken = `h.${btoa(JSON.stringify({ sub: "s-1", email: "ana@example.test" }))}.s`;
     await auth.useTokens({ idToken, accessToken: "a", refreshToken: "r", expiresIn: 3600 });
     const user = stored[0] as User;
-    expect(loaded[0]).toBe(user);
     expect(user.args).toMatchObject({
       access_token: "a",
-      refresh_token: "r",
       token_type: "Bearer",
     });
+    // The refresh token stays in the platform's cookie, out of the page.
+    expect(user.args).not.toHaveProperty("refresh_token");
     expect(user.args.profile).toEqual({ sub: "s-1", email: "ana@example.test" });
     expect(Number(user.args.expires_at)).toBeGreaterThan(Date.now() / 1000 + 3500);
+  });
+});
+
+describe("staying signed in", () => {
+  const jwt = (sub: string) => `h.${btoa(JSON.stringify({ sub }))}.s`;
+  const answer = (sub: string, accessToken: string, expiresIn = 3600) =>
+    json({ idToken: jwt(sub), accessToken, expiresIn });
+
+  /** A small stand-in for oidc-client-ts that keeps one user in memory, as the real one does. */
+  async function setup(fetchImpl: ReturnType<typeof vi.fn>, logoutUrl = "") {
+    type Args = { access_token: string; expires_at: number; profile: { sub: string } };
+    class User {
+      constructor(public args: Args) {}
+      get access_token() {
+        return this.args.access_token;
+      }
+      get profile() {
+        return this.args.profile;
+      }
+      get expires_in() {
+        return this.args.expires_at - Math.floor(Date.now() / 1000);
+      }
+      get expired() {
+        return this.expires_in <= 0;
+      }
+    }
+    let held: User | null = null;
+    class UserManager {
+      getUser = async () => held;
+      storeUser = async (user: User) => void (held = user);
+      removeUser = async () => void (held = null);
+    }
+    class Plain {}
+    const load = async () =>
+      ({ User, UserManager, WebStorageStateStore: Plain, InMemoryWebStorage: Plain }) as never;
+    return createCognitoAuth(
+      { authority: "https://i.example.test/p", clientId: "c", logoutUrl },
+      { apiBase: "", fetchImpl: fetchImpl as unknown as typeof fetch },
+      "https://app.example.test",
+      load,
+    );
+  }
+  const signedIn = (sub: string, expiresIn: number) => ({
+    idToken: jwt(sub),
+    accessToken: "first",
+    refreshToken: "secret-refresh",
+    expiresIn,
+  });
+
+  it("a page refresh gets new tokens from the platform's session", async () => {
+    markActive(15);
+    const fetchImpl = vi.fn(async () => answer("s-1", "second"));
+    const auth = await setup(fetchImpl);
+    expect(await auth.restore()).toBe(true);
+    expect(await auth.getAccessToken()).toBe("second");
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/platform/sign-in/refresh");
+    expect(init).toMatchObject({ method: "POST", credentials: "same-origin" });
+  });
+
+  it("asks nothing when nobody has signed in here, and is signed out when the session is over", async () => {
+    localStorage.clear();
+    const fetchImpl = vi.fn(async () => json({ error: { code: "signed_out" } }, 401));
+    const auth = await setup(fetchImpl);
+    expect(await auth.restore()).toBe(false);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    markActive(15);
+    expect(await auth.restore()).toBe(false);
+  });
+
+  it("reports a platform that cannot be reached instead of signing out", async () => {
+    markActive(15);
+    const auth = await setup(vi.fn(async () => json({}, 503)));
+    await expect(auth.restore()).rejects.toThrow(/could not check/);
+  });
+
+  it("renews a token about to expire once for requests made together", async () => {
+    const fetchImpl = vi.fn(async () => answer("s-1", "second"));
+    const auth = await setup(fetchImpl);
+    await auth.useTokens(signedIn("s-1", 30));
+    const tokens = await Promise.all([auth.getAccessToken(), auth.getAccessToken()]);
+    expect(tokens).toEqual(["second", "second"]);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses what is left of the token while offline", async () => {
+    const auth = await setup(vi.fn(async () => Promise.reject(new TypeError("offline"))));
+    await auth.useTokens(signedIn("s-1", 30));
+    expect(await auth.getAccessToken()).toBe("first");
+  });
+
+  it("never carries on as someone who signed in in another tab", async () => {
+    const auth = await setup(vi.fn(async () => answer("s-2", "theirs")));
+    await auth.useTokens(signedIn("s-1", 30));
+    expect(await auth.getAccessToken()).toBeNull();
+  });
+
+  it("signing out ends the platform's session, even when it cannot be reached", async () => {
+    const fetchImpl = vi.fn(async () => Promise.reject(new TypeError("offline")));
+    const auth = await setup(fetchImpl, "https://hosted.example.test/logout");
+    await auth.useTokens(signedIn("s-1", 3600));
+    await auth.signOut();
+    expect(fetchImpl).toHaveBeenCalledWith("/api/platform/sign-in/end", expect.anything());
+    expect(await auth.getAccessToken()).toBeNull();
   });
 });
 

@@ -10,6 +10,9 @@ import { useMenu } from "../menu/useMenu";
 const loadShell = () => import("./HostShell");
 const HostShell = lazy(() => loadShell().then((m) => ({ default: m.HostShell })));
 
+// Signs out after the organisation's minutes without activity; loaded with the frame.
+const IdleGuard = lazy(() => import("../session/IdleGuard"));
+
 const PasswordDuePage = lazy(() =>
   import("./account").then((m) => ({ default: m.PasswordDuePage })),
 );
@@ -86,6 +89,7 @@ export function RequireSession() {
         }
       >
         <HostShell />
+        <IdleGuard />
       </Suspense>
     </CompanyProvider>
   );

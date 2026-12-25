@@ -62,6 +62,10 @@ class IdentityProvider(Protocol):
         self, *, email: str, session: str, proposed: str, client_id: str
     ) -> "Tokens": ...
 
+    def refresh(self, *, refresh_token: str, client_id: str) -> "Tokens": ...
+
+    def end_session(self, *, refresh_token: str, client_id: str) -> None: ...
+
 
 @dataclass(frozen=True)
 class Tokens:
@@ -100,6 +104,8 @@ class FakeIdentity:
         self.sign_in_passwords: dict[str, str] = {}
         self.temporary: set[str] = set()
         self.blocked: dict[str, str] = {}
+        # Refresh tokens handed out and not ended, with their account's subject.
+        self.sessions: dict[str, str] = {}
         self._log_path = log_path
         self._issuer_url = issuer_url
         self._lock = threading.Lock()
@@ -139,17 +145,29 @@ class FakeIdentity:
     def sign_in_with_proof(self, *, email: str, subject: str, proof: str, client_id: str) -> Tokens:
         with self._lock:
             self.proofs.append({"email": email, "proof": proof, "client_id": client_id})
-        if self._issuer_url:
-            access = _post_local(f"{self._issuer_url}/token", {"sub": subject})["access_token"]
-            return Tokens(access, access, f"fake-refresh-{uuid.uuid4().hex}", 3600)
-        return Tokens(f"fake-id-{subject}", f"fake-access-{subject}", "fake-refresh", 3600)
+        return self._mint(subject, f"fake-refresh-{uuid.uuid4().hex}")
 
     def _tokens_for(self, email: str) -> Tokens:
-        subject = self._get(email)["sub"]
+        return self._mint(self._get(email)["sub"], f"fake-refresh-{uuid.uuid4().hex}")
+
+    def _mint(self, subject: str, refresh: str) -> Tokens:
+        with self._lock:
+            self.sessions[refresh] = subject
         if self._issuer_url:
             access = _post_local(f"{self._issuer_url}/token", {"sub": subject})["access_token"]
-            return Tokens(access, access, f"fake-refresh-{uuid.uuid4().hex}", 3600)
-        return Tokens(f"fake-id-{subject}", f"fake-access-{subject}", "fake-refresh", 3600)
+            return Tokens(access, access, refresh, 3600)
+        return Tokens(f"fake-id-{subject}", f"fake-access-{subject}", refresh, 3600)
+
+    def refresh(self, *, refresh_token: str, client_id: str) -> Tokens:
+        subject = self.sessions.get(refresh_token)
+        disabled = {u["sub"] for u in self.users.values() if not u["enabled"]}
+        if subject is None or subject in disabled:
+            raise IdentityError("identity_refused", "The session has ended")
+        return self._mint(subject, refresh_token)
+
+    def end_session(self, *, refresh_token: str, client_id: str) -> None:
+        with self._lock:
+            self.sessions.pop(refresh_token, None)
 
     def sign_in_with_password(
         self, *, email: str, password: str, client_id: str
@@ -330,5 +348,24 @@ class CognitoIdentity:
             self._client.change_password(
                 AccessToken=access_token, PreviousPassword=previous, ProposedPassword=proposed
             )
+        except ClientError as exc:
+            raise _error(exc) from exc
+
+    def refresh(self, *, refresh_token: str, client_id: str) -> Tokens:
+        answer = self._call(
+            "admin_initiate_auth",
+            ClientId=client_id,
+            AuthFlow="REFRESH_TOKEN_AUTH",
+            AuthParameters={"REFRESH_TOKEN": refresh_token},
+        )
+        result = answer.get("AuthenticationResult")
+        if not result:
+            raise IdentityError("identity_refused", "The session has ended")
+        # Cognito sends no new refresh token unless rotation is on; the one held stays good.
+        return self._tokens({"RefreshToken": refresh_token, **result})
+
+    def end_session(self, *, refresh_token: str, client_id: str) -> None:
+        try:
+            self._client.revoke_token(Token=refresh_token, ClientId=client_id)
         except ClientError as exc:
             raise _error(exc) from exc

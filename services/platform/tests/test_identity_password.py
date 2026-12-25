@@ -22,6 +22,9 @@ class Client:
     def admin_initiate_auth(self, **params):
         return self._reply("admin_initiate_auth", params)
 
+    def revoke_token(self, **params):
+        return self._reply("revoke", params)
+
     def admin_respond_to_auth_challenge(self, **params):
         return self._reply("admin_respond_to_auth_challenge", params)
 
@@ -85,3 +88,20 @@ def test_the_trigger_refusal_keeps_only_its_own_words():
         sign_in(Client(error=error))
     assert caught.value.code == "identity_blocked"
     assert str(caught.value) == "This organisation signs in by mobile."
+
+
+def test_refresh_keeps_the_refresh_token_cognito_does_not_send_back():
+    result = {k: v for k, v in RESULT.items() if k != "RefreshToken"}
+    client = Client(answer={"AuthenticationResult": result})
+    tokens = CognitoIdentity(client, "pool").refresh(refresh_token="held", client_id="web")
+    assert tokens.refresh_token == "held"
+    assert tokens.access_token == RESULT["AccessToken"]
+    params = client.calls[0][1]
+    assert params["AuthFlow"] == "REFRESH_TOKEN_AUTH"
+    assert params["AuthParameters"] == {"REFRESH_TOKEN": "held"}
+
+
+def test_ending_a_session_revokes_its_refresh_token():
+    client = Client(answer={})
+    CognitoIdentity(client, "pool").end_session(refresh_token="held", client_id="web")
+    assert client.calls[0][1] == {"Token": "held", "ClientId": "web"}
