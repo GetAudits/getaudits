@@ -6,7 +6,7 @@ import { axe } from "jest-axe";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HostApp } from "../src/App";
-import { AUDITOR_WALKS, PARTS, swing } from "../src/shell/sceneMotion";
+import { AUDITOR_WALKS, PARTS, swing, WELCOME_SCENE } from "../src/shell/sceneMotion";
 import { json, makeAuth, makeFetch, makeLoader } from "./fixtures";
 
 // 020 T1: every sign-in page has the brand panel beside the form card (FR-020-01 to 05).
@@ -99,7 +99,7 @@ describe("the moving picture (FR-020-07)", () => {
   });
 
   it("gives each part times that run from the start of the loop to its end, in order", () => {
-    for (const [part, frames] of Object.entries({ ...PARTS, leg: swing(AUDITOR_WALKS, -20, 20) })) {
+    for (const [part, frames] of Object.entries({ ...PARTS, ...Object.fromEntries(Object.entries(WELCOME_SCENE.parts).map(([k, v]) => [`welcome ${k}`, v])), leg: swing(AUDITOR_WALKS, -20, 20) })) {
       const times = frames.map((f) => f.offset);
       expect([times[0], times.at(-1)], part).toEqual([0, 1]);
       expect([...times].sort((a, b) => a - b), part).toEqual(times);

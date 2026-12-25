@@ -1,5 +1,5 @@
 /**
- * How the people in the sign-in scene move (020 FR-020-07). The browser's own animation interface
+ * How the people on the sign-in and sign-up pages move (020 FR-020-07, 021 FR-021-01). The browser's own animation interface
  * plays it, so it can be paused and there is nothing to download. All times are parts of one loop.
  */
 export const LOOP_MS = 17_000;
@@ -15,10 +15,10 @@ export const AUDITOR_WALKS: Walk[] = [[0, 0.1], [0.23, 0.33], [0.46, 0.56]];
 export const COLLEAGUE_WALKS: Walk[] = [[0.6, 0.7], [0.78, 0.9]];
 
 /** Swings a limb between `a` and `b` degrees on every step of each walk, and rests at `rest`. */
-export function swing(walks: Walk[], a: number, b: number, rest = 0, lift = 0): Frame[] {
+export function swing(walks: Walk[], a: number, b: number, rest = 0, lift = 0, loop = LOOP_MS): Frame[] {
   const frames: Frame[] = [{ offset: 0, transform: `rotate(${rest}deg)` }];
   for (const [from, to] of walks) {
-    const steps = Math.max(2, Math.round(((to - from) * LOOP_MS) / STEP_MS));
+    const steps = Math.max(2, Math.round(((to - from) * loop) / STEP_MS));
     if (from > 0) frames.push({ offset: from, transform: `rotate(${rest}deg)` });
     for (let i = 1; i < steps; i += 1) {
       const at = (n: number) => from + ((to - from) * n) / steps;
@@ -72,10 +72,39 @@ export const PARTS: Record<string, Frame[]> = {
   "mark-3": pop(0.88),
 };
 
-/** Plays the scene; the returned animations pause, play and stop together. */
-export function playScene(root: Element): Animation[] {
-  return Object.entries(PARTS).flatMap(([part, frames]) => {
+export type Scene = { parts: Record<string, Frame[]>; ms: number };
+export const SITE_SCENE: Scene = { parts: PARTS, ms: LOOP_MS };
+
+/** Sign-up: the auditor walks up to the shop, a colleague waves, and the first checks are ticked. */
+const WELCOME_MS = 12_000;
+const ARRIVES: Walk[] = [[0, 0.25]];
+const walk = (a: number, b: number, lift = 0) => swing(ARRIVES, a, b, 0, lift, WELCOME_MS);
+export const WELCOME_SCENE: Scene = {
+  ms: WELCOME_MS,
+  parts: {
+    auditor: [at(0, "translate(-60px, 0)"), at(0.25, "translate(236px, 0)"), at(0.95, "translate(236px, 0)", 1), at(0.98, "translate(236px, 0)", 0), at(1, "translate(-60px, 0)", 0)],
+    "auditor-near-thigh": walk(-26, 24),
+    "auditor-near-shin": walk(4, 14, 46),
+    "auditor-far-thigh": walk(24, -26),
+    "auditor-far-shin": walk(14, 4, 22),
+    "auditor-hand": tap([0.46, 0.58, 0.7]),
+    "colleague-arms": [
+      at(0, "rotate(38deg)"),
+      at(0.1, "rotate(38deg)"),
+      ...[0.13, 0.16, 0.19, 0.22, 0.25, 0.28].map((when, i) => at(when, `rotate(${i % 2 ? -88 : -112}deg)`)),
+      at(0.33, "rotate(38deg)"),
+      at(1, "rotate(38deg)"),
+    ],
+    "mark-1": pop(0.46, 0.95),
+    "mark-2": pop(0.58, 0.95),
+    "mark-3": pop(0.7, 0.95),
+  },
+};
+
+/** Plays a scene; the returned animations pause, play and stop together. */
+export function playScene(root: Element, { parts, ms }: Scene): Animation[] {
+  return Object.entries(parts).flatMap(([part, frames]) => {
     const el = root.querySelector(`[data-part="${part}"]`);
-    return el?.animate ? [el.animate(frames, { duration: LOOP_MS, iterations: Infinity })] : [];
+    return el?.animate ? [el.animate(frames, { duration: ms, iterations: Infinity })] : [];
   });
 }

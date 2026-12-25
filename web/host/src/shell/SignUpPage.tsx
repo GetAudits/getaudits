@@ -1,10 +1,12 @@
-import { Button, ErrorPanel, TextField } from "@getaudits/ui-kit";
+import { BrandMark, Button, Copyright, ErrorPanel, TextField } from "@getaudits/ui-kit";
 import { PlanCards, type PlanCard } from "@getaudits/ui-parts/plans";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate } from "react-router";
 import { readApiError } from "../api/client";
 import { useSession } from "../session/SessionProvider";
-import { SignInFrame } from "./SignInFrame";
+import "./signIn.css";
+import "./signUp.css";
+import { SignUpScene } from "./SignUpScene";
 
 const TRIAL_CARD = {
   name: "Free trial",
@@ -13,7 +15,50 @@ const TRIAL_CARD = {
   points: ["Every feature", "Nothing is deleted when it ends"],
 };
 
+/** What happens, and when; the same facts as FR-021-02, 03 and 06. */
+const TRIAL_STEPS = [
+  { when: "Today", what: "We make your company and email you a temporary password." },
+  { when: "For 14 days", what: "Use every feature, with 5 Full, 5 Lite and 5 Guest licences." },
+  { when: "After that", what: "Choose a plan to carry on. Without one the account is read only, and nothing is deleted." },
+];
+
 type Started = { companyCode: string; signInPath: string; trialDays: number };
+
+/** The page around the form: a navy side with the picture and how the trial works, prices below. */
+function SignUpFrame({ title, lead, foot, below, children }: { title: string; lead: string; foot?: ReactNode; below?: ReactNode; children: ReactNode }) {
+  return (
+    <main className="ga-signin ga-signup">
+      <div className="ga-signup__top">
+        <BrandMark size={32} />
+        <p className="ga-signin__headline">Try it on a real site.</p>
+      </div>
+      <div className="ga-signup__form">
+        <section className="ga-signin__card" aria-labelledby="sign-up-title">
+          <h1 id="sign-up-title">{title}</h1>
+          <p className="ga-signin__lead">{lead}</p>
+          <div className="ga-signin__body">{children}</div>
+          {foot ? <p className="ga-signin__foot">{foot}</p> : null}
+        </section>
+      </div>
+      <aside className="ga-signup__how" aria-labelledby="sign-up-how">
+        <SignUpScene />
+        <h2 id="sign-up-how">How the trial works</h2>
+        <ol>
+          {TRIAL_STEPS.map((step) => (
+            <li key={step.when}>
+              <strong>{step.when}</strong>
+              <span>{step.what}</span>
+            </li>
+          ))}
+        </ol>
+      </aside>
+      <div className="ga-signup__below">
+        {below}
+        <Copyright />
+      </div>
+    </main>
+  );
+}
 
 /**
  * Sign up for a free trial (021 T2; FR-021-01, 04, 08). No token is needed: the platform makes
@@ -86,7 +131,7 @@ export function SignUpPage() {
   if (started) {
     const address = `${window.location.origin}${started.signInPath}`;
     return (
-      <SignInFrame
+      <SignUpFrame
         title="Check your email"
         lead={`Your ${started.trialDays}-day free trial has started.`}
       >
@@ -101,15 +146,23 @@ export function SignUpPage() {
             Go to sign in
           </Link>
         </div>
-      </SignInFrame>
+      </SignUpFrame>
     );
   }
 
   return (
-    <SignInFrame
+    <SignUpFrame
       title="Start your free trial"
       lead="14 days, every feature, no card needed."
       foot={back}
+      below={
+        plans.length ? (
+          <section className="ga-signup__plans" aria-labelledby="sign-up-plans">
+            <h2 id="sign-up-plans">Plans and prices</h2>
+            <PlanCards plans={plans} lead={TRIAL_CARD} />
+          </section>
+        ) : null
+      }
     >
       {error ? (
         <ErrorPanel
@@ -169,12 +222,6 @@ export function SignUpPage() {
           Start free trial
         </Button>
       </form>
-      {plans.length ? (
-        <section className="ga-signin__plans" aria-labelledby="sign-up-plans">
-          <h2 id="sign-up-plans">Plans and prices</h2>
-          <PlanCards plans={plans} lead={TRIAL_CARD} />
-        </section>
-      ) : null}
-    </SignInFrame>
+    </SignUpFrame>
   );
 }

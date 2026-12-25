@@ -133,6 +133,7 @@
 .ga-scene__box { transform: translate(638px, -66px); }
 .ga-scene__mark--failed { opacity: 0; }
 
+
 .ga-scene__pause {
   margin-top: var(--ga-space-2);
   padding: var(--ga-space-1) 0;
@@ -214,15 +215,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--ga-space-4);
-}
-
-.ga-signin__plans {
-  margin-top: var(--ga-space-6);
-}
-
-.ga-signin__plans h2 {
-  margin: 0 0 var(--ga-space-4);
-  font-size: var(--ga-font-size-lg);
 }
 
 /* Out of sight without leaving the page's width; only programs fill it. */

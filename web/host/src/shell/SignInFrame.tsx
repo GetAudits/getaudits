@@ -27,7 +27,7 @@ export function SignInFrame({
         <BrandMark size={32} />
         <div className="ga-signin__pitch">
           <p className="ga-signin__headline">Every answer, on the record.</p>
-          <SignInScene caption="Walk the site, check each thing, and see every problem through until it is fixed." />
+          <SignInScene />
         </div>
       </aside>
       <div className="ga-signin__side">
