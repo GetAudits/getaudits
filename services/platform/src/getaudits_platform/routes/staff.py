@@ -340,66 +340,65 @@ async def set_plan(
     plan = setup.catalogue.plan(body.plan) if setup else None
     if plan is None:
         raise ApiError(422, "unknown_plan", "Choose one of the plans", {"field": "plan"})
-    async with s.staff_context(request, claims, s.PLANS) as staff:
-        async with s.customer_transaction(request, staff, customer_id) as (cur, tenant):
-            before = await _locked_plan(cur)
-            await cur.execute(
-                "SELECT 1 FROM platform.subscriptions WHERE status = ANY(%s) LIMIT 1", (list(LIVE),)
+    async with (
+        s.staff_context(request, claims, s.PLANS) as staff,
+        s.customer_transaction(request, staff, customer_id) as (cur, tenant),
+    ):
+        before = await _locked_plan(cur)
+        await cur.execute(
+            "SELECT 1 FROM platform.subscriptions WHERE status = ANY(%s) LIMIT 1", (list(LIVE),)
+        )
+        if await cur.fetchone() is not None:
+            raise ApiError(
+                409,
+                "paid_by_card",
+                "This customer pays by card, so their plan follows the payments.",
             )
-            if await cur.fetchone() is not None:
+        used = await users_repo.seats_used(cur)
+        seats = {
+            "FULL": body.full_licences,
+            "LITE": plan.lite_seats,
+            "GUEST": plan.guest_seats,
+        }
+        for tier, limit in seats.items():
+            if limit is not None and used.get(tier, 0) > limit:
                 raise ApiError(
                     409,
-                    "paid_by_card",
-                    "This customer pays by card, so their plan follows the payments.",
+                    "below_used",
+                    f"{used[tier]} {tier.title()} licences are in use, more than the {limit}"
+                    " this plan would give.",
                 )
-            used = await users_repo.seats_used(cur)
-            seats = {
-                "FULL": body.full_licences,
-                "LITE": plan.lite_seats,
-                "GUEST": plan.guest_seats,
-            }
-            for tier, limit in seats.items():
-                if limit is not None and used.get(tier, 0) > limit:
-                    raise ApiError(
-                        409,
-                        "below_used",
-                        f"{used[tier]} {tier.title()} licences are in use, more than the {limit}"
-                        " this plan would give.",
-                    )
-            await cur.execute(
-                "INSERT INTO platform.tenant_plans (tenant_id, plan_code, cycle, expires_at,"
-                " source, payment_state, updated_at) VALUES (%s, %s, %s, %s, 'support', 'ok',"
-                " now()) ON CONFLICT (tenant_id) DO UPDATE SET plan_code = excluded.plan_code,"
-                " cycle = excluded.cycle, expires_at = excluded.expires_at, source = 'support',"
-                " subscription_id = NULL, payment_state = 'ok', updated_at = now(),"
-                " updated_by = NULL",
-                (customer_id, plan.code, body.cycle, expires),
-            )
-            for tier, limit in seats.items():
-                await set_seats(cur, customer_id, tier, limit)
-            await _customer_log(
-                request,
-                cur,
-                customer_id,
-                "plan_set",
-                "tenant_plan",
-                customer_id,
-                {"plan": plan.code, "cycle": body.cycle, "expiresAt": expires.isoformat()}
-                | {"fullLicences": body.full_licences},
-                {
-                    "plan": before["plan_code"],
-                    "cycle": before["cycle"],
-                    "expiresAt": before["expires_at"].isoformat() if before["expires_at"] else None,
-                }
-                if before
-                else None,
-            )
-        await s.log_staff(
-            staff,
-            "plan",
-            tenant,
-            f"{plan.name}, {body.full_licences} Full licences, to {body.expires_on}. {body.reason}",
+        await cur.execute(
+            "INSERT INTO platform.tenant_plans (tenant_id, plan_code, cycle, expires_at,"
+            " source, payment_state, updated_at) VALUES (%s, %s, %s, %s, 'support', 'ok',"
+            " now()) ON CONFLICT (tenant_id) DO UPDATE SET plan_code = excluded.plan_code,"
+            " cycle = excluded.cycle, expires_at = excluded.expires_at, source = 'support',"
+            " subscription_id = NULL, payment_state = 'ok', updated_at = now(),"
+            " updated_by = NULL",
+            (customer_id, plan.code, body.cycle, expires),
         )
+        for tier, limit in seats.items():
+            await set_seats(cur, customer_id, tier, limit)
+        await _customer_log(
+            request,
+            cur,
+            customer_id,
+            "plan_set",
+            "tenant_plan",
+            customer_id,
+            {"plan": plan.code, "cycle": body.cycle, "expiresAt": expires.isoformat()}
+            | {"fullLicences": body.full_licences},
+            {
+                "plan": before["plan_code"],
+                "cycle": before["cycle"],
+                "expiresAt": before["expires_at"].isoformat() if before["expires_at"] else None,
+            }
+            if before
+            else None,
+        )
+        to = f"{body.full_licences} Full licences, to {body.expires_on}"
+        await s.log_staff(staff, "plan", tenant, f"{plan.name}, {to}. {body.reason}")
+    async with s.staff_context(request, claims, s.PLANS) as staff:
         return await _customer_detail(request, staff, customer_id)
 
 
@@ -409,27 +408,30 @@ async def set_plan(
 async def longer_trial(
     customer_id: str, body: h.StaffTrialIn, request: Request, claims: ClaimsDep
 ) -> h.StaffCustomer:
-    async with s.staff_context(request, claims, s.PLANS) as staff:
-        async with s.customer_transaction(request, staff, customer_id) as (cur, tenant):
-            before = await _locked_plan(cur)
-            if before is None or before["source"] != TRIAL or before["expires_at"] is None:
-                raise ApiError(409, "not_on_trial", "This organisation is not on a trial")
-            start = max(before["expires_at"], datetime.now(UTC))
-            expires = start + timedelta(days=body.days)
-            await cur.execute(
-                "UPDATE platform.tenant_plans SET expires_at = %s, updated_at = now()", (expires,)
-            )
-            await _customer_log(
-                request,
-                cur,
-                customer_id,
-                "trial_extended",
-                "tenant_plan",
-                customer_id,
-                {"expiresAt": expires.isoformat()},
-                {"expiresAt": before["expires_at"].isoformat()},
-            )
+    async with (
+        s.staff_context(request, claims, s.PLANS) as staff,
+        s.customer_transaction(request, staff, customer_id) as (cur, tenant),
+    ):
+        before = await _locked_plan(cur)
+        if before is None or before["source"] != TRIAL or before["expires_at"] is None:
+            raise ApiError(409, "not_on_trial", "This organisation is not on a trial")
+        start = max(before["expires_at"], datetime.now(UTC))
+        expires = start + timedelta(days=body.days)
+        await cur.execute(
+            "UPDATE platform.tenant_plans SET expires_at = %s, updated_at = now()", (expires,)
+        )
+        await _customer_log(
+            request,
+            cur,
+            customer_id,
+            "trial_extended",
+            "tenant_plan",
+            customer_id,
+            {"expiresAt": expires.isoformat()},
+            {"expiresAt": before["expires_at"].isoformat()},
+        )
         await s.log_staff(staff, "trial", tenant, f"{body.days} more days. {body.reason}")
+    async with s.staff_context(request, claims, s.PLANS) as staff:
         return await _customer_detail(request, staff, customer_id)
 
 
@@ -478,7 +480,7 @@ async def people(
                 await _customer_log(
                     request, cur, tenant["id"], "staff_lookup", "user", row["id"], {}
                 )
-            await s.log_staff(staff, "lookup", tenant)
+                await s.log_staff(staff, "lookup", tenant)
     return h.StaffPeople(items=items)
 
 
@@ -490,18 +492,20 @@ async def people(
 async def invite_again(
     customer_id: str, user_id: str, request: Request, claims: ClaimsDep
 ) -> h.StaffPersonOut:
-    async with s.staff_context(request, claims, s.HELP) as staff:
-        async with s.customer_transaction(request, staff, customer_id) as (cur, tenant):
-            row = await _one(
-                cur,
-                "SELECT status, email FROM platform.users WHERE id = %(id)s",
-                {"id": user_id},
-            )
-            if row["status"] != INVITED:
-                raise ApiError(409, "not_invited", "This person has already signed in")
-            await _identity(request, "resend", email=row["email"])
-            await _customer_log(request, cur, customer_id, "resend_invite", "user", user_id, {})
-            person = await _person(cur, tenant, user_id)
+    async with (
+        s.staff_context(request, claims, s.HELP) as staff,
+        s.customer_transaction(request, staff, customer_id) as (cur, tenant),
+    ):
+        row = await _one(
+            cur,
+            "SELECT status, email FROM platform.users WHERE id = %(id)s",
+            {"id": user_id},
+        )
+        if row["status"] != INVITED:
+            raise ApiError(409, "not_invited", "This person has already signed in")
+        await _identity(request, "resend", email=row["email"])
+        await _customer_log(request, cur, customer_id, "resend_invite", "user", user_id, {})
+        person = await _person(cur, tenant, user_id)
         await s.log_staff(staff, "invite", tenant)
     return person
 
@@ -638,9 +642,10 @@ async def change_request(
                     {"status": after["status"]},
                     {"status": before["status"]},
                 )
-        await s.log_staff(
-            staff, "request", tenant, f"HR-{before['number']}: {', '.join(sorted(sent))}"
-        )
+            await s.log_staff(
+                staff, "request", tenant, f"HR-{before['number']}: {', '.join(sorted(sent))}"
+            )
+    async with s.staff_context(request, claims, s.HELP) as staff:
         return await _request_detail(request, staff, customer_id, request_id)
 
 
@@ -672,7 +677,8 @@ async def answer(
                 (staff.user_id, request_id),
             )
             await _customer_log(request, cur, customer_id, "reply", "help_request", request_id, {})
-        await s.log_staff(staff, "answer", tenant, f"HR-{asked['number']}")
+            await s.log_staff(staff, "answer", tenant, f"HR-{asked['number']}")
+    async with s.staff_context(request, claims, s.HELP) as staff:
         out = await _request_detail(request, staff, customer_id, request_id)
     origin = request.app.state.public_origin
     send_later(
