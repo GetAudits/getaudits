@@ -6,5 +6,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/**/*.test.{ts,tsx,mjs}"],
+    // Form tests type many fields with user-event; under parallel load they can pass 5 s.
+    testTimeout: 20000,
   },
 });

@@ -241,6 +241,46 @@ export type ChannelOut = {
 };
 
 /**
+ * ChecklistUse
+ */
+export type ChecklistUse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * ChecklistUses
+ */
+export type ChecklistUses = {
+    /**
+     * Hidden
+     *
+     * How many more there are outside the caller's access
+     */
+    hidden: number;
+    /**
+     * Items
+     */
+    items: Array<ChecklistUse>;
+    /**
+     * Total
+     *
+     * How many the caller may see
+     */
+    total: number;
+};
+
+/**
  * CountOut
  */
 export type CountOut = {
@@ -1445,6 +1485,36 @@ export type ChannelsApiNotificationsChannelsGetResponses = {
 };
 
 export type ChannelsApiNotificationsChannelsGetResponse = ChannelsApiNotificationsChannelsGetResponses[keyof ChannelsApiNotificationsChannelsGetResponses];
+
+export type ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Checklist Id
+         */
+        checklist_id: string;
+    };
+    query?: never;
+    url: '/api/notifications/checklist-uses/{checklist_id}';
+};
+
+export type ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetError = ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetErrors[keyof ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetErrors];
+
+export type ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChecklistUses;
+};
+
+export type ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetResponse = ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetResponses[keyof ChecklistUsesApiNotificationsChecklistUsesChecklistIdGetResponses];
 
 export type ListCustomApiNotificationsCustomNotificationsGetData = {
     body?: never;

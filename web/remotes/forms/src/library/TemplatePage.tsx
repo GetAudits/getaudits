@@ -58,7 +58,7 @@ export function TemplatePage({ libraryPath, builderPath }: Props) {
   if (template.error) {
     if (template.error.status === 404) {
       return (
-        <EmptyState title="Template not found" action={<Link to={libraryPath}>Back to the template library</Link>} />
+        <EmptyState title="Template not found" action={<Link data-back to={libraryPath}>Back to the template library</Link>} />
       );
     }
     return <ErrorPanel title="Could not load the template" message={template.error.message} onRetry={template.retry} />;
@@ -77,7 +77,7 @@ export function TemplatePage({ libraryPath, builderPath }: Props) {
   return (
     <>
       <p>
-        <Link to={libraryPath}>Back to the template library</Link>
+        <Link data-back to={libraryPath}>Back to the template library</Link>
       </p>
       <PageHeader title={t.name} />
       {/* The summary stays in view while the preview scrolls; on a phone it sits above the

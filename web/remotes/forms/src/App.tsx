@@ -16,6 +16,7 @@ const GetStartedPage = lazy(() => import("./get-started/GetStartedPage").then((m
 const MyRequestsPage = lazy(() => import("./get-started/MyRequestsPage").then((m) => ({ default: m.MyRequestsPage })));
 const GuidesPage = lazy(() => import("./get-started/learn").then((m) => ({ default: m.GuidesPage })));
 const GuidePage = lazy(() => import("./get-started/learn").then((m) => ({ default: m.GuidePage })));
+const UsesPage = lazy(() => import("./uses/UsesPage").then((m) => ({ default: m.UsesPage })));
 const BuilderPage = lazy(() => import("./builder/BuilderPage").then((m) => ({ default: m.BuilderPage })));
 
 /**
@@ -41,6 +42,7 @@ export default function App() {
     return <EmptyState title="No access to checklists" description="Ask an administrator for access to checklists." />;
   }
   const builderPath = (id: string) => `${root}builder/${id}`;
+  const usesPath = (id: string) => `${root}used/${id}`;
   const templatePath = (id: string) => `${root}templates/${id}`;
   return (
     <>
@@ -49,7 +51,7 @@ export default function App() {
           index
           element={
             <Lazy>
-              <LibraryPage builderPath={builderPath} />
+              <LibraryPage builderPath={builderPath} usesPath={usesPath} />
             </Lazy>
           }
         />
@@ -110,10 +112,18 @@ export default function App() {
           }
         />
         <Route
+          path="used/:id"
+          element={
+            <Lazy>
+              <UsesPage libraryPath={root} builderPath={builderPath} />
+            </Lazy>
+          }
+        />
+        <Route
           path="builder/:id"
           element={
             <Lazy>
-              <BuilderPage key={root} libraryPath={root} />
+              <BuilderPage key={root} libraryPath={root} usesPath={usesPath} />
             </Lazy>
           }
         />

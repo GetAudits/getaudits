@@ -362,6 +362,46 @@ export type AssignmentRules = {
 };
 
 /**
+ * ChecklistUse
+ */
+export type ChecklistUse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * ChecklistUses
+ */
+export type ChecklistUses = {
+    /**
+     * Hidden
+     *
+     * How many more there are outside the caller's access
+     */
+    hidden: number;
+    /**
+     * Items
+     */
+    items: Array<ChecklistUse>;
+    /**
+     * Total
+     *
+     * How many the caller may see
+     */
+    total: number;
+};
+
+/**
  * CodeIn
  *
  * Any text for the tenant: an unknown or malformed one gets the same answer.
@@ -2906,6 +2946,36 @@ export type AuditActionsApiActionsAuditsAuditIdActionsGetResponses = {
 };
 
 export type AuditActionsApiActionsAuditsAuditIdActionsGetResponse = AuditActionsApiActionsAuditsAuditIdActionsGetResponses[keyof AuditActionsApiActionsAuditsAuditIdActionsGetResponses];
+
+export type ChecklistUsesApiActionsChecklistUsesChecklistIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Checklist Id
+         */
+        checklist_id: string;
+    };
+    query?: never;
+    url: '/api/actions/checklist-uses/{checklist_id}';
+};
+
+export type ChecklistUsesApiActionsChecklistUsesChecklistIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChecklistUsesApiActionsChecklistUsesChecklistIdGetError = ChecklistUsesApiActionsChecklistUsesChecklistIdGetErrors[keyof ChecklistUsesApiActionsChecklistUsesChecklistIdGetErrors];
+
+export type ChecklistUsesApiActionsChecklistUsesChecklistIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChecklistUses;
+};
+
+export type ChecklistUsesApiActionsChecklistUsesChecklistIdGetResponse = ChecklistUsesApiActionsChecklistUsesChecklistIdGetResponses[keyof ChecklistUsesApiActionsChecklistUsesChecklistIdGetResponses];
 
 export type ListConfigurationsApiActionsConfigurationsGetData = {
     body?: never;

@@ -492,7 +492,13 @@ export function FieldDialog({ mode, question, earlier, scoring, fieldTypes, inci
  * and no Save press; each change that passes the checks goes into the draft, which saves itself.
  * A change that fails a check shows its message and is kept here until it is put right.
  */
+/** The control that takes focus when the settings cover the list. */
+export type PanelFocus = "close" | "previous" | "next";
+
 export function QuestionPanel({
+  place,
+  focus,
+  onStep,
   question,
   earlier,
   scoring,
@@ -502,7 +508,13 @@ export function QuestionPanel({
   onClose,
   onSaveFavourite,
   extras,
-}: Omit<Props, "mode">) {
+}: Omit<Props, "mode"> & {
+  /** Where the question is in the checklist. */
+  place: { at: number; of: number };
+  focus: PanelFocus;
+  /** Opens the question before (-1) or after (1). */
+  onStep: (by: -1 | 1) => void;
+}) {
   const idPrefix = `field-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const { editing, change } = useEditing(question);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -522,6 +534,13 @@ export function QuestionPanel({
     setErrors({});
     save.current(out.question);
   }, [editing, scoring]);
+  // Below 64rem the settings cover the list, so focus goes into them; a step keeps its button.
+  useEffect(() => {
+    const panel = document.querySelector(".ga-builder__settings--question");
+    const step = focus === "close" ? null : panel?.querySelector<HTMLButtonElement>(`[data-step="${focus}"]:not(:disabled)`);
+    if (step) step.focus();
+    else if (focus !== "close" || window.matchMedia?.("(max-width: 64rem)").matches) panel?.querySelector<HTMLElement>(".ga-side-panel__close")?.focus();
+  }, [focus]);
 
   return (
     <SidePanel
@@ -529,7 +548,13 @@ export function QuestionPanel({
       className="ga-builder__settings ga-builder__settings--question is-open"
       onClose={onClose}
       footer={
-        <div className="ga-actions">
+        <div className="ga-builder__steps">
+          <Button data-step="previous" disabled={place.at <= 1} onClick={() => onStep(-1)}>
+            Previous
+          </Button>
+          <Button data-step="next" disabled={place.at >= place.of} onClick={() => onStep(1)}>
+            Next
+          </Button>
           <Button variant="primary" onClick={onClose}>
             Done
           </Button>
@@ -537,7 +562,7 @@ export function QuestionPanel({
       }
     >
       <form noValidate className="ga-builder__field-form" onSubmit={(e) => e.preventDefault()}>
-        <p className="ga-forms-card__meta">Changes save as you make them.</p>
+        <p className="ga-forms-card__meta">{`Question ${place.at} of ${place.of}. Changes save as you make them.`}</p>
         <QuestionFields
           editing={editing}
           change={change}

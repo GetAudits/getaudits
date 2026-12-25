@@ -4,7 +4,7 @@ import { ToastProvider } from "@getaudits/ui-kit";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { REQUIRED_FEATURES } from "../src/features";
 import { MemoryStore } from "../src/run/queue";
 import { RunPage } from "../src/run/RunPage";
@@ -182,6 +182,24 @@ describe("run screen", () => {
     });
     expect(screen.getByText(/0 of 2/)).toBeTruthy();
     expect(fake.saves()[0]).toMatchObject({ baseRevision: 3 });
+  });
+
+  it("leads through the open questions to Submit on a phone (029)", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width: 48rem"), media: query, addEventListener: () => {}, removeEventListener: () => {} }));
+    try {
+      const { user, view } = setup();
+      const bar = await screen.findByRole("group", { name: "Audit progress" });
+      expect(within(bar).getByText("1 left")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Submit audit" })).toBeNull();
+      await user.click(within(bar).getByRole("button", { name: "Next open question" }));
+      expect(document.activeElement?.closest(`[id="question-${q(1)}"]`)).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: /Yes.*Green/ }));
+      expect(within(bar).getByText("All answered")).toBeTruthy();
+      expect(screen.getAllByRole("button", { name: "Submit audit" })).toHaveLength(1);
+      await expectNoAxeViolations(view.container);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("checks typed answers before sending and only sends values that fit", async () => {

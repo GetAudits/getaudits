@@ -14,7 +14,8 @@
     "./plans": "./src/Plans.tsx",
     "./add": "./src/useAddInPlace.tsx",
     "./add-here": "./src/AddHere.tsx",
-    "./pick-list": "./src/PickList.tsx"
+    "./pick-list": "./src/PickList.tsx",
+    "./connection-map": "./src/ConnectionMap.tsx"
   },
   "sideEffects": [
     "*.css"
@@ -27,7 +28,11 @@
     "react": "^19.3.0"
   },
   "devDependencies": {
+    "@types/d3-shape": "3.2.0",
     "@types/react": "19.3.4",
     "react": "19.3.1"
+  },
+  "dependencies": {
+    "d3-shape": "3.2.1"
   }
 }

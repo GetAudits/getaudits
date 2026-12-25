@@ -29,6 +29,7 @@ from getaudits_audits import governance
 from getaudits_audits.access import VIEW, audits_context
 from getaudits_audits.routes import attachments as attachment_routes
 from getaudits_audits.routes import audits as audits_routes
+from getaudits_audits.routes import checklist_uses
 from getaudits_audits.routes import lifecycle as lifecycle_routes
 from getaudits_audits.routes import people as people_routes
 from getaudits_audits.settings import AuditsSettings
@@ -139,6 +140,7 @@ def create_app(
     router.include_router(audits_routes.router)
     router.include_router(attachment_routes.router)
     router.include_router(people_routes.router)
+    router.include_router(checklist_uses.router)
     router.include_router(saved_views.make_router("audits", ("audits",), audits_context, VIEW))
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(local_router)

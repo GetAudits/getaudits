@@ -38,6 +38,7 @@ export function RowMenu({ label, items }: { label: string; items: ReactNode[] })
     if (!open) return;
     const outside = (e: Event) => {
       const target = e.target as Node;
+      if (target instanceof Element && target.classList.contains("ga-row-menu__scrim")) return;
       if (!list.current?.contains(target) && !button.current?.contains(target)) setOpen(false);
     };
     document.addEventListener("mousedown", outside);
@@ -86,6 +87,9 @@ export function RowMenu({ label, items }: { label: string; items: ReactNode[] })
       </button>
       {open
         ? createPortal(
+            <>
+            {/* On a phone the menu is a sheet: a tap beside it closes it and presses nothing (029). */}
+            <div className="ga-row-menu__scrim" aria-hidden="true" onClick={close} />
             <ul
               ref={list}
               className="ga-row-menu__list"
@@ -100,7 +104,8 @@ export function RowMenu({ label, items }: { label: string; items: ReactNode[] })
               {items.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
-            </ul>,
+            </ul>
+            </>,
             button.current?.closest("[data-theme]") ?? document.body,
           )
         : null}

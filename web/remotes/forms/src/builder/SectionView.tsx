@@ -1,5 +1,5 @@
 import { Button, TextArea, TextField } from "@getaudits/ui-kit";
-import { ReorderList } from "@getaudits/ui-parts/reorder";
+import { ReorderList, type ItemMoves } from "@getaudits/ui-parts/reorder";
 import { useId, useState, type FormEvent } from "react";
 import { TYPE_NAMES } from "../shared/ChecklistContent";
 import { RowMenu } from "../shared/RowMenu";
@@ -14,6 +14,12 @@ export type SectionActions = {
   moveQuestion: (containerId: string, from: number, to: number) => void;
   toggle: (containerId: string) => void;
   addQuestion: (containerId: string, title: string) => void;
+  /** The question whose settings are open. */
+  openId: string | null;
+  /** A question's place in the whole checklist. */
+  numberOf: (questionId: string) => number;
+  /** Starts bulk edit with this question selected. */
+  startSelecting: (questionId: string) => void;
   /** Bulk edit: questions show a checkbox while selecting (FR-003-18). */
   selecting: boolean;
   isSelected: (questionId: string) => boolean;
@@ -39,6 +45,8 @@ type Props = {
   collapsed: Set<string>;
   matches: Set<string> | null;
   actions: SectionActions;
+  /** The moves open to this section among its neighbours. */
+  moves?: ItemMoves;
 };
 
 const OPS: Record<string, string> = { eq: "is", gt: "is more than", lt: "is less than" };
@@ -57,12 +65,31 @@ export function conditionText(content: Content, q: Question): string | null {
   return `Shows when ${name} is answered`;
 }
 
-function QuestionCard({ content, q, editable, actions }: { content: Content; q: Question; editable: boolean; actions: SectionActions }) {
+/** What is unusual about a question, in a few words each (FR-029-06). */
+function flagsOf(q: Question): string[] {
+  const emails = isChoice(q) && ((q.notifyOnFail?.userIds?.length ?? 0) > 0 || (q.notifyOnFail?.roleIds?.length ?? 0) > 0);
+  return [
+    ...(q.enabled === false ? ["Off"] : []),
+    ...(isChoice(q) && q.actionRequired ? ["Raises an action"] : []),
+    ...(emails ? ["Emails on fail"] : []),
+    ...(q.picture ? ["Picture"] : []),
+  ];
+}
+
+/**
+ * One question as a numbered row. The question is a button that covers the row, so a click
+ * anywhere opens its settings; the checkbox and the menu sit above it.
+ */
+function QuestionRow({ content, q, editable, actions, moves }: { content: Content; q: Question; editable: boolean; actions: SectionActions; moves: ItemMoves }) {
   const label = questionLabel(q);
   const condition = conditionText(content, q);
+  const answers = isChoice(q) ? (q.options ?? []) : [];
+  const flags = flagsOf(q);
+  const tags = q.tagIds ?? [];
+  const open = actions.openId === q.id;
   return (
-    <div className={q.enabled === false ? "ga-builder__question is-off" : "ga-builder__question"} id={`question-${q.id}`} tabIndex={-1}>
-      {editable && actions.selecting && (
+    <div className="ga-builder__question" data-off={q.enabled === false || undefined} data-open={open || undefined} id={`question-${q.id}`} tabIndex={-1}>
+      {editable && actions.selecting ? (
         <input
           type="checkbox"
           className="ga-builder__select"
@@ -70,55 +97,72 @@ function QuestionCard({ content, q, editable, actions }: { content: Content; q: 
           checked={actions.isSelected(q.id)}
           onChange={() => actions.toggleSelected(q.id)}
         />
+      ) : (
+        <span className="ga-builder__number">{actions.numberOf(q.id)}</span>
       )}
       <div className="ga-builder__question-main">
-        <p className="ga-builder__question-text">{label}</p>
-        <ul className="ga-forms-chips" aria-label="Details">
-          <li className="ga-forms-badge">{TYPE_NAMES[q.type] ?? q.type}</li>
-          {q.enabled === false ? <li className="ga-forms-badge ga-forms-badge--off">Off</li> : null}
-          {q.required ? <li className="ga-forms-badge">Mandatory</li> : null}
-          {isChoice(q) && (q.options ?? []).some((o) => o.failed) ? <li className="ga-forms-badge">Has failed answers</li> : null}
-          {isChoice(q) && q.actionRequired ? <li className="ga-forms-badge">Raises an action</li> : null}
-          {isChoice(q) && ((q.notifyOnFail?.userIds?.length ?? 0) > 0 || (q.notifyOnFail?.roleIds?.length ?? 0) > 0) ? (
-            <li className="ga-forms-badge">Emails on fail</li>
+        {editable ? (
+          <button
+            type="button"
+            className="ga-builder__question-text"
+            aria-current={open || undefined}
+            onClick={() => (actions.selecting ? actions.toggleSelected(q.id) : actions.question.edit(q.id))}
+          >
+            {label}
+          </button>
+        ) : (
+          <p className="ga-builder__question-text">{label}</p>
+        )}
+        <div className="ga-builder__answers">
+          {q.type === "single-choice" && answers.length > 0 ? null : <span>{TYPE_NAMES[q.type] ?? q.type}</span>}
+          {answers.length > 0 ? (
+            <ul className="ga-forms-answers" aria-label={`Answers to ${label}`}>
+              {answers.map((o) => (
+                <li key={o.id} className="ga-forms-answer">
+                  <span className={`ga-forms-answer__dot ga-forms-answer__dot--${o.colour ?? "grey"}`} data-failed={o.failed || undefined} aria-hidden="true" />
+                  {o.label || "Untitled option"}
+                  {content.scoring !== false && !o.na && o.score !== null && o.score !== undefined ? (
+                    <>
+                      <span className="ga-visually-hidden">, score </span>
+                      <span className="ga-forms-answer__score">{o.score}</span>
+                    </>
+                  ) : null}
+                  {o.failed ? <span className="ga-visually-hidden">, fails</span> : null}
+                </li>
+              ))}
+            </ul>
           ) : null}
-          {q.picture ? <li className="ga-forms-badge">Picture</li> : null}
-          {(q.tagIds ?? []).map((t) => (
-            <li key={t} className="ga-forms-badge ga-forms-badge--tag">
+          {q.required ? null : <span>Optional</span>}
+        </div>
+        {condition ? <p className="ga-builder__condition">{condition}</p> : null}
+      </div>
+      {flags.length > 0 || tags.length > 0 ? (
+        <ul className="ga-builder__flags" aria-label={`Details of ${label}`}>
+          {flags.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+          {tags.map((t) => (
+            <li key={t} data-tag>
               {actions.tagLabel(t)}
             </li>
           ))}
         </ul>
-        {isChoice(q) && (q.options?.length ?? 0) > 0 ? (
-          // Each answer as a chip with its colour and score, so a checklist reads without opening
-          // each question (018 T8). The colour is never the only signal: the answer is in words.
-          <ul className="ga-forms-answers" aria-label={`Answers to ${label}`}>
-            {(q.options ?? []).map((o) => (
-              <li key={o.id} className="ga-forms-answer">
-                <span className={`ga-forms-answer__dot ga-forms-answer__dot--${o.colour ?? "grey"}`} aria-hidden="true" />
-                {o.label || "Untitled option"}
-                {content.scoring !== false && !o.na && o.score !== null && o.score !== undefined ? (
-                  <>
-                    <span className="ga-visually-hidden">, score </span>
-                    <span className="ga-forms-answer__score">{o.score}</span>
-                  </>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {condition ? <p className="ga-forms-card__meta">{condition}</p> : null}
-      </div>
+      ) : null}
       {editable && (
-        <RowMenu
-          label={`Actions for ${label}`}
-          items={[
-            { label: "Edit", onSelect: () => actions.question.edit(q.id) },
-            { label: "Duplicate", onSelect: () => actions.question.duplicate(q.id) },
-            { label: "Move to section", onSelect: () => actions.question.moveTo(q.id) },
-            { label: "Remove", onSelect: () => actions.question.remove(q.id), tone: "danger" },
-          ]}
-        />
+        <span className="ga-builder__menu" data-reorder-menu>
+          <RowMenu
+            label={`Actions for ${label}`}
+            items={[
+              { label: "Edit", onSelect: () => actions.question.edit(q.id) },
+              { label: "Duplicate", onSelect: () => actions.question.duplicate(q.id) },
+              ...(moves.up ? [{ label: "Move up", onSelect: moves.up }] : []),
+              ...(moves.down ? [{ label: "Move down", onSelect: moves.down }] : []),
+              { label: "Move to section", onSelect: () => actions.question.moveTo(q.id) },
+              ...(actions.selecting ? [] : [{ label: "Select several", onSelect: () => actions.startSelecting(q.id) }]),
+              { label: "Remove", onSelect: () => actions.question.remove(q.id), tone: "danger" as const },
+            ]}
+          />
+        </span>
       )}
     </div>
   );
@@ -155,19 +199,20 @@ function RenameForm({
   );
 }
 
-/** A section or sub-section with its questions (FR-003-11, FR-003-17). */
-export function SectionView({ content, container, level, editable, reorderable, collapsed, matches, actions }: Props) {
+/** A section or sub-section: its heading, one menu, and its questions as rows (FR-029-05, FR-029-08). */
+export function SectionView({ content, container, level, editable, reorderable, collapsed, matches, actions, moves = {} }: Props) {
   const headingId = useId();
   const [renaming, setRenaming] = useState(false);
   const title = container.title?.trim() || (level === "section" ? "Untitled section" : "Untitled sub-section");
   const isCollapsed = collapsed.has(container.id);
   const questions = (container.questions ?? []).filter((q) => !matches || matches.has(q.id));
   const subsections = level === "section" ? ((container as Section).subsections ?? []) : [];
+  const total = (container.questions?.length ?? 0) + subsections.reduce((n, s) => n + (s.questions?.length ?? 0), 0);
   const Heading = level === "section" ? "h3" : "h4";
   const kind = level === "section" ? "section" : "sub-section";
 
   return (
-    <section className={`ga-builder__${level}`} aria-labelledby={headingId}>
+    <section className={`ga-builder__${level}`} id={`section-${container.id}`} data-section={container.id} tabIndex={-1} aria-labelledby={headingId}>
       <header className="ga-builder__section-head">
         <button
           type="button"
@@ -176,24 +221,24 @@ export function SectionView({ content, container, level, editable, reorderable, 
           aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${title}`}
           onClick={() => actions.toggle(container.id)}
         >
-          <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>
+          <span aria-hidden="true" />
         </button>
         <Heading id={headingId} className="ga-builder__section-title">
           {title}
         </Heading>
-        {editable && !renaming && (
-          <span className="ga-actions">
-            <Button size="sm" variant="ghost" onClick={() => setRenaming(true)} aria-label={`Rename ${kind} ${title}`}>
-              Rename
-            </Button>
-            {level === "section" && (
-              <Button size="sm" variant="ghost" onClick={() => actions.addSubsection(container.id)} aria-label={`Add sub-section to ${title}`}>
-                Add sub-section
-              </Button>
-            )}
-            <Button size="sm" variant="ghost" onClick={() => actions.remove(container.id)} aria-label={`Remove ${kind} ${title}`}>
-              Remove
-            </Button>
+        <span className="ga-builder__count">{`${total} ${total === 1 ? "question" : "questions"}`}</span>
+        {editable && (
+          <span className="ga-builder__menu" data-reorder-menu>
+            <RowMenu
+              label={`Actions for ${kind} ${title}`}
+              items={[
+                { label: `Rename ${kind}`, onSelect: () => setRenaming(true) },
+                ...(level === "section" ? [{ label: "Add sub-section", onSelect: () => actions.addSubsection(container.id) }] : []),
+                ...(moves.up ? [{ label: "Move up", onSelect: moves.up }] : []),
+                ...(moves.down ? [{ label: "Move down", onSelect: moves.down }] : []),
+                { label: `Remove ${kind}`, onSelect: () => actions.remove(container.id), tone: "danger" as const },
+              ]}
+            />
           </span>
         )}
       </header>
@@ -214,24 +259,24 @@ export function SectionView({ content, container, level, editable, reorderable, 
             <p className="ga-forms-card__meta">{matches ? "No matching questions." : "No questions yet."}</p>
           ) : (
             <ReorderList
+              quiet
               label={`Questions in ${title}`}
               items={questions}
               getKey={(q) => q.id}
               getLabel={questionLabel}
               disabled={!editable || !reorderable}
               onMove={(from, to) => actions.moveQuestion(container.id, from, to)}
-              renderItem={(q) => <QuestionCard content={content} q={q} editable={editable} actions={actions} />}
+              renderItem={(q, _index, m) => <QuestionRow content={content} q={q} editable={editable} actions={actions} moves={m} />}
             />
           )}
           {editable && (
-            <div>
-              <Button size="sm" onClick={() => actions.addQuestion(container.id, title)} aria-label={`Add question to ${title}`}>
-                Add question
-              </Button>
-            </div>
+            <button type="button" className="ga-builder__add" onClick={() => actions.addQuestion(container.id, title)} aria-label={`Add question to ${title}`}>
+              Add question
+            </button>
           )}
           {subsections.length > 0 && (
             <ReorderList
+              quiet
               className="ga-builder__subsections"
               label={`Sub-sections in ${title}`}
               items={subsections}
@@ -239,7 +284,7 @@ export function SectionView({ content, container, level, editable, reorderable, 
               getLabel={(s) => s.title?.trim() || "Untitled sub-section"}
               disabled={!editable || !reorderable}
               onMove={(from, to) => actions.moveSubsection(container.id, from, to)}
-              renderItem={(sub) => (
+              renderItem={(sub, _index, m) => (
                 <SectionView
                   content={content}
                   container={sub}
@@ -249,6 +294,7 @@ export function SectionView({ content, container, level, editable, reorderable, 
                   collapsed={collapsed}
                   matches={matches}
                   actions={actions}
+                  moves={m}
                 />
               )}
             />

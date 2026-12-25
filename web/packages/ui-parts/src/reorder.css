@@ -71,3 +71,55 @@
   outline: none;
   box-shadow: var(--ga-focus-ring);
 }
+
+/* Quiet (029): the handle sits in the margin and shows when its row is pointed at or focused, so
+   the words are all that is drawn. A touch screen has no hover, so there it always shows. */
+.ga-reorder--quiet > .ga-reorder__list {
+  gap: 0;
+}
+
+.ga-reorder--quiet > .ga-reorder__list > .ga-reorder__item > .ga-reorder__handle {
+  position: absolute;
+  z-index: 2;
+  top: 0.625rem;
+  inset-inline-start: -1.75rem;
+  min-width: 1.5rem;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  opacity: 0;
+}
+
+.ga-reorder--quiet > .ga-reorder__list > .ga-reorder__item:hover > .ga-reorder__handle,
+.ga-reorder--quiet > .ga-reorder__list > .ga-reorder__item > .ga-reorder__handle:focus-visible,
+.ga-reorder--quiet > .ga-reorder__list > .ga-reorder__item--dragging > .ga-reorder__handle {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ga-reorder--quiet > .ga-reorder__list > .ga-reorder__item > .ga-reorder__handle {
+    opacity: 1;
+  }
+}
+
+/* Phones (029): the words get the width. The arrows move an item, so there is no drag handle, and
+   a list that holds another list has its arrows in a row above it instead of beside it. */
+@media (max-width: 48rem) {
+  .ga-reorder__handle {
+    display: none;
+  }
+
+  .ga-reorder__item:has(.ga-reorder__item) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .ga-reorder__item:has(.ga-reorder__item) > .ga-reorder__body {
+    flex: 1 0 100%;
+  }
+
+  .ga-reorder__item:has(.ga-reorder__item) > .ga-reorder__moves {
+    flex-direction: row;
+    order: -1;
+  }
+}

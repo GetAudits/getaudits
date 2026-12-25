@@ -292,7 +292,7 @@ export function GalleryPage({ root }: { root: string }) {
             />
           ) : null}
         </FilterBar>
-        <div className="ga-media-select-bar" aria-live="polite">
+        <div className="ga-media-select-bar" data-none={selected.size === 0} aria-live="polite">
           <span>{selected.size === 1 ? "1 item selected" : `${selected.size} items selected`}</span>
           <Button variant="secondary" size="sm" onClick={togglePage} disabled={rows.length === 0}>
             {allOnPage ? "Clear this page" : "Select this page"}

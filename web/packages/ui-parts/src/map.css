@@ -1,0 +1,195 @@
+/* Maps that show how things connect (028). Tokens only; the part measures itself, so it works the
+   same in a page, a tab or a side panel. */
+.ga-map {
+  min-width: 0;
+}
+.ga-map__layout {
+  display: grid;
+  gap: var(--ga-space-4);
+  align-items: start;
+}
+.ga-map__frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ga-map-columns), minmax(0, 1fr));
+  gap: var(--ga-space-4) 3.5rem;
+  align-items: center;
+  min-width: 0;
+  padding: var(--ga-space-4);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface);
+}
+.ga-map__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ga-map__lines path {
+  fill: none;
+  stroke: var(--ga-color-border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--ga-motion-fast) ease;
+}
+.ga-map__lines .is-dashed {
+  stroke-dasharray: 5 5;
+}
+.ga-map__lines .is-lit {
+  stroke: var(--ga-color-accent);
+  stroke-width: 2.5;
+}
+.ga-map__column {
+  position: relative;
+  display: grid;
+  gap: var(--ga-space-3);
+  min-width: 0;
+}
+.ga-map__title {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+}
+.ga-map__cell {
+  display: grid;
+  gap: var(--ga-space-3);
+  min-width: 0;
+}
+.ga-map__box {
+  display: grid;
+  gap: var(--ga-space-1);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--ga-space-3);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface-raised);
+  color: var(--ga-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ga-map__box strong {
+  font-weight: var(--ga-font-weight-strong);
+}
+.ga-map__box span {
+  color: var(--ga-color-text-muted);
+}
+.ga-map__box:hover,
+.ga-map__box.is-near {
+  border-color: var(--ga-color-accent);
+}
+.ga-map__box--main {
+  border-color: var(--ga-color-primary);
+  background: var(--ga-color-primary);
+  color: var(--ga-color-on-primary);
+}
+.ga-map__box--main span {
+  color: inherit;
+}
+.ga-map__box--problem {
+  border-color: var(--ga-color-danger);
+}
+.ga-map__box--problem span {
+  color: var(--ga-color-danger-text);
+}
+.ga-map__box--empty {
+  border-style: dashed;
+  background: transparent;
+}
+.ga-map__box[aria-pressed="true"] {
+  border-color: var(--ga-color-accent);
+  box-shadow: 0 0 0 2px var(--ga-color-accent);
+}
+.ga-map__box:focus-visible {
+  outline: 3px solid var(--ga-color-focus);
+  outline-offset: 3px;
+}
+.ga-map__more button {
+  min-height: 2.75rem;
+  padding: 0 var(--ga-space-2);
+  border: 0;
+  background: none;
+  color: var(--ga-color-link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ga-map__details {
+  min-width: 0;
+  padding: var(--ga-space-4);
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface-raised);
+}
+.ga-map__details > :first-child {
+  margin-top: 0;
+}
+.ga-map__details > :last-child {
+  margin-bottom: 0;
+}
+.ga-map__list {
+  margin-top: var(--ga-space-4);
+}
+.ga-map__list summary {
+  min-height: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+.ga-map__list ol {
+  display: grid;
+  gap: var(--ga-space-2);
+  margin: 0;
+  padding-inline-start: var(--ga-space-5);
+}
+
+/* Not enough room for the columns: they stack, and a rail joins one section to the next. */
+.ga-map[data-layout="stacked"] .ga-map__frame {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: var(--ga-space-3);
+}
+.ga-map[data-layout="stacked"] .ga-map__column {
+  padding: 0 0 var(--ga-space-5) var(--ga-space-5);
+}
+.ga-map[data-layout="stacked"] .ga-map__column:last-of-type {
+  padding-bottom: 0;
+}
+.ga-map[data-layout="stacked"] .ga-map__column::before {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.2rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--ga-color-accent);
+  border-radius: 50%;
+  background: var(--ga-color-surface);
+  content: "";
+}
+.ga-map[data-layout="stacked"] .ga-map__column:not(:last-of-type)::after {
+  position: absolute;
+  top: 1.4rem;
+  bottom: -0.2rem;
+  left: 0.55rem;
+  border-left: 2px solid var(--ga-color-border-strong);
+  content: "";
+}
+
+.ga-map[data-layout="beside"] .ga-map__layout:has(> .ga-map__details) {
+  grid-template-columns: minmax(0, 1fr) 19rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ga-map__lines path {
+    transition: none;
+  }
+}
+/* The details are already a panel, so a group inside them does not draw another one. */
+.ga-map__details > :is(section, fieldset):only-child {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}

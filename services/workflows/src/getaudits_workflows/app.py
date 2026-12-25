@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from getaudits_workflows.internal import Platform, transport_for
-from getaudits_workflows.routes import approvals, workflows
+from getaudits_workflows.routes import approvals, checklist_uses, workflows
 from getaudits_workflows.settings import WorkflowsSettings
 
 API_PREFIX = "/api/workflows"
@@ -124,6 +124,7 @@ def create_app(
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
     router.include_router(workflows.router)
+    router.include_router(checklist_uses.router)
     router.include_router(approvals.router)
     if isinstance(blob_store, LocalBlobStore):
         router.include_router(local_router)

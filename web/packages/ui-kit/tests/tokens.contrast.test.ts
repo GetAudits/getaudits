@@ -111,7 +111,7 @@ describe("design language tokens", () => {
     return out;
   }
 
-  it("defines every --ga- token used in the kit, the host and the remotes", () => {
+  it("defines every --ga- token used in the kit, the host and the remotes", { timeout: 30_000 }, () => {
     const used = new Set<string>();
     for (const file of roots.flatMap((r) => walk(r, []))) {
       for (const m of readFileSync(file, "utf8").matchAll(/var\((--ga-[\w-]+)/g)) used.add(m[1]!);

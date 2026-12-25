@@ -247,7 +247,7 @@ export function ManagerPage({ root }: { root: string }) {
     `${managerId}${q}`,
   );
   const d = result.data;
-  const back = <Link to={pageLink(root, "management", search.replace(/^\?/, ""))}>Back to the management view</Link>;
+  const back = <Link data-back to={pageLink(root, "management", search.replace(/^\?/, ""))}>Back to the management view</Link>;
   return (
     <FullOnly title={d ? `${d.managerName}'s team by location` : "Manager's team by location"}>
       <p>{back}</p>

@@ -1,0 +1,95 @@
+/* The tour of a screen (030): a light on one part, and a card that says what it is for. */
+.ga-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+.ga-tour__light {
+  position: absolute;
+  border: 2px solid var(--ga-color-accent);
+  border-radius: var(--ga-radius);
+  /* The shadow is the shade over everything else. */
+  box-shadow: 0 0 0 200vmax var(--ga-color-overlay);
+  transition: all var(--ga-motion-slow) ease;
+  pointer-events: none;
+}
+.ga-tour__card {
+  position: absolute;
+  overflow-y: auto;
+  width: min(22rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: var(--ga-space-4);
+  border-radius: var(--ga-radius-lg);
+  background: var(--ga-color-surface-raised);
+  box-shadow: var(--ga-shadow-overlay);
+  color: var(--ga-color-text);
+}
+.ga-tour__card:focus {
+  outline: none;
+}
+.ga-tour__card h2 {
+  margin: 0 0 var(--ga-space-2);
+  font-size: var(--ga-font-size-lg);
+}
+.ga-tour__card p {
+  margin: 0;
+}
+.ga-tour__top,
+.ga-tour__buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+}
+.ga-tour__buttons {
+  margin-top: var(--ga-space-4);
+}
+.ga-tour__gap {
+  flex: 1;
+}
+.ga-tour__card .ga-tour__count {
+  flex: 1;
+  color: var(--ga-color-text-muted);
+}
+.ga-tour__close,
+.ga-tour__off {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--ga-color-link);
+  font: inherit;
+  cursor: pointer;
+}
+.ga-tour__close {
+  min-width: 2.75rem;
+  margin: calc(-1 * var(--ga-space-2)) calc(-1 * var(--ga-space-2)) 0 0;
+  color: var(--ga-color-text);
+  font-size: var(--ga-font-size-lg);
+  line-height: 1;
+}
+.ga-tour__off {
+  margin-top: var(--ga-space-2);
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+}
+/* On a phone the card is a sheet at the edge away from the part it describes. */
+@media (max-width: 48rem) {
+  .ga-tour__card {
+    right: var(--ga-space-2);
+    left: var(--ga-space-2) !important;
+    width: auto;
+  }
+  .ga-tour__card[data-above] {
+    top: auto !important;
+    bottom: calc(var(--ga-space-2) + env(safe-area-inset-bottom));
+  }
+  .ga-tour__card:not([data-above]) {
+    top: var(--ga-space-2);
+    bottom: auto !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ga-tour__light {
+    transition: none;
+  }
+}

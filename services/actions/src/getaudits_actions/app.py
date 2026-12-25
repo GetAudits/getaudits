@@ -31,6 +31,7 @@ from getaudits_actions.routes import (
     abilities,
     actions,
     assignee_rules,
+    checklist_uses,
     configurations,
     evidence,
     extensions,
@@ -155,6 +156,7 @@ def create_app(
     router.include_router(public.router)
     router.include_router(configurations.router)
     router.include_router(assignee_rules.router)
+    router.include_router(checklist_uses.router)
     router.include_router(schedules.router)
     router.include_router(saved_views.make_router("actions", ("actions",), actions_context, VIEW))
     if isinstance(blob_store, LocalBlobStore):

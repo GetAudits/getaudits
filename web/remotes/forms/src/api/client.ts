@@ -31,6 +31,24 @@ export function hostFetch(apiClient: ApiClient, prefix: string): typeof fetch {
 
 export type { FormsClient, PlatformClient };
 
+/** Asks other services where a checklist is used (028 T4). It can call that one route and nothing else. */
+export function useUsesClient(): FormsClient {
+  const { apiClient } = useHost();
+  return useMemo(
+    () =>
+      createFormsClient({
+        baseUrl: HOST_ORIGIN,
+        fetch: async (input, init) => {
+          const request = input instanceof Request ? input : new Request(input, init);
+          const prefix = /^\/api\/(schedules|audits|workflows|notifications|actions)\/checklist-uses\//.exec(new URL(request.url).pathname)?.[0];
+          if (!prefix) throw new Error("This client only asks where a checklist is used");
+          return hostFetch(apiClient, prefix)(request);
+        },
+      }),
+    [apiClient],
+  );
+}
+
 /** The forms service client. Pass it as `client` to every generated forms SDK call. */
 export function useFormsClient(): FormsClient {
   const { apiClient } = useHost();

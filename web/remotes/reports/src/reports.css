@@ -195,6 +195,14 @@
   margin: var(--ga-space-3) 0;
 }
 
+.ga-reports-filters[hidden] {
+  display: none;
+}
+
+.ga-reports-filters__open {
+  margin: var(--ga-space-3) 0;
+}
+
 .ga-reports-totals {
   display: flex;
   flex-wrap: wrap;

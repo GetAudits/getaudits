@@ -209,6 +209,57 @@
         "title": "ChecklistPicks",
         "type": "object"
       },
+      "ChecklistUse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "note"
+        ],
+        "title": "ChecklistUse",
+        "type": "object"
+      },
+      "ChecklistUses": {
+        "properties": {
+          "hidden": {
+            "description": "How many more there are outside the caller's access",
+            "title": "Hidden",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistUse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "description": "How many the caller may see",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "hidden"
+        ],
+        "title": "ChecklistUses",
+        "type": "object"
+      },
       "FilterOptionsOut": {
         "description": "Choices for the occurrence filters, from what the caller can see (FR-004-20).",
         "properties": {
@@ -1900,6 +1951,48 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/schedules/checklist-uses/{checklist_id}": {
+      "get": {
+        "operationId": "checklist_uses_api_schedules_checklist_uses__checklist_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checklist_id",
+            "required": true,
+            "schema": {
+              "title": "Checklist Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistUses"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Active schedules that start a checklist",
+        "tags": [
+          "checklist uses"
+        ]
+      }
+    },
     "/api/schedules/health": {
       "get": {
         "operationId": "health_api_schedules_health_get",

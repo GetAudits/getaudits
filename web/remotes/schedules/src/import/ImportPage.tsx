@@ -50,7 +50,7 @@ export function ImportPage({ root }: { root: string }) {
       <EmptyState
         title="You cannot import schedules"
         description="Ask an administrator for access."
-        action={<Link to={root}>Back to schedules</Link>}
+        action={<Link data-back to={root}>Back to schedules</Link>}
       />
     );
   }

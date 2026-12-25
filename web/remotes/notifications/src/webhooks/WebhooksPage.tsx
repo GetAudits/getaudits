@@ -209,7 +209,7 @@ export function WebhookLogPage({ root }: { root: string }) {
     }
   }
 
-  const back = <Link to={`${root}webhooks`}>Back to webhooks</Link>;
+  const back = <Link data-back to={`${root}webhooks`}>Back to webhooks</Link>;
   if (error)
     return (
       <>

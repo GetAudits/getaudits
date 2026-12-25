@@ -1,5 +1,5 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { AuditStrip, Button, ConfirmDialog, ErrorPanel, formatDate, Score, PageHeader, SearchBox, Spinner, useToast } from "@getaudits/ui-kit";
+import { AuditStrip, Button, ConfirmDialog, ErrorPanel, formatDate, NARROW_QUERY, Score, PageHeader, SearchBox, Spinner, useMediaQuery, useToast } from "@getaudits/ui-kit";
 import { marks, problems as submitProblems, visibleQuestions, type Problem } from "@getaudits/checklist";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -23,12 +23,14 @@ import { ACTIONS } from "../features";
 import { RATING_LABEL } from "../list/auditsApi";
 import { PROBLEM_TEXT, pageOf, questionText } from "../view/viewModel";
 import { ViewPage } from "../view/ViewPage";
+import { RunBar } from "./RunBar";
 import { SaveQueue, type Change, type PendingStore, type QueueState } from "./queue";
 import { QuestionField } from "./QuestionField";
 import { QuestionPicture } from "./QuestionPicture";
 import {
   contentOf,
   entriesOf,
+  nextOpen,
   openOnPage,
   pageTitle,
   progress,
@@ -98,6 +100,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
   const [durable, setDurable] = useState(true);
   const [pageIndex, setPageIndex] = useState(0);
   const [search, setSearch] = useState("");
+  const phone = useMediaQuery(NARROW_QUERY);
   const [submitIssues, setSubmitIssues] = useState<{ problems: Problem[]; message: string | null } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // The seal shows once, right after this person's submit (014 T12).
@@ -401,7 +404,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
       <PageHeader
         title={`${audit.checklistName} (version ${audit.versionNumber})`}
         description={`${audit.reportNo} · ${audit.location.name} · ${formatDate(audit.auditDate)} · ${audit.auditorName}`}
-        actions={<Link to={root}>Back to audits</Link>}
+        actions={<Link data-back to={root}>Back to audits</Link>}
       />
       <GroupAndPerson root={root} audit={audit} />
       {auditActions.notice}
@@ -438,8 +441,18 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
           </Button>
         </div>
       ) : null}
+      {phone ? (
+        <RunBar
+          {...done}
+          next={nextOpen(content, entries, current)}
+          onNext={goTo}
+          onSubmit={() => void submit()}
+          submitting={submitting}
+          disabled={readOnly}
+        />
+      ) : null}
       <div className="ga-audits-run__layout">
-        <nav aria-label="Pages" className="ga-audits-run__pages">
+        <nav aria-label="Pages" className="ga-audits-run__pages" data-single={content.pages.length === 1} data-short={(content.pages[0]?.sections?.length ?? 0) <= 3}>
           <SearchBox label="Search sections" showLabel onSearch={setSearch} debounceMs={200} />
           <ul>
             {content.pages.map((p, i) => {
@@ -489,9 +502,11 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
             </div>
           ) : null}
           <div className="ga-audits-run__finish">
-            <Button variant="primary" loading={submitting} disabled={readOnly} onClick={() => void submit()}>
-              Submit audit
-            </Button>
+            {phone ? null : (
+              <Button variant="primary" loading={submitting} disabled={readOnly} onClick={() => void submit()}>
+                Submit audit
+              </Button>
+            )}
             {mayCancel ? (
               <Button variant="secondary" disabled={readOnly} onClick={() => setCancelling("ask")}>
                 Cancel audit

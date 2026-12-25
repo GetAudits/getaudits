@@ -30,7 +30,7 @@ export function QuestionPage({ root }: { root: string }) {
   return (
     <AnalyticsPage title={d?.questionText ?? "Question"} description={d ? [d.sectionTitle, d.checklistName].filter(Boolean).join(" · ") : undefined}>
       <p>
-        <Link to={back}>Back to the dashboard</Link>
+        <Link data-back to={back}>Back to the dashboard</Link>
       </p>
       {result.status === "error" && !d ? (
         <ErrorPanel title="The question could not be loaded" message={result.message} onRetry={result.reload} />

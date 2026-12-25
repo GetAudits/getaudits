@@ -204,7 +204,7 @@ export function ConfigurationEditor({ root }: { root: string }) {
     <>
       <PageHeader title={creating ? "Add configuration" : `Configuration: ${loaded?.name ?? ""}`} />
       <p>
-        <Link to={`${root}settings`}>Back to action settings</Link>
+        <Link data-back to={`${root}settings`}>Back to action settings</Link>
         {loaded ? ` · Version ${loaded.version}${loaded.isDefault ? " · Default" : ""}${archived ? " · Archived: restore it to change it" : ""}` : null}
       </p>
       {picksError ? (

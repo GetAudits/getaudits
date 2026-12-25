@@ -541,6 +541,46 @@ export type ChecklistChoice = {
 };
 
 /**
+ * ChecklistUse
+ */
+export type ChecklistUse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * ChecklistUses
+ */
+export type ChecklistUses = {
+    /**
+     * Hidden
+     *
+     * How many more there are outside the caller's access
+     */
+    hidden: number;
+    /**
+     * Items
+     */
+    items: Array<ChecklistUse>;
+    /**
+     * Total
+     *
+     * How many the caller may see
+     */
+    total: number;
+};
+
+/**
  * FilterOptionsOut
  *
  * Choices for the audits list filters, from the audits the caller can see (FR-005-23).
@@ -1918,6 +1958,36 @@ export type SubmitApiAuditsAuditsAuditIdSubmitPostResponses = {
 };
 
 export type SubmitApiAuditsAuditsAuditIdSubmitPostResponse = SubmitApiAuditsAuditsAuditIdSubmitPostResponses[keyof SubmitApiAuditsAuditsAuditIdSubmitPostResponses];
+
+export type ChecklistUsesApiAuditsChecklistUsesChecklistIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Checklist Id
+         */
+        checklist_id: string;
+    };
+    query?: never;
+    url: '/api/audits/checklist-uses/{checklist_id}';
+};
+
+export type ChecklistUsesApiAuditsChecklistUsesChecklistIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChecklistUsesApiAuditsChecklistUsesChecklistIdGetError = ChecklistUsesApiAuditsChecklistUsesChecklistIdGetErrors[keyof ChecklistUsesApiAuditsChecklistUsesChecklistIdGetErrors];
+
+export type ChecklistUsesApiAuditsChecklistUsesChecklistIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChecklistUses;
+};
+
+export type ChecklistUsesApiAuditsChecklistUsesChecklistIdGetResponse = ChecklistUsesApiAuditsChecklistUsesChecklistIdGetResponses[keyof ChecklistUsesApiAuditsChecklistUsesChecklistIdGetResponses];
 
 export type StartableApiAuditsChecklistsStartableGetData = {
     body?: never;

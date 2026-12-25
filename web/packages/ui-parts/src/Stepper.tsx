@@ -13,7 +13,8 @@ export type StepperProps = {
 /** Progress through a fixed sequence of steps (FR-002-22). */
 export function Stepper({ steps, current, onSelect, label = "Steps" }: StepperProps) {
   return (
-    <nav aria-label={label}>
+    // Phones draw `data-now` above the bars, where the names have no room (029).
+    <nav className="ga-steps" aria-label={label} data-now={`Step ${current + 1} of ${steps.length}: ${steps[current] ?? ""}`}>
       <ol className="ga-stepper">
         {steps.map((step, index) => {
           const state = index < current ? "done" : index === current ? "current" : "todo";

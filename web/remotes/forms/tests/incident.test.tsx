@@ -47,23 +47,28 @@ describe("incident checklist in the builder", () => {
   it("marks the checklist as Incident and a single choice question as its Category", async () => {
     const { user, view, lastContent } = renderBuilder();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
     const kind = screen.getByRole("combobox", { name: /Checklist kind/ });
     expect((kind as HTMLSelectElement).value).toBe("audit");
+    await user.click(screen.getByRole("tab", { name: "Questions" }));
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     expect(within(screen.getByRole("complementary", { name: "Question settings" })).queryByRole("combobox", { name: /Incident role/ })).toBeNull();
     await user.click(within(screen.getByRole("complementary", { name: "Question settings" })).getByRole("button", { name: "Done" }));
 
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
     await user.selectOptions(screen.getByRole("combobox", { name: /Checklist kind/ }), "incident");
     await waitFor(() => expect((lastContent() as unknown as { kind?: string })?.kind).toBe("incident"));
+    await user.click(screen.getByRole("tab", { name: "Questions" }));
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     const dialog = screen.getByRole("complementary", { name: "Question settings" });
     await user.selectOptions(within(dialog).getByRole("combobox", { name: /Incident role/ }), "category");
     await expectNoAxeViolations(view.container);
     await user.click(within(dialog).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions[0]!.incidentRole).toBe("category"));
 
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
     await user.selectOptions(screen.getByRole("combobox", { name: /Checklist kind/ }), "audit");
     await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions[0]!.incidentRole).toBeUndefined());
   });

@@ -145,7 +145,7 @@ export function ApprovalPage({ root, approvalId }: ApprovalPageProps) {
         actions={
           <>
             <Link className="ga-button ga-button--secondary" to={recordHref(approval.kind, approval.recordId)}>Open the {kind.toLowerCase()}</Link>
-            <Link to={`${root}approvals`}>Back to pending approvals</Link>
+            <Link data-back to={`${root}approvals`}>Back to pending approvals</Link>
           </>
         }
       />

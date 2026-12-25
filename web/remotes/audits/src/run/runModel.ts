@@ -82,6 +82,14 @@ export function progress(content: RunContent, entries: Entries): { answered: num
   return { answered: shown.filter((q) => answered(entries[q.id]?.value)).length, required: shown.length };
 }
 
+/** The next shown, required question without an answer after `current`, going round to the top (029). */
+export function nextOpen(content: RunContent, entries: Entries, current: string | null): string | null {
+  const shown = visibleQuestions(content, valuesOf(entries));
+  const at = shown.findIndex((q) => q.id === current);
+  const order = [...shown.slice(at + 1), ...shown.slice(0, at + 1)];
+  return order.find((q) => q.required && !answered(entries[q.id]?.value))?.id ?? null;
+}
+
 /** FR-005-16: the running score as the server works it out; the server's is the record. */
 export function runningScore(content: RunContent, entries: Entries) {
   const result = score(content, valuesOf(entries));

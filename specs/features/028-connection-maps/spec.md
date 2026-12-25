@@ -15,7 +15,7 @@ A checklist is started by schedules, checked by an approval, sent by a report ru
 
 ## Conclusion on the libraries
 
-Use two small modules of d3: `d3-hierarchy` to place a tree and `d3-shape` to draw curves. Do not use jsPlumb, and do not use all of d3. The reasons are in [research.md](research.md).
+Use one small module of d3, `d3-shape`, to draw curves. (`d3-hierarchy` was planned too; the build did not need it.) Do not use jsPlumb, and do not use all of d3. The reasons are in [research.md](research.md).
 
 ## What
 

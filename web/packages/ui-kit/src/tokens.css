@@ -118,6 +118,8 @@
   --ga-bp-sm: 48rem;
   --ga-bp-md: 64rem;
   --ga-bp-lg: 96rem;
+  /* The bar of areas at the bottom of a phone (029), without the safe area below it. */
+  --ga-tab-bar-height: 4rem;
 }
 
 :root {
