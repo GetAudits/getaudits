@@ -1,6 +1,77 @@
 /* Phones (029): the kit's phone layout in one place, loaded after kit.css with the signed-in frame.
    The bottom bar is in menu.css; a table's cards are in kit.css, since they follow its own width. */
 @media (max-width: 48rem) {
+  .ga-shell {
+    flex-direction: column;
+  }
+
+  /* Phones: tighter header margins; the end group takes the rest of its row (014 T4). */
+  .ga-header,
+  .ga-footer {
+    padding: var(--ga-space-2) var(--ga-space-4);
+  }
+
+  .ga-header__end {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: var(--ga-space-2);
+  }
+
+  .ga-page-header > :first-child {
+    flex-basis: 100%;
+  }
+
+  .ga-page-header__actions {
+    justify-content: flex-start;
+  }
+
+  /* Phones: tighter page margins, and page actions move under the title. */
+  .ga-shell__main {
+    padding: var(--ga-space-5) var(--ga-space-4) var(--ga-space-8);
+  }
+
+  .ga-page-header {
+    flex-wrap: wrap;
+    gap: var(--ga-space-4);
+    margin-bottom: var(--ga-space-6);
+  }
+
+  .ga-goto {
+    flex: none;
+    justify-content: center;
+    width: var(--ga-control-height);
+    margin: 0;
+    padding: 0;
+  }
+
+  .ga-goto__text,
+  .ga-goto .ga-kbd {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .ga-filter-bar__search {
+    max-width: none;
+  }
+
+  .ga-filter-button__pop {
+    min-width: min(16rem, calc(100vw - 2 * var(--ga-space-4)));
+  }
+
+  .ga-setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ga-setting__fields {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: var(--ga-space-3);
+  }
+
   /* A phone's own text sizes. Fields stay at 1rem, so a phone never zooms in on one. */
   .ga-theme {
     --ga-font-size-lg: 1.125rem;

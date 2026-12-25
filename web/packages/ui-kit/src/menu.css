@@ -1,4 +1,228 @@
-/* AreaMenu: the host loads this with the signed-in frame, not with the first page. */
+/* The host loads this with the signed-in frame, after kit.css, not with the first page: what no
+   screen needs before sign-in goes here, so the first page stays small. */
+/* Score and audit strip (023 T3): the figure is text; the strip has one mark per question. */
+.ga-score {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--ga-space-1);
+  min-width: 9rem;
+  max-width: 100%;
+  vertical-align: middle;
+  text-align: start;
+  font-variant-numeric: var(--ga-font-numeric);
+}
+
+.ga-score__words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ga-space-2);
+}
+
+.ga-score__figure {
+  font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
+  font-weight: var(--ga-font-weight-strong);
+  color: var(--ga-color-text);
+  white-space: nowrap;
+}
+
+.ga-score__detail {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-score--md .ga-score__figure {
+  font-size: var(--ga-font-size-lg);
+}
+
+.ga-score--lg {
+  display: flex;
+  gap: var(--ga-space-3);
+}
+
+.ga-score--lg .ga-score__figure {
+  font-size: var(--ga-font-size-3xl);
+  line-height: 1;
+}
+
+.ga-score--lg .ga-score__detail {
+  font-size: var(--ga-font-size-md);
+}
+
+.ga-score--empty .ga-score__figure {
+  color: var(--ga-color-text-muted);
+  font-family: inherit;
+  font-size: var(--ga-font-size-sm);
+  font-stretch: normal;
+  font-weight: var(--ga-font-weight-regular);
+}
+
+.ga-score__bar {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ga-color-mark-na);
+  overflow: hidden;
+}
+
+.ga-score__fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ga-color-mark);
+}
+
+.ga-strip {
+  display: block;
+  width: 100%;
+  height: 1.25rem;
+}
+
+.ga-strip--md {
+  height: 1.75rem;
+}
+
+.ga-strip--lg {
+  height: 3rem;
+}
+
+.ga-strip__p {
+  fill: var(--ga-color-mark);
+}
+
+.ga-strip__f {
+  fill: var(--ga-color-mark-fail);
+}
+
+.ga-strip__n,
+.ga-strip__o {
+  fill: var(--ga-color-mark-na);
+}
+
+.ga-strip__here {
+  fill: var(--ga-color-text);
+}
+
+/* The row menu of a table (023): drawn over the page, so a scrolling table never cuts it off. */
+.ga-row-menu {
+  min-width: 2.75rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ga-radius);
+  background: none;
+  color: var(--ga-color-text-muted);
+  font: inherit;
+  font-size: var(--ga-font-size-xs);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.ga-row-menu:hover,
+.ga-row-menu[aria-expanded="true"] {
+  background: var(--ga-color-surface);
+  color: var(--ga-color-text);
+}
+
+.ga-row-menu__list {
+  position: fixed;
+  z-index: 60;
+  min-width: 12rem;
+  max-width: min(20rem, 90vw);
+  margin: 0;
+  padding: var(--ga-space-1);
+  list-style: none;
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface-raised);
+  box-shadow: var(--ga-shadow-overlay);
+}
+
+.ga-theme .ga-row-menu__list :is(a, button) {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 2.5rem;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 var(--ga-space-3);
+  border: 0;
+  border-radius: calc(var(--ga-radius) - 2px);
+  background: none;
+  box-shadow: none;
+  color: var(--ga-color-text);
+  font-weight: var(--ga-font-weight-regular);
+  text-align: start;
+  text-decoration: none;
+}
+
+.ga-theme .ga-row-menu__list .ga-button--danger {
+  color: var(--ga-color-danger-text);
+}
+
+.ga-theme .ga-row-menu__list :is(a, button):hover,
+.ga-theme .ga-row-menu__list :is(a, button):focus-visible {
+  background: var(--ga-color-selected-bg);
+}
+
+/* Settings pages (023): subject and help at the left, fields at the right, a rule between. */
+.ga-setting {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 36rem);
+  grid-template-rows: auto 1fr;
+  gap: var(--ga-space-1) var(--ga-space-8);
+  margin: 0;
+  padding: var(--ga-space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--ga-color-hairline);
+}
+
+.ga-setting > legend {
+  float: left; /* makes the legend a grid item */
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-setting__help {
+  grid-column: 1;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-setting__fields {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.ga-setting__fields > :last-child {
+  margin-bottom: 0;
+}
+
+/* Save and its neighbours stay in view at the foot of a settings page. */
+.ga-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ga-space-3);
+  padding: var(--ga-space-4) 0;
+  border-top: 1px solid var(--ga-color-hairline);
+  background: var(--ga-color-bg);
+}
+
+.ga-save-bar > p {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
 /* The menu (023): areas on a navy rail, the current area's pages beside it. */
 .ga-menu {
   display: flex;
