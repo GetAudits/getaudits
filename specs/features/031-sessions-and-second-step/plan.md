@@ -25,7 +25,7 @@
 
 | Part | Where | What |
 |---|---|---|
-| Claims | `services/shared` `auth.py` | `origin_jti`, optional, empty for a token without it |
+| Claims | `services/shared` `auth.py` | `origin_jti`, optional. A token without it (tests and the local issuer only) adds no session row and skips the check |
 | Check | platform `context.py` | One statement finds or adds the session, refuses an ended or too old one, and moves `last_seen_at` at most every 5 minutes. Then the second step rule |
 | Renewal | platform `routes/sign_in.py` | An ended session's cookie is refused, revoked at Cognito and removed |
 | Sessions API | platform `routes/sessions.py` | Own: list, end one, end others. Setup: list, end one, end all of a person |

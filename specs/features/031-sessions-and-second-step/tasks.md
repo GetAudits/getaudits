@@ -13,3 +13,5 @@ Board: epic #496, feature #718, stories #719 (US-031-01) and #720 (US-031-02), t
 ## Implementation log
 
 - 26-12-2026: spec, research, plan and tasks written together (constitution amendment 1).
+- T1: ending a session needs no call to Cognito when it happens. The platform's own list refuses it, and the refresh token is revoked when its browser next tries to renew. Signing out also marks the session, when the page sends its token.
+- T1: an Owner can end sessions after the plan has run out, when other governance changes are closed.

@@ -1287,6 +1287,10 @@ export type GovernanceOut = {
      */
     sessionIdleMinutes?: number;
     /**
+     * Sessionmaxhours
+     */
+    sessionMaxHours?: number;
+    /**
      * Smsavailable
      */
     smsAvailable?: boolean;
@@ -2459,6 +2463,32 @@ export type PageRoleOut = {
 };
 
 /**
+ * Page[SessionOut]
+ */
+export type PageSessionOut = {
+    /**
+     * Items
+     */
+    items: Array<SessionOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * Page[UserOut]
  */
 export type PageUserOut = {
@@ -3154,6 +3184,60 @@ export type SeatsOut = {
 };
 
 /**
+ * SessionOut
+ */
+export type SessionOut = {
+    /**
+     * Canend
+     */
+    canEnd: boolean;
+    /**
+     * Country
+     */
+    country: string | null;
+    /**
+     * Current
+     */
+    current: boolean;
+    /**
+     * Device
+     */
+    device: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Isowner
+     */
+    isOwner: boolean;
+    /**
+     * Lastseenat
+     */
+    lastSeenAt: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Startedat
+     */
+    startedAt: string;
+    /**
+     * Status
+     */
+    status: 'active' | 'ended';
+    /**
+     * Userid
+     */
+    userId: string;
+};
+
+/**
  * SessionTokens
  *
  * A renewed session's tokens. The refresh token stays in its cookie.
@@ -3171,6 +3255,16 @@ export type SessionTokens = {
      * Idtoken
      */
     idToken: string;
+};
+
+/**
+ * SessionsEnded
+ */
+export type SessionsEnded = {
+    /**
+     * Ended
+     */
+    ended: number;
 };
 
 /**
@@ -3263,6 +3357,10 @@ export type SignInIn = {
      * Sessionidleminutes
      */
     sessionIdleMinutes?: 5 | 15 | 30 | 60 | 240 | 480 | null;
+    /**
+     * Sessionmaxhours
+     */
+    sessionMaxHours?: 0 | 12 | 24 | 168 | null;
 };
 
 /**
@@ -7006,6 +7104,70 @@ export type ChangePasswordApiPlatformMePasswordPostResponses = {
 
 export type ChangePasswordApiPlatformMePasswordPostResponse = ChangePasswordApiPlatformMePasswordPostResponses[keyof ChangePasswordApiPlatformMePasswordPostResponses];
 
+export type MySessionsApiPlatformMeSessionsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/sessions';
+};
+
+export type MySessionsApiPlatformMeSessionsGetResponses = {
+    /**
+     * Response My Sessions Api Platform Me Sessions Get
+     *
+     * Successful Response
+     */
+    200: Array<SessionOut>;
+};
+
+export type MySessionsApiPlatformMeSessionsGetResponse = MySessionsApiPlatformMeSessionsGetResponses[keyof MySessionsApiPlatformMeSessionsGetResponses];
+
+export type EndMyOthersApiPlatformMeSessionsEndOthersPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/sessions/end-others';
+};
+
+export type EndMyOthersApiPlatformMeSessionsEndOthersPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionsEnded;
+};
+
+export type EndMyOthersApiPlatformMeSessionsEndOthersPostResponse = EndMyOthersApiPlatformMeSessionsEndOthersPostResponses[keyof EndMyOthersApiPlatformMeSessionsEndOthersPostResponses];
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostData = {
+    body?: never;
+    path: {
+        /**
+         * Session Id
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/api/platform/me/sessions/{session_id}/end';
+};
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostError = EndMySessionApiPlatformMeSessionsSessionIdEndPostErrors[keyof EndMySessionApiPlatformMeSessionsSessionIdEndPostErrors];
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionsEnded;
+};
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostResponse = EndMySessionApiPlatformMeSessionsSessionIdEndPostResponses[keyof EndMySessionApiPlatformMeSessionsSessionIdEndPostResponses];
+
 export type NotificationPicksApiPlatformNotificationPicksGetData = {
     body?: never;
     path?: never;
@@ -7574,6 +7736,78 @@ export type SchedulePicksApiPlatformSchedulePicksGetResponses = {
 };
 
 export type SchedulePicksApiPlatformSchedulePicksGetResponse = SchedulePicksApiPlatformSchedulePicksGetResponses[keyof SchedulePicksApiPlatformSchedulePicksGetResponses];
+
+export type ListSessionsApiPlatformSessionsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'active' | 'ended' | 'all';
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/sessions';
+};
+
+export type ListSessionsApiPlatformSessionsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListSessionsApiPlatformSessionsGetError = ListSessionsApiPlatformSessionsGetErrors[keyof ListSessionsApiPlatformSessionsGetErrors];
+
+export type ListSessionsApiPlatformSessionsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageSessionOut;
+};
+
+export type ListSessionsApiPlatformSessionsGetResponse = ListSessionsApiPlatformSessionsGetResponses[keyof ListSessionsApiPlatformSessionsGetResponses];
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostData = {
+    body?: never;
+    path: {
+        /**
+         * Session Id
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/api/platform/sessions/{session_id}/end';
+};
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostError = EndSessionApiPlatformSessionsSessionIdEndPostErrors[keyof EndSessionApiPlatformSessionsSessionIdEndPostErrors];
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionsEnded;
+};
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostResponse = EndSessionApiPlatformSessionsSessionIdEndPostResponses[keyof EndSessionApiPlatformSessionsSessionIdEndPostResponses];
 
 export type SendSignInCodeApiPlatformSignInCodePostData = {
     body: CodeRequest;
@@ -9150,6 +9384,36 @@ export type RestoreUserApiPlatformUsersUserIdRestorePostResponses = {
 };
 
 export type RestoreUserApiPlatformUsersUserIdRestorePostResponse = RestoreUserApiPlatformUsersUserIdRestorePostResponses[keyof RestoreUserApiPlatformUsersUserIdRestorePostResponses];
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostData = {
+    body?: never;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}/sessions/end';
+};
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostError = EndUserSessionsApiPlatformUsersUserIdSessionsEndPostErrors[keyof EndUserSessionsApiPlatformUsersUserIdSessionsEndPostErrors];
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionsEnded;
+};
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostResponse = EndUserSessionsApiPlatformUsersUserIdSessionsEndPostResponses[keyof EndUserSessionsApiPlatformUsersUserIdSessionsEndPostResponses];
 
 export type WorkflowPicksApiPlatformWorkflowPicksGetData = {
     body?: never;
