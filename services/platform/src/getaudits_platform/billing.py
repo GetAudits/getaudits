@@ -1,11 +1,11 @@
 """Plans, subscriptions and the read only state (feature 009 T18; FR-009-22 to 24, 33; plan A12,
 A19, A20).
 
-The plan catalogue is configuration, not code: the product owner sets prices and creates the
-plans in Razorpay, so each environment's catalogue (plan code, name, the catalogue features it
-includes, the Lite and Guest seats it includes, and per billing cycle the Razorpay plan id and the
-price of one Full licence) comes with the Razorpay keys (`billing_plans`, JSON). With no
-catalogue or no keys, billing shows the current plan and says checkout is not set up.
+The plan catalogue is data, not code: `plans.json` beside this file (022 FR-022-02) holds each
+plan's code, name, listed features, Lite and Guest seats and, per billing cycle, the price of one
+Full licence and each stage's Razorpay plan id, which `tools/razorpay_setup.py` fills in. A
+catalogue given with the Razorpay keys (`billing_plans`, JSON) wins over it. With no keys, or no
+Razorpay plan ids for the stage, prices still show and checkout says it is not set up.
 
 A subscription's quantity is the tenant's Full licences. When Razorpay confirms a payment by a
 signed webhook, `apply_subscription` sets the tenant's plan, cycle, expiry and seat limits from
@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any, Literal
 
 from getaudits_shared.activity import write_activity
@@ -54,7 +55,10 @@ READ_VERBS = ("view", "export", "read")
 class PlanCycle(BaseModel):
     model_config = ConfigDict(frozen=True, populate_by_name=True)
 
-    provider_plan_id: str = Field(alias="providerPlanId", min_length=1, max_length=64)
+    # None until the plan is made in this stage's Razorpay account (022 FR-022-09).
+    provider_plan_id: str | None = Field(
+        default=None, alias="providerPlanId", min_length=1, max_length=64
+    )
     # The price of one Full licence for the cycle, in paise, as set in Razorpay; shown only.
     amount_paise: int = Field(alias="amountPaise", ge=0)
 
@@ -85,10 +89,15 @@ class Catalogue(BaseModel):
     def plan(self, code: str) -> Plan | None:
         return next((p for p in self.plans if p.code == code), None)
 
+    @property
+    def on_sale(self) -> bool:
+        """True when Razorpay has at least one of the plans."""
+        return any(c.provider_plan_id for p in self.plans for c in p.cycles.values())
+
     def by_provider_plan(self, provider_plan_id: str) -> tuple[Plan, Cycle] | None:
         for plan in self.plans:
             for cycle, price in plan.cycles.items():
-                if price.provider_plan_id == provider_plan_id:
+                if provider_plan_id and price.provider_plan_id == provider_plan_id:
                     return plan, cycle
         return None
 
@@ -101,6 +110,19 @@ def parse_catalogue(raw: str | None) -> Catalogue:
         return Catalogue(plans=tuple(Plan.model_validate(p) for p in json.loads(raw)))
     except (ValueError, ValidationError) as exc:
         raise ValueError(f"billing_plans is not a valid plan catalogue: {exc}") from exc
+
+
+PLANS_FILE = Path(__file__).with_name("plans.json")
+CURRENCY = "INR"
+
+
+def bundled_catalogue(stage: str, path: Path = PLANS_FILE) -> Catalogue:
+    """The repository's catalogue with `stage`'s Razorpay plan ids (022 FR-022-02)."""
+    plans = json.loads(path.read_text(encoding="utf-8"))["plans"]
+    for plan in plans:
+        for price in plan["cycles"].values():
+            price["providerPlanId"] = price.pop("providerPlanIds", {}).get(stage) or None
+    return parse_catalogue(json.dumps(plans))
 
 
 TRIAL = "trial"

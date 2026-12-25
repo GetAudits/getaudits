@@ -35,6 +35,7 @@ from getaudits_platform.routes import (
     notification_picks,
     policies,
     preview,
+    pricing,
     roles,
     schedule_picks,
     sign_in,
@@ -134,6 +135,7 @@ def create_app(
     router.include_router(my_sign_in.router)
     router.include_router(get_started.router)
     router.include_router(billing_routes.router)
+    router.include_router(pricing.router)
     router.include_router(governance.router)
     router.include_router(audit_trail.router)
     router.include_router(companies.router)

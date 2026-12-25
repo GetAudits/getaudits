@@ -32,6 +32,13 @@ class PlanOut(ApiModel):
     prices: list[PlanPrice]
 
 
+class PricingOut(ApiModel):
+    """What anyone may see before signing up (022). Amounts are in paise, before GST."""
+
+    currency: Literal["INR"]
+    plans: list[PlanOut]
+
+
 class BillingSeatsOut(ApiModel):
     licence_type: Literal["FULL", "LITE", "GUEST"]
     used: int

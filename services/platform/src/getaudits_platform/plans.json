@@ -1,0 +1,57 @@
+{
+  "currency": "INR",
+  "plans": [
+    {
+      "code": "starter",
+      "name": "Starter",
+      "features": [
+        "feat:checklists",
+        "feat:schedules",
+        "feat:audits",
+        "feat:actions",
+        "feat:reports",
+        "feat:approvals",
+        "feat:analytics",
+        "feat:media"
+      ],
+      "liteSeats": 10,
+      "guestSeats": 10,
+      "cycles": {
+        "monthly": {
+          "amountPaise": 69900,
+          "providerPlanIds": {}
+        },
+        "yearly": {
+          "amountPaise": 670800,
+          "providerPlanIds": {}
+        }
+      }
+    },
+    {
+      "code": "business",
+      "name": "Business",
+      "features": [
+        "feat:checklists",
+        "feat:schedules",
+        "feat:audits",
+        "feat:actions",
+        "feat:reports",
+        "feat:approvals",
+        "feat:analytics",
+        "feat:media"
+      ],
+      "liteSeats": null,
+      "guestSeats": null,
+      "cycles": {
+        "monthly": {
+          "amountPaise": 199900,
+          "providerPlanIds": {}
+        },
+        "yearly": {
+          "amountPaise": 1918800,
+          "providerPlanIds": {}
+        }
+      }
+    }
+  ]
+}

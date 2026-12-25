@@ -9,7 +9,7 @@ from getaudits_shared.access_grant import KmsSigner, LocalSigner, Signer
 from getaudits_shared.settings import BaseServiceSettings
 
 from getaudits_platform.api_keys import ApiGatewayKeys, GatewayKeys, NoGatewayKeys
-from getaudits_platform.billing import Catalogue, parse_catalogue
+from getaudits_platform.billing import Catalogue, bundled_catalogue, parse_catalogue
 from getaudits_platform.identity import CognitoIdentity, FakeIdentity, IdentityProvider
 from getaudits_platform.razorpay import Provider, Razorpay
 from getaudits_platform.sign_up import SignUpConfig
@@ -50,6 +50,8 @@ class PlatformSettings(BaseServiceSettings):
     razorpay_webhook_secret: str = ""
     razorpay_base_url: str = "https://api.razorpay.com/v1"
     billing_plans: str = ""
+    # 022: whose Razorpay plan ids in plans.json apply; empty: none, so checkout is off.
+    stage: str = ""
     # 008 plan A5, 009 FR-009-34: where Contact support on the billing page writes to.
     support_email: str | None = None
     # 021: sign-up for a free trial (FR-021-07; spec open question 3).
@@ -133,7 +135,7 @@ class BillingSetup:
 def billing_from(settings: BaseServiceSettings | None) -> BillingSetup:
     """Billing as the settings give it; a missing or unreadable secret leaves checkout off."""
     if not isinstance(settings, PlatformSettings):
-        return BillingSetup(None, "", Catalogue())
+        return BillingSetup(None, "", bundled_catalogue(""))
     values = {
         "keyId": settings.razorpay_key_id,
         "keySecret": settings.razorpay_key_secret,
@@ -150,10 +152,11 @@ def billing_from(settings: BaseServiceSettings | None) -> BillingSetup:
             )
         except Exception:
             log.exception("the Razorpay secret could not be read; checkout is off")
-            return BillingSetup(None, "", Catalogue())
+            return BillingSetup(None, "", bundled_catalogue(settings.stage))
         values = {key: stored.get(key, "") for key in values}
     plans = values["plans"]
-    catalogue = parse_catalogue(plans if isinstance(plans, str) else json.dumps(plans))
+    given = parse_catalogue(plans if isinstance(plans, str) else json.dumps(plans))
+    catalogue = given if given.plans else bundled_catalogue(settings.stage)
     provider = (
         Razorpay(values["keyId"], values["keySecret"], settings.razorpay_base_url)
         if values["keyId"] and values["keySecret"]

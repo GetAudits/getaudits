@@ -197,19 +197,21 @@ RAZORPAY_PORT = 8741
 RAZORPAY_KEY_ID = "rzp_test_local"
 RAZORPAY_KEY_SECRET = "razorpay-key-secret-local-test"  # noqa: S105 (local stack only)
 RAZORPAY_WEBHOOK_SECRET = "razorpay-webhook-secret-local-test"  # noqa: S105 (local stack only)
-# Made-up plans on the fake Razorpay; the amounts are shown only.
+# The repository's plans (022), with made-up ids for the fake Razorpay.
 BILLING_PLANS = [
     {
-        "code": "standard",
-        "name": "Standard",
-        "features": [],
-        "liteSeats": 20,
-        "guestSeats": None,
+        **plan,
         "cycles": {
-            "monthly": {"providerPlanId": "plan_local_std_m", "amountPaise": 49900},
-            "yearly": {"providerPlanId": "plan_local_std_y", "amountPaise": 499000},
+            cycle: {
+                "amountPaise": price["amountPaise"],
+                "providerPlanId": f"plan_local_{plan['code']}_{cycle}",
+            }
+            for cycle, price in plan["cycles"].items()
         },
-    },
+    }
+    for plan in json.loads(
+        (ROOT / "services/platform/src/getaudits_platform/plans.json").read_text(encoding="utf-8")
+    )["plans"]
 ]
 # Signs report links in the local stack only; AWS reads its own key (006 plan A16).
 REPORT_LINK_KEY = "report-link-key-local-test"
