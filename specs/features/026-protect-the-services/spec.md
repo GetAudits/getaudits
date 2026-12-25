@@ -17,7 +17,7 @@ Each service has its own public address, so a caller can go around the site. Not
 
 - **FR-026-01:** A service answers only requests that came through the site's front door. A call to a service's own address is refused (403 `not_from_site`). The health check stays open.
 - **FR-026-02:** A service answers only requests a page of the site sent. A copy of the JavaScript run from another address or from a file opens, but its calls are refused. A request that no browser page sent is refused.
-- **FR-026-03:** Two routes are used by other systems and skip FR-026-02 only: the payment provider's webhook, which is signed, and the public key list. The public API of 010 is a different front door with its own keys and is not affected.
+- **FR-026-03:** Three kinds of address are used from outside the site and skip FR-026-02 only: the payment provider's webhook, which is signed; report links sent by email, which are signed and stop working after 7 days; and the public key list. The public API of 010 is a different front door with its own keys and is not affected.
 - **FR-026-04:** One address may send 600 requests a minute to each running copy of a service. More are answered 429 with the time to wait.
 - **FR-026-05:** Each service's gateway turns away more than 100 requests a second in total (bursts of 200), so a flood cannot use up the database's connections.
 - **FR-026-06:** Wrong passwords and wrong codes are counted in the database for 15 minutes: 20 per account for passwords, 20 per account for codes, 60 per address. Over the limit, sign-in answers 429 and says to wait. Cognito's own lockout stays.

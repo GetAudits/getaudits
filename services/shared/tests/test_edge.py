@@ -23,7 +23,7 @@ def client(**rules) -> TestClient:
         app,
         "/api/x",
         open_paths=("/api/x/keys.json",),
-        site_free_paths=("/api/x/webhook",),
+        site_free_paths=("/api/x/webhook", "/api/x/files/"),
         rules=EdgeRules(**rules),
     )
 
@@ -31,6 +31,10 @@ def client(**rules) -> TestClient:
     @app.post("/api/x/{name}")
     def answer(name: str) -> dict[str, str]:
         return {"name": name}
+
+    @app.get("/api/x/files/{token}")
+    def file(token: str) -> dict[str, str]:
+        return {"token": token}
 
     @app.get("/api/x/stream/parts")
     def stream() -> StreamingResponse:
@@ -120,3 +124,13 @@ def test_a_streamed_answer_passes():
         "/api/x/stream/parts", headers={**EDGE, **PAGE}
     )
     assert got.text == "ab"
+
+
+def test_a_link_in_an_email_opens_through_the_site_only():
+    """FR-026-03: the browser says the visit came from the mail program's page, or says nothing."""
+    c = client(secrets=("s3cret",), origins=(SITE,))
+    from_mail = {"Sec-Fetch-Site": "cross-site", "Referer": "https://mail.example.org/"}
+    assert c.get("/api/x/files/abc", headers=EDGE | from_mail).status_code == 200
+    assert c.get("/api/x/files/abc", headers=EDGE).status_code == 200
+    assert c.get("/api/x/files/abc", headers=from_mail).status_code == 403  # around the site
+    assert c.get("/api/x/audits", headers=EDGE | from_mail).status_code == 403

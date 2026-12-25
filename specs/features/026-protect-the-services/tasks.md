@@ -12,4 +12,5 @@ Board: epic #496, feature #682, story #687 (US-026-01), tasks below.
 ## Implementation log
 
 - 25-12-2026: spec, research, plan and tasks written with the code (constitution amendment 1).
+- 25-12-2026, T1: a browser test showed that report links in emails were refused, because they do not open from a page of the site; they are now listed with the webhook (FR-026-03).
 - 25-12-2026, T3: `visitor_address` moved from the platform to shared, because the guard needs it too.

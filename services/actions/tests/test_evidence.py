@@ -66,7 +66,7 @@ def test_a_pdf_with_a_script_is_refused_and_deleted(api, tenant, platform):
     h = worker(api, tenant, person)
     pdf = {"kind": "file", "fileName": "a.pdf", "contentType": "application/pdf"}
     created = add(api, action, h, size=len(SCRIPTED), **pdf).json()
-    assert upload(api, created, SCRIPTED).status_code == 204
+    assert upload(api, created, SCRIPTED, "application/pdf").status_code == 204
     r = complete(api, created["evidence"]["id"], h)
     assert (r.status_code, r.json()["error"]["code"]) == (422, "unsafe_file")
     assert "script" in r.json()["error"]["message"]

@@ -120,6 +120,11 @@ class Counter:
         return 0 if count <= self.limit else max(1, int(MINUTE - (now - self.started)) + 1)
 
 
+def _listed_path(path: str, paths: tuple[str, ...]) -> bool:
+    """An entry that ends with "/" covers everything under it."""
+    return any(path == p or (p.endswith("/") and path.startswith(p)) for p in paths)
+
+
 class EdgeGuard:
     """ASGI middleware, so streamed answers pass through it untouched."""
 
@@ -146,7 +151,7 @@ class EdgeGuard:
 
     def _refusal(self, scope: Scope) -> JSONResponse | None:
         path = scope["path"]
-        if any(path == p or (p.endswith("/") and path.startswith(p)) for p in self.open_paths):
+        if _listed_path(path, self.open_paths):
             return None
         headers = Headers(scope=scope)
         if self.rules.secrets:
@@ -161,7 +166,7 @@ class EdgeGuard:
                 return _answer(headers, 429, "too_many_requests", path, retry_after=wait)
         if (
             self.rules.origins
-            and path not in self.site_free_paths
+            and not _listed_path(path, self.site_free_paths)
             and not from_site(headers, self.rules.origins)
         ):
             return _answer(headers, 403, "not_from_site", path)
@@ -200,7 +205,8 @@ def install_edge_guard(
 
     `open_paths` skip every rule: the health check (the platform that runs the service calls it),
     and `/local-files/`, which exists only on a developer's machine. `site_free_paths` must come
-    through the site but not from a page, such as a payment provider's webhook.
+    through the site but not from a page, such as a payment provider's webhook or a link in an
+    email. An entry that ends with "/" covers everything under it.
     """
     app.add_middleware(
         EdgeGuard,

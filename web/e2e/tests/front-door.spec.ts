@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { AUDITS_PORT, GATEWAY } from "../stack/config.mjs";
+import { PLATFORM_PORT, GATEWAY } from "../stack/config.mjs";
 import { signIn, USERS } from "./helpers";
 
 // 026: the APIs answer the site's own pages and nobody else (AC-026-01 to 03).
 
 test("a script, a service's own address and a copy of the site are refused", async ({ page, request, browser }) => {
-  const api = "/api/audits/audits";
-  const own = page.waitForRequest((r) => r.url().includes("/api/platform/me"));
+  const api = "/api/platform/me";
+  const own = page.waitForRequest((r) => r.url().endsWith(api));
   await signIn(page, USERS.admin);
   const authorization = (await own).headers().authorization ?? "";
   expect(authorization).toMatch(/^Bearer /);
@@ -24,7 +24,7 @@ test("a script, a service's own address and a copy of the site are refused", asy
   const script = await request.get(`${GATEWAY}${api}`, { headers: { authorization } });
   expect(script.status()).toBe(403);
   expect((await script.json()).error.code).toBe("not_from_site");
-  const direct = await request.get(`http://127.0.0.1:${AUDITS_PORT}${api}`, {
+  const direct = await request.get(`http://127.0.0.1:${PLATFORM_PORT}${api}`, {
     headers: { authorization, origin: GATEWAY },
   });
   expect(direct.status()).toBe(403);

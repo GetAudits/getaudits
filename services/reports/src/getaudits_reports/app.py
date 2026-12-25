@@ -79,7 +79,8 @@ def create_app(
         lifespan=lifespan,
     )
     install_error_handlers(app)
-    install_edge_guard(app, API_PREFIX)
+    # Signed report links open from an email, not from a page of the site.
+    install_edge_guard(app, API_PREFIX, site_free_paths=(f"{API_PREFIX}/files/",))
     app.state.settings = settings
     app.state.pool = pool
     app.state.clock = clock
