@@ -73,6 +73,7 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
   const client = useAuditsClient();
   const toast = useToast();
   const canRestore = useCan(ACTIONS.archive);
+  const canStart = useCan(ACTIONS.create);
   const departments = useDepartments();
   const initial = useMemo(() => initialQuery(), []);
   const load = useCallback((q: AuditQuery, signal: AbortSignal) => listAudits(client, q, signal), [client]);
@@ -405,6 +406,7 @@ export function AuditsPage({ root, actions }: AuditsPageProps) {
             <EmptyState
               title={query.archived ? "No archived audits" : "No audits"}
               description="Nothing matches these dates and filters. Change the dates or clear the filters."
+              action={!query.archived && canStart ? <Link className="ga-button ga-button--secondary" to={`${root}start`}>Start an audit</Link> : undefined}
             />
           }
           filters={filterBar}

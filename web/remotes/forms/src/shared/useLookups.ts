@@ -13,6 +13,8 @@ export type Lookups = {
   loading: boolean;
   tagLabel: (id: string) => string;
   departmentLabel: (id: string) => string;
+  /** Reads the names again, for example after a department was added (024). */
+  reload: () => void;
 };
 
 /**
@@ -26,6 +28,7 @@ export function useLookups(): Lookups {
     departments: [],
     loading: true,
   });
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     const abort = new AbortController();
     unwrap(lookupsApiPlatformLookupsGet({ client, signal: abort.signal, query: { kinds: "tags,departments" } }))
@@ -42,7 +45,7 @@ export function useLookups(): Lookups {
         }
       });
     return () => abort.abort();
-  }, [client]);
+  }, [client, tries]);
   return useMemo(() => {
     const tags = new Map(state.tags.map((t) => [t.id, t.label]));
     const departments = new Map(state.departments.map((d) => [d.id, d.label]));
@@ -50,6 +53,7 @@ export function useLookups(): Lookups {
       ...state,
       tagLabel: (id: string) => tags.get(id) ?? "Unknown tag",
       departmentLabel: (id: string) => departments.get(id) ?? "Unknown department",
+      reload: () => setTries((n) => n + 1),
     };
   }, [state]);
 }

@@ -1,10 +1,13 @@
-import { useCompany } from "@getaudits/host-contract";
+import { useCan, useCompany } from "@getaudits/host-contract";
 import { Button, Checkbox, Dialog, FormErrors, SearchBox, SelectField, Spinner, TextField } from "@getaudits/ui-kit";
+import { AddButton, AddLayer } from "@getaudits/ui-parts/add";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
 import { DEFAULT_COMPANY_QUERY, listCompanies } from "../companies/companiesApi";
-import { DEFAULT_CUSTOM_FIELD_QUERY, listCustomFields } from "../custom-fields/customFieldsApi";
+import AddLocation from "../add/AddLocation";
+import { CustomFieldFormDialog } from "../custom-fields/CustomFieldFormDialog";
+import { createCustomField, DEFAULT_CUSTOM_FIELD_QUERY, listCustomFields } from "../custom-fields/customFieldsApi";
 import { DEFAULT_LOCATION_QUERY, listLocations } from "../locations/locationsApi";
 import { ChecklistSelection, isEmptySelection, type ChecklistSelectionValue } from "../shared/ChecklistSelection";
 import { APPLIES_TO, type AppliesTo, type AssociationIn, type AssociationOut } from "./associationsApi";
@@ -62,6 +65,8 @@ export function AssociationFormDialog({ association, onClose, onSave }: Props) {
   const [companies, setCompanies] = useState<Named[] | null>(null);
   const [fields, setFields] = useState<{ id: string; label: string }[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const canAddField = useCan("custom_field:portal:create");
+  const [addingField, setAddingField] = useState(false);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -209,11 +214,23 @@ export function AssociationFormDialog({ association, onClose, onSave }: Props) {
               />
             ))}
             {fields && fields.length === 0 && keptFields.length === 0 ? (
-              <p className="ga-hint">No custom fields yet. Add them on the Custom fields screen.</p>
+              <p className="ga-hint">{canAddField ? "No custom fields yet." : "No custom fields yet. Ask an administrator to add one."}</p>
             ) : null}
+            {canAddField ? <AddButton label="Add custom field" onClick={() => setAddingField(true)} /> : null}
           </fieldset>
         ) : null}
       </form>
+      {addingField ? (
+        <CustomFieldFormDialog
+          onClose={() => setAddingField(false)}
+          onSave={async (body) => {
+            const made = await createCustomField(client, body);
+            setFields((list) => [...(list ?? []), { id: made.id, label: made.label }]);
+            setFieldIds((chosen) => [...chosen, made.id]);
+            setAddingField(false);
+          }}
+        />
+      ) : null}
     </Dialog>
   );
 }
@@ -233,6 +250,8 @@ function LocationChoice({ companyId, value, names, error, onChange }: LocationPr
   const [results, setResults] = useState<Named[] | null>(null);
   const [known, setKnown] = useState<Record<string, string>>(names);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const canAdd = useCan("location:portal:create");
+  const [adding, setAdding] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
     setLoadError(null);
@@ -263,6 +282,20 @@ function LocationChoice({ companyId, value, names, error, onChange }: LocationPr
       {offered.map((l) => (
         <Checkbox key={l.id} label={l.name} checked={false} onChange={() => onChange(toggle(value, l.id, true))} />
       ))}
+      {canAdd ? <AddButton label="Add location" onClick={() => setAdding(true)} /> : null}
+      {adding ? (
+        <AddLayer>
+          <AddLocation
+            companyId={companyId || undefined}
+            onClose={() => setAdding(false)}
+            onAdded={(made) => {
+              setKnown((k) => ({ ...k, [made.id]: made.name }));
+              onChange(toggle(value, made.id, true));
+              setAdding(false);
+            }}
+          />
+        </AddLayer>
+      ) : null}
     </fieldset>
   );
 }

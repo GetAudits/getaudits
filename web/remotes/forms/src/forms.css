@@ -994,3 +994,41 @@
   border-radius: var(--ga-radius);
   background: var(--ga-color-surface);
 }
+
+/* Add checklist, opened from other modules (024): the templates scroll inside the dialog. */
+.ga-add-checklist {
+  margin: var(--ga-space-4) 0;
+  padding: 0;
+  border: 0;
+}
+
+.ga-add-checklist legend {
+  padding: 0;
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-theme .ga-add-checklist__list {
+  max-height: 18rem;
+  margin: var(--ga-space-2) 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  list-style: none;
+}
+
+.ga-add-checklist__list li + li {
+  border-top: 1px solid var(--ga-color-hairline);
+}
+
+.ga-add-checklist__list label {
+  display: flex;
+  gap: var(--ga-space-3);
+  align-items: flex-start;
+  padding: var(--ga-space-3);
+  cursor: pointer;
+}
+
+.ga-add-checklist__list label:has(input:checked) {
+  background: var(--ga-color-surface);
+}

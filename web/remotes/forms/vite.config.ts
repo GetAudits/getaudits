@@ -17,7 +17,7 @@ export default defineConfig({
       // No type declarations in the build: they are the TypeScript source tree (deploy rule).
       dts: false,
       filename: "remoteEntry.js",
-      exposes: { "./App": "./src/App.tsx", "./UseAiDraft": "./src/ai/UseAiDraft.tsx" },
+      exposes: { "./App": "./src/App.tsx", "./UseAiDraft": "./src/ai/UseAiDraft.tsx", "./AddChecklist": "./src/library/exposed/AddChecklist.ts" },
       manifest: true,
       shared: {
         react: hostProvided,

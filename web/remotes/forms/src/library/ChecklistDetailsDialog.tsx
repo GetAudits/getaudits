@@ -1,4 +1,6 @@
+import { useCan, useHost } from "@getaudits/host-contract";
 import { Button, Dialog, FormErrors, TagField, TextArea, TextField } from "@getaudits/ui-kit";
+import { useAddInPlace } from "@getaudits/ui-parts/add";
 import { useId, useState, type FormEvent } from "react";
 import { problemOf } from "../api/errors";
 import type { Lookups, Named } from "../shared/useLookups";
@@ -39,6 +41,20 @@ export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, title,
   const [departments, setDepartments] = useState(
     labelsOf((checklist?.departmentIds ?? []).filter((id) => knownDepts.has(id)), lookups.departmentLabel),
   );
+  // Departments added from here, usable before the names are read again.
+  const [added, setAdded] = useState<Named[]>([]);
+  const allDepartments = [...lookups.departments, ...added.filter((a) => !knownDepts.has(a.id))];
+  const addDepartment = useAddInPlace(useHost(), {
+    allowed: useCan("department:portal:create"),
+    remote: "configuration",
+    exposed: "AddDepartment",
+    label: "Add department",
+    onAdded: (item) => {
+      setAdded((list) => [...list, { id: item.id, label: item.name }]);
+      setDepartments((list) => [...list, item.name]);
+      lookups.reload();
+    },
+  });
   const [nameError, setNameError] = useState<string | undefined>();
   const [errors, setErrors] = useState<{ message: string }[]>([]);
   const [saving, setSaving] = useState(false);
@@ -57,7 +73,7 @@ export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, title,
         name: name.trim(),
         description,
         tagIds: [...idsOf(tags, lookups.tags), ...keptTags],
-        departmentIds: [...idsOf(departments, lookups.departments), ...keptDepts],
+        departmentIds: [...idsOf(departments, allDepartments), ...keptDepts],
       });
     } catch (err) {
       const problem = problemOf(err);
@@ -104,12 +120,14 @@ export function ChecklistDetailsDialog({ checklist, lookups, submitLabel, title,
         <TagField
           label="Departments"
           hint={hint}
-          options={lookups.departments.map((d) => d.label)}
+          options={allDepartments.map((d) => d.label)}
           value={departments}
           onChange={setDepartments}
           maxTags={50 - keptDepts.length}
         />
+        {addDepartment.button}
       </form>
+      {addDepartment.dialog}
     </Dialog>
   );
 }

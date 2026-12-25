@@ -422,5 +422,5 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 021 | [Sign up for a 14-day free trial](specs/features/021-sign-up-trial/spec.md) | Done | Approved by merge | 009, 013, 020 |
 | 022 | [From trial to paid: plans in rupees, onboarding and payment](specs/features/022-trial-to-paid/spec.md) | Done | Approved by merge | 008, 009, 021 |
 | 023 | [Six-area design: new menu, new look, audit strip](specs/features/023-six-area-design/spec.md) | Done | Approved by merge | 014 to 020 |
-| 024 | [Add it where you need it](specs/features/024-add-in-place/spec.md) | In progress | Approved by merge | 002, 003, 005, 008, 009 |
+| 024 | [Add it where you need it](specs/features/024-add-in-place/spec.md) | Done | Approved by merge | 002, 003, 005, 008, 009 |
 | 025 | [Home page: every screen by area](specs/features/025-home-page/spec.md) | Done | Approved by merge | 023 |

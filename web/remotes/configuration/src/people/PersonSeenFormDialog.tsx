@@ -6,18 +6,20 @@ import type { PersonSeenIn, PersonSeenOut } from "./peopleApi";
 
 type Props = {
   person?: PersonSeenOut;
+  /** Locations a new person starts with (024). */
+  startLocationIds?: string[];
   onClose: () => void;
   onSave: (body: PersonSeenIn) => Promise<void>;
 };
 
 /** Add or edit a person seen: name, optional reference and role, locations (FR-009-25). */
-export function PersonSeenFormDialog({ person, onClose, onSave }: Props) {
+export function PersonSeenFormDialog({ person, startLocationIds, onClose, onSave }: Props) {
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const formId = `person-form-${ids}`;
   const [name, setName] = useState(person?.name ?? "");
   const [reference, setReference] = useState(person?.reference ?? "");
   const [role, setRole] = useState(person?.role ?? "");
-  const [locationIds, setLocationIds] = useState<string[]>(person?.locationIds ?? []);
+  const [locationIds, setLocationIds] = useState<string[]>(person?.locationIds ?? startLocationIds ?? []);
   const [nameError, setNameError] = useState<string | undefined>();
   const [errors, setErrors] = useState<{ message: string }[]>([]);
   const [saving, setSaving] = useState(false);

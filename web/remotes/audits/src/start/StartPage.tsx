@@ -1,4 +1,4 @@
-import { useHost } from "@getaudits/host-contract";
+import { useCan, useHost } from "@getaudits/host-contract";
 import {
   Button,
   EmptyState,
@@ -12,7 +12,8 @@ import {
   TextField,
   type FormError,
 } from "@getaudits/ui-kit";
-import { useEffect, useMemo, useState } from "react";
+import { useAddInPlace } from "@getaudits/ui-parts/add";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useAuditsClient, usePlatformClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -42,6 +43,10 @@ import {
   type StartableChecklist,
   type StartChoices,
 } from "./startModel";
+
+/** How often, and for how long, the page looks for a checklist it has just added (024 plan A2). */
+const LOOK_EVERY_MS = 3_000;
+const LOOK_FOR_MS = 120_000;
 
 /** Choices survive a trip to an audit and "Back to setup" in the same tab (FR-005-07). */
 const DRAFT_KEY = "getaudits-audits-start";
@@ -92,6 +97,11 @@ export function StartPage({ root }: StartPageProps) {
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<ApiProblem | null>(null);
 
+  // A checklist added here reaches audits a little later; until then the page keeps looking.
+  const [awaited, setAwaited] = useState<{ id: string; name: string; late?: boolean } | null>(null);
+  const [peopleKey, setPeopleKey] = useState(0);
+  const picksFor = useRef("");
+
   const set = (patch: Partial<StartChoices>) => setChoices((c) => ({ ...c, ...patch }));
 
   useEffect(() => {
@@ -109,7 +119,9 @@ export function StartPage({ root }: StartPageProps) {
 
   useEffect(() => {
     const abort = new AbortController();
-    setPicks(null);
+    // Read again after an addition, the lists stay on show, and so does what is typed.
+    if (picksFor.current !== choices.companyId) setPicks(null);
+    picksFor.current = choices.companyId;
     unwrap(auditPicksApiPlatformAuditPicksGet({ client: platform, signal: abort.signal, query: { companyId: choices.companyId } })).then(
       setPicks,
       (err) => {
@@ -118,6 +130,28 @@ export function StartPage({ root }: StartPageProps) {
     );
     return () => abort.abort();
   }, [platform, choices.companyId, reloadKey]);
+
+  useEffect(() => {
+    if (!awaited || awaited.late) return;
+    const abort = new AbortController();
+    const until = Date.now() + LOOK_FOR_MS;
+    let timer = 0;
+    const look = async () => {
+      const list = await unwrap(startableApiAuditsChecklistsStartableGet({ client: audits, signal: abort.signal })).catch(() => null);
+      if (abort.signal.aborted) return;
+      if (list?.some((c) => c.id === awaited.id)) {
+        setChecklists(list);
+        setChoices((c) => ({ ...c, checklistId: awaited.id }));
+        setAwaited(null);
+      } else if (Date.now() >= until) setAwaited({ ...awaited, late: true });
+      else timer = window.setTimeout(() => void look(), LOOK_EVERY_MS);
+    };
+    void look();
+    return () => {
+      abort.abort();
+      window.clearTimeout(timer);
+    };
+  }, [audits, awaited]);
 
   const location = picks?.locations.find((l) => l.id === choices.locationId);
   const checklist = checklists?.find((c) => c.id === choices.checklistId);
@@ -170,7 +204,7 @@ export function StartPage({ root }: StartPageProps) {
       if (!isAbort(err)) setLoadError(problemOf(err));
     });
     return () => abort.abort();
-  }, [audits, location, asksPerson]);
+  }, [audits, location, asksPerson, peopleKey]);
 
   const locationOptions = useMemo(
     () => (picks ? locationsFor(choices.mode === "checklist" ? checklist : undefined, picks.locations, rules) : []),
@@ -223,6 +257,38 @@ export function StartPage({ root }: StartPageProps) {
     }
   };
 
+  const addLocation = useAddInPlace(host, {
+    allowed: useCan("location:portal:create"),
+    remote: "configuration",
+    exposed: "AddLocation",
+    label: "Add location",
+    props: { companyId: choices.companyId },
+    onAdded: (item) => {
+      set({ locationId: item.id, personSeenId: "" });
+      setReloadKey((k) => k + 1);
+    },
+  });
+  const mayMake = useCan("checklist:portal:create");
+  const mayPublish = useCan("checklist:portal:edit");
+  const addChecklist = useAddInPlace(host, {
+    allowed: mayMake && mayPublish,
+    remote: "forms",
+    exposed: "AddChecklist",
+    label: "Add checklist",
+    onAdded: setAwaited,
+  });
+  const addPerson = useAddInPlace(host, {
+    allowed: useCan("person_seen:portal:create"),
+    remote: "configuration",
+    exposed: "AddPersonSeen",
+    label: "Add person seen",
+    props: { locationId: choices.locationId },
+    onAdded: (item) => {
+      set({ personSeenId: item.id });
+      setPeopleKey((k) => k + 1);
+    },
+  });
+
   if (loadError) {
     return (
       <>
@@ -234,24 +300,37 @@ export function StartPage({ root }: StartPageProps) {
   if (!checklists || !picks) return <Spinner label="Loading" />;
 
   const locationField = (
+    <div>
     <SelectField
       label="Location"
       required
       placeholder={locationOptions.length ? "Choose a location" : "No locations available"}
       value={choices.locationId}
       options={locationOptions.map((l) => ({ value: l.id, label: l.code ? `${l.name} (${l.code})` : l.name }))}
+      hint={!picks.locations.length && !addLocation.button ? "Ask an administrator to add a location." : undefined}
       onChange={(e) => set({ locationId: e.target.value, personSeenId: "" })}
     />
+    {addLocation.button}
+    </div>
   );
 
   const checklistField = (
     <fieldset className="ga-audits-start__checklists">
       <legend>Checklist (required)</legend>
       <SearchBox label="Search checklists" onSearch={setSearch} />
-      {groups.length === 0 ? (
-        <EmptyState
+      {awaited ? (
+        <p role="status" className="ga-audits-start__note">
+          {awaited.late
+            ? `"${awaited.name}" is taking longer than usual. Reload the page in a minute to use it.`
+            : `Getting "${awaited.name}" ready. It is chosen for you when it arrives, usually within a minute.`}
+        </p>
+      ) : null}
+      {groups.length === 0 && checklistOptions.length ? (
+        <EmptyState title="No checklists match" description="Change or clear the search." />
+      ) : groups.length === 0 ? (
+        awaited ? null : <EmptyState
           title="No checklists"
-          description={location && choices.mode === "location" ? "No published checklist is available at this location." : "No published checklist is available to you."}
+          description={`${location && choices.mode === "location" ? "No published checklist is available at this location." : "No published checklist is available to you."}${addChecklist.button ? "" : " Ask an administrator to add one."}`}
         />
       ) : (
         groups.map((g) => (
@@ -271,6 +350,7 @@ export function StartPage({ root }: StartPageProps) {
           </div>
         ))
       )}
+      {addChecklist.button}
     </fieldset>
   );
 
@@ -334,6 +414,7 @@ export function StartPage({ root }: StartPageProps) {
           people === null ? (
             <Spinner label="Loading people seen" />
           ) : (
+            <div>
             <SelectField
               label="Person seen"
               required={checklist?.personSeen === "required"}
@@ -343,6 +424,8 @@ export function StartPage({ root }: StartPageProps) {
               error={shown && personProblem ? personProblem : undefined}
               onChange={(e) => set({ personSeenId: e.target.value })}
             />
+            {addPerson.button}
+            </div>
           )
         ) : null}
         {fields.length ? (
@@ -366,6 +449,9 @@ export function StartPage({ root }: StartPageProps) {
         </div>
         </aside>
       </form>
+      {addLocation.dialog}
+      {addChecklist.dialog}
+      {addPerson.dialog}
     </>
   );
 }

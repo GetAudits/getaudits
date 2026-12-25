@@ -1,5 +1,8 @@
+import { useCan } from "@getaudits/host-contract";
 import { Checkbox, SearchBox, Spinner } from "@getaudits/ui-kit";
+import { AddButton, AddLayer } from "@getaudits/ui-parts/add";
 import { useEffect, useState } from "react";
+import AddDepartment from "../add/AddDepartment";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
 import { DEFAULT_DEPARTMENT_QUERY, listDepartments } from "../departments/departmentsApi";
@@ -114,6 +117,8 @@ function DepartmentChoice({ value, onChange }: { value: string[]; onChange: (ids
   const client = usePlatformClient();
   const [departments, setDepartments] = useState<Named[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const canAdd = useCan("department:portal:create");
+  const [adding, setAdding] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
     listDepartments(client, { ...DEFAULT_DEPARTMENT_QUERY, size: 100 }, abort.signal).then(
@@ -144,6 +149,19 @@ function DepartmentChoice({ value, onChange }: { value: string[]; onChange: (ids
               />
             ))
         : null}
+      {canAdd ? <AddButton label="Add department" onClick={() => setAdding(true)} /> : null}
+      {adding ? (
+        <AddLayer>
+          <AddDepartment
+            onClose={() => setAdding(false)}
+            onAdded={(made) => {
+              setDepartments((list) => [...(list ?? []), made]);
+              onChange([...value, made.id]);
+              setAdding(false);
+            }}
+          />
+        </AddLayer>
+      ) : null}
     </fieldset>
   );
 }

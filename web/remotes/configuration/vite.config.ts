@@ -16,7 +16,14 @@ export default defineConfig({
       // No type declarations in the build: they are the TypeScript source tree (deploy rule).
       dts: false,
       filename: "remoteEntry.js",
-      exposes: { "./App": "./src/App.tsx" },
+      exposes: {
+        "./App": "./src/App.tsx",
+        // Opened by other modules, so a missing choice is added where it is needed (024).
+        "./AddLocation": "./src/add/exposed/AddLocation.ts",
+        "./AddPersonSeen": "./src/add/exposed/AddPersonSeen.ts",
+        "./AddGroupAudit": "./src/add/exposed/AddGroupAudit.ts",
+        "./AddDepartment": "./src/add/exposed/AddDepartment.ts",
+      },
       manifest: true,
       shared: {
         react: hostProvided,

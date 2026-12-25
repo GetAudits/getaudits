@@ -1,6 +1,7 @@
-import { useHost } from "@getaudits/host-contract";
+import { useCan, useHost } from "@getaudits/host-contract";
 import { Button, EmptyState, ErrorPanel, FormErrors, PageHeader, SelectField, SettingsSection, Spinner, TextField, type FormError } from "@getaudits/ui-kit";
-import { useEffect, useState } from "react";
+import { useAddInPlace } from "@getaudits/ui-parts/add";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuditsClient, usePlatformClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -69,6 +70,9 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
   const [shown, setShown] = useState(false);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<ApiProblem | null>(null);
+  const [groupsKey, setGroupsKey] = useState(0);
+  const [peopleKey, setPeopleKey] = useState(0);
+  const picksFor = useRef("");
   const fail = (err: unknown) => {
     if (!isAbort(err)) setLoadError(problemOf(err));
   };
@@ -76,7 +80,9 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
   useEffect(() => {
     const abort = new AbortController();
     setLoadError(null);
-    setPicks(null);
+    // Read again after an addition, the page keeps showing what it has.
+    if (picksFor.current !== companyId) setPicks(null);
+    picksFor.current = companyId;
     unwrap(auditPicksApiPlatformAuditPicksGet({ client: platform, signal: abort.signal, query: { companyId } })).then(setPicks, fail);
     unwrap(startableApiAuditsChecklistsStartableGet({ client: audits, signal: abort.signal })).then(setChecklists, fail);
     return () => abort.abort();
@@ -99,7 +105,7 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
       startableGroupsApiAuditsGroupAuditsStartableGet({ client: audits, signal: abort.signal, query: { locationId: location.id, companyId } }),
     ).then(setGroups, fail);
     return () => abort.abort();
-  }, [audits, location, companyId]);
+  }, [audits, location, companyId, groupsKey]);
 
   useEffect(() => {
     setPeople(null);
@@ -109,7 +115,7 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
       peopleAtLocationApiAuditsPeopleSeenAtLocationLocationIdGet({ client: audits, signal: abort.signal, path: { location_id: location.id } }),
     ).then(setPeople, fail);
     return () => abort.abort();
-  }, [audits, location, asksPerson]);
+  }, [audits, location, asksPerson, peopleKey]);
 
   // Setup fields that apply to any checklist of the group; the answers go with every audit.
   useEffect(() => {
@@ -179,6 +185,42 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
     }
   };
 
+  const addLocation = useAddInPlace(host, {
+    allowed: useCan("location:portal:create"),
+    remote: "configuration",
+    exposed: "AddLocation",
+    label: "Add location",
+    props: { companyId },
+    onAdded: (item) => {
+      setLocationId(item.id);
+      setGroupId("");
+      setPersonSeenId("");
+      setReloadKey((k) => k + 1);
+    },
+  });
+  const addGroup = useAddInPlace(host, {
+    allowed: useCan("group_audit:portal:create"),
+    remote: "configuration",
+    exposed: "AddGroupAudit",
+    label: "Add group audit",
+    onAdded: (item) => {
+      setGroupId(item.id);
+      setPersonSeenId("");
+      setGroupsKey((k) => k + 1);
+    },
+  });
+  const addPerson = useAddInPlace(host, {
+    allowed: useCan("person_seen:portal:create"),
+    remote: "configuration",
+    exposed: "AddPersonSeen",
+    label: "Add person seen",
+    props: { locationId },
+    onAdded: (item) => {
+      setPersonSeenId(item.id);
+      setPeopleKey((k) => k + 1);
+    },
+  });
+
   const header = <PageHeader title="Start a group audit" description="Several checklists in one visit, sent as one combined report." actions={<Link className="ga-button ga-button--secondary" to={`${root}start`}>Start a single audit</Link>} />;
   if (loadError) {
     return (
@@ -227,12 +269,14 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
             setGroupId("");
             setPersonSeenId("");
           }}
+          hint={!picks.locations.length && !addLocation.button ? "Ask an administrator to add a location." : undefined}
         />
+        {addLocation.button}
         {location ? (
           groups === null ? (
             <Spinner label="Loading group audits" />
           ) : groups.length === 0 ? (
-            <EmptyState title="No group audits" description="No group audit can be started at this location." />
+            <EmptyState title="No group audits" description={`No group audit can be started at this location.${addGroup.button ? "" : " Ask an administrator to add one."}`} />
           ) : (
             <SelectField
               label="Group audit"
@@ -247,6 +291,7 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
             />
           )
         ) : null}
+        {location ? addGroup.button : null}
         </SettingsSection>
         {group ? (
           <SettingsSection title="Checklists in this group" help="Starts one audit for each, in this order.">
@@ -285,6 +330,7 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
             />
           )
         ) : null}
+        {asksPerson ? addPerson.button : null}
         </SettingsSection>
         {fields.length ? (
           <SettingsSection title="Setup">
@@ -305,6 +351,9 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
           </Button>
         </div>
       </form>
+      {addLocation.dialog}
+      {addGroup.dialog}
+      {addPerson.dialog}
     </>
   );
 }

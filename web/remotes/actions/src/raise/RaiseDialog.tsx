@@ -1,5 +1,6 @@
-import { useCompany } from "@getaudits/host-contract";
+import { useCan, useHost } from "@getaudits/host-contract";
 import { Button, Checkbox, Dialog, FormErrors, SelectField, Spinner, TextArea, TextField } from "@getaudits/ui-kit";
+import { useAddInPlace } from "@getaudits/ui-parts/add";
 import { useEffect, useMemo, useState } from "react";
 import { useActionsClient, usePlatformClient } from "../api/client";
 import { isAbort, problemOf, unwrap } from "../api/errors";
@@ -47,7 +48,8 @@ const EMAIL = /^[^@\s]+@[^@\s]+$/;
 export function RaiseDialog({ open, onClose, onRaised, source = null }: RaiseDialogProps) {
   const actions = useActionsClient();
   const platform = usePlatformClient();
-  const company = useCompany();
+  const host = useHost();
+  const company = host.company;
   const [config, setConfig] = useState<ConfigurationOut | null>(null);
   const [picks, setPicks] = useState<ActionPicksOut | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -174,6 +176,21 @@ export function RaiseDialog({ open, onClose, onRaised, source = null }: RaiseDia
     }
   };
 
+  const addLocation = useAddInPlace(host, {
+    allowed: useCan("location:portal:create"),
+    remote: "configuration",
+    exposed: "AddLocation",
+    label: "Add location",
+    props: { companyId: company.id },
+    onAdded: (item) => {
+      set({ locationId: item.id });
+      const ids = config?.settings.customFields ?? [];
+      unwrap(
+        actionPicksApiPlatformActionPicksGet({ client: platform, query: { companyId: company.id, ...(ids.length ? { fieldIds: ids } : {}) } }),
+      ).then(setPicks, (err: unknown) => setTopError(`"${item.name}" was added, but the list could not be read again. ${problemOf(err).message}`));
+    },
+  });
+
   const errors = Object.values(problems).map((message) => ({ message }));
 
   return (
@@ -244,7 +261,12 @@ export function RaiseDialog({ open, onClose, onRaised, source = null }: RaiseDia
                 options={picks.locations.map((l) => ({ value: l.id, label: l.name }))}
                 onChange={(e) => set({ locationId: e.target.value })}
               />
-              {!picks.locations.length ? <p>You have no locations in {company.name} to raise actions at.</p> : null}
+              {!picks.locations.length ? (
+                <p>
+                  You have no locations in {company.name} to raise actions at.{addLocation.button ? "" : " Ask an administrator to add one."}
+                </p>
+              ) : null}
+              {addLocation.button}
             </>
           )}
           {config ? <p className="ga-actions-hint">Action type: {config.actionType}</p> : null}
@@ -352,6 +374,7 @@ export function RaiseDialog({ open, onClose, onRaised, source = null }: RaiseDia
           ))}
         </form>
       )}
+      {addLocation.dialog}
     </Dialog>
   );
 }

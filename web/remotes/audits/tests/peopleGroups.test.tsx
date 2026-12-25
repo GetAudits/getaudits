@@ -155,7 +155,7 @@ describe("start a group audit (FR-009-28)", () => {
   it("says when no group can start at the location", async () => {
     const { user } = setup("/audits/start-group");
     await user.selectOptions(await screen.findByRole("combobox", { name: /Location/ }), "Kolkata site");
-    expect(await screen.findByText("No group audit can be started at this location.")).toBeTruthy();
+    expect(await screen.findByText("No group audit can be started at this location. Ask an administrator to add one.")).toBeTruthy();
   });
 
   it("shows why the service refused the start", async () => {

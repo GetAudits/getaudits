@@ -85,7 +85,7 @@
 .ga-scene--welcome .ga-scene__colleague { transform: translate(312px, 0) scaleX(-1); }
 .ga-scene--welcome .ga-scene__colleague .ga-scene__shoulder { transform: rotate(38deg); }
 
-@media (min-width: 40rem) {
+@media (min-width: 48rem) {
   .ga-signup__how ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ga-space-5); }
 }
 
