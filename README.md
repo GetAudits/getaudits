@@ -427,3 +427,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 026 | [Protect the services from bots, copies of the site and harmful files](specs/features/026-protect-the-services/spec.md) | Done | Approved by merge | 001, 009, 012, 021, 022 |
 | 027 | [Help for customers, and the staff pages](specs/features/027-help-and-staff/spec.md) | In progress | Approved by merge | 001, 009, 021, 022, 025 |
 | 028 | [Maps that show how things connect](specs/features/028-connection-maps/spec.md) | Planned | Approved by merge | 002, 003, 004, 007, 009, 023 |
+| 029 | [GetAudits on a phone, and the checklist builder](specs/features/029-phone-and-builder/spec.md) | In progress | Approved by merge | 003, 014, 018, 019, 023, 027 |

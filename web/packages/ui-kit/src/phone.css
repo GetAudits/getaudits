@@ -212,7 +212,7 @@
     padding: var(--ga-space-4) var(--ga-space-3) calc(var(--ga-space-4) + env(safe-area-inset-bottom));
     border: 0;
     border-radius: 1.25rem 1.25rem 0 0;
-    animation: ga-rise var(--ga-motion-base) var(--ga-ease-out);
+    animation: ga-sheet-rise var(--ga-motion-base) var(--ga-ease-out);
   }
 
   .ga-row-menu__list::before {
@@ -237,7 +237,7 @@
     height: auto;
     max-height: 92dvh;
     border-radius: 1.25rem 1.25rem 0 0;
-    animation: ga-rise var(--ga-motion-base) var(--ga-ease-out);
+    animation: ga-sheet-rise var(--ga-motion-base) var(--ga-ease-out);
   }
 
   .ga-dialog__header,
@@ -314,7 +314,7 @@
   }
 }
 
-@keyframes ga-rise {
+@keyframes ga-sheet-rise {
   from {
     transform: translateY(1.5rem);
     opacity: 0;

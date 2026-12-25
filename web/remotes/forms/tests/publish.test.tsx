@@ -170,7 +170,7 @@ describe("Conditions (FR-003-16)", () => {
     const { user } = renderBuilder(undefined, { draft: withFollowUp });
     await ready();
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     const select = within(screen.getByRole("complementary", { name: "Question settings" })).getByRole("combobox", { name: "Show this question" });
     expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Always"]);
   });

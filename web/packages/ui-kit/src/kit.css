@@ -143,11 +143,16 @@
 
 .ga-header__end {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--ga-space-2) var(--ga-space-3);
   min-width: 0;
+}
+
+/* A long company name ends in dots; it never pushes the account to a second line (029). */
+.ga-header__end select {
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 /* With no title the end group fills the header: menu button and search left, the rest right. */

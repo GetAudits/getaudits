@@ -42,7 +42,7 @@ test("an administrator builds, publishes and then changes a checklist", async ({
 
   // AC-003-03: editing after publishing starts a draft; version 1 stays as it was.
   await card.getByRole("button", { name: `Actions for ${name}` }).click();
-  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await addYesNoQuestion(page, "Are the bins emptied?");
   await saved(page);

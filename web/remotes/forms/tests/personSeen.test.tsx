@@ -8,6 +8,7 @@ import { renderBuilder } from "./renderBuilder";
 describe("Person seen setting", () => {
   it("starts at Do not ask for content saved before it, and saves each choice", async () => {
     const { user, view, lastContent } = renderBuilder();
+    await user.click(await screen.findByRole("tab", { name: "Settings" }));
     const setting = await screen.findByRole("combobox", { name: /Person seen/ });
     expect((setting as HTMLSelectElement).value).toBe("off");
     await user.selectOptions(setting, "required");

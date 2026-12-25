@@ -63,6 +63,7 @@ export type { EmptyStateProps, ErrorPanelProps, SkeletonProps, SpinnerProps } fr
 export { Icon, ICON_NAMES, MENU_ICON_NAMES } from "./states/Icon";
 export type { IconProps } from "./states/Icon";
 
+export { RowMenu } from "./data/RowMenu";
 export { SidePanel } from "./layout/SidePanel";
 export type { SidePanelProps } from "./layout/SidePanel";
 export { Tabs, tabPanelProps } from "./navigation/Tabs";

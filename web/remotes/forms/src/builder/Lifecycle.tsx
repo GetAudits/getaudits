@@ -11,7 +11,7 @@ import {
 import type { ProblemOut } from "../api/generated/forms/types.gen";
 import type { ChecklistOut } from "../library/checklistsApi";
 import { containerOf, findQuestion, questionLabel, type Content } from "./model";
-import { ActionMenu, type MenuAction } from "./ActionMenu";
+import { RowMenu } from "../shared/RowMenu";
 import { Preview } from "./Preview";
 import type { Draft } from "./useDraft";
 import { VersionHistory } from "./VersionHistory";
@@ -132,9 +132,8 @@ export function Lifecycle({ client, checklist, onChecklist, draft, content, edit
           </Button>
         )}
         {/* Less used actions sit in one menu, so the bar keeps one row (018 T7). */}
-        <ActionMenu
-          label="More"
-          buttonLabel="More checklist actions"
+        <RowMenu
+          label="More checklist actions"
           items={[
             ...(onRename ? [{ label: "Rename checklist", onSelect: onRename }] : []),
             ...(published ? [{ label: "Version history", onSelect: () => setHistory(true) }] : []),
@@ -142,7 +141,7 @@ export function Lifecycle({ client, checklist, onChecklist, draft, content, edit
             ...(canArchive && !checklist.archived && checklist.inUse
               ? [{ label: "Unpublish", onSelect: () => setConfirm("unpublish"), tone: "danger" as const }]
               : []),
-          ] satisfies MenuAction[]}
+          ]}
         />
       </div>
       {published && !checklist.inUse && <p className="ga-builder__readonly">Not in use for new audits.</p>}

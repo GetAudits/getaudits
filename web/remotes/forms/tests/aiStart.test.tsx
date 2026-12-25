@@ -202,7 +202,7 @@ describe("AI draft label", () => {
   it("shows in the preview of a checklist made from AI output", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Actions for Kitchen hygiene" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Preview" }));
+    await user.click(await screen.findByRole("button", { name: "Preview" }));
     const preview = await screen.findByRole("dialog", { name: "Preview: Kitchen hygiene" });
     expect(within(preview).getByText("AI draft.")).toBeTruthy();
   });

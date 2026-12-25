@@ -77,7 +77,7 @@ describe("Checklist builder library", () => {
     const card = await screen.findByRole("article", { name: "Old audit" });
     expect(lastList(forms.calls).get("archived")).toBe("true");
     await user.click(within(card).getByRole("button", { name: "Actions for Old audit" }));
-    await user.click(screen.getByRole("menuitem", { name: "Restore" }));
+    await user.click(screen.getByRole("button", { name: "Restore" }));
     await waitFor(() => expect(forms.calls.some((c) => c.path.endsWith(`${checklist(3).id}/restore`))).toBe(true));
     expect(await screen.findByText("Checklist restored")).toBeTruthy();
   });
@@ -133,10 +133,10 @@ describe("Checklist builder library", () => {
     const { user, forms } = setup();
     const card = await screen.findByRole("article", { name: "Kitchen hygiene" });
     await user.click(within(card).getByRole("button", { name: "Actions for Kitchen hygiene" }));
-    await user.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    await user.click(screen.getByRole("button", { name: "Duplicate" }));
     expect(await screen.findByRole("article", { name: "Copy of Kitchen hygiene" })).toBeTruthy();
     await user.click(within(card).getByRole("button", { name: "Actions for Kitchen hygiene" }));
-    await user.click(screen.getByRole("menuitem", { name: "Archive" }));
+    await user.click(screen.getByRole("button", { name: "Archive" }));
     const confirm = screen.getByRole("dialog", { name: "Archive checklist?" });
     await user.click(within(confirm).getByRole("button", { name: "Archive" }));
     await waitFor(() => expect(forms.rows[0]!.archived).toBe(true));
@@ -147,7 +147,7 @@ describe("Checklist builder library", () => {
     const { user } = setup();
     const card = await screen.findByRole("article", { name: "Kitchen hygiene" });
     await user.click(within(card).getByRole("button", { name: "Actions for Kitchen hygiene" }));
-    await user.click(screen.getByRole("menuitem", { name: "Preview" }));
+    await user.click(screen.getByRole("button", { name: "Preview" }));
     const dialog = await screen.findByRole("dialog", { name: "Preview: Kitchen hygiene" });
     expect(within(dialog).getByText("Is the floor clean?")).toBeTruthy();
     expect(within(dialog).getByText("Floors")).toBeTruthy();
@@ -159,7 +159,7 @@ describe("Checklist builder library", () => {
     const { user } = setup();
     const card = await screen.findByRole("article", { name: "Kitchen hygiene" });
     await user.click(within(card).getByRole("button", { name: "Actions for Kitchen hygiene" }));
-    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     expect(await screen.findByText(`Builder for ${checklist(1).id}`)).toBeTruthy();
   });
 
@@ -208,7 +208,7 @@ describe("Checklist builder library", () => {
     expect(screen.queryByRole("button", { name: "Start from scratch" })).toBeNull();
     expect(screen.queryByRole("checkbox", { name: "Select Kitchen hygiene" })).toBeNull();
     await user.click(within(card).getByRole("button", { name: "Actions for Kitchen hygiene" }));
-    const items = screen.getAllByRole("menuitem").map((i) => i.textContent);
+    const items = within(screen.getByRole("list", { name: "Actions for Kitchen hygiene" })).getAllByRole("button").map((i) => i.textContent);
     expect(items).toEqual(["Open", "Preview"]);
   });
 

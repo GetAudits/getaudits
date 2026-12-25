@@ -12,7 +12,6 @@
   margin-left: auto;
 }
 
-.ga-forms-menu__item:focus-visible,
 .ga-forms-segmented__option input:focus-visible + span {
   outline: 2px solid var(--ga-color-focus);
   outline-offset: 2px;
@@ -130,45 +129,6 @@
   list-style: none;
 }
 
-.ga-forms-menu {
-  position: relative;
-}
-
-.ga-forms-menu__list {
-  position: absolute;
-  right: 0;
-  z-index: 20;
-  min-width: 10rem;
-  margin: var(--ga-space-1) 0 0;
-  padding: var(--ga-space-1) 0;
-  border: 1px solid var(--ga-color-border);
-  border-radius: 6px;
-  background: var(--ga-color-surface-raised);
-  list-style: none;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
-}
-
-.ga-forms-menu__item {
-  display: block;
-  width: 100%;
-  padding: var(--ga-space-2) var(--ga-space-3);
-  border: 0;
-  background: none;
-  color: var(--ga-color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ga-forms-menu__item:hover,
-.ga-forms-menu__item:focus {
-  background: var(--ga-color-selected-bg);
-}
-
-.ga-forms-menu__item--danger {
-  color: var(--ga-color-danger-text);
-}
-
 .ga-forms-preview__section {
   margin-bottom: var(--ga-space-6);
 }
@@ -196,14 +156,14 @@
   font-size: var(--ga-font-size-sm);
 }
 
-/* Builder (003 T13) */
+/* Builder (003 T13, 029): one page of the checklist as a document. The outline is at its start,
+   a question's settings are at its end only while they are open. */
 .ga-builder__header {
   display: grid;
   gap: var(--ga-space-2);
-  margin-bottom: var(--ga-space-4);
+  margin-bottom: var(--ga-space-3);
 }
 
-/* One bar: name and state left, actions right; it wraps on a narrow screen (018 T7). */
 .ga-builder__bar {
   display: flex;
   flex-wrap: wrap;
@@ -222,17 +182,16 @@
   overflow-wrap: anywhere;
 }
 
+.ga-theme .ga-row-menu__list .ga-forms-menu__danger,
 .ga-forms-menu__danger {
   color: var(--ga-color-danger-text);
 }
 
-.ga-builder__title-row,
-.ga-builder__page-head,
-.ga-builder__section-head {
+.ga-builder__title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ga-space-2);
+  gap: var(--ga-space-2) var(--ga-space-3);
 }
 
 .ga-builder__title-row h1,
@@ -242,7 +201,7 @@
 }
 
 .ga-builder__save {
-  margin: 0 0 0 auto;
+  margin: 0;
   color: var(--ga-color-text-muted);
   font-size: var(--ga-font-size-sm);
 }
@@ -262,162 +221,662 @@
   background: var(--ga-color-surface);
 }
 
-.ga-builder__layout {
-  display: grid;
-  grid-template-columns: minmax(180px, 13rem) minmax(0, 1fr) minmax(220px, 17rem);
-  gap: var(--ga-space-4);
-  align-items: start;
+/* The tabs with the search beside them, on one line that closes the header. */
+.ga-builder__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 var(--ga-space-6);
+  border-bottom: 1px solid var(--ga-color-hairline);
 }
 
-/* The builder by width (018 FR-018-14). From 64rem: outline, canvas, settings. From 48rem to
-   64rem: outline and canvas, checklist settings below, a question's settings over the canvas.
-   Below 48rem: the canvas alone, with Outline and Settings opening full-height sheets. */
-.ga-builder__panes {
-  display: none;
+.ga-theme .ga-builder__tools > .ga-tabs {
+  margin: 0;
+  border: 0;
 }
 
-@media (max-width: 64rem) {
-  .ga-builder__layout {
-    grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
-  }
-
-  .ga-builder__settings {
-    grid-column: 1 / -1;
-  }
-
-  .ga-builder__settings--question {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    inset-inline-end: 0;
-    z-index: 30;
-    width: min(24rem, 100%);
-    overflow-y: auto;
-    border-radius: 0;
-    background: var(--ga-color-surface-raised);
-    box-shadow: var(--ga-shadow-overlay);
-  }
+.ga-theme .ga-builder__tools > .ga-filter-bar {
+  flex: 0 1 auto;
+  margin: 0;
+  padding-block: var(--ga-space-2);
 }
 
-@media (max-width: 48rem) {
-  .ga-builder__layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ga-builder__panes {
-    display: flex;
-    gap: var(--ga-space-2);
-    margin-bottom: var(--ga-space-3);
-  }
-
-  .ga-builder__outline,
-  .ga-builder__settings {
-    display: none;
-  }
-
-  .ga-builder__outline.is-open,
-  .ga-builder__settings.is-open {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    width: auto;
-    overflow-y: auto;
-    border-radius: 0;
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-    background: var(--ga-color-surface-raised);
-  }
+.ga-builder__tools > .ga-filter-bar .ga-filter-bar__row {
+  flex-wrap: nowrap;
+  align-items: center;
 }
 
-/* The two arrows stack, so nested cards keep their width. */
-.ga-builder__main .ga-reorder__moves {
-  flex-direction: column;
+.ga-builder__tools > .ga-filter-bar .ga-button {
+  white-space: nowrap;
 }
 
-.ga-builder__main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ga-space-3);
+.ga-builder__tools > .ga-filter-bar .ga-filter-bar__search {
+  flex: 0 1 17rem;
   min-width: 0;
 }
 
-.ga-builder__page-link {
-  font: inherit;
-  width: 100%;
-  text-align: start;
+.ga-builder__panel:focus-visible {
+  outline-offset: 4px;
+}
+
+.ga-builder__layout {
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  align-items: start;
+}
+
+/* The outline and the settings stay beside the questions as they scroll. */
+.ga-theme .ga-builder__outline:not(.is-open),
+.ga-theme .ga-builder__settings--question {
+  position: sticky;
+  top: var(--ga-sticky-top, 0px);
+  max-height: calc(100dvh - var(--ga-sticky-top, 0px) - var(--ga-space-4));
+  overflow-y: auto;
   border: 0;
-  background: transparent;
-  color: inherit;
-  padding: var(--ga-space-1) var(--ga-space-2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ga-theme .ga-builder__outline:not(.is-open) .ga-side-panel__body {
+  padding: var(--ga-space-5) var(--ga-space-4) var(--ga-space-4) 0;
+}
+
+.ga-builder__outline:not(.is-open) .ga-side-panel__header {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.ga-builder__outline-list,
+.ga-builder__outline-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-builder__outline-list > li + li {
+  margin-top: var(--ga-space-3);
+}
+
+.ga-builder__page-link,
+.ga-builder__section-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ga-space-2);
+  width: 100%;
+  padding: 0.4375rem 0.625rem;
+  border: 0;
   border-radius: var(--ga-radius);
+  background: none;
+  color: var(--ga-color-text);
+  font: inherit;
+  line-height: 1.35;
+  text-align: start;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.ga-builder__page-link[aria-current="true"] {
-  background: var(--ga-color-surface);
-  font-weight: 600;
+.ga-builder__page-link {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
 }
 
-.ga-builder__page-link:focus-visible,
-.ga-builder__toggle:focus-visible {
+.ga-builder__page-link[aria-current] {
+  color: var(--ga-color-text);
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-builder__page-link:hover,
+.ga-builder__section-link:hover {
+  background: var(--ga-color-surface);
+}
+
+.ga-builder__section-link[aria-current] {
+  background: var(--ga-color-selected-bg);
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-builder__outline-count,
+.ga-builder__count {
+  flex: none;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+  font-weight: var(--ga-font-weight-regular, 400);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.ga-builder__page-link, .ga-builder__section-link, .ga-builder__toggle, .ga-builder__add, .ga-builder__jump):focus-visible {
   outline: none;
   box-shadow: var(--ga-focus-ring);
 }
 
-.ga-builder__panel-actions {
-  margin-top: var(--ga-space-3);
+.ga-builder__main {
+  min-width: 0;
+  max-width: 60rem;
+  padding: var(--ga-space-5) var(--ga-space-2) var(--ga-space-10, 4rem) var(--ga-space-8);
+  border-inline-start: 1px solid var(--ga-color-hairline);
 }
 
-.ga-builder__section,
-.ga-builder__subsection {
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius);
-  background: var(--ga-color-surface-raised);
-  padding: var(--ga-space-3);
+.ga-builder__main > .ga-button {
+  margin: var(--ga-space-4) var(--ga-space-2) 0 0;
 }
 
-.ga-builder__subsection {
-  background: var(--ga-color-surface);
-}
-
-.ga-builder__section-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+.ga-builder__page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--ga-space-2);
-  margin-top: var(--ga-space-2);
+  margin-bottom: var(--ga-space-3);
+}
+
+.ga-builder__page-head h2 {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-md);
+}
+
+/* A section is a heading over its rows; the browser skips drawing the ones out of view. */
+.ga-builder__section {
+  scroll-margin-top: calc(var(--ga-sticky-top, 0px) + var(--ga-space-4));
+}
+
+.ga-builder__section:focus,
+.ga-builder__question:focus {
+  outline: none;
+}
+
+.ga-builder__sections > .ga-reorder__list > li + li {
+  margin-top: var(--ga-space-8);
+}
+
+.ga-builder__section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  padding-bottom: var(--ga-space-2);
+  border-bottom: 1px solid var(--ga-color-border-strong);
+}
+
+.ga-builder__section-title {
+  min-width: 0;
+  font-size: var(--ga-font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.ga-builder__subsection {
+  padding-top: var(--ga-space-5);
+}
+
+.ga-builder__subsection > .ga-builder__section-head {
+  border-bottom-color: var(--ga-color-border);
+}
+
+.ga-builder__subsection .ga-builder__section-title {
+  font-size: var(--ga-font-size-md);
+}
+
+.ga-builder__section-head > .ga-builder__menu {
+  margin-inline-start: auto;
 }
 
 .ga-builder__toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline-start: -0.375rem;
+  padding: 0;
   border: 0;
-  background: transparent;
-  color: var(--ga-color-text-muted);
-  min-width: 28px;
-  min-height: 28px;
   border-radius: var(--ga-radius);
+  background: none;
+  color: var(--ga-color-text-muted);
   cursor: pointer;
 }
 
+.ga-builder__toggle > span {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.ga-builder__toggle[aria-expanded="false"] > span {
+  transform: translateX(-2px) rotate(-45deg);
+}
+
+.ga-builder__section-body > .ga-forms-card__meta {
+  padding-block: var(--ga-space-2);
+}
+
+/* A question is a row. Its text is a button that covers the row; the checkbox and the menu are
+   above it. */
 .ga-builder__question {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--ga-space-2);
-  padding: var(--ga-space-2) var(--ga-space-3);
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius);
-  background: var(--ga-color-surface-raised);
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto auto;
+  align-items: start;
+  border-bottom: 1px solid var(--ga-color-hairline);
+  scroll-margin-block: calc(var(--ga-sticky-top, 0px) + var(--ga-space-4)) 9rem;
+}
+
+.ga-builder__question:hover {
+  background: var(--ga-color-surface);
+}
+
+.ga-builder__question[data-open] {
+  background: var(--ga-color-selected-bg);
+  box-shadow: inset 3px 0 0 var(--ga-color-primary);
+}
+
+.ga-builder__question:focus-visible,
+.ga-builder__question:has(.ga-builder__question-text:focus-visible) {
+  box-shadow: var(--ga-focus-ring);
+}
+
+.ga-builder__number {
+  padding: 0.875rem 0 0 0.625rem;
+  color: var(--ga-color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .ga-builder__question-main {
-  display: grid;
-  gap: var(--ga-space-1);
   min-width: 0;
+  padding: 0.8125rem var(--ga-space-3) 0.8125rem 0;
 }
 
 .ga-builder__question-text {
   margin: 0;
-  font-weight: 600;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ga-color-text);
+  font: inherit;
+  font-weight: 550;
+  line-height: 1.4;
+  text-align: start;
   overflow-wrap: anywhere;
 }
+
+button.ga-builder__question-text {
+  outline: none;
+  cursor: pointer;
+}
+
+button.ga-builder__question-text::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+/* A question that is off keeps its full contrast; the word Off says it (CodeAnt on #598). */
+.ga-builder__question[data-off] .ga-builder__question-text {
+  font-weight: 400;
+}
+
+.ga-builder__answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem var(--ga-space-4);
+  margin-top: 0.25rem;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-builder__condition {
+  margin: 0.25rem 0 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-builder__flags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ga-space-1);
+  max-width: 14rem;
+  margin: 0;
+  padding: 0.8125rem var(--ga-space-1) 0.8125rem 0;
+  list-style: none;
+}
+
+.ga-builder__flags > li {
+  padding: 0.0625rem 0.5625rem;
+  border-radius: var(--ga-radius-full);
+  background: var(--ga-color-surface);
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-builder__question:is(:hover, [data-open]) .ga-builder__flags > li {
+  background: var(--ga-color-bg);
+}
+
+.ga-builder__flags > [data-tag] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--ga-color-border);
+}
+
+.ga-builder__menu {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.ga-builder__question > .ga-builder__menu {
+  padding-top: 0.25rem;
+}
+
+.ga-builder__add {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.875rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--ga-radius);
+  background: none;
+  color: var(--ga-color-link);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.ga-builder__add::before {
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1;
+  content: "+" / "";
+}
+
+.ga-builder__add:hover {
+  background: var(--ga-color-surface);
+}
+
+/* Bulk edit stays in view while questions are chosen. */
+
+.ga-builder__bulk > span {
+  margin-inline-end: var(--ga-space-3);
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-builder__steps {
+  display: flex;
+  gap: var(--ga-space-2);
+}
+
+.ga-builder__steps > .ga-button--primary {
+  margin-inline-start: auto;
+}
+
+.ga-builder__checklist-settings > .ga-setting:first-child {
+  border-top: 0;
+}
+
+.ga-builder__jump {
+  display: none;
+}
+
+/* The panel measures itself, so the outline steps aside only where the words need its room. */
+@media (min-width: 64.01rem) {
+  .ga-builder__panel {
+    container-type: inline-size;
+  }
+}
+
+/* With the settings open, a row's details go under its answers so the words keep their width. */
+@media (min-width: 64.01rem) {
+  .ga-builder__layout[data-editing] {
+    grid-template-columns: 13.5rem minmax(0, 1fr) 23rem;
+  }
+
+  .ga-theme .ga-builder__settings--question {
+    border-inline-start: 1px solid var(--ga-color-hairline);
+  }
+
+  .ga-builder__layout[data-editing] .ga-builder__main {
+    padding-inline-end: var(--ga-space-4);
+  }
+}
+
+@container (max-width: 62rem) {
+  .ga-builder__layout[data-editing] {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+
+  .ga-builder__layout[data-editing] > .ga-builder__outline {
+    display: none;
+  }
+
+  .ga-builder__layout[data-editing] .ga-builder__main {
+    border: 0;
+  }
+}
+
+.ga-builder__layout[data-editing] .ga-builder__flags {
+  grid-column: 2;
+  grid-row: 2;
+  justify-content: flex-start;
+  max-width: none;
+  margin-top: -0.4375rem;
+  padding-top: 0;
+}
+
+.ga-builder__layout[data-editing] .ga-builder__question {
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+}
+
+.ga-builder__layout[data-editing] .ga-builder__question > .ga-builder__menu {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* Below 64rem a question's settings are over the list. */
+@media (max-width: 64rem) {
+  .ga-theme .ga-builder__settings--question {
+    position: fixed;
+    z-index: 30;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(26rem, 100%);
+    max-height: none;
+    background: var(--ga-color-surface-raised);
+    box-shadow: var(--ga-shadow-overlay);
+  }
+
+  .ga-theme .ga-builder__settings--question .ga-side-panel__footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--ga-color-surface-raised);
+  }
+}
+
+/* Phones: the document alone. A bar names the section in view and opens the outline. */
+@media (max-width: 48rem) {
+  .ga-builder__bar {
+    gap: var(--ga-space-2);
+  }
+
+  .ga-builder__bar .ga-builder__title-row {
+    flex-basis: 100%;
+  }
+
+  .ga-builder__bar .ga-actions {
+    flex: 1;
+    flex-wrap: nowrap;
+  }
+
+  .ga-builder__bar .ga-actions > .ga-button {
+    flex: 1;
+    min-height: var(--ga-control-height);
+  }
+
+  .ga-builder__tools {
+    gap: 0;
+    border: 0;
+  }
+
+  .ga-theme .ga-builder__tools > .ga-tabs {
+    flex: 1 0 100%;
+    border-bottom: 1px solid var(--ga-color-hairline);
+  }
+
+  .ga-builder__tools > .ga-tabs > .ga-tab {
+    flex: 1;
+    text-align: center;
+  }
+
+  .ga-theme .ga-builder__tools > .ga-filter-bar {
+    flex: 1 0 100%;
+    padding-block: var(--ga-space-3) 0;
+  }
+
+  .ga-builder__jump {
+    position: sticky;
+    z-index: 4;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--ga-space-2);
+    width: 100%;
+    min-height: 3rem;
+    margin-bottom: var(--ga-space-3);
+    padding: 0 0.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--ga-color-hairline);
+    background: var(--ga-color-bg);
+    color: var(--ga-color-text);
+    font: inherit;
+    font-weight: var(--ga-font-weight-strong);
+    text-align: start;
+  }
+
+  .ga-builder__jump > .ga-builder__count {
+    margin-inline-start: auto;
+  }
+
+  .ga-builder__jump::after {
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0.25rem 0 0.125rem;
+    border: solid var(--ga-color-text-muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    content: "";
+  }
+
+  .ga-builder__layout,
+  .ga-builder__layout[data-editing] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ga-builder__outline:not(.is-open) {
+    display: none;
+  }
+
+  .ga-theme .ga-builder__outline.is-open {
+    position: fixed;
+    z-index: 30;
+    inset: 0 0 calc(var(--ga-tab-bar-height) + env(safe-area-inset-bottom));
+    width: auto;
+    overflow-y: auto;
+    border-radius: 0;
+    background: var(--ga-color-surface-raised);
+  }
+
+  .ga-builder__outline.is-open :is(.ga-builder__page-link, .ga-builder__section-link) {
+    min-height: 3rem;
+    align-items: center;
+  }
+
+  .ga-builder__main {
+    padding: 0 0 6rem;
+    border: 0;
+  }
+
+  .ga-builder__section {
+    scroll-margin-top: 4rem;
+  }
+
+  .ga-builder__question,
+  .ga-builder__layout[data-editing] .ga-builder__question {
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    margin-inline: calc(-1 * var(--ga-space-4));
+    padding-inline: var(--ga-space-4) var(--ga-space-1);
+  }
+
+  .ga-builder__number {
+    padding-inline-start: 0;
+  }
+
+  .ga-builder__select {
+    margin-inline-start: 0;
+  }
+
+  .ga-builder__flags {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+    max-width: none;
+    margin-top: -0.4375rem;
+    padding-top: 0;
+  }
+
+  .ga-builder__question > .ga-builder__menu {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .ga-builder__add {
+    padding-inline: 0;
+  }
+
+  .ga-theme .ga-builder__settings--question {
+    width: 100%;
+    bottom: calc(var(--ga-tab-bar-height) + env(safe-area-inset-bottom));
+  }
+
+  .ga-builder__steps > .ga-button {
+    flex: 1;
+    min-height: 3rem;
+  }
+
+  .ga-builder__thumb-bar {
+    position: fixed;
+    z-index: 6;
+    inset-inline: 0;
+    bottom: calc(var(--ga-tab-bar-height) + env(safe-area-inset-bottom));
+    padding: 0.625rem var(--ga-space-4);
+    border-top: 1px solid var(--ga-color-hairline);
+    background: var(--ga-color-bg);
+  }
+
+  .ga-builder__thumb-bar > .ga-button {
+    width: 100%;
+    min-height: 3rem;
+  }
+
+  .ga-builder__bulk {
+    position: fixed;
+    z-index: 6;
+    top: auto;
+    inset-inline: 0;
+    bottom: calc(var(--ga-tab-bar-height) + env(safe-area-inset-bottom));
+    padding: var(--ga-space-3) var(--ga-space-4);
+    border-top: 1px solid var(--ga-color-hairline);
+  }
+
+  .ga-builder__bulk > span {
+    flex: 1 0 100%;
+  }
+}
+
+/* The answers of a question, as words with a mark; a failed one is a square, not only a colour. */
 
 .ga-builder__rename {
   display: grid;
@@ -434,25 +893,70 @@
   gap: var(--ga-space-3);
 }
 
+/* Groups of a question's settings: a heading and a rule, not a box in a box (029). */
 .ga-builder__options,
 .ga-builder__list-editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ga-space-2);
+  min-width: 0;
   margin: 0;
-  padding: var(--ga-space-3);
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius);
+  padding: 0;
+  border: 0;
 }
 
+.ga-builder__list-editor > legend {
+  padding: 0 0 var(--ga-space-2);
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-builder__options > .ga-reorder {
+  padding-inline-start: 1.5rem;
+  border-bottom: 1px solid var(--ga-color-hairline);
+}
+
+.ga-builder__options .ga-reorder__item {
+  border-top: 1px solid var(--ga-color-hairline);
+}
+
+.ga-theme .ga-builder__options .ga-reorder__handle {
+  top: 0.875rem;
+  opacity: 1;
+}
+
+/* One answer: its words, colour and score on a line, then what choosing it asks for. */
 .ga-builder__option {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--ga-space-2);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) 6.75rem auto;
+  gap: 0 var(--ga-space-2);
+  min-width: 0;
   margin: 0;
-  padding: var(--ga-space-2);
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius);
+  padding: var(--ga-space-3) 0;
+  border: 0;
+}
+
+.ga-builder__option[data-scored] {
+  grid-template-columns: minmax(0, 1fr) 6.75rem 4.25rem auto;
+}
+
+.ga-builder__option .ga-field {
+  margin: 0;
+}
+
+.ga-builder__option > .ga-field > .ga-field__label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.ga-builder__option-rules {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 0 var(--ga-space-4);
+  margin-top: var(--ga-space-2);
 }
 
 .ga-builder__preset,
@@ -516,11 +1020,6 @@
   width: 20px;
   height: 20px;
   margin-top: var(--ga-space-1);
-}
-
-.ga-builder__question:focus-visible {
-  outline: none;
-  box-shadow: var(--ga-focus-ring);
 }
 
 .ga-builder__versions,
@@ -1122,10 +1621,12 @@
 }
 
 /* Answers on a question row (018 T8): a chip per answer with its colour dot and score. */
+
+
 .ga-forms-answers {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ga-space-1);
+  gap: 0.125rem 0.875rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1134,12 +1635,7 @@
 .ga-forms-answer {
   display: inline-flex;
   align-items: center;
-  gap: var(--ga-space-1);
-  padding: 2px var(--ga-space-2);
-  border: 1px solid var(--ga-color-hairline);
-  border-radius: var(--ga-radius-full);
-  background: var(--ga-color-surface);
-  font-size: var(--ga-font-size-xs);
+  gap: 0.375rem;
 }
 
 .ga-forms-answer__dot {
@@ -1157,6 +1653,10 @@
   background: var(--ga-color-danger);
 }
 
+.ga-forms-answer__dot[data-failed] {
+  border-radius: 1px;
+}
+
 .ga-forms-answer__dot--blue,
 .ga-forms-answer__dot--purple {
   background: var(--ga-color-link);
@@ -1167,14 +1667,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 019: question settings. A question that is off stays on the canvas, dimmed and marked "Off"
-   in words (FR-019-01); the dimming is never the only signal. */
-/* A disabled question: a dashed outline and a quieter background with the "Off" badge; the text
-   keeps full contrast (CodeAnt on #598: opacity would blend it below AA). */
-.ga-builder__question.is-off {
-  border-style: dashed;
-  background: var(--ga-color-surface);
-}
 .ga-forms-badge--off {
   border-style: dashed;
 }

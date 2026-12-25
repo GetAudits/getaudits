@@ -61,8 +61,11 @@ describe("Builder", () => {
     expect(within(outline).getByRole("button", { name: "Page 1, 1 question" })).toBeTruthy();
     const section = screen.getByRole("region", { name: "Floors" });
     expect(within(section).getByText("Is the floor clean?")).toBeTruthy();
-    expect(within(section).getByText("Single choice")).toBeTruthy();
-    expect(within(section).getByText("Mandatory")).toBeTruthy();
+    // A row says only what is unusual (FR-029-06): no type, no "Mandatory".
+    expect(within(section).getByRole("list", { name: "Answers to Is the floor clean?" })).toBeTruthy();
+    expect(within(section).queryByText("Mandatory")).toBeNull();
+    expect(within(section).queryByText("Optional")).toBeNull();
+    expect(within(outline).getByRole("button", { name: "Floors, 1 question" })).toBeTruthy();
     expect(saveStatus().textContent).toBe("Saved");
     await expectNoAxeViolations(view.container);
   });
@@ -115,12 +118,14 @@ describe("Builder", () => {
   });
 
   it("shows no editing controls to a read-only user and sends nothing (AC-003-08)", async () => {
-    const { saves } = setup({ features: READ_ONLY });
+    const { user, saves } = setup({ features: READ_ONLY });
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     expect(screen.getByText("You can view this checklist but not change it.")).toBeTruthy();
     for (const name of ["Add page", "Add section", "Rename checklist", "Edit details", /^Move /, /^Drag /, /^Actions for/]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+    expect(screen.queryByRole("button", { name: "Edit details" })).toBeNull();
     expect((screen.getByRole("checkbox", { name: "Scoring" }) as HTMLInputElement).disabled).toBe(true);
     expect(saves()).toHaveLength(0);
   });
@@ -141,7 +146,7 @@ describe("Builder", () => {
     expect(within(actions).getByRole("button", { name: "Preview" })).toBeTruthy();
     expect(within(actions).queryByRole("button", { name: "Rename checklist" })).toBeNull();
     await user.click(within(actions).getByRole("button", { name: "More checklist actions" }));
-    expect(within(actions).getByRole("button", { name: "Rename checklist" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Rename checklist" })).toBeTruthy();
     expect(screen.getByRole("search", { name: "Find questions" })).toBeTruthy();
   });
 
@@ -150,7 +155,7 @@ describe("Builder", () => {
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     const list = screen.getByRole("list", { name: "Answers to Is the floor clean?" });
     const chips = within(list).getAllByRole("listitem");
-    expect(chips.map((c) => c.textContent)).toEqual(["Yes, score 1", "No, score 0"]);
+    expect(chips.map((c) => c.textContent)).toEqual(["Yes, score 1", "No, score 0, fails"]);
     expect(chips[0]!.querySelector(".ga-forms-answer__dot--green")).toBeTruthy();
   });
 
@@ -170,18 +175,23 @@ describe("Builder", () => {
   it("renames, adds and removes sections and pages, keeping one page", async () => {
     const { user } = setup();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
-    await user.click(screen.getByRole("button", { name: "Rename section Floors" }));
+    await user.click(screen.getByRole("button", { name: "Actions for section Floors" }));
+    await user.click(screen.getByRole("button", { name: "Rename section" }));
     const title = screen.getByRole("textbox", { name: "Section title" });
     await user.clear(title);
     await user.type(title, "Floors and drains");
     await user.click(screen.getByRole("button", { name: "Save section" }));
     expect(screen.getByRole("region", { name: "Floors and drains" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Add sub-section to Floors and drains" }));
+    await user.click(screen.getByRole("button", { name: "Actions for section Floors and drains" }));
+    await user.click(screen.getByRole("button", { name: "Add sub-section" }));
     expect(screen.getByRole("region", { name: "Sub-section 1" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Actions for this page" }));
     expect(screen.queryByRole("button", { name: "Remove page" })).toBeNull();
+    await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Add page" }));
     await user.click(screen.getByRole("button", { name: "Page 2, 0 questions" }));
     expect(screen.getByRole("heading", { level: 2, name: "Page 2" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Actions for this page" }));
     await user.click(screen.getByRole("button", { name: "Remove page" }));
     await user.click(within(screen.getByRole("dialog", { name: "Remove page?" })).getByRole("button", { name: "Remove" }));
     expect(screen.queryByRole("button", { name: /Page 2/ })).toBeNull();
@@ -192,14 +202,14 @@ describe("Builder", () => {
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     expect(screen.getByText('Shows when "Is the floor clean?" is No')).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: "Remove" }));
     const dialog = screen.getByRole("dialog", { name: "Remove question?" });
     expect(dialog.textContent).toContain("What is wrong?");
     await user.click(within(dialog).getByRole("button", { name: "Remove" }));
     expect(screen.queryByText("Is the floor clean?")).toBeNull();
     expect(screen.queryByText(/Shows when/)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Actions for What is wrong?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    await user.click(screen.getByRole("button", { name: "Duplicate" }));
     expect(screen.getAllByText("What is wrong?")).toHaveLength(2);
     await waitFor(() => expect(saves().length).toBeGreaterThan(0));
   });
@@ -207,7 +217,8 @@ describe("Builder", () => {
   it("refuses a move that breaks a condition and names the dependent question (AC-003-05)", async () => {
     const { user } = setup({ withCondition: true });
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
-    await user.click(screen.getByRole("button", { name: "Move Is the floor clean? down" }));
+    await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
+    await user.click(screen.getByRole("button", { name: "Move down" }));
     expect((await screen.findByRole("alert")).textContent).toContain(
       'Not moved: "What is wrong?" depends on an earlier question, "Is the floor clean?".',
     );
@@ -215,11 +226,46 @@ describe("Builder", () => {
     expect(within(list).getAllByRole("listitem")[0]!.textContent).toContain("Is the floor clean?");
   });
 
+  it("opens a question from its row, steps to the next, and returns focus to the row (FR-029-07, AC-029-02)", async () => {
+    const { user } = setup({ withCondition: true });
+    await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    await user.click(screen.getByRole("button", { name: "Is the floor clean?" }));
+    const panel = () => screen.getByRole("complementary", { name: "Question settings" });
+    expect(panel().textContent).toContain("Question 1 of 2");
+    expect((within(panel()).getByRole("button", { name: "Previous" }) as HTMLButtonElement).disabled).toBe(true);
+    await user.click(within(panel()).getByRole("button", { name: "Next" }));
+    expect(panel().textContent).toContain("Question 2 of 2");
+    expect(screen.getByRole("button", { name: "What is wrong?" }).getAttribute("aria-current")).toBe("true");
+    await user.click(within(panel()).getByRole("button", { name: "Done" }));
+    expect(document.activeElement?.id).toBe(`question-${hex(8001)}`);
+  });
+
+  it("moves a section from its menu and keeps the focus on that menu (FR-029-08, AC-029-02)", async () => {
+    const { user, saves } = setup({ withCondition: true });
+    await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    await user.click(screen.getByRole("button", { name: "Actions for section Walls" }));
+    await user.click(screen.getByRole("button", { name: "Move up" }));
+    await waitFor(() => expect(saves()).toHaveLength(1));
+    const titles = (saves()[0]!.body.content as { pages: { sections: { title: string }[] }[] }).pages[0]!.sections.map((x) => x.title);
+    expect(titles).toEqual(["Walls", "Floors"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Actions for section Walls");
+  });
+
+  it("starts bulk edit from a question's menu with that question selected", async () => {
+    const { user } = setup({ withCondition: true });
+    await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
+    await user.click(screen.getByRole("button", { name: "Actions for What is wrong?" }));
+    await user.click(screen.getByRole("button", { name: "Select several" }));
+    expect(screen.getByText("1 selected")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Is the floor clean?" }));
+    expect(screen.getByText("2 selected")).toBeTruthy();
+  });
+
   it("moves a question to another section with the keyboard-friendly dialog", async () => {
     const { user } = setup({ withCondition: true });
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     await user.click(screen.getByRole("button", { name: "Actions for What is wrong?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Move to section" }));
+    await user.click(screen.getByRole("button", { name: "Move to section" }));
     const dialog = screen.getByRole("dialog", { name: "Move question" });
     await user.selectOptions(within(dialog).getByRole("combobox", { name: "Section" }), "Page 1: Walls");
     await user.click(within(dialog).getByRole("button", { name: "Move" }));
@@ -233,7 +279,7 @@ describe("Builder", () => {
     expect(screen.getByText("Showing 1 of 2 questions. Clear the search and filters to move questions.")).toBeTruthy();
     expect(screen.queryByText("Is the floor clean?")).toBeNull();
     expect(screen.getByRole("button", { name: "Page 1, 1 match" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Move What is wrong/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Drag / })).toBeNull();
     await user.clear(screen.getByRole("searchbox", { name: "Search questions" }));
     await user.keyboard("{Enter}");
     // The rarer filters sit in More filters; an applied one shows as a chip (018 T7).
@@ -256,7 +302,8 @@ describe("Builder", () => {
   it("turns scoring off in the settings panel and saves it", async () => {
     const { user, saves } = setup();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
-    const settings = screen.getByRole("complementary", { name: "Settings" });
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+    const settings = screen.getByRole("tabpanel", { name: "Settings" });
     await user.click(within(settings).getByRole("checkbox", { name: "Scoring" }));
     await waitFor(() => expect(saves()).toHaveLength(1));
     expect((saves()[0]!.body.content as { scoring: boolean }).scoring).toBe(false);

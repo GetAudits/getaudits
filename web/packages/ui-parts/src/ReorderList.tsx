@@ -19,6 +19,9 @@ export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
   return next;
 }
 
+/** Moves an item one place; a move that is not possible is left out. */
+export type ItemMoves = { up?: () => void; down?: () => void };
+
 export type ReorderListProps<T> = {
   /** Accessible name of the list. */
   label: string;
@@ -28,14 +31,20 @@ export type ReorderListProps<T> = {
   getLabel: (item: T) => string;
   /** Called with the old and new index; the caller reorders its own state. */
   onMove: (from: number, to: number) => void;
-  renderItem: (item: T, index: number) => ReactNode;
+  /** `moves` holds the moves open to this item, for a menu of its own (029). */
+  renderItem: (item: T, index: number, moves: ItemMoves) => ReactNode;
+  /**
+   * No arrow buttons, and a handle that shows on hover and focus (029). The caller offers `moves`
+   * in the item's menu, inside an element marked `data-reorder-menu`, which gets the focus back.
+   */
+  quiet?: boolean;
   /** Read only: no handle or move buttons. */
   disabled?: boolean;
   className?: string;
 };
 
 type Drag = { from: number; to: number; pointerId: number };
-type Focus = { key: string; control: "up" | "down" | "handle" };
+type Focus = { key: string; control: "up" | "down" | "handle" | "menu" };
 
 /**
  * A list the user can reorder with a pointer drag on the handle, the arrow, Home and End keys on
@@ -50,6 +59,7 @@ export function ReorderList<T>({
   onMove,
   renderItem,
   disabled = false,
+  quiet = false,
   className,
 }: ReorderListProps<T>) {
   const listRef = useRef<HTMLUListElement>(null);
@@ -63,6 +73,10 @@ export function ReorderList<T>({
     pendingFocus.current = null;
     const row = listRef.current.querySelector<HTMLElement>(`[data-key="${CSS.escape(want.key)}"]`);
     if (!row) return;
+    if (want.control === "menu") {
+      row.querySelector<HTMLButtonElement>("[data-reorder-menu] button")?.focus();
+      return;
+    }
     const pick = (control: string) =>
       row.querySelector<HTMLButtonElement>(`[data-control="${control}"]:not([disabled])`);
     const fallback = want.control === "down" ? "up" : want.control === "up" ? "down" : "handle";
@@ -134,7 +148,7 @@ export function ReorderList<T>({
   };
 
   return (
-    <div className={cx("ga-reorder", className)}>
+    <div className={cx("ga-reorder", quiet && "ga-reorder--quiet", className)}>
       <ul ref={listRef} className="ga-reorder__list" aria-label={label}>
         {items.map((item, index) => {
           const key = getKey(item);
@@ -162,8 +176,11 @@ export function ReorderList<T>({
                   <span aria-hidden="true">⋮⋮</span>
                 </button>
               )}
-              <div className="ga-reorder__body">{renderItem(item, index)}</div>
-              {!disabled && (
+              <div className="ga-reorder__body">{renderItem(item, index, {
+                up: !disabled && index > 0 ? () => move(index, index - 1, "menu") : undefined,
+                down: !disabled && index < items.length - 1 ? () => move(index, index + 1, "menu") : undefined,
+              })}</div>
+              {!disabled && !quiet && (
                 <span className="ga-reorder__moves">
                   <button
                     type="button"

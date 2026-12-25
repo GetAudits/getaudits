@@ -71,7 +71,7 @@ describe("Field palette and settings", () => {
     expect(within(section).getByText("Are the drains clear?")).toBeTruthy();
     // 018 T8: the row shows each answer as a chip with its score; N/A is not scored.
     const chips = within(within(section).getByRole("list", { name: "Answers to Are the drains clear?" })).getAllByRole("listitem");
-    expect(chips.map((c) => c.textContent)).toEqual(["Yes, score 1", "No, score 0", "N/A"]);
+    expect(chips.map((c) => c.textContent)).toEqual(["Yes, score 1", "No, score 0, fails", "N/A"]);
     await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions).toHaveLength(2));
     const added = lastContent().pages[0]!.sections[0]!.questions[1]!;
     expect(added).toMatchObject({ type: "single-choice", text: "Are the drains clear?", required: true, display: "button" });
@@ -123,7 +123,7 @@ describe("Field palette and settings", () => {
     const { user, lastContent } = renderBuilder();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     const panel = screen.getByRole("complementary", { name: "Question settings" });
     // Folding groups hold today's settings (018 FR-018-17).
@@ -139,7 +139,6 @@ describe("Field palette and settings", () => {
     expect(screen.getAllByText("Is the floor clean and dry?").length).toBeGreaterThan(0);
     await user.click(within(panel).getByRole("button", { name: "Done" }));
     expect(screen.queryByRole("complementary", { name: "Question settings" })).toBeNull();
-    expect(screen.getByRole("complementary", { name: "Settings" })).toBeTruthy();
     await waitFor(() => expect(lastContent()?.pages[0]!.sections[0]!.questions[0]!.defaultComments).toEqual(["Wet floor sign missing"]));
     expect(lastContent().pages[0]!.sections[0]!.questions).toHaveLength(1);
   });
@@ -148,7 +147,7 @@ describe("Field palette and settings", () => {
     const { user, forms, lastContent } = renderBuilder();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     const dialog = screen.getByRole("complementary", { name: "Question settings" });
     await user.click(within(dialog).getByRole("button", { name: "Save as favourite" }));
     await user.type(within(dialog).getByRole("textbox", { name: "Favourite name" }), "Site safety");
@@ -195,39 +194,32 @@ describe("Field palette and settings", () => {
 });
 
 describe("Builder panes by width (018 FR-018-14)", () => {
-  it("opens the outline and the settings as sheets from their buttons, and closes them", async () => {
+  it("opens the outline as a sheet from the bar that names the section, and closes it (FR-029-11)", async () => {
     const { user } = renderBuilder();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
-    const panes = screen.getByRole("group", { name: "Builder panes" });
-    const outlineButton = within(panes).getByRole("button", { name: "Outline" });
-    expect(outlineButton.getAttribute("aria-expanded")).toBe("false");
-    await user.click(outlineButton);
-    expect(outlineButton.getAttribute("aria-expanded")).toBe("true");
-    // An open pane is a modal sheet on a phone, and focus moves into it (CodeAnt review, PR #573).
+    const bar = await screen.findByRole("button", { name: /^Outline: Floors/ });
+    expect(bar.getAttribute("aria-expanded")).toBe("false");
+    await user.click(bar);
+    expect(bar.getAttribute("aria-expanded")).toBe("true");
+    // The open outline is a modal sheet, and focus moves into it (CodeAnt review, PR #573).
     const outline = screen.getByRole("dialog", { name: "Outline" });
     expect(outline.getAttribute("aria-modal")).toBe("true");
-    expect(outline.classList.contains("is-open")).toBe(true);
     expect(document.activeElement).toBe(within(outline).getByRole("button", { name: "Close Outline" }));
-    await user.click(within(outline).getByRole("button", { name: "Close Outline" }));
-    expect(outline.getAttribute("role")).toBeNull();
-    expect(outline.classList.contains("is-open")).toBe(false);
-    expect(document.activeElement).toBe(outlineButton);
-
-    const settingsButton = within(panes).getByRole("button", { name: "Settings" });
-    await user.click(settingsButton);
-    const settings = screen.getByRole("dialog", { name: "Settings" });
-    expect(settings.classList.contains("is-open")).toBe(true);
-    expect(document.activeElement).toBe(within(settings).getByRole("button", { name: "Close Settings" }));
     await user.keyboard("{Escape}");
-    expect(settings.classList.contains("is-open")).toBe(false);
-    expect(document.activeElement).toBe(settingsButton);
+    expect(outline.getAttribute("role")).toBeNull();
+    expect(document.activeElement).toBe(bar);
+    // Selecting a section closes the sheet and moves to it.
+    await user.click(bar);
+    await user.click(within(outline).getByRole("button", { name: "Floors, 1 question" }));
+    expect(outline.classList.contains("is-open")).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole("region", { name: "Floors" }));
   });
 
   it("shows a question's settings over the canvas, open", async () => {
     const { user } = renderBuilder();
     await screen.findByRole("heading", { level: 1, name: "Kitchen hygiene" });
     await user.click(screen.getByRole("button", { name: "Actions for Is the floor clean?" }));
-    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     const panel = screen.getByRole("complementary", { name: "Question settings" });
     expect(panel.classList.contains("ga-builder__settings--question")).toBe(true);
     expect(panel.classList.contains("is-open")).toBe(true);
