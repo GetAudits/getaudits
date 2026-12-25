@@ -1,4 +1,4 @@
-import { Button, ErrorPanel, PageHeader, Spinner } from "@getaudits/ui-kit";
+import { Button, ErrorPanel, PageHeader, Spinner, Status } from "@getaudits/ui-kit";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
@@ -115,9 +115,8 @@ function OperationView({
   return (
     <section aria-labelledby={op.operationId} className="ga-reference__operation">
       <h3 id={op.operationId}>
-        <code>
-          {method.toUpperCase()} {path}
-        </code>
+        <Status tone={method === "get" ? "run" : "ok"}>{method.toUpperCase()}</Status>{" "}
+        <code>{path}</code>
       </h3>
       {op.summary ? <p>{op.summary}</p> : null}
       <Paragraphs value={op.description} />
@@ -210,21 +209,23 @@ export function ApiReferencePage() {
   } else {
     const errorSchema = reference.components.schemas.Error;
     content = (
-      <>
+      <div className="ga-reference">
+        <nav aria-label="Reference sections" className="ga-reference__nav">
+          <a href="#reference-start">Start here</a>
+          {groups.map(([tag]) => (
+            <a key={tag} href={`#tag-${tag.replace(/\W+/g, "-")}`}>
+              {tag}
+            </a>
+          ))}
+          <a href="#reference-errors">Errors</a>
+        </nav>
+        <div className="ga-reference__body">
+        <h2 id="reference-start">Start here</h2>
         <p>
           Version {reference.info.version}. The API serves this document at <code>/v1/openapi.json</code>.
         </p>
         <Paragraphs value={reference.info.description} />
-        <nav aria-label="Reference sections">
-          <ul>
-            {groups.map(([tag]) => (
-              <li key={tag}>
-                <a href={`#tag-${tag.replace(/\W+/g, "-")}`}>{tag}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <h2>Errors</h2>
+        <h2 id="reference-errors">Errors</h2>
         {errorSchema ? (
           <Fields schema={{ $ref: "#/components/schemas/Error" }} reference={reference} caption="Error" />
         ) : null}
@@ -243,7 +244,8 @@ export function ApiReferencePage() {
             ))}
           </Fragment>
         ))}
-      </>
+        </div>
+      </div>
     );
   }
 
@@ -251,6 +253,7 @@ export function ApiReferencePage() {
     <>
       <PageHeader
         title="API reference"
+        description="What another system can read and write, and how."
         actions={
           <Button disabled={!reference} onClick={() => reference && downloadReference(reference)}>
             Download OpenAPI document

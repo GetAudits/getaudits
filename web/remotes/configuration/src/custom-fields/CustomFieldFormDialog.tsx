@@ -72,7 +72,7 @@ export function CustomFieldFormDialog({ field, onClose, onSave }: Props) {
     }
   }
 
-  const title = field ? `Edit ${field.fieldName}` : "New custom field";
+  const title = field ? `Edit ${field.fieldName}` : "Add custom field";
   return (
     <Dialog
       open

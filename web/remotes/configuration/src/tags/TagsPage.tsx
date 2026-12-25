@@ -1,7 +1,6 @@
 import { useCan } from "@getaudits/host-contract";
 import {
   Button,
-  Checkbox,
   ConfirmDialog,
   Dialog,
   EmptyState,
@@ -9,10 +8,12 @@ import {
   FormErrors,
   PageHeader,
   Spinner,
+  Status,
+  Switch,
   TextField,
   useToast,
 } from "@getaudits/ui-kit";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
@@ -80,108 +81,46 @@ export function TagsPage() {
     }
   }
 
-  function tagRow(cat: CategoryOut, tag: TagOut) {
-    const active = tag.status === 1;
+  const checklistsWith = (tag: TagOut) => checklistCounts.counts?.[tag.id] ?? 0;
+
+  function tagButton(tag: TagOut) {
+    const uses = COUNTS.reduce((n, c) => n + tag.usage[c.key], checklistsWith(tag));
+    const more = checklistCounts.capped && checklistsWith(tag) > 0 ? "+" : "";
     return (
-      <li key={tag.id} className="ga-card__item">
-        <span>
-          {tag.name}
-          {active ? null : <span className="ga-tag"> Archived</span>}
-        </span>
-        <span>
-          {COUNTS.filter((c) => tag.usage[c.key] > 0).map((c) => {
-            const n = tag.usage[c.key];
-            return (
-              <Button key={c.key} size="sm" variant="ghost" aria-label={`${tag.name}: ${n} ${c.many}`} onClick={() => setUsing(tag)}>
-                {`${n} ${n === 1 ? c.one : c.many}`}
-              </Button>
-            );
-          })}
-          {checklistCounts.counts?.[tag.id] ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-label={`${tag.name}: ${checklistCounts.counts[tag.id]} checklists`}
-              onClick={() => setUsing(tag)}
-            >
-              {`${checklistCounts.counts[tag.id]}${checklistCounts.capped ? "+" : ""} ${
-                checklistCounts.counts[tag.id] === 1 ? "checklist" : "checklists"
-              }`}
-            </Button>
-          ) : null}
-          {canEdit && active ? (
-            <Button
-              size="sm"
-              aria-label={`Rename tag ${tag.name}`}
-              onClick={() =>
-                setNaming({
-                  title: `Rename tag ${tag.name}`,
-                  initial: tag.name,
-                  hint: "The new name shows on every record that carries this tag; the records stay the same.",
-                  save: (name) => renameTag(client, tag.id, name),
-                  done: "Tag renamed",
-                })
-              }
-            >
-              Rename
-            </Button>
-          ) : null}
-          {canArchive && active ? (
-            <Button
-              size="sm"
-              variant="danger"
-              aria-label={`Archive tag ${tag.name}`}
-              onClick={() =>
-                setArchiving({
-                  title: "Archive tag?",
-                  message: `Records tagged ${tag.label} keep it, but it can no longer be applied. You can restore it later.`,
-                  run: () => setTagArchived(client, tag.id, true),
-                  done: "Tag archived",
-                })
-              }
-            >
-              Archive
-            </Button>
-          ) : null}
-          {canArchive && !active && cat.status === 1 ? (
-            <Button
-              size="sm"
-              aria-label={`Restore tag ${tag.name}`}
-              onClick={() => void act(() => setTagArchived(client, tag.id, false), "Tag restored")}
-            >
-              Restore
-            </Button>
-          ) : null}
-        </span>
+      <li key={tag.id}>
+        <Button size="sm" onClick={() => setUsing(tag)}>
+          <span className="ga-visually-hidden">
+            {`Tag ${tag.name}, used ${uses}${more} ${uses === 1 ? "time" : "times"}${tag.status === 1 ? "" : ", archived"}`}
+          </span>
+          <span aria-hidden="true">{tag.name}</span>
+          <span className="ga-tag-row__count" aria-hidden="true">
+            {uses}
+            {more}
+          </span>
+          {tag.status === 1 ? null : (
+            <span aria-hidden="true">
+              <Status>Archived</Status>
+            </span>
+          )}
+        </Button>
       </li>
     );
   }
 
-  function card(cat: CategoryOut) {
+  function row(cat: CategoryOut) {
     const headingId = `tag-cat-${cat.id}`;
     const active = cat.status === 1;
+    const kinds = [
+      ...COUNTS.filter((c) => cat.tags.some((t) => t.usage[c.key] > 0)).map((c) => c.many),
+      ...(cat.tags.some((t) => checklistsWith(t) > 0) ? ["checklists"] : []),
+    ];
     return (
-      <section key={cat.id} className="ga-card" aria-labelledby={headingId}>
-        <div className="ga-card__head">
+      <section key={cat.id} className="ga-tag-row" aria-labelledby={headingId}>
+        <div>
           <h2 id={headingId}>{cat.name}</h2>
-          <span>
-            {active ? null : <span className="ga-tag">Archived </span>}
-            {canCreate && active ? (
-              <Button
-                size="sm"
-                aria-label={`Add tag to ${cat.name}`}
-                onClick={() =>
-                  setNaming({
-                    title: `Add tag to ${cat.name}`,
-                    initial: "",
-                    save: (name) => createTag(client, cat.id, name),
-                    done: "Tag added",
-                  })
-                }
-              >
-                Add tag
-              </Button>
-            ) : null}
+          <p className="ga-hint">{kinds.length ? `Used on ${kinds.join(", ").replace(/, ([^,]*)$/, " and $1")}` : "Not used yet"}</p>
+          {active ? null : <Status>Archived</Status>}
+          <div className="ga-tag-row__actions">
             {canEdit && active && !cat.isSystem ? (
               <Button
                 size="sm"
@@ -202,7 +141,7 @@ export function TagsPage() {
             {canArchive && !cat.isSystem && active ? (
               <Button
                 size="sm"
-                variant="danger"
+                variant="ghost"
                 aria-label={`Archive category ${cat.name}`}
                 onClick={() =>
                   setArchiving({
@@ -225,25 +164,101 @@ export function TagsPage() {
                 Restore
               </Button>
             ) : null}
-          </span>
+          </div>
         </div>
-        {cat.tags.length ? (
-          <ul className="ga-card__list">{cat.tags.map((t) => tagRow(cat, t))}</ul>
-        ) : (
-          <p className="ga-hint">No tags yet.</p>
-        )}
+        <ul className="ga-tag-row__tags" aria-label={`Tags in ${cat.name}`}>
+          {cat.tags.map(tagButton)}
+          {canCreate && active ? (
+            <li>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="ga-button--add"
+                aria-label={`Add tag to ${cat.name}`}
+                onClick={() =>
+                  setNaming({
+                    title: `Add tag to ${cat.name}`,
+                    initial: "",
+                    save: (name) => createTag(client, cat.id, name),
+                    done: "Tag added",
+                  })
+                }
+              >
+                Add tag
+              </Button>
+            </li>
+          ) : null}
+        </ul>
       </section>
+    );
+  }
+
+  /** What can be done to the tag that is open: rename, archive or restore. */
+  function tagActions(tag: TagOut) {
+    const active = tag.status === 1;
+    const inActive = cats?.some((c) => c.status === 1 && c.tags.some((t) => t.id === tag.id));
+    return (
+      <>
+        {canArchive && active ? (
+          <Button
+            variant="danger"
+            aria-label={`Archive tag ${tag.name}`}
+            onClick={() => {
+              setUsing(null);
+              setArchiving({
+                title: "Archive tag?",
+                message: `Records tagged ${tag.label} keep it, but it can no longer be applied. You can restore it later.`,
+                run: () => setTagArchived(client, tag.id, true),
+                done: "Tag archived",
+              });
+            }}
+          >
+            Archive
+          </Button>
+        ) : null}
+        {canArchive && !active && inActive ? (
+          <Button
+            aria-label={`Restore tag ${tag.name}`}
+            onClick={() => {
+              setUsing(null);
+              void act(() => setTagArchived(client, tag.id, false), "Tag restored");
+            }}
+          >
+            Restore
+          </Button>
+        ) : null}
+        {canEdit && active ? (
+          <Button
+            variant="primary"
+            aria-label={`Rename tag ${tag.name}`}
+            onClick={() => {
+              setUsing(null);
+              setNaming({
+                title: `Rename tag ${tag.name}`,
+                initial: tag.name,
+                hint: "The new name shows on every record that carries this tag; the records stay the same.",
+                save: (name) => renameTag(client, tag.id, name),
+                done: "Tag renamed",
+              });
+            }}
+          >
+            Rename
+          </Button>
+        ) : null}
+      </>
     );
   }
 
   return (
     <>
       <PageHeader
-        title="Tags and categories"
+        title="Tags"
+        description="One set of labels for locations, people, departments and checklists."
         actions={
           canCreate ? (
             <Button
               variant="primary"
+              className="ga-button--add"
               onClick={() =>
                 setNaming({ title: "New category", initial: "", save: (name) => createCategory(client, name), done: "Category added" })
               }
@@ -253,7 +268,15 @@ export function TagsPage() {
           ) : undefined
         }
       />
-      <Checkbox label="Show archived" checked={archived} onChange={(e) => setArchived(e.target.checked)} />
+      <Switch
+        label="Status"
+        options={[
+          { value: "active", label: "Active" },
+          { value: "all", label: "With archived" },
+        ]}
+        value={archived ? "all" : "active"}
+        onChange={(v) => setArchived(v === "all")}
+      />
       {error ? (
         <ErrorPanel title="Could not load tags" message={error} onRetry={reload} />
       ) : cats === null ? (
@@ -261,7 +284,7 @@ export function TagsPage() {
       ) : cats.length === 0 ? (
         <EmptyState title="No tag categories yet" />
       ) : (
-        <div className="ga-cards">{cats.map(card)}</div>
+        <div>{cats.map(row)}</div>
       )}
       {naming ? (
         <NameDialog
@@ -274,7 +297,7 @@ export function TagsPage() {
           }}
         />
       ) : null}
-      {using ? <UsageDialog tag={using} withChecklists={canSeeChecklists} onClose={() => setUsing(null)} /> : null}
+      {using ? <UsageDialog tag={using} withChecklists={canSeeChecklists} actions={tagActions(using)} onClose={() => setUsing(null)} /> : null}
       <ConfirmDialog
         open={archiving !== null}
         title={archiving?.title ?? ""}
@@ -360,7 +383,7 @@ function NameDialog({ naming, onClose, onSaved }: { naming: Naming; onClose: () 
   );
 }
 
-function UsageDialog({ tag, withChecklists, onClose }: { tag: TagOut; withChecklists: boolean; onClose: () => void }) {
+function UsageDialog({ tag, withChecklists, actions, onClose }: { tag: TagOut; withChecklists: boolean; actions: ReactNode; onClose: () => void }) {
   const client = usePlatformClient();
   const forms = useFormsClient();
   const [usage, setUsage] = useState<TagUsage | null>(null);
@@ -386,11 +409,18 @@ function UsageDialog({ tag, withChecklists, onClose }: { tag: TagOut; withCheckl
     { key: "departments", label: "Departments" },
   ];
   return (
-    <Dialog open title={`Where ${tag.label} is used`} onClose={onClose} size="md" footer={<Button onClick={onClose}>Close</Button>}>
+    <Dialog open title={`Where ${tag.label} is used`} onClose={onClose} size="md" footer={
+        <>
+          <Button onClick={onClose}>Close</Button>
+          {actions}
+        </>
+      }>
       {error ? (
         <ErrorPanel title="Could not load where this tag is used" message={error} />
       ) : usage === null ? (
         <Spinner label="Loading" />
+      ) : groups.every((g) => usage[g.key].length === 0) && (!withChecklists || checklists?.total === 0) ? (
+        <p>No record carries this tag yet.</p>
       ) : (
         groups
           .filter((g) => usage[g.key].length > 0)

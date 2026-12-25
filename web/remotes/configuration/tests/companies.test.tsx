@@ -58,7 +58,7 @@ describe("Companies list", () => {
     expect(q.get("page")).toBe("1");
     expect(q.get("size")).toBe("20");
     expect(screen.getByRole("heading", { name: "Companies" })).toBeTruthy();
-    expect(screen.getByText("Showing 1 to 3 of 3")).toBeTruthy();
+    expect(screen.getByText("3 companies")).toBeTruthy();
   });
 
   it("search sends the text and goes back to page 1", async () => {
@@ -75,6 +75,7 @@ describe("Companies list", () => {
   it("code filter sends the exact code", async () => {
     const { platform, user } = setup();
     await screen.findByText("Company 01");
+    await user.click(screen.getByRole("button", { name: "More filters" }));
     await user.type(screen.getByRole("searchbox", { name: "Code" }), "C002{Enter}");
     await waitFor(() => expect(lastList(platform).get("code")).toBe("C002"));
     expect(await rowNames()).toEqual(["Company 02"]);
@@ -84,10 +85,10 @@ describe("Companies list", () => {
     const { platform, user } = setup();
     platform.companies.push(makeCompany(50, { name: "Old Company", status: 2 }));
     await screen.findByText("Company 01");
-    await user.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await waitFor(() => expect(lastList(platform).get("status")).toBe("2"));
     expect(await rowNames()).toEqual(["Old Company"]);
-    expect(screen.getByText("Archived")).toBeTruthy();
+    expect(screen.getByText("Archived", { selector: ".ga-status" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /Clear filters/ }));
     await waitFor(() => expect(lastList(platform).get("status")).toBe("1"));
   });
@@ -137,26 +138,29 @@ describe("Company actions by permission", () => {
   it("view only: no create, edit or archive buttons", async () => {
     setup({ actions: [ACTIONS.company.view] });
     await screen.findByText("Company 01");
-    expect(screen.queryByRole("button", { name: "New company" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add company" })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Edit / })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Archive / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Actions for / })).toBeNull();
   });
 
   it("each action appears only with its own permission", async () => {
     setup({ actions: [ACTIONS.company.view, ACTIONS.company.edit] });
     await screen.findByText("Company 01");
-    expect(screen.queryByRole("button", { name: "New company" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add company" })).toBeNull();
     expect(screen.getByRole("button", { name: "Edit Company 01" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Archive Company 01" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Actions for Company 01" })).toBeNull();
   });
 
   it("archived rows offer no archive button", async () => {
     const { platform, user } = setup();
     platform.companies.push(makeCompany(50, { name: "Old Company", status: 2 }));
     await screen.findByText("Company 01");
-    await user.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await screen.findByText("Old Company");
     expect(screen.queryByRole("button", { name: "Archive Old Company" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Actions for Old Company" })).toBeNull();
   });
 });
 
@@ -164,8 +168,8 @@ describe("Create company", () => {
   it("creates, says so and shows the new row", async () => {
     const { platform, user } = setup();
     await screen.findByText("Company 01");
-    await user.click(screen.getByRole("button", { name: "New company" }));
-    const dialog = screen.getByRole("dialog", { name: "New company" });
+    await user.click(screen.getByRole("button", { name: "Add company" }));
+    const dialog = screen.getByRole("dialog", { name: "Add company" });
     await user.type(within(dialog).getByRole("textbox", { name: /Name/ }), "  Alpha Kitchens ");
     await user.type(within(dialog).getByRole("textbox", { name: /Description/ }), "Central kitchen");
     await user.click(within(dialog).getByRole("button", { name: "Create company" }));
@@ -179,8 +183,8 @@ describe("Create company", () => {
   it("checks the form before sending", async () => {
     const { platform, user } = setup();
     await screen.findByText("Company 01");
-    await user.click(screen.getByRole("button", { name: "New company" }));
-    const dialog = screen.getByRole("dialog", { name: "New company" });
+    await user.click(screen.getByRole("button", { name: "Add company" }));
+    const dialog = screen.getByRole("dialog", { name: "Add company" });
     await user.type(within(dialog).getByRole("textbox", { name: /Code/ }), "bad code!");
     await user.click(within(dialog).getByRole("button", { name: "Create company" }));
     expect(within(dialog).getAllByText("Enter a name.")).toHaveLength(2); // summary and field
@@ -191,8 +195,8 @@ describe("Create company", () => {
   it("shows a duplicate code on the code field", async () => {
     const { user } = setup();
     await screen.findByText("Company 01");
-    await user.click(screen.getByRole("button", { name: "New company" }));
-    const dialog = screen.getByRole("dialog", { name: "New company" });
+    await user.click(screen.getByRole("button", { name: "Add company" }));
+    const dialog = screen.getByRole("dialog", { name: "Add company" });
     await user.type(within(dialog).getByRole("textbox", { name: /Name/ }), "Copy");
     await user.type(within(dialog).getByRole("textbox", { name: /Code/ }), "C001");
     await user.click(within(dialog).getByRole("button", { name: "Create company" }));
@@ -209,8 +213,8 @@ describe("Create company", () => {
       ]),
     );
     await screen.findByText("Company 01");
-    await user.click(screen.getByRole("button", { name: "New company" }));
-    const dialog = screen.getByRole("dialog", { name: "New company" });
+    await user.click(screen.getByRole("button", { name: "Add company" }));
+    const dialog = screen.getByRole("dialog", { name: "Add company" });
     await user.type(within(dialog).getByRole("textbox", { name: /Name/ }), "Anything");
     await user.click(within(dialog).getByRole("button", { name: "Create company" }));
     expect((await within(dialog).findAllByText("String should have at most 200 characters")).length).toBeGreaterThan(0);
@@ -222,6 +226,7 @@ describe("Edit company", () => {
   it("opens with the current values and saves changes", async () => {
     const { platform, user } = setup();
     await screen.findByText("Company 02");
+    await user.click(await screen.findByRole("button", { name: "Actions for Company 02" }));
     await user.click(screen.getByRole("button", { name: "Edit Company 02" }));
     const dialog = screen.getByRole("dialog", { name: "Edit company" });
     const name = within(dialog).getByRole("textbox", { name: /Name/ }) as HTMLInputElement;
@@ -242,6 +247,7 @@ describe("Edit company", () => {
     const { platform, user } = setup();
     platform.failNext("PUT", "/api/platform/companies/", () => problemResponse(403, "forbidden", "Forbidden"));
     await screen.findByText("Company 01");
+    await user.click(await screen.findByRole("button", { name: "Actions for Company 01" }));
     await user.click(screen.getByRole("button", { name: "Edit Company 01" }));
     const dialog = screen.getByRole("dialog", { name: "Edit company" });
     await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
@@ -253,6 +259,7 @@ describe("Archive company", () => {
   it("asks first; cancel sends nothing", async () => {
     const { platform, user } = setup();
     await screen.findByText("Company 01");
+    await user.click(await screen.findByRole("button", { name: "Actions for Company 01" }));
     await user.click(screen.getByRole("button", { name: "Archive Company 01" }));
     const confirm = screen.getByRole("dialog", { name: "Archive company?" });
     expect(within(confirm).getByText(/Company 01/)).toBeTruthy();
@@ -264,6 +271,7 @@ describe("Archive company", () => {
   it("archives on confirm and drops the row from the active list", async () => {
     const { platform, user } = setup();
     await screen.findByText("Company 01");
+    await user.click(await screen.findByRole("button", { name: "Actions for Company 01" }));
     await user.click(screen.getByRole("button", { name: "Archive Company 01" }));
     const confirm = screen.getByRole("dialog", { name: "Archive company?" });
     await user.click(within(confirm).getByRole("button", { name: "Archive" }));
@@ -279,6 +287,7 @@ describe("Archive company", () => {
     const { platform, user } = setup();
     platform.failNext("POST", "/api/platform/companies/", () => problemResponse(403, "out_of_scope", "Out of scope"));
     await screen.findByText("Company 01");
+    await user.click(await screen.findByRole("button", { name: "Actions for Company 01" }));
     await user.click(screen.getByRole("button", { name: "Archive Company 01" }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive" }));
     expect(await screen.findByText("This is outside the companies and locations you can access.")).toBeTruthy();

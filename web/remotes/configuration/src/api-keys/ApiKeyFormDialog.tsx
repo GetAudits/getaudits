@@ -98,7 +98,7 @@ export function ApiKeyFormDialog({ onClose, onSave }: Props) {
   return (
     <Dialog
       open
-      title="New API key"
+      title="Add API key"
       onClose={onClose}
       dismissDisabled={saving}
       size="md"

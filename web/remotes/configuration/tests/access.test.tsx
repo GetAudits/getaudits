@@ -38,11 +38,12 @@ describe("Roles", () => {
   it("lists roles with system roles marked and creates a role from sets", async () => {
     const { platform, user, container } = setup(<RolesPage />);
     const table = await screen.findByRole("table", { name: "Roles" });
-    expect((await within(table).findByText("Admin")).closest("tr")?.textContent).toContain("System");
+    expect((await within(table).findByText("Admin")).closest("tr")?.textContent).toContain("Built in");
     expect(screen.queryByRole("button", { name: "Edit Admin" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Actions for Admin" })).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
-    await user.click(screen.getByRole("button", { name: "New role" }));
-    const dialog = await screen.findByRole("dialog", { name: "New role" });
+    await user.click(screen.getByRole("button", { name: "Add role" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add role" });
     await user.type(within(dialog).getByLabelText(/Name/), "Night shift");
     await user.click(await within(dialog).findByLabelText(/Set 1/));
     await user.click(within(dialog).getByRole("button", { name: "Create role" }));
@@ -52,6 +53,7 @@ describe("Roles", () => {
 
   it("lists users who would lose the role on a tier change and applies it only when confirmed", async () => {
     const { platform, user } = setup(<RolesPage />);
+    await user.click(await screen.findByRole("button", { name: "Actions for Role 1" }));
     await user.click(await screen.findByRole("button", { name: "Edit Role 1" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Role 1" });
     platform.failNext("PUT", "/api/platform/roles/", () =>
@@ -75,8 +77,8 @@ describe("Permission set builder", () => {
   it("walks four steps, caps levels by licence and saves", async () => {
     const { platform, user } = setup(<PermissionsPage />);
     await screen.findByRole("table", { name: "Permission sets" });
-    await user.click(screen.getByRole("button", { name: "New permission set" }));
-    const dialog = await screen.findByRole("dialog", { name: "New permission set" });
+    await user.click(screen.getByRole("button", { name: "Add permission set" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add permission set" });
     expect(within(dialog).getByText("Details").closest("li")?.getAttribute("aria-current")).toBe("step");
     await user.type(within(dialog).getByLabelText(/Name/), "Site viewers");
     await user.selectOptions(within(dialog).getByLabelText(/Licence/), "GUEST");
@@ -121,8 +123,8 @@ describe("Permission set builder", () => {
       "feat:users": ["user:portal:view"],
     });
     await screen.findByRole("table", { name: "Permission sets" });
-    await user.click(screen.getByRole("button", { name: "New permission set" }));
-    const dialog = await screen.findByRole("dialog", { name: "New permission set" });
+    await user.click(screen.getByRole("button", { name: "Add permission set" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add permission set" });
     await user.type(within(dialog).getByLabelText(/Name/), "X");
     await user.selectOptions(within(dialog).getByLabelText(/Licence/), "FULL");
     await user.click(within(dialog).getByRole("button", { name: "Next" }));
@@ -138,8 +140,8 @@ describe("Permission set builder", () => {
 
   async function toFeatureAccess(user: ReturnType<typeof userEvent.setup>, tier: string) {
     await screen.findByRole("table", { name: "Permission sets" });
-    await user.click(screen.getByRole("button", { name: "New permission set" }));
-    const dialog = await screen.findByRole("dialog", { name: "New permission set" });
+    await user.click(screen.getByRole("button", { name: "Add permission set" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add permission set" });
     await user.type(within(dialog).getByLabelText(/Name/), "Shift leads");
     await user.selectOptions(within(dialog).getByLabelText(/Licence/), tier);
     await user.click(within(dialog).getByRole("button", { name: "Next" }));
@@ -198,8 +200,8 @@ describe("Permission set builder", () => {
   it("shows the server's ceiling refusal", async () => {
     const { platform, user } = setup(<PermissionsPage />);
     await screen.findByRole("table", { name: "Permission sets" });
-    await user.click(screen.getByRole("button", { name: "New permission set" }));
-    const dialog = await screen.findByRole("dialog", { name: "New permission set" });
+    await user.click(screen.getByRole("button", { name: "Add permission set" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add permission set" });
     await user.type(within(dialog).getByLabelText(/Name/), "Too much");
     await user.selectOptions(within(dialog).getByLabelText(/Licence/), "FULL");
     for (let i = 0; i < 3; i++) await user.click(within(dialog).getByRole("button", { name: "Next" }));
@@ -220,6 +222,7 @@ describe("Preview access", () => {
     Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     const { user } = setup(<PermissionsPage />);
+    await user.click(await screen.findByRole("button", { name: "Actions for Set 1" }));
     await user.click(await screen.findByRole("button", { name: "Preview Set 1" }));
     const dialog = await screen.findByRole("dialog", { name: "Preview access" });
     expect(await within(dialog).findByText("Outside your access")).toBeTruthy();

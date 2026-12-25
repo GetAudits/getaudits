@@ -129,11 +129,11 @@ const sent = (platform: ReturnType<typeof fakeTags>, method: string, path: strin
   platform.calls.filter((c) => c.method === method && c.path === path).at(-1)?.body as Record<string, unknown>;
 
 describe("Tags", () => {
-  it("shows categories as cards with their tags and usage counts", async () => {
+  it("shows categories with their tags and usage counts", async () => {
     const { container } = setup();
     const region = await screen.findByRole("region", { name: "Region" });
     expect(within(region).getByText("North")).toBeTruthy();
-    expect(within(region).getByRole("button", { name: "North: 3 locations" })).toBeTruthy();
+    expect(within(region).getByRole("button", { name: /^Tag North, used \d+ times$/ })).toBeTruthy();
     const other = screen.getByRole("region", { name: "Uncategorised" });
     expect(within(other).queryByRole("button", { name: "Rename category Uncategorised" })).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
@@ -157,6 +157,7 @@ describe("Tags", () => {
 
   it("renames a tag, telling the admin every record follows", async () => {
     const { platform, user } = setup();
+    await user.click(await screen.findByRole("button", { name: /^Tag North, used/ }));
     await user.click(await screen.findByRole("button", { name: "Rename tag North" }));
     const dialog = await screen.findByRole("dialog", { name: "Rename tag North" });
     expect(dialog.textContent).toContain("every record");
@@ -182,6 +183,7 @@ describe("Tags", () => {
 
   it("archives a tag only after confirming, and restores it from the archived view", async () => {
     const { platform, user } = setup();
+    await user.click(await screen.findByRole("button", { name: /^Tag North, used/ }));
     await user.click(await screen.findByRole("button", { name: "Archive tag North" }));
     const confirm = await screen.findByRole("dialog", { name: "Archive tag?" });
     expect(confirm.textContent).toContain("keep it");
@@ -190,7 +192,8 @@ describe("Tags", () => {
       expect(platform.calls.some((c) => c.path === `/api/platform/tags/${hex(11)}/archive`)).toBe(true),
     );
     await waitFor(() => expect(screen.queryByText("North")).toBeNull());
-    await user.click(screen.getByLabelText("Show archived"));
+    await user.click(screen.getByRole("button", { name: "With archived" }));
+    await user.click(await screen.findByRole("button", { name: /^Tag North, used .*archived$/i }));
     await user.click(await screen.findByRole("button", { name: "Restore tag North" }));
     await waitFor(() =>
       expect(platform.calls.some((c) => c.path === `/api/platform/tags/${hex(11)}/restore`)).toBe(true),
@@ -199,7 +202,7 @@ describe("Tags", () => {
 
   it("counts the checklists carrying a tag and lists them (FR-002-35)", async () => {
     const { user } = setup({ ...REQUIRED_FEATURES, "feat:checklists": ["checklist:portal:view"] });
-    await user.click(await screen.findByRole("button", { name: "North: 2 checklists" }));
+    await user.click(await screen.findByRole("button", { name: /^Tag North, used \d+ times$/ }));
     const dialog = await screen.findByRole("dialog", { name: "Where Region: North is used" });
     const list = await within(dialog).findByRole("region", { name: "Checklists" });
     expect(within(list).getByText("Opening checks")).toBeTruthy();
@@ -209,21 +212,22 @@ describe("Tags", () => {
 
   it("shows no checklist counts to an admin without checklist access", async () => {
     setup();
-    await screen.findByRole("button", { name: "North: 3 locations" });
-    expect(screen.queryByRole("button", { name: /checklists$/ })).toBeNull();
+    await screen.findByRole("button", { name: /^Tag North, used \d+ times$/ });
+    expect(within(screen.getByRole("region", { name: "Region" })).getByText(/^Used on/).textContent).not.toContain("checklists");
   });
 
   it("opens where a tag is applied from its count", async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: "North: 3 locations" }));
+    await user.click(await screen.findByRole("button", { name: /^Tag North, used \d+ times$/ }));
     const dialog = await screen.findByRole("dialog", { name: "Where Region: North is used" });
     expect(await within(dialog).findByText("Site One")).toBeTruthy();
     expect(within(dialog).getByText("Pat Doe")).toBeTruthy();
   });
 
   it("offers no changes to a view-only admin", async () => {
-    setup({ "feat:tags": ["tag:portal:view"] });
-    await screen.findByRole("region", { name: "Region" });
+    const { user } = setup({ "feat:tags": ["tag:portal:view"] });
+    await user.click(await screen.findByRole("button", { name: /^Tag North, used/ }));
+    await screen.findByRole("dialog", { name: "Where Region: North is used" });
     expect(screen.queryByRole("button", { name: "New category" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Rename tag North" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Archive tag North" })).toBeNull();

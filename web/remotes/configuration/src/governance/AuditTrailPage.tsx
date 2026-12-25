@@ -32,9 +32,17 @@ import {
 
 const COLUMNS: Column<TrailEntry>[] = [
   {
-    key: "at",
-    header: "When",
-    render: (e) => <DateTimeText value={e.at} timeZone={VIEWER_ZONE} />,
+    key: "action",
+    header: "Change",
+    render: (e) => (
+      <>
+        {words(e.action)}
+        <span className="ga-sub">
+          {words(e.recordType)}
+          {e.reference ? `: ${e.reference}` : ""}
+        </span>
+      </>
+    ),
   },
   {
     key: "user",
@@ -43,20 +51,15 @@ const COLUMNS: Column<TrailEntry>[] = [
   },
   { key: "module", header: "Module", render: (e) => words(e.module) },
   {
-    key: "record",
-    header: "Record",
-    render: (e) => (
-      <>
-        {words(e.recordType)}
-        {e.reference ? `: ${e.reference}` : ""}
-      </>
-    ),
-  },
-  { key: "action", header: "Action", render: (e) => words(e.action) },
-  {
     key: "fields",
     header: "Fields changed",
     render: (e) => (e.summary.length ? e.summary.map(words).join(", ") : "None recorded"),
+  },
+  {
+    key: "at",
+    header: "When",
+    nowrap: true,
+    render: (e) => <DateTimeText value={e.at} timeZone={VIEWER_ZONE} />,
   },
 ];
 
@@ -134,7 +137,7 @@ export function AuditTrailPage() {
     <>
       <PageHeader
         title="Audit trail"
-        description="Every change people make across GetAudits, newest first. Nothing here can be changed or removed."
+        description="Every change, in every module, newest first. It cannot be edited."
         actions={
           <Button
             variant="secondary"
@@ -175,6 +178,43 @@ export function AuditTrailPage() {
               label="Audit trail filters"
               activeCount={activeCount}
               onClear={() => setFilters({})}
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "change" : "changes"}`}
+              moreCount={[filters.recordType, filters.fromDay, filters.toDay].filter(Boolean).length}
+              search={
+                  <TextField
+                    label="Search records"
+                    type="search"
+                    placeholder="Name, code or report number"
+                    value={filters.reference ?? ""}
+                    maxLength={100}
+                    onChange={(e) => set({ reference: e.target.value })}
+                  />
+              }
+              more={
+                <>
+                  <FilterSelect
+                    label="Record type"
+                    placeholder="Any record"
+                    value={filters.recordType ?? ""}
+                    options={choices(facets.recordTypes)}
+                    onChange={(e) => set({ recordType: e.target.value || undefined })}
+                  />
+                  <TextField
+                    label="From"
+                    type="date"
+                    value={filters.fromDay ?? ""}
+                    onChange={(e) => set({ fromDay: e.target.value || undefined })}
+                  />
+                  <TextField
+                    label="To"
+                    type="date"
+                    value={filters.toDay ?? ""}
+                    error={rangeBackwards ? "The end date is before the start date." : undefined}
+                    onChange={(e) => set({ toDay: e.target.value || undefined })}
+                  />
+                </>
+              }
             >
               <FilterSelect
                 label="Who"
@@ -191,38 +231,11 @@ export function AuditTrailPage() {
                 onChange={(e) => set({ module: e.target.value || undefined })}
               />
               <FilterSelect
-                label="Record type"
-                placeholder="Any record"
-                value={filters.recordType ?? ""}
-                options={choices(facets.recordTypes)}
-                onChange={(e) => set({ recordType: e.target.value || undefined })}
-              />
-              <FilterSelect
-                label="Action"
-                placeholder="Any action"
+                label="Change"
+                placeholder="Any change"
                 value={filters.action ?? ""}
                 options={choices(facets.actions)}
                 onChange={(e) => set({ action: e.target.value || undefined })}
-              />
-              <TextField
-                label="Record"
-                hint="Part of a name, code or report number"
-                value={filters.reference ?? ""}
-                maxLength={100}
-                onChange={(e) => set({ reference: e.target.value })}
-              />
-              <TextField
-                label="From"
-                type="date"
-                value={filters.fromDay ?? ""}
-                onChange={(e) => set({ fromDay: e.target.value || undefined })}
-              />
-              <TextField
-                label="To"
-                type="date"
-                value={filters.toDay ?? ""}
-                error={rangeBackwards ? "The end date is before the start date." : undefined}
-                onChange={(e) => set({ toDay: e.target.value || undefined })}
               />
             </FilterBar>
           }

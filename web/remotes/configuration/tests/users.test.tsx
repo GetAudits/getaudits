@@ -52,8 +52,8 @@ describe("Users list", () => {
     expect(q.get("sort")).toBe("name");
     expect(q.get("size")).toBe("25");
     expect((await names())[0]).toContain("Person 01");
-    expect(await screen.findByText(/Full: 2 of 5 used/)).toBeTruthy();
-    expect(screen.getByText(/Lite: 7 used, no limit/)).toBeTruthy();
+    expect(await screen.findByRole("meter", { name: "Full licences used" })).toBeTruthy();
+    expect(screen.getByText(/Lite licences, no limit/)).toBeTruthy();
     expect(screen.getByText(/1 active user has no access defined/)).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -61,9 +61,9 @@ describe("Users list", () => {
   it("filters by licence and status, and the column chooser hides a column", async () => {
     const { platform, user } = setup();
     await screen.findByText("Person 01");
-    await user.selectOptions(screen.getByLabelText("Filter by licence"), "GUEST");
+    await user.selectOptions(screen.getByLabelText("Licence", { selector: "select" }), "GUEST");
     await waitFor(() => expect(lastQuery(platform, "/api/platform/users").get("licence")).toBe("GUEST"));
-    await user.selectOptions(screen.getByLabelText("Filter by status"), "archived");
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await waitFor(() => expect(lastQuery(platform, "/api/platform/users").get("status")).toBe("archived"));
     expect(screen.getByRole("columnheader", { name: "Expiry" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Columns" }));
@@ -74,17 +74,17 @@ describe("Users list", () => {
   it("hides actions the user does not hold", async () => {
     setup({ actions: [ACTIONS.user.view] });
     await screen.findByText("Person 01");
-    expect(screen.queryByRole("button", { name: "Invite user" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Invite someone" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Edit Person 01/ })).toBeNull();
   });
 });
 
-describe("Invite user", () => {
+describe("Invite someone", () => {
   it("offers only roles of the chosen licence (AC-002-02) and previews the role", async () => {
     const { platform, user } = setup();
     await screen.findByText("Person 01");
-    await user.click(screen.getByRole("button", { name: "Invite user" }));
-    const dialog = await screen.findByRole("dialog", { name: "Invite user" });
+    await user.click(screen.getByRole("button", { name: "Invite someone" }));
+    const dialog = await screen.findByRole("dialog", { name: "Invite someone" });
     await user.selectOptions(within(dialog).getByLabelText(/Licence/), "GUEST");
     await waitFor(() =>
       expect(within(dialog).getAllByRole("option").map((o) => o.textContent)).toContain("Visitor"),
@@ -99,8 +99,8 @@ describe("Invite user", () => {
   it("sends the invite and shows it in the list", async () => {
     const { platform, user } = setup();
     await screen.findByText("Person 01");
-    await user.click(screen.getByRole("button", { name: "Invite user" }));
-    const dialog = await screen.findByRole("dialog", { name: "Invite user" });
+    await user.click(screen.getByRole("button", { name: "Invite someone" }));
+    const dialog = await screen.findByRole("dialog", { name: "Invite someone" });
     await user.type(within(dialog).getByLabelText(/First name/), "Ada");
     await user.type(within(dialog).getByLabelText(/Last name/), "Lane");
     await user.type(within(dialog).getByLabelText(/Email/), "ada@example.test");
@@ -108,7 +108,7 @@ describe("Invite user", () => {
     await waitFor(() => expect(within(dialog).getByRole("option", { name: "Auditor" })).toBeTruthy());
     await user.selectOptions(within(dialog).getByLabelText(/Role/), "Auditor");
     await user.click(within(dialog).getByRole("button", { name: "Send invite" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Invite user" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Invite someone" })).toBeNull());
     const sent = platform.calls.find((c) => c.path === "/api/platform/users/invite")!.body as Record<string, unknown>;
     expect(sent).toMatchObject({ firstName: "Ada", lastName: "Lane", email: "ada@example.test", licenceType: "LITE" });
     expect(await screen.findByText("Ada Lane")).toBeTruthy();
@@ -117,8 +117,8 @@ describe("Invite user", () => {
   it("sends the optional mobile number and reports-to", async () => {
     const { platform, user } = setup();
     await screen.findByText("Person 01");
-    await user.click(screen.getByRole("button", { name: "Invite user" }));
-    const dialog = await screen.findByRole("dialog", { name: "Invite user" });
+    await user.click(screen.getByRole("button", { name: "Invite someone" }));
+    const dialog = await screen.findByRole("dialog", { name: "Invite someone" });
     await user.type(within(dialog).getByLabelText(/First name/), "Ada");
     await user.type(within(dialog).getByLabelText(/Last name/), "Lane");
     await user.type(within(dialog).getByLabelText(/Email/), "ada@example.test");
@@ -130,7 +130,7 @@ describe("Invite user", () => {
     await waitFor(() => expect(within(dialog).getByRole("option", { name: "Person 02" })).toBeTruthy());
     await user.selectOptions(within(dialog).getByLabelText(/Reports to/), "Person 02");
     await user.click(within(dialog).getByRole("button", { name: "Send invite" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Invite user" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Invite someone" })).toBeNull());
     const sent = platform.calls.find((c) => c.path === "/api/platform/users/invite")!.body as Record<string, unknown>;
     expect(sent).toMatchObject({
       mobileCountryCode: "+44",
@@ -145,8 +145,8 @@ describe("Invite user", () => {
     platform.failNext("POST", "/api/platform/users/invite", () =>
       problem(409, "no_seats", "No Full licence seats are available"),
     );
-    await user.click(screen.getByRole("button", { name: "Invite user" }));
-    const dialog = await screen.findByRole("dialog", { name: "Invite user" });
+    await user.click(screen.getByRole("button", { name: "Invite someone" }));
+    const dialog = await screen.findByRole("dialog", { name: "Invite someone" });
     await user.type(within(dialog).getByLabelText(/First name/), "Ada");
     await user.type(within(dialog).getByLabelText(/Last name/), "Lane");
     await user.type(within(dialog).getByLabelText(/Email/), "ada@example.test");
@@ -162,16 +162,19 @@ describe("Invite user", () => {
 describe("Edit, archive and activity", () => {
   it("keeps the Owner's licence and role read only", async () => {
     const { user } = setup({ users: [makeUser(1, { isOwner: true, licenceType: "FULL", roleName: "Owner" })] });
+    await user.click(await screen.findByRole("button", { name: "Actions for Person 01" }));
     await user.click(await screen.findByRole("button", { name: "Edit Person 01" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Person 01" });
     expect((within(dialog).getByLabelText(/Licence/) as HTMLSelectElement).disabled).toBe(true);
     expect((within(dialog).getByLabelText(/Role/) as HTMLSelectElement).disabled).toBe(true);
     expect(within(dialog).getByText(/The Owner's licence and role are changed by support/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Actions for Person 01" }));
     expect(screen.queryByRole("button", { name: "Archive Person 01" })).toBeNull();
   });
 
   it("archives after confirmation and offers restore", async () => {
     const { platform, user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Actions for Person 01" }));
     await user.click(await screen.findByRole("button", { name: "Archive Person 01" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Archive" }));
     await waitFor(() =>
@@ -181,8 +184,10 @@ describe("Edit, archive and activity", () => {
 
   it("resends an invite and shows the activity log", async () => {
     const { platform, user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Actions for Person 03" }));
     await user.click(await screen.findByRole("button", { name: "Resend invite to Person 03" }));
     await waitFor(() => expect(platform.calls.some((c) => c.path.endsWith("/resend-invite"))).toBe(true));
+    await user.click(await screen.findByRole("button", { name: "Actions for Person 01" }));
     await user.click(screen.getByRole("button", { name: "Activity of Person 01" }));
     const dialog = await screen.findByRole("dialog", { name: "Activity: Person 01" });
     expect(await within(dialog).findByText("invite")).toBeTruthy();

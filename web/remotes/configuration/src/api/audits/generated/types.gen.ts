@@ -473,6 +473,10 @@ export type AuditRow = {
      */
     locationName: string;
     /**
+     * Marks
+     */
+    marks?: string | null;
+    /**
      * Maxscore
      */
     maxScore: number;
@@ -676,6 +680,10 @@ export type GroupRunAudit = {
      * Id
      */
     id: string;
+    /**
+     * Marks
+     */
+    marks?: string | null;
     /**
      * Percentage
      */

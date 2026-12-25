@@ -184,6 +184,7 @@ describe("Audit trail page", () => {
     const { user, platform } = setup(AuditTrailPage);
     await screen.findByRole("table", { name: "Audit trail" });
     const before = platform.calls.filter((c) => c.path === "/api/platform/audit-trail").length;
+    await user.click(screen.getByRole("button", { name: "More filters" }));
     await user.type(screen.getByLabelText("From"), "2027-01-07");
     await user.type(screen.getByLabelText("To"), "2027-01-06");
     expect(await screen.findByText("The end date is before the start date.")).toBeTruthy();
@@ -201,7 +202,7 @@ describe("Audit trail page", () => {
     Object.defineProperty(URL, "revokeObjectURL", { value: vi.fn(), configurable: true });
     const { user, platform } = setup(AuditTrailPage);
     await screen.findByRole("table", { name: "Audit trail" });
-    await user.type(screen.getByLabelText("Record"), "ACT");
+    await user.type(screen.getByLabelText("Search records"), "ACT");
     await user.click(screen.getByRole("button", { name: "Export CSV" }));
     await waitFor(() => expect(platform.calls.some((c) => c.path === "/api/platform/audit-trail/csv")).toBe(true));
     const csv = platform.calls.find((c) => c.path === "/api/platform/audit-trail/csv")!;
