@@ -5,11 +5,11 @@ As a server:
         --key-secret ... --webhook-url http://127.0.0.1:8702/api/platform/billing/webhook \
         --webhook-secret ...
 
-It answers the calls the platform makes (research R13): create, update and cancel a
-subscription, and list its invoices, with HTTP basic auth. A created subscription's `short_url`
-is this server's own checkout page; pressing Pay there activates the subscription and sends
-`subscription.activated` and `subscription.charged`, signed like Razorpay signs them (hex HMAC
-SHA-256 of the raw body). An update sends `subscription.updated`; a cancel sends
+It answers the calls the platform makes (research R13): create, update and cancel a subscription,
+list its invoices, and make and list plans (022), with HTTP basic auth. A created subscription's
+`short_url` is this server's own checkout page; pressing Pay there activates the subscription and
+sends `subscription.activated` and `subscription.charged`, signed like Razorpay signs them (hex
+HMAC SHA-256 of the raw body). An update sends `subscription.updated`; a cancel sends
 `subscription.cancelled`. Binds to 127.0.0.1 only; state lives in memory.
 """
 
@@ -58,6 +58,7 @@ class FakeRazorpay:
         self.prices = dict(prices or {})
         self.subscriptions: dict[str, dict[str, Any]] = {}
         self.invoices: list[dict[str, Any]] = []
+        self.plans: list[dict[str, Any]] = []
         self.sent: list[dict[str, Any]] = []
         self._lock = threading.Lock()
 
@@ -85,6 +86,27 @@ class FakeRazorpay:
         with self._lock:
             self.subscriptions[sub_id] = sub
         return dict(sub)
+
+    def create_plan(self, body: dict[str, Any]) -> dict[str, Any]:
+        item = body.get("item") or {}
+        if body.get("period") not in ("monthly", "yearly") or not item.get("name"):
+            raise ValueError("period and item.name are required")
+        plan = {
+            "id": f"plan_{secrets.token_hex(7)}",
+            "entity": "plan",
+            "period": body["period"],
+            "interval": int(body.get("interval") or 1),
+            "item": dict(item),
+            "notes": dict(body.get("notes") or {}),
+        }
+        with self._lock:
+            self.plans.append(plan)
+        return dict(plan)
+
+    def list_plans(self, count: int, skip: int) -> dict[str, Any]:
+        with self._lock:
+            items = [dict(p) for p in self.plans[::-1][skip : skip + count]]
+        return {"entity": "collection", "count": len(items), "items": items}
 
     def update(self, sub_id: str, body: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -239,6 +261,12 @@ def make_handler(fake: FakeRazorpay) -> type[BaseHTTPRequestHandler]:
                     self._json(200, fake.update(parts[1], self._body()))
                 elif method == "POST" and len(parts) == 3 and parts[2] == "cancel":
                     self._json(200, fake.cancel(parts[1]))
+                elif method == "POST" and parts == ["plans"]:
+                    self._json(200, fake.create_plan(self._body()))
+                elif method == "GET" and parts == ["plans"]:
+                    query = urllib.parse.parse_qs(url.query)
+                    count = int((query.get("count") or ["10"])[0])
+                    self._json(200, fake.list_plans(count, int((query.get("skip") or ["0"])[0])))
                 elif method == "GET" and parts == ["invoices"]:
                     query = urllib.parse.parse_qs(url.query)
                     self._json(200, fake.list_invoices((query.get("subscription_id") or [""])[0]))
