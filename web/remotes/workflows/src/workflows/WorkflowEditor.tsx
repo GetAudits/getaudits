@@ -2,7 +2,7 @@ import { useHost } from "@getaudits/host-contract";
 import { AddHere } from "@getaudits/ui-parts/add-here";
 import { useGrowingPicks } from "../shared/useGrowingPicks";
 import { Button, Checkbox, ErrorPanel, FormErrors, PageHeader, SelectField, SettingsSection, Spinner, TagField, TextField, useToast, type FormError } from "@getaudits/ui-kit";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useWorkflowsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -15,6 +15,9 @@ import type { WorkflowOut } from "../api/generated/workflows/types.gen";
 import { PickList } from "@getaudits/ui-parts/pick-list";
 import { asOptions, usePicks, type Picks } from "../shared/picks";
 import { bodyOf, draftOf, emptyLevel, MAX_DUE_HOURS, MAX_LEVELS, newDraft, problemsOf, type Kind, type LevelDraft, type Problems, type WorkflowDraft } from "./model";
+
+/** Loaded when the map is opened: the form does not need it. */
+const WorkflowMap = lazy(() => import("./WorkflowMap"));
 
 export type WorkflowEditorProps = { root: string; workflowId?: string; kind?: Kind };
 
@@ -98,6 +101,9 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
   const [problems, setProblems] = useState<Problems>({});
   const [topError, setTopError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [view, setView] = useState<"form" | "map">("form");
+  // The box open on the map: "start", "level-N", "approved" or "rejected".
+  const [step, setStep] = useState("level-1");
 
   function setLevel(i: number, next: LevelDraft) {
     setD({ ...d, levels: d.levels.map((l, j) => (j === i ? next : l)) });
@@ -113,7 +119,13 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
     const found = problemsOf(d);
     setProblems(found);
     setTopError(null);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) {
+      // On the map only one box is open, so the first one with a problem opens.
+      const n = d.levels.findIndex((_, i) => found[`level-${i + 1}`] || found[`due-${i + 1}`]);
+      if (found.scoreBelow) setStep("start");
+      else if (n >= 0) setStep(`level-${n + 1}`);
+      return;
+    }
     setSaving(true);
     try {
       const body = bodyOf(d, existing?.version);
@@ -144,32 +156,7 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
   ].filter((e): e is FormError => e !== null);
 
   const audit = d.kind === "audit";
-  return (
-    <section className="ga-workflows ga-workflows-editor">
-      <PageHeader
-        title={existing ? `Change ${existing.name}` : audit ? "Add audit workflow" : "Add action workflow"}
-        description={
-          existing
-            ? "Changes apply to submissions from now on. Approvals already running keep the chain they started with."
-            : audit
-              ? "Holds a submitted audit until its approvers sign it off."
-              : "Holds an action submitted for review until its approvers sign it off."
-        }
-        actions={<Link data-back to={root}>Back to workflows</Link>}
-      />
-      <form
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <FormErrors errors={errors} />
-        <SettingsSection title="Workflow">
-        <TextField id="workflow-name" label="Name" required value={d.name} error={problems.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
-
-        </SettingsSection>
-
+  const appliesTo = (
         <SettingsSection title="Applies to" help="Choose nothing in a list to apply to all of them.">
         <PickList
           legend="Companies"
@@ -233,7 +220,8 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
         <PickList legend="Submitted by people in roles" options={asOptions(picks.roles)} value={d.submitterRoleIds} onChange={(submitterRoleIds) => setD({ ...d, submitterRoleIds })} emptyText="No roles." />
 
         </SettingsSection>
-
+  );
+  const conditions = (
         <SettingsSection title="Conditions" help="Every condition you set must hold. With none set, every submission in scope needs approval.">
         {audit ? (
           <>
@@ -256,30 +244,109 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
         )}
 
         </SettingsSection>
+  );
+  const levelFields = (i: number) => (
+    <LevelFields
+      key={i}
+      n={i + 1}
+      count={d.levels.length}
+      level={d.levels[i]!}
+      picks={picks}
+      problems={problems}
+      onChange={(next) => setLevel(i, next)}
+      onRemove={() => {
+        setD({ ...d, levels: d.levels.filter((_, j) => j !== i) });
+        setStep(`level-${Math.max(1, i)}`);
+      }}
+      onMove={(by) => {
+        moveLevel(i, by);
+        setStep(`level-${i + 1 + by}`);
+      }}
+    />
+  );
+  const levelsProblem = problems.levels ? (
+    <p className="ga-field__error" role="alert">
+      {problems.levels}
+    </p>
+  ) : null;
+  const addLevel = (
+    <Button
+      disabled={d.levels.length >= MAX_LEVELS}
+      onClick={() => {
+        setD({ ...d, levels: [...d.levels, emptyLevel()] });
+        setStep(`level-${d.levels.length + 1}`);
+      }}
+    >
+      Add level
+    </Button>
+  );
 
-        <SettingsSection title="Approval levels" help="Levels run in order. Nobody approves their own submission.">
-        {d.levels.map((level, i) => (
-          <LevelFields
-            key={i}
-            n={i + 1}
-            count={d.levels.length}
-            level={level}
-            picks={picks}
-            problems={problems}
-            onChange={(next) => setLevel(i, next)}
-            onRemove={() => setD({ ...d, levels: d.levels.filter((_, j) => j !== i) })}
-            onMove={(by) => moveLevel(i, by)}
-          />
+  return (
+    <section className="ga-workflows ga-workflows-editor">
+      <PageHeader
+        title={existing ? `Change ${existing.name}` : audit ? "Add audit workflow" : "Add action workflow"}
+        description={
+          existing
+            ? "Changes apply to submissions from now on. Approvals already running keep the chain they started with."
+            : audit
+              ? "Holds a submitted audit until its approvers sign it off."
+              : "Holds an action submitted for review until its approvers sign it off."
+        }
+        actions={<Link data-back to={root}>Back to workflows</Link>}
+      />
+      <div className="ga-switch ga-workflows-view" role="group" aria-label="Show as">
+        {(["form", "map"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)}>
+            {v === "form" ? "Form" : "Map"}
+          </button>
         ))}
-        {problems.levels ? (
-          <p className="ga-field__error" role="alert">
-            {problems.levels}
-          </p>
-        ) : null}
-        <Button disabled={d.levels.length >= MAX_LEVELS} onClick={() => setD({ ...d, levels: [...d.levels, emptyLevel()] })}>
-          Add level
-        </Button>
+      </div>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <FormErrors errors={errors} />
+        <SettingsSection title="Workflow">
+        <TextField id="workflow-name" label="Name" required value={d.name} error={problems.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
+
         </SettingsSection>
+
+        {view === "form" ? (
+          <>
+            {appliesTo}
+            {conditions}
+            <SettingsSection title="Approval levels" help="Levels run in order. Nobody approves their own submission.">
+              {d.levels.map((_, i) => levelFields(i))}
+              {levelsProblem}
+              {addLevel}
+            </SettingsSection>
+          </>
+        ) : (
+          <Suspense fallback={<Spinner label="Loading the map" />}>
+            <WorkflowMap
+              draft={d}
+              picks={picks}
+              problems={problems}
+              selected={step}
+              onSelect={setStep}
+              add={addLevel}
+              problem={levelsProblem}
+              details={
+                step === "start" ? (
+                  <>
+                    {appliesTo}
+                    {conditions}
+                  </>
+                ) : step.startsWith("level-") ? (
+                  levelFields(Number(step.slice(6)) - 1)
+                ) : null
+              }
+            />
+          </Suspense>
+        )}
         <div className="ga-save-bar">
           <Button type="submit" variant="primary" loading={saving}>
             Save workflow
