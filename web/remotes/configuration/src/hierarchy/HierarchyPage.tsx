@@ -178,7 +178,7 @@ export function HierarchyPage() {
                   defaultExpanded={text ? (nodes ?? []).map((n) => n.id) : undefined}
                 />
               ) : (
-                <EmptyState title="No places match the search" />
+                <EmptyState title={text ? "No places match the search" : "No places yet"} />
               )}
               {selected ? (
                 <section className="ga-hierarchy__panel" aria-label={selected.name}>

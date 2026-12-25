@@ -73,6 +73,31 @@ describe("email templates", () => {
     expect((screen.getByLabelText(/^Name/) as HTMLInputElement).value).toBe("Template 3");
   });
 
+  it("keeps the form and the keyboard's place after saving", async () => {
+    const { fake, user } = setup(<App />, { path: "/notifications/templates", templates: [template(2)] });
+    await user.type(await screen.findByLabelText(/^Name/), " new");
+    const save = screen.getByRole("button", { name: "Save" });
+    await user.click(save);
+    expect(await screen.findByRole("form", { name: "Template 2 new" })).toBeTruthy();
+    await waitFor(() => expect(fake.called("GET", "/api/notifications/templates")).toHaveLength(2));
+    await screen.findByRole("button", { name: "Template 2 new", current: true });
+    expect(document.activeElement).toBe(save);
+  });
+
+  it("opens a template added while looking at the archived ones", async () => {
+    const { user } = setup(<App />, { path: "/notifications/templates", templates: [template(2), template(3, { archived: true })] });
+    await screen.findByRole("form", { name: "Template 2" });
+    await user.click(screen.getByRole("button", { name: "Archived" }));
+    await screen.findByRole("form", { name: "Template 3" });
+    await user.click(screen.getByRole("button", { name: "Add template" }));
+    await user.type(screen.getByLabelText(/^Name/), "Weekly");
+    await user.type(screen.getByLabelText(/^Subject/), "Audit");
+    await user.type(screen.getByLabelText(/^Message/), "Hello");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("form", { name: "Weekly" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Active templates" })).toBeTruthy();
+  });
+
   it("lets a viewer read a template and change nothing", async () => {
     setup(<App />, { path: "/notifications/templates", templates: [template(2)], features: { "feat:notifications_admin": [SETTINGS.view] } });
     expect(((await screen.findByLabelText(/^Name/)) as HTMLInputElement).disabled).toBe(true);

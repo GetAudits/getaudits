@@ -138,6 +138,8 @@ function TemplateEditor({ template, canSave, canArchive, onDirty, onSaved, onMov
         ? await unwrap(editTemplateApiNotificationsTemplatesTemplateIdPut({ client, path: { template_id: template.id }, body: { ...body, version: template.version } }))
         : await unwrap(createTemplateApiNotificationsTemplatesPost({ client, body }));
       toast.show({ tone: "success", message: `${body.name} ${template ? "saved" : "added"}` });
+      // The form stays open on the saved words, so the keyboard's place is kept.
+      setDraft(draftOf(saved));
       onDirty(false);
       onSaved(saved);
     } catch (err) {
@@ -319,13 +321,19 @@ export function TemplatesPage() {
             ))}
           </ul>
           <TemplateEditor
-            key={open ? `${open.id}-${open.version}` : "new"}
+            key={open ? open.id : "new"}
             template={open}
             canSave={open ? canEdit : canCreate}
             canArchive={canArchive}
             onDirty={setDirty}
             onSaved={(saved) => {
               setOpenId(saved.id);
+              // Shown at once; the reload then puts the list in the service's order.
+              setRows((was) => {
+                const now = archived ? [] : (was ?? []);
+                return now.some((t) => t.id === saved.id) ? now.map((t) => (t.id === saved.id ? saved : t)) : [...now, saved];
+              });
+              setArchived(false);
               setAttempt((n) => n + 1);
             }}
             onMove={() => setMoving(open)}
