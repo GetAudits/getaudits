@@ -79,8 +79,9 @@ resource "aws_kms_key" "access_grant" {
 }
 
 module "platform" {
-  source  = "../modules/service"
-  service = "platform"
+  source          = "../modules/service"
+  alert_topic_arn = aws_sns_topic.alerts.arn
+  service         = "platform"
   # Public API v1 (011, 013 T6): the public app and the key authorizer that signs access grants.
   http_functions = {
     public = { module = "public_main", environment = {
@@ -139,6 +140,7 @@ module "platform" {
 
 module "forms" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "forms"
   image_uri                  = local.image["forms"]
   master_password            = random_password.database.result
@@ -164,8 +166,9 @@ module "forms" {
 }
 
 module "schedules" {
-  source  = "../modules/service"
-  service = "schedules"
+  source          = "../modules/service"
+  alert_topic_arn = aws_sns_topic.alerts.arn
+  service         = "schedules"
   http_functions = { public = { module = "public_main", environment = merge(local.access_jwks, {
     GETAUDITS_PLATFORM_FUNCTION = local.internal["platform"]
     GETAUDITS_AUDITS_FUNCTION   = local.internal["audits"]
@@ -193,6 +196,7 @@ module "schedules" {
 
 module "audits" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "audits"
   http_functions             = { public = { module = "public_main", environment = local.access_jwks } }
   image_uri                  = local.image["audits"]
@@ -220,6 +224,7 @@ module "audits" {
 
 module "actions" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "actions"
   http_functions             = { public = { module = "public_main", environment = merge(local.access_jwks, { GETAUDITS_PLATFORM_FUNCTION = local.internal["platform"] }) } }
   image_uri                  = local.image["actions"]
@@ -254,6 +259,7 @@ module "actions" {
 
 module "reports" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "reports"
   image_uri                  = local.image["reports"]
   master_password            = random_password.database.result
@@ -292,6 +298,8 @@ resource "aws_cloudwatch_metric_alarm" "ses_dead_letters" {
   threshold           = 0
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
 }
 
 resource "aws_sqs_queue" "ses" {
@@ -325,6 +333,7 @@ resource "aws_sns_topic_subscription" "ses" {
 
 module "notifications" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "notifications"
   image_uri                  = local.image["notifications"]
   master_password            = random_password.database.result
@@ -353,6 +362,7 @@ module "notifications" {
 
 module "analytics" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "analytics"
   http_functions             = { public = { module = "public_main", environment = merge(local.access_jwks, { GETAUDITS_SCHEDULES_FUNCTION = local.internal["schedules"] }) } }
   image_uri                  = local.image["analytics"]
@@ -379,6 +389,7 @@ module "analytics" {
 
 module "workflows" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "workflows"
   image_uri                  = local.image["workflows"]
   master_password            = random_password.database.result
@@ -404,6 +415,7 @@ module "workflows" {
 
 module "media" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "media"
   image_uri                  = local.image["media"]
   master_password            = random_password.database.result
@@ -425,6 +437,7 @@ module "media" {
 
 module "copilot" {
   source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
   service                    = "copilot"
   image_uri                  = local.image["copilot"]
   master_password            = random_password.database.result

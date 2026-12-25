@@ -2,11 +2,12 @@
 # HTTP API (or a streaming function URL), as the CDK ServiceStack. Functions connect to the
 # database directly in dev (feature 013 plan: no RDS Proxy in dev).
 locals {
-  fn      = "${var.name}-${var.service}"
-  role    = "${var.service}_app"
-  package = "getaudits_${var.service}"
-  app_url = "postgresql://${local.role}:${random_password.app.result}@${var.database_host}:5432/getaudits?sslmode=require"
-  uvicorn = ["--host", "0.0.0.0", "--port", "8080"]
+  fn           = "${var.name}-${var.service}"
+  role         = "${var.service}_app"
+  package      = "getaudits_${var.service}"
+  app_url      = "postgresql://${local.role}:${random_password.app.result}@${var.database_host}:5432/getaudits?sslmode=require"
+  uvicorn      = ["--host", "0.0.0.0", "--port", "8080"]
+  alert_topics = [var.alert_topic_arn]
   event_functions = merge(
     var.relay ? { relay = { module = "relay_app", environment = { GETAUDITS_EVENTS_TOPIC_ARN = var.events_topic_arn }, timeout = 60 } } : {},
     { for k, q in var.queue_functions : k => { module = q.module, environment = {}, timeout = 60 } },
@@ -271,6 +272,60 @@ resource "aws_cloudwatch_metric_alarm" "errors" {
   threshold           = 0
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alert_topics
+  ok_actions          = local.alert_topics
+}
+
+# What people use: a failed or timed out request is a failure they saw. More than a couple in a
+# quarter of an hour is worth a look; one can be a dropped connection.
+resource "aws_cloudwatch_metric_alarm" "api_errors" {
+  alarm_name          = "${aws_lambda_function.api.function_name}-errors"
+  alarm_description   = "The ${var.service} API function crashed or timed out; see its log."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Errors"
+  dimensions          = { FunctionName = aws_lambda_function.api.function_name }
+  statistic           = "Sum"
+  period              = 900
+  evaluation_periods  = 1
+  threshold           = 3
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alert_topics
+  ok_actions          = local.alert_topics
+}
+
+resource "aws_cloudwatch_metric_alarm" "api_throttles" {
+  alarm_name          = "${aws_lambda_function.api.function_name}-throttles"
+  alarm_description   = "Lambda turned requests to the ${var.service} API function away; raise the account's concurrency or look for a burst of requests."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Throttles"
+  dimensions          = { FunctionName = aws_lambda_function.api.function_name }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alert_topics
+  ok_actions          = local.alert_topics
+}
+
+# The API answers 5xx without the function failing when the service catches the error itself.
+resource "aws_cloudwatch_metric_alarm" "api_server_errors" {
+  count               = var.streaming ? 0 : 1
+  alarm_name          = "${local.fn}-api-5xx"
+  alarm_description   = "The ${var.service} API answered with 5xx errors; see its log."
+  namespace           = "AWS/ApiGateway"
+  metric_name         = "5xx"
+  dimensions          = { ApiId = aws_apigatewayv2_api.api[0].id }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 5
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alert_topics
+  ok_actions          = local.alert_topics
 }
 
 # HTTP API routing /api/<service>/* to the API function, or a streaming function URL.

@@ -99,3 +99,7 @@ variable "migrate_uses_app_url" {
   type        = bool
   default     = false
 }
+variable "alert_topic_arn" {
+  description = "Where this service's alarms are sent."
+  type        = string
+}

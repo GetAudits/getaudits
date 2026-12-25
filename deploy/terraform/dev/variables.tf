@@ -87,3 +87,9 @@ variable "sms" {
   })
   default = { enabled = false }
 }
+
+variable "alert_email" {
+  description = "Who is emailed when an alarm starts or clears; empty sends to nobody. Keep it in local.auto.tfvars."
+  type        = string
+  default     = ""
+}
