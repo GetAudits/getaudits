@@ -86,7 +86,8 @@ def make_sweep(mail: EmailTransport | None, origin: str) -> Sweep:
             log.warning("trial reminders are off: no email sender or public address is set")
             return 0
         await cur.execute(
-            "SELECT tenant_id, expires_at FROM platform.tenant_plans WHERE source = %s", (TRIAL,)
+            "SELECT tenant_id, expires_at, updated_at FROM platform.tenant_plans WHERE source = %s",
+            (TRIAL,),
         )
         plan = await cur.fetchone()
         kind = due_kind(plan["expires_at"], now) if plan and plan["expires_at"] else None
@@ -102,8 +103,10 @@ def make_sweep(mail: EmailTransport | None, origin: str) -> Sweep:
             return 0
         await cur.execute(
             "INSERT INTO platform.trial_reminders (tenant_id, kind, sent_at) VALUES (%s, %s, %s)"
-            " ON CONFLICT (tenant_id, kind) DO NOTHING RETURNING kind",
-            (plan["tenant_id"], kind, now),
+            # A trial made longer after the last email gets it again, with the new date (027).
+            " ON CONFLICT (tenant_id, kind) DO UPDATE SET sent_at = excluded.sent_at"
+            " WHERE trial_reminders.sent_at < %s RETURNING kind",
+            (plan["tenant_id"], kind, now, plan["updated_at"]),
         )
         if await cur.fetchone() is None:
             return 0

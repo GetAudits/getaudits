@@ -13,6 +13,7 @@ from getaudits_platform.context import request_context
 from getaudits_platform.entitlements import active_companies, load_roles
 from getaudits_platform.governance import me_fields, password_expired, read_governance
 from getaudits_platform.routes.get_started import me_get_started
+from getaudits_platform.routes.help import me_announcements
 from getaudits_platform.schemas.billing import MeBilling
 from getaudits_platform.schemas.governance import MeGovernance
 from getaudits_platform.schemas.me import (
@@ -22,6 +23,7 @@ from getaudits_platform.schemas.me import (
     MeTenant,
     MeUser,
 )
+from getaudits_platform.staff import staff_policies, staff_role
 
 router = APIRouter()
 COPILOT = "feat:copilot"
@@ -48,6 +50,14 @@ async def get_me(
         plan = await read_plan(ctx.cur)
         await ctx.cur.execute("SELECT enabled, notice_version FROM platform.ai_switch")
         switch = await ctx.cur.fetchone()
+        announcements = await me_announcements(
+            ctx.cur,
+            owner=bool(ctx.user["is_owner"]),
+            trial=plan is not None and plan["source"] == TRIAL,
+        )
+        role = await staff_role(
+            ctx.cur, tenant["code"], ctx.user, request.app.state.staff_tenant or ""
+        )
     # 010 T9 (FR-010-02): while AI is off, Copilot is left out, so the host shows no menu item;
     # `flags.ai` tells the remotes whether to show Create with AI, Convert document and AI
     # insights. The copilot service still checks the switch on every request.
@@ -55,6 +65,8 @@ async def get_me(
     policies = ctx.access.policies_payload()
     if not ai:
         policies.pop(COPILOT, None)
+    if role is not None:
+        policies |= staff_policies(role)
     visible = set(
         visible_company_ids(ctx.access.entitlement, {c["id"]: c["location_ids"] for c in companies})
     )
@@ -90,6 +102,7 @@ async def get_me(
         ),
         get_started=me_get_started(ctx.access, tenant),
         governance=MeGovernance(**me_fields(governance)),
+        announcements=announcements,
         billing=MeBilling(
             expires_at=plan["expires_at"] if plan else None,
             payment_state=plan["payment_state"] if plan else "ok",

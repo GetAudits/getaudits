@@ -115,7 +115,7 @@ module "platform" {
   cognito_client_id          = aws_cognito_user_pool_client.web.id
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["platform"].arn } }
-  api_environment = merge(local.edge_env, local.sms_env, {
+  api_environment = merge(local.edge_env, local.sms_env, local.site_env, local.email_environment, var.staff_tenant == "" ? {} : { GETAUDITS_STAFF_TENANT = var.staff_tenant }, var.support_email == "" ? {} : { GETAUDITS_SUPPORT_EMAIL = var.support_email }, {
     GETAUDITS_USER_POOL_ID          = aws_cognito_user_pool.main.id
     GETAUDITS_IDENTITY              = "cognito"
     GETAUDITS_RAZORPAY_SECRET_NAME  = "${local.name}-razorpay"

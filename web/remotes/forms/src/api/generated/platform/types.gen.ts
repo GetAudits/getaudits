@@ -124,6 +124,84 @@ export type ActivityOut = {
 };
 
 /**
+ * AnnouncementIn
+ */
+export type AnnouncementIn = {
+    /**
+     * Audience
+     */
+    audience: 'everyone' | 'owners' | 'trials';
+    /**
+     * Body
+     */
+    body?: string;
+    /**
+     * Endsat
+     */
+    endsAt: string;
+    /**
+     * Kind
+     */
+    kind: 'new' | 'planned' | 'problem';
+    /**
+     * Startsat
+     */
+    startsAt: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * AnnouncementList
+ */
+export type AnnouncementList = {
+    /**
+     * Items
+     */
+    items: Array<AnnouncementOut>;
+};
+
+/**
+ * AnnouncementOut
+ */
+export type AnnouncementOut = {
+    /**
+     * Audience
+     */
+    audience: 'everyone' | 'owners' | 'trials';
+    /**
+     * Body
+     */
+    body?: string;
+    /**
+     * Endsat
+     */
+    endsAt: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'new' | 'planned' | 'problem';
+    /**
+     * Startsat
+     */
+    startsAt: string;
+    /**
+     * State
+     */
+    state: 'showing' | 'scheduled' | 'ended';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * ApiKeyIn
  */
 export type ApiKeyIn = {
@@ -1251,6 +1329,162 @@ export type HttpValidationError = {
 };
 
 /**
+ * HelpMessageOut
+ */
+export type HelpMessageOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Author
+     */
+    author: string;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Fromstaff
+     */
+    fromStaff: boolean;
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * HelpReplyIn
+ */
+export type HelpReplyIn = {
+    /**
+     * Body
+     */
+    body: string;
+};
+
+/**
+ * HelpRequestDetail
+ */
+export type HelpRequestDetail = {
+    /**
+     * Askedby
+     */
+    askedBy: string;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'how_to' | 'fault' | 'billing' | 'account' | 'idea';
+    /**
+     * Messages
+     */
+    messages: Array<HelpMessageOut>;
+    /**
+     * Number
+     */
+    number: number;
+    /**
+     * Page
+     */
+    page: string | null;
+    /**
+     * Status
+     */
+    status: 'open' | 'waiting' | 'closed';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
+ * HelpRequestIn
+ */
+export type HelpRequestIn = {
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Kind
+     */
+    kind: 'how_to' | 'fault' | 'billing' | 'account' | 'idea';
+    /**
+     * Page
+     */
+    page?: string | null;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * HelpRequestOut
+ */
+export type HelpRequestOut = {
+    /**
+     * Askedby
+     */
+    askedBy: string;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'how_to' | 'fault' | 'billing' | 'account' | 'idea';
+    /**
+     * Number
+     */
+    number: number;
+    /**
+     * Status
+     */
+    status: 'open' | 'waiting' | 'closed';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+};
+
+/**
+ * HelpRequestPage
+ */
+export type HelpRequestPage = {
+    /**
+     * Items
+     */
+    items: Array<HelpRequestOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * HierarchyNodeOut
  */
 export type HierarchyNodeOut = {
@@ -1549,6 +1783,28 @@ export type LookupsOut = {
 };
 
 /**
+ * MeAnnouncement
+ */
+export type MeAnnouncement = {
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'new' | 'planned' | 'problem';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * MeBilling
  *
  * What the host needs for the renewal banner and the read only notice (FR-009-33).
@@ -1642,6 +1898,10 @@ export type MeGovernance = {
  * MeResponse
  */
 export type MeResponse = {
+    /**
+     * Announcements
+     */
+    announcements?: Array<MeAnnouncement>;
     billing?: MeBilling | null;
     /**
      * Companies
@@ -1734,6 +1994,20 @@ export type MobileCode = {
      * Code
      */
     code: string;
+};
+
+/**
+ * MonthCount
+ */
+export type MonthCount = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Month
+     */
+    month: string;
 };
 
 /**
@@ -3076,6 +3350,714 @@ export type SignUpOut = {
      * Trialdays
      */
     trialDays: number;
+};
+
+/**
+ * StaffCustomer
+ */
+export type StaffCustomer = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Companies
+     */
+    companies: number;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'yearly' | null;
+    /**
+     * Expiresat
+     */
+    expiresAt: string | null;
+    /**
+     * Health
+     */
+    health: 'healthy' | 'at_risk' | 'payment' | 'trial' | 'trial_quiet' | 'trial_ended';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Lastactiveat
+     */
+    lastActiveAt: string | null;
+    /**
+     * Licences
+     */
+    licences: number | null;
+    /**
+     * Locations
+     */
+    locations: number;
+    /**
+     * Log
+     */
+    log: Array<StaffLogRow>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Notes
+     */
+    notes: Array<StaffNoteOut>;
+    /**
+     * Openrequests
+     */
+    openRequests: number;
+    /**
+     * Owneremail
+     */
+    ownerEmail: string | null;
+    /**
+     * Ownername
+     */
+    ownerName: string | null;
+    /**
+     * Paidbycard
+     */
+    paidByCard: boolean;
+    /**
+     * Paymentstate
+     */
+    paymentState: string;
+    /**
+     * People
+     */
+    people: number;
+    /**
+     * Plan
+     */
+    plan: string | null;
+    /**
+     * Plans
+     */
+    plans: Array<StaffPlanChoice>;
+    /**
+     * Requests
+     */
+    requests: Array<HelpRequestOut>;
+    /**
+     * Seats
+     */
+    seats: Array<StaffSeat>;
+    /**
+     * Trial
+     */
+    trial: boolean;
+};
+
+/**
+ * StaffCustomerPage
+ */
+export type StaffCustomerPage = {
+    /**
+     * Items
+     */
+    items: Array<StaffCustomerRow>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * StaffCustomerRow
+ */
+export type StaffCustomerRow = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Expiresat
+     */
+    expiresAt: string | null;
+    /**
+     * Health
+     */
+    health: 'healthy' | 'at_risk' | 'payment' | 'trial' | 'trial_quiet' | 'trial_ended';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Lastactiveat
+     */
+    lastActiveAt: string | null;
+    /**
+     * Licences
+     */
+    licences: number | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Openrequests
+     */
+    openRequests: number;
+    /**
+     * People
+     */
+    people: number;
+    /**
+     * Plan
+     */
+    plan: string | null;
+    /**
+     * Trial
+     */
+    trial: boolean;
+};
+
+/**
+ * StaffHelpTotals
+ */
+export type StaffHelpTotals = {
+    /**
+     * Closedthisweek
+     */
+    closedThisWeek: number;
+    /**
+     * Firstanswerminutes
+     */
+    firstAnswerMinutes: number | null;
+    /**
+     * Open
+     */
+    open: number;
+    /**
+     * Unanswered
+     */
+    unanswered: number;
+};
+
+/**
+ * StaffLogPage
+ */
+export type StaffLogPage = {
+    /**
+     * Items
+     */
+    items: Array<StaffLogRow>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * StaffLogRow
+ */
+export type StaffLogRow = {
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Customerid
+     */
+    customerId: string | null;
+    /**
+     * Customername
+     */
+    customerName: string | null;
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Person
+     */
+    person: string;
+};
+
+/**
+ * StaffMemberChange
+ */
+export type StaffMemberChange = {
+    /**
+     * Active
+     */
+    active?: boolean | null;
+    /**
+     * Role
+     */
+    role?: 'support' | 'support_lead' | 'product_owner' | null;
+};
+
+/**
+ * StaffMemberIn
+ */
+export type StaffMemberIn = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Role
+     */
+    role: 'support' | 'support_lead' | 'product_owner';
+};
+
+/**
+ * StaffMemberOut
+ */
+export type StaffMemberOut = {
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * Lastactiveat
+     */
+    lastActiveAt: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Role
+     */
+    role: 'support' | 'support_lead' | 'product_owner';
+    /**
+     * Userid
+     */
+    userId: string;
+};
+
+/**
+ * StaffNoteIn
+ */
+export type StaffNoteIn = {
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Requestid
+     */
+    requestId?: string | null;
+};
+
+/**
+ * StaffNoteOut
+ */
+export type StaffNoteOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Author
+     */
+    author: string;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * StaffOverview
+ */
+export type StaffOverview = {
+    help: StaffHelpTotals;
+    /**
+     * Joined
+     */
+    joined: Array<MonthCount>;
+    /**
+     * Lookat
+     */
+    lookAt: Array<StaffCustomerRow>;
+    totals: StaffTotals;
+};
+
+/**
+ * StaffPeople
+ */
+export type StaffPeople = {
+    /**
+     * Items
+     */
+    items: Array<StaffPersonOut>;
+};
+
+/**
+ * StaffPersonOut
+ */
+export type StaffPersonOut = {
+    /**
+     * Customerid
+     */
+    customerId: string;
+    /**
+     * Customername
+     */
+    customerName: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Isowner
+     */
+    isOwner: boolean;
+    /**
+     * Lastactiveat
+     */
+    lastActiveAt: string | null;
+    /**
+     * Licenceexpired
+     */
+    licenceExpired: boolean;
+    /**
+     * Licencetype
+     */
+    licenceType: 'FULL' | 'LITE' | 'GUEST';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Rolenames
+     */
+    roleNames: Array<string>;
+    /**
+     * State
+     */
+    state: 'active' | 'archived' | 'invited';
+};
+
+/**
+ * StaffPlanChoice
+ */
+export type StaffPlanChoice = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * StaffPlanIn
+ */
+export type StaffPlanIn = {
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'yearly';
+    /**
+     * Expireson
+     */
+    expiresOn: string;
+    /**
+     * Fulllicences
+     */
+    fullLicences: number;
+    /**
+     * Plan
+     */
+    plan: string;
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
+ * StaffRequestDetail
+ */
+export type StaffRequestDetail = {
+    /**
+     * Answeredat
+     */
+    answeredAt: string | null;
+    /**
+     * Askedby
+     */
+    askedBy: string;
+    /**
+     * Askedbyemail
+     */
+    askedByEmail: string | null;
+    /**
+     * Askedbyroles
+     */
+    askedByRoles: Array<string>;
+    /**
+     * Assignee
+     */
+    assignee: string | null;
+    /**
+     * Assigneeid
+     */
+    assigneeId: string | null;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Customerid
+     */
+    customerId: string;
+    /**
+     * Customername
+     */
+    customerName: string;
+    /**
+     * Health
+     */
+    health: 'healthy' | 'at_risk' | 'payment' | 'trial' | 'trial_quiet' | 'trial_ended';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'how_to' | 'fault' | 'billing' | 'account' | 'idea';
+    /**
+     * Messages
+     */
+    messages: Array<HelpMessageOut>;
+    /**
+     * Notes
+     */
+    notes: Array<StaffNoteOut>;
+    /**
+     * Number
+     */
+    number: number;
+    /**
+     * Page
+     */
+    page: string | null;
+    /**
+     * Plan
+     */
+    plan: string | null;
+    /**
+     * Status
+     */
+    status: 'open' | 'waiting' | 'closed';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+    /**
+     * Urgent
+     */
+    urgent: boolean;
+};
+
+/**
+ * StaffRequestIn
+ *
+ * Only the fields sent are changed.
+ */
+export type StaffRequestIn = {
+    /**
+     * Assigneeid
+     */
+    assigneeId?: string | null;
+    /**
+     * Status
+     */
+    status?: 'open' | 'waiting' | 'closed' | null;
+    /**
+     * Urgent
+     */
+    urgent?: boolean | null;
+};
+
+/**
+ * StaffRequestPage
+ */
+export type StaffRequestPage = {
+    /**
+     * Items
+     */
+    items: Array<StaffRequestRow>;
+    /**
+     * Mine
+     */
+    mine: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Unanswered
+     */
+    unanswered: number;
+};
+
+/**
+ * StaffRequestRow
+ */
+export type StaffRequestRow = {
+    /**
+     * Answeredat
+     */
+    answeredAt: string | null;
+    /**
+     * Askedby
+     */
+    askedBy: string;
+    /**
+     * Assignee
+     */
+    assignee: string | null;
+    /**
+     * Assigneeid
+     */
+    assigneeId: string | null;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Customerid
+     */
+    customerId: string;
+    /**
+     * Customername
+     */
+    customerName: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'how_to' | 'fault' | 'billing' | 'account' | 'idea';
+    /**
+     * Number
+     */
+    number: number;
+    /**
+     * Status
+     */
+    status: 'open' | 'waiting' | 'closed';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updatedat
+     */
+    updatedAt: string;
+    /**
+     * Urgent
+     */
+    urgent: boolean;
+};
+
+/**
+ * StaffSeat
+ */
+export type StaffSeat = {
+    /**
+     * Licencetype
+     */
+    licenceType: 'FULL' | 'LITE' | 'GUEST';
+    /**
+     * Limit
+     */
+    limit: number | null;
+    /**
+     * Used
+     */
+    used: number;
+};
+
+/**
+ * StaffTeam
+ */
+export type StaffTeam = {
+    /**
+     * Items
+     */
+    items: Array<StaffMemberOut>;
+};
+
+/**
+ * StaffTotals
+ */
+export type StaffTotals = {
+    /**
+     * Activethisweek
+     */
+    activeThisWeek: number;
+    /**
+     * Organisations
+     */
+    organisations: number;
+    /**
+     * Paying
+     */
+    paying: number;
+    /**
+     * Trials
+     */
+    trials: number;
+};
+
+/**
+ * StaffTrialIn
+ */
+export type StaffTrialIn = {
+    /**
+     * Days
+     */
+    days: number;
+    /**
+     * Reason
+     */
+    reason: string;
 };
 
 /**
@@ -5169,6 +6151,155 @@ export type HealthApiPlatformHealthGetResponses = {
 
 export type HealthApiPlatformHealthGetResponse = HealthApiPlatformHealthGetResponses[keyof HealthApiPlatformHealthGetResponses];
 
+export type ListRequestsApiPlatformHelpRequestsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/help/requests';
+};
+
+export type ListRequestsApiPlatformHelpRequestsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListRequestsApiPlatformHelpRequestsGetError = ListRequestsApiPlatformHelpRequestsGetErrors[keyof ListRequestsApiPlatformHelpRequestsGetErrors];
+
+export type ListRequestsApiPlatformHelpRequestsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: HelpRequestPage;
+};
+
+export type ListRequestsApiPlatformHelpRequestsGetResponse = ListRequestsApiPlatformHelpRequestsGetResponses[keyof ListRequestsApiPlatformHelpRequestsGetResponses];
+
+export type AskApiPlatformHelpRequestsPostData = {
+    body: HelpRequestIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/help/requests';
+};
+
+export type AskApiPlatformHelpRequestsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AskApiPlatformHelpRequestsPostError = AskApiPlatformHelpRequestsPostErrors[keyof AskApiPlatformHelpRequestsPostErrors];
+
+export type AskApiPlatformHelpRequestsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: HelpRequestDetail;
+};
+
+export type AskApiPlatformHelpRequestsPostResponse = AskApiPlatformHelpRequestsPostResponses[keyof AskApiPlatformHelpRequestsPostResponses];
+
+export type GetRequestApiPlatformHelpRequestsRequestIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/platform/help/requests/{request_id}';
+};
+
+export type GetRequestApiPlatformHelpRequestsRequestIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRequestApiPlatformHelpRequestsRequestIdGetError = GetRequestApiPlatformHelpRequestsRequestIdGetErrors[keyof GetRequestApiPlatformHelpRequestsRequestIdGetErrors];
+
+export type GetRequestApiPlatformHelpRequestsRequestIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: HelpRequestDetail;
+};
+
+export type GetRequestApiPlatformHelpRequestsRequestIdGetResponse = GetRequestApiPlatformHelpRequestsRequestIdGetResponses[keyof GetRequestApiPlatformHelpRequestsRequestIdGetResponses];
+
+export type CloseApiPlatformHelpRequestsRequestIdClosePostData = {
+    body?: never;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/platform/help/requests/{request_id}/close';
+};
+
+export type CloseApiPlatformHelpRequestsRequestIdClosePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CloseApiPlatformHelpRequestsRequestIdClosePostError = CloseApiPlatformHelpRequestsRequestIdClosePostErrors[keyof CloseApiPlatformHelpRequestsRequestIdClosePostErrors];
+
+export type CloseApiPlatformHelpRequestsRequestIdClosePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: HelpRequestDetail;
+};
+
+export type CloseApiPlatformHelpRequestsRequestIdClosePostResponse = CloseApiPlatformHelpRequestsRequestIdClosePostResponses[keyof CloseApiPlatformHelpRequestsRequestIdClosePostResponses];
+
+export type ReplyApiPlatformHelpRequestsRequestIdMessagesPostData = {
+    body: HelpReplyIn;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/platform/help/requests/{request_id}/messages';
+};
+
+export type ReplyApiPlatformHelpRequestsRequestIdMessagesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReplyApiPlatformHelpRequestsRequestIdMessagesPostError = ReplyApiPlatformHelpRequestsRequestIdMessagesPostErrors[keyof ReplyApiPlatformHelpRequestsRequestIdMessagesPostErrors];
+
+export type ReplyApiPlatformHelpRequestsRequestIdMessagesPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: HelpRequestDetail;
+};
+
+export type ReplyApiPlatformHelpRequestsRequestIdMessagesPostResponse = ReplyApiPlatformHelpRequestsRequestIdMessagesPostResponses[keyof ReplyApiPlatformHelpRequestsRequestIdMessagesPostResponses];
+
 export type TreeApiPlatformHierarchyGetData = {
     body?: never;
     path?: never;
@@ -6628,6 +7759,576 @@ export type SignUpForTrialApiPlatformSignUpPostResponses = {
 };
 
 export type SignUpForTrialApiPlatformSignUpPostResponse = SignUpForTrialApiPlatformSignUpPostResponses[keyof SignUpForTrialApiPlatformSignUpPostResponses];
+
+export type AnnouncementsApiPlatformStaffAnnouncementsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/staff/announcements';
+};
+
+export type AnnouncementsApiPlatformStaffAnnouncementsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnnouncementList;
+};
+
+export type AnnouncementsApiPlatformStaffAnnouncementsGetResponse = AnnouncementsApiPlatformStaffAnnouncementsGetResponses[keyof AnnouncementsApiPlatformStaffAnnouncementsGetResponses];
+
+export type AddAnnouncementApiPlatformStaffAnnouncementsPostData = {
+    body: AnnouncementIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/staff/announcements';
+};
+
+export type AddAnnouncementApiPlatformStaffAnnouncementsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddAnnouncementApiPlatformStaffAnnouncementsPostError = AddAnnouncementApiPlatformStaffAnnouncementsPostErrors[keyof AddAnnouncementApiPlatformStaffAnnouncementsPostErrors];
+
+export type AddAnnouncementApiPlatformStaffAnnouncementsPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: AnnouncementOut;
+};
+
+export type AddAnnouncementApiPlatformStaffAnnouncementsPostResponse = AddAnnouncementApiPlatformStaffAnnouncementsPostResponses[keyof AddAnnouncementApiPlatformStaffAnnouncementsPostResponses];
+
+export type ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutData = {
+    body: AnnouncementIn;
+    path: {
+        /**
+         * Announcement Id
+         */
+        announcement_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/announcements/{announcement_id}';
+};
+
+export type ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutError = ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutErrors[keyof ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutErrors];
+
+export type ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnnouncementOut;
+};
+
+export type ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutResponse = ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutResponses[keyof ChangeAnnouncementApiPlatformStaffAnnouncementsAnnouncementIdPutResponses];
+
+export type CustomersApiPlatformStaffCustomersGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Group
+         */
+        group?: 'all' | 'paying' | 'trial' | 'attention';
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/staff/customers';
+};
+
+export type CustomersApiPlatformStaffCustomersGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CustomersApiPlatformStaffCustomersGetError = CustomersApiPlatformStaffCustomersGetErrors[keyof CustomersApiPlatformStaffCustomersGetErrors];
+
+export type CustomersApiPlatformStaffCustomersGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffCustomerPage;
+};
+
+export type CustomersApiPlatformStaffCustomersGetResponse = CustomersApiPlatformStaffCustomersGetResponses[keyof CustomersApiPlatformStaffCustomersGetResponses];
+
+export type CustomerApiPlatformStaffCustomersCustomerIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Customer Id
+         */
+        customer_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/customers/{customer_id}';
+};
+
+export type CustomerApiPlatformStaffCustomersCustomerIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CustomerApiPlatformStaffCustomersCustomerIdGetError = CustomerApiPlatformStaffCustomersCustomerIdGetErrors[keyof CustomerApiPlatformStaffCustomersCustomerIdGetErrors];
+
+export type CustomerApiPlatformStaffCustomersCustomerIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffCustomer;
+};
+
+export type CustomerApiPlatformStaffCustomersCustomerIdGetResponse = CustomerApiPlatformStaffCustomersCustomerIdGetResponses[keyof CustomerApiPlatformStaffCustomersCustomerIdGetResponses];
+
+export type AddNoteApiPlatformStaffCustomersCustomerIdNotesPostData = {
+    body: StaffNoteIn;
+    path: {
+        /**
+         * Customer Id
+         */
+        customer_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/customers/{customer_id}/notes';
+};
+
+export type AddNoteApiPlatformStaffCustomersCustomerIdNotesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddNoteApiPlatformStaffCustomersCustomerIdNotesPostError = AddNoteApiPlatformStaffCustomersCustomerIdNotesPostErrors[keyof AddNoteApiPlatformStaffCustomersCustomerIdNotesPostErrors];
+
+export type AddNoteApiPlatformStaffCustomersCustomerIdNotesPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffCustomer;
+};
+
+export type AddNoteApiPlatformStaffCustomersCustomerIdNotesPostResponse = AddNoteApiPlatformStaffCustomersCustomerIdNotesPostResponses[keyof AddNoteApiPlatformStaffCustomersCustomerIdNotesPostResponses];
+
+export type InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostData = {
+    body?: never;
+    path: {
+        /**
+         * Customer Id
+         */
+        customer_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/customers/{customer_id}/people/{user_id}/invite';
+};
+
+export type InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostError = InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostErrors[keyof InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostErrors];
+
+export type InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffPersonOut;
+};
+
+export type InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostResponse = InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostResponses[keyof InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostResponses];
+
+export type SetPlanApiPlatformStaffCustomersCustomerIdPlanPutData = {
+    body: StaffPlanIn;
+    path: {
+        /**
+         * Customer Id
+         */
+        customer_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/customers/{customer_id}/plan';
+};
+
+export type SetPlanApiPlatformStaffCustomersCustomerIdPlanPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetPlanApiPlatformStaffCustomersCustomerIdPlanPutError = SetPlanApiPlatformStaffCustomersCustomerIdPlanPutErrors[keyof SetPlanApiPlatformStaffCustomersCustomerIdPlanPutErrors];
+
+export type SetPlanApiPlatformStaffCustomersCustomerIdPlanPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffCustomer;
+};
+
+export type SetPlanApiPlatformStaffCustomersCustomerIdPlanPutResponse = SetPlanApiPlatformStaffCustomersCustomerIdPlanPutResponses[keyof SetPlanApiPlatformStaffCustomersCustomerIdPlanPutResponses];
+
+export type OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Customer Id
+         */
+        customer_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/customers/{customer_id}/requests/{request_id}';
+};
+
+export type OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetError = OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetErrors[keyof OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetErrors];
+
+export type OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffRequestDetail;
+};
+
+export type OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetResponse = OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetResponses[keyof OneRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdGetResponses];
+
+export type ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchData = {
+    body: StaffRequestIn;
+    path: {
+        /**
+         * Customer Id
+         */
+        customer_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/customers/{customer_id}/requests/{request_id}';
+};
+
+export type ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchError = ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchErrors[keyof ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchErrors];
+
+export type ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffRequestDetail;
+};
+
+export type ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchResponse = ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchResponses[keyof ChangeRequestApiPlatformStaffCustomersCustomerIdRequestsRequestIdPatchResponses];
+
+export type AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostData = {
+    body: HelpReplyIn;
+    path: {
+        /**
+         * Customer Id
+         */
+        customer_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/customers/{customer_id}/requests/{request_id}/messages';
+};
+
+export type AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostError = AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostErrors[keyof AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostErrors];
+
+export type AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffRequestDetail;
+};
+
+export type AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostResponse = AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostResponses[keyof AnswerApiPlatformStaffCustomersCustomerIdRequestsRequestIdMessagesPostResponses];
+
+export type LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostData = {
+    body: StaffTrialIn;
+    path: {
+        /**
+         * Customer Id
+         */
+        customer_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/customers/{customer_id}/trial-days';
+};
+
+export type LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostError = LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostErrors[keyof LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostErrors];
+
+export type LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffCustomer;
+};
+
+export type LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostResponse = LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostResponses[keyof LongerTrialApiPlatformStaffCustomersCustomerIdTrialDaysPostResponses];
+
+export type StaffLogApiPlatformStaffLogGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/staff/log';
+};
+
+export type StaffLogApiPlatformStaffLogGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StaffLogApiPlatformStaffLogGetError = StaffLogApiPlatformStaffLogGetErrors[keyof StaffLogApiPlatformStaffLogGetErrors];
+
+export type StaffLogApiPlatformStaffLogGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffLogPage;
+};
+
+export type StaffLogApiPlatformStaffLogGetResponse = StaffLogApiPlatformStaffLogGetResponses[keyof StaffLogApiPlatformStaffLogGetResponses];
+
+export type OverviewApiPlatformStaffOverviewGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/staff/overview';
+};
+
+export type OverviewApiPlatformStaffOverviewGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffOverview;
+};
+
+export type OverviewApiPlatformStaffOverviewGetResponse = OverviewApiPlatformStaffOverviewGetResponses[keyof OverviewApiPlatformStaffOverviewGetResponses];
+
+export type PeopleApiPlatformStaffPeopleGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    url: '/api/platform/staff/people';
+};
+
+export type PeopleApiPlatformStaffPeopleGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PeopleApiPlatformStaffPeopleGetError = PeopleApiPlatformStaffPeopleGetErrors[keyof PeopleApiPlatformStaffPeopleGetErrors];
+
+export type PeopleApiPlatformStaffPeopleGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffPeople;
+};
+
+export type PeopleApiPlatformStaffPeopleGetResponse = PeopleApiPlatformStaffPeopleGetResponses[keyof PeopleApiPlatformStaffPeopleGetResponses];
+
+export type RequestsApiPlatformStaffRequestsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Group
+         */
+        group?: 'open' | 'mine' | 'unanswered' | 'closed' | 'all';
+        /**
+         * Kind
+         */
+        kind?: 'how_to' | 'fault' | 'billing' | 'account' | 'idea' | null;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/staff/requests';
+};
+
+export type RequestsApiPlatformStaffRequestsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RequestsApiPlatformStaffRequestsGetError = RequestsApiPlatformStaffRequestsGetErrors[keyof RequestsApiPlatformStaffRequestsGetErrors];
+
+export type RequestsApiPlatformStaffRequestsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffRequestPage;
+};
+
+export type RequestsApiPlatformStaffRequestsGetResponse = RequestsApiPlatformStaffRequestsGetResponses[keyof RequestsApiPlatformStaffRequestsGetResponses];
+
+export type TeamApiPlatformStaffTeamGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/staff/team';
+};
+
+export type TeamApiPlatformStaffTeamGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffTeam;
+};
+
+export type TeamApiPlatformStaffTeamGetResponse = TeamApiPlatformStaffTeamGetResponses[keyof TeamApiPlatformStaffTeamGetResponses];
+
+export type AddMemberApiPlatformStaffTeamPostData = {
+    body: StaffMemberIn;
+    path?: never;
+    query?: never;
+    url: '/api/platform/staff/team';
+};
+
+export type AddMemberApiPlatformStaffTeamPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddMemberApiPlatformStaffTeamPostError = AddMemberApiPlatformStaffTeamPostErrors[keyof AddMemberApiPlatformStaffTeamPostErrors];
+
+export type AddMemberApiPlatformStaffTeamPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: StaffTeam;
+};
+
+export type AddMemberApiPlatformStaffTeamPostResponse = AddMemberApiPlatformStaffTeamPostResponses[keyof AddMemberApiPlatformStaffTeamPostResponses];
+
+export type ChangeMemberApiPlatformStaffTeamUserIdPatchData = {
+    body: StaffMemberChange;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/staff/team/{user_id}';
+};
+
+export type ChangeMemberApiPlatformStaffTeamUserIdPatchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangeMemberApiPlatformStaffTeamUserIdPatchError = ChangeMemberApiPlatformStaffTeamUserIdPatchErrors[keyof ChangeMemberApiPlatformStaffTeamUserIdPatchErrors];
+
+export type ChangeMemberApiPlatformStaffTeamUserIdPatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffTeam;
+};
+
+export type ChangeMemberApiPlatformStaffTeamUserIdPatchResponse = ChangeMemberApiPlatformStaffTeamUserIdPatchResponses[keyof ChangeMemberApiPlatformStaffTeamUserIdPatchResponses];
 
 export type ListCategoriesApiPlatformTagCategoriesGetData = {
     body?: never;
