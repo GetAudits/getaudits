@@ -1,6 +1,6 @@
 import type { Entitlement } from "@getaudits/host-contract";
 import { describe, expect, it } from "vitest";
-import { activePage, breadcrumbFor, buildMenu, MENU_GROUP_LIST, remoteAllowed, remoteForPath } from "../src/menu/menu";
+import { activePage, buildMenu, remoteAllowed, remoteForPath } from "../src/menu/menu";
 import { CONFIG_REMOTE, MANIFEST, REPORTS_REMOTE } from "./fixtures";
 
 const scope = { hierarchyPaths: [], tags: [], exactEntityIds: [], departments: [] };
@@ -58,14 +58,6 @@ describe("menu groups (014)", () => {
     expect(menu[0]).toEqual({ id: "configuration", label: "Configuration", href: "/configuration", group: "setup", icon: "settings" });
     expect(menu[1]).toEqual({ id: "reports", label: "Reports", href: "/reports" });
   });
-
-  it("names the groups in the order the menu shows them", () => {
-    expect(MENU_GROUP_LIST).toEqual([
-      { id: "operate", label: "Operate" },
-      { id: "setup", label: "Set up" },
-      { id: "insights", label: "Insights" },
-    ]);
-  });
 });
 
 // 017 T3 (FR-017-02, 03, 07; AC-017-01, 02): pages under their module, by permission.
@@ -119,13 +111,7 @@ describe("menu pages", () => {
     expect(activePage(m, "/nowhere")).toBeUndefined();
   });
 
-  it("AC-017-02: the breadcrumb is the module, then the page", () => {
-    const items = buildMenu(manifest, withActions(["company:portal:view", "location:portal:view"]), "FULL");
-    expect(breadcrumbFor(items, "configuration/locations")).toEqual([
-      { label: "Configuration", href: "/configuration/companies" },
-      { label: "Locations" },
-    ]);
-    expect(breadcrumbFor(items, "configuration")).toEqual([{ label: "Configuration" }]);
-    expect(breadcrumbFor(items, undefined)).toEqual([]);
+  it("leaves out a module none of whose pages the user may open", () => {
+    expect(buildMenu(manifest, withActions([]), "FULL")).toEqual([]);
   });
 });

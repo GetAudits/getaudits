@@ -1,26 +1,15 @@
 /*
- * Fonts of the design language (feature 014 T2): Inter for the interface, Newsreader for titles
- * and hero figures. Both SIL Open Font License 1.1, self-hosted, Latin weight-axis files only
- * (014 research R1 to R3), so a build ships two files and stays within the fonts budget. The
- * rules copy the packages' own Latin @font-face; `swap` never hides text while a font loads.
+ * The font of the design language (023): Archivo, SIL Open Font License 1.1, self-hosted. One
+ * Latin file carries the weight and width axes, so titles are set wide without a second font.
+ * `swap` never hides text while it loads.
  */
 @font-face {
-  font-family: "Inter Variable";
+  font-family: "Archivo Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
-    format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Newsreader Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url("../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2")
+  font-stretch: 62% 125%;
+  src: url("../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2")
     format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
