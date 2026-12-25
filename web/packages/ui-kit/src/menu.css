@@ -78,6 +78,7 @@
 }
 
 /* The rail is navy in both themes, so its focus ring is the light one. */
+.ga-theme .ga-menu__mark--link:focus-visible,
 .ga-theme .ga-menu__area:focus-visible {
   box-shadow: 0 0 0 3px var(--ga-color-sidebar-accent);
 }
