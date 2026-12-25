@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from getaudits_platform.billing import PLANS_FILE, bundled_catalogue
+from getaudits_platform.billing import PLANS_FILE, bundled_catalogue, parse_catalogue
 from getaudits_platform.settings import BillingSetup, PlatformSettings, billing_from
 
 from .test_billing import URL, FakeRazorpay, owner
@@ -61,7 +61,7 @@ def test_each_stage_gets_only_its_own_razorpay_ids(tmp_path):
     path = tmp_path / "plans.json"
     path.write_text(json.dumps(raw), encoding="utf-8")
     dev, prod = bundled_catalogue("dev", path), bundled_catalogue("prod", path)
-    assert dev.on_sale and not prod.on_sale
+    assert not dev.on_sale and not prod.on_sale  # one plan made is not all of them
     assert dev.by_provider_plan("plan_dev_1")[0].code == "starter"
     assert prod.by_provider_plan("plan_dev_1") is None
     assert dev.by_provider_plan("") is None
@@ -93,3 +93,20 @@ def test_checkout_is_not_set_up_until_razorpay_has_the_plan(api, seed_factory, b
     )
     assert r.status_code == 409
     assert r.json()["error"]["code"] == "checkout_not_set_up"
+
+
+def test_checkout_is_off_until_every_plan_and_cycle_is_in_razorpay():
+    raw = [
+        {
+            "code": "starter",
+            "name": "Starter",
+            "cycles": {
+                "monthly": {"amountPaise": 100, "providerPlanId": "plan_1"},
+                "yearly": {"amountPaise": 1000},
+            },
+        }
+    ]
+    assert parse_catalogue(json.dumps(raw)).on_sale is False
+    raw[0]["cycles"]["yearly"]["providerPlanId"] = "plan_2"
+    assert parse_catalogue(json.dumps(raw)).on_sale is True
+    assert parse_catalogue(None).on_sale is False

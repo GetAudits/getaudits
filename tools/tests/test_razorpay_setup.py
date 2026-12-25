@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import threading
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -96,3 +97,19 @@ def test_it_refuses_missing_or_live_keys_and_a_secret_in_the_repository(
     monkeypatch.delenv("RAZORPAY_KEY_ID")
     assert razorpay_setup.main(args) == 1
     assert fake.plans == []
+
+
+def test_prod_refuses_test_keys(fake, tmp_path):
+    args = _args(fake, tmp_path)
+    args[1] = "prod"
+    assert razorpay_setup.main(args) == 1
+    assert fake.plans == [] and not (tmp_path / "secret.json").exists()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no owner-only file mode")
+def test_a_secret_file_from_before_becomes_owner_only(tmp_path):
+    out = tmp_path / "secret.json"
+    out.write_text("{}", encoding="utf-8")
+    out.chmod(0o644)
+    razorpay_setup.write_secret(out, "id", "secret")
+    assert out.stat().st_mode & 0o777 == 0o600

@@ -74,6 +74,7 @@ def write_secret(out: Path, key_id: str, key_secret: str) -> None:
         "webhookSecret": held.get("webhookSecret") or secrets.token_urlsafe(32),
     }
     out.touch(mode=0o600, exist_ok=True)
+    out.chmod(0o600)  # a file from before keeps its own permissions through touch
     out.write_text(json.dumps(secret, indent=2) + "\n", encoding="utf-8")
 
 
@@ -91,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.stage != "prod" and key_id.startswith("rzp_live_"):
         print("These are live keys. Use Razorpay's test keys for this stage.")
+        return 1
+    if args.stage == "prod" and not key_id.startswith("rzp_live_"):
+        print("These are not live keys. The prod stage takes real payments.")
         return 1
     if args.secret_out.resolve().is_relative_to(ROOT):
         print("Write the secret outside the repository.")

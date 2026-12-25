@@ -742,7 +742,7 @@ dev = [
 
 [[package]]
 name = "getaudits-platform"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/platform" }
 dependencies = [
     { name = "alembic" },
