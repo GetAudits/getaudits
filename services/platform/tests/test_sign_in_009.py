@@ -230,7 +230,8 @@ def test_a_verified_mobile_gets_a_code_that_signs_in_once(api, tenants, sms, mig
     assert r.status_code == 200, r.text
     tokens = r.json()
     assert tokens["accessToken"] == f"fake-access-{user['sub']}"
-    assert tokens["refreshToken"]
+    assert tokens["refreshToken"] == ""
+    assert "ga_session=" in r.headers["set-cookie"]
     proof = api.identity.proofs[-1]
     assert proof["email"] == "auditor.a@example.test"
     assert re.fullmatch(r"[0-9a-f]{32}", proof["proof"])

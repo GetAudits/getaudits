@@ -1,3 +1,4 @@
+import { startActivity } from "../session/activity";
 import {
   jwtClaims,
   safeReturnTo,
@@ -50,6 +51,7 @@ export class FakeAuthProvider implements AuthProvider {
     if (!subject) throw new Error("Enter the test user's subject");
     await this.fetchToken(subject);
     this.storage.setItem(SUBJECT_KEY, subject);
+    startActivity();
   }
 
   async completeSignIn(url: string): Promise<string> {
@@ -63,6 +65,7 @@ export class FakeAuthProvider implements AuthProvider {
     this.token = tokens.accessToken;
     this.expiresAt = Date.now() + Math.max(tokens.expiresIn - 30, 1) * 1000;
     this.storage.setItem(SUBJECT_KEY, subject);
+    startActivity();
   }
 
   async getAccessToken(): Promise<string | null> {

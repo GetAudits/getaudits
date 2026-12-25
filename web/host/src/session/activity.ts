@@ -23,6 +23,11 @@ export function markActive(minutes: number): void {
   localStorage.setItem(ACTIVITY_KEY, JSON.stringify({ at: Date.now(), minutes }));
 }
 
+/** A completed sign-in is activity: a record left from an earlier session must not end this one. */
+export function startActivity(): void {
+  markActive(readActivity()?.minutes ?? IDLE_MINUTES);
+}
+
 /** Milliseconds left before the idle limit; 0 or less when it has passed. */
 export function idleLeft(held: Activity): number {
   return held.at + held.minutes * 60_000 - Date.now();

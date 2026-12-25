@@ -28,7 +28,7 @@ def test_the_right_password_returns_tokens(api, person):
     assert r.status_code == 200, r.text
     tokens = r.json()["tokens"]
     assert tokens["accessToken"] == f"fake-access-sub-{person}"
-    assert {"idToken", "refreshToken", "expiresIn"} <= set(tokens)
+    assert {"idToken", "expiresIn"} <= set(tokens)
     assert "newPasswordSession" not in r.json()
 
 
@@ -107,6 +107,15 @@ def test_sign_in_sets_a_cookie_scripts_and_other_sites_cannot_use(api, person):
     for part in ("HttpOnly", "Secure", "SameSite=strict", "Path=/api/platform/sign-in"):
         assert part in header
     assert "Max-Age" not in header and "expires" not in header.lower()
+
+
+def test_the_sign_in_answer_never_holds_the_refresh_token(api, person):
+    r = api.client.post(SIGN_IN, json={"email": person, "password": "Right-password-1"})
+    held = r.headers["set-cookie"].split(";", 1)[0].removeprefix("ga_session=")
+    assert held and held not in r.text
+    assert r.json()["tokens"]["refreshToken"] == ""
+    assert r.headers["cache-control"] == "no-store"
+    api.client.cookies.clear()
 
 
 def test_the_cookie_gets_new_tokens_without_showing_the_refresh_token(api, person):

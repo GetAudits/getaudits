@@ -2987,6 +2987,9 @@ export type SignInMethods = {
 
 /**
  * SignInTokens
+ *
+ * A new session's tokens. The refresh token travels only in the session cookie, which page
+ * scripts cannot read; its field stays in the contract, always empty (#650).
  */
 export type SignInTokens = {
     /**
@@ -3003,8 +3006,12 @@ export type SignInTokens = {
     idToken: string;
     /**
      * Refreshtoken
+     *
+     * Always empty: the refresh token is only in the session cookie.
+     *
+     * @deprecated
      */
-    refreshToken: string;
+    refreshToken?: string;
 };
 
 /**

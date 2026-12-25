@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createCognitoAuth } from "../src/auth/cognito";
 import { FakeAuthProvider } from "../src/auth/fake";
 import { safeReturnTo } from "../src/auth/types";
-import { markActive } from "../src/session/activity";
+import { ACTIVITY_KEY, idleLeft, markActive, readActivity } from "../src/session/activity";
 import { toSession } from "../src/session/me";
 import { json, makeMe } from "./fixtures";
 
@@ -116,7 +116,7 @@ describe("Cognito sign-in", () => {
     );
     expect(scope.split(" ")).toContain("aws.cognito.signin.user.admin");
     const idToken = `h.${btoa(JSON.stringify({ sub: "s-1", email: "ana@example.test" }))}.s`;
-    await auth.useTokens({ idToken, accessToken: "a", refreshToken: "r", expiresIn: 3600 });
+    await auth.useTokens({ idToken, accessToken: "a", expiresIn: 3600 });
     const user = stored[0] as User;
     expect(user.args).toMatchObject({
       access_token: "a",
@@ -171,7 +171,6 @@ describe("staying signed in", () => {
   const signedIn = (sub: string, expiresIn: number) => ({
     idToken: jwt(sub),
     accessToken: "first",
-    refreshToken: "secret-refresh",
     expiresIn,
   });
 
@@ -194,6 +193,15 @@ describe("staying signed in", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
     markActive(15);
     expect(await auth.restore()).toBe(false);
+  });
+
+  it("a new sign-in starts its own activity, so an old record cannot end it", async () => {
+    localStorage.setItem(ACTIVITY_KEY, JSON.stringify({ at: Date.now() - 3_600_000, minutes: 30 }));
+    const auth = await setup(vi.fn());
+    await auth.useTokens(signedIn("s-1", 3600));
+    const held = readActivity()!;
+    expect(held.minutes).toBe(30);
+    expect(idleLeft(held)).toBeGreaterThan(0);
   });
 
   it("reports a platform that cannot be reached instead of signing out", async () => {

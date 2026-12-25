@@ -32,7 +32,7 @@ from pydantic import Field
 
 from getaudits_platform import mobile_codes
 from getaudits_platform.context import ACTIVE
-from getaudits_platform.identity import IdentityError, PasswordChallenge
+from getaudits_platform.identity import IdentityError, PasswordChallenge, Tokens
 from getaudits_platform.schemas.base import ApiModel
 from getaudits_platform.sms import SmsError
 
@@ -63,9 +63,16 @@ class CodeAnswer(CodeRequest):
 
 
 class SignInTokens(ApiModel):
+    """A new session's tokens. The refresh token travels only in the session cookie, which page
+    scripts cannot read; its field stays in the contract, always empty (#650)."""
+
     id_token: str
     access_token: str
-    refresh_token: str
+    refresh_token: str = Field(
+        default="",
+        description="Always empty: the refresh token is only in the session cookie.",
+        json_schema_extra={"deprecated": True},
+    )
     expires_in: int
 
 
@@ -227,8 +234,7 @@ async def answer_sign_in_code(
         if exc.code == "identity_refused":
             raise ApiError(401, "code_wrong", "The code is wrong or has expired") from exc
         raise ApiError(503, "identity_unavailable", "Sign-in is not available now") from exc
-    _keep_session(response, tokens.refresh_token)
-    return SignInTokens(**tokens.__dict__)
+    return _signed_in(response, tokens)
 
 
 def _keep_session(response: Response, refresh_token: str) -> None:
@@ -239,6 +245,15 @@ def _keep_session(response: Response, refresh_token: str) -> None:
         secure=True,
         httponly=True,
         samesite="strict",
+    )
+
+
+def _signed_in(response: Response, tokens: Tokens) -> SignInTokens:
+    """Puts the refresh token in the cookie and answers with the others."""
+    _keep_session(response, tokens.refresh_token)
+    response.headers["Cache-Control"] = "no-store"
+    return SignInTokens(
+        id_token=tokens.id_token, access_token=tokens.access_token, expires_in=tokens.expires_in
     )
 
 
@@ -294,8 +309,7 @@ async def sign_in_with_password(
         raise _refused(exc) from exc
     if isinstance(result, PasswordChallenge):
         return PasswordSignInResult(new_password_session=result.session)
-    _keep_session(response, result.refresh_token)
-    return PasswordSignInResult(tokens=SignInTokens(**result.__dict__))
+    return PasswordSignInResult(tokens=_signed_in(response, result))
 
 
 @router.post(
@@ -320,8 +334,7 @@ async def set_new_password(request: Request, response: Response, body: NewPasswo
                 401, "sign_in_expired", "This sign-in has expired. Start again."
             ) from exc
         raise _refused(exc) from exc
-    _keep_session(response, tokens.refresh_token)
-    return SignInTokens(**tokens.__dict__)
+    return _signed_in(response, tokens)
 
 
 @router.post(

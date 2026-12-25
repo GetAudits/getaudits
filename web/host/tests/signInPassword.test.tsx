@@ -9,7 +9,7 @@ import { json, makeAuth, makeFetch, makeLoader } from "./fixtures";
 // 013 T9: GetAudits' own email and password sign-in page (FR-013-06, 07; AC-013-05, 06).
 // Made-up values only.
 
-const TOKENS = { idToken: "id", accessToken: "access", refreshToken: "refresh", expiresIn: 3600 };
+const TOKENS = { idToken: "id", accessToken: "access", expiresIn: 3600 };
 const PASSWORD = "/api/platform/sign-in/password";
 
 function cognitoAuth() {

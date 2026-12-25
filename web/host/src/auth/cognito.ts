@@ -1,5 +1,5 @@
 import type { HostConfig } from "../config";
-import { readActivity } from "../session/activity";
+import { readActivity, startActivity } from "../session/activity";
 import {
   jwtClaims,
   safeReturnTo,
@@ -18,8 +18,6 @@ type OidcModule = typeof import("oidc-client-ts");
  * for it, which is how a page refresh, a new tab and an expired token carry on. The admin scope
  * lets a person change their own password through the platform (009 T29).
  */
-type SessionTokens = Omit<CodeTokens, "refreshToken">;
-
 /** Renewed this long before a token expires, so a request never leaves with a dying one. */
 const RENEW_SECONDS = 60;
 const SCOPE = "openid email profile aws.cognito.signin.user.admin";
@@ -52,7 +50,7 @@ export async function createCognitoAuth(
       credentials: "same-origin",
     });
 
-  async function keep(tokens: SessionTokens): Promise<void> {
+  async function keep(tokens: CodeTokens): Promise<void> {
     await manager.storeUser(
       new User({
         id_token: tokens.idToken,
@@ -74,7 +72,7 @@ export async function createCognitoAuth(
       return false;
     }
     if (!res.ok) throw new Error("GetAudits could not check your sign-in. Try again.");
-    const tokens = (await res.json()) as SessionTokens;
+    const tokens = (await res.json()) as CodeTokens;
     // Someone else signed in in another tab: this tab's page is not theirs.
     if (held && held.profile.sub !== jwtClaims(tokens.idToken).sub) {
       await manager.removeUser();
@@ -106,10 +104,12 @@ export async function createCognitoAuth(
     },
     async completeSignIn(url: string) {
       const user = await manager.signinRedirectCallback(url);
+      startActivity();
       return safeReturnTo((user.state as { returnTo?: unknown } | undefined)?.returnTo);
     },
     async useTokens(tokens: CodeTokens) {
       await keep(tokens);
+      startActivity();
     },
     async getAccessToken() {
       const user = await manager.getUser();

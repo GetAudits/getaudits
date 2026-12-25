@@ -4995,6 +4995,7 @@
         "type": "object"
       },
       "SignInTokens": {
+        "description": "A new session's tokens. The refresh token travels only in the session cookie, which page\nscripts cannot read; its field stays in the contract, always empty (#650).",
         "properties": {
           "accessToken": {
             "title": "Accesstoken",
@@ -5009,6 +5010,9 @@
             "type": "string"
           },
           "refreshToken": {
+            "default": "",
+            "deprecated": true,
+            "description": "Always empty: the refresh token is only in the session cookie.",
             "title": "Refreshtoken",
             "type": "string"
           }
@@ -5016,7 +5020,6 @@
         "required": [
           "idToken",
           "accessToken",
-          "refreshToken",
           "expiresIn"
         ],
         "title": "SignInTokens",
