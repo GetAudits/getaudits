@@ -609,11 +609,16 @@ export function BuilderPage({ libraryPath, usesPath, autosaveDelay = AUTOSAVE_DE
         type="button"
         className="ga-builder__jump"
         aria-expanded={pane}
-        aria-label={`Outline: ${viewedTitle}${viewed ? `, section ${viewed.at} of ${viewed.of}` : ""}`}
         onClick={() => setPane((open) => !open)}
       >
+        <span className="ga-visually-hidden">Outline:</span>{" "}
         <span>{viewedTitle}</span>
-        {viewed ? <span className="ga-builder__count">{`${viewed.at} of ${viewed.of}`}</span> : null}
+        {viewed ? (
+          <>
+            <span className="ga-visually-hidden">, section</span>{" "}
+            <span className="ga-builder__count">{`${viewed.at} of ${viewed.of}`}</span>
+          </>
+        ) : null}
       </button>
 
       <div className="ga-builder__layout" data-editing={fieldEdit?.mode === "edit" || undefined}>

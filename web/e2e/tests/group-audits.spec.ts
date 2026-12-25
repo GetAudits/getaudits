@@ -18,6 +18,7 @@ const SLOW = { timeout: 30_000 };
 async function publish(page: Page, name: string, personSeen: "Do not ask" | "Ask, required"): Promise<void> {
   await createChecklist(page, name);
   await addYesNoQuestion(page, "Is the area safe?");
+  await page.getByRole("tab", { name: "Settings" }).click();
   await page.getByRole("combobox", { name: /Person seen/ }).selectOption({ label: personSeen });
   await expect(page.getByRole("status", { name: "Save status" })).toHaveText("Saved", SLOW);
   await page.getByRole("button", { name: "Publish" }).click();

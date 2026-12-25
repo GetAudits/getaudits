@@ -489,7 +489,7 @@ for (const { width, height, touch } of WIDTHS) {
         });
       }
       await test.step(`w${width}-forms-builder`, async () => {
-        await createChecklist(page, `Widths ${width}`);
+        await createChecklist(page, `Widths ${width} ${Date.now().toString(36)}`);
         await settled(page);
         await both(page, { name: `w${width}-forms-builder`, path: page.url() });
       });

@@ -18,14 +18,16 @@ type Props = {
 
 const sectionIds = (s: Section) => [...(s.questions ?? []), ...(s.subsections ?? []).flatMap((sub) => sub.questions ?? [])].map((q) => q.id);
 
-const words = (n: number, matching: boolean) => (matching ? `${n} ${n === 1 ? "match" : "matches"}` : `${n} ${n === 1 ? "question" : "questions"}`);
+const unit = (n: number, matching: boolean) => (matching ? (n === 1 ? "match" : "matches") : n === 1 ? "question" : "questions");
 
 /** One line of the outline: a name and its count, read out as "Floors, 4 questions". */
 function Entry({ title, n, matching, className, current, onClick }: { title: string; n: number; matching: boolean; className: string; current: "true" | "location" | undefined; onClick: () => void }) {
   return (
-    <button type="button" className={className} aria-label={`${title}, ${words(n, matching)}`} aria-current={current} onClick={onClick}>
+    <button type="button" className={className} aria-current={current} onClick={onClick}>
       <span>{title}</span>
-      <span className="ga-builder__outline-count">{n}</span>
+      <span className="ga-visually-hidden">,</span>{" "}
+      <span className="ga-builder__outline-count">{n}</span>{" "}
+      <span className="ga-visually-hidden">{unit(n, matching)}</span>
     </button>
   );
 }
