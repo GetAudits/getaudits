@@ -24,7 +24,7 @@ test("the Owner adds Full licences through Razorpay's checkout and the seat limi
   await page.getByRole("button", { name: "Add licences" }).click();
   const dialog = page.getByRole("dialog", { name: "Add Full licences" });
   await dialog.getByLabel("Full licences to add").fill("5");
-  await expect(dialog.getByText(`${used + 5} Full licences on Standard`)).toBeVisible();
+  await expect(dialog.getByText(`${used + 5} Full licences on Starter`)).toBeVisible();
   const checkout = context.waitForEvent("page");
   await dialog.getByRole("button", { name: "Continue to payment" }).click();
   const tab = await checkout;

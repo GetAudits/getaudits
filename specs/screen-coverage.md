@@ -12,6 +12,7 @@ Last checked 19-12-2026 against: live portal 17 menu entries and 39 pages, demo 
 |---|---|---|---|
 | Sign-in, company switcher, menu by access | live, demo | 001 | Built |
 | Sign up for a free trial | new screen, no recording | 021 | Built (sign-up at `/sign-up`, 14-day trial, days left for the Owner; e2e `sign-up.spec.ts`) |
+| Plans and prices, trial welcome, choosing a plan | new screens, no recording | 022 | Built (prices on sign-up, welcome on Get started, plan cards and thank-you in Billing; e2e `trial-to-paid.spec.ts`) |
 | Companies list, add, edit, archive | live, demo, admin (Company/Dept) | 001 | Built |
 | Locations list, add, edit, archive | live, demo, admin | 001 | Built |
 | Users list, invite, edit, archive, restore, people tree, licence seats | live, demo, admin | 002 T5, T9 | Built |

@@ -25,7 +25,7 @@
   | Business | ₹1,999 | ₹1,599 (₹19,188 a year) | no limit | no limit |
 
   Prices are below those of the reference page. GST is added at checkout as Razorpay and the product owner's tax set-up decide; GetAudits shows prices "plus GST".
-- **FR-022-02:** The catalogue (codes, names, prices, seats, which features each plan lists) lives in one file in the repository, `deploy/billing/plans.json`, so prices change without a code change. Each environment's Razorpay plan ids are added to it when the plans are made in Razorpay (FR-022-09).
+- **FR-022-02:** The catalogue (codes, names, prices, seats, which features each plan lists) lives in one file in the repository, `services/platform/src/getaudits_platform/plans.json`, so prices change without a code change. Each environment's Razorpay plan ids are added to it when the plans are made in Razorpay (FR-022-09).
 - **FR-022-03:** A public, read only `GET /pricing` returns the plans and prices without a token, and the sign-up page shows them under the form as plan cards: the free trial, Starter and Business, with a Monthly / Yearly switch. Nothing on it claims compliance or names customers.
 
 ### Onboarding through the trial
@@ -41,7 +41,7 @@
 
 ### Payment set-up
 
-- **FR-022-09:** A command, `uv run python tools/razorpay_setup.py`, given the Razorpay key id and secret, creates each plan and cycle in Razorpay from `plans.json` (once; it reuses plans that exist), writes the plan ids back, and prints the JSON for the `getaudits-<stage>-razorpay` secret. The runbook lists the steps: Razorpay test keys, run the command, store the secret, add the webhook.
+- **FR-022-09:** A command, `uv run python tools/razorpay_setup.py`, given the Razorpay key id and secret, creates each plan and cycle in Razorpay from `plans.json` (once; it reuses plans that exist), writes the plan ids back, and writes the JSON for the `getaudits-<stage>-razorpay` secret to a file outside the repository. The runbook lists the steps: Razorpay test keys, run the command, store the secret, add the webhook.
 
 ## Acceptance criteria
 
@@ -50,7 +50,7 @@
 - AC-022-03: Given a trial tenant with no checklist, when its Owner opens Get started, then the welcome card shows the days left and the four steps, none done; after a checklist is published, the first step is done.
 - AC-022-04: Given a trial ending in 4 days, when the daily job runs twice, then the Owner gets one "4 days left" email.
 - AC-022-05: Given a trial that ended, when its Owner chooses Starter yearly for 3 licences, then Razorpay checkout opens for that plan and quantity; when the webhook confirms it, the tenant is on Starter and not read only.
-- AC-022-06: Given Razorpay test keys, when the set-up command runs twice, then each plan and cycle exists once in Razorpay and the printed secret parses as the catalogue.
+- AC-022-06: Given Razorpay test keys, when the set-up command runs twice, then each plan and cycle exists once in Razorpay and `plans.json` with its ids parses as the catalogue.
 
 ## Out of scope
 
