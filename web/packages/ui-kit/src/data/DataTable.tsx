@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { NARROW_QUERY, useMediaQuery } from "../layout/useMediaQuery";
 import { Skeleton } from "../states/states";
 import { cx } from "../util";
 import { Pagination } from "./Pagination";
 import { flatActions, RowMenu } from "./RowMenu";
+import { SortMenu } from "./SortMenu";
 import { useListView, ViewSwitch } from "./ViewSwitch";
 
 export type SortDirection = "asc" | "desc";
@@ -117,12 +119,18 @@ export function DataTable<T>({
     const items = flatActions(rowActions!(row));
     return inlineActions || items.length < 2 ? items : <RowMenu label={`Actions for ${rowName(row)}`} items={items} />;
   };
+  const sortable = columns.filter((c) => c.sortable);
+  // On a phone the rows are cards, so one control sets the order instead of a row of headings (029).
+  const phone = useMediaQuery(NARROW_QUERY) && stack && sortable.length > 0;
   const colCount = columns.length + (rowActions ? 1 : 0);
   return (
     <div className={cx("ga-data-table", stack && "ga-data-table--stack", grid && "ga-data-table--grid")}>
       {/* The filters keep their place in the tree whatever the rows do, so typing is never lost. */}
       <div className="ga-data-table__bar">
         <div className="ga-data-table__filters">{filters}</div>
+        {phone && rows.length > 0 ? (
+          <SortMenu columns={sortable} sort={sort} disabled={loading} onChange={(next) => onChange({ page: 1, size, sort: next })} />
+        ) : null}
         {views && rows.length > 0 ? <ViewSwitch view={view} onChange={setView} /> : null}
       </div>
       {/* A table wider than its box is a named region a keyboard user can reach to scroll it. */}
@@ -144,7 +152,7 @@ export function DataTable<T>({
                   className={cx(col.align === "end" && "ga-table__cell--end")}
                   aria-sort={col.sortable ? ariaSort(sort, col.key) : undefined}
                 >
-                  {col.sortable ? (
+                  {col.sortable && !phone ? (
                     <button
                       type="button"
                       className="ga-table__sort"

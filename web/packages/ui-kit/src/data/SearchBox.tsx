@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { NARROW_QUERY, useMediaQuery } from "../layout/useMediaQuery";
 import { cx } from "../util";
 
 export type SearchBoxProps = {
@@ -23,6 +24,8 @@ export function SearchBox({
   showLabel = false,
 }: SearchBoxProps) {
   const id = useId();
+  // A phone has no room for a list of what is searched; the label still says it to screen readers.
+  const phone = useMediaQuery(NARROW_QUERY);
   const [text, setText] = useState(defaultValue);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const last = useRef(defaultValue);
@@ -70,7 +73,7 @@ export function SearchBox({
         type="search"
         className="ga-input ga-search__input"
         value={text}
-        placeholder={placeholder ?? (showLabel ? undefined : label)}
+        placeholder={phone && !showLabel ? "Search" : (placeholder ?? (showLabel ? undefined : label))}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
       />
