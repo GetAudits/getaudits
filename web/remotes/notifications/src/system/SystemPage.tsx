@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, DataTable, Dialog, EmptyState, ErrorPanel, FormErrors, PageHeader, useToast, type Column } from "@getaudits/ui-kit";
+import { Button, Checkbox, DataTable, Dialog, EmptyState, ErrorPanel, FilterBar, FormErrors, PageHeader, SearchBox, Status, Switch, useToast, type Column } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { useNotificationsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -65,6 +65,8 @@ export function SystemPage() {
   const [error, setError] = useState<ApiProblem | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState<SystemOut | null>(null);
+  const [feature, setFeature] = useState("");
+  const [text, setText] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,31 +81,52 @@ export function SystemPage() {
   }, [client, attempt]);
 
   const columns: Column<SystemOut>[] = [
-    { key: "name", header: "Notification", render: (s) => s.name },
-    { key: "feature", header: "Feature", render: (s) => FEATURE_LABEL[s.feature] ?? s.feature },
-    { key: "when", header: "When it is sent", render: (s) => s.when },
+    { key: "name", header: "Notification", render: (s) => (
+        <>
+          {s.name}
+          <span className="ga-sub">{FEATURE_LABEL[s.feature] ?? s.feature}</span>
+        </>
+      ) },
+    { key: "when", header: "Sent when", render: (s) => s.when },
     { key: "channels", header: "Channels", render: (s) => channelText(s.channels) },
-    { key: "status", header: "Status", render: (s) => (s.enabled ? "On" : "Off") },
-    { key: "user", header: "People may turn off", render: (s) => (s.userControlled ? "Yes" : "No") },
+    { key: "user", header: "People can turn it off", render: (s) => (s.userControlled ? "Yes" : "No") },
+    { key: "status", header: "Status", render: (s) => <Status tone={s.enabled ? "ok" : "quiet"}>{s.enabled ? "On" : "Off"}</Status> },
   ];
+  const features = [...new Set((items ?? []).map((s) => s.feature))];
+  const wanted = text.trim().toLowerCase();
+  const shown = (items ?? []).filter((s) => (!feature || s.feature === feature) && `${s.name} ${s.when}`.toLowerCase().includes(wanted));
 
   return (
     <>
-      <PageHeader title="System notifications" />
+      <PageHeader title="System notifications" description="Sent by GetAudits when something happens. Turn each on or off, and choose how it is sent." />
       {error ? (
         <ErrorPanel title="Could not load system notifications" message={error.message} code={error.code} onRetry={() => setAttempt((n) => n + 1)} />
       ) : (
         <DataTable
           caption="System notifications"
           columns={columns}
-          rows={items ?? []}
+          rows={shown}
           getRowId={(s) => s.key}
           page={1}
-          size={Math.max(items?.length ?? 0, 1)}
-          total={items?.length ?? 0}
+          size={Math.max(shown.length, 1)}
+          total={shown.length}
           onChange={() => undefined}
           loading={items === null}
-          emptyState={<EmptyState title="No system notifications" />}
+          emptyState={<EmptyState title={items?.length ? "No notifications match" : "No system notifications"} />}
+          filters={
+            <FilterBar
+              resultCount={items ? shown.length : undefined}
+              resultLabel={(n) => `${n} ${n === 1 ? "notification" : "notifications"}`}
+              search={<SearchBox label="Search notifications" onSearch={setText} />}
+            >
+              <Switch
+                label="Feature"
+                options={[{ value: "", label: "All" }, ...features.map((f) => ({ value: f as string, label: FEATURE_LABEL[f] ?? f }))]}
+                value={feature}
+                onChange={setFeature}
+              />
+            </FilterBar>
+          }
           rowActions={(s) =>
             canEdit ? (
               <Button size="sm" variant="secondary" aria-label={`Change ${s.name}`} onClick={() => setEditing(s)}>

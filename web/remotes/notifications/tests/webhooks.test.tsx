@@ -152,6 +152,7 @@ describe("webhooks", () => {
 
   it("sends a test and says how it went", async () => {
     const { fake, user } = setup(<App />, { path: "/notifications/webhooks", override: webhooksApi() });
+    await user.click(await screen.findByRole("button", { name: "Actions for Receiver 1" }));
     await user.click(await screen.findByRole("button", { name: "Send test to Receiver 1" }));
     expect(await screen.findByText("Test to Receiver 1: Failed (500)")).toBeTruthy();
     expect(fake.calls.some((c) => c.method === "POST" && c.path === `${W}/${hex(901)}/test`)).toBe(true);
@@ -164,7 +165,7 @@ describe("webhooks", () => {
     expect(within(table).getByText("Delivered (200)")).toBeTruthy();
     expect(within(table).getByText("Failed: timed out")).toBeTruthy();
     expect(within(table).getByText("Will try again")).toBeTruthy();
-    expect(screen.getByText(/Secret ending 9f3c/)).toBeTruthy();
+    expect(screen.getByText(/Ends in 9f3c/)).toBeTruthy();
     await expectNoAxeViolations(view.container);
 
     await user.click(screen.getByRole("button", { name: "Rotate secret" }));
@@ -177,6 +178,7 @@ describe("webhooks", () => {
 
   it("pauses a webhook from Change", async () => {
     const { fake, user } = setup(<App />, { path: "/notifications/webhooks", override: webhooksApi() });
+    await user.click(await screen.findByRole("button", { name: "Actions for Receiver 1" }));
     await user.click(await screen.findByRole("button", { name: "Change Receiver 1" }));
     const dialog = await screen.findByRole("dialog", { name: "Change Receiver 1" });
     await user.click(within(dialog).getByLabelText(/^Active/));

@@ -1,4 +1,4 @@
-import { Checkbox, EmptyState, ErrorPanel, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
+import { DataTable, EmptyState, ErrorPanel, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { useNotificationsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -44,7 +44,7 @@ export function PreferencesPage() {
 
   return (
     <>
-      <PageHeader title="My notification preferences" />
+      <PageHeader title="My preferences" description="Choose what reaches you. An administrator keeps some notifications on for everyone." />
       {error ? (
         <ErrorPanel title="Could not load your preferences" message={error.message} code={error.code} onRetry={() => setAttempt((n) => n + 1)} />
       ) : !items ? (
@@ -52,19 +52,26 @@ export function PreferencesPage() {
       ) : items.length === 0 ? (
         <EmptyState title="Nothing to choose" description="Your administrator has not let people turn any notification off." />
       ) : (
-        <fieldset className="ga-picklist">
-          <legend>Send me these notifications</legend>
-          {items.map((item) => (
-            <Checkbox
-              key={item.key}
-              label={`${item.name} (${FEATURE_LABEL[item.feature] ?? item.feature})`}
-              hint={item.when}
-              checked={item.on}
-              disabled={saving === item.key}
-              onChange={(e) => void toggle(item, e.target.checked)}
-            />
-          ))}
-        </fieldset>
+        <DataTable
+          views={false}
+          caption="Send me these notifications"
+          columns={[
+            { key: "name", header: "Notification", render: (i) => i.name },
+            { key: "feature", header: "Feature", render: (i) => FEATURE_LABEL[i.feature] ?? i.feature },
+            { key: "when", header: "Sent when", render: (i) => i.when },
+            {
+              key: "on",
+              header: "Send it to me",
+              render: (i) => <input type="checkbox" className="ga-check__input" aria-label={i.name} checked={i.on} disabled={saving === i.key} onChange={(e) => void toggle(i, e.target.checked)} />,
+            },
+          ]}
+          rows={items}
+          getRowId={(i) => i.key}
+          page={1}
+          size={items.length}
+          total={items.length}
+          onChange={() => undefined}
+        />
       )}
     </>
   );

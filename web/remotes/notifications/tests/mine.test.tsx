@@ -12,8 +12,8 @@ describe("my notifications", () => {
     const list = await screen.findByRole("list", { name: "Notifications" });
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
-    expect(within(rows[0]!).getByText("Unread")).toBeTruthy();
-    expect(within(rows[1]!).queryByText("Unread")).toBeNull();
+    expect(within(rows[0]!).getByText("Unread:")).toBeTruthy();
+    expect(within(rows[1]!).queryByText("Unread:")).toBeNull();
     // An item without a link is shown as text.
     expect(within(rows[1]!).queryByRole("link")).toBeNull();
     await user.click(within(rows[0]!).getByRole("link", { name: "Action 1 assigned to you" }));
@@ -32,7 +32,7 @@ describe("my notifications", () => {
     expect(fake.called("POST", "/api/notifications/me/notifications/read-all")).toHaveLength(1);
     // The host refreshes its unread count after each change (006 T27).
     expect(changed).toBe(2);
-    await user.click(screen.getByLabelText("Unread only"));
+    await user.click(screen.getByRole("button", { name: "Unread" }));
     expect(await screen.findByText("No unread notifications")).toBeTruthy();
     expect(fake.calls.some((c) => c.path === "/api/notifications/me/notifications" && c.query.get("unread") === "true")).toBe(true);
   });
@@ -66,7 +66,7 @@ describe("my notifications", () => {
 describe("my preferences", () => {
   it("turns a user-controlled notification off and back on", async () => {
     const { fake, user } = setup(<App />, { path: "/notifications/preferences", features: {} });
-    const box = await screen.findByLabelText("Action assigned (Actions)");
+    const box = await screen.findByLabelText("Action assigned");
     expect((box as HTMLInputElement).checked).toBe(true);
     await user.click(box);
     expect(await screen.findByText("Action assigned turned off")).toBeTruthy();
@@ -79,13 +79,13 @@ describe("my preferences", () => {
       features: {},
       override: (c) => (c.method === "PUT" ? problem(409, "not_user_controlled", "Not user controlled") : undefined),
     });
-    await user.click(await screen.findByLabelText("Action assigned (Actions)"));
+    await user.click(await screen.findByLabelText("Action assigned"));
     expect(await screen.findByText("Action assigned can no longer be turned off by you.")).toBeTruthy();
   });
 
   it("has no accessibility violations", async () => {
     const { view } = setup(<App />, { path: "/notifications/preferences", features: {} });
-    await screen.findByLabelText("Action assigned (Actions)");
+    await screen.findByLabelText("Action assigned");
     await expectNoAxeViolations(view.container);
   });
 });

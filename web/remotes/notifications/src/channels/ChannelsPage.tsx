@@ -1,4 +1,4 @@
-import { DataTable, EmptyState, ErrorPanel, PageHeader, type Column } from "@getaudits/ui-kit";
+import { DataTable, EmptyState, ErrorPanel, PageHeader, Status, type Column } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { useNotificationsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -31,15 +31,19 @@ export function ChannelsPage() {
   }, [client, attempt]);
 
   const columns: Column<ChannelOut>[] = [
-    { key: "channel", header: "Channel", render: (c) => CHANNEL_LABEL[c.channel] ?? c.channel },
-    { key: "status", header: "Status", render: (c) => (c.enabled ? "Enabled" : "Not enabled") },
-    { key: "count", header: "Notifications using it", align: "end", render: (c) => String(c.notifications) },
-    { key: "note", header: "Note", render: (c) => NOTE[c.channel] ?? "" },
+    { key: "channel", header: "Channel", render: (c) => (
+        <>
+          {CHANNEL_LABEL[c.channel] ?? c.channel}
+          <span className="ga-sub">{NOTE[c.channel]}</span>
+        </>
+      ) },
+    { key: "count", header: "Used by", render: (c) => `${c.notifications} ${c.notifications === 1 ? "notification" : "notifications"}` },
+    { key: "status", header: "Status", render: (c) => <Status tone={c.enabled ? "ok" : "quiet"}>{c.enabled ? "On" : "Not set up"}</Status> },
   ];
 
   return (
     <>
-      <PageHeader title="Channels" />
+      <PageHeader title="Channels" description="How notifications reach people." />
       {error ? (
         <ErrorPanel title="Could not load the channels" message={error.message} code={error.code} onRetry={() => setAttempt((n) => n + 1)} />
       ) : (

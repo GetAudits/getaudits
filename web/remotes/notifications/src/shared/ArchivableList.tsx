@@ -1,9 +1,8 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, ConfirmDialog, DataTable, EmptyState, ErrorPanel, PageHeader, SearchBox, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { ArchiveSwitch, Button, ConfirmDialog, DataTable, EmptyState, ErrorPanel, FilterBar, PageHeader, SearchBox, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
 import { useEffect, useState, type ReactNode } from "react";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
 import type { Actions } from "../features";
-import { Tabs } from "@getaudits/ui-kit";
 
 type Row = { id: string; name?: string; message?: string; archived: boolean };
 
@@ -11,10 +10,11 @@ export const PAGE_SIZES = [10, 25, 50];
 
 export type ArchivableListProps<T extends Row> = {
   title: string;
+  /** One sentence under the title. */
+  description: string;
   /** Plural noun, for example "templates". */
   noun: string;
   addLabel: string;
-  idPrefix: string;
   actions: Actions;
   load: (archived: boolean, signal: AbortSignal) => Promise<T[]>;
   columns: Column<T>[];
@@ -85,23 +85,8 @@ export function ArchivableList<T extends Row>(p: ArchivableListProps<T>) {
 
   return (
     <>
-      <PageHeader title={p.title} actions={canCreate ? <Button disabled={!ready} onClick={p.onAdd}>{p.addLabel}</Button> : null} />
+      <PageHeader title={p.title} description={p.description} actions={canCreate ? <Button variant="primary" className="ga-button--add" disabled={!ready} onClick={p.onAdd}>{p.addLabel}</Button> : null} />
       {p.notice}
-      <Tabs
-        label={p.title}
-        idPrefix={p.idPrefix}
-        tabs={[
-          { key: "active", label: "Active" },
-          { key: "archived", label: "Archived" },
-        ]}
-        value={archived ? "archived" : "active"}
-        onChange={(k) => {
-          setArchived(k === "archived");
-          setPage((s) => ({ ...s, page: 1 }));
-        }}
-      />
-      <div id={`${p.idPrefix}-panel`} role="tabpanel" aria-labelledby={`${p.idPrefix}-tab-${archived ? "archived" : "active"}`}>
-        <SearchBox label={`Search ${p.noun}`} placeholder="Name" onSearch={(s) => { setSearch(s); setPage((x) => ({ ...x, page: 1 })); }} />
         {error ? (
           <ErrorPanel title={`Could not load ${p.noun}`} message={error.message} code={error.code} onRetry={() => setAttempt((n) => n + 1)} />
         ) : (
@@ -114,6 +99,22 @@ export function ArchivableList<T extends Row>(p: ArchivableListProps<T>) {
             size={page.size}
             total={shown.length}
             sizeOptions={PAGE_SIZES}
+            filters={
+              <FilterBar
+                resultCount={rows ? shown.length : undefined}
+                resultLabel={(n) => `${n} ${n === 1 ? p.noun.replace(/s$/, "") : p.noun}`}
+                search={<SearchBox label={`Search ${p.noun}`} placeholder="Name" onSearch={(s) => { setSearch(s); setPage((x) => ({ ...x, page: 1 })); }} />}
+              >
+                <ArchiveSwitch
+                  archived={archived}
+                  onChange={(on) => {
+                    setArchived(on);
+                    setPage((x) => ({ ...x, page: 1 }));
+                  }}
+                />
+              </FilterBar>
+            }
+            rowName={label}
             onChange={(t: TableQuery) => setPage({ page: t.page, size: t.size })}
             loading={rows === null}
             emptyState={<EmptyState title={text ? `No ${p.noun} match the search` : `No ${archived ? "archived " : ""}${p.noun} yet`} />}
@@ -142,7 +143,6 @@ export function ArchivableList<T extends Row>(p: ArchivableListProps<T>) {
             }
           />
         )}
-      </div>
       {move ? (
         <ConfirmDialog
           open
