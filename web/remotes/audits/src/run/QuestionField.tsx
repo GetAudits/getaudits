@@ -34,7 +34,7 @@ function OptionLabel({ option }: { option: Option }) {
     <span className="ga-audits-option">
       <span className={`ga-audits-option__swatch ga-audits-option__swatch--${colour}`} aria-hidden="true" />
       <span>{option.label || "Untitled answer"}</span>
-      <span className="ga-audits-option__colour">{COLOUR_LABEL[colour] ?? colour}</span>
+      <span className="ga-visually-hidden">{COLOUR_LABEL[colour] ?? colour}</span>
     </span>
   );
 }
@@ -123,6 +123,7 @@ export function QuestionField({ question: q, entry, photos, readOnly = false, on
               type="button"
               className="ga-audits-choice__button"
               aria-pressed={chosen.includes(o.id)}
+              data-kind={o.failed ? "failed" : o.na ? "na" : undefined}
               disabled={readOnly}
               onClick={() => toggle(o.id, !chosen.includes(o.id))}
             >

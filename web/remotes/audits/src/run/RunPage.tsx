@@ -1,6 +1,6 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { Button, ConfirmDialog, ErrorPanel, Instrument, PageHeader, SearchBox, Spinner, useToast } from "@getaudits/ui-kit";
-import { problems as submitProblems, visibleQuestions, type Problem } from "@getaudits/checklist";
+import { AuditStrip, Button, ConfirmDialog, ErrorPanel, formatDate, Score, PageHeader, SearchBox, Spinner, useToast } from "@getaudits/ui-kit";
+import { marks, problems as submitProblems, visibleQuestions, type Problem } from "@getaudits/checklist";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { GroupAndPerson } from "../shared/GroupAndPerson";
@@ -103,6 +103,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
   // The seal shows once, right after this person's submit (014 T12).
   const [sealed, setSealed] = useState(false);
   const [cancelling, setCancelling] = useState<"ask" | "busy" | null>(null);
+  const [current, setCurrent] = useState<string | null>(null);
   const [focusQuestion, setFocusQuestion] = useState<string | null>(null);
   const issuesRef = useRef<HTMLDivElement | null>(null);
   const session = useHost().session;
@@ -388,35 +389,41 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
     );
   };
 
+  // The strip shows which question has the focus.
+  const noteQuestion = (target: Element) => {
+    const id = target.closest('[id^="question-"]')?.id.slice("question-".length);
+    if (id && shown.has(id)) setCurrent(id);
+  };
+
   const status = queueState?.status ?? "saved";
   return (
-    <div className="ga-audits-run">
+    <div className="ga-audits-run" data-focus-mode onFocus={(e) => noteQuestion(e.target)}>
       <PageHeader
         title={`${audit.checklistName} (version ${audit.versionNumber})`}
-        description={`${audit.reportNo} · ${audit.location.name} · ${audit.auditDate} · ${audit.auditorName}`}
+        description={`${audit.reportNo} · ${audit.location.name} · ${formatDate(audit.auditDate)} · ${audit.auditorName}`}
         actions={<Link to={root}>Back to audits</Link>}
       />
       <GroupAndPerson root={root} audit={audit} />
       {auditActions.notice}
       <div className="ga-audits-run__summary">
+        {live ? (
+          <Score
+            plain
+            value={live.percentage}
+            detail={live.percentage === null ? `${live.score} of ${live.max}` : `${live.score} of ${live.max}, ${RATING_LABEL[live.rating]}`}
+          />
+        ) : null}
         <p>
           <strong>Progress:</strong> {`${done.answered} of ${done.required} required answered`}
         </p>
-        {live ? (
-          <p>
-            <strong>Score:</strong>{" "}
-            <Instrument
-              size="sm"
-              value={live.percentage}
-              detail={live.percentage === null ? `${live.score} of ${live.max}` : `${live.score} of ${live.max}, ${RATING_LABEL[live.rating]}`}
-            />
-          </p>
-        ) : null}
         <p role="status" aria-live="polite" className={`ga-audits-save ga-audits-save--${status}`}>
           {STATUS_TEXT[status]}
           {queueState?.waiting && status !== "saving" ? ` (${queueState.waiting} waiting)` : ""}
         </p>
         {!durable ? <p className="ga-audits-question__need">This browser cannot keep changes offline. Stay connected until saved.</p> : null}
+        <div className="ga-audits-run__strip">
+          <AuditStrip size="lg" marks={marks(content, valuesOf(entries))} current={current === null ? null : [...shown].indexOf(current)} />
+        </div>
       </div>
       {readOnly ? (
         <div className="ga-audits-run__conflict" role="alert">
@@ -482,7 +489,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
             </div>
           ) : null}
           <div className="ga-audits-run__finish">
-            <Button loading={submitting} disabled={readOnly} onClick={() => void submit()}>
+            <Button variant="primary" loading={submitting} disabled={readOnly} onClick={() => void submit()}>
               Submit audit
             </Button>
             {mayCancel ? (

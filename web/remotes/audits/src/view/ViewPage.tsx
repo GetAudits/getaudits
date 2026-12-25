@@ -1,6 +1,6 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Dialog, ErrorPanel, Instrument, PageHeader, Spinner, formatInZone, useToast } from "@getaudits/ui-kit";
-import { visibleQuestions } from "@getaudits/checklist";
+import { Button, Dialog, ErrorPanel, formatDate, Score, PageHeader, Spinner, formatInZone, useToast } from "@getaudits/ui-kit";
+import { marks, visibleQuestions } from "@getaudits/checklist";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { GroupAndPerson } from "../shared/GroupAndPerson";
@@ -233,13 +233,26 @@ export function ViewPage({ audit, root, attachments, onChanged, sealed = false }
     <div className="ga-audits-view">
       <PageHeader
         title={`${audit.checklistName} (version ${audit.versionNumber})`}
-        description={`${audit.reportNo} · ${audit.location.name} · ${audit.auditDate} · ${audit.auditorName}`}
+        description={`${audit.reportNo} · ${audit.location.name} · ${formatDate(audit.auditDate)} · ${audit.auditorName}`}
         actions={<Link to={root}>Back to audits</Link>}
       />
       {sealed && audit.status === "submitted" ? <Seal when={submitted} auditorName={audit.auditorName} reportNo={audit.reportNo} /> : null}
       <GroupAndPerson root={root} audit={audit} />
       {auditActions.notice}
       <dl className="ga-audits-view__summary">
+        {audit.status === "submitted" ? (
+          <div className="ga-audits-view__score">
+                <dt>Score</dt>
+                <dd>
+                  <Score
+                    size="lg"
+                    value={audit.percentage}
+                    marks={marks(content, valuesOf(entries))}
+                    detail={audit.maxScore > 0 ? `${audit.score} of ${audit.maxScore}` : undefined}
+                  />
+                </dd>
+              </div>
+        ) : null}
         <div>
           <dt>Status</dt>
           <dd>{statusText}</dd>
@@ -258,12 +271,6 @@ export function ViewPage({ audit, root, attachments, onChanged, sealed = false }
         ) : null}
         {audit.status === "submitted" ? (
           <>
-            <div>
-              <dt>Score</dt>
-              <dd>
-                <Instrument value={audit.percentage} detail={audit.maxScore > 0 ? `${audit.score} of ${audit.maxScore}` : undefined} />
-              </dd>
-            </div>
             <div>
               <dt>Rating</dt>
               <dd className={`ga-audits-rating ga-audits-rating--${audit.rating}`}>{RATING_LABEL[audit.rating]}</dd>

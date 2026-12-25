@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, EmptyState, ErrorPanel, FormErrors, PageHeader, SelectField, Spinner, TextField, type FormError } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, FormErrors, PageHeader, SelectField, SettingsSection, Spinner, TextField, type FormError } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuditsClient, usePlatformClient } from "../api/client";
@@ -179,7 +179,7 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
     }
   };
 
-  const header = <PageHeader title="Start a group audit" actions={<Link to={`${root}start`}>Start a single audit</Link>} />;
+  const header = <PageHeader title="Start a group audit" description="Several checklists in one visit, sent as one combined report." actions={<Link className="ga-button ga-button--secondary" to={`${root}start`}>Start a single audit</Link>} />;
   if (loadError) {
     return (
       <>
@@ -194,7 +194,7 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
     <>
       {header}
       <form
-        className="ga-audits-start"
+        className="ga-audits-start ga-audits-start--sections"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -203,6 +203,7 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
       >
         {shown && problems.length ? <FormErrors errors={problems} /> : null}
         {startError ? <FormErrors title="Could not start the group audit" errors={[{ message: startError.message }]} /> : null}
+        <SettingsSection title="Where and what">
         <SelectField
           label="Company"
           required
@@ -246,16 +247,17 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
             />
           )
         ) : null}
+        </SettingsSection>
         {group ? (
-          <section aria-label="Checklists in this group" className="ga-audits-start__note">
-            <p>Starts one audit for each of these checklists, in this order:</p>
-            <ol>
+          <SettingsSection title="Checklists in this group" help="Starts one audit for each, in this order.">
+            <ol className="ga-audits-start__order">
               {group.checklists.map((c) => (
                 <li key={c.id}>{c.name}</li>
               ))}
             </ol>
-          </section>
+          </SettingsSection>
         ) : null}
+        <SettingsSection title="When and who">
         <TextField
           label="Date"
           type="date"
@@ -283,9 +285,9 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
             />
           )
         ) : null}
+        </SettingsSection>
         {fields.length ? (
-          <fieldset className="ga-audits-setup">
-            <legend>Setup</legend>
+          <SettingsSection title="Setup">
             {fields.map((f) => (
               <SetupInput
                 key={f.id}
@@ -295,9 +297,9 @@ export function GroupStartPage({ root }: GroupStartPageProps) {
                 onChange={(value) => setSetup((s) => ({ ...s, [f.id]: value }))}
               />
             ))}
-          </fieldset>
+          </SettingsSection>
         ) : null}
-        <div className="ga-audits-start__actions">
+        <div className="ga-save-bar">
           <Button type="submit" disabled={starting}>
             {starting ? "Starting" : "Start group audit"}
           </Button>

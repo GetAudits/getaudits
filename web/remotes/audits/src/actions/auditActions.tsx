@@ -182,7 +182,7 @@ export function QuestionActions({ ctl, question, nested = false }: { ctl: AuditA
         </ul>
       ) : null}
       {ctl.canRaise ? (
-        <Button variant="secondary" aria-label={`Raise action for ${question.text}`} onClick={() => ctl.raise(question)}>
+        <Button size="sm" aria-label={`Raise action for ${question.text}`} onClick={() => ctl.raise(question)}>
           Raise action
         </Button>
       ) : null}
