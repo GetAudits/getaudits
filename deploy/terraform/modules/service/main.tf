@@ -328,6 +328,24 @@ resource "aws_cloudwatch_metric_alarm" "api_server_errors" {
   ok_actions          = local.alert_topics
 }
 
+# The same for a service answering through a function URL (copilot), which has no HTTP API.
+resource "aws_cloudwatch_metric_alarm" "url_server_errors" {
+  count               = var.streaming ? 1 : 0
+  alarm_name          = "${aws_lambda_function.api.function_name}-5xx"
+  alarm_description   = "The ${var.service} API answered with 5xx errors; see its log."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Url5xxCount"
+  dimensions          = { FunctionName = aws_lambda_function.api.function_name }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 5
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alert_topics
+  ok_actions          = local.alert_topics
+}
+
 # HTTP API routing /api/<service>/* to the API function, or a streaming function URL.
 resource "aws_apigatewayv2_api" "api" {
   count         = var.streaming ? 0 : 1
