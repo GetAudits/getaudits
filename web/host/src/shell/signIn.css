@@ -1,4 +1,4 @@
-/* The sign-in frame (020, redrawn in 023): a navy panel with one large audit strip beside the
+/* The sign-in frame (020, redrawn in 023): a navy panel with a moving picture beside the
    form; a band above it when narrow. */
 .ga-signin {
   display: grid;
@@ -9,11 +9,6 @@
 }
 
 .ga-signin__panel {
-  /* The panel is navy in both themes, so the strip takes the navy marks. */
-  --ga-color-mark: var(--ga-color-sidebar-mark);
-  --ga-color-mark-fail: var(--ga-color-sidebar-mark-fail);
-  --ga-color-mark-na: var(--ga-color-sidebar-mark-na);
-
   display: flex;
   flex-direction: column;
   gap: var(--ga-space-6);
@@ -41,11 +36,123 @@
   color: var(--ga-color-sidebar-active-text);
 }
 
-.ga-signin__panel .ga-strip {
-  height: 4rem;
-  margin-top: var(--ga-space-5);
-  transform-origin: bottom;
-  animation: ga-signin-grow calc(var(--ga-motion-slow) * 2) ease-out both;
+/* The picture (020 FR-020-07). The panel is navy in both themes, so its colours are fixed; the
+   screen around it uses tokens. Its parts are moved by sceneMotion.ts. */
+.ga-scene {
+  --scene-skin: #e8b48f;
+  --scene-hair: #2a1c16;
+  --scene-vest: #ffb020;
+  --scene-ok: #2fb67c;
+
+  position: relative;
+  max-width: 44rem;
+  margin-top: var(--ga-space-4);
+}
+
+.ga-scene__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ga-scene__art path,
+.ga-scene__art circle {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ga-scene__floor,
+.ga-scene__line,
+.ga-scene__frame {
+  fill: none;
+  stroke: var(--ga-color-sidebar-mark);
+  stroke-width: 3;
+}
+
+.ga-scene__plate { fill: var(--ga-color-sidebar-hover); }
+.ga-scene__door { fill: var(--ga-color-sidebar-mark-na); }
+.ga-scene__light { fill: var(--ga-color-sidebar-text); }
+.ga-scene__red { fill: var(--ga-color-sidebar-mark-fail); }
+.ga-scene__crate { fill: var(--ga-color-sidebar-mark); }
+.ga-scene__crate--two { fill: var(--ga-color-sidebar-mark-na); }
+.ga-scene__exit { fill: var(--scene-ok); }
+.ga-scene__runner { fill: none; stroke: #fff; stroke-width: 3; }
+.ga-scene__shadow { fill: #000; opacity: 0.25; }
+.ga-scene__skin { fill: var(--scene-skin); }
+.ga-scene__hair { fill: var(--scene-hair); }
+.ga-scene__ink { fill: #1b1b1b; }
+.ga-scene__smile { fill: none; stroke: #8a4b32; stroke-width: 1.6; }
+.ga-scene__shirt { fill: var(--ga-color-sidebar-accent); }
+.ga-scene__vest { fill: var(--scene-vest); }
+.ga-scene__band { fill: #fff; opacity: 0.85; }
+.ga-scene__tablet { fill: #fff; stroke: var(--ga-color-sidebar-bg); stroke-width: 2; }
+.ga-scene__carton { fill: #c98b4b; }
+.ga-scene__tape { fill: #efd2a8; }
+
+.ga-scene__leg path {
+  fill: none;
+  stroke: #dfe8f5;
+  stroke-width: 13;
+}
+
+.ga-scene__leg--far path { stroke: #a9bad2; }
+
+.ga-scene__leg .ga-scene__shoe {
+  fill: #fff;
+  stroke: none;
+}
+
+.ga-scene__arm {
+  fill: none;
+  stroke: var(--ga-color-sidebar-accent);
+  stroke-width: 10;
+}
+
+.ga-scene__colleague {
+  --scene-skin: #9a6242;
+  --scene-hair: #14100e;
+}
+
+.ga-scene__colleague .ga-scene__shirt { fill: #7ed3b2; }
+.ga-scene__colleague .ga-scene__arm { stroke: #5cbd98; }
+
+.ga-scene__mark circle,
+.ga-scene__pin { fill: var(--scene-ok); }
+.ga-scene__mark > path:last-child { fill: none; stroke: #fff; stroke-width: 4.5; }
+.ga-scene__mark--failed circle,
+.ga-scene__mark--failed .ga-scene__pin { fill: var(--ga-color-sidebar-mark-fail); }
+.ga-scene__mark--failed > path:last-child { stroke: var(--ga-color-sidebar-bg); }
+
+/* Joints, and where everyone stands when nothing moves: the exit is clear and all is well. */
+.ga-scene__hip,
+.ga-scene__waist { transform-origin: 0 -66px; }
+.ga-scene__knee { transform-origin: 0 -34px; }
+.ga-scene__shoulder { transform-origin: 0 -106px; }
+.ga-scene__auditor { transform: translate(424px, 0); }
+.ga-scene__colleague { transform: translate(600px, 0); }
+.ga-scene__box { transform: translate(638px, -66px); }
+.ga-scene__mark--failed { opacity: 0; }
+
+
+.ga-scene__pause {
+  margin-top: var(--ga-space-2);
+  padding: var(--ga-space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--ga-color-sidebar-text);
+  font: inherit;
+  font-size: var(--ga-font-size-sm);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.ga-scene__pause:hover { color: var(--ga-color-sidebar-active-text); }
+
+.ga-scene__pause:focus-visible {
+  border-radius: var(--ga-radius);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ga-color-sidebar-accent);
 }
 
 .ga-signin__summary {
@@ -110,15 +217,6 @@
   gap: var(--ga-space-4);
 }
 
-.ga-signin__plans {
-  margin-top: var(--ga-space-6);
-}
-
-.ga-signin__plans h2 {
-  margin: 0 0 var(--ga-space-4);
-  font-size: var(--ga-font-size-lg);
-}
-
 /* Out of sight without leaving the page's width; only programs fill it. */
 .ga-signin__trap {
   position: absolute;
@@ -163,9 +261,7 @@
     font-size: var(--ga-font-size-3xl);
   }
 
-  .ga-signin__panel .ga-strip {
-    height: 9.5rem;
-    max-width: 100% !important;
+  .ga-scene {
     margin-top: var(--ga-space-8);
   }
 
@@ -176,15 +272,6 @@
   .ga-signin__side {
     justify-content: center;
     padding: var(--ga-space-12) var(--ga-space-8);
-  }
-}
-
-@keyframes ga-signin-grow {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: none;
   }
 }
 

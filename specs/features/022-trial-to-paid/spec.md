@@ -26,7 +26,7 @@
 
   Prices are below those of the reference page. GST is added at checkout as Razorpay and the product owner's tax set-up decide; GetAudits shows prices "plus GST".
 - **FR-022-02:** The catalogue (codes, names, prices, seats, which features each plan lists) lives in one file in the repository, `services/platform/src/getaudits_platform/plans.json`, so prices change without a code change. Each environment's Razorpay plan ids are added to it when the plans are made in Razorpay (FR-022-09).
-- **FR-022-03:** A public, read only `GET /pricing` returns the plans and prices without a token, and the sign-up page shows them under the form as plan cards: the free trial, Starter and Business, with a Monthly / Yearly switch. Nothing on it claims compliance or names customers.
+- **FR-022-03:** A public, read only `GET /pricing` returns the plans and prices without a token, and the sign-up page shows them across the full width of the page, under the form, as plan cards: the free trial, Starter and Business, with a Monthly / Yearly switch. Nothing on it claims compliance or names customers.
 
 ### Onboarding through the trial
 

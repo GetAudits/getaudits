@@ -1,0 +1,102 @@
+/* The sign-up page (021, redrawn 25-12-2026): on a phone the form comes straight after the headline,
+   then how the trial works, then the prices; from a laptop up the navy side holds the first and third. */
+.ga-signup {
+  grid-template-areas: "top" "form" "how" "below";
+  grid-template-rows: none;
+}
+
+.ga-signup__top,
+.ga-signup__how {
+  padding: var(--ga-space-6) var(--ga-space-5);
+  color: var(--ga-color-sidebar-text);
+  background: var(--ga-color-sidebar-bg);
+}
+
+.ga-signup__top {
+  grid-area: top;
+  display: grid;
+  gap: var(--ga-space-4);
+}
+
+.ga-signup__top .ga-brand { color: var(--ga-color-sidebar-active-text); }
+.ga-signup__top .ga-brand svg { color: var(--ga-color-sidebar-accent); }
+.ga-signup .ga-signin__headline { max-width: 16ch; }
+
+.ga-signup__form {
+  grid-area: form;
+  display: grid;
+  justify-items: center;
+  padding: var(--ga-space-8) var(--ga-space-5);
+}
+
+.ga-signup__form .ga-signin__card { max-width: 28rem; }
+
+.ga-signup__how { grid-area: how; }
+.ga-signup__how .ga-scene { margin-top: 0; }
+
+.ga-signup__how h2 {
+  margin: var(--ga-space-6) 0 0;
+  font-size: var(--ga-font-size-lg);
+  color: var(--ga-color-sidebar-active-text);
+}
+
+.ga-signup__how ol {
+  display: grid;
+  gap: var(--ga-space-4);
+  max-width: 44rem;
+  margin: var(--ga-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-signup__how li {
+  display: grid;
+  align-content: start;
+  gap: var(--ga-space-1);
+  padding-top: var(--ga-space-3);
+  border-top: 3px solid var(--ga-color-sidebar-accent);
+}
+
+.ga-signup__how li strong { color: var(--ga-color-sidebar-active-text); }
+
+.ga-signup__below {
+  grid-area: below;
+  display: grid;
+  gap: var(--ga-space-8);
+  justify-items: center;
+  padding: var(--ga-space-8) var(--ga-space-5);
+}
+
+.ga-signup__plans {
+  width: 100%;
+  max-width: 72rem;
+}
+
+.ga-signup__plans h2 {
+  margin: 0 0 var(--ga-space-4);
+  font-size: var(--ga-font-size-xl);
+}
+
+/* The welcome picture's own colours and places. */
+.ga-scene__awning { fill: var(--ga-color-sidebar-mark-fail); }
+.ga-scene__stripe { fill: #fff; opacity: 0.85; }
+.ga-scene__leaf { fill: var(--scene-ok); }
+.ga-scene--welcome .ga-scene__auditor { transform: translate(236px, 0); }
+.ga-scene--welcome .ga-scene__colleague { transform: translate(312px, 0) scaleX(-1); }
+.ga-scene--welcome .ga-scene__colleague .ga-scene__shoulder { transform: rotate(38deg); }
+
+@media (min-width: 40rem) {
+  .ga-signup__how ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ga-space-5); }
+}
+
+@media (min-width: 64rem) {
+  .ga-signup {
+    grid-template-areas: "top form" "how form" "below below";
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .ga-signup__top { padding: var(--ga-space-12) var(--ga-space-12) 0; gap: var(--ga-space-8); }
+  .ga-signup__how { padding: var(--ga-space-8) var(--ga-space-12) var(--ga-space-12); }
+  .ga-signup__form { align-items: center; padding: var(--ga-space-12) var(--ga-space-8); }
+  .ga-signup__below { padding: var(--ga-space-12); }
+}

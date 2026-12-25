@@ -15,7 +15,7 @@ Today a new customer exists only when an operator provisions one (013). Anyone w
 
 ## What
 
-- **FR-021-01:** A public page, `/sign-up`, in the sign-in frame (020), asks for the company name, the person's first and last name and their work email. It needs no sign-in and no card.
+- **FR-021-01:** A public page, `/sign-up`, in the sign-in frame (020), asks for the company name, the person's first and last name and their work email. It needs no sign-in and no card. The page has its own layout (product owner, 25-12-2026): the form beside a moving picture of someone arriving for a first audit and three steps that say how the trial works; on a phone the form comes first.
 - **FR-021-02:** Signing up creates the company (a new tenant with its defaults, its first company and the person as its Owner, as provisioning does) and sends the person the same email invite an operator's provisioning sends, with a temporary password. Owning the email is proven by signing in with that password.
 - **FR-021-03:** The new tenant starts on a free trial: every feature, for 14 days from sign-up, with 5 Full, 5 Lite and 5 Guest licences.
 - **FR-021-04:** After sign-up the page says where to go next: check the email for the temporary password, then sign in, with the company's own sign-in address (`/login/<company code>`). The company code is made from the company name and kept unique; nobody has to choose one.

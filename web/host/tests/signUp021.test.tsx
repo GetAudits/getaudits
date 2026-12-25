@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { MemoryRouter } from "react-router";
@@ -60,6 +60,11 @@ describe("sign-up page", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Start your free trial" }),
     ).toBeTruthy();
+    // The page says what the trial gives and what follows it (FR-021-03, 06).
+    const how = screen.getByRole("complementary", { name: "How the trial works" });
+    expect(within(how).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(how).getByText(/5 Full, 5 Lite and 5 Guest licences/)).toBeTruthy();
+    expect(within(how).getByText(/read only, and nothing is deleted/)).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();
     await fillIn(user);
     expect(await screen.findByRole("heading", { level: 1, name: "Check your email" })).toBeTruthy();
