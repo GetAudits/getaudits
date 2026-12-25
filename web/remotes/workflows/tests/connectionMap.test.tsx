@@ -1,5 +1,5 @@
 import { ConnectionMap } from "@getaudits/ui-parts/connection-map";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { fold, linePath, untangle } from "../../../packages/ui-parts/src/mapModel";
@@ -81,6 +81,16 @@ describe("a workflow as a map (FR-028-07)", () => {
     await user.click(screen.getByRole("button", { name: "Add level" }));
     await user.click(screen.getByLabelText("The submitter's manager"));
     await user.click(screen.getByRole("button", { name: "Move level 2 up" }));
+    // The button pressed is gone with its step, so the step's new box has the focus.
+    await waitFor(() => expect(document.activeElement).toBe(within(map).getByRole("button", { name: /^The submitter's manager/, pressed: true })));
+    const due = screen.getByLabelText(/^Due within/);
+    await user.clear(due);
+    await user.click(within(map).getByRole("button", { name: /^Ada Lovelace/ }));
+    await user.click(screen.getByRole("button", { name: "Save workflow" }));
+    await user.click(within(map).getByRole("button", { name: /^Ada Lovelace/ }));
+    await user.click(within(screen.getByRole("alert")).getAllByRole("link")[0]!);
+    await waitFor(() => expect(document.activeElement?.id).toBe("level-1-due"));
+    await user.type(document.activeElement!, "24");
     await user.click(within(map).getByRole("button", { name: /^An audit is submitted/ }));
     await user.type(screen.getByLabelText(/^Score below/), "80");
     expect(within(map).getByRole("button", { name: /score below 80%/ })).toBeTruthy();

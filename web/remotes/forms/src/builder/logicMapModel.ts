@@ -33,6 +33,8 @@ export type LogicMap = {
   sentences: string[];
   /** Reasons by question id, for the questions that can never show. */
   problems: Map<string, string>;
+  /** What each question on the map is called, and when it shows. */
+  about: Map<string, { label: string; when: string }>;
   /** Questions always asked that nothing depends on, so they are not on the map. */
   alone: number;
 };
@@ -47,7 +49,7 @@ export function logicMap(content: Content): LogicMap {
   const depth = new Map<string, number>();
   const problems = new Map<string, string>();
   const columns: MapColumn[] = [];
-  const links: MapLink[] = [];
+  const about: LogicMap["about"] = new Map();
   const sentences: string[] = [];
   let alone = 0;
   all.forEach((q, i) => {
@@ -63,8 +65,14 @@ export function logicMap(content: Content): LogicMap {
     const when = conditionText(content, q);
     while (columns.length <= at) columns.push({ id: `step-${columns.length}`, title: TITLES[columns.length] ?? "And then", nodes: [] });
     columns[at]!.nodes.push({ id: q.id, title: `${i + 1}. ${questionLabel(q)}`, note: why ? "Can never show" : (when ?? "Every audit"), ...(why ? { tone: "problem" as const } : {}) });
-    if (q.condition && depth.has(q.condition.questionId)) links.push({ from: q.condition.questionId, to: q.id, dashed: Boolean(why) });
+    about.set(q.id, { label: questionLabel(q), when: when ?? "Always asked." });
     sentences.push(`Question ${i + 1}, ${questionLabel(q)}: ${why ? `can never show. ${why}` : when ? `${when.charAt(0).toLowerCase()}${when.slice(1)}.` : "always asked."}`);
   });
-  return { columns, links, sentences, problems, alone };
+  // Once every question has its column: the one waited for may come later. Lines only go forward, so
+  // a question waiting for itself, or two waiting for each other, never make a loop.
+  const links: MapLink[] = all.flatMap((q) => {
+    const from = q.condition ? depth.get(q.condition.questionId) : undefined;
+    return from !== undefined && from < depth.get(q.id)! ? [{ from: q.condition!.questionId, to: q.id, dashed: problems.has(q.id) }] : [];
+  });
+  return { columns, links, sentences, problems, about, alone };
 }

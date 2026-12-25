@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -112,5 +112,17 @@ describe("the tour of a screen (030)", () => {
   it("has no stop for a part the screen does not have", async () => {
     render(<main id="ga-main"><h1>Empty</h1></main>);
     await waitFor(() => expect(stepsFor("/x", false).map((s) => s.title)).toEqual(["Empty"]));
+  });
+
+  it("goes on to the next stop when the screen takes this one away", async () => {
+    render(<Screen />);
+    const first = await card();
+    const heading = () => within(first).getByRole("heading").textContent;
+    // The first tour starts with the frame; go on until a stop on the screen itself.
+    while (heading() !== "Schedules" && within(first).queryByRole("button", { name: "Next" })) await userEvent.click(within(first).getByRole("button", { name: "Next" }));
+    const was = heading();
+    document.querySelector(".ga-page-header")!.remove();
+    window.dispatchEvent(new Event("resize"));
+    await waitFor(() => expect(heading()).not.toBe(was));
   });
 });

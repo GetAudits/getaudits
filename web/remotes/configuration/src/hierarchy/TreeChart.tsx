@@ -6,7 +6,7 @@ type Placed = { node: TreeNode; parent: string | null };
 
 /** The top level, then the children of each open box on the way to the chosen one. One branch is
  * open at a time, so a tree of thousands draws only what is on screen (FR-028-09). */
-export function openBranch(tree: TreeNode[], selectedId: string | null): { columns: MapColumn[]; links: MapLink[]; sentences: string[] } {
+export function openBranch(tree: TreeNode[], selectedId: string | null): { columns: MapColumn[]; links: MapLink[]; sentences: string[]; found: boolean } {
   const at = new Map<string, Placed>();
   const queue: Placed[] = tree.map((node) => ({ node, parent: null }));
   for (let i = 0; i < queue.length; i++) {
@@ -33,11 +33,17 @@ export function openBranch(tree: TreeNode[], selectedId: string | null): { colum
     links.push(...node.children.map((child) => ({ from: node.id, to: child.id })));
     sentences.push(`Under ${node.label}: ${names(node.children)}.`);
   }
-  return { columns, links, sentences };
+  return { columns, links, sentences, found: selectedId !== null && at.has(selectedId) };
 }
 
 /** A tree as a chart: choosing a box opens its branch. */
 export default function TreeChart({ label, nodes, selectedId, onSelect, details }: { label: string; nodes: TreeNode[]; selectedId: string | null; onSelect: (id: string) => void; details?: ReactNode }) {
-  const map = useMemo(() => openBranch(nodes, selectedId), [nodes, selectedId]);
-  return <ConnectionMap label={label} {...map} ordered selected={selectedId} onSelect={onSelect} details={details} />;
+  const { found, ...map } = useMemo(() => openBranch(nodes, selectedId), [nodes, selectedId]);
+  // A search can leave the chosen one off the chart. Its details stay, under the chart.
+  return (
+    <>
+      <ConnectionMap label={label} {...map} ordered selected={found ? selectedId : null} onSelect={onSelect} details={found ? details : null} />
+      {found ? null : details}
+    </>
+  );
 }

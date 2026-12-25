@@ -1,4 +1,4 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { toHaveNoViolations } from "jest-axe";
 import { afterEach, beforeEach, expect } from "vitest";
 
@@ -15,6 +15,8 @@ beforeEach(() => {
 // A test drives the page like a script does, so no tour starts unless the test asks for one (030).
 Object.defineProperty(navigator, "webdriver", { value: true, configurable: true });
 
+// Screens load as separate chunks, which can take over a second under parallel load.
+configure({ asyncUtilTimeout: 5000 });
 expect.extend(toHaveNoViolations);
 afterEach(() => {
   cleanup();

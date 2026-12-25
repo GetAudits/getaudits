@@ -1,19 +1,17 @@
 import { Button, EmptyState } from "@getaudits/ui-kit";
 import { ConnectionMap } from "@getaudits/ui-parts/connection-map";
-import { useMemo, useState } from "react";
-import { logicMap } from "./logicMapModel";
-import { allQuestions, questionLabel, type Content } from "./model";
-import { conditionText } from "./SectionView";
+import { useState } from "react";
+import type { LogicMap as Logic } from "./logicMapModel";
 
-/** The Logic tab (028): which answers bring up which question, and the ones that never can. */
-export default function LogicMap({ content, editable, onOpen }: { content: Content; editable: boolean; onOpen: (questionId: string) => void }) {
-  const map = useMemo(() => logicMap(content), [content]);
+/** The Logic tab (028): which answers bring up which question, and the ones that never can. The
+ * builder works the map out, so this screen loads nothing of the builder a second time. */
+export default function LogicMap({ map, editable, onOpen }: { map: Logic; editable: boolean; onOpen: (questionId: string) => void }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const ids = map.columns.flatMap((c) => c.nodes.map((n) => n.id));
   // The first question that needs a fix opens by itself; otherwise the first on the map.
   const selected = chosen && ids.includes(chosen) ? chosen : ([...map.problems.keys()][0] ?? ids[0] ?? null);
-  const q = allQuestions(content).find((x) => x.id === selected);
-  if (!q) {
+  const q = selected ? map.about.get(selected) : undefined;
+  if (!selected || !q) {
     return (
       <EmptyState
         title="Every question is always asked"
@@ -21,8 +19,8 @@ export default function LogicMap({ content, editable, onOpen }: { content: Conte
       />
     );
   }
-  const waiting = map.links.filter((l) => l.from === q.id).length;
-  const why = map.problems.get(q.id);
+  const waiting = map.links.filter((l) => l.from === selected).length;
+  const why = map.problems.get(selected);
   const broken = map.problems.size;
   return (
     <div className="ga-logic">
@@ -36,15 +34,15 @@ export default function LogicMap({ content, editable, onOpen }: { content: Conte
         columns={map.columns}
         links={map.links}
         sentences={map.sentences}
-        selected={q.id}
+        selected={selected}
         onSelect={setChosen}
         details={
           <>
-            <h2>{questionLabel(q)}</h2>
-            <p>{conditionText(content, q) ?? "Always asked."}</p>
+            <h2>{q.label}</h2>
+            <p>{q.when}</p>
             {why ? <p className="ga-logic__problem">Can never show. {why}</p> : null}
             <p>{waiting === 0 ? "No question depends on it." : waiting === 1 ? "One question depends on it." : `${waiting} questions depend on it.`}</p>
-            <Button size="sm" onClick={() => onOpen(q.id)}>
+            <Button size="sm" onClick={() => onOpen(selected)}>
               {editable ? "Change the question" : "Show the question"}
             </Button>
           </>

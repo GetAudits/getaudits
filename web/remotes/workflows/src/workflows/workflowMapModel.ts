@@ -58,7 +58,7 @@ export function workflowMap(d: WorkflowDraft, picks: Picks, problems: Problems):
         title: "Then",
         nodes: [
           { id: "approved", title: "Approved", note: "Complete", tone: "main" },
-          { id: "rejected", title: "Rejected", note: "Goes back with the reason" },
+          { id: "rejected", title: "Rejected", note: "At any level. Goes back with the reason" },
         ],
       },
     ],

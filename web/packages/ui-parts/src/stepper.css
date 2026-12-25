@@ -74,6 +74,11 @@
     display: none;
   }
 
+  /* The step wears the focus of the link it hides. */
+  .ga-stepper__step:has(:focus-visible) {
+    box-shadow: var(--ga-focus-ring);
+  }
+
   /* Still there for screen readers, and a done step can still be pressed. */
   .ga-stepper__label,
   .ga-stepper__link {

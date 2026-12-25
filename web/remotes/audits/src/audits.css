@@ -740,10 +740,13 @@
   .ga-audits-run__layout {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ga-space-3);
-    padding-bottom: 2rem;
+    /* Clear of the bar at the bottom. */
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 
-  .ga-audits-run__pages[data-single="true"] {
+  /* One page needs no list of pages, and a few sections need no search. */
+  .ga-audits-run__pages[data-single="true"] ul,
+  .ga-audits-run__pages[data-single="true"][data-short="true"] {
     display: none;
   }
 
@@ -752,7 +755,9 @@
     display: flex;
     gap: var(--ga-space-2);
     overflow-x: auto;
-    margin-top: var(--ga-space-2);
+    /* Room for the focus outline, which a scrolling row would cut off. */
+    margin: var(--ga-space-1) calc(-1 * var(--ga-space-1)) 0;
+    padding: var(--ga-space-1);
     scrollbar-width: none;
   }
 

@@ -26,6 +26,12 @@ describe("question logic (FR-028-08)", () => {
     expect(logicMap(content(...questions)).problems.get("b")).toMatch(reason);
   });
 
+  it("draws a line to the later question it waits for, and never a loop", () => {
+    expect(logicMap(content(choice("b", { questionId: "z", anyOf: ["yes"] }), choice("z"))).links).toEqual([{ from: "z", to: "b", dashed: true }]);
+    expect(logicMap(content(choice("a", { questionId: "a", anyOf: ["yes"] }))).links).toEqual([]);
+    expect(logicMap(content(choice("a", { questionId: "b", anyOf: ["yes"] }), choice("b", { questionId: "a", anyOf: ["yes"] }))).links).toHaveLength(1);
+  });
+
   it("carries the problem on to the questions that wait for it", () => {
     const map = logicMap(content(choice("a"), choice("b", { questionId: "a", anyOf: ["gone"] }), choice("c", { questionId: "b", anyOf: ["yes"] })));
     expect(map.problems.get("c")).toBe('It waits for "b", which can never show.');

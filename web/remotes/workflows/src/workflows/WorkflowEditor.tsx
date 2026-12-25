@@ -2,7 +2,7 @@ import { useHost } from "@getaudits/host-contract";
 import { AddHere } from "@getaudits/ui-parts/add-here";
 import { useGrowingPicks } from "../shared/useGrowingPicks";
 import { Button, Checkbox, ErrorPanel, FormErrors, PageHeader, SelectField, SettingsSection, Spinner, TagField, TextField, useToast, type FormError } from "@getaudits/ui-kit";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useWorkflowsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -104,6 +104,17 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
   const [view, setView] = useState<"form" | "map">("form");
   // The box open on the map: "start", "level-N", "approved" or "rejected".
   const [step, setStep] = useState("level-1");
+  // What takes the focus after a step opens on the map: a field by its id, or the step's own box.
+  const focusNext = useRef<string | null>(null);
+  useEffect(() => {
+    const id = focusNext.current;
+    focusNext.current = null;
+    if (id) (document.getElementById(id) ?? document.querySelector<HTMLElement>('.ga-workflows-map [aria-pressed="true"]'))?.focus();
+  }, [step, d.levels]);
+  const openStep = (id: string) => {
+    if (view === "map") focusNext.current = id;
+    setStep(id);
+  };
 
   function setLevel(i: number, next: LevelDraft) {
     setD({ ...d, levels: d.levels.map((l, j) => (j === i ? next : l)) });
@@ -256,11 +267,11 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
       onChange={(next) => setLevel(i, next)}
       onRemove={() => {
         setD({ ...d, levels: d.levels.filter((_, j) => j !== i) });
-        setStep(`level-${Math.max(1, i)}`);
+        openStep(`level-${Math.max(1, i)}`);
       }}
       onMove={(by) => {
         moveLevel(i, by);
-        setStep(`level-${i + 1 + by}`);
+        openStep(`level-${i + 1 + by}`);
       }}
     />
   );
@@ -308,7 +319,18 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
           void save();
         }}
       >
-        <FormErrors errors={errors} />
+        {/* On the map a field is there only while its step is open, so its step opens first. */}
+        <div
+          onClickCapture={(e) => {
+            const field = (e.target as HTMLElement).closest("a")?.getAttribute("href")?.slice(1);
+            if (view !== "map" || !field || document.getElementById(field)) return;
+            e.preventDefault();
+            focusNext.current = field;
+            setStep(field === "workflow-score" ? "start" : field.replace(/-due$/, ""));
+          }}
+        >
+          <FormErrors errors={errors} />
+        </div>
         <SettingsSection title="Workflow">
         <TextField id="workflow-name" label="Name" required value={d.name} error={problems.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
 

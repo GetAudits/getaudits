@@ -6,7 +6,7 @@ import "./tour.css";
 /** How the tour ended: seen, not wanted on any screen, or the screen was not ready in time. */
 export type TourResult = "seen" | "off" | "missed";
 
-type Place = { left: number; top: number; width: number; height: number };
+type Place = { left: number; top: number; width: number; height: number; /** The height of the card. */ card: number };
 
 const LOOK_EVERY = 250;
 /** A screen that is still loading after this keeps its tour for the next visit. */
@@ -54,11 +54,16 @@ export default function Tour({ screen, asked, welcome, onEnd }: { screen: string
 
   const measure = useCallback(() => {
     if (!step) return;
-    // The screen changed under the tour, for example a filter was opened: this stop is over.
-    if (!step.target.isConnected) return setPlace(null);
+    if (!step.target.isConnected) {
+      // The screen changed under the tour: this stop is over, and the next one still there follows.
+      const next = steps!.findIndex((s, i) => i > at && s.target.isConnected);
+      if (next < 0) end.current("seen");
+      else setAt(next);
+      return;
+    }
     const r = step.target.getBoundingClientRect();
-    setPlace({ left: r.left, top: r.top, width: r.width, height: r.height });
-  }, [step]);
+    setPlace({ left: r.left, top: r.top, width: r.width, height: r.height, card: card.current?.offsetHeight || 260 });
+  }, [step, steps, at]);
 
   useLayoutEffect(() => {
     if (!step) return;
@@ -89,8 +94,8 @@ export default function Tour({ screen, asked, welcome, onEnd }: { screen: string
     ? {
         left: Math.max(EDGE, Math.min(place.left, window.innerWidth - CARD - EDGE)),
         ...(below
-          ? { top: Math.min(Math.max(EDGE, place.top + place.height + 14), window.innerHeight - 260) }
-          : { bottom: Math.min(Math.max(EDGE, window.innerHeight - place.top + 14), window.innerHeight - 260) }),
+          ? { top: Math.max(EDGE, Math.min(place.top + place.height + 14, window.innerHeight - place.card - EDGE)) }
+          : { bottom: Math.max(EDGE, Math.min(window.innerHeight - place.top + 14, window.innerHeight - place.card - EDGE)) }),
       }
     : undefined;
 

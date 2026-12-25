@@ -59,6 +59,7 @@ import {
   type QuestionFilter,
   type Section,
 } from "./model";
+import { logicMap } from "./logicMapModel";
 import { useFavourites, useFieldTypes, type FieldTypes } from "./fields/api";
 import { fromFavourite, fromPreset, newQuestion } from "./fields/edit";
 import { FieldDialog, QuestionPanel, type PanelFocus, type QuestionExtras } from "./fields/FieldDialog";
@@ -289,6 +290,9 @@ export function BuilderPage({ libraryPath, usesPath, autosaveDelay = AUTOSAVE_DE
       if (!content || !found) return;
       const home = content.pages.find((p) => (p.sections ?? []).some((x) => x.id === found.containerId || (x.subsections ?? []).some((y) => y.id === found.containerId)));
       if (home) setPageId(home.id);
+      // Its section opens, so the row is there to come back to when the panel closes.
+      const boxes = new Set([found.containerId, containerOf(content, found.containerId)?.parent?.id]);
+      setCollapsed((set) => new Set([...set].filter((x) => !boxes.has(x))));
       setPanelFocus(focus);
       setFieldEdit({ mode: "edit", containerId: found.containerId, question: found.question });
     },
@@ -567,7 +571,7 @@ export function BuilderPage({ libraryPath, usesPath, autosaveDelay = AUTOSAVE_DE
       {tab === "logic" ? (
         <Suspense fallback={<Spinner label="Loading the logic" />}>
           <LogicMap
-            content={content}
+            map={logicMap(content)}
             editable={editable}
             onOpen={(id) => {
               setFilter({});

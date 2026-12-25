@@ -15,7 +15,9 @@
 }
 .ga-tour__card {
   position: absolute;
+  overflow-y: auto;
   width: min(22rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
   padding: var(--ga-space-4);
   border-radius: var(--ga-radius-lg);
   background: var(--ga-color-surface-raised);

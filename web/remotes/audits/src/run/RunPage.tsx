@@ -452,7 +452,7 @@ export function RunPage({ root, store, files, post = postForm, debounceMs }: Run
         />
       ) : null}
       <div className="ga-audits-run__layout">
-        <nav aria-label="Pages" className="ga-audits-run__pages" data-single={content.pages.length === 1}>
+        <nav aria-label="Pages" className="ga-audits-run__pages" data-single={content.pages.length === 1} data-short={(content.pages[0]?.sections?.length ?? 0) <= 3}>
           <SearchBox label="Search sections" showLabel onSearch={setSearch} debounceMs={200} />
           <ul>
             {content.pages.map((p, i) => {

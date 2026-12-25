@@ -943,6 +943,19 @@ button.ga-builder__question-text::after {
   margin: 0;
 }
 
+/* A phone has no room for the words beside the rest: they take the line, the rest goes under. */
+@media (max-width: 48rem) {
+  .ga-builder__option,
+  .ga-builder__option[data-scored] {
+    grid-template-columns: 6.75rem 4.25rem minmax(0, 1fr);
+    gap: var(--ga-space-2);
+  }
+
+  .ga-builder__option > legend + * {
+    grid-column: 1 / -1;
+  }
+}
+
 .ga-builder__option > .ga-field > .ga-field__label {
   position: absolute;
   overflow: hidden;

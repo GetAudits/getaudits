@@ -16,6 +16,12 @@ function Chart() {
 }
 
 describe("the hierarchy as a chart (FR-028-09)", () => {
+  it("keeps the details of a chosen place that a search left out", () => {
+    render(<TreeChart label="Places" nodes={[{ id: "a", label: "A" }]} selectedId="gone" onSelect={() => {}} details={<p>About Gone</p>} />);
+    expect(screen.getByText("About Gone")).toBeTruthy();
+    expect(screen.queryByRole("button", { pressed: true })).toBeNull();
+  });
+
   it("opens the single root by itself and draws one branch", () => {
     const map = openBranch(big, null);
     expect(map.columns.map((c) => c.title)).toEqual(["Top level", "Under Root"]);
