@@ -71,3 +71,25 @@
   outline: none;
   box-shadow: var(--ga-focus-ring);
 }
+
+/* Phones (029): the words get the width. The arrows move an item, so there is no drag handle, and
+   a list that holds another list has its arrows in a row above it instead of beside it. */
+@media (max-width: 48rem) {
+  .ga-reorder__handle {
+    display: none;
+  }
+
+  .ga-reorder__item:has(.ga-reorder__item) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .ga-reorder__item:has(.ga-reorder__item) > .ga-reorder__body {
+    flex: 1 0 100%;
+  }
+
+  .ga-reorder__item:has(.ga-reorder__item) > .ga-reorder__moves {
+    flex-direction: row;
+    order: -1;
+  }
+}

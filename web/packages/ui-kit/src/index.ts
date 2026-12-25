@@ -5,7 +5,7 @@ export type { Density, ThemeChoice, ThemeName, ThemeProviderProps } from "./them
 export { AppShell, Breadcrumb, Header, PageHeader } from "./layout/AppShell";
 export { AreaMenu } from "./layout/AreaMenu";
 export type { AreaMenuProps, MenuArea, MenuLinkProps, MenuPage, MenuSection } from "./layout/AreaMenu";
-export { useMediaQuery } from "./layout/useMediaQuery";
+export { NARROW_QUERY, useMediaQuery } from "./layout/useMediaQuery";
 export { BrandMark, Copyright, PRODUCT_NAME, ShieldIcon } from "./layout/Brand";
 export type { BrandMarkProps } from "./layout/Brand";
 export type {

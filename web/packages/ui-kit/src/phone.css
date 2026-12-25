@@ -1,0 +1,322 @@
+/* Phones (029): the kit's phone layout in one place, loaded after kit.css with the signed-in frame.
+   The bottom bar is in menu.css; a table's cards are in kit.css, since they follow its own width. */
+@media (max-width: 48rem) {
+  /* A phone's own text sizes. Fields stay at 1rem, so a phone never zooms in on one. */
+  .ga-theme {
+    --ga-font-size-lg: 1.125rem;
+    --ga-font-size-xl: 1.5rem;
+    --ga-font-size-2xl: 1.75rem;
+    --ga-font-size-3xl: 2.25rem;
+  }
+
+  .ga-theme :is(a, button, label, summary) {
+    touch-action: manipulation;
+  }
+
+  /* Header: room for the company's name, which ends in dots, never mid letter. */
+  .ga-header {
+    gap: 0.125rem;
+    padding-inline: var(--ga-space-3);
+  }
+
+  .ga-header__end {
+    gap: 0.375rem;
+  }
+
+  .ga-header__end select {
+    text-overflow: ellipsis;
+  }
+
+  /* The bar already says where you are; a page below a listed one shows the way back. */
+  .ga-breadcrumb:has([aria-current="page"]),
+  .ga-breadcrumb li:not(:last-child) {
+    display: none;
+  }
+
+  .ga-breadcrumb li:last-child::before {
+    margin-right: var(--ga-space-1);
+    font-size: 1.375rem;
+    line-height: 1;
+    content: "\2039" / "";
+  }
+
+  .ga-breadcrumb__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+
+  .ga-breadcrumb ol {
+    margin-bottom: var(--ga-space-1);
+  }
+
+  .ga-shell__main {
+    padding-top: var(--ga-space-3);
+  }
+
+  /* The title with its buttons beside it, then the description across the page. */
+  .ga-page-header {
+    align-items: center;
+    gap: var(--ga-space-2) var(--ga-space-3);
+    margin-bottom: var(--ga-space-4);
+  }
+
+  .ga-page-header > :first-child {
+    display: contents;
+  }
+
+  .ga-page-header__title {
+    flex: 1 1 10rem;
+    font-size: 1.5rem;
+  }
+
+  .ga-page-header__actions {
+    flex: 0 1 auto;
+  }
+
+  .ga-theme .ga-page-header__actions :is(.ga-button, a) {
+    padding-inline: var(--ga-space-3);
+  }
+
+  /* The back link above the title says the same. */
+  .ga-breadcrumb:not(:has([aria-current="page"])) ~ * .ga-page-header__actions > [data-back] {
+    display: none;
+  }
+
+  .ga-page-header__description {
+    flex: 1 0 100%;
+    order: 1;
+    margin: 0;
+    font-size: var(--ga-font-size-sm);
+  }
+
+  /* A list's controls: search and Filters, the chips, then the count and the order. */
+  .ga-filter-bar--phone .ga-filter-bar__row {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .ga-filter-bar--phone .ga-filter-bar__search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .ga-filter-bar--phone .ga-search__input {
+    min-width: 0;
+  }
+
+  .ga-filter-bar--phone .ga-filter-bar__row > .ga-button {
+    flex: none;
+    min-height: var(--ga-control-height);
+  }
+
+  .ga-filter-bar {
+    margin-bottom: var(--ga-space-3);
+  }
+
+  .ga-data-table__bar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ga-space-2);
+    margin-bottom: var(--ga-space-3);
+  }
+
+  .ga-data-table__filters,
+  .ga-data-table__filters > .ga-filter-bar--phone,
+  .ga-data-table__filters > .ga-filter-bar--phone > .ga-filter-bar__row {
+    display: contents;
+  }
+
+  .ga-data-table__filters > :not(.ga-filter-bar--phone),
+  .ga-data-table__filters .ga-filter-chips {
+    flex: 1 0 100%;
+  }
+
+  .ga-data-table__filters .ga-filter-bar__search {
+    flex: 1 1 55%;
+  }
+
+  .ga-data-table__filters .ga-filter-bar__count {
+    flex: 1 1 40%;
+    margin: 0;
+  }
+
+  .ga-sort {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    gap: var(--ga-space-1);
+  }
+
+  .ga-sort .ga-select {
+    width: auto;
+    max-width: 11rem;
+    text-overflow: ellipsis;
+  }
+
+  .ga-sort__direction {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--ga-control-height);
+    height: var(--ga-control-height);
+    border: 1px solid var(--ga-color-border-strong);
+    border-radius: var(--ga-radius);
+    background: none;
+    color: var(--ga-color-text);
+    font: inherit;
+  }
+
+  .ga-sort__direction:disabled {
+    opacity: 0.45;
+  }
+
+  /* Records are cards already, so there is no list or grid to choose. */
+  .ga-theme .ga-switch--icons {
+    display: none;
+  }
+
+  /* Paging: back, where you are, on. */
+  .ga-pagination__size,
+  .ga-pagination__pages > :is(:first-child, :last-child) {
+    display: none;
+  }
+
+  .ga-pagination__pages {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+
+  .ga-pagination__pages .ga-button {
+    min-width: 6.5rem;
+    min-height: var(--ga-control-height);
+  }
+
+  /* A row's menu opens as a sheet from the bottom edge, named at its top. */
+  .ga-row-menu {
+    min-height: 2.75rem;
+  }
+
+  .ga-row-menu__scrim {
+    position: fixed;
+    z-index: 59;
+    inset: 0;
+    background: var(--ga-color-overlay);
+  }
+
+  .ga-row-menu__list {
+    inset: auto 0 0 !important;
+    max-width: none;
+    max-height: 80dvh;
+    overflow-y: auto;
+    padding: var(--ga-space-4) var(--ga-space-3) calc(var(--ga-space-4) + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    animation: ga-rise var(--ga-motion-base) var(--ga-ease-out);
+  }
+
+  .ga-row-menu__list::before {
+    display: block;
+    padding: 0 var(--ga-space-3) var(--ga-space-2);
+    color: var(--ga-color-text-muted);
+    font-size: var(--ga-font-size-sm);
+    content: attr(aria-label) / "";
+  }
+
+  .ga-theme .ga-row-menu__list :is(a, button) {
+    min-height: 3.25rem;
+    font-size: var(--ga-font-size-md);
+  }
+
+  /* A short question comes up from the bottom, in reach of a thumb; forms fill the screen. */
+  .ga-dialog__overlay:has(> .ga-dialog--sm) {
+    align-items: flex-end;
+  }
+
+  .ga-dialog--sm {
+    height: auto;
+    max-height: 92dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    animation: ga-rise var(--ga-motion-base) var(--ga-ease-out);
+  }
+
+  .ga-dialog__header,
+  .ga-dialog__footer {
+    padding: var(--ga-space-3) var(--ga-space-4);
+  }
+
+  .ga-dialog__footer > .ga-button {
+    flex: 1 1 8rem;
+  }
+
+  /* The save bar stays in view above the areas. */
+  .ga-save-bar {
+    bottom: calc(var(--ga-tab-bar-height) + env(safe-area-inset-bottom));
+    padding: var(--ga-space-3) 0;
+  }
+
+  .ga-shell:has([data-focus-mode]) .ga-save-bar {
+    bottom: 0;
+  }
+
+  .ga-save-bar > .ga-button--primary {
+    flex: 1 1 auto;
+  }
+
+  /* Saved views: one row, and none until there is something to save or choose. */
+  .ga-saved-views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ga-space-2);
+    margin: 0 0 var(--ga-space-3);
+  }
+
+  .ga-saved-views[data-idle="true"] {
+    display: none;
+  }
+
+  .ga-saved-views > .ga-field {
+    flex: 1 1 10rem;
+    margin: 0;
+  }
+
+  .ga-saved-views > .ga-field > .ga-field__label {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  /* Up to four choices wrap, so each stays in sight; more than that slide in one row. */
+  .ga-theme .ga-switch:has(> :nth-child(5)) {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* A row of choices that slides sideways instead of stacking up. */
+  .ga-theme .ga-slide {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--ga-space-4));
+    padding: 3px var(--ga-space-4);
+  }
+
+  .ga-theme .ga-slide > * {
+    flex: none;
+    scroll-snap-align: center;
+  }
+}
+
+@keyframes ga-rise {
+  from {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+}

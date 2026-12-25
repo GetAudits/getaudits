@@ -201,3 +201,20 @@
 .ga-assignee__rejected {
   color: var(--ga-color-danger-text);
 }
+
+/* Phones (029): the counts are one row of pills that slides. */
+@media (max-width: 48rem) {
+  .ga-actions-overview__item {
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse;
+    gap: var(--ga-space-2);
+    min-width: 0;
+    min-height: 2.75rem;
+    border-radius: 99px;
+  }
+
+  .ga-actions-overview__count {
+    font-size: var(--ga-font-size-md);
+  }
+}

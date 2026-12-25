@@ -36,3 +36,51 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+@media (max-width: 48rem) {
+  .ga-steps::before {
+    display: block;
+    margin: 0 0 var(--ga-space-2);
+    font-size: var(--ga-font-size-sm);
+    font-weight: var(--ga-font-weight-medium);
+    content: attr(data-now) / "";
+  }
+
+  .ga-stepper {
+    flex-wrap: nowrap;
+    gap: var(--ga-space-2);
+  }
+
+  .ga-stepper__step {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 0.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    background: var(--ga-color-border);
+  }
+
+  .ga-stepper__step--done {
+    background: var(--ga-color-mark);
+  }
+
+  .ga-stepper__step--current {
+    background: var(--ga-color-accent);
+  }
+
+  .ga-stepper__number {
+    display: none;
+  }
+
+  /* Still there for screen readers, and a done step can still be pressed. */
+  .ga-stepper__label,
+  .ga-stepper__link {
+    position: absolute;
+    overflow: hidden;
+    inset: -1.25rem 0;
+    opacity: 0;
+    white-space: nowrap;
+  }
+}

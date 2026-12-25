@@ -1,4 +1,5 @@
 import "@getaudits/ui-kit/menu.css";
+import "@getaudits/ui-kit/phone.css";
 import "./shell.css";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useHost, type Session } from "@getaudits/host-contract";

@@ -115,7 +115,7 @@ export default function App() {
         path="archived"
         element={
           <Lazy>
-            <ArchivedSchedulesPage root={root} canRestore={canArchive} actions={<Link to={root}>Back to schedules</Link>} />
+            <ArchivedSchedulesPage root={root} canRestore={canArchive} actions={<Link data-back to={root}>Back to schedules</Link>} />
           </Lazy>
         }
       />

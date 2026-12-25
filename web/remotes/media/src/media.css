@@ -127,3 +127,10 @@
   width: 4rem;
   font-size: var(--ga-font-size-sm);
 }
+
+/* Phones (029): with nothing chosen, only the way to start choosing shows. */
+@media (max-width: 48rem) {
+  .ga-media-select-bar[data-none="true"] > :is(span, :disabled) {
+    display: none;
+  }
+}

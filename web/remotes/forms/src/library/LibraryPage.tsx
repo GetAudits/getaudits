@@ -290,6 +290,9 @@ export function LibraryPage({ builderPath }: Props) {
         checked={allOnPage}
         onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())}
       />
+      {/* What to do shows once something is chosen (029). */}
+      {selected.size > 0 ? (
+        <>
       <SelectField
         label="Bulk action"
         value={bulkKind}
@@ -323,6 +326,8 @@ export function LibraryPage({ builderPath }: Props) {
       >
         {`Apply to ${selected.size} selected`}
       </Button>
+        </>
+      ) : null}
     </div>
   ) : null;
 

@@ -300,7 +300,7 @@ export function ActionPage({ root }: ActionPageProps) {
   return (
     <article className="ga-actions-page" aria-busy={busy}>
       <p>
-        <Link to={root}>Back to actions</Link>
+        <Link data-back to={root}>Back to actions</Link>
       </p>
       <PageHeader title={`${action.number}: ${action.title}`} description={action.archived ? "Archived: read only." : undefined} actions={buttons} />
       {missing.length ? (

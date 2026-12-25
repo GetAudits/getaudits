@@ -319,3 +319,22 @@
   padding: 0;
   list-style: none;
 }
+
+/* Phones (029): the seats side by side, small, above the list. */
+@media (max-width: 48rem) {
+  .ga-seats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ga-space-3);
+    font-size: var(--ga-font-size-sm);
+  }
+
+  .ga-seats li {
+    min-width: 0;
+  }
+
+  .ga-seats strong {
+    display: block;
+    font-size: var(--ga-font-size-lg);
+  }
+}

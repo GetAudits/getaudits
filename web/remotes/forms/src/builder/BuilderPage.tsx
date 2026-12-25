@@ -308,7 +308,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   );
 
   if (loadError) {
-    return <EmptyState title="Checklist not available" description={loadError} action={<Link to={libraryPath}>Back to the checklist builder</Link>} />;
+    return <EmptyState title="Checklist not available" description={loadError} action={<Link data-back to={libraryPath}>Back to the checklist builder</Link>} />;
   }
   if (draft.state.phase === "failed") {
     return <ErrorPanel title="The draft could not be loaded" message={draft.state.message} onRetry={draft.reload} />;

@@ -1270,56 +1270,90 @@
     width: 100%;
   }
 
-  .ga-data-table--stack .ga-table tr {
-    padding: var(--ga-space-4) 0;
-    border-bottom: 1px solid var(--ga-color-hairline);
+  /* Each record is a card of two columns (029): a small label over each value, nothing for an
+     empty one, the menu in its top corner. */
+  .ga-data-table--stack .ga-table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ga-space-2) var(--ga-space-4);
+    margin-bottom: var(--ga-space-3);
+    padding: var(--ga-space-3) var(--ga-space-4);
+    border: 1px solid var(--ga-color-hairline);
+    border-radius: var(--ga-radius-lg);
+  }
+
+  .ga-data-table--stack .ga-table tbody tr:has(td[colspan]) {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .ga-data-table--stack .ga-table td {
-    display: grid;
-    grid-template-columns: minmax(6rem, 40%) minmax(0, 1fr);
-    gap: var(--ga-space-2);
-    padding: var(--ga-space-1) 0;
+    display: block;
+    padding: 0;
     border: 0;
-    justify-items: start;
     text-align: start;
     overflow-wrap: anywhere;
+  }
+
+  .ga-data-table--stack .ga-table td:empty {
+    display: none;
+  }
+
+  .ga-data-table--stack .ga-table td::before {
+    display: block;
+    color: var(--ga-color-text-muted);
+    font-size: var(--ga-font-size-xs);
+    font-weight: var(--ga-font-weight-regular);
+    content: attr(data-label);
+  }
+
+  /* The first cell is the card's title. */
+  .ga-data-table--stack .ga-table td:is(:first-child, [colspan], [data-label="Actions"]) {
+    grid-column: 1 / -1;
+  }
+
+  .ga-data-table--stack .ga-table td:is(:first-child, [colspan], [data-label="Actions"])::before {
+    content: none;
+  }
+
+  .ga-data-table--stack .ga-table td:first-child:not([colspan]) {
+    font-weight: var(--ga-font-weight-medium);
+  }
+
+  .ga-data-table--stack .ga-table tr:has(.ga-row-menu) td:first-child {
+    padding-right: 2.5rem;
   }
 
   .ga-data-table--stack .ga-table td[data-label="Actions"] {
     display: flex;
     flex-wrap: wrap;
-    padding-top: var(--ga-space-3);
+    gap: var(--ga-space-2);
   }
 
-  .ga-data-table--stack .ga-table td[data-label="Actions"]::before {
-    content: none;
+  .ga-data-table--stack .ga-table td[data-label="Actions"]:has(> .ga-row-menu) {
+    position: absolute;
+    top: var(--ga-space-1);
+    right: var(--ga-space-1);
   }
 
-  .ga-data-table--stack .ga-table td > .ga-button + .ga-button {
-    margin: 0;
+  /* A title that is one link opens the record from anywhere on its card. */
+  .ga-data-table--stack .ga-table td:first-child > a:only-child::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .ga-data-table--stack .ga-table td:not(:first-child) :is(a, button, input, label) {
+    position: relative;
+    z-index: 1;
   }
 
   /* A card has room for a second line; a date with its zone would be cut off (027). */
   .ga-data-table--stack .ga-table .ga-table__cell--nowrap {
     white-space: normal;
-  }
-
-  .ga-data-table--stack .ga-table td::before {
-    content: attr(data-label);
-    color: var(--ga-color-text-muted);
-    font-size: var(--ga-font-size-sm);
-  }
-
-  /* The first cell is the card's title: no label, full width. */
-  .ga-data-table--stack .ga-table td:first-child {
-    grid-template-columns: minmax(0, 1fr);
-    font-weight: var(--ga-font-weight-medium);
-  }
-
-  .ga-data-table--stack .ga-table td:first-child::before,
-  .ga-data-table--stack .ga-table td[colspan]::before {
-    content: none;
   }
 
   /* The header row becomes a row of sort buttons; headers without one are hidden. */
@@ -1345,6 +1379,10 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+.ga-row-menu__scrim {
+  position: fixed;
 }
 
 /* The list or grid switch at the end of the toolbar; below 48rem rows are cards already (023). */

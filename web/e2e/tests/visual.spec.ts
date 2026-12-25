@@ -178,6 +178,69 @@ async function fitsTheScreen(page: Page, label: string): Promise<void> {
   expect.soft(out, `sideways scroll on ${label}`).toEqual([]);
 }
 
+/** No words run into other words, or out of the button, link or tab that holds them (029: the
+ * phone's menu labels did both). Looks at what is drawn, so clipped and hidden text is left out. */
+async function wordsKeepApart(page: Page, label: string): Promise<void> {
+  const out = await page.evaluate(() => {
+    type Clip = { left: number; top: number; right: number; bottom: number };
+    type Drawn = Clip & { el: Element; layer: Element | null; text: string };
+    const width = document.documentElement.clientWidth;
+    // What is fixed or sticky lies over the page on purpose; words are compared within one layer.
+    const layerOf = (el: Element) => {
+      for (let a: Element | null = el; a; a = a.parentElement) {
+        if (["fixed", "sticky"].includes(getComputedStyle(a).position)) return a;
+      }
+      return null;
+    };
+    const drawn: Drawn[] = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const node = walk.currentNode as Text;
+      const el = node.parentElement;
+      if (!node.data.trim() || !el || el.closest("script, style, svg, option, .ga-visually-hidden, [aria-hidden=true]")) continue;
+      if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const clip: Clip = { left: 0, top: -Infinity, right: width, bottom: Infinity };
+      for (let a: Element | null = el; a; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.overflowX === "visible" && s.overflowY === "visible" && s.clipPath === "none") continue;
+        const b = a.getBoundingClientRect();
+        clip.left = Math.max(clip.left, b.left);
+        clip.top = Math.max(clip.top, b.top);
+        clip.right = Math.min(clip.right, b.right);
+        clip.bottom = Math.min(clip.bottom, b.bottom);
+      }
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of Array.from(range.getClientRects())) {
+        const box = {
+          left: Math.max(r.left, clip.left),
+          top: Math.max(r.top, clip.top),
+          right: Math.min(r.right, clip.right),
+          bottom: Math.min(r.bottom, clip.bottom),
+        };
+        if (box.right - box.left > 2 && box.bottom - box.top > 2) drawn.push({ ...box, el, layer: layerOf(el), text: node.data.trim().slice(0, 40) });
+      }
+    }
+    const found = new Set<string>();
+    drawn.forEach((a, i) => {
+      for (const b of drawn.slice(i + 1)) {
+        if (a.layer !== b.layer) continue;
+        const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (x > 1 && y > 4) found.add(`"${a.text}" over "${b.text}"`);
+      }
+    });
+    for (const holder of Array.from(document.querySelectorAll("a, button, th, .ga-badge, .ga-status"))) {
+      const box = holder.getBoundingClientRect();
+      if (box.width < 3 || holder.closest(".ga-visually-hidden, .ga-stepper")) continue;
+      const out = drawn.find((t) => holder.contains(t.el) && (t.left < box.left - 1 || t.right > box.right + 1));
+      if (out) found.add(`"${out.text}" sticks out of its ${holder.tagName.toLowerCase()}`);
+    }
+    return Array.from(found).slice(0, 5);
+  });
+  expect.soft(out, `overlapping words on ${label}`).toEqual([]);
+}
+
 /** Dates, times and generated ids change from run to run; they are masked in the snapshots. */
 function volatile(page: Page) {
   return [page.locator("time"), page.locator("[data-volatile]")];
@@ -206,6 +269,7 @@ async function both(page: Page, screen: Screen): Promise<void> {
     await noSeriousIssues(page, label);
     await nothingMoves(page, label);
     await fitsTheScreen(page, label);
+    await wordsKeepApart(page, label);
     await shoot(page, `${screen.name}-${theme}`);
   }
 }
@@ -295,7 +359,7 @@ test("overlays: command palette and a filter popover stay still and pass axe", a
 test.describe("phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("no screen scrolls sideways on a phone", async ({ page }) => {
+  test("no screen scrolls sideways or runs words together on a phone", async ({ page }) => {
     const all = Object.values(MODULES).flat();
     test.setTimeout(30_000 + all.length * 5_000);
     await signIn(page, ADMIN_B);
@@ -304,8 +368,18 @@ test.describe("phone", () => {
         await page.goto(screen.path);
         await settled(page);
         await fitsTheScreen(page, `${screen.name} (phone)`);
+        await wordsKeepApart(page, `${screen.name} (phone)`);
       });
     }
+  });
+
+  test("the menu's labels keep apart on the smallest phone, with every area (029)", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    // Staff see one area more than anyone else.
+    await signIn(page, "e2e-b-owner");
+    await expect(page.getByRole("list", { name: "Areas" }).getByRole("listitem")).toHaveCount(7);
+    await settled(page);
+    await wordsKeepApart(page, "menu at 320");
   });
 
   test("menu sheet and audit run on a phone, light and dark", async ({ page }) => {

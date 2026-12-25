@@ -166,7 +166,10 @@
     bottom: 0;
     left: 0;
     width: auto;
-    padding: 0.375rem 0.375rem calc(0.375rem + env(safe-area-inset-bottom));
+    height: calc(var(--ga-tab-bar-height) + env(safe-area-inset-bottom));
+    padding: 0.375rem 0.25rem calc(0.375rem + env(safe-area-inset-bottom));
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .ga-menu__mark {
@@ -174,18 +177,25 @@
   }
 
   .ga-menu__areas {
+    flex: 1 0 auto;
     flex-direction: row;
+    gap: 1px;
   }
 
+  /* As wide as its own label, then an even share of what is left: seven areas fit a 320 pixel
+     phone without one label running into the next, and larger text slides instead (029). */
   .ga-menu__areas > li {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 1 0 auto;
   }
 
   .ga-theme .ga-menu__area {
+    height: 100%;
     min-height: 2.75rem;
-    padding: 0.4rem 0;
+    align-content: center;
+    gap: 0.2rem;
+    padding: 0 0.1875rem;
     font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .ga-menu__area .ga-badge {

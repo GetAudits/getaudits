@@ -194,7 +194,7 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
       <EmptyState
         title={changing ? "You cannot edit schedules" : "You cannot create schedules"}
         description="Ask an administrator for access."
-        action={<Link to={root}>Back to schedules</Link>}
+        action={<Link data-back to={root}>Back to schedules</Link>}
       />
     );
   }

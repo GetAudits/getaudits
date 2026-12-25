@@ -155,7 +155,7 @@ function Editor({ root, existing, kind, picks: loaded }: { root: string; existin
               ? "Holds a submitted audit until its approvers sign it off."
               : "Holds an action submitted for review until its approvers sign it off."
         }
-        actions={<Link to={root}>Back to workflows</Link>}
+        actions={<Link data-back to={root}>Back to workflows</Link>}
       />
       <form
         noValidate
