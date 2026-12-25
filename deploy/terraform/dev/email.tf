@@ -49,12 +49,19 @@ resource "aws_sesv2_configuration_set_event_destination" "topic" {
 }
 
 resource "aws_sesv2_email_identity" "sender" {
-  count                  = var.email_sender == "" ? 0 : 1
+  count                  = var.email_sender == "" || var.email_sender_exists ? 0 : 1
   email_identity         = var.email_sender
   configuration_set_name = aws_sesv2_configuration_set.main.configuration_set_name
 }
 
+# A sender that something else in the account owns (#671): read only, so its settings stay as they are.
+data "aws_sesv2_email_identity" "existing" {
+  count          = var.email_sender != "" && var.email_sender_exists ? 1 : 0
+  email_identity = var.email_sender
+}
+
 locals {
+  email_sender_arn = one(concat(aws_sesv2_email_identity.sender[*].arn, data.aws_sesv2_email_identity.existing[*].arn))
   email_environment = var.email_sender == "" ? {} : {
     GETAUDITS_SES_SENDER            = var.email_sender
     GETAUDITS_SES_CONFIGURATION_SET = aws_sesv2_configuration_set.main.configuration_set_name
@@ -62,7 +69,7 @@ locals {
   email_statements = var.email_sender == "" ? [] : [{
     Effect    = "Allow"
     Action    = "ses:SendEmail"
-    Resource  = [aws_sesv2_email_identity.sender[0].arn, aws_sesv2_configuration_set.main.arn]
+    Resource  = [local.email_sender_arn, aws_sesv2_configuration_set.main.arn]
     Condition = { StringEquals = { "ses:FromAddress" = var.email_sender } }
   }]
 }
