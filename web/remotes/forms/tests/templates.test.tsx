@@ -26,6 +26,10 @@ function card(id: string, industry: string, industryLabel: string, over: Partial
     sectionCount: 3,
     standardNamed: false,
     version: 1,
+    sections: [
+      { id: hex(2), title: "Scaffold", questionCount: 8 },
+      { id: hex(6), title: "Notes", questionCount: 4 },
+    ],
     ...over,
   };
 }
@@ -134,7 +138,7 @@ function setup(start: string, features: Record<string, string[]> = REQUIRED_FEAT
       <HostProvider value={host}>
         <ToastProvider>
           <Routes>
-            <Route path="/forms/templates" element={<TemplateLibraryPage templatePath={(id) => `/forms/templates/${id}`} />} />
+            <Route path="/forms/templates" element={<TemplateLibraryPage templatePath={(id) => `/forms/templates/${id}`} builderPath={(id) => `/forms/builder/${id}`} />} />
             <Route
               path="/forms/templates/:id"
               element={<TemplatePage libraryPath="/forms/templates" builderPath={(id) => `/forms/builder/${id}`} />}
@@ -198,6 +202,44 @@ describe("Template library", () => {
   });
 });
 
+describe("Quick look (008 T14, AC-008-10)", () => {
+  it("shows what a card covers and every question, without leaving the list", async () => {
+    const { user } = setup("/forms/templates?industry=construction");
+    const card = await screen.findByRole("article", { name: "scaffold check" });
+    expect(within(within(card).getByRole("list", { name: "Sections" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Scaffold", "Notes"]);
+    const look = within(card).getByRole("button", { name: "Quick look at scaffold check" });
+    await user.click(look);
+    const drawer = await screen.findByRole("dialog", { name: "scaffold check" });
+    expect(await within(drawer).findByText("Are guard rails in place?")).toBeTruthy();
+    expect(within(drawer).getByText("8 questions")).toBeTruthy();
+    expect(within(drawer).getByText(STANDARD_NOTE)).toBeTruthy();
+    expect(within(drawer).getByRole("link", { name: "Full preview and sample report" }).getAttribute("href")).toBe(`/forms/templates/${DETAIL.id}`);
+    await expectNoAxeViolations(drawer);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(look);
+    expect(screen.getByTestId("where").textContent).toBe("/forms/templates?industry=construction");
+  });
+
+  it("uses the template straight from the drawer", async () => {
+    const { user } = setup("/forms/templates");
+    await user.click(await screen.findByRole("button", { name: "Quick look at scaffold check" }));
+    await user.click(await screen.findByRole("button", { name: "Use this template" }));
+    const dialog = await screen.findByRole("dialog", { name: "Use this template" });
+    await user.click(within(dialog).getByRole("button", { name: "Create and open" }));
+    await screen.findByText(`Builder for ${hex(77)}`);
+  });
+
+  it("offers no Use this template without create access, and says when the questions do not load", async () => {
+    const { lib, user } = setup("/forms/templates", VIEW_ONLY);
+    const look = await screen.findByRole("button", { name: "Quick look at scaffold check" });
+    lib.failNext(`/api/forms/library/templates/${DETAIL.id}`, () => problem(500, "internal", "Something went wrong"));
+    await user.click(look);
+    expect((await screen.findByRole("alert")).textContent).toContain("The questions could not be loaded");
+    expect(screen.queryByRole("button", { name: "Use this template" })).toBeNull();
+  });
+});
+
 describe("Template page", () => {
   const path = `/forms/templates/${DETAIL.id}`;
 
@@ -224,11 +266,20 @@ describe("Template page", () => {
     await expectNoAxeViolations(view.container);
   });
 
+  it("goes from a section in the summary to that section of the preview", async () => {
+    const { user } = setup(path);
+    const summary = await screen.findByRole("complementary", { name: "About this template" });
+    await user.click(screen.getByRole("tab", { name: "Sample report" }));
+    await user.click(within(summary).getByRole("button", { name: "Scaffold" }));
+    expect(screen.getByRole("tab", { name: "Preview" }).getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByRole("region", { name: "Scaffold" }));
+  });
+
   it("uses the template with a new name and departments, then opens the builder (AC-008-04)", async () => {
     const { lib, user } = setup(path);
     // The action sits in the summary panel beside the preview (018 FR-018-13, AC-018-06).
     const summary = await screen.findByRole("complementary", { name: "About this template" });
-    expect(within(summary).getByText(/ question/)).toBeTruthy();
+    expect(within(summary).getByText(/^Construction\. 1 question, 1 section/)).toBeTruthy();
     await user.click(within(summary).getByRole("button", { name: "Use this template" }));
     const dialog = await screen.findByRole("dialog", { name: "Use this template" });
     const name = within(dialog).getByRole("textbox", { name: /Name/ });

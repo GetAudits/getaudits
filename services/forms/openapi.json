@@ -2938,6 +2938,13 @@
             "title": "Sectioncount",
             "type": "integer"
           },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
           "standardNamed": {
             "title": "Standardnamed",
             "type": "boolean"
@@ -3001,6 +3008,13 @@
             "title": "Sectioncount",
             "type": "integer"
           },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
           "standardNamed": {
             "title": "Standardnamed",
             "type": "boolean"
@@ -3024,6 +3038,29 @@
           "sampleAnswers"
         ],
         "title": "TemplateOut",
+        "type": "object"
+      },
+      "TemplateSection": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "questionCount": {
+            "title": "Questioncount",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "questionCount"
+        ],
+        "title": "TemplateSection",
         "type": "object"
       },
       "TextQuestion": {

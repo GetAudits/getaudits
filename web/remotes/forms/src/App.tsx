@@ -65,7 +65,7 @@ export default function App() {
           path="templates"
           element={
             <Lazy>
-              <TemplateLibraryPage templatePath={templatePath} />
+              <TemplateLibraryPage templatePath={templatePath} builderPath={builderPath} />
             </Lazy>
           }
         />

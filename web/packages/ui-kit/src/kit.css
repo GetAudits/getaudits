@@ -840,6 +840,19 @@
   max-width: 56rem;
 }
 
+/* A drawer: full height on the far side, the page still in view beside it. */
+.ga-dialog__overlay--end {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.ga-dialog__overlay--end .ga-dialog {
+  max-width: 32rem;
+  max-height: none;
+  border-radius: 0;
+}
+
 /* Dialogs as full-height sheets on phones (018 FR-018-07), clear of the device's safe areas. */
 @media (max-width: 48rem) {
   .ga-dialog__overlay {
@@ -1810,13 +1823,15 @@
 .ga-side-panel,
 .ga-empty-state,
 .ga-toast {
-  animation: ga-rise var(--ga-motion-slow) var(--ga-ease-out) both;
+  /* Not `both`: a finished animation that still holds its transform makes every fixed bar inside
+     the page stick to the page instead of the screen. */
+  animation: ga-rise var(--ga-motion-slow) var(--ga-ease-out) backwards;
 }
 
 .ga-dialog__overlay,
 .ga-dialog,
 .ga-brand__shield {
-  animation: ga-pop var(--ga-motion-base) var(--ga-ease-spring) both;
+  animation: ga-pop var(--ga-motion-base) var(--ga-ease-spring) backwards;
 }
 
 .ga-dialog,
