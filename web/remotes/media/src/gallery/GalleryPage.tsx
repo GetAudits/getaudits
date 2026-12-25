@@ -190,22 +190,25 @@ export function GalleryPage({ root }: { root: string }) {
         description="Photos, videos and documents from audits and actions you can see."
         actions={<Link className="ga-button ga-button--secondary" to={`${root}reports`}>Media reports</Link>}
       />
-      <Tabs
-        label="Media types"
-        idPrefix="media"
-        variant="segmented"
-        tabs={[
-          { key: "all", label: "All", count: counts?.all },
-          { key: "photo", label: "Photos", count: counts?.photo },
-          { key: "video", label: "Videos", count: counts?.video },
-          { key: "document", label: "Documents", count: counts?.document },
-        ]}
-        value={tab}
-        onChange={(t) => {
-          setTab(t);
-          setPage(1);
-        }}
-      />
+      <div className="ga-media-bar">
+        <Tabs
+          label="Media types"
+          idPrefix="media"
+          variant="segmented"
+          tabs={[
+            { key: "all", label: "All", count: counts?.all },
+            { key: "photo", label: "Photos", count: counts?.photo },
+            { key: "video", label: "Videos", count: counts?.video },
+            { key: "document", label: "Documents", count: counts?.document },
+          ]}
+          value={tab}
+          onChange={(t) => {
+            setTab(t);
+            setPage(1);
+          }}
+        />
+        <ViewSwitch view={view} onChange={setView} />
+      </div>
       <div id="media-panel" role="tabpanel" aria-labelledby={`media-tab-${tab}`}>
         <FilterBar
           label="Media filters"
@@ -288,7 +291,6 @@ export function GalleryPage({ root }: { root: string }) {
               onChange={(e) => setThumb(e.target.value as ThumbSize)}
             />
           ) : null}
-          <ViewSwitch view={view} onChange={setView} />
         </FilterBar>
         <div className="ga-media-select-bar" aria-live="polite">
           <span>{selected.size === 1 ? "1 item selected" : `${selected.size} items selected`}</span>

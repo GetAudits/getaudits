@@ -57,6 +57,7 @@ const NO_COMPLETED = "No completed audits in this period.";
 
 /** Each panel's one link, shown in its header (016 FR-016-06); same targets as 007. */
 const PANEL_LINKS: Record<string, (p: PanelProps) => { to: string; label: string }> = {
+  my_upcoming: () => ({ to: "/schedules", label: "See the schedule" }),
   my_actions: () => ({ to: "/actions/mine", label: "See all my actions" }),
   audits_summary: ({ root, search }) => ({ to: pageLink(root, "summary", search), label: "Open summary" }),
   score_summary: ({ root, search }) => ({ to: pageLink(root, "performance", search), label: "Open performance" }),

@@ -786,7 +786,7 @@
 .ga-forms-template__summary {
   grid-area: summary;
   position: sticky;
-  top: var(--ga-space-6);
+  top: calc(var(--ga-sticky-top) + var(--ga-space-6));
   display: grid;
   gap: var(--ga-space-3);
   padding: var(--ga-space-5);

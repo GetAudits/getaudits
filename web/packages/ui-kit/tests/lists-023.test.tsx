@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -61,6 +61,16 @@ describe("row menu (023)", () => {
     await user.keyboard("{ArrowDown}{Escape}");
     expect(document.activeElement).toBe(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("gives focus back when a scroll closes it", async () => {
+    const user = userEvent.setup();
+    render(<List />);
+    const trigger = screen.getByRole("button", { name: "Actions for North" });
+    await user.click(trigger);
+    fireEvent.scroll(document);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("closes with Escape when every action is disabled", async () => {

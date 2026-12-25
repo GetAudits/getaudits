@@ -57,3 +57,11 @@
   display: flex;
   gap: var(--ga-space-1);
 }
+
+@media (pointer: coarse) {
+  .ga-reorder__handle,
+  .ga-reorder__move {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

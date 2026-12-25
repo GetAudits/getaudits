@@ -27,6 +27,11 @@ describe("TreeView", () => {
     );
   }
 
+  it("keeps a tab stop when the chosen node leaves the tree", () => {
+    const { container } = render(<TreeView label="Hierarchy" nodes={nodes} selectedId="gone" />);
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+  });
+
   it("is a tree with expandable items and keyboard movement", async () => {
     const user = userEvent.setup();
     const { container } = render(<Harness />);

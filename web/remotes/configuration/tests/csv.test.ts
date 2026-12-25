@@ -18,6 +18,10 @@ describe("CSV", () => {
     );
   });
 
+  it("keeps a formula hidden behind spaces as text", () => {
+    expect(toCsv(["A"], [[" =1+1"], ["\n@x"], ["a =b"]])).toBe('A\r\n\' =1+1\r\n"\'\n@x"\r\na =b\r\n');
+  });
+
   it("downloads a file with the given name", () => {
     const createUrl = vi.fn(() => "blob:test");
     const revokeUrl = vi.fn();

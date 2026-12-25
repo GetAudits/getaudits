@@ -86,7 +86,15 @@ export function AreaMenu({
       aria-label={label}
       data-overlay={String(overlay)}
       onKeyDown={(e) => {
-        if (floating && e.key === "Escape") onClose?.();
+        if (!floating) return;
+        if (e.key === "Escape") onClose?.();
+        if (e.key !== "Tab") return;
+        // The page behind the open list is covered, so Tab goes round the menu.
+        const links = e.currentTarget.querySelectorAll<HTMLElement>("a[href], button");
+        const edge = e.shiftKey ? links[0] : links[links.length - 1];
+        if (document.activeElement !== edge) return;
+        e.preventDefault();
+        (e.shiftKey ? links[links.length - 1] : links[0])?.focus();
       }}
     >
       <div className="ga-menu__rail">

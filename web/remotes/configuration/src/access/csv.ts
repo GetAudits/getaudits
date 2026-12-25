@@ -1,10 +1,10 @@
 // CSV built in the browser, no package (plan A16, spec Q8).
 
-const FORMULA_START = /^[=+\-@\t\r]/;
+const FORMULA_START = /^(?:[\t\r]|\s*[=+\-@])/;
 
 function cell(value: unknown): string {
   let text = value === null || value === undefined ? "" : String(value);
-  // A leading formula character would run as a formula in a spreadsheet: keep it as text.
+  // A formula character at the start, even after spaces, would run as a formula in a spreadsheet: keep it as text.
   if (FORMULA_START.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }

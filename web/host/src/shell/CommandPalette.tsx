@@ -1,5 +1,5 @@
 import { Dialog, Icon, type MenuArea, type MenuPage } from "@getaudits/ui-kit";
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router";
 import { pagesOf } from "../menu/areas";
 import "./palette.css";
@@ -35,6 +35,12 @@ export default function CommandPalette({ areas, onClose }: CommandPaletteProps) 
   const optionId = (i: number) => `${listId}-option-${i}`;
   const shown = useMemo(() => matchPages(areas, text), [areas, text]);
   const at = Math.min(active, Math.max(shown.length - 1, 0));
+
+  // The list scrolls, so the chosen page is brought into view as the arrows move.
+  const chosen = shown.length ? optionId(at) : undefined;
+  useEffect(() => {
+    if (chosen) document.getElementById(chosen)?.scrollIntoView?.({ block: "nearest" });
+  }, [chosen]);
 
   const open = (item: PaletteEntry | undefined) => {
     if (!item) return;
@@ -72,7 +78,7 @@ export default function CommandPalette({ areas, onClose }: CommandPaletteProps) 
           aria-expanded="true"
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={shown.length ? optionId(at) : undefined}
+          aria-activedescendant={chosen}
           placeholder="Type a page name"
           autoComplete="off"
           spellCheck={false}

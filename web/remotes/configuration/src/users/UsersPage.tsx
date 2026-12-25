@@ -49,7 +49,7 @@ const time = (value: string | null | undefined) =>
   value ? <DateTimeText value={value} timeZone={VIEWER_ZONE} /> : "";
 
 const STATUS_TONE: Record<string, StatusTone> = { active: "ok", invited: "run", expired: "wait" };
-const STATUSES = [{ value: "", label: "All" }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))];
+const STATUSES = [{ value: "", label: "All but archived" }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))];
 
 const COLUMNS: (Column<UserOut> & { locked?: boolean })[] = [
   {
