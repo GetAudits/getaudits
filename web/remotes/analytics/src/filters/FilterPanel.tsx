@@ -38,7 +38,7 @@ export function MultiPick({
   const summary = chosen.length === 0 ? "All" : chosen.length === 1 ? (choices.find((c) => c.id === chosen[0])?.name ?? "1 selected") : `${chosen.length} selected`;
   const toggle = (id: string) => onChange(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]);
   return (
-    <FilterButton label={label} summary={summary} onClose={onClose}>
+    <FilterButton label={label} summary={summary} idle={chosen.length === 0} onClose={onClose}>
       <fieldset className="an-pick__panel">
         <legend className="ga-visually-hidden">{label}</legend>
         <label className="an-pick__search">

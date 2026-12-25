@@ -16,13 +16,13 @@ describe("Stat (FR-016-05)", () => {
   it("draws a score ring when given a score", () => {
     render(<Stat label="Average score" value="86%" score={86} />);
     const tile = screen.getByRole("group", { name: "Average score" });
-    expect(tile.querySelector(".ga-instrument")).toBeTruthy();
+    expect(tile.querySelector(".ga-score__bar")).toBeTruthy();
   });
 
   it("draws no ring and no change line when they are not given", () => {
     render(<Stat label="In progress" value="4" />);
     const tile = screen.getByRole("group", { name: "In progress" });
-    expect(tile.querySelector(".ga-instrument")).toBeNull();
+    expect(tile.querySelector(".ga-score__bar")).toBeNull();
     expect(tile.querySelector(".an-stat__change")).toBeNull();
   });
 });

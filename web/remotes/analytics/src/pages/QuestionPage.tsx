@@ -1,5 +1,6 @@
 import { useHost } from "@getaudits/host-contract";
-import { BarChart, EmptyState, ErrorPanel, Pagination, Spinner } from "@getaudits/ui-kit";
+import { EmptyState, ErrorPanel, Pagination, Spinner } from "@getaudits/ui-kit";
+import { BarChart } from "@getaudits/ui-parts/charts";
 import { Link, useParams } from "react-router";
 import { analyticsFetch } from "../api/client";
 import type { QuestionDetail } from "../api/generated/analytics/types.gen";

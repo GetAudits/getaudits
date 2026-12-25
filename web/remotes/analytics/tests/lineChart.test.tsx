@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DateRangeField } from "../src/filters/DateRangeField";
-import { LineChart } from "../src/shared/LineChart";
+import { LineChart, ticks } from "../src/shared/LineChart";
 import { expectNoAxeViolations } from "./a11y";
 
 describe("LineChart", () => {
@@ -38,10 +38,30 @@ describe("LineChart", () => {
     await expectNoAxeViolations(container);
   });
 
+  it("gives 11 lines 11 different looks", () => {
+    const many = Array.from({ length: 11 }, (_, i) => ({ name: `Line ${i}`, points: [i, i + 1, i] }));
+    const { container } = render(<LineChart title="Many" labels={labels} series={many} />);
+    const looks = [...container.querySelectorAll(".ga-line-chart__svg path.ga-line")].map((l) => `${l.getAttribute("class")} ${l.getAttribute("stroke-dasharray")}`);
+    expect(new Set(looks).size).toBe(11);
+  });
+
   it("breaks the line at a missing point", () => {
     render(<LineChart title="Score" labels={labels} series={[{ name: "Score", points: [80, null, 95] }]} />);
     const d = screen.getByRole("figure").querySelector("path.ga-line")?.getAttribute("d") ?? "";
     expect(d.match(/M/g)).toHaveLength(2);
+  });
+});
+
+describe("ticks", () => {
+  it("starts counts at zero and keeps whole steps", () => {
+    expect(ticks([1, 3], false)).toEqual([0, 1, 2, 3]);
+    expect(ticks([0, 40], false)).toEqual([0, 10, 20, 30, 40]);
+  });
+
+  it("fits scores to their range and never passes the top", () => {
+    expect(ticks([87.2, 91.6], true, 100)).toEqual([86, 88, 90, 92]);
+    expect(ticks([100, 100], true, 100).at(-1)).toBe(100);
+    expect(ticks([0, 0], true, 100)[0]).toBe(0);
   });
 });
 

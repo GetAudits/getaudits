@@ -1,5 +1,17 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { Button, DateTimeText, EmptyState, ErrorPanel, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
+import {
+  Button,
+  DataTable,
+  DateTimeText,
+  EmptyState,
+  ErrorPanel,
+  PageHeader,
+  Spinner,
+  Status,
+  useToast,
+  type Column,
+  type StatusTone,
+} from "@getaudits/ui-kit";
 import { useState } from "react";
 import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -16,29 +28,36 @@ export const STATUS_TEXT: Record<string, string> = {
   not_run: "Not run yet",
 };
 
-function Check({ check }: { check: CheckResult }) {
+const STATUS_TONE: Record<string, StatusTone> = { ok: "ok", attention: "bad", unavailable: "wait" };
+
+function Gaps({ check }: { check: CheckResult }) {
   const more = check.found - check.items.length;
   return (
-    <li className="an-health__check" data-status={check.status}>
-      <h2 className="an-subhead">{check.title}</h2>
-      <p>
-        <strong>{STATUS_TEXT[check.status] ?? check.status}</strong>
-        {check.status === "attention" ? ` (${check.found} found)` : null}
-        {check.message ? ` ${check.message}` : null}
-      </p>
+    <>
+      {check.message ? <p>{check.message}</p> : null}
+      {check.status === "attention" ? <p>{`${check.found} found`}</p> : null}
       {check.items.length ? (
         <ul className="an-health__gaps" aria-label={`${check.title}: gaps`}>
           {check.items.map((gap) => (
             <li key={gap.id}>
-              {gap.name} <Link to={gap.fixPath} aria-label={`Fix ${gap.name}`}>Fix</Link>
+              {gap.name}{" "}
+              <Link to={gap.fixPath} aria-label={`Fix ${gap.name}`}>
+                Fix
+              </Link>
             </li>
           ))}
         </ul>
       ) : null}
       {more > 0 ? <p className="an-muted">{`and ${more} more not listed here.`}</p> : null}
-    </li>
+    </>
   );
 }
+
+const COLUMNS: Column<CheckResult>[] = [
+  { key: "title", header: "Check" },
+  { key: "found", header: "What we found", render: (c) => <Gaps check={c} /> },
+  { key: "status", header: "Status", render: (c) => <Status tone={STATUS_TONE[c.status]}>{STATUS_TEXT[c.status] ?? c.status}</Status> },
+];
 
 /** Configuration health: gaps that stop audits, actions or schedules working, each with a link to fix it (FR-009-17). */
 export function HealthPage() {
@@ -66,7 +85,7 @@ export function HealthPage() {
     <div className="an-page">
       <PageHeader
         title="Configuration health"
-        description="Gaps in set up that stop audits, actions or schedules from working, each with a link to fix it."
+        description="Gaps that would stop audits, actions or schedules from working."
         actions={
           full ? (
             <Button variant="primary" onClick={run} loading={running}>
@@ -83,6 +102,11 @@ export function HealthPage() {
         <Spinner label="Loading configuration health" />
       ) : (
         <>
+          {d.ranAt ? (
+            <p className="an-health__figure">
+              <strong>{`${d.checks.filter((c) => c.status === "ok").length} of ${d.checks.length}`}</strong> checks passed
+            </p>
+          ) : null}
           <p className="an-muted" aria-live="polite">
             {d.ranAt ? (
               <>
@@ -93,11 +117,17 @@ export function HealthPage() {
               "The checks have not run yet. Select Re-run check to run them now."
             )}
           </p>
-          <ul className="an-health" aria-label="Checks">
-            {d.checks.map((c) => (
-              <Check key={c.key} check={c} />
-            ))}
-          </ul>
+          <DataTable
+            views={false}
+            caption="Checks"
+            columns={COLUMNS}
+            rows={d.checks}
+            getRowId={(c) => c.key}
+            page={1}
+            size={Math.max(d.checks.length, 1)}
+            total={d.checks.length}
+            onChange={() => undefined}
+          />
         </>
       )}
     </div>
