@@ -30,7 +30,7 @@ A form that picks from another list is a dead end when that list is empty or lac
 | New schedule | Location, checklist |
 | Raise action | Location |
 | Checklist details (new checklist, use a template) | Department |
-| Association | Custom field, department |
+| Association | Location, custom field, department |
 
 - **FR-024-08:** Empty lists elsewhere that a start or a create would fill offer that step as a link (All audits: Start audit).
 

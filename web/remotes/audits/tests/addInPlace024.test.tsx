@@ -43,7 +43,7 @@ const dialogFor = (name: string, seen: Record<string, unknown>[], save: () => vo
     );
   };
 
-function setup(Page: ComponentType<{ root: string }>, { rights = CAN as Record<string, string[]>, broken = false, empty = false } = {}) {
+function setup(Page: ComponentType<{ root: string }>, { rights = CAN as Record<string, string[]>, broken = false, empty = false, slow = false } = {}) {
   const picks = structuredClone(empty ? { ...PICKS, locations: [] } : PICKS);
   const startable = structuredClone(empty ? [] : STARTABLE) as Record<string, unknown>[];
   const fake = fakeAudits([], { picks, startable });
@@ -52,6 +52,7 @@ function setup(Page: ComponentType<{ root: string }>, { rights = CAN as Record<s
     picks.locations.push({ id: NEW, name: "New site", code: "", timeZone: "Asia/Kolkata", companyId: CO_A, tags: [] });
   };
   const addChecklist = () => {
+    if (slow) return;
     startable.push({ ...structuredClone(STARTABLE[0]!), id: NEW, name: "New checks" });
   };
   const host = createFakeHost({
@@ -105,6 +106,15 @@ describe("Start a new audit", () => {
     const radio = (await screen.findByRole("radio", { name: /New checks/ })) as HTMLInputElement;
     expect(radio.checked).toBe(true);
     expect(screen.queryByText(/Getting "New checks" ready/)).toBeNull();
+  });
+
+  it("FR-024-06: while it is on its way the page does not also say there are none", async () => {
+    const { user } = setup(StartPage, { empty: true, slow: true });
+    expect(await screen.findByText("No checklists")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Add checklist" }));
+    await user.click(await screen.findByRole("button", { name: "Save it" }));
+    expect(await screen.findByText(/Getting "New checks" ready/)).toBeTruthy();
+    expect(screen.queryByText("No checklists")).toBeNull();
   });
 
   it("AC-024-03: without the right there is no button, and the empty list says who to ask", async () => {

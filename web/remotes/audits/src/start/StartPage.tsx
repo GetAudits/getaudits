@@ -328,7 +328,7 @@ export function StartPage({ root }: StartPageProps) {
       {groups.length === 0 && checklistOptions.length ? (
         <EmptyState title="No checklists match" description="Change or clear the search." />
       ) : groups.length === 0 ? (
-        <EmptyState
+        awaited ? null : <EmptyState
           title="No checklists"
           description={`${location && choices.mode === "location" ? "No published checklist is available at this location." : "No published checklist is available to you."}${addChecklist.button ? "" : " Ask an administrator to add one."}`}
         />
