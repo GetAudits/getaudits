@@ -17,6 +17,13 @@ locals {
   } }
   access_jwks = { GETAUDITS_ACCESS_JWKS_URL = "${module.platform.api_endpoint}/api/platform/access-keys.json" }
   site_env    = { GETAUDITS_PUBLIC_ORIGIN = local.site_url }
+  # 026: each API refuses what did not come through the site, from one of its pages. Switched on
+  # by a second apply, once CloudFront sends the header (runbook).
+  edge_env = var.edge_guard ? {
+    GETAUDITS_EDGE_SECRET     = random_password.keys["edge"].result
+    GETAUDITS_EDGE_ORIGIN     = local.site_url
+    GETAUDITS_EDGE_PER_MINUTE = "600"
+  } : {}
 
   reports_env = {
     GETAUDITS_REPORT_FILES_BUCKET = local.bucket_name["reports-files"]
@@ -59,7 +66,7 @@ locals {
 }
 
 resource "random_password" "keys" {
-  for_each = toset(["actions-third-party", "platform-sign-up", "reports-link-key"])
+  for_each = toset(["actions-third-party", "edge", "platform-sign-up", "reports-link-key"])
   length   = 64
   special  = false
 }
@@ -108,7 +115,7 @@ module "platform" {
   cognito_client_id          = aws_cognito_user_pool_client.web.id
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["platform"].arn } }
-  api_environment = merge(local.sms_env, {
+  api_environment = merge(local.edge_env, local.sms_env, {
     GETAUDITS_USER_POOL_ID          = aws_cognito_user_pool.main.id
     GETAUDITS_IDENTITY              = "cognito"
     GETAUDITS_RAZORPAY_SECRET_NAME  = "${local.name}-razorpay"
@@ -155,7 +162,7 @@ module "forms" {
   relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   internal                   = true
-  api_environment = merge(local.access_jwks, local.email_environment, {
+  api_environment = merge(local.edge_env, local.access_jwks, local.email_environment, {
     GETAUDITS_TEMPLATE_REQUESTS_BUCKET = local.bucket_name["forms-requests"]
     GETAUDITS_PLATFORM_FUNCTION        = local.internal["platform"]
   }, var.support_email == "" ? {} : { GETAUDITS_SUPPORT_EMAIL = var.support_email })
@@ -191,7 +198,7 @@ module "schedules" {
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["schedules"].arn } }
   # Extends schedules' occurrences to 90 days ahead, daily at 02:00 UTC (004 plan A1).
   sweepers        = { extend = { module = "extend_app", schedule = "cron(0 2 * * ? *)", timeout = 900 } }
-  api_environment = local.access_jwks
+  api_environment = merge(local.edge_env, local.access_jwks)
 }
 
 module "audits" {
@@ -213,7 +220,7 @@ module "audits" {
   events_topic_arn           = aws_sns_topic.events.arn
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["audits"].arn } }
-  api_environment = merge(local.access_jwks, {
+  api_environment = merge(local.edge_env, local.access_jwks, {
     GETAUDITS_AUDIT_FILES_BUCKET = local.bucket_name["audits-attachments"]
     GETAUDITS_PLATFORM_FUNCTION  = local.internal["platform"]
     GETAUDITS_FORMS_FUNCTION     = local.internal["forms"] # 019 plan A4: question pictures
@@ -245,7 +252,7 @@ module "actions" {
     reminders = { module = "reminders_app", schedule = "rate(15 minutes)" }
     schedules = { module = "schedules_app", schedule = "rate(15 minutes)" }
   }
-  api_environment = merge(local.access_jwks, local.email_environment, {
+  api_environment = merge(local.edge_env, local.access_jwks, local.email_environment, {
     GETAUDITS_ACTION_FILES_BUCKET = local.bucket_name["actions-evidence"]
     GETAUDITS_THIRD_PARTY_SECRET  = random_password.keys["actions-third-party"].result
     GETAUDITS_PLATFORM_FUNCTION   = local.internal["platform"]
@@ -274,7 +281,7 @@ module "reports" {
   relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["reports"].arn } }
-  api_environment            = merge(local.access_jwks, local.reports_env)
+  api_environment            = merge(local.edge_env, local.access_jwks, local.reports_env)
   event_environment          = local.reports_env
   policy_statements          = [local.bucket_rw["reports-files"], local.invoke["audits"], local.invoke["platform"]]
 }
@@ -355,7 +362,7 @@ module "notifications" {
     sweeper  = { module = "sweeper_app", schedule = "rate(15 minutes)" }
     webhooks = { module = "webhooks_app", schedule = "rate(1 minute)" }
   }
-  api_environment   = merge(local.access_jwks, local.notifications_env)
+  api_environment   = merge(local.edge_env, local.access_jwks, local.notifications_env)
   event_environment = local.notifications_env
   policy_statements = concat([local.invoke["platform"]], local.email_statements)
 }
@@ -379,7 +386,7 @@ module "analytics" {
   events_topic_arn           = aws_sns_topic.events.arn
   internal                   = true
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["analytics"].arn } }
-  api_environment            = merge(local.access_jwks, local.analytics_env)
+  api_environment            = merge(local.edge_env, local.access_jwks, local.analytics_env)
   event_environment          = merge(local.access_jwks, local.analytics_env)
   # The backfill in the migration app reads facts with the app role and the internal functions.
   migrate_uses_app_url = true
@@ -405,7 +412,7 @@ module "workflows" {
   events_topic_arn           = aws_sns_topic.events.arn
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["workflows"].arn } }
   sweepers                   = { sweeper = { module = "sweeper_app", schedule = "rate(15 minutes)" } }
-  api_environment = merge(local.access_jwks, {
+  api_environment = merge(local.edge_env, local.access_jwks, {
     GETAUDITS_WORKFLOW_FILES_BUCKET = local.bucket_name["workflows-signatures"]
     GETAUDITS_PLATFORM_FUNCTION     = local.internal["platform"]
   })
@@ -430,7 +437,7 @@ module "media" {
   relay                      = true
   events_topic_arn           = aws_sns_topic.events.arn
   queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["media"].arn } }
-  api_environment            = merge(local.access_jwks, local.media_env)
+  api_environment            = merge(local.edge_env, local.access_jwks, local.media_env)
   event_environment          = local.media_env
   policy_statements          = [local.bucket_rw["media-reports"], local.invoke["audits"], local.invoke["actions"]]
 }
@@ -455,7 +462,7 @@ module "copilot" {
   sweepers = {
     sweeper = { module = "sweeper_app", schedule = "rate(1 day)", environment = { GETAUDITS_UPLOADS_BUCKET = local.bucket_name["copilot-uploads"] } }
   }
-  api_environment = merge(local.access_jwks, local.ai_env, {
+  api_environment = merge(local.edge_env, local.access_jwks, local.ai_env, {
     GETAUDITS_UPLOADS_BUCKET     = local.bucket_name["copilot-uploads"]
     GETAUDITS_ANALYTICS_FUNCTION = local.internal["analytics"]
   })

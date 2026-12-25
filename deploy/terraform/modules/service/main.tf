@@ -373,6 +373,12 @@ resource "aws_apigatewayv2_stage" "api" {
   api_id      = aws_apigatewayv2_api.api[0].id
   name        = "$default"
   auto_deploy = true
+  # A flood of calls is turned away before it starts more copies of the service or uses up the
+  # database's connections (026).
+  default_route_settings {
+    throttling_rate_limit  = 100
+    throttling_burst_limit = 200
+  }
 }
 
 resource "aws_lambda_permission" "api" {
