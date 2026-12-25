@@ -7,7 +7,8 @@ type AreaPlan = { id: string; label: string; icon: string; sections: { heading?:
 
 /**
  * The six areas (023 FR-023-01): what people come to do, not which module serves it. The host
- * owns the order because one area mixes pages of several modules (plan A1).
+ * owns the order because one area mixes pages of several modules (plan A1). A seventh, Staff, only
+ * ever shows to GetAudits' own people (027 FR-027-05).
  */
 export const AREAS: AreaPlan[] = [
   {
@@ -23,7 +24,7 @@ export const AREAS: AreaPlan[] = [
           ["copilot/", "Copilot"],
         ],
       },
-      { heading: "You", pages: [["notifications/preferences", "My preferences"], ["account", "My account"]] },
+      { heading: "You", pages: [["notifications/preferences", "My preferences"], ["account", "My account"], ["support/", "Help"]] },
     ],
   },
   {
@@ -160,6 +161,16 @@ export const AREAS: AreaPlan[] = [
           ["notifications/webhooks", "Webhooks"],
         ],
       },
+    ],
+  },
+  {
+    id: "staff",
+    label: "Staff",
+    icon: "users",
+    sections: [
+      { pages: [["support/overview", "Overview"], ["support/customers", "Customers"], ["support/announcements", "Announcements"]] },
+      { heading: "Support", pages: [["support/inbox", "Inbox"], ["support/people", "Find a person"]] },
+      { heading: "Our team", pages: [["support/team", "Team"], ["support/log", "Staff log"]] },
     ],
   },
 ];

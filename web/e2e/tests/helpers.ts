@@ -9,6 +9,8 @@ export const USERS = {
   auditor: "e2e-a-auditor",
   /** Tenant d's Owner: only the billing spec uses tenant d (009 T19). */
   billingOwner: "e2e-d-owner",
+  /** The Owner of the company that plays GetAudits here, so the first product owner (027). */
+  staff: "e2e-b-owner",
 } as const;
 
 /** Signs in through the host's fake sign-in page and waits for the shell. */

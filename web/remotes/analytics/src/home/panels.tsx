@@ -1,7 +1,7 @@
 import { DateTimeText, EmptyState } from "@getaudits/ui-kit";
 import { Card } from "@getaudits/ui-parts/card";
 import { BarList } from "../shared/BarList";
-import { ColumnChart } from "../shared/ColumnChart";
+import { ColumnChart } from "@getaudits/ui-parts/column-chart";
 import { periodLabel, pct } from "../shared/format";
 import { LineChart } from "../shared/LineChart";
 import { Stat } from "../shared/Stat";

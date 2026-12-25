@@ -1,0 +1,37 @@
+/* Columns: loaded by the modules that use them, not by the host (023, 027). */
+.ga-columns {
+  display: flex;
+  gap: var(--ga-space-2);
+  margin: 0;
+  padding: var(--ga-space-3) 0 0;
+  list-style: none;
+  font-size: var(--ga-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ga-columns > li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.ga-columns__plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 13rem;
+  border-bottom: 1px solid var(--ga-color-border-strong);
+}
+.ga-columns__bar {
+  flex: 0 1 auto;
+  max-width: 2.5rem;
+  width: 100%;
+  margin: var(--ga-space-1) auto 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--ga-color-mark);
+}
+.ga-columns__label {
+  display: block;
+  height: 1.5rem;
+  margin-top: var(--ga-space-2);
+  color: var(--ga-color-text-muted);
+}

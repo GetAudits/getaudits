@@ -261,6 +261,14 @@ AREAS: dict[str, list[str]] = {
         "services/copilot/openapi.json",
         *_WEB_ROOT,
     ],
+    # the support remote (feature 027): Help and the staff pages
+    "support_remote": [
+        "web/remotes/support/",
+        "web/packages/",
+        "web/tools/manifest/",
+        "services/platform/openapi.json",
+        *_WEB_ROOT,
+    ],
     "infra": [
         "deploy/",
         # the SNS subscriptions' filter policies are built from ROUTES (005 T17)
@@ -287,6 +295,7 @@ AREAS: dict[str, list[str]] = {
         "web/remotes/media/",
         # 010 T13: Copilot on the local stack with the scripted model.
         "web/remotes/copilot/",
+        "web/remotes/support/",
         "web/packages/",
         "web/tools/manifest/",
         "services/platform/",

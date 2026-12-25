@@ -29,6 +29,7 @@ import {
 import { useCompanySelection } from "../session/CompanyProvider";
 import { readPrefs, writePrefs } from "../session/prefs";
 import { useSession } from "../session/SessionProvider";
+import { News } from "./News";
 
 // The command palette is its own chunk: the shell carries only the shortcut and the button (plan A6).
 const CommandPalette = lazy(() => import("./CommandPalette"));
@@ -97,9 +98,10 @@ export function accountInitials(name: string): string {
 
 /**
  * The account menu (016 FR-016-03): an initials mark that opens the user's name, Theme and
- * Density (014 T14), My account and Sign out.
+ * Density (014 T14), My account, Help and Sign out.
  */
-export function AccountMenu({ session, onSignOut }: { session: Session; onSignOut: () => void }) {
+export function AccountMenu({ session, help = false, onSignOut }: { session: Session; help?: boolean; onSignOut: () => void }) {
+  const { pathname } = useLocation();
   const initials = accountInitials(session.name) || "?";
   return (
     <FilterButton
@@ -120,6 +122,8 @@ export function AccountMenu({ session, onSignOut }: { session: Session; onSignOu
       <DisplayMenu userId={session.userId} />
       <div className="ga-account__actions">
         <Link to="/account">My account</Link>
+        {/* Help knows which page the person came from, so support need not ask (027). */}
+        {help ? <Link to={`/support?from=${encodeURIComponent(pathname)}`}>Help</Link> : null}
         <Button size="sm" onClick={onSignOut}>
           Sign out
         </Button>
@@ -186,7 +190,7 @@ export function RenewalBanner({ session }: { session: Session }) {
  */
 export function HostShell() {
   const { session, company } = useHost();
-  const { signOut } = useSession();
+  const { signOut, state } = useSession();
   const { items: menuItems, activeId } = useMenu();
   const { pathname } = useLocation();
   const unread = useUnreadCount();
@@ -257,7 +261,7 @@ export function HostShell() {
             </kbd>
           </button>
           <CompanySwitcher />
-          <AccountMenu session={session} onSignOut={() => void signOut()} />
+          <AccountMenu session={session} help={menuItems.some((m) => m.id === "support")} onSignOut={() => void signOut()} />
         </Header>
       }
       sidebar={
@@ -281,6 +285,7 @@ export function HostShell() {
       }
     >
       <RenewalBanner session={session} />
+      <News items={state.status === "ready" ? state.me.announcements : []} userId={session.userId} />
       <BroadcastBanners />
       <div key={company.id} className="ga-remote-area" data-company-id={company.id}>
         <Breadcrumb

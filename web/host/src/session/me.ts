@@ -27,7 +27,11 @@ export type MeResponse = {
   governance?: Governance;
   /** 009 T18: renewal state for the banner. */
   billing?: Billing;
+  /** 027: messages from GetAudits showing now, for this person. */
+  announcements?: Announcement[];
 };
+
+export type Announcement = { id: string; kind: "new" | "planned" | "problem"; title: string; body: string };
 
 const LICENCES: LicenceType[] = ["FULL", "LITE", "GUEST"];
 

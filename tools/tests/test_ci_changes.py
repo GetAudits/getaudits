@@ -197,6 +197,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "workflows_remote",
         "media_remote",
         "copilot_remote",
+        "support_remote",
         "templates",
         "e2e",
     }
@@ -284,6 +285,12 @@ def test_copilot_service_change_runs_its_job() -> None:
     # 010 T1: the copilot service has its own job; T13 adds the e2e stack.
     assert on(["services/copilot/src/getaudits_copilot/app.py"]) == {"copilot", "e2e"}
     assert "copilot" in on(["services/shared/src/getaudits_shared/consumer.py"])
+
+
+def test_support_remote_and_contract() -> None:
+    """027: the support remote, and its client when the platform contract changes."""
+    assert on(["web/remotes/support/src/App.tsx"]) == {"web", "support_remote", "e2e"}
+    assert "support_remote" in on(["services/platform/openapi.json"])
 
 
 def test_copilot_remote_and_contract() -> None:

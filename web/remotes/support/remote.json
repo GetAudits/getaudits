@@ -1,0 +1,16 @@
+{
+  "name": "support",
+  "label": "Support",
+  "path": "support",
+  "icon": "help",
+  "pages": [
+    { "path": "", "label": "Help" },
+    { "path": "overview", "label": "Overview", "anyAction": ["staff:portal:view"] },
+    { "path": "customers", "label": "Customers", "anyAction": ["staff:portal:view"] },
+    { "path": "inbox", "label": "Inbox", "anyAction": ["staff:help:edit"] },
+    { "path": "people", "label": "Find a person", "anyAction": ["staff:help:edit"] },
+    { "path": "announcements", "label": "Announcements", "anyAction": ["staff:portal:view"] },
+    { "path": "team", "label": "Team", "anyAction": ["staff:help:edit"] },
+    { "path": "log", "label": "Staff log", "anyAction": ["staff:team:edit"] }
+  ]
+}
