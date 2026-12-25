@@ -62,7 +62,7 @@ export default function App() {
       <Route path="performance" element={<Lazy><PerformancePage /></Lazy>} />
       <Route path="performance/auditors" element={<Lazy><AuditorsPage /></Lazy>} />
       <Route path="actions" element={<Lazy><ActionPlanPage /></Lazy>} />
-      <Route path="incidents" element={<Lazy><IncidentsPage /></Lazy>} />
+      <Route path="incidents" element={<Lazy><IncidentsPage root={root} /></Lazy>} />
       <Route path="incidents/summary" element={<Lazy><IncidentSummaryPage /></Lazy>} />
       <Route path="search" element={<Lazy><SearchPage /></Lazy>} />
       <Route path="search/answers" element={<Lazy><AnswerSearchPage /></Lazy>} />

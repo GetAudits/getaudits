@@ -1,11 +1,14 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, Dialog, ErrorPanel, PageHeader, ReorderList, moveItem, Spinner, useToast } from "@getaudits/ui-kit";
+import { Button, Dialog, ErrorPanel, Spinner, useToast } from "@getaudits/ui-kit";
+import { ReorderList, moveItem } from "@getaudits/ui-parts/reorder";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { analyticsFetch } from "../api/client";
 import { ApiFailure } from "../api/errors";
 import type { HomeOut, LayoutOut } from "../api/generated/analytics/types.gen";
-import { FilterPanel } from "../filters/FilterPanel";
 import { useFilters } from "../filters/useFilters";
+import { AnalyticsPage } from "../shared/AnalyticsPage";
+import { day } from "../shared/format";
 import { useResource } from "../shared/useResource";
 import { HomeFigures, Panel, titleOf } from "./panels";
 
@@ -143,18 +146,26 @@ export function HomePage({ root }: { root: string }) {
 
   const missing = (home.data?.unavailable ?? []).map((s) => SERVICE_NAMES[s] ?? s);
   return (
-    <>
-      <PageHeader
-        title="Home"
-        actions={
-          layout ? (
-            <Button variant="ghost" onClick={() => setCustomising(true)}>
-              Customise
-            </Button>
-          ) : null
-        }
-      />
-      <FilterPanel />
+    <AnalyticsPage
+      title="Home"
+      description={
+        home.data
+          ? `${day(home.data.period.dateFrom)} to ${day(home.data.period.dateTo)}, across the locations you can see.`
+          : "Across the locations you can see."
+      }
+      actions={
+        layout ? (
+          <>
+            <Button onClick={() => setCustomising(true)}>Customise</Button>
+            {layout.visible.includes("start") ? (
+              <Link className="ga-button ga-button--primary an-start-link" to="/audits/start">
+                Start audit
+              </Link>
+            ) : null}
+          </>
+        ) : null
+      }
+    >
       {missing.length ? (
         <p className="an-notice" role="status">
           Some figures are not available right now: {missing.join(", ")} could not be reached.
@@ -168,13 +179,13 @@ export function HomePage({ root }: { root: string }) {
         <div aria-busy={home.status === "loading"}>
           <HomeFigures home={home.data} />
           <div className="an-panels">
-          {layout.visible.map((id) => (
+          {layout.visible.filter((id) => id !== "start").map((id) => (
             <Panel key={id} id={id} home={home.data!} root={root} search={search} />
           ))}
           </div>
         </div>
       )}
       {customising && layout ? <Customise layout={layout} onClose={() => setCustomising(false)} onSaved={setLayout} /> : null}
-    </>
+    </AnalyticsPage>
   );
 }

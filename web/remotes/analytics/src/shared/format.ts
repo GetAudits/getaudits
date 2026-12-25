@@ -2,7 +2,8 @@ import { formatDate } from "@getaudits/ui-kit";
 /** Figures as people read them; a missing value says so instead of showing 0. */
 export const NO_DATA = "No data";
 
-export const pct = (v: number | null | undefined) => (v === null || v === undefined ? NO_DATA : `${v}%`);
+/** A percentage with one decimal at most; the CSV exports keep the full figure. */
+export const pct = (v: number | null | undefined) => (v === null || v === undefined ? NO_DATA : `${Number(v.toFixed(1))}%`);
 export const num = (v: number | null | undefined) => (v === null || v === undefined ? NO_DATA : String(v));
 
 /** Minutes as "1 h 5 min" or "45 min". */
