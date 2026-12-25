@@ -57,6 +57,8 @@ class PlatformSettings(BaseServiceSettings):
     sign_up_per_hour: int = 3
     sign_up_per_day: int = 50
     trial_days: int = 14
+    # The key for the email and address hashes; Terraform sets it in AWS, empty locally.
+    sign_up_hash_key: str = ""
 
 
 def identity_from(settings: BaseServiceSettings | None) -> IdentityProvider | None:
@@ -169,4 +171,5 @@ def sign_up_from(settings: BaseServiceSettings | None) -> SignUpConfig:
         per_hour=settings.sign_up_per_hour,
         per_day=settings.sign_up_per_day,
         trial_days=settings.trial_days,
+        hash_key=settings.sign_up_hash_key,
     )

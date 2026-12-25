@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import re
 from dataclasses import dataclass
 
@@ -38,6 +39,7 @@ class SignUpConfig:
     per_hour: int = 3
     per_day: int = 50
     trial_days: int = 14
+    hash_key: str = ""
 
 
 @dataclass(frozen=True)
@@ -77,8 +79,9 @@ def visitor_address(headers: dict[str, str] | object, fallback: str | None) -> s
     return fallback or "unknown"
 
 
-def _hash(value: str) -> str:
-    return hashlib.sha256(value.encode()).hexdigest()
+def _hash(key: str, value: str) -> str:
+    """Keyed, so a copy of the table cannot be matched against a list of emails or addresses."""
+    return hmac.new(key.encode(), value.encode(), hashlib.sha256).hexdigest()
 
 
 async def sign_up(
@@ -89,14 +92,16 @@ async def sign_up(
 ) -> dict[str, str]:
     """Create the trial tenant and its Owner; return the company code. Raises SignUpRefusedError."""
     email = request.email.strip().lower()
+    email_hash = _hash(config.hash_key, email)
+    address_hash = _hash(config.hash_key, request.address)
     tenant_id = new_id()
     async with tenant_transaction(pool, tenant_id) as cur:
         await cur.execute("SELECT pg_advisory_xact_lock(%s)", (SIGN_UP_LOCK,))
         await cur.execute(
             "SELECT refusal, code FROM platform.sign_up_check(%s, %s, %s, %s, %s)",
             (
-                _hash(email),
-                _hash(request.address),
+                email_hash,
+                address_hash,
                 config.per_hour,
                 config.per_day,
                 code_base(request.company_name),
@@ -115,7 +120,7 @@ async def sign_up(
         await cur.execute(
             "INSERT INTO platform.sign_up_attempts (tenant_id, email_hash, address_hash)"
             " VALUES (%s, %s, %s)",
-            (tenant_id, _hash(email), _hash(request.address)),
+            (tenant_id, email_hash, address_hash),
         )
         await cur.execute("SELECT id FROM platform.roles WHERE name = 'Owner'")
         owner_role = await cur.fetchone()
@@ -124,7 +129,29 @@ async def sign_up(
         if owner_role is None or root is None:
             raise RuntimeError("the tenant defaults have no Owner role or root node")
         user_id = new_id()
-        # The invite comes last before the commit: a failed invite rolls everything back.
+        # The Owner's row holds its own id until the invite answers with the Cognito one.
+        await cur.execute(
+            "INSERT INTO platform.users (id, tenant_id, auth_subject, name, email,"
+            " licence_type, hierarchy_node_id, is_owner)"
+            " VALUES (%s, %s, %s, %s, %s, 'FULL', %s, true)",
+            (
+                user_id,
+                tenant_id,
+                user_id,
+                f"{request.first_name} {request.last_name}",
+                email,
+                root["id"],
+            ),
+        )
+        await cur.execute(
+            "INSERT INTO platform.user_roles (tenant_id, user_id, role_id) VALUES (%s, %s, %s)",
+            (tenant_id, user_id, owner_role["id"]),
+        )
+        await _first_company(cur, tenant_id, request.company_name, code, user_id)
+        for tier, seats in TRIAL_SEATS.items():
+            await set_seats(cur, tenant_id, tier, seats)
+        # The invite comes after every other write: it cannot be rolled back, so nothing that can
+        # fail on the data may follow it, and a failed invite rolls everything back.
         try:
             subject = await asyncio.to_thread(
                 identity.invite,
@@ -138,25 +165,8 @@ async def sign_up(
                 raise SignUpRefusedError("email_in_use") from exc
             raise
         await cur.execute(
-            "INSERT INTO platform.users (id, tenant_id, auth_subject, name, email,"
-            " licence_type, hierarchy_node_id, is_owner)"
-            " VALUES (%s, %s, %s, %s, %s, 'FULL', %s, true)",
-            (
-                user_id,
-                tenant_id,
-                subject,
-                f"{request.first_name} {request.last_name}",
-                email,
-                root["id"],
-            ),
+            "UPDATE platform.users SET auth_subject = %s WHERE id = %s", (subject, user_id)
         )
-        await cur.execute(
-            "INSERT INTO platform.user_roles (tenant_id, user_id, role_id) VALUES (%s, %s, %s)",
-            (tenant_id, user_id, owner_role["id"]),
-        )
-        await _first_company(cur, tenant_id, request.company_name, code, user_id)
-        for tier, seats in TRIAL_SEATS.items():
-            await set_seats(cur, tenant_id, tier, seats)
     return {"company_code": code}
 
 

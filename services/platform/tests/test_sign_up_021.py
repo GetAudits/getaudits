@@ -4,6 +4,8 @@ The route runs against FakeIdentity; the database is checked as the admin, which
 security does not limit.
 """
 
+import hashlib
+import hmac
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -203,3 +205,39 @@ def test_the_visitor_address_and_code_rules():
     assert visitor_address({}, None) == "unknown"
     assert code_base("Acme Foods Private Limited") == "ACMEFOODSPRI"
     assert code_base("!!") == "TRIAL"
+
+
+def test_nothing_is_invited_when_a_later_write_fails(api, migrated_db, monkeypatch):
+    async def fail(*_):
+        raise IdentityError("identity_unavailable", "stands in for a failed write")
+
+    monkeypatch.setattr("getaudits_platform.sign_up.set_seats", fail)
+    form = _form(company=f"Late {uuid.uuid4().hex[:5]}")
+    assert api.client.post(SIGN_UP, json=form, headers=_from()).status_code == 503
+    assert form["email"] not in api.identity.users
+    assert _tenant(migrated_db, code_base(form["companyName"])) is None
+
+
+def test_the_owner_gets_the_invited_identity(api, migrated_db):
+    form = _form()
+    assert api.client.post(SIGN_UP, json=form, headers=_from()).status_code == 201
+    with migrated_db.admin() as conn:
+        subject = conn.execute(
+            "SELECT auth_subject FROM platform.users WHERE email = %s", (form["email"],)
+        ).fetchone()[0]
+    assert subject == api.identity.users[form["email"]]["sub"]
+
+
+def test_the_kept_hashes_need_the_key(api, migrated_db, config):
+    config.sign_up = SignUpConfig(hash_key="test-key")
+    form = _form()
+    assert api.client.post(SIGN_UP, json=form, headers=_from()).status_code == 201
+    plain = hashlib.sha256(form["email"].encode()).hexdigest()
+    keyed = hmac.new(b"test-key", form["email"].encode(), hashlib.sha256).hexdigest()
+    with migrated_db.admin() as conn:
+        kept = {
+            row[0]
+            for row in conn.execute("SELECT email_hash FROM platform.sign_up_attempts").fetchall()
+        }
+    assert keyed in kept
+    assert plain not in kept
