@@ -57,6 +57,12 @@ TABLE_CASES: dict[str, Case] = {
     "ai_switch": Case(key=("tenant_id",)),  # 010 T9
     "sign_up_attempts": Case(key=("tenant_id",)),  # 021 T1
     "trial_reminders": Case(key=("tenant_id", "kind")),  # 022 T5
+    # 027 T1
+    "help_requests": Case(key=("id",)),
+    "help_messages": Case(key=("id",)),
+    "staff_members": Case(key=("user_id",)),
+    "staff_log": Case(key=("id",)),
+    "staff_notes": Case(key=("id",)),
 }
 
 
@@ -168,6 +174,38 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "changed_at": datetime(2027, 1, 1, tzinfo=UTC),
         },
         "trial_reminders": {"tenant_id": tenant_id, "kind": "four_days"},
+        "help_requests": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "user_id": refs.get("user", ""),
+            "kind": "how_to",
+            "title": "Question",
+        },
+        "help_messages": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "request_id": refs.get("help_request", ""),
+            "user_id": refs.get("user", ""),
+            "body": "Text",
+        },
+        "staff_members": {
+            "tenant_id": tenant_id,
+            "user_id": refs.get("user", ""),
+            "role": "support",
+        },
+        "staff_log": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "user_id": refs.get("user", ""),
+            "action": "note",
+        },
+        "staff_notes": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "user_id": refs.get("user", ""),
+            "customer_id": tenant_id,
+            "body": "Text",
+        },
         "sign_up_attempts": {
             "tenant_id": tenant_id,
             "email_hash": "a" * 64,
@@ -292,8 +330,12 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 "ai_switch",
                 "sign_up_attempts",
                 "trial_reminders",
+                "help_requests",
+                "staff_members",
+                "staff_log",
+                "staff_notes",
             ],
-            ["tenant_plans"],
+            ["tenant_plans", "help_messages"],
         ]
         for wave in waves:
             built = _rows_for(tenant_id, refs)
@@ -305,6 +347,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 refs["tag_category"] = rows["tag_categories"]["id"]
             if "subscriptions" in rows:
                 refs["subscription"] = rows["subscriptions"]["id"]
+                refs["help_request"] = rows["help_requests"]["id"]
             if "users" in rows:
                 refs.update(user=rows["users"]["id"], role=rows["roles"]["id"])
                 refs["policy"] = rows["policies"]["id"]

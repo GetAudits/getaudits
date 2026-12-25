@@ -6,7 +6,8 @@ from pathlib import Path
 
 # Migration bookkeeping, and failed sign-ins by address, which happen before any tenant is known
 # (its own tests are in test_sign_in_limits_026.py).
-NOT_TENANT_TABLES = {"alembic_version", "sign_in_failures"}
+# Announcements are the same for every tenant (027).
+NOT_TENANT_TABLES = {"alembic_version", "sign_in_failures", "announcements"}
 
 
 def _table_cases() -> dict:

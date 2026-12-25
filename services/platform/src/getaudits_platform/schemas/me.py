@@ -2,10 +2,13 @@
 
 from typing import Any
 
+from pydantic import Field
+
 from getaudits_platform.schemas.base import ApiModel
 from getaudits_platform.schemas.billing import MeBilling
 from getaudits_platform.schemas.get_started import MeGetStarted
 from getaudits_platform.schemas.governance import MeGovernance
+from getaudits_platform.schemas.help import MeAnnouncement
 
 
 class MeUser(ApiModel):
@@ -78,3 +81,5 @@ class MeResponse(ApiModel):
     governance: MeGovernance | None = None
     # 009 T18 (FR-009-33): renewal and read only state for the host's banner.
     billing: MeBilling | None = None
+    # 027 (FR-027-12): what GetAudits tells its customers now.
+    announcements: list[MeAnnouncement] = Field(default_factory=list)

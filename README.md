@@ -425,3 +425,4 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 024 | [Add it where you need it](specs/features/024-add-in-place/spec.md) | Done | Approved by merge | 002, 003, 005, 008, 009 |
 | 025 | [Home page: every screen by area](specs/features/025-home-page/spec.md) | Done | Approved by merge | 023 |
 | 026 | [Protect the services from bots, copies of the site and harmful files](specs/features/026-protect-the-services/spec.md) | In progress | Approved by merge | 001, 009, 012, 021, 022 |
+| 027 | [Help for customers, and the staff pages](specs/features/027-help-and-staff/spec.md) | In progress | Approved by merge | 001, 009, 021, 022, 025 |

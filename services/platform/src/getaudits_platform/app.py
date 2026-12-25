@@ -29,6 +29,7 @@ from getaudits_platform.routes import (
     get_started,
     governance,
     grants,
+    help,
     hierarchy,
     locations,
     me,
@@ -40,6 +41,7 @@ from getaudits_platform.routes import (
     roles,
     schedule_picks,
     sign_in,
+    staff,
     tags,
     users,
     workflow_picks,
@@ -76,6 +78,7 @@ def create_app(
     support_email: str | None = None,
     sms: SmsSender | None = None,
     sign_up: SignUpConfig | None = None,
+    staff_tenant: str | None = None,
 ) -> FastAPI:
     """Build the app. Without a pool, one is made from settings; the app opens and closes it."""
     if pool is None and settings is not None:
@@ -129,6 +132,10 @@ def create_app(
     app.state.support_email = support_email or (
         settings.support_email if isinstance(settings, PlatformSettings) else None
     )
+    # 027: the code of GetAudits' own organisation, whose people may be staff; the site's address.
+    ours = settings if isinstance(settings, PlatformSettings) else None
+    app.state.staff_tenant = staff_tenant or (ours.staff_tenant if ours else "")
+    app.state.public_origin = ours.public_origin if ours else ""
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(
             settings.cognito_issuer, settings.cognito_client_id, settings.jwks_url
@@ -147,6 +154,8 @@ def create_app(
     router.include_router(my_sign_in.router)
     router.include_router(get_started.router)
     router.include_router(billing_routes.router)
+    router.include_router(help.router)
+    router.include_router(staff.router)
     router.include_router(pricing.router)
     router.include_router(governance.router)
     router.include_router(audit_trail.router)

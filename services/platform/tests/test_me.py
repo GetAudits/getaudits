@@ -32,6 +32,7 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
         "entitlement",
         "getStarted",
         "governance",
+        "announcements",
         "billing",
     }
     user = body["user"]

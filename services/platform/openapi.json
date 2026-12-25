@@ -205,6 +205,143 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "AnnouncementIn": {
+        "properties": {
+          "audience": {
+            "enum": [
+              "everyone",
+              "owners",
+              "trials"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "body": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Body",
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "title": "Endsat",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "new",
+              "planned",
+              "problem"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "title": "Startsat",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "audience",
+          "startsAt",
+          "endsAt"
+        ],
+        "title": "AnnouncementIn",
+        "type": "object"
+      },
+      "AnnouncementList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AnnouncementList",
+        "type": "object"
+      },
+      "AnnouncementOut": {
+        "properties": {
+          "audience": {
+            "enum": [
+              "everyone",
+              "owners",
+              "trials"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "body": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Body",
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "title": "Endsat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "new",
+              "planned",
+              "problem"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "title": "Startsat",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "showing",
+              "scheduled",
+              "ended"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "audience",
+          "startsAt",
+          "endsAt",
+          "id",
+          "state"
+        ],
+        "title": "AnnouncementOut",
+        "type": "object"
+      },
       "ApiKeyIn": {
         "properties": {
           "companyIds": {
@@ -2207,6 +2344,266 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HelpMessageOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "fromStaff": {
+            "title": "Fromstaff",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "fromStaff",
+          "body",
+          "at"
+        ],
+        "title": "HelpMessageOut",
+        "type": "object"
+      },
+      "HelpReplyIn": {
+        "properties": {
+          "body": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "HelpReplyIn",
+        "type": "object"
+      },
+      "HelpRequestDetail": {
+        "properties": {
+          "askedBy": {
+            "title": "Askedby",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "how_to",
+              "fault",
+              "billing",
+              "account",
+              "idea"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/HelpMessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "waiting",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "title",
+          "status",
+          "askedBy",
+          "createdAt",
+          "updatedAt",
+          "page",
+          "messages"
+        ],
+        "title": "HelpRequestDetail",
+        "type": "object"
+      },
+      "HelpRequestIn": {
+        "properties": {
+          "body": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "how_to",
+              "fault",
+              "billing",
+              "account",
+              "idea"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "body"
+        ],
+        "title": "HelpRequestIn",
+        "type": "object"
+      },
+      "HelpRequestOut": {
+        "properties": {
+          "askedBy": {
+            "title": "Askedby",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "how_to",
+              "fault",
+              "billing",
+              "account",
+              "idea"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "waiting",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "title",
+          "status",
+          "askedBy",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "HelpRequestOut",
+        "type": "object"
+      },
+      "HelpRequestPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HelpRequestOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "HelpRequestPage",
+        "type": "object"
+      },
       "HierarchyNodeOut": {
         "properties": {
           "code": {
@@ -2742,6 +3139,39 @@
         "title": "LookupsOut",
         "type": "object"
       },
+      "MeAnnouncement": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "new",
+              "planned",
+              "problem"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body"
+        ],
+        "title": "MeAnnouncement",
+        "type": "object"
+      },
       "MeBilling": {
         "description": "What the host needs for the renewal banner and the read only notice (FR-009-33).",
         "properties": {
@@ -2897,6 +3327,13 @@
       },
       "MeResponse": {
         "properties": {
+          "announcements": {
+            "items": {
+              "$ref": "#/components/schemas/MeAnnouncement"
+            },
+            "title": "Announcements",
+            "type": "array"
+          },
           "billing": {
             "anyOf": [
               {
@@ -3086,6 +3523,24 @@
           "code"
         ],
         "title": "MobileCode",
+        "type": "object"
+      },
+      "MonthCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "count"
+        ],
+        "title": "MonthCount",
         "type": "object"
       },
       "NameLookup": {
@@ -5118,6 +5573,1300 @@
           "trialDays"
         ],
         "title": "SignUpOut",
+        "type": "object"
+      },
+      "StaffCustomer": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "companies": {
+            "title": "Companies",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "cycle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "monthly",
+                  "yearly"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycle"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "health": {
+            "enum": [
+              "healthy",
+              "at_risk",
+              "payment",
+              "trial",
+              "trial_quiet",
+              "trial_ended"
+            ],
+            "title": "Health",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lastActiveAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastactiveat"
+          },
+          "licences": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licences"
+          },
+          "locations": {
+            "title": "Locations",
+            "type": "integer"
+          },
+          "log": {
+            "items": {
+              "$ref": "#/components/schemas/StaffLogRow"
+            },
+            "title": "Log",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/StaffNoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "openRequests": {
+            "title": "Openrequests",
+            "type": "integer"
+          },
+          "ownerEmail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owneremail"
+          },
+          "ownerName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ownername"
+          },
+          "paidByCard": {
+            "title": "Paidbycard",
+            "type": "boolean"
+          },
+          "paymentState": {
+            "title": "Paymentstate",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/StaffPlanChoice"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/HelpRequestOut"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "seats": {
+            "items": {
+              "$ref": "#/components/schemas/StaffSeat"
+            },
+            "title": "Seats",
+            "type": "array"
+          },
+          "trial": {
+            "title": "Trial",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "plan",
+          "trial",
+          "expiresAt",
+          "people",
+          "licences",
+          "lastActiveAt",
+          "openRequests",
+          "health",
+          "createdAt",
+          "plans",
+          "cycle",
+          "paymentState",
+          "paidByCard",
+          "seats",
+          "companies",
+          "locations",
+          "ownerName",
+          "ownerEmail",
+          "requests",
+          "notes",
+          "log"
+        ],
+        "title": "StaffCustomer",
+        "type": "object"
+      },
+      "StaffCustomerPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffCustomerRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "StaffCustomerPage",
+        "type": "object"
+      },
+      "StaffCustomerRow": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "health": {
+            "enum": [
+              "healthy",
+              "at_risk",
+              "payment",
+              "trial",
+              "trial_quiet",
+              "trial_ended"
+            ],
+            "title": "Health",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lastActiveAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastactiveat"
+          },
+          "licences": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licences"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "openRequests": {
+            "title": "Openrequests",
+            "type": "integer"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "trial": {
+            "title": "Trial",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "plan",
+          "trial",
+          "expiresAt",
+          "people",
+          "licences",
+          "lastActiveAt",
+          "openRequests",
+          "health",
+          "createdAt"
+        ],
+        "title": "StaffCustomerRow",
+        "type": "object"
+      },
+      "StaffHelpTotals": {
+        "properties": {
+          "closedThisWeek": {
+            "title": "Closedthisweek",
+            "type": "integer"
+          },
+          "firstAnswerMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstanswerminutes"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "unanswered": {
+            "title": "Unanswered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "unanswered",
+          "closedThisWeek",
+          "firstAnswerMinutes"
+        ],
+        "title": "StaffHelpTotals",
+        "type": "object"
+      },
+      "StaffLogPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffLogRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "StaffLogPage",
+        "type": "object"
+      },
+      "StaffLogRow": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "customerId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customerid"
+          },
+          "customerName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customername"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "person",
+          "action",
+          "customerId",
+          "customerName",
+          "detail"
+        ],
+        "title": "StaffLogRow",
+        "type": "object"
+      },
+      "StaffMemberChange": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "support",
+                  "support_lead",
+                  "product_owner"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "title": "StaffMemberChange",
+        "type": "object"
+      },
+      "StaffMemberIn": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "support",
+              "support_lead",
+              "product_owner"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ],
+        "title": "StaffMemberIn",
+        "type": "object"
+      },
+      "StaffMemberOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "lastActiveAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastactiveat"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "support",
+              "support_lead",
+              "product_owner"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "email",
+          "role",
+          "active",
+          "lastActiveAt"
+        ],
+        "title": "StaffMemberOut",
+        "type": "object"
+      },
+      "StaffNoteIn": {
+        "properties": {
+          "body": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "requestId": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestid"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "StaffNoteIn",
+        "type": "object"
+      },
+      "StaffNoteOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "body",
+          "at"
+        ],
+        "title": "StaffNoteOut",
+        "type": "object"
+      },
+      "StaffOverview": {
+        "properties": {
+          "help": {
+            "$ref": "#/components/schemas/StaffHelpTotals"
+          },
+          "joined": {
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            },
+            "title": "Joined",
+            "type": "array"
+          },
+          "lookAt": {
+            "items": {
+              "$ref": "#/components/schemas/StaffCustomerRow"
+            },
+            "title": "Lookat",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/StaffTotals"
+          }
+        },
+        "required": [
+          "totals",
+          "help",
+          "lookAt",
+          "joined"
+        ],
+        "title": "StaffOverview",
+        "type": "object"
+      },
+      "StaffPeople": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffPersonOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StaffPeople",
+        "type": "object"
+      },
+      "StaffPersonOut": {
+        "properties": {
+          "customerId": {
+            "title": "Customerid",
+            "type": "string"
+          },
+          "customerName": {
+            "title": "Customername",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isOwner": {
+            "title": "Isowner",
+            "type": "boolean"
+          },
+          "lastActiveAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastactiveat"
+          },
+          "licenceExpired": {
+            "title": "Licenceexpired",
+            "type": "boolean"
+          },
+          "licenceType": {
+            "enum": [
+              "FULL",
+              "LITE",
+              "GUEST"
+            ],
+            "title": "Licencetype",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "roleNames": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rolenames",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "archived",
+              "invited"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "customerName",
+          "name",
+          "email",
+          "roleNames",
+          "licenceType",
+          "state",
+          "isOwner",
+          "lastActiveAt",
+          "licenceExpired"
+        ],
+        "title": "StaffPersonOut",
+        "type": "object"
+      },
+      "StaffPlanChoice": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "StaffPlanChoice",
+        "type": "object"
+      },
+      "StaffPlanIn": {
+        "properties": {
+          "cycle": {
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "title": "Cycle",
+            "type": "string"
+          },
+          "expiresOn": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Expireson",
+            "type": "string"
+          },
+          "fullLicences": {
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Fulllicences",
+            "type": "integer"
+          },
+          "plan": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Plan",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "cycle",
+          "expiresOn",
+          "fullLicences",
+          "reason"
+        ],
+        "title": "StaffPlanIn",
+        "type": "object"
+      },
+      "StaffRequestDetail": {
+        "properties": {
+          "answeredAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answeredat"
+          },
+          "askedBy": {
+            "title": "Askedby",
+            "type": "string"
+          },
+          "askedByEmail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Askedbyemail"
+          },
+          "askedByRoles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Askedbyroles",
+            "type": "array"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "assigneeId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigneeid"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "customerId": {
+            "title": "Customerid",
+            "type": "string"
+          },
+          "customerName": {
+            "title": "Customername",
+            "type": "string"
+          },
+          "health": {
+            "enum": [
+              "healthy",
+              "at_risk",
+              "payment",
+              "trial",
+              "trial_quiet",
+              "trial_ended"
+            ],
+            "title": "Health",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "how_to",
+              "fault",
+              "billing",
+              "account",
+              "idea"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/HelpMessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/StaffNoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "waiting",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "urgent": {
+            "title": "Urgent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "customerName",
+          "number",
+          "kind",
+          "title",
+          "urgent",
+          "status",
+          "askedBy",
+          "assigneeId",
+          "assignee",
+          "createdAt",
+          "updatedAt",
+          "answeredAt",
+          "page",
+          "plan",
+          "health",
+          "askedByEmail",
+          "askedByRoles",
+          "messages",
+          "notes"
+        ],
+        "title": "StaffRequestDetail",
+        "type": "object"
+      },
+      "StaffRequestIn": {
+        "description": "Only the fields sent are changed.",
+        "properties": {
+          "assigneeId": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigneeid"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "waiting",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "urgent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Urgent"
+          }
+        },
+        "title": "StaffRequestIn",
+        "type": "object"
+      },
+      "StaffRequestPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffRequestRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unanswered": {
+            "title": "Unanswered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "unanswered",
+          "mine"
+        ],
+        "title": "StaffRequestPage",
+        "type": "object"
+      },
+      "StaffRequestRow": {
+        "properties": {
+          "answeredAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answeredat"
+          },
+          "askedBy": {
+            "title": "Askedby",
+            "type": "string"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "assigneeId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigneeid"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "customerId": {
+            "title": "Customerid",
+            "type": "string"
+          },
+          "customerName": {
+            "title": "Customername",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "how_to",
+              "fault",
+              "billing",
+              "account",
+              "idea"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "waiting",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "urgent": {
+            "title": "Urgent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "customerName",
+          "number",
+          "kind",
+          "title",
+          "urgent",
+          "status",
+          "askedBy",
+          "assigneeId",
+          "assignee",
+          "createdAt",
+          "updatedAt",
+          "answeredAt"
+        ],
+        "title": "StaffRequestRow",
+        "type": "object"
+      },
+      "StaffSeat": {
+        "properties": {
+          "licenceType": {
+            "enum": [
+              "FULL",
+              "LITE",
+              "GUEST"
+            ],
+            "title": "Licencetype",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "licenceType",
+          "used",
+          "limit"
+        ],
+        "title": "StaffSeat",
+        "type": "object"
+      },
+      "StaffTeam": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffMemberOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StaffTeam",
+        "type": "object"
+      },
+      "StaffTotals": {
+        "properties": {
+          "activeThisWeek": {
+            "title": "Activethisweek",
+            "type": "integer"
+          },
+          "organisations": {
+            "title": "Organisations",
+            "type": "integer"
+          },
+          "paying": {
+            "title": "Paying",
+            "type": "integer"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "organisations",
+          "paying",
+          "trials",
+          "activeThisWeek"
+        ],
+        "title": "StaffTotals",
+        "type": "object"
+      },
+      "StaffTrialIn": {
+        "properties": {
+          "days": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "reason"
+        ],
+        "title": "StaffTrialIn",
         "type": "object"
       },
       "SupportIn": {
@@ -8973,6 +10722,234 @@
         "summary": "Liveness check, no auth and no database"
       }
     },
+    "/api/platform/help/requests": {
+      "get": {
+        "operationId": "list_requests_api_platform_help_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpRequestPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My help requests",
+        "tags": [
+          "help"
+        ]
+      },
+      "post": {
+        "operationId": "ask_api_platform_help_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask GetAudits",
+        "tags": [
+          "help"
+        ]
+      }
+    },
+    "/api/platform/help/requests/{request_id}": {
+      "get": {
+        "operationId": "get_request_api_platform_help_requests__request_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One request",
+        "tags": [
+          "help"
+        ]
+      }
+    },
+    "/api/platform/help/requests/{request_id}/close": {
+      "post": {
+        "operationId": "close_api_platform_help_requests__request_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "It is solved",
+        "tags": [
+          "help"
+        ]
+      }
+    },
+    "/api/platform/help/requests/{request_id}/messages": {
+      "post": {
+        "operationId": "reply_api_platform_help_requests__request_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reply to support",
+        "tags": [
+          "help"
+        ]
+      }
+    },
     "/api/platform/hierarchy": {
       "get": {
         "operationId": "tree_api_platform_hierarchy_get",
@@ -11497,6 +13474,975 @@
         "summary": "Sign up for a free trial (021); no token needed",
         "tags": [
           "sign-up"
+        ]
+      }
+    },
+    "/api/platform/staff/announcements": {
+      "get": {
+        "operationId": "announcements_api_platform_staff_announcements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Messages to customers",
+        "tags": [
+          "staff"
+        ]
+      },
+      "post": {
+        "operationId": "add_announcement_api_platform_staff_announcements_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tell customers",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/announcements/{announcement_id}": {
+      "put": {
+        "operationId": "change_announcement_api_platform_staff_announcements__announcement_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "announcement_id",
+            "required": true,
+            "schema": {
+              "title": "Announcement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change a message",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/customers": {
+      "get": {
+        "operationId": "customers_api_platform_staff_customers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "paying",
+                "trial",
+                "attention"
+              ],
+              "title": "Group",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCustomerPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Every organisation",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/customers/{customer_id}": {
+      "get": {
+        "operationId": "customer_api_platform_staff_customers__customer_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCustomer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One organisation",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/customers/{customer_id}/notes": {
+      "post": {
+        "operationId": "add_note_api_platform_staff_customers__customer_id__notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCustomer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add a staff note",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/customers/{customer_id}/people/{user_id}/invite": {
+      "post": {
+        "operationId": "invite_again_api_platform_staff_customers__customer_id__people__user_id__invite_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPersonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send an invite again",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/customers/{customer_id}/plan": {
+      "put": {
+        "description": "For customers who pay by invoice. The plan's own Lite and Guest seats apply.",
+        "operationId": "set_plan_api_platform_staff_customers__customer_id__plan_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCustomer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set the plan by hand",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/customers/{customer_id}/requests/{request_id}": {
+      "get": {
+        "operationId": "one_request_api_platform_staff_customers__customer_id__requests__request_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One request",
+        "tags": [
+          "staff"
+        ]
+      },
+      "patch": {
+        "operationId": "change_request_api_platform_staff_customers__customer_id__requests__request_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Status, urgency or who has it",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/customers/{customer_id}/requests/{request_id}/messages": {
+      "post": {
+        "operationId": "answer_api_platform_staff_customers__customer_id__requests__request_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer a customer",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/customers/{customer_id}/trial-days": {
+      "post": {
+        "operationId": "longer_trial_api_platform_staff_customers__customer_id__trial_days_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffTrialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCustomer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Longer trial",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/log": {
+      "get": {
+        "operationId": "staff_log_api_platform_staff_log_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffLogPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "What staff did",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/overview": {
+      "get": {
+        "operationId": "overview_api_platform_staff_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "What needs a decision today",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/people": {
+      "get": {
+        "description": "The whole address only: staff can help someone who wrote in, and cannot browse people.",
+        "operationId": "people_api_platform_staff_people_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "email",
+            "required": true,
+            "schema": {
+              "maxLength": 254,
+              "minLength": 3,
+              "title": "Email",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPeople"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Find one person by email",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/requests": {
+      "get": {
+        "operationId": "requests_api_platform_staff_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "enum": [
+                "open",
+                "mine",
+                "unanswered",
+                "closed",
+                "all"
+              ],
+              "title": "Group",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "how_to",
+                    "fault",
+                    "billing",
+                    "account",
+                    "idea"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffRequestPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The support inbox",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/team": {
+      "get": {
+        "operationId": "team_api_platform_staff_team_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffTeam"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Who can open the staff pages",
+        "tags": [
+          "staff"
+        ]
+      },
+      "post": {
+        "description": "Someone who is already a user of GetAudits' own organisation.",
+        "operationId": "add_member_api_platform_staff_team_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffMemberIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffTeam"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add someone",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/platform/staff/team/{user_id}": {
+      "patch": {
+        "operationId": "change_member_api_platform_staff_team__user_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffMemberChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffTeam"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change a role or access",
+        "tags": [
+          "staff"
         ]
       }
     },

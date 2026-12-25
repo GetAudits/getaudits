@@ -55,6 +55,11 @@ class PlatformSettings(BaseServiceSettings):
     stage: str = ""
     # 008 plan A5, 009 FR-009-34: where Contact support on the billing page writes to.
     support_email: str | None = None
+    # 027: the code of GetAudits' own organisation. Its Owner is the first product owner on the
+    # staff pages; empty: there are no staff pages.
+    staff_tenant: str = ""
+    # 027: the site's address, for links in emails.
+    public_origin: str = ""
     # 021: sign-up for a free trial (FR-021-07; spec open question 3).
     # 026: failed sign-ins one address may have in 15 minutes before it must wait.
     sign_in_failures: int = 20

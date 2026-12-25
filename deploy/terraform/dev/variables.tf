@@ -99,3 +99,9 @@ variable "edge_guard" {
   type        = bool
   default     = true
 }
+
+variable "staff_tenant" {
+  description = "Code of GetAudits' own company on this stage (027). Its people are the staff who see the Staff pages. Empty: nobody is staff and the staff routes answer 404."
+  type        = string
+  default     = ""
+}

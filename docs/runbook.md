@@ -164,6 +164,10 @@ Copilot (feature 010): `-var ai_region=<region>` sets where the model runs (the 
 
 CloudFront sends each API a secret header, and the APIs refuse calls without it. A new stage needs two applies: `bash cd/tf-dev.sh apply -var image_tag=<tag> -var edge_guard=false`, wait for CloudFront to finish, then the same without `edge_guard`. If the site answers "not from site" everywhere, apply with `edge_guard=false` and look at the header before switching it on again.
 
+### GetAudits' own staff (feature 027)
+
+The Staff pages show only to people of one organisation, GetAudits' own. Put its code in the git-ignored `local.auto.tfvars` as `staff_tenant = "<code>"` and apply. Its Owner is then the first product owner and adds the others under Staff, Team. Empty the value and apply to switch the pages off.
+
 ## 5. Rolling back
 
 - Run the **Rollback** workflow (Actions, Rollback, Run workflow): pick the target (`<module>-service` or `<module>-remote`) and the version to return to, for example `0.1.0`, or leave the version empty for the one before the current. `python3 tools/module_versions.py` lists each module's version and whether it is published; the tags (`forms-service/v0.1.0`) show which commit each version came from. The workflow runs `cd/rollback-version.sh`, then `cd/smoke.sh`.
