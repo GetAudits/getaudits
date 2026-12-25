@@ -1,0 +1,117 @@
+/* Charts: loaded by the modules that use them, not by the host (023). */
+.ga-chart {
+  margin: 0 0 var(--ga-space-4);
+}
+
+.ga-chart__title {
+  font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
+  font-size: var(--ga-font-size-lg);
+  font-weight: var(--ga-font-weight-strong);
+  text-align: left;
+  margin-bottom: var(--ga-space-3);
+}
+
+.ga-chart__empty {
+  color: var(--ga-color-text-muted);
+}
+
+.ga-bar-chart {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* The name and the figure share a line and the bar runs under both, so long names have room. */
+.ga-bar-chart thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ga-bar-chart tbody tr {
+  position: relative;
+}
+
+.ga-bar-chart tbody th,
+.ga-bar-chart tbody td {
+  padding: var(--ga-space-2) 0 1.25rem;
+  text-align: left;
+}
+
+.ga-bar__label {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.ga-bar__button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.ga-bar__button:hover {
+  text-decoration: underline;
+}
+
+.ga-bar__button[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.ga-bar__button[aria-pressed="true"]::before {
+  content: "\2713\00a0";
+  /* The tick is for the eye; aria-pressed says the same to a screen reader. */
+  content: "\2713\00a0" / "";
+}
+
+.ga-bar__button:focus-visible {
+  outline: 2px solid var(--ga-color-focus);
+  outline-offset: 2px;
+}
+
+.ga-bar-chart tbody .ga-bar__value {
+  text-align: right;
+  vertical-align: top;
+}
+
+.ga-bar__track {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--ga-space-2);
+  height: 0.5rem;
+  border-radius: 4px;
+  background: var(--ga-color-hairline);
+}
+
+.ga-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--ga-color-mark);
+  border-radius: 4px;
+}
+
+.ga-bar__number {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ga-chart__table table {
+  border-collapse: collapse;
+}
+
+.ga-chart__table th,
+.ga-chart__table td {
+  padding: var(--ga-space-1) var(--ga-space-2);
+  border-bottom: 1px solid var(--ga-color-border);
+  text-align: left;
+}
+
+.ga-bar__fill {
+  transform-origin: left;
+  animation: ga-grow-x var(--ga-motion-slow) var(--ga-ease-out) both;
+}

@@ -1,3 +1,4 @@
+import "./charts.css";
 
 /*
  * Charts (007 plan A17; BR-007-07). No chart package: bars are a table with the bar drawn in
