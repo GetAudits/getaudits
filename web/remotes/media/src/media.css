@@ -1,25 +1,8 @@
 /* Media module styles: design tokens only (001 plan, UI kit). Kinds and states are always
    written out, so colour or a picture is never the only signal. */
-.ga-media-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-3);
-  align-items: flex-end;
-  margin-block: var(--ga-space-3);
-}
-.ga-media-toolbar .ga-field {
-  margin: 0;
-}
-.ga-media-filters {
-  flex: 1 1 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: var(--ga-space-3);
-  align-items: end;
-}
 .ga-media-grid {
   display: grid;
-  gap: var(--ga-space-3);
+  gap: var(--ga-space-6) var(--ga-space-3);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -34,15 +17,17 @@
   grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
 }
 .ga-media-card {
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius);
-  padding: var(--ga-space-2);
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--ga-space-1);
-  background: var(--ga-color-surface);
 }
-.ga-media-card[data-selected="true"] {
+.ga-media-card__flag {
+  position: absolute;
+  top: var(--ga-space-2);
+  left: var(--ga-space-2);
+}
+.ga-media-card[data-selected="true"] .ga-media-thumb {
   outline: 2px solid var(--ga-color-primary);
 }
 .ga-media-thumb {
@@ -50,7 +35,7 @@
   width: 100%;
   object-fit: cover;
   border-radius: var(--ga-radius);
-  background: var(--ga-color-bg);
+  background: var(--ga-color-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,7 +85,7 @@
 .ga-media-detail {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
-  gap: var(--ga-space-4);
+  gap: var(--ga-space-8);
   align-items: start;
 }
 @media (max-width: 48rem) {
@@ -110,14 +95,27 @@
 }
 .ga-media-facts {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--ga-space-1) var(--ga-space-3);
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
   margin: 0;
+}
+.ga-media-facts > * {
+  margin: 0;
+  padding: var(--ga-space-3) var(--ga-space-4) var(--ga-space-3) 0;
+  border-bottom: 1px solid var(--ga-color-hairline);
+  overflow-wrap: anywhere;
 }
 .ga-media-facts dt {
-  font-weight: 600;
+  color: var(--ga-color-text-muted);
 }
-.ga-media-facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
+
+/* A file in the list view: a small picture before its name. */
+.ga-media-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-3);
+}
+.ga-media-row .ga-media-thumb {
+  flex: none;
+  width: 4rem;
+  font-size: var(--ga-font-size-sm);
 }

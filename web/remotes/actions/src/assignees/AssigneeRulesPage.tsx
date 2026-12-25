@@ -5,7 +5,9 @@ import {
   DataTable,
   EmptyState,
   ErrorPanel,
+  FilterBar,
   PageHeader,
+  RecordStatus,
   SearchBox,
   Spinner,
   useToast,
@@ -154,7 +156,7 @@ export function AssigneeRulesPage() {
       render: (r) => (
         <>
           {r.name}
-          {r.isDefault ? <span className="ga-badge">Default</span> : null}
+          {r.isDefault ? <span className="ga-sub">Default rule</span> : null}
         </>
       ),
     },
@@ -166,6 +168,7 @@ export function AssigneeRulesPage() {
       render: (r) => (picks?.checklists === null && r.checklistIds.length ? `${r.checklistIds.length} checklists` : names(r.checklistIds, checklistNames, "Any")),
     },
     { key: "assignees", header: "Assignees", render: (r) => r.assignees.map((a) => a.name).join(", ") },
+    { key: "status", header: "Status", render: (r) => <RecordStatus archived={r.status === "archived"} /> },
   ];
 
   const ready = (p: SettingPicks | null): p is SettingPicks => p !== null;
@@ -174,9 +177,10 @@ export function AssigneeRulesPage() {
     <>
       <PageHeader
         title="Assignee rules"
+        description="Who gets an action when a question fails."
         actions={
           canCreate ? (
-            <Button variant="primary" disabled={!ready(picks)} onClick={() => setEditing({ rule: null })}>
+            <Button variant="primary" className="ga-button--add" disabled={!ready(picks)} onClick={() => setEditing({ rule: null })}>
               Add rule
             </Button>
           ) : null
@@ -194,7 +198,6 @@ export function AssigneeRulesPage() {
           </>
         ) : (
           <>
-            <SearchBox label="Search rules" placeholder="Rule name" onSearch={(search) => filter({ search })} />
             {error ? (
               <ErrorPanel title="Could not load assignee rules" message={error.message} code={error.code} onRetry={reload} />
             ) : (
@@ -210,6 +213,13 @@ export function AssigneeRulesPage() {
                 onChange={(t: TableQuery) => setPage(t.page, t.size)}
                 loading={loading}
                 emptyState={<EmptyState title={query.search ? "No rules match the search" : "No rules here"} />}
+                filters={
+                  <FilterBar
+                    resultCount={data?.total}
+                    resultLabel={(n) => `${n} ${n === 1 ? "rule" : "rules"}`}
+                    search={<SearchBox label="Search rules" placeholder="Rule name" onSearch={(search) => filter({ search })} />}
+                   />
+                }
                 rowActions={(r) =>
                   r.status === "archived" ? (
                     canArchive ? (

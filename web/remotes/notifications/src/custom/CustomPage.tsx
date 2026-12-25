@@ -1,4 +1,4 @@
-import { Button, Checkbox, Dialog, ErrorPanel, FormErrors, SelectField, Spinner, TextField, useToast, type Column, type FormError } from "@getaudits/ui-kit";
+import { Button, Checkbox, Dialog, ErrorPanel, FormErrors, SelectField, Spinner, Status, TextField, useToast, type Column, type FormError } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useState } from "react";
 import { useFormsClient, useNotificationsClient } from "../api/client";
 import { isAbort, problemOf, unwrap } from "../api/errors";
@@ -200,15 +200,16 @@ export function CustomPage() {
     { key: "trigger", header: "Send when", render: triggerText },
     { key: "recipients", header: "Recipients", render: (c) => describeRecipients(c.recipients, picks) },
     { key: "channels", header: "Channels", render: (c) => channelText(c.channels) },
-    { key: "status", header: "Status", render: (c) => (c.enabled ? "On" : "Off") + (c.escalation ? `, escalates after ${c.escalation.afterHours} h` : "") },
+    { key: "escalation", header: "If nothing moves", render: (c) => (c.escalation ? `Escalates after ${c.escalation.afterHours} h` : "") },
+    { key: "status", header: "Status", render: (c) => <Status tone={c.enabled ? "ok" : "quiet"}>{c.enabled ? "On" : "Off"}</Status> },
   ];
   return (
     <>
       <ArchivableList
         title="Custom notifications"
+        description="Your own triggers, for the things you never want to miss."
         noun="custom notifications"
         addLabel="Add notification"
-        idPrefix="custom"
         actions={SETTINGS}
         load={load}
         columns={columns}

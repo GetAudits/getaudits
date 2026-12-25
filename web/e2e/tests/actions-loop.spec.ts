@@ -260,7 +260,7 @@ test("a failed answer raises an action, the report goes out and the assignee is 
   // AC-006-09: turned off by the person, the next assignment sends neither.
   await page.goto("/notifications/preferences");
   // The box follows the saved setting, so it changes once the save is done.
-  const box = page.getByLabel("Action assigned (Actions)");
+  const box = page.getByRole("checkbox", { name: "Action assigned", exact: true });
   await expect(box).toBeChecked(SLOW);
   await box.click();
   await expect(page.getByText("Action assigned turned off")).toBeVisible();

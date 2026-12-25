@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, ConfirmDialog, DataTable, ErrorPanel, PageHeader, SearchBox, useToast, type Column } from "@getaudits/ui-kit";
+import { ArchiveSwitch, Button, ConfirmDialog, DataTable, EmptyState, ErrorPanel, FilterBar, PageHeader, RecordStatus, SearchBox, Switch, useToast, type Column } from "@getaudits/ui-kit";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useWorkflowsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
 import {
@@ -12,7 +12,6 @@ import {
 import type { WorkflowOut } from "../api/generated/workflows/types.gen";
 import { WORKFLOWS } from "../features";
 import { nameMap, names, usePicks } from "../shared/picks";
-import { Tabs } from "@getaudits/ui-kit";
 import { When } from "../shared/When";
 import { describeConditions, type Kind } from "./model";
 
@@ -20,8 +19,9 @@ export type WorkflowsPageProps = { root: string; archived?: boolean };
 
 const SIZE = 20;
 
-/** Workflows list (FR-009-01): audit and action tabs, search, archive and restore. */
+/** Workflows list (FR-009-01): audits or actions, active or archived, search, archive and restore. */
 export function WorkflowsPage({ root, archived = false }: WorkflowsPageProps) {
+  const navigate = useNavigate();
   const client = useWorkflowsClient();
   const toast = useToast();
   const canCreate = useCan(WORKFLOWS.create);
@@ -74,10 +74,11 @@ export function WorkflowsPage({ root, archived = false }: WorkflowsPageProps) {
   const columns: Column<WorkflowOut>[] = [
     { key: "name", header: "Name", render: (w) => (canEdit && !archived ? <Link to={`${root}${w.id}/edit`}>{w.name}</Link> : w.name) },
     { key: "scope", header: "Applies to", render: scopeText },
-    { key: "conditions", header: "Conditions", render: describeConditions },
+    { key: "conditions", header: "Used when", render: describeConditions },
     { key: "levels", header: "Levels", render: (w) => String(w.levels.length), align: "end" },
-    { key: "pending", header: "Pending approvals", render: (w) => String(w.pendingCount), align: "end" },
+    { key: "pending", header: "Waiting now", render: (w) => String(w.pendingCount), align: "end" },
     { key: "updated", header: "Last changed", render: (w) => <>{w.updatedByName ? `${w.updatedByName}, ` : ""}<When value={w.updatedAt} /></> },
+    { key: "status", header: "Status", render: () => <RecordStatus archived={archived} /> },
   ];
 
   async function toggleArchive(w: WorkflowOut) {
@@ -99,30 +100,15 @@ export function WorkflowsPage({ root, archived = false }: WorkflowsPageProps) {
   return (
     <section className="ga-workflows">
       <PageHeader
-        title={archived ? "Archived workflows" : "Workflows"}
-        description={archived ? "Archived workflows start no approvals. Restore one to use it again." : "Approval chains that hold a submitted audit or action until its approvers sign it off."}
+        title="Approval workflows"
+        description="Who has to approve an audit or an action, and in what order."
         actions={
           <>
-            {archived ? <Link to={root}>Back to workflows</Link> : <Link to={`${root}archived`}>Archived workflows</Link>}
-            <Link to={`${root}approvals`}>Pending approvals</Link>
-            {canCreate && !archived ? <Link className="ga-button ga-button--primary" to={`${root}new?kind=${kind}`}>Add workflow</Link> : null}
+            <Link className="ga-button ga-button--secondary" to={`${root}approvals`}>Pending approvals</Link>
+            {canCreate ? <Link className="ga-button ga-button--primary ga-button--add" to={`${root}new?kind=${kind}`}>Add workflow</Link> : null}
           </>
         }
       />
-      <Tabs
-        label="Workflow kind"
-        idPrefix="workflows"
-        tabs={[
-          { key: "audit", label: "Audit workflows" },
-          { key: "action", label: "Action workflows" },
-        ]}
-        value={kind}
-        onChange={(k) => {
-          setKind(k);
-          setPage(1);
-        }}
-      />
-      <div id="workflows-panel" role="tabpanel" aria-labelledby={`workflows-tab-${kind}`}>
         {error ? (
           <ErrorPanel title={`Could not load ${noun}`} message={error.message} code={error.code} onRetry={() => setVersion((n) => n + 1)} />
         ) : (
@@ -140,29 +126,68 @@ export function WorkflowsPage({ root, archived = false }: WorkflowsPageProps) {
               setSize(q.size);
             }}
             filters={
-              <SearchBox
-                key={`${kind}-${archived}`}
-                label={`Search ${noun}`}
-                defaultValue={search}
-                onSearch={(v) => {
-                  setSearch(v);
-                  setPage(1);
-                }}
+              <FilterBar
+                resultCount={data?.total}
+                resultLabel={(n) => `${n} ${n === 1 ? "workflow" : "workflows"}`}
+                search={
+                  <SearchBox
+                    key={`${kind}-${archived}`}
+                    label={`Search ${noun}`}
+                    defaultValue={search}
+                    onSearch={(v) => {
+                      setSearch(v);
+                      setPage(1);
+                    }}
+                  />
+                }
+              >
+                <Switch
+                  label="For"
+                  options={[
+                    { value: "audit", label: "Audits" },
+                    { value: "action", label: "Actions" },
+                  ]}
+                  value={kind}
+                  onChange={(k) => {
+                    setKind(k);
+                    setPage(1);
+                  }}
+                />
+                <ArchiveSwitch
+                  archived={archived}
+                  onChange={(next) => {
+                    setPage(1);
+                    void navigate(next ? `${root}archived` : root);
+                  }}
+                />
+              </FilterBar>
+            }
+            emptyState={
+              <EmptyState
+                title={search.trim() ? `No ${noun} match your search` : archived ? `No archived ${noun}` : `No ${noun} yet`}
+                description={search.trim() ? "Try other words." : archived ? "Archived workflows start no approvals. Restore one to use it again." : `Without one, submitted ${kind}s need no approval.`}
               />
             }
-            emptyState={<p>{search.trim() ? `No ${noun} match your search.` : archived ? `No archived ${noun}.` : `No ${noun} yet.`}</p>}
             rowActions={
-              canArchive
+              canArchive || (canEdit && !archived)
                 ? (w) => (
-                    <Button variant="ghost" size="sm" onClick={() => setConfirm(w)}>
-                      {archived ? `Restore ${w.name}` : `Archive ${w.name}`}
-                    </Button>
+                    <>
+                      {canEdit && !archived ? (
+                        <Button size="sm" aria-label={`Edit ${w.name}`} onClick={() => void navigate(`${root}${w.id}/edit`)}>
+                          Edit
+                        </Button>
+                      ) : null}
+                      {canArchive ? (
+                        <Button size="sm" aria-label={`${archived ? "Restore" : "Archive"} ${w.name}`} onClick={() => setConfirm(w)}>
+                          {archived ? "Restore" : "Archive"}
+                        </Button>
+                      ) : null}
+                    </>
                   )
                 : undefined
             }
           />
         )}
-      </div>
       {confirm ? (
         <ConfirmDialog
           open

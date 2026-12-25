@@ -135,8 +135,9 @@ describe("export (FR-007-23, 24)", () => {
 describe("insights (FR-007-25 to 28)", () => {
   it("shows the schedule counts and a 70% completion rate (AC-007-06)", async () => {
     const { view } = setup("/analytics/insights/schedules");
-    const figures = await screen.findByText("Completion rate", { selector: "dt" });
-    expect(figures.nextElementSibling?.textContent).toBe("70%");
+    const figure = (name: string) => screen.getByRole("group", { name }).querySelector(".an-stat__value")?.textContent;
+    await screen.findByRole("group", { name: "Completion rate" });
+    expect(figure("Completion rate")).toBe("70%");
     const expected: [string, string][] = [
       ["Planned", "10"],
       ["Completed on time", "6"],
@@ -145,7 +146,7 @@ describe("insights (FR-007-25 to 28)", () => {
       ["Skipped", "1"],
     ];
     for (const [label, value] of expected) {
-      expect(screen.getByText(label, { selector: "dt" }).nextElementSibling?.textContent).toBe(value);
+      expect(figure(label)).toBe(value);
     }
     expect(screen.getByRole("link", { name: "Schedules" }).getAttribute("aria-current")).toBe("page");
     await expectNoAxeViolations(view.container);
@@ -160,7 +161,8 @@ describe("insights (FR-007-25 to 28)", () => {
 
   it("shows action insights by week, by priority and the locations with most open actions", async () => {
     const { view } = setup("/analytics/insights/actions");
-    expect((await screen.findByText("Repeat actions", { selector: "dt" })).nextElementSibling?.textContent).toBe("1");
+    expect(within(await screen.findByRole("group", { name: "Repeat actions" })).getByText("1")).toBeTruthy();
+    expect(screen.getByRole("figure", { name: "Raised and closed by week" })).toBeTruthy();
     const priority = screen.getByRole("rowheader", { name: "High" }).closest("tr") as HTMLElement;
     expect(within(priority).getByText("3.5")).toBeTruthy();
     expect(screen.getByRole("table", { name: "Locations with the most open actions" })).toBeTruthy();
@@ -169,7 +171,7 @@ describe("insights (FR-007-25 to 28)", () => {
 
   it("opens audit insights and moves to its locations view", async () => {
     const { user } = setup("/analytics/insights/audits");
-    expect(await screen.findByText("Failed audits", { selector: "dt" })).toBeTruthy();
+    expect(await screen.findByRole("group", { name: "Failed audits" })).toBeTruthy();
     await user.click(screen.getByRole("link", { name: "Locations" }));
     expect(await screen.findByRole("rowheader", { name: "South" })).toBeTruthy();
   });

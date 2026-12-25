@@ -9,6 +9,7 @@ import {
   PageHeader,
   SelectField,
   Spinner,
+  Status,
   TextArea,
   TextField,
   formatDate,
@@ -58,7 +59,7 @@ const INVOICE_COLUMNS: Column<InvoiceOut>[] = [
   { key: "date", header: "Date", render: (i) => (i.date ? formatDate(i.date) : "") },
   { key: "description", header: "Description" },
   { key: "amount", header: "Amount", align: "end", render: (i) => money(i.amountPaise, i.currency) },
-  { key: "status", header: "Status", render: (i) => i.status.charAt(0).toUpperCase() + i.status.slice(1) },
+  { key: "status", header: "Status", render: (i) => <Status tone={i.status === "paid" ? "ok" : "wait"}>{i.status.charAt(0).toUpperCase() + i.status.slice(1)}</Status> },
 ];
 
 export function BillingPage() {
@@ -79,6 +80,7 @@ export function BillingPage() {
   const [profile, setProfile] = useState<BillingProfileIn>(EMPTY_PROFILE);
   const [profileError, setProfileError] = useState<ApiProblem | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [support, setSupport] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
 
@@ -173,6 +175,7 @@ export function BillingPage() {
         gstin: clean(profile.gstin)?.toUpperCase() ?? null,
       });
       toast.show({ message: "Billing details saved.", tone: "success" });
+      setEditing(false);
       setReload((n) => n + 1);
     } catch (err) {
       setProfileError(problemOf(err));
@@ -218,9 +221,16 @@ export function BillingPage() {
         title="Billing"
         description="Your plan, licences, renewal and invoices. Payments are made on Razorpay's checkout; GetAudits never sees card, UPI or bank details."
         actions={
-          <Button variant="secondary" onClick={() => setSupport("")}>
-            Contact support
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => setSupport("")}>
+              Contact support
+            </Button>
+            {billing.checkoutAvailable ? (
+              <Button variant="primary" onClick={() => openChange("plan")}>
+                Change plan
+              </Button>
+            ) : null}
+          </>
         }
       />
       {billing.readOnly ? (
@@ -249,64 +259,90 @@ export function BillingPage() {
       ) : null}
 
       <section aria-labelledby="billing-plan" className="ga-section">
-        <h2 id="billing-plan">Plan</h2>
-        <dl className="ga-summary">
-          <dt>Plan</dt>
-          <dd>{billing.planName ?? "No plan set"}</dd>
-          <dt>Billing cycle</dt>
-          <dd>{billing.cycle ? CYCLE_LABEL[billing.cycle] : "Not set"}</dd>
-          <dt>{billing.source === "support" ? "Ends" : "Next renewal"}</dt>
-          <dd>
-            {billing.expiresAt ? formatDate(billing.expiresAt) : "No end date"}
-            {billing.renewalAmountPaise != null ? `, ${money(billing.renewalAmountPaise)} before tax` : ""}
-          </dd>
-          <dt>Payment</dt>
-          <dd>{PAYMENT_LABEL[billing.paymentState]}</dd>
-        </dl>
-        {billing.features.length ? (
-          <>
-            <h3>Included</h3>
-            <ul>
-              {billing.features.map((f) => (
-                <li key={f.feature}>{f.label}</li>
-              ))}
-            </ul>
-          </>
-        ) : null}
-        {billing.checkoutAvailable ? (
-          <div className="ga-actions">
-            {full ? <Button onClick={() => openChange("licences")}>Add licences</Button> : null}
-            <Button variant="secondary" onClick={() => openChange("plan")}>
-              Change plan
-            </Button>
+        <h2 id="billing-plan" className="ga-visually-hidden">
+          Plan
+        </h2>
+        <dl className="ga-plan">
+          <div>
+            <dt>Plan</dt>
+            <dd className="ga-plan__figure">{billing.planName ?? "No plan set"}</dd>
+            {billing.cycle ? <dd className="ga-plan__note">{`${CYCLE_LABEL[billing.cycle]} billing`}</dd> : null}
           </div>
-        ) : (
-          <p>Payments are not set up here. Contact support to change your plan or licences.</p>
-        )}
+          <div>
+            <dt>{billing.source === "support" ? "Ends" : "Next renewal"}</dt>
+            <dd className="ga-plan__figure">{billing.expiresAt ? formatDate(billing.expiresAt) : "No end date"}</dd>
+            {billing.renewalAmountPaise != null ? <dd className="ga-plan__note">{`${money(billing.renewalAmountPaise)} before tax`}</dd> : null}
+          </div>
+          <div>
+            <dt>Payment</dt>
+            <dd className="ga-plan__figure">{PAYMENT_LABEL[billing.paymentState]}</dd>
+          </div>
+        </dl>
+        {billing.features.length ? <p className="ga-hint">Includes {billing.features.map((f) => f.label).join(", ")}.</p> : null}
+        {billing.checkoutAvailable ? null : <p>Payments are not set up here. Contact support to change your plan or licences.</p>}
       </section>
 
-      <section aria-labelledby="billing-licences" className="ga-section">
-        <h2 id="billing-licences">Licences</h2>
-        <table className="ga-table">
-          <caption className="ga-visually-hidden">Licences by tier</caption>
-          <thead>
-            <tr>
-              <th scope="col">Tier</th>
-              <th scope="col">In use</th>
-              <th scope="col">Limit</th>
-            </tr>
-          </thead>
-          <tbody>
-            {billing.seats.map((s) => (
-              <tr key={s.licenceType}>
-                <th scope="row">{TIER_LABEL[s.licenceType]}</th>
-                <td>{s.used}</td>
-                <td>{s.limit ?? "No limit"}</td>
+      <div className="ga-billing">
+        <section aria-labelledby="billing-licences" className="ga-section">
+          <h2 id="billing-licences">Licences</h2>
+          <table className="ga-table">
+            <caption className="ga-visually-hidden">Licences by tier</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tier</th>
+                <th scope="col">In use</th>
+                <th scope="col">Limit</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+            </thead>
+            <tbody>
+              {billing.seats.map((s) => (
+                <tr key={s.licenceType}>
+                  <th scope="row">{TIER_LABEL[s.licenceType]}</th>
+                  <td>{s.used}</td>
+                  <td>{s.limit ?? "No limit"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {billing.checkoutAvailable && full ? (
+            <div className="ga-actions">
+              <Button onClick={() => openChange("licences")}>Add licences</Button>
+            </div>
+          ) : null}
+        </section>
+
+        <section aria-labelledby="billing-details" className="ga-section">
+          <h2 id="billing-details">Billing details</h2>
+          {billing.profile ? (
+            <dl className="ga-billing__details">
+              <dt>Name</dt>
+              <dd>{billing.profile.legalName}</dd>
+              <dt>Email</dt>
+              <dd>{billing.profile.email}</dd>
+              <dt>Address</dt>
+              <dd>
+                {[billing.profile.addressLine1, billing.profile.addressLine2, billing.profile.city, billing.profile.state, billing.profile.postcode]
+                  .filter(Boolean)
+                  .join(", ")}
+              </dd>
+              <dt>GSTIN</dt>
+              <dd>{billing.profile.gstin ?? "Not given"}</dd>
+            </dl>
+          ) : (
+            <p>Not filled in yet. They go to Razorpay with each new subscription, for your invoices.</p>
+          )}
+          <div className="ga-actions">
+            <Button
+              onClick={() => {
+                setProfileError(null);
+                setEditing(true);
+              }}
+            >
+              {billing.profile ? "Edit details" : "Add details"}
+            </Button>
+          </div>
+        </section>
+      </div>
 
       <section aria-labelledby="billing-invoices" className="ga-section">
         <h2 id="billing-invoices">Invoices</h2>
@@ -314,6 +350,7 @@ export function BillingPage() {
           <ErrorPanel title="Invoices could not be loaded" message={invoiceError.message} code={invoiceError.code} onRetry={() => setReload((n) => n + 1)} />
         ) : (
           <DataTable
+            views={false}
             caption="Invoices"
             columns={INVOICE_COLUMNS}
             rows={shown}
@@ -340,9 +377,7 @@ export function BillingPage() {
         )}
       </section>
 
-      <section aria-labelledby="billing-details" className="ga-section">
-        <h2 id="billing-details">Billing details</h2>
-        <p className="ga-hint">Sent to Razorpay with each new subscription for your invoices.</p>
+      <Dialog open={editing} title="Billing details" onClose={() => setEditing(false)} dismissDisabled={savingProfile}>
         <form onSubmit={submitProfile} aria-label="Billing details">
           <FormErrors errors={profileError && !Object.keys(profileError.fieldErrors).length ? [{ message: profileError.message }] : []} />
           <TextField label="Name on invoices" required maxLength={100} value={profile.legalName} onChange={setField("legalName")} error={profileError?.fieldErrors.legalName} />
@@ -364,9 +399,12 @@ export function BillingPage() {
             <Button type="submit" loading={savingProfile}>
               Save billing details
             </Button>
+            <Button variant="secondary" disabled={savingProfile} onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
           </div>
         </form>
-      </section>
+      </Dialog>
 
       <Dialog
         open={change !== null}

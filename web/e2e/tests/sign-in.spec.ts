@@ -54,7 +54,7 @@ test("a verified mobile signs in at the tenant's address with a code (AC-009-13)
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByText(/is verified/)).toBeVisible();
   await page.getByRole("button", { name: /^Account, / }).click();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Sign out" }).first().click();
 
   // Sign in at the tenant's address with a new code.
   await page.goto(`/login/${seed().a.code}`);

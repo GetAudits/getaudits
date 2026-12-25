@@ -1,5 +1,6 @@
 import { useCan, useCompany, useHost } from "@getaudits/host-contract";
-import { Button, EmptyState, ErrorPanel, formatDate, FormErrors, PageHeader, Spinner, Stepper, useToast } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, formatDate, FormErrors, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
+import { Stepper } from "@getaudits/ui-parts/stepper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useFormsClient, usePlatformClient, useSchedulesClient } from "../api/client";
@@ -213,7 +214,7 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
 
   return (
     <div className="ga-schedules-wizard">
-      <PageHeader title={HEADINGS[mode]} actions={<Link to={root}>Cancel</Link>} />
+      <PageHeader title={HEADINGS[mode]} description="Which audits happen, where, and when." />
       <Stepper steps={[...STEPS]} current={step} onSelect={(i) => go(i)} />
       <h2 ref={heading} tabIndex={-1}>
         {STEPS[step]}
@@ -253,7 +254,7 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
           {saveError}
         </div>
       ) : null}
-      <div className="ga-schedules-toolbar">
+      <div className="ga-save-bar">
         {step > 0 ? (
           <Button variant="secondary" onClick={() => go(step - 1)}>
             Back
@@ -268,6 +269,9 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
             Save schedule
           </Button>
         )}
+        <Link className="ga-button ga-button--ghost" to={root}>
+          Cancel
+        </Link>
       </div>
     </div>
   );
@@ -307,7 +311,7 @@ function Review({
           {preview.total} occurrences in the first 90 days, up to {dateText(preview.horizonUntil)}
         </p>
       )}
-      <table className="ga-schedules-wizard__counts">
+      <table className="ga-table">
         <caption>Occurrences per location and checklist</caption>
         <thead>
           <tr>

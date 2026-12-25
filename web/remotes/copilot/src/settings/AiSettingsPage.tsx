@@ -1,5 +1,17 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ConfirmDialog, DateTimeText, Dialog, ErrorPanel, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
+import {
+  Button,
+  Checkbox,
+  ConfirmDialog,
+  DateTimeText,
+  Dialog,
+  ErrorPanel,
+  PageHeader,
+  SettingsSection,
+  Spinner,
+  Status,
+  useToast,
+} from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { useCopilotClient } from "../api/client";
 import { isAbort, problemOf, unwrap } from "../api/errors";
@@ -70,12 +82,11 @@ export function AiSettingsPage({ copilotPath }: { copilotPath: string }) {
     <div className="ga-copilot-settings">
       <PageHeader
         title="AI settings"
-        description="Copilot, Create with AI, Convert document and AI insights use Amazon Bedrock. AI features are off until an administrator turns them on."
+        description="Turn AI on or off for everyone, and see what it uses."
       />
-      <section aria-labelledby="ga-ai-switch">
-        <h2 id="ga-ai-switch">AI features</h2>
+      <SettingsSection title="AI features" help={"Copilot, Create with AI, Convert document and AI insights use Amazon Bedrock. They are off until an administrator turns them on."}>
         <p>
-          <strong>{settings.enabled ? "On" : "Off"}</strong>
+          <Status tone={settings.enabled ? "ok" : "quiet"}>{settings.enabled ? "On" : "Off"}</Status>
           {settings.enabled && settings.acceptedAt ? (
             <>
               {" "}
@@ -104,10 +115,15 @@ export function AiSettingsPage({ copilotPath }: { copilotPath: string }) {
         ) : (
           <p className="ga-copilot-muted">Only administrators with AI settings access can change this.</p>
         )}
-      </section>
+      </SettingsSection>
 
-      <section aria-labelledby="ga-ai-usage">
-        <h2 id="ga-ai-usage">This month's usage</h2>
+      <SettingsSection title={"This month's usage"} help={<>
+            Resets <DateTimeText value={usage.resetsAt} timeZone={ZONE} />.
+          </>}>
+        <p>
+          <strong>{Math.round((usage.used / Math.max(usage.allowance, 1)) * 100)}%</strong> of the monthly allowance used
+        </p>
+        <meter className="ga-copilot-meter" min={0} max={Math.max(usage.allowance, 1)} value={usage.used} aria-label="Monthly allowance used" />
         <dl className="ga-copilot-usage">
           <dt>Used</dt>
           <dd>{number.format(usage.used)} tokens</dd>
@@ -115,25 +131,17 @@ export function AiSettingsPage({ copilotPath }: { copilotPath: string }) {
           <dd>{number.format(usage.remaining)} tokens</dd>
           <dt>Monthly allowance</dt>
           <dd>{number.format(usage.allowance)} tokens</dd>
-          <dt>Resets</dt>
-          <dd>
-            <DateTimeText value={usage.resetsAt} timeZone={ZONE} />
-          </dd>
         </dl>
         <p className="ga-copilot-muted">
           At 80 percent the administrator who turned AI on gets one email. When the allowance is used, AI features pause until it resets.
         </p>
-      </section>
+      </SettingsSection>
 
-      <section aria-labelledby="ga-ai-notice">
-        <h2 id="ga-ai-notice">Notice</h2>
-        <p className="ga-copilot-muted">
-          Provider: {settings.provider}. Processing region: {settings.region}.
-        </p>
+      <SettingsSection title="Notice" help={`Provider: ${settings.provider}. Processing region: ${settings.region}.`}>
         {settings.notice.map((p, i) => (
           <p key={i}>{p}</p>
         ))}
-      </section>
+      </SettingsSection>
 
       <Dialog
         open={asking === "on"}

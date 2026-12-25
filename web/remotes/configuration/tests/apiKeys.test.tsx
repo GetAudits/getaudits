@@ -122,8 +122,9 @@ describe("API keys", () => {
     expect(row.textContent).toContain("Never");
     expect(row.textContent).toContain("Whole organisation");
     expect(within(table).getByText("Old").closest("tr")!.textContent).toContain("Revoked");
-    expect(screen.getByRole("button", { name: "Revoke Key 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Actions for Key 1" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Revoke Old" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Actions for Old" })).toBeNull();
     expect(screen.getByText(/10 requests a second, with bursts of 20, and 100,000 requests a day/)).toBeTruthy();
     expect(screen.getByText(/best-effort basis/)).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();
@@ -133,8 +134,8 @@ describe("API keys", () => {
     const { platform, user, container } = setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    await user.click(await screen.findByRole("button", { name: "New API key" }));
-    const dialog = await screen.findByRole("dialog", { name: "New API key" });
+    await user.click(await screen.findByRole("button", { name: "Add API key" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add API key" });
     await user.click(within(dialog).getByRole("button", { name: "Create key" }));
     expect(await within(dialog).findByText("Enter a name")).toBeTruthy();
     expect(within(dialog).getByText("Choose at least one permission")).toBeTruthy();
@@ -170,8 +171,8 @@ describe("API keys", () => {
     // CodeAnt on #403: an empty limit means every company, so a failed load must not allow one.
     const { platform, user } = setup();
     platform.failNext("GET", "/api/platform/companies", () => problem(503, "unavailable", "Try later"));
-    await user.click(await screen.findByRole("button", { name: "New API key" }));
-    const dialog = await screen.findByRole("dialog", { name: "New API key" });
+    await user.click(await screen.findByRole("button", { name: "Add API key" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add API key" });
     expect(await within(dialog).findByText(/Companies and locations could not be loaded/)).toBeTruthy();
     expect(within(dialog).getByRole("button", { name: "Create key" })).toHaveProperty("disabled", true);
     expect(within(dialog).queryByRole("combobox", { name: /Limit to companies/ })).toBeNull();
@@ -183,8 +184,8 @@ describe("API keys", () => {
   it("shows a taken name on the field", async () => {
     const { platform, user } = setup();
     platform.failNext("POST", "/api/platform/api-keys", () => problem(409, "name_taken", "Another active key has this name"));
-    await user.click(await screen.findByRole("button", { name: "New API key" }));
-    const dialog = await screen.findByRole("dialog", { name: "New API key" });
+    await user.click(await screen.findByRole("button", { name: "Add API key" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add API key" });
     await user.type(within(dialog).getByLabelText(/Name/), "Key 1");
     await user.click(within(dialog).getByRole("checkbox", { name: "Read actions" }));
     await waitFor(() => expect(within(dialog).getByRole("button", { name: "Create key" })).toHaveProperty("disabled", false));
@@ -194,6 +195,7 @@ describe("API keys", () => {
 
   it("rotates after confirming and shows the new secret with the 24 hour note", async () => {
     const { platform, user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Actions for Key 1" }));
     await user.click(await screen.findByRole("button", { name: "Rotate Key 1" }));
     const confirm = await screen.findByRole("dialog", { name: "Rotate key?" });
     expect(confirm.textContent).toContain("24 hours");
@@ -205,6 +207,7 @@ describe("API keys", () => {
 
   it("revokes after confirming", async () => {
     const { platform, user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Actions for Key 1" }));
     await user.click(await screen.findByRole("button", { name: "Revoke Key 1" }));
     const confirm = await screen.findByRole("dialog", { name: "Revoke key?" });
     expect(confirm.textContent).toContain("stops working at once");
@@ -216,15 +219,16 @@ describe("API keys", () => {
   it("offers no create, rotate or revoke to a viewer, and no new key at the limit", async () => {
     setup([key(1)], { "feat:api_keys": ["api_key:portal:view"] });
     await screen.findByRole("table", { name: "API keys" });
-    expect(screen.queryByRole("button", { name: "New API key" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add API key" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Rotate Key 1" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Revoke Key 1" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Actions for Key 1" })).toBeNull();
   });
 
-  it("disables New API key when 20 keys are active", async () => {
+  it("disables Add API key when 20 keys are active", async () => {
     setup(Array.from({ length: 20 }, (_, i) => key(i + 1)));
     await screen.findByRole("table", { name: "API keys" });
-    expect(screen.getByRole("button", { name: "New API key" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Add API key" })).toHaveProperty("disabled", true);
     expect(screen.getByText(/revoke one to make another/)).toBeTruthy();
   });
 
@@ -234,9 +238,10 @@ describe("API keys", () => {
     const revokeObjectURL = vi.fn();
     Object.assign(URL, { createObjectURL, revokeObjectURL });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-    expect(screen.getByRole("link", { name: "Read the API reference" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "API reference" }).getAttribute("href")).toBe(
       "/configuration/api-reference",
     );
+    await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(await screen.findByRole("button", { name: "Download OpenAPI document" }));
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
     const blob = createObjectURL.mock.calls[0]![0] as Blob;

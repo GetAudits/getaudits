@@ -190,6 +190,7 @@ describe("Billing page", () => {
 
   it("saves billing details and sends a support message (FR-009-33, 34)", async () => {
     const { user, platform } = setup();
+    await user.click(await screen.findByRole("button", { name: "Add details" }));
     const form = await screen.findByRole("form", { name: "Billing details" });
     await user.type(within(form).getByRole("textbox", { name: /Name on invoices/ }), "Acme Foods Pvt Ltd");
     await user.type(within(form).getByRole("textbox", { name: /Billing email/ }), "accounts@acme.example");
@@ -200,6 +201,7 @@ describe("Billing page", () => {
     await user.type(within(form).getByRole("textbox", { name: /GSTIN/ }), "27aaaca1234b1z5");
     await user.click(within(form).getByRole("button", { name: /Save/ }));
     await screen.findByText("Billing details saved.");
+    expect(screen.queryByRole("form", { name: "Billing details" })).toBeNull();
     expect(platform.calls.find((c) => c.method === "PUT")!.body).toMatchObject({ legalName: "Acme Foods Pvt Ltd", addressLine2: null, gstin: "27AAACA1234B1Z5", country: "IN" });
 
     await user.click(screen.getByRole("button", { name: "Contact support" }));

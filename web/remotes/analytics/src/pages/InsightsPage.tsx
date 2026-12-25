@@ -1,5 +1,12 @@
 import { useHost } from "@getaudits/host-contract";
-import { BarChart, EmptyState, ErrorPanel, Spinner } from "@getaudits/ui-kit";
+import { EmptyState, ErrorPanel, Spinner, Status } from "@getaudits/ui-kit";
+import { Card } from "@getaudits/ui-parts/card";
+import { BarChart } from "@getaudits/ui-parts/charts";
+import { BarList } from "../shared/BarList";
+import { ColumnChart } from "../shared/ColumnChart";
+import { LineChart } from "../shared/LineChart";
+import { Meter } from "../shared/Meter";
+import { Stat } from "../shared/Stat";
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { analyticsFetch } from "../api/client";
@@ -29,14 +36,11 @@ const SERVICE_NAMES: Record<string, string> = { actions: "Actions", schedules: "
 
 function Figures({ items }: { items: [string, ReactNode][] }) {
   return (
-    <dl className="an-figures">
+    <div className="an-stats">
       {items.map(([label, value]) => (
-        <div key={label} className="an-figures__item">
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
+        <Stat key={label} label={label} value={value} />
       ))}
-    </dl>
+    </div>
   );
 }
 
@@ -91,14 +95,29 @@ function Table<T>({
   );
 }
 
-const groupRows = (caption: string, groups: Group[], first: string) => (
-  <Table
-    caption={caption}
-    head={[first, "Audits completed", "Average score"]}
-    rows={groups}
-    rowKey={(g) => g.id}
-    cells={(g) => [g.name ?? "Unnamed", g.completed, pct(g.averageScore)]}
-  />
+const NONE = "No data for these filters.";
+/** "4 Jan" under a column; the week starts on that day. */
+const weekShort = (iso: string) => day(iso).replace(/ \d{4}$/, "");
+
+/** Groups by average score, lowest score in the fail colour, with how many audits it rests on. */
+const scoreList = (title: string, groups: Group[]) => (
+  <Card title={title}>
+    {groups.length ? (
+      <BarList
+        label={title}
+        items={groups.map((g) => ({
+          id: g.id,
+          label: g.name ?? "Unnamed",
+          note: `${g.completed} ${g.completed === 1 ? "audit" : "audits"}`,
+          text: pct(g.averageScore),
+          share: g.averageScore,
+          low: g.averageScore !== null && g.averageScore < 70,
+        }))}
+      />
+    ) : (
+      <p className="an-notice">{NONE}</p>
+    )}
+  </Card>
 );
 
 function AuditsView({ d }: { d: AuditInsights }) {
@@ -114,15 +133,30 @@ function AuditsView({ d }: { d: AuditInsights }) {
           ...(d.inProgress === null || d.inProgress === undefined ? [] : ([["In progress", d.inProgress]] as [string, ReactNode][])),
         ]}
       />
-      <Table
-        caption="By week"
-        head={["Week starting", "Audits completed", "Average score"]}
-        rows={d.weekly}
-        rowKey={(w) => w.week}
-        cells={(w) => [day(w.week), w.completed, pct(w.averageScore)]}
-      />
-      {groupRows("By company", d.byCompany, "Company")}
-      {groupRows("By checklist", d.byChecklist, "Checklist")}
+      <div className="an-panels">
+        <Card title="Average score by week">
+          <LineChart
+            title="Average score by week"
+            titleHidden
+            fit
+            max={100}
+            format={pct}
+            periodHeader="Week starting"
+            labels={d.weekly.map((w) => day(w.week))}
+            series={[{ name: "Average score", points: d.weekly.map((w) => w.averageScore) }]}
+            emptyText={NONE}
+          />
+        </Card>
+        <Card title="Audits completed by week">
+          <ColumnChart
+            title="Audits completed by week"
+            data={d.weekly.map((w) => ({ label: day(w.week), short: weekShort(w.week), value: w.completed }))}
+            emptyText={NONE}
+          />
+        </Card>
+        {scoreList("By company", d.byCompany)}
+        {scoreList("By checklist", d.byChecklist)}
+      </div>
     </>
   );
 }
@@ -137,13 +171,19 @@ function ActionsView({ d }: { d: ActionInsights }) {
           ["Repeat actions", d.repeat],
         ]}
       />
-      <Table
-        caption="Raised and closed by week"
-        head={["Week starting", "Raised", "Closed"]}
-        rows={d.weekly}
-        rowKey={(w) => w.week}
-        cells={(w) => [day(w.week), w.raised, w.closed]}
-      />
+      <Card title="Raised and closed by week">
+        <LineChart
+          title="Raised and closed by week"
+          titleHidden
+          periodHeader="Week starting"
+          labels={d.weekly.map((w) => day(w.week))}
+          series={[
+            { name: "Raised", points: d.weekly.map((w) => w.raised) },
+            { name: "Closed", points: d.weekly.map((w) => w.closed) },
+          ]}
+          emptyText={NONE}
+        />
+      </Card>
       <Table
         caption="By priority"
         head={["Priority", "Open", "Overdue", "Average days to close"]}
@@ -168,14 +208,14 @@ const occurrenceCells = (name: string | null | undefined, f: OccurrenceFigures):
   f.completedLate,
   f.missed,
   f.skipped,
-  pct(f.completionRate),
+  <Meter key="rate" value={f.completionRate} />,
 ];
 const OCCURRENCE_HEAD = ["Planned", "On time", "Late", "Missed", "Skipped", "Completion rate"];
 
 function SchedulesView({ d }: { d: ScheduleInsights }) {
   const t = d.totals;
   const grouped = (caption: string, first: string, rows: OccurrenceGroup[]) => (
-    <Table caption={caption} head={[first, ...OCCURRENCE_HEAD]} rows={rows} rowKey={(g, i) => g.id ?? `none-${i}`} cells={(g) => occurrenceCells(g.name, g)} />
+    <Table caption={caption} head={[first, ...OCCURRENCE_HEAD]} rows={rows} rowKey={(g, i) => g.id ?? `none-${i}`} textColumns={[6]} cells={(g) => occurrenceCells(g.name, g)} />
   );
   return (
     <>
@@ -211,15 +251,15 @@ function LocationsView({ d }: { d: LocationInsights }) {
       ) : null}
       <Table
         caption="Locations, not audited first"
-        head={["Location", "Audited", "Audits completed", "Average score", "Last audit", "Open actions", "Missed occurrences"]}
+        head={["Location", "Status", "Audits completed", "Average score", "Last audit", "Open actions", "Missed occurrences"]}
         rows={d.items}
         rowKey={(l) => l.locationId}
-        textColumns={[1, 4]}
+        textColumns={[1, 3, 4]}
         cells={(l) => [
           l.name ?? "Unnamed",
-          l.audited ? "Yes" : "No",
+          l.audited ? <Status tone="ok">Audited</Status> : <Status tone="bad">Not audited</Status>,
           l.completed,
-          pct(l.averageScore),
+          <Meter key="score" value={l.averageScore} low={(l.averageScore ?? 100) < 70} />,
           l.lastAuditDate ? day(l.lastAuditDate) : "Never",
           num(l.openActions),
           num(l.missedOccurrences),
@@ -249,7 +289,7 @@ export function InsightsPage({ root }: { root: string }) {
   const kind = INSIGHTS.find((i) => i.kind === raw)?.kind;
   const label = INSIGHTS.find((i) => i.kind === kind)?.label;
   return (
-    <AnalyticsPage title={label ? `${label} insights` : "Insights"}>
+    <AnalyticsPage title={label ? `${label} insights` : "Insights"} description={kind ? "Figures for the chosen filters, one module at a time." : undefined}>
       <nav aria-label="Insights" className="an-subnav">
         <ul>
           {INSIGHTS.map((i) => (

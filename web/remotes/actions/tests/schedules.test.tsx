@@ -185,6 +185,7 @@ describe("action schedules", () => {
   it("archives a schedule after confirming, and restores it from Archived", async () => {
     const { user, fake } = renderAt();
     await scheduleRow();
+    await user.click(await screen.findByRole("button", { name: "Actions for Weekly fire door check" }));
     await user.click(screen.getByRole("button", { name: "Archive Weekly fire door check" }));
     const confirm = await screen.findByRole("dialog", { name: /Archive Weekly fire door check/ });
     expect(confirm.textContent).toContain("Actions already raised stay");
@@ -237,6 +238,7 @@ describe("action schedules", () => {
 
   it("shows a refusal from the service on the field it names", async () => {
     const { user } = renderAt(ALL, { refuse: { code: "unknown_location", field: "locationId" } });
+    await user.click(await screen.findByRole("button", { name: "Actions for Weekly fire door check" }));
     await user.click(await screen.findByRole("button", { name: "Change Weekly fire door check" }));
     const dialog = await screen.findByRole("dialog", { name: "Change Weekly fire door check" });
     expect((within(dialog).getByLabelText(/^Title/) as HTMLInputElement).value).toBe("Weekly fire door check");

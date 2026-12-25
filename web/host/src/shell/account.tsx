@@ -1,5 +1,5 @@
-import { Button, ErrorPanel, PageHeader, TextField } from "@getaudits/ui-kit";
-import { useMemo, useState, type FormEvent } from "react";
+import { Button, ErrorPanel, PageHeader, SettingsSection, TextField } from "@getaudits/ui-kit";
+import { Fragment, useMemo, useState, type FormEvent } from "react";
 import { createApiClient, readApiError } from "../api/client";
 import { useSession } from "../session/SessionProvider";
 import { Centered } from "./Centered";
@@ -96,7 +96,7 @@ export function ChangePasswordForm({ onDone }: { onDone: () => void }) {
         onChange={(e) => setAgain(e.target.value)}
         required
       />
-      <Button type="submit" variant="primary" loading={busy}>
+      <Button type="submit" loading={busy}>
         Change password
       </Button>
     </form>
@@ -144,8 +144,7 @@ function MobileSection() {
   }
 
   return (
-    <section aria-labelledby="ga-account-mobile">
-      <h2 id="ga-account-mobile">Mobile number</h2>
+    <SettingsSection title="Mobile number" help="Used for sign-in codes.">
       {!phone ? (
         <p>No mobile number is on your profile. Ask an administrator to add it.</p>
       ) : mobileVerified ? (
@@ -181,24 +180,42 @@ function MobileSection() {
           )}
         </>
       )}
-    </section>
+    </SettingsSection>
   );
 }
 
+const LICENCE: Record<string, string> = { FULL: "Full", LITE: "Lite", GUEST: "Guest" };
+
 export function AccountPage() {
-  const { state } = useSession();
+  const { state, signOut } = useSession();
   const [changed, setChanged] = useState(false);
   if (state.status !== "ready") return null;
-  const governance = state.me.governance;
+  const { governance, user, tenant } = state.me;
+  const details = [
+    ["Name", user.name],
+    ["Email", user.email],
+    ["Role", user.roleNames.join(", ")],
+    ["Licence", LICENCE[user.licenseType.toUpperCase()] ?? user.licenseType],
+    ["Organisation", tenant.name],
+  ].filter(([, value]) => value);
   return (
     <>
-      <PageHeader title="My account" />
+      <PageHeader title="My account" description="Your details, and how you sign in." actions={<Button onClick={() => void signOut()}>Sign out</Button>} />
+      <SettingsSection title="Your details" help="An administrator changes these.">
+        <dl className="ga-details">
+          {details.map(([label, value]) => (
+            <Fragment key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      </SettingsSection>
       {governance?.passwordSignIn !== false ? (
-        <section aria-labelledby="ga-account-password">
-          <h2 id="ga-account-password">Password</h2>
+        <SettingsSection title="Password" help="Your current password is asked for first.">
           {changed ? <p role="status">Your password is changed.</p> : null}
           <ChangePasswordForm onDone={() => setChanged(true)} />
-        </section>
+        </SettingsSection>
       ) : null}
       {governance?.mobileSignIn ? <MobileSection /> : null}
     </>

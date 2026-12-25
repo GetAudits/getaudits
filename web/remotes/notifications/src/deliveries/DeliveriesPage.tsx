@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, PageHeader, SearchBox, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, PageHeader, SearchBox, Status, Switch, useToast, type Column, type StatusTone, type TableQuery } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { useNotificationsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -15,6 +15,8 @@ type Filters = { feature: string; channel: string; status: string; period: strin
 const INITIAL: Filters = { feature: "", channel: "", status: "", period: "30", search: "" };
 
 const STATUS_LABEL: Record<string, string> = { sent: "Sent", delivered: "Delivered", bounced: "Bounced", failed: "Failed", skipped: "Skipped" };
+const STATUS_TONE: Record<string, StatusTone> = { sent: "ok", delivered: "ok", bounced: "bad", failed: "bad" };
+const STATUSES = [{ value: "", label: "All" }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))];
 const options = (labels: Record<string, string>, all: string) => [{ value: "", label: all }, ...Object.entries(labels).map(([value, label]) => ({ value, label }))];
 
 /** The query the list and the CSV export share; only set values are sent. */
@@ -92,29 +94,38 @@ export function DeliveriesPage() {
 
   const active = [filters.feature, filters.channel, filters.status, filters.period !== "30" ? filters.period : ""].filter(Boolean).length;
   const columns: Column<DeliveryOut>[] = [
-    { key: "time", header: "Sent", render: (d) => <When value={d.createdAt} /> },
-    { key: "name", header: "Notification", render: (d) => `${d.name} (${FEATURE_LABEL[d.feature] ?? d.feature})` },
-    { key: "recipient", header: "Recipient", render: (d) => (d.recipientName ? `${d.recipientName}, ${d.recipient}` : d.recipient) },
+    {
+      key: "name",
+      header: "Notification",
+      render: (d) => (
+        <>
+          {d.name}
+          <span className="ga-sub">{FEATURE_LABEL[d.feature] ?? d.feature}</span>
+        </>
+      ),
+    },
+    { key: "recipient", header: "To", render: (d) => (d.recipientName ? `${d.recipientName}, ${d.recipient}` : d.recipient) },
     { key: "channel", header: "Channel", render: (d) => CHANNEL_LABEL[d.channel] ?? d.channel },
+    { key: "time", header: "Sent", nowrap: true, render: (d) => <When value={d.createdAt} /> },
     {
       key: "status",
       header: "Status",
       render: (d) => (
-        <span className={`ga-status--${d.status}`}>
-          {STATUS_LABEL[d.status] ?? d.status}
-          {d.reason ? `: ${d.reason}` : ""}
-        </span>
+        <>
+          <Status tone={STATUS_TONE[d.status]}>{STATUS_LABEL[d.status] ?? d.status}</Status>
+          {d.reason ? <span className="ga-sub">{d.reason}</span> : null}
+        </>
       ),
     },
   ];
 
   const featureOptions = options(FEATURE_LABEL, "All features");
   const channelOptions = options(CHANNEL_LABEL, "All channels");
-  const statusOptions = options(STATUS_LABEL, "All statuses");
   return (
     <>
       <PageHeader
         title="Delivery log"
+        description="Every message sent, and whether it arrived."
         actions={
           <Button variant="secondary" loading={exporting} onClick={() => void exportCsv()}>
             Export CSV
@@ -128,9 +139,9 @@ export function DeliveriesPage() {
         resultCount={data?.total}
         resultLabel={(n) => `${n} ${n === 1 ? "delivery" : "deliveries"}`}
       >
+        <Switch label="Status" options={STATUSES} value={filters.status} onChange={(status) => change({ status })} />
         <FilterSelect id="deliveries-feature" label="Feature" options={featureOptions} value={filters.feature} onChange={(e) => change({ feature: e.target.value })} />
         <FilterSelect id="deliveries-channel" label="Channel" options={channelOptions} value={filters.channel} onChange={(e) => change({ channel: e.target.value })} />
-        <FilterSelect id="deliveries-status" label="Status" options={statusOptions} value={filters.status} onChange={(e) => change({ status: e.target.value })} />
         <FilterSelect
           id="deliveries-period"
           label="Period"

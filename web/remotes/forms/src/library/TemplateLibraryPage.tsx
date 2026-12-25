@@ -1,4 +1,4 @@
-import { EmptyState, ErrorPanel, FilterBar, PageHeader, Pagination, SearchBox } from "@getaudits/ui-kit";
+import { DataTable, EmptyState, ErrorPanel, FilterBar, PageHeader, Pagination, SearchBox, useListView, ViewSwitch } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useFormsClient } from "../api/client";
@@ -35,6 +35,7 @@ export function TemplateLibraryPage({ templatePath, defaultIndustry = "", embedd
   const industry = params.get("industry") ?? defaultIndustry;
   const [industries, setIndustries] = useState<IndustryOut[]>([]);
   const [filterKey, setFilterKey] = useState(0);
+  const [view, setView] = useListView("Template library", "grid");
 
   useEffect(() => {
     const abort = new AbortController();
@@ -80,6 +81,7 @@ export function TemplateLibraryPage({ templatePath, defaultIndustry = "", embedd
           <SearchBox key={`search-${filterKey}`} label="Search templates" onSearch={(search) => filter({ search })} />
         }
       >
+        <ViewSwitch view={view} onChange={setView} />
       </FilterBar>
       {/* Industries as chips (018 FR-018-12): one tap each; the row scrolls on a phone. */}
       <div className="ga-forms-industries" role="group" aria-label="Industry">
@@ -100,6 +102,26 @@ export function TemplateLibraryPage({ templatePath, defaultIndustry = "", embedd
       </div>
       {error ? (
         <ErrorPanel title="Could not load the templates" message={error.message} onRetry={reload} />
+      ) : view === "list" ? (
+        <DataTable
+          caption="Templates"
+          views={false}
+          columns={[
+            { key: "name", header: "Name", render: (t) => <Link to={templatePath(t.id)}>{t.name}</Link> },
+            { key: "industry", header: "Industry", render: (t) => t.industryLabel },
+            { key: "description", header: "Description", render: (t) => t.description },
+            { key: "contents", header: "Contents", render: countsOf },
+          ]}
+          rows={rows}
+          getRowId={(t) => t.id}
+          page={query.page}
+          size={query.size}
+          total={data?.total ?? 0}
+          sizeOptions={[12, 24, 48]}
+          loading={loading}
+          onChange={({ page, size }) => setPage(page, size)}
+          emptyState={<EmptyState title="No templates match" description="Try another search or All industries." />}
+        />
       ) : (
         <>
           <p className="ga-visually-hidden" role="status">

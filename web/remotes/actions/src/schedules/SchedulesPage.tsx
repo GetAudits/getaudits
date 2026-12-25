@@ -5,10 +5,11 @@ import {
   DataTable,
   EmptyState,
   ErrorPanel,
+  FilterBar,
+  FilterSelect,
   formatDate,
   PageHeader,
   SearchBox,
-  SelectField,
   Spinner,
   useToast,
   type Column,
@@ -216,8 +217,16 @@ export function SchedulesPage({ root }: { root: string }) {
   }
 
   const columns: Column<ActionScheduleOut>[] = [
-    { key: "title", header: "Title", render: (s) => s.title },
-    { key: "location", header: "Location", render: (s) => s.locationName },
+    {
+      key: "title",
+      header: "Action",
+      render: (s) => (
+        <>
+          {s.title}
+          <span className="ga-sub">{s.locationName}</span>
+        </>
+      ),
+    },
     { key: "pattern", header: "Repeats", render: (s) => s.pattern },
     { key: "next", header: "Next due", render: (s) => (s.status === "archived" ? "Archived" : s.nextDue ? formatDate(s.nextDue) : "Ended") },
     { key: "assignees", header: "Assignees", render: (s) => (s.assignees.length ? s.assignees.map((a) => a.name).join(", ") : "By assignee rules") },
@@ -230,11 +239,11 @@ export function SchedulesPage({ root }: { root: string }) {
     <>
       <PageHeader
         title="Action schedules"
-        description="Task actions raised on a repeating pattern, once for each due date."
-        actions={canCreate ? <Button variant="primary" onClick={() => void openEditor(null)}>Add task schedule</Button> : null}
+        description="Tasks that come round again. One action is raised for each due date."
+        actions={canCreate ? <Button variant="primary" className="ga-button--add" onClick={() => void openEditor(null)}>Add task schedule</Button> : null}
       />
       {picksError ? <ErrorPanel title="Could not load the lists to choose from" message={picksError.message} code={picksError.code} /> : null}
-      <Tabs label="Action schedules" idPrefix="schedules" tabs={TABS} value={tab} onChange={changeTab} />
+      <Tabs variant="segmented" label="Action schedules" idPrefix="schedules" tabs={TABS} value={tab} onChange={changeTab} />
       <div id="schedules-panel" role="tabpanel" aria-labelledby={`schedules-tab-${tab}`}>
         {tab === "summary" ? (
           <Summary />
@@ -242,15 +251,6 @@ export function SchedulesPage({ root }: { root: string }) {
           <Calendar root={root} />
         ) : (
           <>
-            <div className="ga-filters">
-              <SearchBox label="Search schedules" placeholder="Title or location" onSearch={(search) => filter({ search })} />
-              <SelectField
-                label="Frequency"
-                value={query.frequency}
-                options={[{ value: "", label: "Any" }, ...(Object.keys(FREQUENCY_LABEL) as Frequency[]).map((f) => ({ value: f, label: FREQUENCY_LABEL[f] }))]}
-                onChange={(e) => filter({ frequency: e.target.value as Frequency | "" })}
-              />
-            </div>
             {error ? (
               <ErrorPanel title="Could not load action schedules" message={error.message} code={error.code} onRetry={reload} />
             ) : (
@@ -266,6 +266,20 @@ export function SchedulesPage({ root }: { root: string }) {
                 onChange={(t: TableQuery) => setPage(t.page, t.size)}
                 loading={loading}
                 emptyState={<EmptyState title={query.search || query.frequency ? "No schedules match" : tab === "archived" ? "No archived schedules" : "No action schedules yet"} />}
+                filters={
+                  <FilterBar
+                    resultCount={data?.total}
+                    resultLabel={(n) => `${n} ${n === 1 ? "schedule" : "schedules"}`}
+                    search={<SearchBox label="Search schedules" placeholder="Title or location" onSearch={(search) => filter({ search })} />}
+                  >
+                      <FilterSelect
+                        label="Frequency"
+                        value={query.frequency}
+                        options={[{ value: "", label: "Any" }, ...(Object.keys(FREQUENCY_LABEL) as Frequency[]).map((f) => ({ value: f, label: FREQUENCY_LABEL[f] }))]}
+                        onChange={(e) => filter({ frequency: e.target.value as Frequency | "" })}
+                      />
+                  </FilterBar>
+                }
                 rowActions={(s) =>
                   s.status === "archived" ? (
                     canArchive ? (

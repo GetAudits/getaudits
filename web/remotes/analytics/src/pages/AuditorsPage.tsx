@@ -6,6 +6,7 @@ import { MultiPick } from "../filters/FilterPanel";
 import { useFilters, useOptions } from "../filters/useFilters";
 import { AnalyticsPage } from "../shared/AnalyticsPage";
 import { duration, num, pct } from "../shared/format";
+import { Meter } from "../shared/Meter";
 import { useListParam } from "../shared/pageParams";
 import { useResource } from "../shared/useResource";
 
@@ -26,7 +27,7 @@ export function AuditorsPage() {
   const choices = options.data?.auditors ?? [];
 
   return (
-    <AnalyticsPage title="Performance analysis" description="How each auditor's audits compare.">
+    <AnalyticsPage title="Performance analysis" description="How each auditor's audits compare. Use it to coach, not to rank.">
       <div className="an-toolbar">
         <MultiPick label="Auditors" choices={choices} chosen={chosen} onChange={setChosen} />
       </div>
@@ -44,10 +45,10 @@ export function AuditorsPage() {
               <tr>
                 <th scope="col">Auditor</th>
                 <th scope="col" className="an-num">Audits completed</th>
-                <th scope="col" className="an-num">Average score</th>
-                <th scope="col" className="an-num">Average failed answers per audit</th>
-                <th scope="col" className="an-num">Average time, start to submit</th>
-                <th scope="col" className="an-num">Submitted on the scheduled day</th>
+                <th scope="col">Average score</th>
+                <th scope="col" className="an-num">Failed per audit</th>
+                <th scope="col" className="an-num">Average time</th>
+                <th scope="col" className="an-num">On the scheduled day</th>
               </tr>
             </thead>
             <tbody>
@@ -55,7 +56,9 @@ export function AuditorsPage() {
                 <tr key={a.auditorId}>
                   <th scope="row">{a.auditorName ?? "Unnamed auditor"}</th>
                   <td className="an-num">{a.completed}</td>
-                  <td className="an-num">{num(a.averageScore)}</td>
+                  <td>
+                    <Meter value={a.averageScore} low={(a.averageScore ?? 100) < 70} />
+                  </td>
                   <td className="an-num">{num(a.averageFailed)}</td>
                   <td className="an-num">{duration(a.averageDurationMinutes)}</td>
                   <td className="an-num">{pct(a.onScheduledDayShare)}</td>

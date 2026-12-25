@@ -1,13 +1,14 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   EmptyState,
   ErrorPanel,
   FilterBar,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -33,13 +34,21 @@ import { CompanyFormDialog } from "./CompanyFormDialog";
 type Editing = { mode: "create" } | { mode: "edit"; company: CompanyOut } | null;
 
 const COLUMNS: Column<CompanyOut>[] = [
-  { key: "name", header: "Name" },
+  {
+    key: "name",
+    header: "Company",
+    render: (c) => (
+      <>
+        {c.name}
+        {c.description ? <span className="ga-sub">{c.description}</span> : null}
+      </>
+    ),
+  },
   { key: "code", header: "Code" },
-  { key: "description", header: "Description", render: (c) => c.description ?? "" },
   {
     key: "status",
     header: "Status",
-    render: (c) => <span className="ga-tag">{c.status === COMPANY_STATUS.archived ? "Archived" : "Active"}</span>,
+    render: (c) => <RecordStatus archived={c.status === COMPANY_STATUS.archived} />,
   },
 ];
 
@@ -99,10 +108,11 @@ export function CompaniesPage() {
     <>
       <PageHeader
         title="Companies"
+        description="The legal entities your locations belong to."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({ mode: "create" })}>
-              New company
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ mode: "create" })}>
+              Add company
             </Button>
           ) : undefined
         }
@@ -123,11 +133,15 @@ export function CompaniesPage() {
           emptyState={<EmptyState title="No companies found" description="Change the filters or add a company." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "company" : "companies"}`}
               activeCount={activeFilters}
               onClear={() => {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              moreCount={query.code ? 1 : 0}
+              more={<SearchBox key={`code-${filterKey}`} label="Code" showLabel onSearch={(code) => filter({ code })} />}
               search={
                 <SearchBox
                     key={`search-${filterKey}`}
@@ -137,12 +151,7 @@ export function CompaniesPage() {
                   />
               }
             >
-              <SearchBox key={`code-${filterKey}`} label="Code" showLabel onSearch={(code) => filter({ code })} />
-              <Checkbox
-                label="Show archived"
-                checked={query.archived}
-                onChange={(e) => filter({ archived: e.target.checked })}
-              />
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
             </FilterBar>
           }
           rowActions={

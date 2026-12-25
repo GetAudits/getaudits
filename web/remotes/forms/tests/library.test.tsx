@@ -59,12 +59,12 @@ describe("Checklist builder library", () => {
     expect(screen.queryByRole("article", { name: "Old audit" })).toBeNull();
   });
 
-  it("switches to a list and keeps the choice for the session", async () => {
+  it("switches to a list and keeps the choice in this browser", async () => {
     const { user, view } = setup();
     await screen.findByRole("article", { name: "Kitchen hygiene" });
-    await user.click(screen.getByRole("radio", { name: "List" }));
+    await user.click(screen.getByRole("button", { name: "List" }));
     expect(await screen.findByRole("table", { name: "Checklists" })).toBeTruthy();
-    expect(sessionStorage.getItem("ga.forms.libraryView")).toBe("list");
+    expect(JSON.parse(localStorage.getItem("ga.views") ?? "{}")).toEqual({ "Checklist library": "list" });
     view.unmount();
     setup();
     expect(await screen.findByRole("table", { name: "Checklists" })).toBeTruthy();

@@ -6,7 +6,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { cx } from "../util";
+import { cx } from "./util";
+import "./reorder.css";
 
 /** A copy of `list` with the item at `from` moved to `to`; the same list when the move is a no-op. */
 export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {

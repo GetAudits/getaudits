@@ -32,6 +32,9 @@ const SAMPLE = [
   row(3, { archived: true, checklistName: "Old walk" }),
 ];
 
+/** More audits than the shortest page holds, so the pager shows. */
+const MANY = Array.from({ length: 12 }, (_, i) => ({ ...SAMPLE[0]!, id: (i + 1).toString(16).padStart(32, "0") }));
+
 function setup(features: Record<string, string[]> = REQUIRED_FEATURES, rows = SAMPLE) {
   const fake = fakeAudits(rows);
   const host = createFakeHost({ features, apiClient: fake.apiClient }).host();
@@ -138,7 +141,7 @@ describe("audits list", () => {
   });
 
   it("sorts by a column and pages with the recorded sizes", async () => {
-    const { user, fake } = setup();
+    const { user, fake } = setup(REQUIRED_FEATURES, MANY);
     const table = await screen.findByRole("table", { name: "Audits" });
     await user.click(within(table).getByRole("button", { name: /Report no\./ }));
     await waitFor(() => expect(fake.lastList().get("sort")).toBe("reportNo"));

@@ -26,6 +26,8 @@
   --ga-color-danger-bg: #fdebe4;
   --ga-color-success-text: #0f6a4c;
   --ga-color-success-bg: #e0f3ec;
+  --ga-color-wait-text: #7a5200;
+  --ga-color-wait-bg: #fbf0d5;
   --ga-color-focus: #1f5fe0;
   /* The side menu is navy in both themes (017 FR-017-05, plan A6). */
   --ga-color-sidebar-bg: #0b1f3a;
@@ -79,6 +81,8 @@
   --ga-color-danger-bg: #3a1d16;
   --ga-color-success-text: #74d3ae;
   --ga-color-success-bg: #12322a;
+  --ga-color-wait-text: #f0c566;
+  --ga-color-wait-bg: #362a10;
   --ga-color-focus: #6ba1ff;
   /* The side menu is navy in both themes (017 FR-017-05, plan A6). */
   --ga-color-sidebar-bg: #070e1a;

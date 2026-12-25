@@ -15,6 +15,10 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--ga-color-on-danger", "--ga-color-danger"],
   ["--ga-color-danger-text", "--ga-color-bg"],
   ["--ga-color-success-text", "--ga-color-bg"],
+  ["--ga-color-success-text", "--ga-color-success-bg"],
+  ["--ga-color-wait-text", "--ga-color-wait-bg"],
+  ["--ga-color-danger-text", "--ga-color-danger-bg"],
+  ["--ga-color-accent-text", "--ga-color-selected-bg"],
   // 017 T2: the menu is navy in both themes, with its own text colours.
   ["--ga-color-sidebar-text", "--ga-color-sidebar-bg"],
   ["--ga-color-sidebar-text", "--ga-color-sidebar-hover"],

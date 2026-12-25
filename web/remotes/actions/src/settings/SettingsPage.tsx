@@ -5,7 +5,9 @@ import {
   DataTable,
   EmptyState,
   ErrorPanel,
+  FilterBar,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -83,7 +85,7 @@ export function SettingsPage({ root }: { root: string }) {
       render: (c) => (
         <>
           <Link to={`${root}settings/${c.id}`}>{c.name}</Link>
-          {c.isDefault ? <span className="ga-badge">Default</span> : null}
+          {c.isDefault ? <span className="ga-sub">Default</span> : null}
         </>
       ),
     },
@@ -99,26 +101,27 @@ export function SettingsPage({ root }: { root: string }) {
           : `${SCOPE_LABEL[c.scope]}: ${c.scope === "checklists" ? c.scopeChecklistIds.length : c.scopeDepartmentIds.length}`,
     },
     { key: "priorities", header: "Priority levels", align: "end", render: (c) => c.priorityLevels },
-    { key: "status", header: "Status", render: (c) => (c.status === "active" ? "Active" : "Archived") },
+    { key: "status", header: "Status", render: (c) => <RecordStatus archived={c.status !== "active"} /> },
   ];
 
   return (
     <>
       <PageHeader
         title="Action settings"
-        actions={canCreate ? <Button variant="primary" onClick={() => navigate(`${root}settings/new`)}>Add configuration</Button> : null}
+        description="What people fill in, and what it takes to close an action."
+        actions={canCreate ? <Button variant="primary" className="ga-button--add" onClick={() => navigate(`${root}settings/new`)}>Add configuration</Button> : null}
       />
-      <Tabs label="Action settings" idPrefix="settings" tabs={TABS} value={tab} onChange={changeTab} />
+      <Tabs variant="segmented" label="Action settings" idPrefix="settings" tabs={TABS} value={tab} onChange={changeTab} />
       <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
         {tab === "log" ? (
           <ChangeLog caption="Change log of action settings" load={log} />
         ) : (
           <>
-            <SearchBox label="Search configurations" placeholder="Name or action type" onSearch={(search) => filter({ search })} />
             {error ? (
               <ErrorPanel title="Could not load action settings" message={error.message} code={error.code} onRetry={reload} />
             ) : (
               <DataTable
+                views={false}
                 caption={tab === "active" ? "Action configurations" : "Archived action configurations"}
                 columns={columns}
                 rows={data?.items ?? []}
@@ -130,6 +133,13 @@ export function SettingsPage({ root }: { root: string }) {
                 onChange={(t: TableQuery) => setPage(t.page, t.size)}
                 loading={loading}
                 emptyState={<EmptyState title={query.search ? "No configurations match the search" : "No configurations here"} />}
+                filters={
+                  <FilterBar
+                    resultCount={data?.total}
+                    resultLabel={(n) => `${n} ${n === 1 ? "configuration" : "configurations"}`}
+                    search={<SearchBox label="Search configurations" placeholder="Name or action type" onSearch={(search) => filter({ search })} />}
+                   />
+                }
                 rowActions={(c) =>
                   c.status === "archived" ? (
                     canArchive ? (

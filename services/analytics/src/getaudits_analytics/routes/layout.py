@@ -19,16 +19,17 @@ from getaudits_analytics.access import VIEW, AnalyticsContext, Context
 
 router = APIRouter(tags=["home"])
 
+# The default order (023): the year's charts, then what needs attention, then the breakdowns.
 PANELS = (
-    "start",
-    "my_upcoming",
-    "my_actions",
-    "audits_summary",
-    "score_summary",
     "score_trend",
-    "checklist_scores",
     "locations_attention",
+    "my_actions",
+    "my_upcoming",
     "top_failures",
+    "checklist_scores",
+    "score_summary",
+    "audits_summary",
+    "start",
 )
 PanelId = Annotated[str, Field(min_length=1, max_length=40)]
 

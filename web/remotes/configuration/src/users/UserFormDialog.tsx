@@ -196,7 +196,7 @@ export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDi
   if (formError) summary.push({ message: formError });
   const formId = `user-form-${ids}`;
   const chosenRole = roles.find((r) => r.id === values.roleId);
-  const title = editing ? `Edit ${user.name}` : "Invite user";
+  const title = editing ? `Edit ${user.name}` : "Invite someone";
 
   return (
     <Dialog

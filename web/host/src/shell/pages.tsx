@@ -122,15 +122,17 @@ export function HomePage() {
   );
 }
 
+const GoToToday = () => (
+  <Link className="ga-button ga-button--primary" to="/">
+    Go to Today
+  </Link>
+);
+
 export function NotAllowedPage() {
   return (
     <>
-      <PageHeader title="Not allowed" />
-      <EmptyState
-        title="You do not have access to this module"
-        description="Ask an administrator if you need it."
-        action={<Link to="/">Go to home</Link>}
-      />
+      <PageHeader title="Not allowed" description="You do not have access to this module. Ask an administrator if you need it." />
+      <GoToToday />
     </>
   );
 }
@@ -138,8 +140,8 @@ export function NotAllowedPage() {
 export function NotFoundPage() {
   return (
     <>
-      <PageHeader title="Page not found" />
-      <EmptyState title="This page does not exist" action={<Link to="/">Go to home</Link>} />
+      <PageHeader title="Page not found" description="The address may be mistyped, or the page may have moved." />
+      <GoToToday />
     </>
   );
 }

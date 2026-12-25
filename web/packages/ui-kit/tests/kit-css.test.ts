@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import kit from "../src/kit.css?raw";
+import charts from "../../ui-parts/src/charts.css?raw";
+import card from "../../ui-parts/src/card.css?raw";
+import chooser from "../../ui-parts/src/chooser.css?raw";
+import reorder from "../../ui-parts/src/reorder.css?raw";
+import stepper from "../../ui-parts/src/stepper.css?raw";
+import main from "../src/kit.css?raw";
 import tokens from "../src/tokens.css?raw";
+
+// The styles of the kit subpaths follow the same rules as the main file (023).
+const kit = [main, card, charts, chooser, reorder, stepper].join("\n");
 
 describe("kit.css", () => {
   it("uses tokens, never raw colours", () => {
@@ -57,7 +65,6 @@ describe("kit.css motion (#374)", () => {
       ".ga-toast",
       ".ga-side-panel",
       ".ga-bar__fill",
-      ".ga-card:hover",
       ".ga-button:active",
       ".ga-table tbody tr:hover",
       ".ga-brand__shield",

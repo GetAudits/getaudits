@@ -114,8 +114,8 @@ describe("Departments", () => {
 
   it("creates a department with a built-in icon and catalogue tags", async () => {
     const { platform, user } = setup();
-    await user.click(await screen.findByRole("button", { name: "New department" }));
-    const dialog = await screen.findByRole("dialog", { name: "New department" });
+    await user.click(await screen.findByRole("button", { name: "Add department" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add department" });
     await user.type(within(dialog).getByLabelText(/Name/), "Bakery");
     await user.click(await within(dialog).findByRole("radio", { name: "store" }));
     const tags = within(dialog).getByRole("combobox", { name: /Tags/ });
@@ -132,8 +132,8 @@ describe("Departments", () => {
     platform.failNext("POST", "/api/platform/departments", () =>
       problem(409, "duplicate_name", "A department with this name already exists"),
     );
-    await user.click(await screen.findByRole("button", { name: "New department" }));
-    const dialog = await screen.findByRole("dialog", { name: "New department" });
+    await user.click(await screen.findByRole("button", { name: "Add department" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add department" });
     await user.type(within(dialog).getByLabelText(/Name/), "Kitchen");
     await user.click(within(dialog).getByRole("button", { name: "Create department" }));
     expect(await within(dialog).findByText(/already exists/)).toBeTruthy();
@@ -141,6 +141,7 @@ describe("Departments", () => {
 
   it("edits, archives after confirming, and restores from the archived list", async () => {
     const { platform, user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Actions for Dept 1" }));
     await user.click(await screen.findByRole("button", { name: "Edit Dept 1" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Dept 1" });
     await user.click(await within(dialog).findByRole("radio", { name: "kitchen" }));
@@ -148,13 +149,14 @@ describe("Departments", () => {
     await waitFor(() =>
       expect(lastBody(platform, "PUT", `/api/platform/departments/${hex(1)}`)).toMatchObject({ icon: "kitchen" }),
     );
+    await user.click(await screen.findByRole("button", { name: "Actions for Dept 1" }));
     await user.click(await screen.findByRole("button", { name: "Archive Dept 1" }));
     const confirm = await screen.findByRole("dialog", { name: "Archive department?" });
     await user.click(within(confirm).getByRole("button", { name: "Archive" }));
     await waitFor(() =>
       expect(platform.calls.some((c) => c.path === `/api/platform/departments/${hex(1)}/archive`)).toBe(true),
     );
-    await user.click(screen.getByLabelText("Show archived"));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await user.click(await screen.findByRole("button", { name: "Restore Old" }));
     await waitFor(() =>
       expect(platform.calls.some((c) => c.path === `/api/platform/departments/${hex(3)}/restore`)).toBe(true),
@@ -166,6 +168,7 @@ describe("Departments", () => {
       ...REQUIRED_FEATURES,
       "feat:checklists": ["checklist:portal:view", "checklist:portal:edit"],
     });
+    await user.click(await screen.findByRole("button", { name: "Actions for Bakery" }));
     await user.click(await screen.findByRole("button", { name: "Checklists in Bakery" }));
     const dialog = await screen.findByRole("dialog", { name: "Checklists in Bakery" });
     expect(await within(dialog).findByText("Opening checks")).toBeTruthy();
@@ -195,6 +198,7 @@ describe("Departments", () => {
 
   it("lets a checklist viewer see but not change a department's checklists", async () => {
     const { user } = setup({ ...REQUIRED_FEATURES, "feat:checklists": ["checklist:portal:view"] });
+    await user.click(await screen.findByRole("button", { name: "Actions for Bakery" }));
     await user.click(await screen.findByRole("button", { name: "Checklists in Bakery" }));
     const dialog = await screen.findByRole("dialog", { name: "Checklists in Bakery" });
     expect(await within(dialog).findByText("Opening checks")).toBeTruthy();
@@ -203,15 +207,17 @@ describe("Departments", () => {
   });
 
   it("offers no checklists button without checklist access", async () => {
-    setup();
+    const { user } = setup();
     await screen.findByText("Bakery");
+    await user.click(screen.getByRole("button", { name: "Actions for Bakery" }));
     expect(screen.queryByRole("button", { name: "Checklists in Bakery" })).toBeNull();
   });
 
   it("offers no changes to a view-only admin", async () => {
     setup({ "feat:departments": ["department:portal:view"] });
     await screen.findByRole("table", { name: "Departments" });
-    expect(screen.queryByRole("button", { name: "New department" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add department" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit Dept 1" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Actions for Dept 1" })).toBeNull();
   });
 });

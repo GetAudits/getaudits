@@ -23,7 +23,6 @@ const QUERY: ScheduleQuery = { page: 1, size: 25, search: "", status: "archived"
 const LOCAL_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const COLUMNS: Column<ScheduleOut>[] = [
-  { key: "title", header: "Title", render: (s) => s.title },
   { key: "company", header: "Company", render: (s) => s.companyName },
   { key: "frequency", header: "Frequency", render: (s) => frequencyText(s.rule.kind, s.rule.interval ?? 1) },
   { key: "locations", header: "Locations", render: (s) => (s.resolved.locations ?? []).map((l) => l.name).join(", ") },
@@ -69,13 +68,13 @@ export function ArchivedSchedulesPage({ actions, root, canRestore }: ArchivedSch
   const [searchKey, setSearchKey] = useState(0);
   return (
     <>
-      <PageHeader title="Archived schedules" actions={actions} />
+      <PageHeader title="Archived schedules" description="These schedules start no audits. Restore one to use it again." actions={actions} />
       {error ? (
         <ErrorPanel title="Could not load archived schedules" message={error.message} code={error.code} onRetry={reload} />
       ) : (
         <DataTable
           caption="Archived schedules"
-          columns={COLUMNS}
+          columns={[{ key: "title", header: "Title", render: (s) => <Link to={`${root}${s.id}`}>{s.title}</Link> }, ...COLUMNS]}
           rows={data?.items ?? []}
           getRowId={(s) => s.id}
           page={query.page}
@@ -83,17 +82,12 @@ export function ArchivedSchedulesPage({ actions, root, canRestore }: ArchivedSch
           total={data?.total ?? 0}
           onChange={(t) => setPage(t.page, t.size)}
           loading={loading}
-          rowActions={(s) => (
-            <>
-              <Link to={`${root}${s.id}`} aria-label={`View ${s.title}`}>
-                View
-              </Link>
-              {canRestore ? <RestoreButton schedule={s} reload={reload} /> : null}
-            </>
-          )}
+          rowActions={canRestore ? (s) => <RestoreButton schedule={s} reload={reload} /> : undefined}
           emptyState={<EmptyState title="No archived schedules" />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "schedule" : "schedules"}`}
               activeCount={query.search ? 1 : 0}
               onClear={() => {
                 reset();

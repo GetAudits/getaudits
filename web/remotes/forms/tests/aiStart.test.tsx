@@ -86,7 +86,7 @@ describe("AI on the checklist builder library", () => {
     const card = await screen.findByRole("article", { name: "Kitchen hygiene" });
     expect(within(card).getByText("AI draft")).toBeTruthy();
     expect(within(screen.getByRole("article", { name: "Pool safety" })).queryByText("AI draft")).toBeNull();
-    await user.click(screen.getByRole("radio", { name: "List" }));
+    await user.click(screen.getByRole("button", { name: "List" }));
     const row = await screen.findByRole("row", { name: /Kitchen hygiene/ });
     expect(within(row).getByText("AI draft")).toBeTruthy();
   });

@@ -14,7 +14,7 @@ test("a new tenant's owner gets started from a template and asks for one to be b
   // AC-008-01: the first sign in opens get started.
   await signIn(page, OWNER);
   await expect(page).toHaveURL(/\/forms\/get-started/);
-  await expect(page.getByRole("heading", { level: 1, name: "Get started" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Set up your first checklist" })).toBeVisible();
 
   // AC-008-02: the industry step, then only that industry; All industries shows the rest.
   const step = page.getByRole("form", { name: "Select your industry" });

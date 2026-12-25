@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import "./card.css";
 
 export type CardProps = {
   /** With a title the card is a named region with a header row. */

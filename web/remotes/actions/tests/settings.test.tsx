@@ -43,9 +43,10 @@ describe("action settings", () => {
     const { fake, user } = renderAt("/actions/settings");
     const table = await screen.findByRole("table", { name: "Action configurations" });
     await within(table).findByText("Kitchen");
-    expect(within(table).getByText("Default", { selector: ".ga-badge" })).toBeTruthy();
+    expect(within(table).getByText("Default", { selector: ".ga-sub" })).toBeTruthy();
     // The default cannot be archived.
     expect(screen.queryByRole("button", { name: "Archive Default" })).toBeNull();
+    await user.click(await screen.findByRole("button", { name: "Actions for Kitchen" }));
     await user.click(screen.getByRole("button", { name: "Archive Kitchen" }));
     const dialog = await screen.findByRole("dialog", { name: "Archive Kitchen?" });
     await user.click(within(dialog).getByRole("button", { name: "Archive" }));
@@ -196,6 +197,7 @@ describe("assignee rules", () => {
 
   it("changes a rule and makes it the default", async () => {
     const { fake, user } = renderAt("/actions/assignees", SETTINGS_ONLY);
+    await user.click(await screen.findByRole("button", { name: "Actions for London" }));
     await user.click(await screen.findByRole("button", { name: "Change London" }));
     const dialog = await screen.findByRole("dialog", { name: "Change London" });
     await user.selectOptions(within(dialog).getByRole("combobox", { name: /Type/ }), "checklist_location");
@@ -203,6 +205,7 @@ describe("assignee rules", () => {
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(await screen.findByText("London saved")).toBeTruthy();
     expect(fake.lastBody("PUT", `/api/actions/assignee-rules/${RULE.id}`)).toMatchObject({ ruleType: "checklist_location", locationIds: [LONDON], checklistIds: [SAFETY] });
+    await user.click(await screen.findByRole("button", { name: "Actions for London" }));
     await user.click(screen.getByRole("button", { name: "Make London the default" }));
     await user.click(within(await screen.findByRole("dialog", { name: "Make default London?" })).getByRole("button", { name: "Make default" }));
     expect(await screen.findByText("London is now the default")).toBeTruthy();

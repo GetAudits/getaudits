@@ -137,7 +137,7 @@ describe("Get started", () => {
     expect(cards.map((c) => c.querySelector(".ga-forms-choice__title")?.textContent)).toEqual(["Start from a template", "Start from scratch", "Build it for me"]);
     expect(cards[0]!.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("link", { name: "Request a template" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Learn" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Read the guides" })).toBeTruthy();
     const step = await screen.findByRole("form", { name: "Select your industry" });
     await expectNoAxeViolations(view.container);
     await screen.findByRole("option", { name: "Construction" });
@@ -243,7 +243,7 @@ describe("Build it for me (FR-008-06, AC-008-05)", () => {
       file: { key: `t/${hex(1)}/req/file`, fileName: "kitchen.pdf", contentType: "application/pdf", size: 2048 },
     });
     await user.click(within(screen.getByRole("region", { name: "Request sent" })).getByRole("link", { name: "My requests" }));
-    const row = (await screen.findByRole("rowheader", { name: "REQ-000001" })).closest("tr")!;
+    const row = (await screen.findByRole("cell", { name: "REQ-000001" })).closest("tr")!;
     expect(within(row).getByText("Received")).toBeTruthy();
     expect(within(row).getByText(/kitchen\.pdf/)).toBeTruthy();
     await expectNoAxeViolations(view.container);

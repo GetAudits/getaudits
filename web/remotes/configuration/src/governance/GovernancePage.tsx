@@ -8,6 +8,7 @@ import {
   FormErrors,
   PageHeader,
   SelectField,
+  SettingsSection,
   Spinner,
   formatDate,
   useToast,
@@ -71,7 +72,7 @@ export function GovernancePage() {
   const header = (
     <PageHeader
       title="Governance"
-      description="Rules for where audits are done and how photos and dates are shown, for everyone in your organisation."
+      description="Rules that apply to everyone."
     />
   );
   if (loadError) {
@@ -119,8 +120,7 @@ export function GovernancePage() {
       {header}
       <form onSubmit={submit} aria-label="Governance settings">
         <FormErrors errors={saveError ? [{ message: saveError }] : []} />
-        <fieldset className="ga-fieldset" disabled={!canEdit || busy}>
-          <legend>Location</legend>
+        <SettingsSection title="Location" help="Where an audit was done. A person can still refuse on their device." disabled={!canEdit || busy}>
           <SelectField
             label="Capture location when an audit starts"
             hint="Required means an audit cannot start without the device's location."
@@ -146,9 +146,8 @@ export function GovernancePage() {
             options={ACCURACY_OPTIONS}
             onChange={(e) => set({ accuracy: e.target.value as GovernanceIn["accuracy"] })}
           />
-        </fieldset>
-        <fieldset className="ga-fieldset" disabled={!canEdit || busy}>
-          <legend>Photos</legend>
+        </SettingsSection>
+        <SettingsSection title="Photos" help="What a photo carries with it." disabled={!canEdit || busy}>
           <Checkbox
             label="Stamp camera photos with the date, time and location"
             hint="The stamp is drawn into the photo; the photo as taken is kept with it."
@@ -160,9 +159,8 @@ export function GovernancePage() {
             checked={draft.galleryPhotoDetails}
             onChange={(e) => set({ galleryPhotoDetails: e.target.checked })}
           />
-        </fieldset>
-        <fieldset className="ga-fieldset" disabled={!canEdit || busy}>
-          <legend>Dates</legend>
+        </SettingsSection>
+        <SettingsSection title="Dates" help="How every date is written." disabled={!canEdit || busy}>
           <SelectField
             label="Date format"
             hint={`Every date in GetAudits uses it, for example ${formatDate("2027-01-06", draft.dateFormat)}. Stored dates do not change.`}
@@ -170,18 +168,9 @@ export function GovernancePage() {
             options={DATE_FORMAT_OPTIONS}
             onChange={(e) => set({ dateFormat: e.target.value as GovernanceIn["dateFormat"] })}
           />
-        </fieldset>
-        <p className="ga-hint">
-          {saved.updatedAt ? (
-            <>
-              Last saved <DateTimeText value={saved.updatedAt} timeZone={VIEWER_ZONE} />.
-            </>
-          ) : (
-            "These are the defaults; nothing has been saved yet."
-          )}
-        </p>
+        </SettingsSection>
         {canEdit ? (
-          <div className="ga-actions">
+          <div className="ga-save-bar">
             <Button type="submit" loading={busy} disabled={!changed}>
               Save
             </Button>
@@ -193,6 +182,15 @@ export function GovernancePage() {
             >
               Reset to defaults
             </Button>
+            <p>
+              {saved.updatedAt ? (
+                <>
+                  Last saved <DateTimeText value={saved.updatedAt} timeZone={VIEWER_ZONE} />.
+                </>
+              ) : (
+                "These are the defaults; nothing has been saved yet."
+              )}
+            </p>
           </div>
         ) : (
           <p>Only people who can edit governance can change these settings.</p>

@@ -159,6 +159,9 @@ importers:
 
   web/packages/ui-kit:
     devDependencies:
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../ui-parts
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -189,6 +192,15 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+
+  web/packages/ui-parts:
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.4
+        version: 19.3.4
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
 
   web/remotes/_template:
     devDependencies:
@@ -246,6 +258,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)
@@ -300,6 +315,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)
@@ -358,6 +376,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)
@@ -412,6 +433,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)
@@ -524,6 +548,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)
@@ -686,6 +713,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)
@@ -740,6 +770,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../../packages/ui-parts
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(typescript@5.9.3)

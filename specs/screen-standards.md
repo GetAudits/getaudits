@@ -56,8 +56,12 @@ Charts:
 A list page is: page header, toolbar, then one table card.
 
 - Columns: the name first and linked to its record; status as a badge; dates as relative text with the exact time on hover; numbers right aligned.
-- Row actions go in a "More" button at the row end. Selecting rows shows a bulk bar in place of the toolbar.
+- One row action is a button; two or more go in the "..." menu at the row end (`rowActions`, 023). Selecting rows shows a bulk bar in place of the toolbar.
 - The table header stays in view while scrolling. Column choice and saved views (014) sit at the right of the toolbar.
+- Active and archived records share one page, with a joined switch (`ArchiveSwitch`) in the toolbar; there is no separate archive page or "Show archived" box.
+- Every list of records offers List and Grid at the end of the toolbar (`DataTable` does this by itself). Set `views={false}` only for a table that is a form, the log of one record or a short summary (FR-023-11).
+- A state is a `Status` pill with its words; the colour only repeats them.
+- Settings and long forms use `SettingsSection` (name and help at the left, fields at the right) and end in a save bar that stays in view.
 - Pagination shows "1 to 25 of 128" and a page size; it hides when everything fits on one page.
 
 ## 5. Builders and wizards

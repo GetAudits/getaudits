@@ -91,7 +91,7 @@ describe("Pending approvals (FR-009-05)", () => {
 
   it("says when nothing waits for you", async () => {
     setup(<App />, { path: "/workflows/approvals", approvals: [] });
-    expect(await screen.findByText("Nothing is waiting for you.")).toBeTruthy();
+    expect(await screen.findByText("Nothing is waiting for you")).toBeTruthy();
   });
 });
 

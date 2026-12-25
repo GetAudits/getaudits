@@ -15,6 +15,8 @@ import {
   SearchBox,
   SelectField,
   useToast,
+  useListView,
+  ViewSwitch,
   type Column,
 } from "@getaudits/ui-kit";
 import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from "react";
@@ -22,7 +24,7 @@ import { useNavigate } from "react-router";
 import { useFormsClient } from "../api/client";
 import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
-import { Segmented, Tabs } from "../shared/Choice";
+import { Tabs } from "../shared/Choice";
 import { RowMenu, type MenuItem } from "../shared/RowMenu";
 import { useLookups, type Lookups } from "../shared/useLookups";
 import { usePagedList } from "../shared/usePagedList";
@@ -46,8 +48,6 @@ import { PreviewDialog } from "./PreviewDialog";
 // Create with AI and Convert document load only when opened (010 T11).
 const AiStart = lazy(() => import("../ai/AiStart"));
 
-type View = "cards" | "list";
-const VIEW_KEY = "ga.forms.libraryView";
 type BulkKind = BulkIn["action"];
 
 const BULK_LABEL: Record<BulkKind, string> = {
@@ -62,14 +62,6 @@ const BULK_VERB: Record<BulkKind, string> = {
   unpublish: "unpublish",
   assign_department: "assign department",
 };
-
-function savedView(): View {
-  try {
-    return sessionStorage.getItem(VIEW_KEY) === "list" ? "list" : "cards";
-  } catch {
-    return "cards";
-  }
-}
 
 function StatusBadge({ c }: { c: ChecklistOut }) {
   const live = c.status !== "draft";
@@ -119,7 +111,7 @@ export function LibraryPage({ builderPath }: Props) {
     [client, session.userId],
   );
   const { query, data, loading, error, reload, filter, setPage, reset } = usePagedList(DEFAULT_QUERY, load);
-  const [view, setView] = useState<View>(savedView);
+  const [view, setView] = useListView("Checklist library", "grid");
   const [filterKey, setFilterKey] = useState(0);
   const [creating, setCreating] = useState(false);
   const [aiStart, setAiStart] = useState<"create" | "convert" | null>(null);
@@ -142,15 +134,6 @@ export function LibraryPage({ builderPath }: Props) {
     return kinds;
   }, [canEdit, canArchive]);
   const bulkAllowed = bulkKinds.length > 0 && !query.archived;
-
-  function changeView(next: View): void {
-    setView(next);
-    try {
-      sessionStorage.setItem(VIEW_KEY, next);
-    } catch {
-      // Private browsing can refuse storage; the choice then lasts until the page closes.
-    }
-  }
 
   function query_(patch: Partial<Omit<ChecklistQuery, "page" | "size">>): void {
     setSelected(new Set());
@@ -387,15 +370,7 @@ export function LibraryPage({ builderPath }: Props) {
       >
         <div className="ga-forms-toolbar">
           <div className="ga-forms-toolbar__end">
-            <Segmented
-              label="View"
-              value={view}
-              options={[
-                { value: "cards", label: "Cards" },
-                { value: "list", label: "List" },
-              ]}
-              onChange={changeView}
-            />
+            <ViewSwitch view={view} onChange={setView} />
           </div>
         </div>
         {error ? (
@@ -405,6 +380,7 @@ export function LibraryPage({ builderPath }: Props) {
             {bulkBar}
             <DataTable
               caption="Checklists"
+              views={false}
               columns={columns}
               rows={rows}
               getRowId={(c) => c.id}

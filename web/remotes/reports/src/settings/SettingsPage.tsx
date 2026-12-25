@@ -62,7 +62,7 @@ export function SettingsPage() {
     <>
       <PageHeader
         title="Report settings"
-        description="Choose what reports show and in what order. A checklist's own settings replace the settings for all checklists."
+        description="How every audit report looks. A checklist can have its own."
       />
       <div className="ga-reports-settings__scope">
         <SelectField

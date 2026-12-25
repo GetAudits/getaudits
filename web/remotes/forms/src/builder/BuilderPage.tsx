@@ -8,7 +8,6 @@ import {
   ErrorPanel,
   FilterBar,
   FilterSelect,
-  ReorderList,
   SearchBox,
   SelectField,
   SidePanel,
@@ -16,6 +15,7 @@ import {
   TextField,
   useToast,
 } from "@getaudits/ui-kit";
+import { ReorderList } from "@getaudits/ui-parts/reorder";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { ActionMenu } from "./ActionMenu";

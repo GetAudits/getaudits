@@ -1167,6 +1167,10 @@
 .ga-empty-state__description {
   margin: 0 0 var(--ga-space-4);
 }
+/* A link inside the sentence: underlined, so colour is not the only sign. */
+.ga-empty-state__description a {
+  text-decoration: underline;
+}
 
 @media (max-width: 48rem) {
   .ga-form-row--2,
@@ -1290,7 +1294,6 @@
   background: var(--ga-color-selected-bg);
   color: var(--ga-color-selected-text);
 }
-
 
 .ga-filter-button__trigger {
   display: inline-flex;
@@ -1524,6 +1527,118 @@
   }
 }
 
+/* The list or grid switch at the end of the toolbar; below 48rem rows are cards already (023). */
+.ga-data-table__bar {
+  display: flex;
+  gap: var(--ga-space-3);
+}
+
+.ga-data-table__filters {
+  flex: 1;
+  min-width: 0;
+}
+
+.ga-data-table .ga-switch--icons {
+  display: none;
+}
+
+.ga-switch--icons {
+  flex: none;
+  align-self: flex-start;
+}
+
+.ga-switch.ga-switch--icons button {
+  display: grid;
+  width: 2.5rem;
+  padding: 0;
+  place-items: center;
+}
+
+@container (min-width: 48rem) {
+  .ga-data-table .ga-switch--icons {
+    display: inline-flex;
+    margin-bottom: var(--ga-space-4);
+  }
+
+  .ga-data-table--grid :is(.ga-table, thead, tr) {
+    display: block;
+  }
+
+  .ga-data-table--grid thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ga-space-4);
+  }
+
+  .ga-data-table--grid thead th {
+    padding: 0 0 var(--ga-space-3);
+    border: 0;
+  }
+
+  /* Only the headings that sort stay in view, as a row of buttons. */
+  .ga-data-table--grid thead th:not(:has(.ga-table__sort)) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .ga-data-table--grid tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--ga-space-4);
+  }
+
+  .ga-data-table--grid tbody tr {
+    position: relative;
+    padding: var(--ga-space-4);
+    border: 1px solid var(--ga-color-hairline);
+    border-radius: var(--ga-radius-lg);
+  }
+
+  .ga-data-table--grid tbody tr:has(td[colspan]) {
+    grid-column: 1 / -1;
+    border: 0;
+  }
+
+  .ga-data-table--grid .ga-table td:not([colspan]) {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--ga-space-2);
+    padding: var(--ga-space-1) 0;
+    border: 0;
+    justify-items: start;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ga-data-table--grid .ga-table td:not([colspan])::before {
+    content: attr(data-label);
+    color: var(--ga-color-text-muted);
+    font-size: var(--ga-font-size-sm);
+  }
+
+  .ga-data-table--grid .ga-table td:first-child:not([colspan]) {
+    display: block;
+    padding: 0 var(--ga-space-8) var(--ga-space-2) 0;
+    font-size: var(--ga-font-size-lg);
+  }
+
+  .ga-data-table--grid .ga-table td:not([colspan]):is(:first-child, [data-label="Actions"])::before {
+    content: none;
+  }
+
+  .ga-data-table--grid .ga-table td[data-label="Actions"] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .ga-data-table--grid .ga-table td[data-label="Actions"]:has(> .ga-row-menu) {
+    position: absolute;
+    top: var(--ga-space-2);
+    right: var(--ga-space-2);
+  }
+}
+
 .ga-data-table__scroll {
   position: relative;
   overflow-x: auto;
@@ -1554,6 +1669,24 @@
   padding: var(--ga-space-4) 0 var(--ga-space-2);
   font-weight: var(--ga-font-weight-strong);
   text-align: start;
+}
+
+.ga-table :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.ga-table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.ga-table tbody td:first-child:not([colspan]) {
+  font-weight: var(--ga-font-weight-medium);
+}
+
+/* The first column names the record: its link looks like a name until it is pointed at. */
+.ga-theme .ga-table tbody td:first-child a:not(:hover, :focus-visible, .ga-empty-state a) {
+  color: var(--ga-color-text);
+  text-decoration: none;
 }
 
 /* A row's heading reads as the row's name, not as a column heading. */
@@ -1627,107 +1760,7 @@
   font-size: var(--ga-font-size-sm);
 }
 
-/* Stepper (feature 002) */
-.ga-stepper {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-4);
-  margin: 0 0 var(--ga-space-4);
-  padding: 0;
-  list-style: none;
-}
-
-.ga-stepper__step {
-  display: flex;
-  align-items: center;
-  gap: var(--ga-space-2);
-  color: var(--ga-color-text-muted);
-}
-
-.ga-stepper__step--current {
-  color: var(--ga-color-text);
-  font-weight: 600;
-}
-
-.ga-stepper__number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--ga-color-border-strong);
-  border-radius: 50%;
-}
-
-.ga-stepper__step--current .ga-stepper__number {
-  background: var(--ga-color-primary);
-  border-color: var(--ga-color-primary);
-  color: var(--ga-color-on-primary);
-}
-
-.ga-stepper__link {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--ga-color-link);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* Tree view */
-.ga-tree {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ga-tree__item {
-  display: flex;
-  align-items: center;
-  gap: var(--ga-space-2);
-  min-height: 2.25rem;
-  padding-block: var(--ga-space-1);
-  border-radius: var(--ga-radius);
-  cursor: pointer;
-}
-
-.ga-tree__item:focus-visible {
-  outline: 2px solid var(--ga-color-focus);
-  outline-offset: -2px;
-}
-
-.ga-tree__item--selected {
-  background: var(--ga-color-selected-bg);
-}
-
-.ga-tree__twisty {
-  width: 1rem;
-  text-align: center;
-}
-
-.ga-tree__meta {
-  color: var(--ga-color-text-muted);
-  font-size: var(--ga-font-size-sm);
-}
-
-/* Column chooser */
-.ga-chooser {
-  position: relative;
-  display: inline-block;
-}
-
-.ga-chooser__panel {
-  position: absolute;
-  z-index: 10;
-  min-width: 12rem;
-  margin: var(--ga-space-1) 0 0;
-  padding: var(--ga-space-3);
-  background: var(--ga-color-surface-raised);
-  border: 1px solid var(--ga-color-border-strong);
-  border-radius: var(--ga-radius);
-}
-
 /* Module summaries and hints (feature 002); module pages are in the side menu (017) */
 .ga-summary,
 .ga-preview {
@@ -1751,11 +1784,6 @@
   font-size: var(--ga-font-size-sm);
 }
 
-.ga-hint {
-  color: var(--ga-color-text-muted);
-  font-size: var(--ga-font-size-sm);
-}
-
 /* Grouped choices in a form, such as permission sets or companies (feature 002). */
 .ga-fieldset > legend {
   padding: 0 var(--ga-space-2);
@@ -1773,83 +1801,6 @@
 .ga-icon {
   flex-shrink: 0;
   vertical-align: middle;
-}
-
-.ga-icon-choices {
-  border: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-1);
-  margin: 0 0 var(--ga-space-2);
-  padding: 0;
-}
-
-.ga-icon-choice {
-  align-items: center;
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-space-1);
-  cursor: pointer;
-  display: inline-flex;
-  padding: var(--ga-space-1);
-}
-
-.ga-icon-choice:has(input:checked) {
-  border-color: var(--ga-color-primary);
-  outline: 2px solid var(--ga-color-primary);
-}
-
-.ga-icon-choice:has(input:focus-visible) {
-  outline: 2px solid var(--ga-color-focus);
-  outline-offset: 2px;
-}
-
-.ga-cards {
-  display: grid;
-  gap: var(--ga-space-4);
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-}
-
-.ga-card {
-  background: var(--ga-color-bg);
-  border: 1px solid var(--ga-color-hairline);
-  border-radius: var(--ga-radius-lg);
-  padding: var(--ga-space-5);
-}
-
-.ga-card__head {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-1);
-  justify-content: space-between;
-}
-
-.ga-card__title {
-  margin: 0;
-  font-family: var(--ga-font-family-display);
-  font-stretch: var(--ga-font-stretch-display);
-  font-size: var(--ga-font-size-lg);
-  font-weight: var(--ga-font-weight-strong);
-}
-
-.ga-card__head + * {
-  margin-top: var(--ga-space-3);
-}
-
-.ga-card__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.ga-card__item {
-  align-items: center;
-  border-top: 1px solid var(--ga-color-hairline);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-1);
-  justify-content: space-between;
-  padding: var(--ga-space-2) 0;
 }
 
 /* Tabs (WAI-ARIA tabs pattern) and a two-pane layout: tree beside details (FR-002-44). */
@@ -1921,6 +1872,8 @@
 /* Segmented: two to four views of the same data. */
 .ga-tabs--segmented {
   display: inline-flex;
+  /* Scrolls inside itself on a phone instead of widening the page. */
+  max-width: 100%;
   gap: 2px;
   padding: 3px;
   border: 0;
@@ -1941,19 +1894,6 @@
 
 .ga-tabs--segmented .ga-tab[aria-selected="true"]::after {
   content: none;
-}
-
-.ga-split {
-  display: grid;
-  gap: var(--ga-space-4);
-  grid-template-columns: minmax(16rem, 1fr) minmax(18rem, 2fr);
-  align-items: start;
-}
-
-@media (max-width: 48rem) {
-  .ga-split {
-    grid-template-columns: 1fr;
-  }
 }
 
 .ga-details {
@@ -1996,71 +1936,11 @@
   gap: var(--ga-space-2);
 }
 
-/* Reorder list */
-.ga-reorder__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ga-space-2);
-}
-
-.ga-reorder__item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ga-space-2);
-  position: relative;
-}
-
-.ga-reorder__item--dragging {
-  opacity: 0.6;
-}
-
-.ga-reorder__item[data-drop="before"] {
-  box-shadow: 0 -3px 0 var(--ga-color-primary);
-}
-
-.ga-reorder__item[data-drop="after"] {
-  box-shadow: 0 3px 0 var(--ga-color-primary);
-}
-
-.ga-reorder__body {
-  flex: 1;
-  min-width: 0;
-}
-
-.ga-reorder__handle,
-.ga-reorder__move {
-  border: 1px solid var(--ga-color-border);
-  background: var(--ga-color-surface-raised);
-  color: var(--ga-color-text-muted);
-  border-radius: var(--ga-radius);
-  min-width: 28px;
-  min-height: 28px;
-  cursor: pointer;
-}
-
-.ga-reorder__handle {
-  cursor: grab;
-  touch-action: none;
-}
-
-.ga-reorder__move:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
 .ga-reorder__handle:focus-visible,
 .ga-reorder__move:focus-visible,
 .ga-side-panel__close:focus-visible {
   outline: none;
   box-shadow: var(--ga-focus-ring);
-}
-
-.ga-reorder__moves {
-  display: flex;
-  gap: var(--ga-space-1);
 }
 
 /* Side panel */
@@ -2113,78 +1993,6 @@
 }
 
 /* Phone frame */
-/* Charts (007 plan A17): the numbers are always text; series differ by dash pattern too */
-.ga-chart {
-  margin: 0 0 var(--ga-space-4);
-}
-.ga-chart__title {
-  font-weight: 600;
-  text-align: left;
-  margin-bottom: var(--ga-space-2);
-}
-.ga-chart__empty {
-  color: var(--ga-color-text-muted);
-}
-.ga-bar-chart {
-  width: 100%;
-  border-collapse: collapse;
-}
-.ga-bar-chart th,
-.ga-bar-chart td {
-  padding: var(--ga-space-1) var(--ga-space-2);
-  text-align: left;
-  border-bottom: 1px solid var(--ga-color-border);
-}
-.ga-bar__label {
-  font-weight: 400;
-  white-space: nowrap;
-}
-.ga-bar__button {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--ga-color-link);
-  text-decoration: underline;
-  cursor: pointer;
-  font: inherit;
-}
-.ga-bar__button[aria-pressed="true"] {
-  font-weight: 700;
-}
-.ga-bar__button:focus-visible {
-  outline: 2px solid var(--ga-color-focus);
-  outline-offset: 2px;
-}
-.ga-bar__value {
-  display: flex;
-  align-items: center;
-  gap: var(--ga-space-2);
-  width: 100%;
-}
-.ga-bar__track {
-  flex: 1;
-  height: 0.75rem;
-}
-.ga-bar__fill {
-  display: block;
-  height: 100%;
-  background: var(--ga-color-mark);
-  border-radius: 0 4px 4px 0;
-}
-.ga-bar__number {
-  min-width: 4.5rem;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.ga-chart__table table {
-  border-collapse: collapse;
-}
-.ga-chart__table th,
-.ga-chart__table td {
-  padding: var(--ga-space-1) var(--ga-space-2);
-  border-bottom: 1px solid var(--ga-color-border);
-  text-align: left;
-}
 /* Motion and polish (board item 374). Durations and easings are tokens; the last block turns
    all of it off for people who ask their system for reduced motion. */
 @keyframes ga-rise {
@@ -2208,7 +2016,6 @@
 }
 
 .ga-shell__main > *,
-.ga-card,
 .ga-chart,
 .ga-side-panel,
 .ga-empty-state,
@@ -2227,13 +2034,7 @@
   box-shadow: var(--ga-shadow-overlay);
 }
 
-.ga-bar__fill {
-  transform-origin: left;
-  animation: ga-grow-x var(--ga-motion-slow) var(--ga-ease-out) both;
-}
-
 .ga-button,
-.ga-card,
 .ga-tab,
 .ga-input,
 .ga-table tbody tr,
@@ -2242,10 +2043,6 @@
   transition-property: background-color, border-color, box-shadow, transform, color;
   transition-duration: var(--ga-motion-fast);
   transition-timing-function: var(--ga-ease-out);
-}
-
-.ga-card:hover {
-  border-color: var(--ga-color-border-strong);
 }
 
 .ga-button:hover:not(:disabled) {
@@ -2396,5 +2193,218 @@
   .ga-theme .ga-menu__page,
   .ga-tab {
     min-block-size: 44px;
+  }
+}
+
+/* The row menu of a table (023): drawn over the page, so a scrolling table never cuts it off. */
+.ga-row-menu {
+  min-width: 2.75rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ga-radius);
+  background: none;
+  color: var(--ga-color-text-muted);
+  font: inherit;
+  font-size: var(--ga-font-size-xs);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.ga-row-menu:hover,
+.ga-row-menu[aria-expanded="true"] {
+  background: var(--ga-color-surface);
+  color: var(--ga-color-text);
+}
+
+.ga-row-menu__list {
+  position: fixed;
+  z-index: 60;
+  min-width: 12rem;
+  max-width: min(20rem, 90vw);
+  margin: 0;
+  padding: var(--ga-space-1);
+  list-style: none;
+  border: 1px solid var(--ga-color-border);
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface-raised);
+  box-shadow: var(--ga-shadow-overlay);
+}
+
+.ga-theme .ga-row-menu__list :is(a, button) {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 2.5rem;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 var(--ga-space-3);
+  border: 0;
+  border-radius: calc(var(--ga-radius) - 2px);
+  background: none;
+  box-shadow: none;
+  color: var(--ga-color-text);
+  font-weight: var(--ga-font-weight-regular);
+  text-align: start;
+  text-decoration: none;
+}
+
+.ga-theme .ga-row-menu__list .ga-button--danger {
+  color: var(--ga-color-danger-text);
+}
+
+.ga-theme .ga-row-menu__list :is(a, button):hover,
+.ga-theme .ga-row-menu__list :is(a, button):focus-visible {
+  background: var(--ga-color-selected-bg);
+}
+
+/* A record's state (023). The words say it; the colour repeats it. */
+.ga-status {
+  display: inline-block;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 99px;
+  background: var(--ga-color-surface);
+  color: var(--ga-color-text-muted);
+  font-size: 0.84375rem;
+  font-weight: var(--ga-font-weight-medium);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.ga-status--ok {
+  background: var(--ga-color-success-bg);
+  color: var(--ga-color-success-text);
+}
+
+.ga-status--bad {
+  background: var(--ga-color-danger-bg);
+  color: var(--ga-color-danger-text);
+}
+
+.ga-status--wait {
+  background: var(--ga-color-wait-bg);
+  color: var(--ga-color-wait-text);
+}
+
+.ga-status--run {
+  background: var(--ga-color-selected-bg);
+  color: var(--ga-color-accent-text);
+}
+
+/* Joined buttons for a few views of one list (023). */
+.ga-switch {
+  display: inline-flex;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: 2px;
+  padding: 3px;
+  overflow-x: auto;
+  border-radius: var(--ga-radius);
+  background: var(--ga-color-surface);
+}
+
+.ga-switch button {
+  flex: none;
+  min-height: 2.375rem;
+  padding: 0 var(--ga-space-4);
+  border: 0;
+  border-radius: calc(var(--ga-radius) - 2px);
+  background: none;
+  color: var(--ga-color-text-muted);
+  font: inherit;
+  font-weight: var(--ga-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ga-switch button[aria-pressed="true"] {
+  background: var(--ga-color-surface-raised);
+  box-shadow: var(--ga-shadow-raised);
+  color: var(--ga-color-text);
+}
+
+/* A button that adds something starts with a plus, drawn so it is not read out. */
+.ga-button--add::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline-end: var(--ga-space-1);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+
+/* The second line of a table cell: a code, an address or a note under the name (023). */
+.ga-sub {
+  display: block;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+  font-weight: var(--ga-font-weight-regular);
+}
+
+/* Settings pages (023): subject and help at the left, fields at the right, a rule between. */
+.ga-setting {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 36rem);
+  grid-template-rows: auto 1fr;
+  gap: var(--ga-space-1) var(--ga-space-8);
+  margin: 0;
+  padding: var(--ga-space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--ga-color-hairline);
+}
+
+.ga-setting > legend {
+  float: left; /* makes the legend a grid item */
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-setting__help {
+  grid-column: 1;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-setting__fields {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.ga-setting__fields > :last-child {
+  margin-bottom: 0;
+}
+
+/* Save and its neighbours stay in view at the foot of a settings page. */
+.ga-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ga-space-3);
+  padding: var(--ga-space-4) 0;
+  border-top: 1px solid var(--ga-color-hairline);
+  background: var(--ga-color-bg);
+}
+
+.ga-save-bar > p {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+@media (max-width: 48rem) {
+  .ga-setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ga-setting__fields {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: var(--ga-space-3);
   }
 }

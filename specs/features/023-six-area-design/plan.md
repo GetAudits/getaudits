@@ -39,6 +39,7 @@ Change the shared parts first, so every screen takes the new look at once: token
 | A6 | Kit `AuditStrip` takes `marks` and an optional current question. With the figure (`Score`) it replaces `Instrument` for one audit, and `ScoreBar` does for a score over many; `Instrument` is deleted when its last use goes | Decided |
 | A7 | Host size stays within 184 KB: folding, nesting and their saved choice leave as the rail and column come in, and the signed-in frame is its own chunk, fetched while the session loads | Decided |
 | A8 | Screenshots of the visual suite change with every group, so each pull request updates only the pages it changed, after a person has looked at them | Decided |
+| A9 | A workspace package, `web/packages/ui-parts`, holds the larger parts only some remotes use (charts, stepper, reorder list, column chooser, card). Those remotes bundle it; it holds no kit code, so the kit still comes only from the host | Decided |
 
 ## API
 

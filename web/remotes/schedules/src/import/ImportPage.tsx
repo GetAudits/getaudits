@@ -1,5 +1,5 @@
 import { useCan, useHost } from "@getaudits/host-contract";
-import { Button, EmptyState, ErrorPanel, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, PageHeader, SettingsSection, Spinner, Status, useToast } from "@getaudits/ui-kit";
 import { useId, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useFormsClient, usePlatformClient, useSchedulesClient, type SchedulesClient } from "../api/client";
@@ -110,22 +110,24 @@ export function ImportPage({ root }: { root: string }) {
       <PageHeader
         title="Import schedules"
         description="Fill in the template, one schedule per row, then choose the file. Separate several values in one cell with a semicolon."
-        actions={<Link to={root}>Back to schedules</Link>}
+        actions={
+          <a className="ga-button ga-button--secondary" href={TEMPLATE_HREF} download="schedules-template.csv">
+            Download template
+          </a>
+        }
       />
-      <p>
-        <a href={TEMPLATE_HREF} download="schedules-template.csv">
-          Download template
-        </a>
-      </p>
+      <SettingsSection title="Your file" help="A CSV file made from the template.">
       <div className="ga-schedules-import__file">
         <label htmlFor={inputId}>CSV file</label>
         <input id={inputId} type="file" accept=".csv,text/csv" onChange={choose} disabled={reading || importing} />
       </div>
+      </SettingsSection>
       {reading ? <Spinner label="Checking the file" /> : null}
       {fileError ? <ErrorPanel title="The file cannot be imported" message={fileError} /> : null}
       {importError ? <ErrorPanel title="Nothing was imported" message={importError} /> : null}
       {rows ? (
         <>
+        <SettingsSection title="Check" help="Nothing is imported until every row is ready.">
           {bad > 0 ? (
             <p className="ga-schedules-import__summary">
               {bad} of {rows.length} rows have problems. Fix the file and choose it again; nothing is imported until
@@ -135,7 +137,7 @@ export function ImportPage({ root }: { root: string }) {
             <p className="ga-schedules-import__summary">All {plural(rows.length, "row")} are ready to import.</p>
           )}
           <div className="ga-schedules-import__rows">
-            <table className="ga-schedules-wizard__counts">
+            <table className="ga-table">
               <caption>Rows in the file</caption>
               <thead>
                 <tr>
@@ -157,13 +159,16 @@ export function ImportPage({ root }: { root: string }) {
                     <td>{r.raw.checklist_names}</td>
                     <td>
                       {r.errors.length === 0 ? (
-                        <span className="ga-schedules-import__ok">Ready</span>
+                        <Status tone="ok">Ready</Status>
                       ) : (
+                        <>
+                        <Status tone="bad">Fix needed</Status>
                         <ul className="ga-schedules-import__errors">
                           {r.errors.map((e) => (
                             <li key={e}>{e}</li>
                           ))}
                         </ul>
+                        </>
                       )}
                     </td>
                   </tr>
@@ -171,10 +176,14 @@ export function ImportPage({ root }: { root: string }) {
               </tbody>
             </table>
           </div>
+        </SettingsSection>
           {ready ? (
-            <Button variant="primary" loading={importing} onClick={submit}>
-              Import {plural(rows.length, "schedule")}
-            </Button>
+            <div className="ga-save-bar">
+              <Button variant="primary" loading={importing} onClick={submit}>
+                Import {plural(rows.length, "schedule")}
+              </Button>
+              <Link className="ga-button ga-button--ghost" to={root}>Cancel</Link>
+            </div>
           ) : null}
         </>
       ) : null}

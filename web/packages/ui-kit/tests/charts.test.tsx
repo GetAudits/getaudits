@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { BarChart } from "../src";
+import { BarChart } from "@getaudits/ui-parts/charts";
 import { expectNoAxeViolations } from "./a11y";
 
 // 007 T16 (plan A17; BR-007-07, AC-007-11): every chart shows the same numbers as text.

@@ -1,0 +1,27 @@
+/* Cards: loaded by the modules that use them, not by the host (023). */
+.ga-card {
+  background: var(--ga-color-bg);
+  border: 1px solid var(--ga-color-hairline);
+  border-radius: var(--ga-radius-lg);
+  padding: var(--ga-space-5);
+}
+
+.ga-card__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1);
+  justify-content: space-between;
+}
+
+.ga-card__title {
+  margin: 0;
+  font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
+  font-size: var(--ga-font-size-lg);
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-card__head + * {
+  margin-top: var(--ga-space-3);
+}

@@ -83,7 +83,8 @@ test("a webhook refuses private addresses, shows its secret once, and pauses (FR
 
   const row = page.getByRole("table", { name: "Active webhooks" }).getByRole("row").filter({ hasText: HOOK });
   await expect(row).toContainText("Active", SLOW);
-  await row.getByRole("button", { name: `Change ${HOOK}` }).click();
+  await row.getByRole("button", { name: `Actions for ${HOOK}` }).click();
+  await page.getByRole("button", { name: `Change ${HOOK}` }).click();
   const change = page.getByRole("dialog", { name: `Change ${HOOK}` });
   await change.getByLabel(/^Active/).uncheck();
   await change.getByRole("button", { name: "Save" }).click();
@@ -93,12 +94,13 @@ test("a webhook refuses private addresses, shows its secret once, and pauses (FR
   // The webhook page: the secret is never shown again, only its last characters.
   await row.getByRole("link", { name: HOOK }).click();
   await expect(page.getByRole("heading", { name: HOOK })).toBeVisible(SLOW);
-  await expect(page.getByText(/Secret ending [0-9a-f]{4}/)).toBeVisible();
+  await expect(page.getByText(/^Ends in [0-9a-f]{4}$/)).toBeVisible();
   await expect(page.getByRole("table", { name: "Delivery log" })).toContainText("Nothing sent yet", SLOW);
   await page.getByRole("link", { name: "Back to webhooks" }).click();
 
-  await page.getByRole("table", { name: "Active webhooks" }).getByRole("button", { name: `Archive ${HOOK}` }).click();
+  await row.getByRole("button", { name: `Actions for ${HOOK}` }).click();
+  await page.getByRole("button", { name: `Archive ${HOOK}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
-  await page.getByRole("tab", { name: "Archived" }).click();
+  await page.getByRole("button", { name: "Archived", exact: true }).click();
   await expect(page.getByRole("table", { name: "Archived webhooks" }).getByRole("row").filter({ hasText: HOOK })).toBeVisible(SLOW);
 });

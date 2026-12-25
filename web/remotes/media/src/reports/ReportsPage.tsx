@@ -1,4 +1,4 @@
-import { Button, DataTable, ErrorPanel, PageHeader, useToast, type Column } from "@getaudits/ui-kit";
+import { Button, DataTable, EmptyState, ErrorPanel, PageHeader, Status, useToast, type Column } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useMediaClient } from "../api/client";
@@ -74,16 +74,21 @@ export function ReportsPage({ root }: { root: string }) {
 
   const columns: Column<ReportOut>[] = [
     { key: "title", header: "Title", render: (r) => r.title },
-    {
-      key: "status",
-      header: "Status",
-      render: (r) => (r.status === "failed" && r.error ? `${STATUS.failed}: ${r.error}` : STATUS[r.status]),
-    },
     { key: "items", header: "Items", align: "end", render: (r) => r.itemCount },
     { key: "pages", header: "Pages", align: "end", render: (r) => r.pages ?? "" },
     { key: "size", header: "Size", align: "end", render: (r) => (r.size === null ? "" : fileSize(r.size)) },
     { key: "asked", header: "Requested", render: (r) => inZone(r.createdAt, VIEWER_ZONE) },
     { key: "expires", header: "Kept until", render: (r) => inZone(r.expiresAt, VIEWER_ZONE) },
+    {
+      key: "status",
+      header: "Status",
+      render: (r) => (
+        <>
+          <Status tone={r.status === "failed" ? "bad" : r.status === "ready" ? "ok" : "wait"}>{STATUS[r.status]}</Status>
+          {r.status === "failed" && r.error ? <span className="ga-sub">{r.error}</span> : null}
+        </>
+      ),
+    },
   ];
 
   return (
@@ -91,7 +96,7 @@ export function ReportsPage({ root }: { root: string }) {
       <PageHeader
         title="Media reports"
         description="PDF reports of media you selected in the gallery. Each is kept for 30 days."
-        actions={<Link to={root}>Media gallery</Link>}
+        actions={<Link className="ga-button ga-button--primary" to={root}>Media gallery</Link>}
       />
       {error ? (
         <ErrorPanel title="Could not load media reports" message={error.message} code={error.code} onRetry={() => setAttempt((n) => n + 1)} />
@@ -117,9 +122,14 @@ export function ReportsPage({ root }: { root: string }) {
             ) : null
           }
           emptyState={
-            <p>
-              No media reports yet. Select items in the <Link to={root}>media gallery</Link> to make one.
-            </p>
+            <EmptyState
+              title="No media reports yet"
+              description={
+                <>
+                  Select items in the <Link to={root}>media gallery</Link> to make one.
+                </>
+              }
+            />
           }
         />
       )}

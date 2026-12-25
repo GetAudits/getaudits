@@ -170,17 +170,30 @@
 }
 
 .ga-forms-preview__section {
-  margin-bottom: var(--ga-space-4);
+  margin-bottom: var(--ga-space-6);
+}
+
+.ga-forms-preview__section > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ga-forms-preview__question {
-  margin-bottom: var(--ga-space-3);
+  padding-block: var(--ga-space-3);
+  border-bottom: 1px solid var(--ga-color-hairline);
 }
 
+/* The answers on one line under their question. */
 .ga-forms-preview__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1) var(--ga-space-4);
   margin: var(--ga-space-1) 0 0;
-  padding-left: var(--ga-space-4);
+  padding: 0;
+  list-style: none;
   color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
 }
 
 /* Builder (003 T13) */
@@ -607,36 +620,59 @@
   color: var(--ga-color-danger-text);
 }
 
-/* Get started (018 FR-018-12): three choice cards, then two quiet links. */
+/* Get started (018 FR-018-12, 023): three ways in as columns between two rules, each under a
+   strip that pictures it: full, empty, part done. */
 .ga-forms-choices {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--ga-space-4);
-  margin-bottom: var(--ga-space-4);
+  margin-bottom: var(--ga-space-8);
+  border-block: 1px solid var(--ga-color-border-strong);
 }
 
 .ga-forms-choice {
   display: grid;
+  align-content: start;
   gap: var(--ga-space-2);
-  padding: var(--ga-space-5, var(--ga-space-4));
-  border: 1px solid var(--ga-color-border);
-  border-radius: var(--ga-radius-lg);
-  background: var(--ga-color-surface-raised);
+  padding: var(--ga-space-6);
+  border: 0;
+  border-block-end: 1px solid var(--ga-color-hairline);
+  background: transparent;
   color: var(--ga-color-text);
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: border-color var(--ga-motion-fast) var(--ga-ease-out);
+  transition: background-color var(--ga-motion-fast) var(--ga-ease-out);
+}
+
+.ga-forms-choice:last-child {
+  border-block-end: 0;
+}
+
+.ga-forms-choice .ga-strip {
+  margin-bottom: var(--ga-space-2);
 }
 
 .ga-forms-choice:hover {
-  border-color: var(--ga-color-border-strong);
+  background: var(--ga-color-row-hover);
 }
 
 .ga-forms-choice[aria-pressed="true"] {
-  border-color: var(--ga-color-accent);
   background: var(--ga-color-selected-bg);
   color: var(--ga-color-selected-text);
+  box-shadow: inset 0 3px 0 var(--ga-color-accent);
+}
+
+@media (min-width: 48rem) {
+  .ga-forms-choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ga-forms-choice {
+    border-block-end: 0;
+  }
+
+  .ga-forms-choice + .ga-forms-choice {
+    border-inline-start: 1px solid var(--ga-color-hairline);
+  }
 }
 
 .ga-forms-choice__title {
@@ -649,17 +685,44 @@
 .ga-forms-choice__text {
   color: inherit;
   font-size: var(--ga-font-size-sm);
-  opacity: 0.85;
 }
 
-.ga-forms-choice-links {
+.ga-forms-more {
+  display: grid;
+  gap: var(--ga-space-8) var(--ga-space-12);
+  margin-top: var(--ga-space-12);
+  padding-top: var(--ga-space-6);
+  border-top: 1px solid var(--ga-color-border-strong);
+}
+
+@media (min-width: 64rem) {
+  .ga-forms-more {
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  }
+}
+
+.ga-forms-more h2 {
+  margin-top: 0;
+}
+
+.ga-forms-next {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.ga-forms-next li {
   display: flex;
-  gap: var(--ga-space-5, var(--ga-space-4));
-  margin: 0 0 var(--ga-space-6);
+  gap: var(--ga-space-4);
+  padding-block: var(--ga-space-3);
+  border-bottom: 1px solid var(--ga-color-hairline);
+  counter-increment: step;
 }
 
-.ga-forms-choice-links a[aria-current="page"] {
-  font-weight: 600;
+.ga-forms-next li::before {
+  content: counter(step);
+  font-weight: var(--ga-font-weight-strong);
 }
 
 /* Industry chips: one row that wraps on wide screens and scrolls sideways on a phone. */

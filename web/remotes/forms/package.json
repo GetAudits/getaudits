@@ -27,6 +27,7 @@
     "@getaudits/dev-host": "workspace:*",
     "@getaudits/host-contract": "workspace:*",
     "@getaudits/ui-kit": "workspace:*",
+    "@getaudits/ui-parts": "workspace:*",
     "@hey-api/openapi-ts": "0.99.0",
     "@module-federation/vite": "1.26.1",
     "@testing-library/dom": "10.4.2",

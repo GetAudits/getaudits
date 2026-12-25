@@ -1,4 +1,4 @@
-import { Button, ErrorPanel, FormErrors, PageHeader, Spinner, TextArea, useToast, type FormError } from "@getaudits/ui-kit";
+import { Button, ErrorPanel, FormErrors, PageHeader, Spinner, Status, TextArea, useToast, type FormError } from "@getaudits/ui-kit";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useWorkflowsClient } from "../api/client";
@@ -141,19 +141,21 @@ export function ApprovalPage({ root, approvalId }: ApprovalPageProps) {
     <section className="ga-workflows ga-workflows-approval">
       <PageHeader
         title={`${kind} ${approval.reference}`.trim()}
-        description={`${approval.workflowName}: ${STATUS_LABEL[approval.status] ?? approval.status}`}
+        description={`${approval.workflowName}, submitted by ${approval.submittedByName ?? "an unknown person"}.`}
         actions={
           <>
-            <Link to={recordHref(approval.kind, approval.recordId)}>Open the {kind.toLowerCase()}</Link>
+            <Link className="ga-button ga-button--secondary" to={recordHref(approval.kind, approval.recordId)}>Open the {kind.toLowerCase()}</Link>
             <Link to={`${root}approvals`}>Back to pending approvals</Link>
           </>
         }
       />
+      <div className="ga-workflows-split">
+      <div>
       <dl className="ga-workflows-facts">
         <dt>Status</dt>
         <dd>
-          {STATUS_LABEL[approval.status] ?? approval.status}
-          {pending && approval.overdue ? <span className="ga-workflows-badge ga-workflows-badge--late"> Overdue</span> : null}
+          <Status tone={pending ? "wait" : approval.status === "approved" ? "ok" : approval.status === "rejected" ? "bad" : "quiet"}>{STATUS_LABEL[approval.status] ?? approval.status}</Status>{" "}
+          {pending && approval.overdue ? <Status tone="bad">Overdue</Status> : null}
         </dd>
         <dt>Level</dt>
         <dd>
@@ -184,6 +186,10 @@ export function ApprovalPage({ root, approvalId }: ApprovalPageProps) {
         ) : null}
       </dl>
 
+      {approval.canDecide ? <Decide approval={approval} onDone={() => setAttempt((n) => n + 1)} /> : null}
+      {pending && !approval.canDecide && approval.youApprove ? <p>You have approved this level. It moves on when the other approvers approve.</p> : null}
+      </div>
+      <aside aria-label="Levels and history">
       <h2 id="chain-heading">Approval levels</h2>
       {picksError ? <PicksProblem error={picksError} onRetry={retryPicks} /> : null}
       <ol className="ga-workflows-chain" aria-labelledby="chain-heading">
@@ -199,39 +205,21 @@ export function ApprovalPage({ root, approvalId }: ApprovalPageProps) {
       {approval.steps.length === 0 ? (
         <p>No decisions yet.</p>
       ) : (
-        <div className="ga-data-table__scroll">
-          <table className="ga-data-table">
-            <caption className="ga-visually-hidden">Approval history</caption>
-            <thead>
-              <tr>
-                <th scope="col">Level</th>
-                <th scope="col">Approver</th>
-                <th scope="col">Decision</th>
-                <th scope="col">Comment</th>
-                <th scope="col">When</th>
-                <th scope="col">Signature</th>
-              </tr>
-            </thead>
-            <tbody>
-              {approval.steps.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.level}</td>
-                  <td>{s.approverName ?? "No approver"}</td>
-                  <td>{DECISION_LABEL[s.decision] ?? s.decision}</td>
-                  <td>{s.comment ?? ""}</td>
-                  <td>
-                    <When value={s.decidedAt} />
-                  </td>
-                  <td>{s.signatureUrl ? <img className="ga-workflows-signature" src={s.signatureUrl} alt={`Signature of ${s.approverName ?? "the approver"}`} /> : "None"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="ga-workflows-history" aria-label="Approval history">
+          {approval.steps.map((s) => (
+            <li key={s.id}>
+              <strong>{DECISION_LABEL[s.decision] ?? s.decision}</strong> at level {s.level} by {s.approverName ?? "no approver"}
+              <span className="ga-sub">
+                <When value={s.decidedAt} />
+              </span>
+              {s.comment ? <p>{s.comment}</p> : null}
+              {s.signatureUrl ? <img className="ga-workflows-signature" src={s.signatureUrl} alt={`Signature of ${s.approverName ?? "the approver"}`} /> : null}
+            </li>
+          ))}
+        </ul>
       )}
-
-      {approval.canDecide ? <Decide approval={approval} onDone={() => setAttempt((n) => n + 1)} /> : null}
-      {pending && !approval.canDecide && approval.youApprove ? <p>You have approved this level. It moves on when the other approvers approve.</p> : null}
+      </aside>
+      </div>
     </section>
   );
 }

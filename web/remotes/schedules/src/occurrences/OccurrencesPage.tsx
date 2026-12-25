@@ -1,5 +1,4 @@
 import {
-  ColumnChooser,
   DataTable,
   EmptyState,
   ErrorPanel,
@@ -12,10 +11,12 @@ import {
   SearchBox,
   SelectField,
   Spinner,
+  Switch,
   TextField,
   type Column,
   type TableQuery,
 } from "@getaudits/ui-kit";
+import { ColumnChooser } from "@getaudits/ui-parts/columns";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSchedulesClient } from "../api/client";
 import { isAbort } from "../api/errors";
@@ -99,17 +100,19 @@ export type OccurrencesPageProps = {
 };
 
 const VIEWS = [
-  { key: "list", label: "List" },
-  { key: "calendar", label: "Calendar" },
-  { key: "summary", label: "Summary" },
-] as const;
+  { value: "list", label: "List" },
+  { value: "calendar", label: "Calendar" },
+  { value: "summary", label: "Summary" },
+] satisfies { value: "list" | "calendar" | "summary"; label: string }[];
 
 const CalendarView = lazy(() => import("../calendar/CalendarView").then((m) => ({ default: m.CalendarView })));
 const SummaryView = lazy(() => import("../summary/SummaryView").then((m) => ({ default: m.SummaryView })));
 
 /** The schedule occurrence list with status tabs, filters and columns (FR-004-19 to 21, 25). */
+const withCount = (label: string, count: number | undefined) => (count === undefined ? label : `${label} (${count})`);
+
 export function OccurrencesPage({ actions, rowActions, onOpenItem, version = 0 }: OccurrencesPageProps) {
-  const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("list");
+  const [view, setView] = useState<(typeof VIEWS)[number]["value"]>("list");
   const client = useSchedulesClient();
   const departments = useDepartments();
   const initial = useMemo(() => initialQuery(), []);
@@ -150,19 +153,6 @@ export function OccurrencesPage({ actions, rowActions, onOpenItem, version = 0 }
   };
   const counts = page?.counts;
   const all = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : undefined;
-  const tab = (key: Status | "", label: string, count: number | undefined) => (
-    <button
-      key={key || "all"}
-      type="button"
-      className="ga-schedules-tabs__tab"
-      aria-pressed={query.status === key}
-      onClick={() => set({ status: key })}
-    >
-      {label}
-      {count === undefined ? "" : ` (${count})`}
-    </button>
-  );
-
   const moreCount = [
     query.startFrom || query.startTo,
     query.title,
@@ -292,24 +282,18 @@ export function OccurrencesPage({ actions, rowActions, onOpenItem, version = 0 }
 
   return (
     <>
-      <PageHeader title="Schedules" actions={actions} />
-      <div role="group" aria-label="View" className="ga-schedules-tabs">
-        {VIEWS.map((v) => (
-          <button key={v.key} type="button" className="ga-schedules-tabs__tab" aria-pressed={view === v.key} onClick={() => setView(v.key)}>
-            {v.label}
-          </button>
-        ))}
+      <PageHeader title="Schedules" description="Every scheduled audit you can see." actions={actions} />
+      <div className="ga-schedules-views">
+        <Switch label="View" options={VIEWS} value={view} onChange={setView} />
+        {view !== "summary" ? (
+          <Switch<Status | "">
+            label="Status"
+            options={[{ value: "", label: withCount("All", all) }, ...STATUSES.map((s) => ({ value: s.key, label: withCount(s.label, counts?.[s.key]) }))]}
+            value={query.status}
+            onChange={(status) => set({ status })}
+          />
+        ) : null}
       </div>
-      {view !== "summary" ? (
-        <div role="group" aria-label="Status" className="ga-schedules-tabs">
-          {tab("", "All", all)}
-          {STATUSES.map((s) => tab(s.key, s.label, counts?.[s.key]))}
-        </div>
-      ) : null}
-      <p className="ga-schedules-about" id="about-due-soon">
-        About due soon: an occurrence is due soon from its due soon lead time before it starts until its window
-        (and any late start period) ends. After that it is missed unless someone started it.
-      </p>
       {view === "calendar" ? (
         <Suspense fallback={<Spinner label="Loading" />}>
           {filterBar}
@@ -345,6 +329,15 @@ export function OccurrencesPage({ actions, rowActions, onOpenItem, version = 0 }
           }
           filters={filterBar}
         />
+      )}
+      {view === "summary" ? null : (
+        <details className="ga-schedules-about">
+          <summary>About due soon</summary>
+          <p>
+            An occurrence is due soon from its due soon lead time before it starts until its window (and any late start
+            period) ends. After that it is missed unless someone started it.
+          </p>
+        </details>
       )}
     </>
   );

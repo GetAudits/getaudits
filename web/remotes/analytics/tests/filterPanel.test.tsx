@@ -156,13 +156,13 @@ describe("filter panel", () => {
 
   it("keeps focus inside Customise when a panel is hidden or shown", async () => {
     const { user } = setup("/analytics/");
-    await screen.findByRole("heading", { level: 2, name: "Top failures" });
+    await screen.findByRole("heading", { level: 2, name: "Most failed questions" });
     await user.click(screen.getByRole("button", { name: "Customise" }));
     const dialog = await screen.findByRole("dialog", { name: "Customise home" });
-    await user.click(within(dialog).getByRole("button", { name: "Hide Start audit" }));
+    await user.click(within(dialog).getByRole("button", { name: "Hide Start audit button" }));
     expect(dialog.contains(document.activeElement)).toBe(true);
-    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Show Start audit" }));
-    await user.click(within(dialog).getByRole("button", { name: "Show Start audit" }));
-    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Hide Start audit" }));
+    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Show Start audit button" }));
+    await user.click(within(dialog).getByRole("button", { name: "Show Start audit button" }));
+    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Hide Start audit button" }));
   });
 });

@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, EmptyState, ErrorPanel, SelectField, Spinner } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, Spinner, Switch } from "@getaudits/ui-kit";
 import { useSearchParams } from "react-router";
 import { analyticsFetch } from "../api/client";
 import type { Count, IncidentSummaryOut } from "../api/generated/analytics/types.gen";
@@ -13,7 +13,21 @@ import { INCIDENT_STATUSES, STATUS_LABELS } from "./IncidentsPage";
 const GROUPS = ["company", "locationTag"] as const;
 const GROUP_LABELS: Record<(typeof GROUPS)[number], string> = { company: "Company", locationTag: "Location tag" };
 
-const listOf = (counts: Count[]) => (counts.length ? counts.map((c) => `${c.label ?? "Not set"}: ${c.count}`).join(", ") : "None");
+/** Each name with its count, most first, as a quiet list in the cell. */
+function Counts({ counts }: { counts: Count[] }) {
+  if (!counts.length) return <>None</>;
+  return (
+    <ul className="an-counts">
+      {[...counts]
+        .sort((a, b) => b.count - a.count)
+        .map((c) => (
+          <li key={c.id ?? "none"}>
+            {c.label ?? "Not set"} <strong>{c.count}</strong>
+          </li>
+        ))}
+    </ul>
+  );
+}
 
 /** Incident counts grouped by company or location tag, with Reset (FR-007-20). */
 export function IncidentSummaryPage() {
@@ -42,18 +56,8 @@ export function IncidentSummaryPage() {
   return (
     <AnalyticsPage title="Incident summary" description="Incident counts by company or location tag.">
       <div className="an-toolbar">
-        <SelectField
-          label="Group by"
-          value={groupBy}
-          options={GROUPS.map((g) => ({ value: g, label: GROUP_LABELS[g] }))}
-          onChange={(e) => setGroupBy(e.target.value as (typeof GROUPS)[number])}
-        />
-        <SelectField
-          label="Status"
-          value={status}
-          options={INCIDENT_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] ?? s }))}
-          onChange={(e) => setStatus(e.target.value as (typeof INCIDENT_STATUSES)[number])}
-        />
+        <Switch label="Group by" options={GROUPS.map((g) => ({ value: g, label: `By ${GROUP_LABELS[g].toLowerCase()}` }))} value={groupBy} onChange={setGroupBy} />
+        <Switch label="Status" options={INCIDENT_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] ?? s }))} value={status} onChange={setStatus} />
         <MultiPick label="Reporter" choices={options.data?.auditors ?? []} chosen={reporters} onChange={setReporters} />
         <Button variant="ghost" onClick={resetPage}>
           Reset summary
@@ -82,8 +86,8 @@ export function IncidentSummaryPage() {
                 <tr key={g.id ?? "none"}>
                   <th scope="row">{g.name ?? (shownGroup === "locationTag" ? "No tag" : "Unnamed")}</th>
                   <td className="an-num">{g.total}</td>
-                  <td>{listOf(g.byCategory)}</td>
-                  <td>{listOf(g.bySeverity)}</td>
+                  <td><Counts counts={g.byCategory} /></td>
+                  <td><Counts counts={g.bySeverity} /></td>
                 </tr>
               ))}
             </tbody>

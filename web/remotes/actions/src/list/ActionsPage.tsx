@@ -1,5 +1,6 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, Checkbox, ColumnChooser, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, formatDate, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { Button, Checkbox, DataTable, EmptyState, ErrorPanel, FilterBar, FilterSelect, FilterButton, formatDate, PageHeader, rangeLabel, SearchBox, SelectField, TextField, useToast, type Column, type TableQuery } from "@getaudits/ui-kit";
+import { ColumnChooser } from "@getaudits/ui-parts/columns";
 import { timeText } from "../shared/timeText";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";

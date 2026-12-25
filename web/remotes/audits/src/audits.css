@@ -25,60 +25,94 @@
   color: var(--ga-color-text-muted);
 }
 
-.ga-audits-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ga-space-4);
-  margin-bottom: var(--ga-space-3);
-  border-bottom: 1px solid var(--ga-color-border);
-}
-
-.ga-audits-tabs__tab {
-  padding: var(--ga-space-2) 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--ga-color-link);
-  font: inherit;
-  cursor: pointer;
-}
-
-.ga-audits-tabs__tab[aria-pressed="true"] {
-  border-bottom-color: var(--ga-color-primary);
-  color: var(--ga-color-text);
-  font-weight: 600;
-}
-
-.ga-audits-tabs__tab:focus-visible {
-  outline: 2px solid var(--ga-color-focus);
-  outline-offset: 2px;
-}
-
+/* Starting an audit (023): where and which checklist at the left, the setup in a panel beside it. */
 .ga-audits-start {
   display: grid;
   gap: var(--ga-space-4);
-  max-width: 48rem;
+  margin-top: var(--ga-space-5);
+}
+
+.ga-audits-start--sections {
+  gap: 0;
+}
+
+.ga-audits-start__main {
+  display: grid;
+  gap: var(--ga-space-4);
+  align-content: start;
+}
+
+.ga-audits-start__aside {
+  display: grid;
+  gap: var(--ga-space-4);
+  align-content: start;
+  padding: var(--ga-space-5);
+  border-radius: var(--ga-radius-lg);
+  background: var(--ga-color-surface);
+}
+
+@media (min-width: 64rem) {
+  .ga-audits-start--split {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    column-gap: var(--ga-space-8);
+    align-items: start;
+  }
+
+  .ga-audits-start--split > :not(.ga-audits-start__main, .ga-audits-start__aside) {
+    grid-column: 1 / -1;
+  }
 }
 
 .ga-audits-start__checklists,
 .ga-audits-setup,
 .ga-audits-setup__group {
   display: grid;
-  gap: var(--ga-space-2);
+  gap: var(--ga-space-3);
+  min-width: 0;
   margin: 0;
-  padding: var(--ga-space-3);
-  border: 1px solid var(--ga-color-border);
+  padding: 0;
+  border: 0;
+}
+
+.ga-audits-start__checklists legend,
+.ga-audits-setup legend {
+  margin-bottom: var(--ga-space-2);
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-audits-start__group {
+  display: grid;
+  gap: var(--ga-space-2);
 }
 
 .ga-audits-start__group-name {
-  margin: var(--ga-space-2) 0 var(--ga-space-1);
+  margin: var(--ga-space-2) 0 0;
+  color: var(--ga-color-text-muted);
   font-size: var(--ga-font-size-sm);
+  font-weight: 400;
 }
 
 .ga-audits-start__option {
   display: flex;
   gap: var(--ga-space-2);
   align-items: center;
+  min-height: 2.75rem;
+  padding: var(--ga-space-2) var(--ga-space-4);
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+  cursor: pointer;
+}
+
+.ga-audits-start__option:has(input:checked) {
+  border-color: var(--ga-color-accent);
+  background: var(--ga-color-selected-bg);
+}
+
+.ga-audits-start__order {
+  display: grid;
+  gap: var(--ga-space-3);
+  margin: 0;
+  padding-inline-start: var(--ga-space-5);
 }
 
 .ga-audits-start__version,

@@ -79,8 +79,8 @@ describe("Permission set data access (FR-002-25)", () => {
   it("chooses specific locations and hierarchy nodes", async () => {
     const { platform, user } = setup([makePolicy(1)]);
     await screen.findByRole("table", { name: "Permission sets" });
-    await user.click(screen.getByRole("button", { name: "New permission set" }));
-    const dialog = await screen.findByRole("dialog", { name: "New permission set" });
+    await user.click(screen.getByRole("button", { name: "Add permission set" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add permission set" });
     await user.type(within(dialog).getByLabelText(/Name/), "Harbour team");
     await user.click(within(dialog).getByRole("button", { name: "Next" }));
     await within(dialog).findByLabelText("Companies level");
@@ -104,8 +104,8 @@ describe("Permission set data access (FR-002-25)", () => {
   it("limits checklists by specific checklist, department and tag (FR-002-25, plan A18)", async () => {
     const { platform, user } = setup([makePolicy(1)]);
     await screen.findByRole("table", { name: "Permission sets" });
-    await user.click(screen.getByRole("button", { name: "New permission set" }));
-    const dialog = await screen.findByRole("dialog", { name: "New permission set" });
+    await user.click(screen.getByRole("button", { name: "Add permission set" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add permission set" });
     await user.type(within(dialog).getByLabelText(/Name/), "Bakery checklists");
     await user.click(within(dialog).getByRole("button", { name: "Next" }));
     await within(dialog).findByLabelText("Companies level");
@@ -131,8 +131,8 @@ describe("Permission set data access (FR-002-25)", () => {
 
   it("shows the names of locations a set already holds", async () => {
     const { user } = setup([makePolicy(3, { name: "Bakery only", locationIds: [hex(301)] })]);
-    const table = await screen.findByRole("table", { name: "Permission sets" });
-    await user.click(within(table).getByRole("button", { name: "Edit Bakery only" }));
+    await user.click(await screen.findByRole("button", { name: "Actions for Bakery only" }));
+    await user.click(screen.getByRole("button", { name: "Edit Bakery only" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Bakery only" });
     await user.click(within(dialog).getByRole("button", { name: "Next" }));
     await within(dialog).findByLabelText("Companies level");
@@ -148,8 +148,8 @@ describe("Sets above the caller's access (FR-002-28)", () => {
       [makePolicy(4, { name: "Powerful", levels: { "feat:companies": "read", "feat:users": "edit" } })],
       { ...REQUIRED_FEATURES, "feat:users": ["user:portal:view"] },
     );
-    const table = await screen.findByRole("table", { name: "Permission sets" });
-    await user.click(within(table).getByRole("button", { name: "Edit Powerful" }));
+    await user.click(await screen.findByRole("button", { name: "Actions for Powerful" }));
+    await user.click(screen.getByRole("button", { name: "Edit Powerful" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Powerful" });
     expect((await within(dialog).findByRole("note")).textContent).toMatch(/grants more than you hold for Users/);
     await user.click(within(dialog).getByRole("button", { name: "Next" }));

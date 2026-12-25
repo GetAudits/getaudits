@@ -1,13 +1,14 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   EmptyState,
   ErrorPanel,
   FilterBar,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -37,7 +38,7 @@ const COLUMNS: Column<GroupAuditOut>[] = [
     render: (p) => p.checklists.map((c) => (c.available ? c.name : `${c.name} (not available)`)).join(", "),
   },
   { key: "locations", header: "Locations", render: (p) => locationsText(p.locationIds) },
-  { key: "status", header: "Status", render: (p) => (p.archived ? "Archived" : "Active") },
+  { key: "status", header: "Status", render: (p) => <RecordStatus archived={p.archived} /> },
 ];
 
 type Editing = { group?: GroupAuditOut } | null;
@@ -74,10 +75,11 @@ export function GroupAuditsPage() {
     <>
       <PageHeader
         title="Group audits"
+        description="Checklists done together in one visit, with one combined report."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({})}>
-              New group audit
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({})}>
+              Add group audit
             </Button>
           ) : undefined
         }
@@ -98,6 +100,8 @@ export function GroupAuditsPage() {
           emptyState={<EmptyState title="No group audits found" description="Change the filters or add a group audit." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "group audit" : "group audits"}`}
               activeCount={activeFilters}
               onClear={() => {
                 setFilterKey((k) => k + 1);
@@ -107,7 +111,7 @@ export function GroupAuditsPage() {
                 <SearchBox key={`search-${filterKey}`} label="Search group audits" onSearch={(search) => filter({ search })} />
               }
             >
-              <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
             </FilterBar>
           }
           rowActions={(p) => (

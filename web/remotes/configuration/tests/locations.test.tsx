@@ -43,8 +43,8 @@ function lastList(platform: FakePlatform) {
 
 async function openCreate(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByText("Location 01");
-  await user.click(screen.getByRole("button", { name: "New location" }));
-  return screen.getByRole("dialog", { name: "New location" });
+  await user.click(screen.getByRole("button", { name: "Add location" }));
+  return screen.getByRole("dialog", { name: "Add location" });
 }
 
 function field(dialog: HTMLElement, name: RegExp) {
@@ -89,6 +89,7 @@ describe("Locations list", () => {
     await screen.findByText("Location 01");
     await user.click(screen.getByRole("button", { name: "Next" }));
     await waitFor(() => expect(lastList(platform).get("page")).toBe("2"));
+    await user.click(screen.getByRole("button", { name: "More filters" }));
     await user.type(screen.getByRole("searchbox", { name: "Tag" }), "kitchen{Enter}");
     await waitFor(() => expect(lastList(platform).getAll("tags")).toEqual(["kitchen"]));
     expect(lastList(platform).get("page")).toBe("1");
@@ -102,7 +103,7 @@ describe("Locations list", () => {
   it("show archived asks for status 2", async () => {
     const { platform, user } = setup();
     await screen.findByText("Location 01");
-    await user.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    await user.click(screen.getByRole("button", { name: "Archived" }));
     await waitFor(() => expect(lastList(platform).get("status")).toBe("2"));
     expect(await screen.findByText("No locations found")).toBeTruthy();
   });
@@ -123,9 +124,10 @@ describe("Locations list", () => {
   it("view only: no create, edit or archive buttons", async () => {
     setup({ actions: [ACTIONS.location.view] });
     await screen.findByText("Location 01");
-    expect(screen.queryByRole("button", { name: "New location" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add location" })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Edit / })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Archive / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Actions for / })).toBeNull();
   });
 
   it("has no accessibility violations", async () => {
@@ -259,6 +261,7 @@ describe("Location form", () => {
     });
     const { user } = setup({ platform });
     await screen.findByText("Location 01");
+    await user.click(await screen.findByRole("button", { name: "Actions for Location 01" }));
     await user.click(screen.getByRole("button", { name: "Edit Location 01" }));
     const dialog = screen.getByRole("dialog", { name: "Edit location" });
     expect(field(dialog, /^Name/).value).toBe("Location 01");
@@ -286,6 +289,7 @@ describe("Location form", () => {
   it("archives after confirming", async () => {
     const { platform, user } = setup();
     await screen.findByText("Location 01");
+    await user.click(await screen.findByRole("button", { name: "Actions for Location 01" }));
     await user.click(screen.getByRole("button", { name: "Archive Location 01" }));
     await user.click(within(screen.getByRole("dialog", { name: "Archive location?" })).getByRole("button", { name: "Archive" }));
     await waitFor(() => expect(screen.queryByText("Location 01")).toBeNull());

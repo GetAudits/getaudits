@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, Checkbox, FormErrors, SelectField, useToast } from "@getaudits/ui-kit";
+import { Button, Checkbox, FormErrors, SelectField, SettingsSection, useToast } from "@getaudits/ui-kit";
 import { useState, type FormEvent } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
@@ -62,15 +62,22 @@ export function SignInSettings({
           ...(noMethod ? [{ message: "Keep at least one sign-in method on." }] : []),
         ]}
       />
-      <fieldset className="ga-fieldset" disabled={!owner || busy}>
-        <legend>Sign-in</legend>
-        {address ? (
-          <p className="ga-hint">
-            {"Your organisation's sign-in address is "}
-            <code>{address}</code>
-            {". It shows only the methods turned on here."}
-          </p>
-        ) : null}
+      <SettingsSection
+        title="Sign-in"
+        disabled={!owner || busy}
+        help={
+          <>
+            {address ? (
+              <p>
+                {"Your organisation's sign-in address is "}
+                <code>{address}</code>
+                {". It shows only the methods turned on here."}
+              </p>
+            ) : null}
+            <p>{`Passwords need at least ${saved.minPasswordLength ?? 10} characters, the same rule for every organisation.`}</p>
+          </>
+        }
+      >
         <Checkbox
           label="Email and password"
           checked={draft.passwordSignIn}
@@ -97,10 +104,9 @@ export function SignInSettings({
             set({ passwordExpiryDays: Number(e.target.value) as SignInIn["passwordExpiryDays"] })
           }
         />
-        <p className="ga-hint">{`Passwords need at least ${saved.minPasswordLength ?? 10} characters, the same rule for every organisation.`}</p>
-      </fieldset>
+      </SettingsSection>
       {owner ? (
-        <div className="ga-actions">
+        <div className="ga-save-bar">
           <Button type="submit" loading={busy} disabled={!changed || noMethod}>
             Save sign-in settings
           </Button>

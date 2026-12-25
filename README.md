@@ -30,6 +30,7 @@ getaudits/ (this repository)
     host/                 shell app
     remotes/<module>/     one per module
     packages/ui-kit/      shared UI kit
+    packages/ui-parts/    charts, stepper and other larger parts, bundled by the remotes that use them
   services/<module>/      Python microservices, created per feature
   deploy/terraform/       AWS infrastructure as code (Terraform)
   deploy/lambdas/         Cognito trigger code

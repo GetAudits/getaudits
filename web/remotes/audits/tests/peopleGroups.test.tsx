@@ -127,7 +127,7 @@ describe("start a group audit (FR-009-28)", () => {
     await user.selectOptions(await screen.findByRole("combobox", { name: /Location/ }), "London site (LON-1)");
     expect((screen.getByLabelText(/^Date/) as HTMLInputElement).value).toBe(todayIn("Europe/London"));
     await user.selectOptions(await screen.findByRole("combobox", { name: /Group audit/ }), "Morning round");
-    const order = screen.getByRole("region", { name: "Checklists in this group" });
+    const order = screen.getByRole("group", { name: "Checklists in this group" });
     expect(within(order).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Fire Safety", "Food Hygiene"]);
     const person = await screen.findByRole("combobox", { name: /Person seen/ });
     const manager = await screen.findByRole("textbox", { name: /Site manager/ });

@@ -71,8 +71,8 @@ describe("Media gallery (FR-009-10, FR-009-11)", () => {
     await user.click(screen.getByLabelText("Failed questions only"));
     await waitFor(() => expect(lastList(fake.calls).get("failedOnly")).toBe("true"));
     // Department and tag names come from the platform.
-    expect(within(screen.getByLabelText("Department")).getByRole("option", { name: "Kitchen" })).toBeTruthy();
-    expect(within(screen.getByLabelText("Question tag")).getByRole("option", { name: "Fire" })).toBeTruthy();
+    expect(within(screen.getByLabelText("Department")).getByText("Kitchen")).toBeTruthy();
+    expect(within(screen.getByLabelText("Question tag")).getByText("Fire")).toBeTruthy();
     expect(await screen.findAllByRole("listitem")).toHaveLength(2);
   });
 
@@ -87,7 +87,7 @@ describe("Media gallery (FR-009-10, FR-009-11)", () => {
   it("shows a list with a column per fact and says when nothing matches", async () => {
     const { user } = setup(<App />, { items: [] });
     expect(await screen.findByText("No media found")).toBeTruthy();
-    await user.selectOptions(screen.getByLabelText("View"), "list");
+    await user.click(screen.getByRole("button", { name: "List" }));
     expect(await screen.findByText("No media matches these filters.")).toBeTruthy();
     expect(screen.queryByLabelText("Thumbnail size")).toBeNull();
   });
@@ -180,10 +180,11 @@ describe("Media reports (FR-009-12)", () => {
       reports: [report(1), report(2, { status: "expired" }), report(3, { status: "failed", error: "A photo could not be read", pages: null, size: null })],
     });
     const table = await screen.findByRole("table", { name: "Media reports" });
+    await within(table).findByRole("row", { name: /Ready/ });
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows[0]!.textContent).toContain("Ready");
     expect(rows[1]!.textContent).toContain("Expired");
-    expect(rows[2]!.textContent).toContain("Failed: A photo could not be read");
+    expect(rows[2]!.textContent).toContain("FailedA photo could not be read");
     expect(within(rows[1]!).queryByRole("button")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Download Report 1" }));
     await waitFor(() => expect(openFile).toHaveBeenCalledWith(`https://files.test/${hex(301)}.pdf`));

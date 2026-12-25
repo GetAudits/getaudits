@@ -101,10 +101,9 @@ describe("analytics pages", () => {
     const total = await screen.findByRole("rowheader", { name: "Total" });
     expect(within(total.closest("tr") as HTMLElement).getByText("5")).toBeTruthy();
     await expectNoAxeViolations(view.container);
-    await user.selectOptions(screen.getByLabelText("Group by"), "checklist");
+    await user.click(screen.getByRole("button", { name: "By checklist" }));
     await waitFor(() => expect(where()).toBe("/analytics/summary?groupBy=checklist"));
     await waitFor(() => expect(last(fake, "/api/analytics/summary")?.query.get("groupBy")).toBe("checklist"));
-    await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(screen.getByRole("button", { name: "Export CSV" }));
     await waitFor(() => expect(click).toHaveBeenCalled());
     expect(last(fake, "/api/analytics/summary/csv")?.query.get("groupBy")).toBe("checklist");
@@ -116,13 +115,21 @@ describe("analytics pages", () => {
 
   it("draws trends as a chart and lists them as a table, by month or week (FR-007-12)", async () => {
     const { view, user, fake } = setup("/analytics/trends");
+    const figure = await screen.findByRole("figure", { name: "Share of answers" });
+    // Yes 5 of 7 and 7 of 8 answers; the headline figure covers both months.
+    const table1 = screen.getByRole("table", { name: "Share of answers" });
+    expect(within(table1).getAllByRole("row")[1]?.textContent).toBe("Dec 202671.4%28.6%");
+    expect(figure.querySelectorAll("path.ga-line").length).toBeGreaterThan(0);
+    expect(within(screen.getByRole("group", { name: "Yes" })).getByText("80%")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Count" }));
     expect(await screen.findByRole("figure", { name: "Times picked" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Share" }));
     await expectNoAxeViolations(view.container);
     await user.click(within(screen.getByRole("tablist", { name: "View" })).getByRole("tab", { name: "Table" }));
     await waitFor(() => expect(where()).toBe("/analytics/trends?view=table"));
     const table = await screen.findByRole("table", { name: /Times each choice was picked per month/ });
     expect(within(table).getAllByRole("row")).toHaveLength(5);
-    await user.selectOptions(screen.getByLabelText("Interval"), "week");
+    await user.click(screen.getByRole("button", { name: "By week" }));
     await waitFor(() => expect(last(fake, "/api/analytics/trends")?.query.get("interval")).toBe("week"));
     await user.selectOptions(screen.getByLabelText("Choice pattern"), "failed");
     await user.type(screen.getByLabelText("Choice text"), "No");

@@ -7,8 +7,10 @@ import {
   ErrorPanel,
   PageHeader,
   Spinner,
+  Status,
   useToast,
   type Column,
+  type StatusTone,
   type TableQuery,
 } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useState } from "react";
@@ -74,6 +76,11 @@ function useSendTest() {
   return { busy, test };
 }
 
+function webhookTone(w: WebhookOut): StatusTone {
+  if (w.status === "archived") return "quiet";
+  return w.status === "active" ? "ok" : "wait";
+}
+
 /** Webhooks: active and archived, add, change, pause, Send test (FR-009-31). */
 export function WebhooksPage({ root }: { root: string }) {
   const client = useNotificationsClient();
@@ -87,10 +94,17 @@ export function WebhooksPage({ root }: { root: string }) {
   const labels = new Map((events ?? []).map((e) => [e.kind, e.label]));
 
   const columns: Column<WebhookRow>[] = [
-    { key: "name", header: "Name", render: (w) => <Link to={`${root}webhooks/${w.id}`}>{w.name}</Link> },
-    { key: "url", header: "Address", render: (w) => <span className="ga-webhook-url">{w.url}</span> },
+    {
+      key: "name",
+      header: "Name",
+      render: (w) => (
+        <>
+          <Link to={`${root}webhooks/${w.id}`}>{w.name}</Link>
+          <span className="ga-sub ga-webhook-url">{w.url}</span>
+        </>
+      ),
+    },
     { key: "events", header: "Events", render: (w) => w.events.map((e) => labels.get(e) ?? e).join(", ") },
-    { key: "status", header: "Status", render: (w) => statusText(w) },
     {
       key: "last",
       header: "Last try",
@@ -103,15 +117,16 @@ export function WebhooksPage({ root }: { root: string }) {
           "None yet"
         ),
     },
+    { key: "status", header: "Status", render: (w) => <Status tone={webhookTone(w)}>{statusText(w)}</Status> },
   ];
 
   return (
     <>
       <ArchivableList
         title="Webhooks"
+        description="Tell another system the moment something happens."
         noun="webhooks"
         addLabel="Add webhook"
-        idPrefix="webhooks"
         actions={SETTINGS}
         load={load}
         columns={columns}
@@ -207,7 +222,7 @@ export function WebhookLogPage({ root }: { root: string }) {
   const columns: Column<AttemptOut>[] = [
     { key: "at", header: "Time", render: (a) => <When value={a.at} /> },
     { key: "event", header: "Event", render: (a) => (a.test ? `${a.eventKind} (test)` : a.eventKind) },
-    { key: "result", header: "Result", render: (a) => attemptText(a) },
+    { key: "result", header: "Result", render: (a) => <Status tone={a.ok ? "ok" : "bad"}>{attemptText(a)}</Status> },
     { key: "duration", header: "Duration", render: (a) => `${a.durationMs} ms` },
     { key: "attempt", header: "Try", render: (a) => String(a.attempt) },
     { key: "state", header: "Delivery", render: (a) => STATE_TEXT[a.deliveryState] },
@@ -219,7 +234,7 @@ export function WebhookLogPage({ root }: { root: string }) {
       <p>{back}</p>
       <PageHeader
         title={webhook.name}
-        description={`${statusText(webhook)}. Secret ending ${webhook.secretHint}.`}
+        description={<span className="ga-webhook-url">{webhook.url}</span>}
         actions={
           canEdit && !archived ? (
             <>
@@ -233,7 +248,22 @@ export function WebhookLogPage({ root }: { root: string }) {
           ) : null
         }
       />
-      <p className="ga-webhook-url">{webhook.url}</p>
+      <dl className="ga-facts">
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <Status tone={webhookTone(webhook)}>{statusText(webhook)}</Status>
+          </dd>
+        </div>
+        <div>
+          <dt>Events</dt>
+          <dd>{webhook.events.join(", ")}</dd>
+        </div>
+        <div>
+          <dt>Secret</dt>
+          <dd>Ends in {webhook.secretHint}</dd>
+        </div>
+      </dl>
       <DataTable
         caption="Delivery log"
         columns={columns}

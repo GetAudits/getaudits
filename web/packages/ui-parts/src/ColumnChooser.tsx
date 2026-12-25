@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import "./chooser.css";
 
 export type ChooserColumn = { key: string; label: string; locked?: boolean };
 

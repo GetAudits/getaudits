@@ -41,6 +41,7 @@ The menu follows how the product is built (eleven modules in three sections), no
 | FR-023-07 | The audit strip: one mark per question in reading order with a gap between sections. Passed marks are blue, failed marks tall and orange-red, not applicable short and pale, unanswered outlined. It replaces the score ring in the audit list, the run, the report, group audits, summary reports and on an action raised by an audit. The score stays beside it as text. |
 | FR-023-08 | The strip has a text form ("44 questions, 3 failed, 2 not applicable") for screen readers and on hover. |
 | FR-023-09 | Every screen follows its wireframe for order and grouping of content. Where a wireframe lacks something the screen has today, the screen keeps it. |
+| FR-023-11 | Lists of records can be shown as rows (List) or as cards (Grid), with one switch at the end of the toolbar. The choice is remembered for each list in the browser. The media gallery, checklist library and template library start as Grid; other lists start as List. Phones always show cards. Tables that are forms, logs of one record or short summaries have no switch. (Product owner, 24-12-2026) |
 | FR-023-10 | No page address changes. Saved links, emails and bookmarks keep working. |
 
 ### The menu
@@ -90,6 +91,7 @@ The report PDF uses the strip and the new type family. Its content does not chan
 - AC-023-04: Given a phone, when any page but a running audit loads, then the area bar is at the bottom, covers no content and each target is at least 44 pixels tall.
 - AC-023-05: Given an audit of 44 questions with 3 failed and 2 not applicable, when the list loads, then its strip has 44 marks, 3 failed and 2 not applicable, in reading order, and reads out those counts.
 - AC-023-06: Given any screen in light or dark at 360, 390, 820, 1280 and 1920 pixels, when it loads, then text meets WCAG AA, axe finds no violation and the page does not scroll sideways.
+- AC-023-08: Given a list with records, when a person chooses Grid and opens the page again, then the same records show as cards with the same row actions, and other lists keep their own choice.
 - AC-023-07: Given every address in the end to end suite before this feature, when it is opened after, then the same page loads.
 
 ## Out of scope

@@ -160,8 +160,8 @@ describe("Associations (FR-002-40 to 43)", () => {
 
   it("refuses an association without a checklist before saving (AC-002-21)", async () => {
     const { platform, user } = setup();
-    await user.click(await screen.findByRole("button", { name: "New association" }));
-    const dialog = await screen.findByRole("dialog", { name: "New association" });
+    await user.click(await screen.findByRole("button", { name: "Add association" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add association" });
     await user.click(await within(dialog).findByRole("checkbox", { name: "Bakery Street" }));
     await user.click(within(dialog).getByRole("button", { name: "Create association" }));
     expect(await within(dialog).findByText("Choose at least one checklist, department or tag")).toBeTruthy();
@@ -170,8 +170,8 @@ describe("Associations (FR-002-40 to 43)", () => {
 
   it("creates one with checklists by id and department, and shows the numbered name (AC-002-22)", async () => {
     const { platform, user } = setup();
-    await user.click(await screen.findByRole("button", { name: "New association" }));
-    const dialog = await screen.findByRole("dialog", { name: "New association" });
+    await user.click(await screen.findByRole("button", { name: "Add association" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add association" });
     await user.type(within(dialog).getByLabelText(/^Name/), "Association 1");
     await user.click(await within(dialog).findByRole("checkbox", { name: "Fire safety" }));
     const byDept = within(dialog).getByRole("group", { name: "Checklists by department" });
@@ -198,8 +198,8 @@ describe("Associations (FR-002-40 to 43)", () => {
     platform.failNext("POST", "/api/platform/associations", () =>
       problem(422, "invalid_location", "Choose active locations of the chosen company", { field: "locationIds" }),
     );
-    await user.click(await screen.findByRole("button", { name: "New association" }));
-    const dialog = await screen.findByRole("dialog", { name: "New association" });
+    await user.click(await screen.findByRole("button", { name: "Add association" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add association" });
     await user.click(await within(dialog).findByRole("checkbox", { name: "Fire safety" }));
     await user.click(await within(dialog).findByRole("checkbox", { name: "Bakery Street" }));
     await user.click(within(dialog).getByRole("button", { name: "Create association" }));
@@ -208,13 +208,14 @@ describe("Associations (FR-002-40 to 43)", () => {
 
   it("asks for custom fields when the scope includes them, and archives after confirming", async () => {
     const { platform, user } = setup();
-    await user.click(await screen.findByRole("button", { name: "New association" }));
-    const dialog = await screen.findByRole("dialog", { name: "New association" });
+    await user.click(await screen.findByRole("button", { name: "Add association" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add association" });
     await user.selectOptions(within(dialog).getByLabelText(/^Applies to/), "custom_fields");
     await user.click(await within(dialog).findByRole("checkbox", { name: "Fire safety" }));
     await user.click(within(dialog).getByRole("button", { name: "Create association" }));
     expect(await within(dialog).findByText("Choose at least one custom field")).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await user.click(await screen.findByRole("button", { name: "Actions for Association 1" }));
     await user.click(await screen.findByRole("button", { name: "Archive Association 1" }));
     await user.click(within(await screen.findByRole("dialog", { name: "Archive association?" })).getByRole("button", { name: "Archive" }));
     await waitFor(() =>
@@ -239,7 +240,8 @@ describe("Associations (FR-002-40 to 43)", () => {
   it("hides changes from people who may only view", async () => {
     setup({ "feat:associations": ["association:portal:view"] });
     await screen.findByRole("table", { name: "Associations" });
-    expect(screen.queryByRole("button", { name: "New association" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add association" })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Edit / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Actions for / })).toBeNull();
   });
 });
