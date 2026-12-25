@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-schedules",
-  "version": "1.0.29",
+  "version": "1.0.30",
   "private": true,
   "type": "module",
   "description": "Schedules remote: occurrence list, calendar, summary, the schedule wizard and import. Talks to the schedules service, and to the platform and forms services for lookups, through the host API client.",
