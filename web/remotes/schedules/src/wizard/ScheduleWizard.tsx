@@ -1,6 +1,7 @@
 import { useCan, useCompany, useHost } from "@getaudits/host-contract";
 import { Button, EmptyState, ErrorPanel, formatDate, FormErrors, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
 import { Stepper } from "@getaudits/ui-parts/stepper";
+import { useAddInPlace } from "@getaudits/ui-parts/add";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useFormsClient, usePlatformClient, useSchedulesClient } from "../api/client";
@@ -76,6 +77,7 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
   const [lists, setLists] = useState<Lists>(NO_LISTS);
   const [listsState, setListsState] = useState<"loading" | "ready" | "error">("loading");
   const [listsTry, setListsTry] = useState(0);
+  const listsFor = useRef("");
   const [responsible, setResponsible] = useState<Record<string, string[]>>({});
   const [step, setStep] = useState(0);
   const [shown, setShown] = useState<Record<string, string>>({});
@@ -112,9 +114,11 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
   useEffect(() => {
     if (!companyId || !allowed) return;
     const abort = new AbortController();
-    setListsState("loading");
+    // Read again after an addition, the step stays on show with what was picked.
+    if (listsFor.current !== companyId) setListsState("loading");
     loadLists({ platform, forms }, companyId, abort.signal).then(
       (out) => {
+        listsFor.current = companyId;
         setLists(out);
         setListsState("ready");
       },
@@ -160,6 +164,30 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
   }, [step]);
 
   const set = useCallback((patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d)), []);
+
+  const addLocation = useAddInPlace(host, {
+    allowed: useCan("location:portal:create"),
+    remote: "configuration",
+    exposed: "AddLocation",
+    label: "Add location",
+    props: { companyId },
+    onAdded: (item) => {
+      setDraft((d) => (d ? { ...d, locationIds: [...d.locationIds, item.id] } : d));
+      setListsTry((n) => n + 1);
+    },
+  });
+  const mayMake = useCan("checklist:portal:create");
+  const mayPublish = useCan("checklist:portal:edit");
+  const addChecklist = useAddInPlace(host, {
+    allowed: mayMake && mayPublish,
+    remote: "forms",
+    exposed: "AddChecklist",
+    label: "Add checklist",
+    onAdded: (item) => {
+      setDraft((d) => (d ? { ...d, checklistIds: [...d.checklistIds, item.id] } : d));
+      setListsTry((n) => n + 1);
+    },
+  });
 
   if (!allowed) {
     return (
@@ -237,6 +265,8 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
           resolved={resolved}
           companies={host.companies}
           departmentName={departments.label}
+          addLocation={addLocation.button}
+          addChecklist={addChecklist.button}
         />
       ) : null}
       {step === 1 ? <ConfigurationStep draft={draft} set={set} errors={visible} /> : null}
@@ -273,6 +303,8 @@ export function ScheduleWizard({ mode, scheduleId, occurrenceId, root }: Schedul
           Cancel
         </Link>
       </div>
+      {addLocation.dialog}
+      {addChecklist.dialog}
     </div>
   );
 }

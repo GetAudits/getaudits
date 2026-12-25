@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 export type PickOption = { id: string; label: string };
 
@@ -10,12 +10,14 @@ export type PickGroupProps = {
   /** Shown when there is nothing to pick. */
   empty: string;
   error?: string;
+  /** Shown under the list, for example a button that adds a missing choice (024). */
+  action?: ReactNode;
   /** Offers a filter box once the list is longer than this. */
   filterFrom?: number;
 };
 
 /** A named group of checkboxes with an optional filter, for the wizard's picks (FR-004-03). */
-export function PickGroup({ legend, options, selected, onChange, empty, error, filterFrom = 8 }: PickGroupProps) {
+export function PickGroup({ legend, options, selected, onChange, empty, error, action, filterFrom = 8 }: PickGroupProps) {
   const [filter, setFilter] = useState("");
   const errorId = useId();
   const filterId = useId();
@@ -46,6 +48,7 @@ export function PickGroup({ legend, options, selected, onChange, empty, error, f
           </li>
         ))}
       </ul>
+      {action}
       {error ? (
         <p className="ga-field__error" id={errorId}>
           {error}

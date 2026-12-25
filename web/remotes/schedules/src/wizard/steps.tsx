@@ -1,4 +1,5 @@
 import { Checkbox, SelectField, SettingsSection, TextArea, TextField } from "@getaudits/ui-kit";
+import type { ReactNode } from "react";
 import type { Resolved } from "../api/generated/schedules/types.gen";
 import { PickGroup, resolvedText } from "./PickGroup";
 import {
@@ -53,11 +54,16 @@ export function DetailsStep({
   resolved,
   companies,
   departmentName,
+  addLocation,
+  addChecklist,
 }: StepProps & {
   lists: Lists;
   resolved: Resolved;
   companies: { id: string; name: string }[];
   departmentName: (id: string) => string;
+  /** Buttons that add a missing choice; null without the right to (024). */
+  addLocation?: ReactNode;
+  addChecklist?: ReactNode;
 }) {
   const departments = [...new Set(lists.checklists.flatMap((c) => c.departmentIds))].map((id) => ({
     id,
@@ -112,7 +118,8 @@ export function DetailsStep({
           options={lists.locations.map((l) => ({ id: l.id, label: l.name }))}
           selected={draft.locationIds}
           onChange={(ids) => set({ locationIds: ids })}
-          empty="No active location of this company is in your access."
+          empty={`No active location of this company is in your access.${addLocation ? "" : " Ask an administrator to add one."}`}
+          action={addLocation}
           error={errors.locations}
         />
         <p className="ga-field__hint">
@@ -132,7 +139,8 @@ export function DetailsStep({
           options={lists.checklists.map((c) => ({ id: c.id, label: c.name }))}
           selected={draft.checklistIds}
           onChange={(ids) => set({ checklistIds: ids })}
-          empty="No published checklist is in your access."
+          empty={`No published checklist is in your access.${addChecklist ? "" : " Ask an administrator to add one."}`}
+          action={addChecklist}
           error={errors.checklists}
         />
         <p className="ga-field__hint">

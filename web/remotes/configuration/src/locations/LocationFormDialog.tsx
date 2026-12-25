@@ -140,19 +140,21 @@ export type LocationFormDialogProps = {
   client: Client;
   /** The location to edit; omit to create one. */
   location?: LocationOut;
+  /** The company a new location belongs to, fixed by the screen that opened this (024). */
+  companyId?: string;
   onClose: () => void;
   /** Sends the form; throw ApiFailure to show the server's reason in the dialog. */
   onSubmit: (body: LocationIn) => Promise<void>;
 };
 
 /** Create or edit a location. The server checks every rule again. */
-export function LocationFormDialog({ client, location, onClose, onSubmit }: LocationFormDialogProps) {
+export function LocationFormDialog({ client, location, companyId, onClose, onSubmit }: LocationFormDialogProps) {
   const { company, companies } = useHost();
   const tagOptions = useTagOptions();
   const editing = location !== undefined;
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const fieldId = (f: Field) => `location-${f}-${ids}`;
-  const [values, setValues] = useState<Values>(() => initialValues(location, company.id));
+  const [values, setValues] = useState<Values>(() => initialValues(location, companyId ?? company.id));
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -276,6 +278,7 @@ export function LocationFormDialog({ client, location, onClose, onSubmit }: Loca
             required
             options={companyOptions}
             value={values.companyId}
+            disabled={companyId !== undefined}
             error={errors.companyId}
             onChange={(e) => set("companyId", e.target.value)}
           />

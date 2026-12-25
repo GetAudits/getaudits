@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/ui-parts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Larger UI parts only some remotes use: charts, stepper, reorder list, column chooser, card and plan cards. Bundled by those that use them, not shared by the host, and free of kit code, so the kit still comes only from the host.",
@@ -10,7 +10,8 @@
     "./stepper": "./src/Stepper.tsx",
     "./columns": "./src/ColumnChooser.tsx",
     "./reorder": "./src/ReorderList.tsx",
-    "./plans": "./src/Plans.tsx"
+    "./plans": "./src/Plans.tsx",
+    "./add": "./src/useAddInPlace.tsx"
   },
   "sideEffects": [
     "*.css"

@@ -1,0 +1,4 @@
+/* The button that adds a missing choice beside its pick (024). */
+.ga-add-in-place {
+  margin: var(--ga-space-2) 0 var(--ga-space-4);
+}
