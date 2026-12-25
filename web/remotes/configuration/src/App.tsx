@@ -3,6 +3,7 @@ import { EmptyState, Spinner } from "@getaudits/ui-kit";
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { ACTIONS } from "./features";
+import "./configuration.css";
 
 type Screen = {
   path: string;

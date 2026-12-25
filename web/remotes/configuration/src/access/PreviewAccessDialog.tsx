@@ -1,9 +1,10 @@
-import { Button, Checkbox, Dialog, ErrorPanel, Spinner, downloadCsv } from "@getaudits/ui-kit";
+import { Button, Checkbox, Dialog, ErrorPanel, Spinner } from "@getaudits/ui-kit";
 import { useEffect, useState } from "react";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
 import { TIER_LABEL } from "../users/usersApi";
 import { LEVEL_LABEL, preview, type PolicyOut, type PreviewOut } from "./accessApi";
+import { downloadCsv } from "./csv";
 
 const MAX = 5;
 

@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   EmptyState,
@@ -10,6 +10,7 @@ import {
   FilterSelect,
   Icon,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -43,7 +44,7 @@ const COLUMNS: Column<DepartmentOut>[] = [
     ),
   },
   { key: "tags", header: "Tags", render: (d) => d.tags.join(", ") },
-  { key: "status", header: "Status", render: (d) => (d.status === 1 ? "Active" : "Archived") },
+  { key: "status", header: "Status", render: (d) => <RecordStatus archived={d.status !== 1} /> },
 ];
 
 type Editing = { department?: DepartmentOut } | null;
@@ -83,10 +84,11 @@ export function DepartmentsPage() {
     <>
       <PageHeader
         title="Departments"
+        description="Group checklists and people by the work they do."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({})}>
-              New department
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({})}>
+              Add department
             </Button>
           ) : undefined
         }
@@ -107,6 +109,8 @@ export function DepartmentsPage() {
           emptyState={<EmptyState title="No departments found" description="Change the filters or add a department." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "department" : "departments"}`}
               activeCount={activeFilters}
               onClear={() => {
                 setFilterKey((k) => k + 1);
@@ -116,6 +120,7 @@ export function DepartmentsPage() {
                 <SearchBox key={`search-${filterKey}`} label="Search departments" onSearch={(search) => filter({ search })} />
               }
             >
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
               <FilterSelect
                 label="Tag"
                 value={query.tag}
@@ -123,7 +128,6 @@ export function DepartmentsPage() {
                 options={tagOptions.options.map((t) => ({ value: t, label: t }))}
                 onChange={(e) => filter({ tag: e.target.value })}
               />
-              <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
             </FilterBar>
           }
           rowActions={(d) => (

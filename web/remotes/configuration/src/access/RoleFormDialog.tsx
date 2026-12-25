@@ -78,7 +78,7 @@ export function RoleFormDialog({ role, onClose, onSave }: RoleFormDialogProps) {
     if (found.length === 0) void save(false);
   }
 
-  const title = role ? `Edit ${role.name}` : "New role";
+  const title = role ? `Edit ${role.name}` : "Add role";
   const formId = `role-form-${ids}`;
   return (
     <>

@@ -1,13 +1,14 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   EmptyState,
   ErrorPanel,
   FilterBar,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -33,10 +34,17 @@ import {
 type Editing = { mode: "create" } | { mode: "edit"; location: LocationOut } | null;
 
 const COLUMNS: Column<LocationOut>[] = [
-  { key: "name", header: "Name" },
+  {
+    key: "name",
+    header: "Location",
+    render: (l) => (
+      <>
+        {l.name}
+        <span className="ga-sub">{[l.city, l.timeZone].filter(Boolean).join(", ")}</span>
+      </>
+    ),
+  },
   { key: "code", header: "Code" },
-  { key: "city", header: "City", render: (l) => l.city ?? "" },
-  { key: "timeZone", header: "Time zone" },
   {
     key: "tags",
     header: "Tags",
@@ -56,7 +64,7 @@ const COLUMNS: Column<LocationOut>[] = [
   {
     key: "status",
     header: "Status",
-    render: (l) => <span className="ga-tag">{l.status === LOCATION_STATUS.archived ? "Archived" : "Active"}</span>,
+    render: (l) => <RecordStatus archived={l.status === LOCATION_STATUS.archived} />,
   },
 ];
 
@@ -113,10 +121,11 @@ export function LocationsPage() {
     <>
       <PageHeader
         title="Locations"
+        description="Where audits happen. Each place keeps its own time zone, people and checklists."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({ mode: "create" })}>
-              New location
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ mode: "create" })}>
+              Add location
             </Button>
           ) : undefined
         }
@@ -137,11 +146,20 @@ export function LocationsPage() {
           emptyState={<EmptyState title="No locations found" description="Change the filters or add a location." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "location" : "locations"}`}
               activeCount={activeFilters}
               onClear={() => {
                 setFilterKey((k) => k + 1);
                 reset();
               }}
+              moreCount={[query.code, query.tag].filter(Boolean).length}
+              more={
+                <>
+                  <SearchBox key={`code-${filterKey}`} label="Code" showLabel onSearch={(code) => filter({ code })} />
+                  <SearchBox key={`tag-${filterKey}`} label="Tag" showLabel onSearch={(tag) => filter({ tag })} />
+                </>
+              }
               search={
                 <SearchBox
                     key={`search-${filterKey}`}
@@ -151,13 +169,7 @@ export function LocationsPage() {
                   />
               }
             >
-              <SearchBox key={`code-${filterKey}`} label="Code" showLabel onSearch={(code) => filter({ code })} />
-              <SearchBox key={`tag-${filterKey}`} label="Tag" showLabel onSearch={(tag) => filter({ tag })} />
-              <Checkbox
-                label="Show archived"
-                checked={query.archived}
-                onChange={(e) => filter({ archived: e.target.checked })}
-              />
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
             </FilterBar>
           }
           rowActions={

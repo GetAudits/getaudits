@@ -1,17 +1,16 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   EmptyState,
   ErrorPanel,
   PageHeader,
+  SearchBox,
   Spinner,
   Tabs,
   tabPanelProps,
-  TreeView,
   useToast,
-  type TreeNode,
 } from "@getaudits/ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePlatformClient } from "../api/client";
@@ -20,12 +19,13 @@ import { ACTIONS } from "../features";
 import { people, type PersonNode } from "../users/usersApi";
 import { listNodes, listTypes, setNodeArchived, trail, type HierarchyTypeOut, type NodeOut } from "./hierarchyApi";
 import { MoveNodeDialog, NodeFormDialog } from "./NodeDialogs";
+import { TreeView, type TreeNode } from "./TreeView";
 import { TypesDialog } from "./TypesDialog";
 
 type Tab = "locations" | "people";
 
 const HIERARCHY_TABS: { key: Tab; label: string }[] = [
-  { key: "locations", label: "Locations" },
+  { key: "locations", label: "Places" },
   { key: "people", label: "People" },
 ];
 type Editing = { node?: NodeOut; parent?: NodeOut } | null;
@@ -54,6 +54,19 @@ export function buildTree<T>(items: T[], id: (t: T) => string, parent: (t: T) =>
   // A reports-to loop has no top; show each unplaced member at the top level so no one is hidden.
   for (const item of items) if (!placed.has(id(item))) tree.push(make(item));
   return tree;
+}
+
+/** The nodes whose name or code holds the text, with every node above them; all when it is empty. */
+export function matching(nodes: NodeOut[], text: string): NodeOut[] {
+  const wanted = text.trim().toLowerCase();
+  if (!wanted) return nodes;
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const keep = new Set<string>();
+  for (const n of nodes) {
+    if (!`${n.name} ${n.code}`.toLowerCase().includes(wanted)) continue;
+    for (let at: NodeOut | undefined = n; at && !keep.has(at.id); at = at.parentId ? byId.get(at.parentId) : undefined) keep.add(at.id);
+  }
+  return nodes.filter((n) => keep.has(n.id));
 }
 
 /**
@@ -101,16 +114,17 @@ export function HierarchyPage() {
     return () => abort.abort();
   }, [client, showArchived, version]);
 
+  const [text, setText] = useState("");
   const byId = useMemo(() => new Map((nodes ?? []).map((n) => [n.id, n])), [nodes]);
   const tree = useMemo(
     () =>
       buildTree(
-        nodes ?? [],
+        matching(nodes ?? [], text),
         (n) => n.id,
         (n) => n.parentId,
         (n) => ({ id: n.id, label: n.name, meta: locationsLabel(n) }),
       ),
-    [nodes],
+    [nodes, text],
   );
   const selected = selectedId ? byId.get(selectedId) : undefined;
 
@@ -128,10 +142,12 @@ export function HierarchyPage() {
     <>
       <PageHeader
         title="Location hierarchy"
+        description="Regions, countries and sites. Access and insights follow this tree."
         actions={<Button onClick={() => setTypesOpen(true)}>Hierarchy types</Button>}
       />
       <Tabs
         label="Hierarchy"
+        variant="segmented"
         idPrefix="hierarchy"
         tabs={canSeePeople ? HIERARCHY_TABS : HIERARCHY_TABS.slice(0, 1)}
         value={tab}
@@ -146,11 +162,26 @@ export function HierarchyPage() {
           <Spinner label="Loading the hierarchy" />
         ) : (
           <>
-            <Checkbox label="Show archived" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
-            <div className="ga-split">
-              <TreeView label="Location hierarchy" nodes={tree} selectedId={selectedId} onSelect={setSelectedId} />
+            <div className="ga-hierarchy__bar">
+              <ArchiveSwitch archived={showArchived} onChange={setShowArchived} />
+              {showArchived ? null : <SearchBox label="Search the tree" onSearch={setText} />}
+            </div>
+            {showArchived ? null : (
+            <div className="ga-hierarchy">
+              {tree.length ? (
+                <TreeView
+                  key={text}
+                  label="Location hierarchy"
+                  nodes={tree}
+                  selectedId={selectedId}
+                  onSelect={setSelectedId}
+                  defaultExpanded={text ? (nodes ?? []).map((n) => n.id) : undefined}
+                />
+              ) : (
+                <EmptyState title={text ? "No places match the search" : "No places yet"} />
+              )}
               {selected ? (
-                <section className="ga-card" aria-label={selected.name}>
+                <section className="ga-hierarchy__panel" aria-label={selected.name}>
                   <h2>{selected.name}</h2>
                   <dl className="ga-details">
                     <dt>Code</dt>
@@ -167,7 +198,7 @@ export function HierarchyPage() {
                     <dd>{selected.tags.length ? selected.tags.join(", ") : "None"}</dd>
                   </dl>
                   <div className="ga-actions">
-                    {canCreate ? <Button onClick={() => setEditing({ parent: selected })}>Add child</Button> : null}
+                    {canCreate ? <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ parent: selected })}>Add child</Button> : null}
                     {canEdit ? <Button onClick={() => setEditing({ node: selected })}>Edit</Button> : null}
                     {canEdit && selected.parentId ? <Button onClick={() => setMoving(selected)}>Move</Button> : null}
                     {canArchive && selected.parentId ? (
@@ -181,6 +212,7 @@ export function HierarchyPage() {
                 <EmptyState title="Choose a node" description="Select a node in the tree to see its details." />
               )}
             </div>
+            )}
             {showArchived ? (
               <section aria-label="Archived nodes">
                 <h2>Archived nodes</h2>

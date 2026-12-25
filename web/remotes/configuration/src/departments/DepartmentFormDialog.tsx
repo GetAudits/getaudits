@@ -57,7 +57,7 @@ export function DepartmentFormDialog({ department, onClose, onSave }: Props) {
     }
   }
 
-  const title = department ? `Edit ${department.name}` : "New department";
+  const title = department ? `Edit ${department.name}` : "Add department";
   return (
     <Dialog
       open

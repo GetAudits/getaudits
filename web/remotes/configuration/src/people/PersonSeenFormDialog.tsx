@@ -45,7 +45,7 @@ export function PersonSeenFormDialog({ person, onClose, onSave }: Props) {
   return (
     <Dialog
       open
-      title={person ? `Edit ${person.name}` : "New person seen"}
+      title={person ? `Edit ${person.name}` : "Add person seen"}
       onClose={onClose}
       dismissDisabled={saving}
       size="md"

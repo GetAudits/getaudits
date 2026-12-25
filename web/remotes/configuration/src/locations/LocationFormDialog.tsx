@@ -233,7 +233,7 @@ export function LocationFormDialog({ client, location, onClose, onSubmit }: Loca
     <Dialog
       open
       size="lg"
-      title={editing ? "Edit location" : "New location"}
+      title={editing ? "Edit location" : "Add location"}
       onClose={onClose}
       dismissDisabled={busy}
       footer={

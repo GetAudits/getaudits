@@ -1,7 +1,7 @@
 import { useCan } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   ConfirmDialog,
   DataTable,
   DateTimeText,
@@ -10,6 +10,7 @@ import {
   FilterBar,
   FilterSelect,
   PageHeader,
+  RecordStatus,
   SearchBox,
   useToast,
   type Column,
@@ -44,7 +45,7 @@ const COLUMNS: Column<PolicyOut>[] = [
     render: (p) => (
       <>
         {p.name}
-        {p.isSystem ? <span className="ga-tag"> System</span> : null}
+        {p.isSystem ? <span className="ga-sub">Built in</span> : null}
       </>
     ),
   },
@@ -54,7 +55,7 @@ const COLUMNS: Column<PolicyOut>[] = [
   { key: "roles", header: "Roles", render: (p) => String(p.roleCount) },
   { key: "users", header: "Users", render: (p) => String(p.userCount) },
   { key: "updated", header: "Updated", render: (p) => <DateTimeText value={p.updatedAt} timeZone={VIEWER_ZONE} /> },
-  { key: "status", header: "Status", render: (p) => (p.status === 1 ? "Active" : "Archived") },
+  { key: "status", header: "Status", render: (p) => <RecordStatus archived={p.status !== 1} /> },
 ];
 
 const SCOPES = [
@@ -116,12 +117,13 @@ export function PermissionsPage() {
     <>
       <PageHeader
         title="Permission sets"
+        description="What someone can do, and the data they can do it to."
         actions={
           <>
             {items.length ? <Button onClick={() => setPreviewing([])}>Preview access</Button> : null}
             {canCreate ? (
-              <Button variant="primary" onClick={() => setEditing({})}>
-                New permission set
+              <Button variant="primary" className="ga-button--add" onClick={() => setEditing({})}>
+                Add permission set
               </Button>
             ) : null}
           </>
@@ -144,6 +146,8 @@ export function PermissionsPage() {
           emptyState={<EmptyState title="No permission sets found" />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "permission set" : "permission sets"}`}
               activeCount={
                 [query.search, query.licence, query.feature, query.scope, query.dataScope, query.roles, query.users, query.archived].filter(
                   Boolean,
@@ -157,6 +161,7 @@ export function PermissionsPage() {
                 <SearchBox key={`search-${filterKey}`} label="Search permission sets" onSearch={(search) => filter({ search })} />
               }
             >
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
               <FilterSelect
                 label="Licence"
                 placeholder="Any licence"
@@ -198,11 +203,6 @@ export function PermissionsPage() {
                 value={query.users}
                 options={USER_USE}
                 onChange={(e) => filter({ users: e.target.value as PolicyQuery["users"] })}
-              />
-              <Checkbox
-                label="Show archived"
-                checked={query.archived}
-                onChange={(e) => filter({ archived: e.target.checked })}
               />
             </FilterBar>
           }
