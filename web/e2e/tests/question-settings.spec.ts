@@ -64,7 +64,7 @@ test("question settings reach the run, the action and the email (AC-019-01 to 05
   await signIn(adminPage, USERS.admin);
   await publishedChecklist(adminPage, CHECKLIST);
   await adminPage.getByRole("button", { name: `Actions for ${QUESTION}` }).click();
-  await adminPage.getByRole("menuitem", { name: "Edit" }).click();
+  await adminPage.getByRole("button", { name: "Edit" }).click();
   const panel = adminPage.getByRole("complementary", { name: "Question settings" });
 
   // Raise an action, email the admin, add a reference picture; each saves as it changes.

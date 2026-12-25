@@ -12,6 +12,9 @@ beforeEach(() => {
   })) as unknown as typeof window.matchMedia;
 });
 
+// A test drives the page like a script does, so no tour starts unless the test asks for one (030).
+Object.defineProperty(navigator, "webdriver", { value: true, configurable: true });
+
 expect.extend(toHaveNoViolations);
 afterEach(() => {
   cleanup();

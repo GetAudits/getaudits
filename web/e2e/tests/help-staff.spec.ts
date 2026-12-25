@@ -67,6 +67,6 @@ test("an announcement shows to customers until they close it (AC-027-10)", async
   await expect(customer.getByText(title)).toHaveCount(0);
 
   // Ended here, so the other browser tests see their pages without it.
-  await staff.getByRole("button", { name: `End ${title} now` }).click();
-  await expect(staff.getByRole("button", { name: `End ${title} now` })).toHaveCount(0);
+  await staff.getByRole("button", { name: `End now: ${title}` }).click();
+  await expect(staff.getByRole("button", { name: `End now: ${title}` })).toHaveCount(0);
 });
