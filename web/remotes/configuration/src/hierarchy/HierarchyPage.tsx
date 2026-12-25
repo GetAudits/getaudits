@@ -12,7 +12,7 @@ import {
   tabPanelProps,
   useToast,
 } from "@getaudits/ui-kit";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
@@ -28,6 +28,24 @@ const HIERARCHY_TABS: { key: Tab; label: string }[] = [
   { key: "locations", label: "Places" },
   { key: "people", label: "People" },
 ];
+/** Loaded when the chart is opened: the tree does not need it. */
+const TreeChart = lazy(() => import("./TreeChart"));
+
+type Shape = "tree" | "chart";
+
+/** The same places as an indented tree or as a chart (028). */
+function ShowAs({ value, onChange }: { value: Shape; onChange: (next: Shape) => void }) {
+  return (
+    <div className="ga-switch" role="group" aria-label="Show as">
+      {(["tree", "chart"] as const).map((s) => (
+        <button key={s} type="button" aria-pressed={s === value} onClick={() => onChange(s)}>
+          {s === "tree" ? "Tree" : "Chart"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 type Editing = { node?: NodeOut; parent?: NodeOut } | null;
 
 function locationsLabel(n: NodeOut): string {
@@ -115,6 +133,7 @@ export function HierarchyPage() {
   }, [client, showArchived, version]);
 
   const [text, setText] = useState("");
+  const [shape, setShape] = useState<Shape>("tree");
   const byId = useMemo(() => new Map((nodes ?? []).map((n) => [n.id, n])), [nodes]);
   const tree = useMemo(
     () =>
@@ -137,6 +156,36 @@ export function HierarchyPage() {
       toast.show({ message: problemOf(err).message, tone: "error" });
     }
   }
+
+  const panel = selected ? (
+    <section className="ga-hierarchy__panel" aria-label={selected.name}>
+      <h2>{selected.name}</h2>
+      <dl className="ga-details">
+        <dt>Code</dt>
+        <dd>{selected.code}</dd>
+        <dt>Type</dt>
+        <dd>{selected.hierarchyTypeName}</dd>
+        <dt>Place</dt>
+        <dd>{trail(selected, byId)}</dd>
+        <dt>Locations</dt>
+        <dd>{selected.locationCount}</dd>
+        <dt>Child nodes</dt>
+        <dd>{selected.childCount}</dd>
+        <dt>Tags</dt>
+        <dd>{selected.tags.length ? selected.tags.join(", ") : "None"}</dd>
+      </dl>
+      <div className="ga-actions">
+        {canCreate ? <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ parent: selected })}>Add child</Button> : null}
+        {canEdit ? <Button onClick={() => setEditing({ node: selected })}>Edit</Button> : null}
+        {canEdit && selected.parentId ? <Button onClick={() => setMoving(selected)}>Move</Button> : null}
+        {canArchive && selected.parentId ? (
+          <Button variant="danger" onClick={() => setArchiving(selected)}>
+            Archive
+          </Button>
+        ) : null}
+      </div>
+    </section>
+  ) : null;
 
   return (
     <>
@@ -165,8 +214,13 @@ export function HierarchyPage() {
             <div className="ga-hierarchy__bar">
               <ArchiveSwitch archived={showArchived} onChange={setShowArchived} />
               {showArchived ? null : <SearchBox label="Search the tree" onSearch={setText} />}
+              {showArchived ? null : <ShowAs value={shape} onChange={setShape} />}
             </div>
-            {showArchived ? null : (
+            {showArchived ? null : shape === "chart" && tree.length ? (
+              <Suspense fallback={<Spinner label="Loading the chart" />}>
+                <TreeChart label="Location hierarchy" nodes={tree} selectedId={selectedId} onSelect={setSelectedId} details={panel} />
+              </Suspense>
+            ) : (
             <div className="ga-hierarchy">
               {tree.length ? (
                 <TreeView
@@ -180,37 +234,7 @@ export function HierarchyPage() {
               ) : (
                 <EmptyState title={text ? "No places match the search" : "No places yet"} />
               )}
-              {selected ? (
-                <section className="ga-hierarchy__panel" aria-label={selected.name}>
-                  <h2>{selected.name}</h2>
-                  <dl className="ga-details">
-                    <dt>Code</dt>
-                    <dd>{selected.code}</dd>
-                    <dt>Type</dt>
-                    <dd>{selected.hierarchyTypeName}</dd>
-                    <dt>Place</dt>
-                    <dd>{trail(selected, byId)}</dd>
-                    <dt>Locations</dt>
-                    <dd>{selected.locationCount}</dd>
-                    <dt>Child nodes</dt>
-                    <dd>{selected.childCount}</dd>
-                    <dt>Tags</dt>
-                    <dd>{selected.tags.length ? selected.tags.join(", ") : "None"}</dd>
-                  </dl>
-                  <div className="ga-actions">
-                    {canCreate ? <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ parent: selected })}>Add child</Button> : null}
-                    {canEdit ? <Button onClick={() => setEditing({ node: selected })}>Edit</Button> : null}
-                    {canEdit && selected.parentId ? <Button onClick={() => setMoving(selected)}>Move</Button> : null}
-                    {canArchive && selected.parentId ? (
-                      <Button variant="danger" onClick={() => setArchiving(selected)}>
-                        Archive
-                      </Button>
-                    ) : null}
-                  </div>
-                </section>
-              ) : (
-                <EmptyState title="Choose a node" description="Select a node in the tree to see its details." />
-              )}
+              {panel ?? <EmptyState title="Choose a node" description="Select a node in the tree to see its details." />}
             </div>
             )}
             {showArchived ? (
@@ -307,6 +331,8 @@ export function HierarchyPage() {
 function PeopleTab() {
   const client = usePlatformClient();
   const [rows, setRows] = useState<PersonNode[] | null>(null);
+  const [shape, setShape] = useState<Shape>("tree");
+  const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   useEffect(() => {
@@ -332,5 +358,18 @@ function PeopleTab() {
   if (error) return <ErrorPanel title="Could not load people" message={error} onRetry={() => setVersion((v) => v + 1)} />;
   if (rows === null) return <Spinner label="Loading people" />;
   if (rows.length === 0) return <EmptyState title="No people yet" description="Invite people on the Users page." />;
-  return <TreeView label="People hierarchy" nodes={tree} />;
+  return (
+    <>
+      <div className="ga-hierarchy__bar">
+        <ShowAs value={shape} onChange={setShape} />
+      </div>
+      {shape === "chart" ? (
+        <Suspense fallback={<Spinner label="Loading the chart" />}>
+          <TreeChart label="People hierarchy" nodes={tree} selectedId={open} onSelect={setOpen} />
+        </Suspense>
+      ) : (
+        <TreeView label="People hierarchy" nodes={tree} />
+      )}
+    </>
+  );
 }

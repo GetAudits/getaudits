@@ -27,6 +27,7 @@ from pydantic.alias_generators import to_camel
 from getaudits_notifications.internal import Platform, transport_for
 from getaudits_notifications.routes import (
     broadcasts,
+    checklist_uses,
     custom,
     deliveries,
     rules,
@@ -136,7 +137,17 @@ def create_app(
     def me(grant: Annotated[GrantClaims, Depends(current_grant)]) -> MeOut:
         return MeOut(user_id=grant.user_id, user_name=grant.user_name, tenant_id=grant.tenant_id)
 
-    for module in (templates, rules, system, custom, deliveries, broadcasts, webhooks, my_routes):
+    for module in (
+        templates,
+        rules,
+        system,
+        custom,
+        deliveries,
+        broadcasts,
+        webhooks,
+        my_routes,
+        checklist_uses,
+    ):
         router.include_router(module.router)
     app.include_router(router)
     return app

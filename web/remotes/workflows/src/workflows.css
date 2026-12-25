@@ -105,3 +105,17 @@
     grid-template-columns: minmax(0, 1fr) 22rem;
   }
 }
+
+/* The workflow as a map (028). */
+.ga-workflows-view {
+  margin-bottom: var(--ga-space-4);
+}
+.ga-workflows-map {
+  display: grid;
+  gap: var(--ga-space-4);
+  margin-block: var(--ga-space-4);
+}
+.ga-workflows-map__hint {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+}
