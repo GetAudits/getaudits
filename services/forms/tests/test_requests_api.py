@@ -159,6 +159,14 @@ def test_a_file_whose_content_does_not_match_its_type_is_refused(rapi, tenant) -
     assert r.json()["error"]["code"] == "unsupported_file"
 
 
+def test_a_pdf_that_starts_a_program_is_refused(rapi, tenant) -> None:
+    """026 FR-026-08."""
+    headers = rapi.as_user(tenant)
+    bad = uploaded(rapi, headers, data=PDF + b"<< /S /Launch >>")
+    r = rapi.client.post(URL, json={"kind": "build", "notes": "x", "file": bad}, headers=headers)
+    assert (r.status_code, r.json()["error"]["code"]) == (422, "unsafe_file")
+
+
 def test_a_file_key_from_another_tenant_is_refused(rapi, tenant) -> None:
     other = uuid.uuid4().hex
     theirs = uploaded(rapi, rapi.as_user(other))

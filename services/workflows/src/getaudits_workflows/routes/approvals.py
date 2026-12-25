@@ -18,8 +18,9 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request
-from getaudits_shared.blobs import BlobStore, sniff
+from getaudits_shared.blobs import BlobStore
 from getaudits_shared.errors import ApiError
+from getaudits_shared.filecheck import stored_refusal
 from getaudits_shared.ids import new_id
 from psycopg import sql
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -384,7 +385,7 @@ async def decide(approval_id: str, body: DecisionIn, ctx: Context, request: Requ
         head = _store(request).head(key)
         if not head:
             raise ApiError(422, "signature_missing", "Upload the signature first")
-        if sniff(head) != PNG:
+        if stored_refusal(_store(request), key, PNG):
             raise ApiError(422, "signature_invalid", "A signature must be a PNG image")
     decision = "approved" if body.decision == "approve" else "rejected"
     await ctx.cur.execute(

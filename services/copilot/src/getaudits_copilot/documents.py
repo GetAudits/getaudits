@@ -22,6 +22,7 @@ from typing import Literal
 from xml.etree import ElementTree as ET
 
 from getaudits_shared.blobs import DOCX, matches
+from getaudits_shared.filecheck import refusal
 
 PDF = "application/pdf"
 JPEG = "image/jpeg"
@@ -84,6 +85,9 @@ def check_content(spec: FileSpec, data: bytes) -> None:
         )
     if len(data) > LIMITS[spec.content_type]:
         raise DocumentError("file_too_large", f"{spec.name} is too large. {FILES_RULE}")
+    refused = refusal(spec.content_type, data)
+    if refused:
+        raise DocumentError(refused.code, f"{spec.name}: {refused.message}")
 
 
 _PAGE = re.compile(rb"/Type\s*/Page(?![a-zA-Z])")

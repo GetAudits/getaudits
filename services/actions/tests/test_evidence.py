@@ -5,6 +5,7 @@ from .test_lifecycle import ACTIONS, post, raised, resolve, reviewer, worker
 # File heads the type sniffer accepts (same as services/shared/tests/test_blobs.py).
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
 PDF = b"%PDF-1.7\n" + b"\x00" * 23
+SCRIPTED = PDF + b"<< /S /JavaScript >>"
 
 
 def add(api, action, headers, **over):
@@ -57,6 +58,19 @@ def test_photo_upload_complete_link_remove(api, tenant, platform):
     assert r.status_code == 200
     assert r.json()["state"] == "removed"
     assert api.client.get(f"{ACTIONS}/{action['id']}/evidence", headers=h).json() == []
+
+
+def test_a_pdf_with_a_script_is_refused_and_deleted(api, tenant, platform):
+    """026 FR-026-08."""
+    action, _, person = raised(api, tenant, platform)
+    h = worker(api, tenant, person)
+    pdf = {"kind": "file", "fileName": "a.pdf", "contentType": "application/pdf"}
+    created = add(api, action, h, size=len(SCRIPTED), **pdf).json()
+    assert upload(api, created, SCRIPTED).status_code == 204
+    r = complete(api, created["evidence"]["id"], h)
+    assert (r.status_code, r.json()["error"]["code"]) == (422, "unsafe_file")
+    assert "script" in r.json()["error"]["message"]
+    assert complete(api, created["evidence"]["id"], h).status_code == 409  # removed
 
 
 def test_a_file_whose_content_is_not_its_type_is_refused(api, tenant, platform):
