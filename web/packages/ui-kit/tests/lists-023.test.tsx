@@ -63,6 +63,16 @@ describe("row menu (023)", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("closes with Escape when every action is disabled", async () => {
+    const user = userEvent.setup();
+    render(<DataTable<Row> {...base} rows={rows} rowActions={() => [<Button key="e" disabled>Edit</Button>, <Button key="a" disabled>Archive</Button>]} />);
+    const trigger = screen.getByRole("button", { name: "Actions for North" });
+    await user.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await user.keyboard("{Escape}");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("returns focus to the menu button after a dialog it opened closes", async () => {
     const user = userEvent.setup();
     render(<List />);

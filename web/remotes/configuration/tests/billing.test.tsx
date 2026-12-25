@@ -212,6 +212,16 @@ describe("Billing page", () => {
     expect(platform.calls.find((c) => c.path === "/api/platform/billing/support")!.body).toEqual({ message: "Please move us to yearly billing." });
   });
 
+  it("forgets billing details that were typed and then cancelled", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Add details" }));
+    const name = () => screen.getByRole<HTMLInputElement>("textbox", { name: /Name on invoices/ });
+    await user.type(name(), "Wrong name");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Add details" }));
+    expect(name().value).toBe("");
+  });
+
   it("says so when the account is read only and payments are not set up (A20)", async () => {
     setup(fakePlatform(billingBody({ readOnly: true, checkoutAvailable: false, source: "support", paymentState: "halted" })));
     expect(await screen.findByText(/This account is read only until the plan is renewed/)).toBeTruthy();

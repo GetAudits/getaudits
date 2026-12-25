@@ -62,6 +62,22 @@ const INVOICE_COLUMNS: Column<InvoiceOut>[] = [
   { key: "status", header: "Status", render: (i) => <Status tone={i.status === "paid" ? "ok" : "wait"}>{i.status.charAt(0).toUpperCase() + i.status.slice(1)}</Status> },
 ];
 
+/** The saved details as the form holds them. */
+function profileForm(p: BillingOut["profile"]): BillingProfileIn {
+  if (!p) return EMPTY_PROFILE;
+  return {
+    legalName: p.legalName,
+    email: p.email,
+    addressLine1: p.addressLine1,
+    addressLine2: p.addressLine2 ?? null,
+    city: p.city,
+    state: p.state,
+    postcode: p.postcode,
+    country: p.country ?? "IN",
+    gstin: p.gstin ?? null,
+  };
+}
+
 export function BillingPage() {
   const client = usePlatformClient();
   const { session, apiClient } = useHost();
@@ -91,20 +107,6 @@ export function BillingPage() {
     getBilling(client, abort.signal).then(
       (b) => {
         setBilling(b);
-        const p = b.profile;
-        if (p) {
-          setProfile({
-            legalName: p.legalName,
-            email: p.email,
-            addressLine1: p.addressLine1,
-            addressLine2: p.addressLine2 ?? null,
-            city: p.city,
-            state: p.state,
-            postcode: p.postcode,
-            country: p.country ?? "IN",
-            gstin: p.gstin ?? null,
-          });
-        }
       },
       (err) => !isAbort(err) && setError(problemOf(err)),
     );
@@ -335,6 +337,8 @@ export function BillingPage() {
             <Button
               onClick={() => {
                 setProfileError(null);
+                // Always from the saved details, so a cancelled edit is forgotten.
+                setProfile(profileForm(billing.profile));
                 setEditing(true);
               }}
             >

@@ -63,7 +63,18 @@ export function RowMenu({ label, items }: { label: string; items: ReactNode[] })
 
   return (
     <>
-      <button ref={button} type="button" className="ga-row-menu" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button
+        ref={button}
+        type="button"
+        className="ga-row-menu"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        // Focus stays here when every action is disabled, so Escape has to work here too.
+        onKeyDown={(e) => {
+          if (open && e.key === "Escape") onKey(e);
+        }}
+      >
         <span aria-hidden="true">•••</span>
       </button>
       {open
