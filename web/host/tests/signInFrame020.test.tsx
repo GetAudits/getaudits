@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { HostApp } from "../src/App";
+import { AUDITOR_WALKS, PARTS, swing } from "../src/shell/sceneMotion";
 import { json, makeAuth, makeFetch, makeLoader } from "./fixtures";
 
 // 020 T1: every sign-in page has the brand panel beside the form card (FR-020-01 to 05).
@@ -30,13 +32,9 @@ describe("sign-in frame (020)", () => {
     expect(within(card).getByLabelText(/^Email/)).toBeTruthy();
     const panel = screen.getByRole("complementary", { name: "About GetAudits" });
     expect(within(panel).getByText("Every answer, on the record.")).toBeTruthy();
-    // 023: one audit strip, which the line under it puts in words, so it is hidden from readers.
-    const strip = panel.querySelector(".ga-strip")!;
-    const count = (kind: string) => (strip.querySelector(`.ga-strip__${kind}`)?.getAttribute("d")?.match(/M/g) ?? []).length;
-    expect(strip.getAttribute("aria-hidden")).toBe("true");
-    expect(within(panel).getByText("One audit, 44 questions. The tall marks are the three that failed.")).toBeTruthy();
-    expect(count("p") + count("f") + count("n") + count("o")).toBe(44);
-    expect(count("f")).toBe(3);
+    // The picture is a decoration: hidden from readers, with its story in the caption.
+    expect(panel.querySelector(".ga-scene__art")!.getAttribute("aria-hidden")).toBe("true");
+    expect(within(panel).getByText("Walk the site, check each thing, and see every problem through until it is fixed.")).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByText(/All rights reserved/)).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();
@@ -60,5 +58,51 @@ describe("sign-in frame (020)", () => {
     const reduced = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toContain(".ga-signin *:not(.ga-button__spinner)");
     expect(reduced).toMatch(/animation:\s*none\s*!important/);
+  });
+});
+
+describe("the moving picture (FR-020-07)", () => {
+  const animated = Element.prototype as unknown as { animate?: unknown };
+  afterEach(() => {
+    delete animated.animate;
+    vi.unstubAllGlobals();
+  });
+  const stub = () => {
+    const made: { play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn> }[] = [];
+    animated.animate = () => {
+      const a = { play: vi.fn(), pause: vi.fn(), cancel: vi.fn() };
+      made.push(a);
+      return a;
+    };
+    return made;
+  };
+
+  it("moves every part, and can be paused and played", async () => {
+    const made = stub();
+    const { unmount } = renderAt("/login");
+    await userEvent.click(await screen.findByRole("button", { name: "Pause animation" }));
+    expect(made).toHaveLength(Object.keys(PARTS).length);
+    expect(made.every((a) => a.pause.mock.calls.length === 1)).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: "Play animation" }));
+    expect(made.every((a) => a.play.mock.calls.length === 1)).toBe(true);
+    unmount();
+    expect(made.every((a) => a.cancel.mock.calls.length === 1)).toBe(true);
+  });
+
+  it("stands still for someone who asked for less motion, with nothing to pause", async () => {
+    const made = stub();
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    renderAt("/login");
+    await screen.findByRole("region", { name: "Sign in to GetAudits" });
+    expect(made).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: "Pause animation" })).toBeNull();
+  });
+
+  it("gives each part times that run from the start of the loop to its end, in order", () => {
+    for (const [part, frames] of Object.entries({ ...PARTS, leg: swing(AUDITOR_WALKS, -20, 20) })) {
+      const times = frames.map((f) => f.offset);
+      expect([times[0], times.at(-1)], part).toEqual([0, 1]);
+      expect([...times].sort((a, b) => a - b), part).toEqual(times);
+    }
   });
 });

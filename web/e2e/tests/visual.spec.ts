@@ -233,7 +233,7 @@ for (const width of [390, 820, 1280, 1920]) {
     await expect(page.getByRole("region", { name: "Sign in to GetAudits" })).toBeVisible();
     const panel = page.getByRole("complementary", { name: "About GetAudits" });
     await expect(panel.getByText("Every answer, on the record.")).toBeVisible();
-    await expect(panel.locator(".ga-strip")).toBeVisible();
+    await expect(panel.locator(".ga-scene__art")).toBeVisible();
     for (const theme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.evaluate(() => document.fonts.ready);

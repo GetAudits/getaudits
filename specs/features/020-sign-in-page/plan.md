@@ -24,6 +24,7 @@ A host component, `SignInFrame`, replaces `Centered` on the three sign-in pages 
 | Part | Where | What |
 |---|---|---|
 | `SignInFrame` | `web/host/src/shell/SignInFrame.tsx` | `main` with the brand panel (`aside`: headline, sentence, the example audit card hidden from screen readers, six points as a list, three steps as an ordered list) and the card (`section` with the heading, an optional lead line and the page's content), copyright under the card |
+| Moving picture | `web/host/src/shell/SignInScene.tsx`, `sceneMotion.ts` | An inline drawing of two people whose parts move with the browser's own animation calls, on one 17 second loop; a button pauses it, and under reduced motion it never starts. No new package and no image files |
 | Styles | `web/host/src/shell/signIn.css`, imported by the frame so it loads with the sign-in chunk | `.ga-signin` grid, panel, points, steps, example card, card; one breakpoint at 60rem; tokens only; keyframes timed from the motion tokens and switched off under reduced motion |
 | Pages | `web/host/src/shell/signIn.tsx` | The three pages use the frame; their forms are unchanged |
 

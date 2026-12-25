@@ -1,14 +1,12 @@
-import { AuditStrip, BrandMark, Copyright } from "@getaudits/ui-kit";
+import { BrandMark, Copyright } from "@getaudits/ui-kit";
 import { useId, type ReactNode } from "react";
 // Loaded with the sign-in pages, so it stays out of the host's first load (budget 184 KB).
 import "./signIn.css";
-
-/** The example the panel draws: one audit, 44 questions in four sections, three of them failed. */
-const EXAMPLE = "ppppfppppppp.pppppfppppnppp.pppppfpppp.ppppnppp";
+import { SignInScene } from "./SignInScene";
 
 /**
- * The sign-in pages' frame (020, redrawn in 023): a navy panel with one large audit strip beside
- * the form, and a compact band above it on narrow screens. The page's own content goes in the form.
+ * The sign-in pages' frame (020, redrawn in 023): a navy panel with a moving picture of an
+ * audit beside the form, and a compact band above it on narrow screens. The page's own content goes in the form.
  */
 export function SignInFrame({
   title = "Sign in to GetAudits",
@@ -29,10 +27,7 @@ export function SignInFrame({
         <BrandMark size={32} />
         <div className="ga-signin__pitch">
           <p className="ga-signin__headline">Every answer, on the record.</p>
-          <AuditStrip marks={EXAMPLE} size="lg" decorative />
-          <p className="ga-signin__summary">
-            One audit, 44 questions. The tall marks are the three that failed.
-          </p>
+          <SignInScene caption="Walk the site, check each thing, and see every problem through until it is fixed." />
         </div>
       </aside>
       <div className="ga-signin__side">
