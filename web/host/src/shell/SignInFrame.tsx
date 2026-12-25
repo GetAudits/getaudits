@@ -10,7 +10,18 @@ const EXAMPLE = "ppppfppppppp.pppppfppppnppp.pppppfpppp.ppppnppp";
  * The sign-in pages' frame (020, redrawn in 023): a navy panel with one large audit strip beside
  * the form, and a compact band above it on narrow screens. The page's own content goes in the form.
  */
-export function SignInFrame({ lead, children }: { lead?: string; children: ReactNode }) {
+export function SignInFrame({
+  title = "Sign in to GetAudits",
+  lead,
+  foot,
+  children,
+}: {
+  title?: string;
+  lead?: string;
+  /** A line under the card's content, such as the link between sign-in and sign-up (021). */
+  foot?: ReactNode;
+  children: ReactNode;
+}) {
   const headingId = useId();
   return (
     <main className="ga-signin">
@@ -26,9 +37,10 @@ export function SignInFrame({ lead, children }: { lead?: string; children: React
       </aside>
       <div className="ga-signin__side">
         <section className="ga-signin__card" aria-labelledby={headingId}>
-          <h1 id={headingId}>Sign in to GetAudits</h1>
+          <h1 id={headingId}>{title}</h1>
           {lead ? <p className="ga-signin__lead">{lead}</p> : null}
           <div className="ga-signin__body">{children}</div>
+          {foot ? <p className="ga-signin__foot">{foot}</p> : null}
         </section>
         <Copyright />
       </div>

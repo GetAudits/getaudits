@@ -65,7 +65,7 @@ class BillingOut(ApiModel):
     # Amount of the next renewal in paise: Full licences times the plan's price for the cycle.
     renewal_amount_paise: int | None
     payment_state: PaymentState
-    source: Literal["provider", "support"] | None
+    source: Literal["provider", "support", "trial"] | None
     read_only: bool
     # Seven days after expiry the tenant becomes read only (A20); null without an expiry.
     read_only_from: datetime | None

@@ -7,6 +7,13 @@ import { IDLE_NOTICE_KEY } from "../session/activity";
 import { useSession } from "../session/SessionProvider";
 import { SignInFrame } from "./SignInFrame";
 
+/** 021 FR-021-08: the way from sign-in to a free trial. */
+const TRIAL_LINK = (
+  <>
+    New to GetAudits? <Link to="/sign-up">Start a 14-day free trial</Link>
+  </>
+);
+
 /** Says why the sign-in page is showing, once, after an idle sign-out. */
 function IdleNotice() {
   const [idle] = useState(() => sessionStorage.getItem(IDLE_NOTICE_KEY) !== null);
@@ -167,7 +174,7 @@ export function LoginPage() {
 
   if (auth.kind === "cognito") {
     return (
-      <SignInFrame lead="Welcome back. Use your work email.">
+      <SignInFrame lead="Welcome back. Use your work email." foot={TRIAL_LINK}>
         <IdleNotice />
         <PasswordSignIn returnTo={returnTo} />
       </SignInFrame>
@@ -188,7 +195,7 @@ export function LoginPage() {
   }
 
   return (
-    <SignInFrame lead="Welcome back. Use your work email.">
+    <SignInFrame lead="Welcome back. Use your work email." foot={TRIAL_LINK}>
       <IdleNotice />
       {error ? <ErrorPanel title="Sign-in failed" message={error} /> : null}
       <form onSubmit={submit}>

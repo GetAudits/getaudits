@@ -245,6 +245,23 @@ for (const width of [390, 820, 1280, 1920]) {
   });
 }
 
+// 021 T3 (AC-021-05): the sign-up page on a phone and a laptop, in both themes.
+for (const width of [390, 1280]) {
+  test(`sign-up page at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width < 960 ? 844 : 900 });
+    await page.goto("/sign-up");
+    await expect(page.getByRole("region", { name: "Start your free trial" })).toBeVisible();
+    for (const theme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.evaluate(() => document.fonts.ready);
+      const label = `sign-up at ${width} (${theme})`;
+      await noSeriousIssues(page, label);
+      await fitsTheScreen(page, label);
+      await shoot(page, `sign-up-${width}-${theme}`);
+    }
+  });
+}
+
 for (const [module, screens] of Object.entries(MODULES)) {
   test(`${module}: every screen, light and dark`, async ({ page }) => {
     test.setTimeout(30_000 + screens.length * 20_000);

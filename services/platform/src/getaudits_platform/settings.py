@@ -12,6 +12,7 @@ from getaudits_platform.api_keys import ApiGatewayKeys, GatewayKeys, NoGatewayKe
 from getaudits_platform.billing import Catalogue, parse_catalogue
 from getaudits_platform.identity import CognitoIdentity, FakeIdentity, IdentityProvider
 from getaudits_platform.razorpay import Provider, Razorpay
+from getaudits_platform.sign_up import SignUpConfig
 from getaudits_platform.sms import FakeSms, SmsSender, SnsSms
 
 log = logging.getLogger(__name__)
@@ -51,6 +52,11 @@ class PlatformSettings(BaseServiceSettings):
     billing_plans: str = ""
     # 008 plan A5, 009 FR-009-34: where Contact support on the billing page writes to.
     support_email: str | None = None
+    # 021: sign-up for a free trial (FR-021-07; spec open question 3).
+    sign_up_enabled: bool = True
+    sign_up_per_hour: int = 3
+    sign_up_per_day: int = 50
+    trial_days: int = 14
 
 
 def identity_from(settings: BaseServiceSettings | None) -> IdentityProvider | None:
@@ -152,3 +158,15 @@ def billing_from(settings: BaseServiceSettings | None) -> BillingSetup:
         else None
     )
     return BillingSetup(provider, values["webhookSecret"] or "", catalogue)
+
+
+def sign_up_from(settings: BaseServiceSettings | None) -> SignUpConfig:
+    """021: the sign-up limits and the trial's length; defaults without platform settings."""
+    if not isinstance(settings, PlatformSettings):
+        return SignUpConfig()
+    return SignUpConfig(
+        enabled=settings.sign_up_enabled,
+        per_hour=settings.sign_up_per_hour,
+        per_day=settings.sign_up_per_day,
+        trial_days=settings.trial_days,
+    )
