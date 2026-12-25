@@ -49,9 +49,21 @@ test("a new tenant's owner gets started from a template and asks for one to be b
 
   // AC-008-03: a template's preview and its sample report with a table of section scores.
   await page.goto("/forms/templates?industry=construction");
+  // AC-008-10: quick look shows the questions beside the list, and closing it stays there.
+  await page.getByRole("button", { name: "Quick look at Scaffold inspection" }).click();
+  const look = page.getByRole("dialog", { name: "Scaffold inspection" });
+  await expect(look.getByText("Are base plates and sole boards on firm, level ground?")).toBeVisible();
+  await expect(look.getByRole("button", { name: "Use this template" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(look).toHaveCount(0);
   await page.getByRole("link", { name: "Scaffold inspection" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Scaffold inspection" })).toBeVisible();
   await expect(page.getByText("Are base plates and sole boards on firm, level ground?")).toBeVisible();
+  // On a phone the action rides at the bottom of the screen, not of the page (008 T14).
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("button", { name: "Use this template" })).toBeInViewport();
+  await page.setViewportSize(desktop);
   await page.getByRole("tab", { name: "Sample report" }).click();
   await expect(page.getByRole("heading", { name: /^Score: / })).toBeVisible();
   await expect(page.getByRole("table")).toContainText("Platforms");

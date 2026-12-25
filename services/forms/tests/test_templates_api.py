@@ -35,6 +35,25 @@ def test_the_list_is_paged_and_shows_each_card(api, tenant) -> None:
     assert card["industry"] == next(iter(INDUSTRIES))
 
 
+def test_every_card_says_what_its_sections_cover(api, tenant) -> None:
+    """008 T14 (FR-008-10): the sections in order, adding up to the card's counts."""
+    headers = api.as_user(tenant, actions=[VIEW])
+    cards: list[dict] = []
+    for page in (1, 2):
+        r = api.client.get(f"{URL}/templates?size=100&page={page}", headers=headers)
+        cards += r.json()["items"]
+    assert len(cards) == len(library().templates)
+    for card in cards:
+        content = library().get(card["id"]).file.content
+        shipped = [s for page in content.pages for s in page.sections]
+        placed = [s.id for s in shipped for group in [s, *s.subsections] for _ in group.questions]
+        assert [(s["id"], s["title"], s["questionCount"]) for s in card["sections"]] == [
+            (s.id, s.title, placed.count(s.id)) for s in shipped
+        ]
+        assert card["sectionCount"] == len(shipped)
+        assert card["questionCount"] == len(placed)
+
+
 def test_search_matches_name_description_and_industry(api, tenant) -> None:
     headers = api.as_user(tenant, actions=[VIEW])
     by_name = api.client.get(f"{URL}/templates?search=racking", headers=headers).json()

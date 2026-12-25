@@ -21,8 +21,8 @@ const INDUSTRIES = [
   { id: "retail", label: "Retail", count: 1 },
 ];
 const CARDS: TemplateCard[] = [
-  { id: "site-check", industry: "construction", industryLabel: "Construction", name: "Site check", description: "d", questionCount: 3, sectionCount: 1, standardNamed: false, version: 1 },
-  { id: "shop-floor", industry: "retail", industryLabel: "Retail", name: "Shop floor", description: "d", questionCount: 3, sectionCount: 1, standardNamed: false, version: 1 },
+  { id: "site-check", industry: "construction", industryLabel: "Construction", name: "Site check", description: "d", questionCount: 3, sectionCount: 1, sections: [{ id: "s1", title: "Site", questionCount: 3 }], standardNamed: false, version: 1 },
+  { id: "shop-floor", industry: "retail", industryLabel: "Retail", name: "Shop floor", description: "d", questionCount: 3, sectionCount: 1, sections: [{ id: "s1", title: "Site", questionCount: 3 }], standardNamed: false, version: 1 },
 ];
 
 function request(n: number, over: Partial<RequestOut> = {}): RequestOut {

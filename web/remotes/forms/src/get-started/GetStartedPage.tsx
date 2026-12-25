@@ -153,7 +153,7 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
                   </Button>
                 </p>
               ) : null}
-              <TemplateLibraryPage embedded defaultIndustry={industry} templatePath={(id) => `${root}templates/${id}`} />
+              <TemplateLibraryPage embedded defaultIndustry={industry} builderPath={builderPath} templatePath={(id) => `${root}templates/${id}`} />
             </>
           )
         ) : tab === "scratch" ? (

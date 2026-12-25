@@ -23,6 +23,8 @@ export type DialogProps = {
   dismissDisabled?: boolean;
   closeOnOverlayClick?: boolean;
   size?: "sm" | "md" | "lg";
+  /** `end` opens it as a full height drawer on the far side, leaving the page in view beside it. */
+  placement?: "center" | "end";
 };
 
 /**
@@ -40,6 +42,7 @@ export function Dialog({
   dismissDisabled = false,
   closeOnOverlayClick = false,
   size = "md",
+  placement = "center",
 }: DialogProps) {
   const theme = useOptionalTheme();
   const density = useOptionalDensity();
@@ -92,7 +95,7 @@ export function Dialog({
   return createPortal(
     <div className="ga-theme ga-portal" data-theme={theme} data-density={density === "compact" ? "compact" : undefined}>
       <div
-        className="ga-dialog__overlay"
+        className={cx("ga-dialog__overlay", placement === "end" && "ga-dialog__overlay--end")}
         onMouseDown={(e) => {
           if (e.target === e.currentTarget && closeOnOverlayClick && !dismissDisabled) onClose();
         }}

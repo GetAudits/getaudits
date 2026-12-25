@@ -1,24 +1,23 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, EmptyState, ErrorPanel, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, PageHeader, Spinner } from "@getaudits/ui-kit";
 import { BarChart } from "@getaudits/ui-parts/charts";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { flushSync } from "react-dom";
+import { Link, useParams } from "react-router";
 import { useFormsClient } from "../api/client";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
 import { ACTIONS } from "../features";
 import { ChecklistContent, type Content } from "../shared/ChecklistContent";
 import { Tabs } from "../shared/Choice";
-import { useLookups } from "../shared/useLookups";
-import { ChecklistDetailsDialog } from "./ChecklistDetailsDialog";
+import { CoverageBar, questionsOf } from "./Coverage";
 import {
   countsOf,
   getSampleReport,
   getTemplate,
   STANDARD_NOTE,
-  useTemplate,
   type SampleReportOut,
-  type TemplateOut,
 } from "./templatesApi";
+import { UseTemplateDialog } from "./UseTemplateDialog";
 
 type Tab = "preview" | "sample";
 
@@ -51,8 +50,6 @@ const percent = (v: number) => `${Math.round(v)}%`;
 export function TemplatePage({ libraryPath, builderPath }: Props) {
   const id = useParams().id ?? "";
   const client = useFormsClient();
-  const navigate = useNavigate();
-  const toast = useToast();
   const canCreate = useCan(ACTIONS.create);
   const [tab, setTab] = useState<Tab>("preview");
   const [using, setUsing] = useState(false);
@@ -66,6 +63,14 @@ export function TemplatePage({ libraryPath, builderPath }: Props) {
     }
     return <ErrorPanel title="Could not load the template" message={template.error.message} onRetry={template.retry} />;
   }
+  /** The preview, opened at one section, with the keyboard's place there too. */
+  function goTo(sectionId: string) {
+    flushSync(() => setTab("preview"));
+    const section = document.getElementById(`section-${sectionId}`);
+    section?.scrollIntoView?.({ block: "start" });
+    section?.focus({ preventScroll: true });
+  }
+
   const t = template.value;
   if (!t) return <Spinner label="Loading template" />;
 
@@ -81,6 +86,17 @@ export function TemplatePage({ libraryPath, builderPath }: Props) {
         <aside className="ga-forms-template__summary" aria-label="About this template">
           <p className="ga-forms-card__meta">{`${t.industryLabel}. ${countsOf(t)}. Version ${t.version}.`}</p>
           <p>{t.description}</p>
+          <CoverageBar sections={t.sections} />
+          <ul className="ga-forms-template__sections" aria-label="Sections">
+            {t.sections?.map((s) => (
+              <li key={s.id}>
+                <button type="button" onClick={() => goTo(s.id)}>
+                  {s.title}
+                </button>
+                <span className="ga-forms-card__meta">{questionsOf(s.questionCount)}</span>
+              </li>
+            ))}
+          </ul>
           {t.standardNamed ? <p className="ga-forms-note">{STANDARD_NOTE}</p> : null}
           {canCreate ? (
             <div className="ga-forms-template__action">
@@ -104,33 +120,8 @@ export function TemplatePage({ libraryPath, builderPath }: Props) {
           </Tabs>
         </div>
       </div>
-      {using ? (
-        <UseDialog
-          t={t}
-          onClose={() => setUsing(false)}
-          onUsed={(made) => {
-            setUsing(false);
-            toast.show({ tone: "success", message: `${made.name} created from the template. Review it, then publish.` });
-            navigate(builderPath(made.id));
-          }}
-        />
-      ) : null}
+      {using ? <UseTemplateDialog template={t} builderPath={builderPath} onClose={() => setUsing(false)} /> : null}
     </>
-  );
-}
-
-function UseDialog({ t, onClose, onUsed }: { t: TemplateOut; onClose: () => void; onUsed: (made: { id: string; name: string }) => void }) {
-  const client = useFormsClient();
-  const lookups = useLookups();
-  return (
-    <ChecklistDetailsDialog
-      lookups={lookups}
-      title="Use this template"
-      initialName={t.name}
-      submitLabel="Create and open"
-      onClose={onClose}
-      onSave={async (body) => onUsed(await useTemplate(client, t.id, { ...body, description: body.description || t.description }))}
-    />
   );
 }
 
