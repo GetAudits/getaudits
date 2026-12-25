@@ -1639,6 +1639,10 @@ export type TemplateCard = {
      */
     sectionCount: number;
     /**
+     * Sections
+     */
+    sections?: Array<TemplateSection>;
+    /**
      * Standardnamed
      */
     standardNamed: boolean;
@@ -1693,6 +1697,10 @@ export type TemplateOut = {
      */
     sectionCount: number;
     /**
+     * Sections
+     */
+    sections?: Array<TemplateSection>;
+    /**
      * Standardnamed
      */
     standardNamed: boolean;
@@ -1700,6 +1708,24 @@ export type TemplateOut = {
      * Version
      */
     version: number;
+};
+
+/**
+ * TemplateSection
+ */
+export type TemplateSection = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Questioncount
+     */
+    questionCount: number;
+    /**
+     * Title
+     */
+    title: string;
 };
 
 /**
