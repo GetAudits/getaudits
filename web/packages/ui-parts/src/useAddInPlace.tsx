@@ -10,6 +10,20 @@ export type AddDialogProps = { onClose: () => void; onAdded: (item: AddedItem) =
 /** The part of the host this needs; passed in, so this package stays free of the contract. */
 type ModuleLoader = { loadModule: (remote: string, exposed: string) => Promise<{ default: unknown }> };
 
+type Form = ComponentType<AddDialogProps & Record<string, unknown>>;
+
+/**
+ * What a module exposes: the dialog, or a loader for it. The loader keeps the dialog out of that
+ * module's own first load, and a failure to load it is caught here like any other.
+ */
+async function loadForm(host: ModuleLoader, remote: string, exposed: string): Promise<Form> {
+  let found = (await host.loadModule(remote, exposed)).default;
+  const load = (found as { load?: unknown } | null | undefined)?.load;
+  if (typeof load === "function") found = ((await load()) as { default: unknown }).default;
+  if (typeof found !== "function") throw new Error(`${remote}/${exposed} is not a dialog`);
+  return found as Form;
+}
+
 export type AddInPlaceOptions = {
   /** Whether the person may create this kind of item; without it there is no button. */
   allowed: boolean;
@@ -48,7 +62,7 @@ export function AddButton({ label, busy = false, onClick }: { label: string; bus
  */
 export function useAddInPlace(host: ModuleLoader, options: AddInPlaceOptions): { button: ReactNode; dialog: ReactNode } {
   const { allowed, remote, exposed, label, props, onAdded } = options;
-  const [Form, setForm] = useState<ComponentType<AddDialogProps & Record<string, unknown>> | null>(null);
+  const [Form, setForm] = useState<Form | null>(null);
   const [state, setState] = useState<"closed" | "loading" | "open" | "failed">("closed");
   if (!allowed) return { button: null, dialog: null };
 
@@ -56,10 +70,9 @@ export function useAddInPlace(host: ModuleLoader, options: AddInPlaceOptions): {
     if (state === "loading") return;
     if (Form) return setState("open");
     setState("loading");
-    host.loadModule(remote, exposed).then(
-      (module) => {
-        if (typeof module.default !== "function") return setState("failed");
-        setForm(() => module.default as ComponentType<AddDialogProps & Record<string, unknown>>);
+    loadForm(host, remote, exposed).then(
+      (form) => {
+        setForm(() => form);
         setState("open");
       },
       () => setState("failed"),

@@ -17,3 +17,4 @@ Board: epic #496, feature #656, story #657 (US-024-01), tasks below.
 - 25-12-2026, T1 to T3: `useAddInPlace` in ui-parts loads the owning module's dialog through the host, so no module imports another. A dialog drawn over a form still passes its submit to that form in React, so `AddLayer` stops it there; without that, saving a location also tried to start the audit.
 - 25-12-2026, T3: Association also offers Add location, because a new company has none there either.
 - 25-12-2026, T4: `add-in-place.spec.ts` signs up a new company and starts its first audit from one page.
+- 25-12-2026, T3: the exposed dialogs counted towards their module's first load and put configuration 13 KB over its 50 KB budget. Modules now expose a loader, and the dialog is its own chunk; Create action in actions is split the same way.

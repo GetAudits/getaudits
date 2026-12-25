@@ -19,10 +19,10 @@ export default defineConfig({
       exposes: {
         "./App": "./src/App.tsx",
         // Opened by other modules, so a missing choice is added where it is needed (024).
-        "./AddLocation": "./src/add/AddLocation.tsx",
-        "./AddPersonSeen": "./src/add/AddPersonSeen.tsx",
-        "./AddGroupAudit": "./src/add/AddGroupAudit.tsx",
-        "./AddDepartment": "./src/add/AddDepartment.tsx",
+        "./AddLocation": "./src/add/exposed/AddLocation.ts",
+        "./AddPersonSeen": "./src/add/exposed/AddPersonSeen.ts",
+        "./AddGroupAudit": "./src/add/exposed/AddGroupAudit.ts",
+        "./AddDepartment": "./src/add/exposed/AddDepartment.ts",
       },
       manifest: true,
       shared: {

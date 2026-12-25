@@ -62,7 +62,8 @@ function setup(Page: ComponentType<{ root: string }>, { rights = CAN as Record<s
     modules: broken
       ? {}
       : {
-          "configuration/AddLocation": { default: dialogFor("New site", seen, addLocation) },
+          // As modules expose it: a loader for the dialog.
+          "configuration/AddLocation": { default: { load: async () => ({ default: dialogFor("New site", seen, addLocation) }) } },
           "configuration/AddPersonSeen": { default: dialogFor("New person", seen, () => undefined) },
           "configuration/AddGroupAudit": { default: dialogFor("New round", seen, () => undefined) },
           "forms/AddChecklist": { default: dialogFor("New checks", seen, addChecklist) },
