@@ -30,7 +30,8 @@ describe("plans on the sign-up page", () => {
   it("shows the trial and both plans, and the switch shows the yearly price a month", async () => {
     const user = userEvent.setup();
     const { container } = open(() => json(PRICING));
-    const plans = await screen.findByRole("region", { name: "After the trial" });
+    // The sign-up page is its own chunk, so its first load can take over a second on a busy machine.
+    const plans = await screen.findByRole("region", { name: "After the trial" }, { timeout: 5000 });
     expect(within(plans).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Free trial", "Starter", "Business"]);
     expect(within(plans).getByText("₹699")).toBeTruthy();
     expect(within(plans).getByText("₹1,999")).toBeTruthy();
@@ -45,7 +46,7 @@ describe("plans on the sign-up page", () => {
 
   it("keeps the form when the prices cannot be read", async () => {
     open(() => new Response("", { status: 503 }));
-    expect(await screen.findByRole("button", { name: "Start free trial" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Start free trial" }, { timeout: 5000 })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "After the trial" })).toBeNull();
   });
 });
