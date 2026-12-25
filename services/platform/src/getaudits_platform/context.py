@@ -18,6 +18,7 @@ from getaudits_shared.ids import new_id
 from getaudits_shared.timeutil import utc_now
 from psycopg import AsyncCursor
 
+from getaudits_platform import sessions
 from getaudits_platform.entitlements import UserEntitlement, load_user, load_user_entitlement
 
 ACTIVE, ARCHIVED, INVITED = 1, 2, 3  # users.status (plan A7)
@@ -30,6 +31,7 @@ class RequestContext:
     user: dict[str, Any]
     access: UserEntitlement
     request_id: str
+    session_id: str | None = None
 
 
 def request_id_of(request: Request) -> str:
@@ -55,6 +57,7 @@ async def request_context(request: Request, claims: Claims) -> AsyncIterator[Req
         expires = user["licence_expires_at"]
         if expires is not None and expires <= utc_now():
             raise ApiError(403, "licence_expired", "This licence has expired")
+        session_id = await sessions.check(cur, claims, user["id"], request.headers)
         if user["status"] == INVITED:
             # A valid token proves the first sign-in is complete (plan A6, A7).
             await cur.execute(
@@ -80,4 +83,5 @@ async def request_context(request: Request, claims: Claims) -> AsyncIterator[Req
             user=user,
             access=access,
             request_id=request_id_of(request),
+            session_id=session_id,
         )

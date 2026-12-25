@@ -126,17 +126,21 @@ async def put_sign_in(
             )
         before = await read_governance(ctx.cur)
         values = body.model_dump()
-        if values["session_idle_minutes"] is None:
-            values["session_idle_minutes"] = before["session_idle_minutes"]
+        for key in ("session_idle_minutes", "session_max_hours"):
+            if values[key] is None:
+                values[key] = before[key]
         await ctx.cur.execute(
             "INSERT INTO platform.governance_settings (tenant_id, password_sign_in,"
-            " mobile_sign_in, password_expiry_days, session_idle_minutes, updated_at, updated_by)"
+            " mobile_sign_in, password_expiry_days, session_idle_minutes, session_max_hours,"
+            " updated_at, updated_by)"
             " VALUES (%(tenant)s, %(password_sign_in)s, %(mobile_sign_in)s,"
-            " %(password_expiry_days)s, %(session_idle_minutes)s, now(), %(user)s)"
+            " %(password_expiry_days)s, %(session_idle_minutes)s, %(session_max_hours)s,"
+            " now(), %(user)s)"
             " ON CONFLICT (tenant_id) DO UPDATE SET password_sign_in = excluded.password_sign_in,"
             " mobile_sign_in = excluded.mobile_sign_in,"
             " password_expiry_days = excluded.password_expiry_days,"
             " session_idle_minutes = excluded.session_idle_minutes,"
+            " session_max_hours = excluded.session_max_hours,"
             " updated_at = excluded.updated_at, updated_by = excluded.updated_by",
             {**values, "tenant": ctx.tenant_id, "user": ctx.user["id"]},
         )

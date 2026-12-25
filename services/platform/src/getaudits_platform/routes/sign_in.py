@@ -25,12 +25,13 @@ import logging
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Path, Request, Response
+from getaudits_shared.auth import current_claims
 from getaudits_shared.db import tenant_transaction
 from getaudits_shared.errors import ApiError
 from psycopg.rows import dict_row
 from pydantic import Field
 
-from getaudits_platform import mobile_codes, sign_in_limits
+from getaudits_platform import mobile_codes, sessions, sign_in_limits
 from getaudits_platform.context import ACTIVE
 from getaudits_platform.identity import IdentityError, PasswordChallenge, Tokens
 from getaudits_platform.schemas.base import ApiModel
@@ -351,6 +352,43 @@ async def set_new_password(request: Request, response: Response, body: NewPasswo
     return _signed_in(response, tokens)
 
 
+async def _session_usable(request: Request, access_token: str) -> bool:
+    """FR-031-05, 06: False once somebody ended the session or it passed the longest time."""
+    ids = sessions.ids_in(access_token)
+    if ids is None or request.app.state.pool is None:
+        return True
+    async with tenant_transaction(request.app.state.pool, ids[0]) as cur:
+        return await sessions.usable(cur, ids[1])
+
+
+async def _mark_signed_out(request: Request) -> None:
+    """Signing out leaves the list of who is signed in, when the page still holds its token."""
+    try:
+        claims = current_claims(request)
+    except ApiError:
+        return
+    if not claims.origin_jti or request.app.state.pool is None:
+        return
+    async with tenant_transaction(request.app.state.pool, claims.tenant_id) as cur:
+        await cur.execute(
+            "UPDATE platform.user_sessions SET ended_at = now(), ended_by = user_id,"
+            " end_reason = 'signed_out' WHERE origin_jti = %s AND ended_at IS NULL",
+            (claims.origin_jti,),
+        )
+
+
+async def _revoke(request: Request, refresh_token: str) -> None:
+    try:
+        await asyncio.to_thread(
+            _identity(request).end_session,
+            refresh_token=refresh_token,
+            client_id=_client_id(request),
+        )
+    except (IdentityError, ApiError):
+        # The browser forgets the session either way.
+        log.warning("a session could not be ended at the sign-in service")
+
+
 @router.post(
     "/sign-in/refresh",
     response_model=SessionTokens,
@@ -370,6 +408,9 @@ async def refresh_session(request: Request, response: Response) -> SessionTokens
         if exc.code in ("identity_refused", "identity_not_found"):
             raise ApiError(401, "signed_out", "Sign in to continue") from exc
         raise _refused(exc) from exc
+    if not await _session_usable(request, tokens.access_token):
+        await _revoke(request, tokens.refresh_token)
+        raise sessions.signed_out()
     response.headers["Cache-Control"] = "no-store"
     if tokens.refresh_token != held:
         _keep_session(response, tokens.refresh_token)
@@ -386,14 +427,9 @@ async def refresh_session(request: Request, response: Response) -> SessionTokens
 )
 async def end_session(request: Request) -> Response:
     held = request.cookies.get(SESSION_COOKIE)
+    await _mark_signed_out(request)
     if held:
-        try:
-            await asyncio.to_thread(
-                _identity(request).end_session, refresh_token=held, client_id=_client_id(request)
-            )
-        except (IdentityError, ApiError):
-            # The browser forgets the session either way.
-            log.warning("a session could not be ended at the sign-in service")
+        await _revoke(request, held)
     out = Response(status_code=204)
     out.delete_cookie(
         SESSION_COOKIE, path=SESSION_PATH, secure=True, httponly=True, samesite="strict"

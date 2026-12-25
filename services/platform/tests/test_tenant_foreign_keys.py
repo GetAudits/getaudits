@@ -39,6 +39,8 @@ TENANT_FKS: list[tuple[str, str, str]] = [
     ("staff_members", "user_id", "users"),
     ("staff_log", "user_id", "users"),
     ("staff_notes", "user_id", "users"),
+    ("user_sessions", "user_id", "users"),
+    ("user_sessions", "ended_by", "users"),
 ]
 
 

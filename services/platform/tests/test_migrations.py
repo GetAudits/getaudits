@@ -37,6 +37,7 @@ TABLES = {
     "help_requests",
     "help_messages",
     "staff_notes",
+    "user_sessions",
     "staff_log",
     "staff_members",
 }

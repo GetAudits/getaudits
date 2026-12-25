@@ -108,6 +108,7 @@ def test_only_the_owner_changes_sign_in_and_one_method_stays_on(api, tenants, sm
         "mobile_sign_in": True,
         "password_expiry_days": 90,
         "session_idle_minutes": 15,
+        "session_max_hours": 0,
     }
 
 

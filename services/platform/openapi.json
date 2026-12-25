@@ -2265,6 +2265,11 @@
             "title": "Sessionidleminutes",
             "type": "integer"
           },
+          "sessionMaxHours": {
+            "default": 0,
+            "title": "Sessionmaxhours",
+            "type": "integer"
+          },
           "smsAvailable": {
             "default": false,
             "title": "Smsavailable",
@@ -4191,6 +4196,42 @@
         "title": "Page[RoleOut]",
         "type": "object"
       },
+      "Page_SessionOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SessionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[SessionOut]",
+        "type": "object"
+      },
       "Page_UserOut_": {
         "properties": {
           "items": {
@@ -5284,6 +5325,87 @@
         "title": "SeatsOut",
         "type": "object"
       },
+      "SessionOut": {
+        "properties": {
+          "canEnd": {
+            "title": "Canend",
+            "type": "boolean"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "device": {
+            "title": "Device",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isOwner": {
+            "title": "Isowner",
+            "type": "boolean"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "title": "Lastseenat",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "email",
+          "isOwner",
+          "device",
+          "country",
+          "startedAt",
+          "lastSeenAt",
+          "status",
+          "current",
+          "canEnd"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
       "SessionTokens": {
         "description": "A renewed session's tokens. The refresh token stays in its cookie.",
         "properties": {
@@ -5306,6 +5428,19 @@
           "expiresIn"
         ],
         "title": "SessionTokens",
+        "type": "object"
+      },
+      "SessionsEnded": {
+        "properties": {
+          "ended": {
+            "title": "Ended",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ended"
+        ],
+        "title": "SessionsEnded",
         "type": "object"
       },
       "SettingLocation": {
@@ -5450,6 +5585,23 @@
               }
             ],
             "title": "Sessionidleminutes"
+          },
+          "sessionMaxHours": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  12,
+                  24,
+                  168
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessionmaxhours"
           }
         },
         "required": [
@@ -12168,6 +12320,94 @@
         ]
       }
     },
+    "/api/platform/me/sessions": {
+      "get": {
+        "operationId": "my_sessions_api_platform_me_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SessionOut"
+                  },
+                  "title": "Response My Sessions Api Platform Me Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Where I am signed in",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/platform/me/sessions/end-others": {
+      "post": {
+        "operationId": "end_my_others_api_platform_me_sessions_end_others_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsEnded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "End my other sessions",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/platform/me/sessions/{session_id}/end": {
+      "post": {
+        "operationId": "end_my_session_api_platform_me_sessions__session_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsEnded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End one of my sessions",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
     "/api/platform/notification-picks": {
       "get": {
         "operationId": "notification_picks_api_platform_notification_picks_get",
@@ -13198,6 +13438,130 @@
         "summary": "Locations and people a schedule's author may pick (FR-004-03)",
         "tags": [
           "schedules"
+        ]
+      }
+    },
+    "/api/platform/sessions": {
+      "get": {
+        "operationId": "list_sessions_api_platform_sessions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "ended",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SessionOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Who is signed in",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/platform/sessions/{session_id}/end": {
+      "post": {
+        "operationId": "end_session_api_platform_sessions__session_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsEnded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End anyone's session",
+        "tags": [
+          "sessions"
         ]
       }
     },
@@ -15909,6 +16273,48 @@
         "summary": "Restore a user",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/platform/users/{user_id}/sessions/end": {
+      "post": {
+        "operationId": "end_user_sessions_api_platform_users__user_id__sessions_end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsEnded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End all of one person's sessions",
+        "tags": [
+          "sessions"
         ]
       }
     },

@@ -106,6 +106,8 @@ class FakeIdentity:
         self.blocked: dict[str, str] = {}
         # Refresh tokens handed out and not ended, with their account's subject.
         self.sessions: dict[str, str] = {}
+        # The session id each refresh token puts in its access tokens, as Cognito does (031).
+        self.origins: dict[str, str] = {}
         self._log_path = log_path
         self._issuer_url = issuer_url
         self._lock = threading.Lock()
@@ -153,8 +155,10 @@ class FakeIdentity:
     def _mint(self, subject: str, refresh: str) -> Tokens:
         with self._lock:
             self.sessions[refresh] = subject
+            origin = self.origins.setdefault(refresh, str(uuid.uuid4()))
         if self._issuer_url:
-            access = _post_local(f"{self._issuer_url}/token", {"sub": subject})["access_token"]
+            asked = {"sub": subject, "origin_jti": origin}
+            access = _post_local(f"{self._issuer_url}/token", asked)["access_token"]
             return Tokens(access, access, refresh, 3600)
         return Tokens(f"fake-id-{subject}", f"fake-access-{subject}", refresh, 3600)
 

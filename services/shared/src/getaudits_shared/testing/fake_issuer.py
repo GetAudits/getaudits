@@ -117,9 +117,10 @@ class _Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length") or 0)
-            sub = json.loads(self.rfile.read(length) or b"{}").get("sub")
+            asked = json.loads(self.rfile.read(length) or b"{}")
+            sub, origin = asked.get("sub"), asked.get("origin_jti")
         except (ValueError, AttributeError):
-            sub = None
+            sub = origin = None
         if not isinstance(sub, str) or not sub:
             self._send(400, {"error": "bad_request", "message": 'send {"sub": "<subject>"}'})
             return
@@ -127,7 +128,8 @@ class _Handler(BaseHTTPRequestHandler):
         if tenant_id is None:
             self._send(404, {"error": "unknown_subject", "message": f"no test user {sub!r}"})
             return
-        token = self.server.issuer.mint(sub, tenant_id, expires_in=TOKEN_LIFETIME)
+        session = {"origin_jti": origin} if isinstance(origin, str) and origin else {}
+        token = self.server.issuer.mint(sub, tenant_id, expires_in=TOKEN_LIFETIME, **session)
         self._send(
             200, {"access_token": token, "token_type": "Bearer", "expires_in": TOKEN_LIFETIME}
         )
