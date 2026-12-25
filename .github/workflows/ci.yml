@@ -100,6 +100,7 @@ jobs:
       workflows_remote: ${{ steps.areas.outputs.workflows_remote }}
       media_remote: ${{ steps.areas.outputs.media_remote }}
       copilot_remote: ${{ steps.areas.outputs.copilot_remote }}
+      support_remote: ${{ steps.areas.outputs.support_remote }}
       infra: ${{ steps.areas.outputs.infra }}
       templates: ${{ steps.areas.outputs.templates }}
       e2e: ${{ steps.areas.outputs.e2e }}
@@ -702,6 +703,7 @@ jobs:
       WORKFLOWS_REMOTE: ${{ needs.changes.outputs.workflows_remote }}
       MEDIA_REMOTE: ${{ needs.changes.outputs.media_remote }}
       COPILOT_REMOTE: ${{ needs.changes.outputs.copilot_remote }}
+      SUPPORT_REMOTE: ${{ needs.changes.outputs.support_remote }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -732,6 +734,7 @@ jobs:
           if [ "$WORKFLOWS_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-workflows"; fi
           if [ "$MEDIA_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-media"; fi
           if [ "$COPILOT_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-copilot"; fi
+          if [ "$SUPPORT_REMOTE" = "true" ]; then extra="$extra --filter=@getaudits/remote-support"; fi
           echo "EXTRA=$extra" >> "$GITHUB_ENV"
       - run: pnpm $SELECT $EXTRA run lint
       - run: pnpm $SELECT $EXTRA run test
@@ -790,6 +793,11 @@ jobs:
         run: |
           pnpm --filter @getaudits/remote-copilot generate:api
           git diff --exit-code -- web/remotes/copilot/src/api/generated
+      - name: API client matches the platform OpenAPI file in support
+        if: needs.changes.outputs.support_remote == 'true'
+        run: |
+          pnpm --filter @getaudits/remote-support generate:api
+          git diff --exit-code -- web/remotes/support/src/api/generated
       # Each package builds once, in dependency order; the host and the configuration remote
       # always build so the first-load budget is checked and their deploys have a build.
       # The deployed host signs in with Cognito; the settings are repository variables
@@ -2270,10 +2278,58 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
 
+  deploy-support-remote:
+    needs: [changes, web, e2e]
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.support_remote == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: write
+      id-token: write
+      packages: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Publish the version or take the published package
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/web-package.sh support
+      - run: pnpm --filter @getaudits/manifest build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload the version folder
+        run: |
+          aws s3 sync "$DIST" "s3://$BUCKET/remotes/support/$VERSION/" \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Add the remote on its first deploy
+        run: |
+          node web/tools/manifest/bin/manifest.mjs add-remote web/remotes/support/remote.json \
+            "$VERSION" --site "$SITE_URL" --store "s3://$BUCKET"
+      - name: Point remotes.json at the new version
+        run: |
+          node web/tools/manifest/bin/manifest.mjs verify --store "s3://$BUCKET"
+          node web/tools/manifest/bin/manifest.mjs set-version support "$VERSION" --store "s3://$BUCKET"
+      - name: Refresh remotes.json
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/remotes.json"
+
   # After the deploys on main: the site and every service answer through CloudFront (cd/smoke.sh).
   # Runs when at least one deploy ran and none failed; needs no AWS token.
   smoke:
-    needs: [deploy-platform, deploy-forms, deploy-schedules, deploy-audits, deploy-actions, deploy-reports, deploy-notifications, deploy-host, deploy-configuration, deploy-forms-remote, deploy-schedules-remote, deploy-audits-remote, deploy-actions-remote, deploy-reports-remote, deploy-notifications-remote, deploy-analytics, deploy-analytics-remote, deploy-workflows, deploy-workflows-remote, deploy-media, deploy-media-remote, deploy-copilot, deploy-copilot-remote]
+    needs: [deploy-platform, deploy-forms, deploy-schedules, deploy-audits, deploy-actions, deploy-reports, deploy-notifications, deploy-host, deploy-configuration, deploy-forms-remote, deploy-schedules-remote, deploy-audits-remote, deploy-actions-remote, deploy-reports-remote, deploy-notifications-remote, deploy-analytics, deploy-analytics-remote, deploy-workflows, deploy-workflows-remote, deploy-media, deploy-media-remote, deploy-copilot, deploy-copilot-remote, deploy-support-remote]
     if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_URL != '' && contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

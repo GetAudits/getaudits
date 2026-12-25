@@ -1300,6 +1300,11 @@
     margin: 0;
   }
 
+  /* A card has room for a second line; a date with its zone would be cut off (027). */
+  .ga-data-table--stack .ga-table .ga-table__cell--nowrap {
+    white-space: normal;
+  }
+
   .ga-data-table--stack .ga-table td::before {
     content: attr(data-label);
     color: var(--ga-color-text-muted);

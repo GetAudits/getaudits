@@ -1,0 +1,166 @@
+/* Support module styles (027): design tokens only. */
+.sp-heading {
+  margin: var(--ga-space-8) 0 var(--ga-space-3);
+  font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
+  font-size: var(--ga-font-size-lg);
+  font-weight: var(--ga-font-weight-strong);
+  text-align: start;
+}
+
+/* The second line of a cell or a row. */
+.sp-sub {
+  display: block;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.sp-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-5) var(--ga-space-12);
+  margin: var(--ga-space-8) 0;
+}
+.sp-figures dt {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+.sp-figures dd {
+  margin: 0;
+}
+.sp-figures strong {
+  display: block;
+  font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
+  font-size: var(--ga-font-size-xl);
+  font-weight: var(--ga-font-weight-strong);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.sp-figures span {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.sp-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-2) var(--ga-space-5);
+  padding: var(--ga-space-4) 0;
+  border-bottom: 1px solid var(--ga-color-hairline);
+}
+.sp-rows > li > div:first-child {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.sp-rows p {
+  margin: var(--ga-space-1) 0;
+}
+
+.sp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2);
+}
+
+.sp-split,
+.sp-halves {
+  display: grid;
+  gap: var(--ga-space-8);
+  align-items: start;
+}
+.sp-split > *,
+.sp-halves > * {
+  min-width: 0;
+}
+.sp-split .ga-details {
+  gap: var(--ga-space-4) var(--ga-space-5);
+}
+.sp-split .ga-details > div {
+  display: contents;
+}
+@media (min-width: 64rem) {
+  .sp-split {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--ga-space-12);
+  }
+  .sp-halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ga-space-12);
+  }
+}
+
+.sp-thread {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-thread > li {
+  padding: var(--ga-space-4) 0;
+  border-bottom: 1px solid var(--ga-color-hairline);
+}
+.sp-thread > li[data-internal] {
+  margin: var(--ga-space-3) 0;
+  padding: var(--ga-space-4);
+  border: 0;
+  border-radius: var(--ga-radius-lg);
+  background: var(--ga-color-surface);
+}
+.sp-thread__who {
+  margin: 0;
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+.sp-thread__who strong {
+  color: var(--ga-color-text);
+}
+.sp-thread__text {
+  max-width: 70ch;
+  margin: var(--ga-space-1) 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.sp-compose {
+  display: grid;
+  gap: var(--ga-space-3);
+  max-width: 44rem;
+  margin: var(--ga-space-5) 0;
+}
+
+.sp-find {
+  display: grid;
+  gap: var(--ga-space-3);
+  justify-items: start;
+  max-width: 32rem;
+}
+.sp-find > :not(button) {
+  width: 100%;
+}
+.sp-person {
+  max-width: 60rem;
+}
+
+.sp-can {
+  width: 100%;
+  max-width: 60rem;
+  border-collapse: collapse;
+}
+.sp-can th,
+.sp-can td {
+  padding: var(--ga-space-3) var(--ga-space-3) var(--ga-space-3) 0;
+  border-bottom: 1px solid var(--ga-color-hairline);
+  font-weight: var(--ga-font-weight-medium);
+  text-align: start;
+}
+.sp-can td {
+  font-weight: inherit;
+}

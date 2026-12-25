@@ -40,6 +40,7 @@ const MENU_PATHS: Record<string, string> = {
   today: "M4 6h16M4 12h10M4 18h6",
   flag: "M5 21V4h13l-3 4.5 3 4.5H5",
   list: "M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1",
+  users: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.5.8 4 2.5 4 5.5",
   menu: "M4 6h16M4 12h16M4 18h16",
   "panel-left": "M3 4h18v16H3zM9 4v16",
   // The header's Go to, drawn as a search field (016 T2).

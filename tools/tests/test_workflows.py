@@ -67,6 +67,8 @@ DEPLOY_JOBS = {
     # 010 T9, T10: the copilot remote and service.
     "deploy-copilot-remote": "copilot_remote",
     "deploy-copilot": "copilot",
+    # 027: Help and the staff pages, served by the platform service.
+    "deploy-support-remote": "support_remote",
 }
 
 # job -> commands that must appear in it
@@ -323,6 +325,14 @@ COMMANDS: dict[str, list[str]] = {
         "manifest.mjs add-remote web/remotes/copilot/remote.json",
         "manifest.mjs verify",
         "manifest.mjs set-version copilot",
+        "/remotes.json",
+    ],
+    "deploy-support-remote": [
+        "bash cd/web-package.sh support",
+        "remotes/support/",
+        "manifest.mjs add-remote web/remotes/support/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version support",
         "/remotes.json",
     ],
     "deploy-media-remote": [
@@ -609,6 +619,7 @@ def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
         "deploy-workflows-remote",
         "deploy-media-remote",
         "deploy-copilot-remote",
+        "deploy-support-remote",
     ):
         assert "writeFileSync" not in JOBS[job], job
 

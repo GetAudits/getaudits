@@ -3,7 +3,7 @@ import { EmptyState, ErrorPanel, Spinner, Status } from "@getaudits/ui-kit";
 import { Card } from "@getaudits/ui-parts/card";
 import { BarChart } from "@getaudits/ui-parts/charts";
 import { BarList } from "../shared/BarList";
-import { ColumnChart } from "../shared/ColumnChart";
+import { ColumnChart } from "@getaudits/ui-parts/column-chart";
 import { LineChart } from "../shared/LineChart";
 import { Meter } from "../shared/Meter";
 import { Stat } from "../shared/Stat";

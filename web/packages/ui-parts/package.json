@@ -6,6 +6,7 @@
   "description": "Larger UI parts only some remotes use: charts, stepper, reorder list, column chooser, card and plan cards. Bundled by those that use them, not shared by the host, and free of kit code, so the kit still comes only from the host.",
   "exports": {
     "./charts": "./src/charts.tsx",
+    "./column-chart": "./src/ColumnChart.tsx",
     "./card": "./src/Card.tsx",
     "./stepper": "./src/Stepper.tsx",
     "./columns": "./src/ColumnChooser.tsx",
