@@ -144,7 +144,8 @@ describe("kit.css design language (014)", () => {
     expect(rule(".ga-header")).toMatch(/flex-wrap:\s*wrap/);
     expect(rule(".ga-header")).toMatch(/min-height:\s*var\(--ga-header-height\)/);
     expect(rule(".ga-header")).not.toMatch(/(^|[^-])height:\s*var/);
-    expect(rule(".ga-header__end")).toMatch(/flex-wrap:\s*wrap/);
+    // Its controls stay on one line; the company name shortens instead (029).
+    expect(rule(".ga-header__end")).not.toMatch(/flex-wrap:\s*wrap/);
     expect(rule(".ga-header__end")).toMatch(/min-width:\s*0/);
     expect(rule(".ga-header__end :is(a, button)")).toMatch(/white-space:\s*nowrap/);
   });

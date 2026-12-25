@@ -71,7 +71,7 @@ export function AnnouncementsPage() {
                   {edit ? (
                     <div className="sp-actions">
                       {a.state === "showing" ? (
-                        <Button size="sm" disabled={busy} aria-label={`End ${a.title} now`} onClick={() => void end(a)}>
+                        <Button size="sm" disabled={busy} aria-label={`End now: ${a.title}`} onClick={() => void end(a)}>
                           End now
                         </Button>
                       ) : null}

@@ -103,7 +103,7 @@ export function TeamPage() {
                         </Button>
                       </>
                     ) : (
-                      <Button size="sm" disabled={busy} aria-label={`Give ${m.name} access again`} onClick={() => void access(m, true)}>
+                      <Button size="sm" disabled={busy} aria-label={`Give access again to ${m.name}`} onClick={() => void access(m, true)}>
                         Give access again
                       </Button>
                     )
