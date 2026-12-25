@@ -167,7 +167,10 @@ function AddChecklists({ departmentId, busy, onCancel, onAdd }: AddProps) {
           key={c.id}
           label={c.name}
           checked={chosen.includes(c.id)}
-          onChange={(e) => setChosen((v) => (e.target.checked ? [...v, c.id] : v.filter((x) => x !== c.id)))}
+          onChange={(e) => {
+            const on = e.target.checked;
+            setChosen((v) => (on ? [...v, c.id] : v.filter((x) => x !== c.id)));
+          }}
         />
       ))}
       <div className="ga-actions">

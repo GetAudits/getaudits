@@ -214,7 +214,10 @@ export function BillingPage() {
     }
   };
 
-  const setField = (key: keyof BillingProfileIn) => (e: { target: { value: string } }) => setProfile((p) => ({ ...p, [key]: e.target.value }));
+  const setField = (key: keyof BillingProfileIn) => (e: { target: { value: string } }) => {
+    const typed = e.target.value;
+    setProfile((p) => ({ ...p, [key]: typed }));
+  };
   const shown = (invoices ?? []).slice((invoicePage.page - 1) * invoicePage.size, invoicePage.page * invoicePage.size);
 
   return (

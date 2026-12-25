@@ -250,7 +250,10 @@ export function FilterPanel() {
                 label="Failed only"
                 hint="Only audits with at least one failed answer"
                 checked={draft.failedOnly}
-                onChange={(e) => setDraft((d) => ({ ...d, failedOnly: e.target.checked }))}
+                onChange={(e) => {
+                  const on = e.target.checked;
+                  setDraft((d) => ({ ...d, failedOnly: on }));
+                }}
               />
             </>
           ) : null

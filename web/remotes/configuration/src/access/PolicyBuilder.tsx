@@ -425,10 +425,12 @@ export function PolicyBuilder({ policy, onClose, onSave }: PolicyBuilderProps) {
                     key={c.id}
                     label={c.name}
                     checked={companyIds.includes(c.id)}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const on = e.target.checked;
                       setCompanyIds((ids) =>
-                        e.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id),
-                      )
+                        on ? [...ids, c.id] : ids.filter((id) => id !== c.id),
+                      );
+                    }
                     }
                   />
                 ))

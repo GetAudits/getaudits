@@ -191,7 +191,10 @@ export function AssociationFormDialog({ association, onClose, onSave }: Props) {
                 key={f.id}
                 label={f.label}
                 checked={fieldIds.includes(f.id)}
-                onChange={(e) => setFieldIds((v) => toggle(v, f.id, e.target.checked))}
+                onChange={(e) => {
+                  const on = e.target.checked;
+                  setFieldIds((v) => toggle(v, f.id, on));
+                }}
               />
             ))}
             {keptFields.map((f) => (
@@ -199,7 +202,10 @@ export function AssociationFormDialog({ association, onClose, onSave }: Props) {
                 key={f.id}
                 label={`${f.label} (archived, kept until removed)`}
                 checked={fieldIds.includes(f.id)}
-                onChange={(e) => setFieldIds((v) => toggle(v, f.id, e.target.checked))}
+                onChange={(e) => {
+                  const on = e.target.checked;
+                  setFieldIds((v) => toggle(v, f.id, on));
+                }}
               />
             ))}
             {fields && fields.length === 0 && keptFields.length === 0 ? (
