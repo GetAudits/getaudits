@@ -2,7 +2,8 @@
 // they have nothing to draw.
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { BarChart, Card } from "../src";
+import { Card } from "@getaudits/ui-parts/card";
+import { BarChart } from "@getaudits/ui-parts/charts";
 import { expectNoAxeViolations } from "./a11y";
 
 describe("Card (FR-016-06)", () => {

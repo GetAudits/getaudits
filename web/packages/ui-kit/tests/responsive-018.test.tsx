@@ -50,7 +50,7 @@ describe("touch targets (FR-018-08)", () => {
   it("gives buttons, inputs and menu rows at least 44 pixels on touch screens", () => {
     const block = KIT_CSS.match(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
     expect(block).toMatch(/min-block-size:\s*44px/);
-    for (const part of [".ga-button", ".ga-input", ".ga-sidebar__link", ".ga-filter-button__trigger"]) {
+    for (const part of [".ga-button", ".ga-input", ".ga-menu__page", ".ga-filter-button__trigger"]) {
       expect(block).toContain(part);
     }
   });
@@ -126,7 +126,7 @@ describe("separate scroll for the menu and the page", () => {
         <p>Page</p>
       </AppShell>,
     );
-    const scroll = container.querySelector(".ga-shell__body > .ga-shell__scroll");
+    const scroll = container.querySelector(".ga-shell > .ga-shell__scroll");
     expect(scroll?.querySelector("main#ga-main")).toBeTruthy();
     expect(scroll?.querySelector("footer.ga-footer")).toBeTruthy();
   });
@@ -134,13 +134,12 @@ describe("separate scroll for the menu and the page", () => {
   it("scrolls the menu and the page apart on wider screens; phones keep one page scroll", () => {
     const rule = KIT_CSS.match(/@media not all and \(max-width: 48rem\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
     expect(rule).toMatch(/\.ga-shell\s*\{[^}]*height:\s*100dvh/);
-    expect(rule).toMatch(/\.ga-sidebar,[^{]*\{[^}]*overflow-y:\s*auto/);
-    expect(rule).toMatch(/\.ga-shell__scroll\s*\{[^}]*overflow-y:\s*auto/);
+    expect(rule).toMatch(/\.ga-menu__rail,\s*\.ga-menu__pages,\s*\.ga-shell__scroll\s*\{[^}]*overflow-y:\s*auto/);
   });
 
-  it("draws the open module in the menu's own light text, never the page's selected colour", () => {
-    const rule = (sel: string) => KIT_CSS.match(new RegExp(`${sel.replace(/[.]/g, "\\.")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
-    expect(rule(".ga-theme .ga-sidebar__module--current")).toContain("--ga-color-sidebar-active-text");
-    expect(KIT_CSS).not.toMatch(/\.ga-sidebar[^{]*\{[^}]*--ga-color-selected-text/);
+  it("draws the chosen area in the rail's own colours, never the page's selected colour", () => {
+    const rule = (sel: string) => KIT_CSS.match(new RegExp(`${sel.replace(/[.[\]]/g, "\\$&")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+    expect(rule(".ga-theme .ga-menu__area[aria-current]")).toContain("--ga-color-rail-active-text");
+    expect(KIT_CSS).not.toMatch(/\.ga-menu__area[^{]*\{[^}]*--ga-color-selected-text/);
   });
 });

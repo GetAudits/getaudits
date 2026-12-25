@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ReorderList, SidePanel, moveItem } from "../src";
+import { SidePanel } from "../src";
+import { ReorderList, moveItem } from "@getaudits/ui-parts/reorder";
 import { expectNoAxeViolations } from "./a11y";
 
 type Row = { id: string; name: string };
