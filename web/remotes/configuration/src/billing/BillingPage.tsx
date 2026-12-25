@@ -16,6 +16,7 @@ import {
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
+import { PlanCards } from "@getaudits/ui-parts/plans";
 import { useEffect, useState, type FormEvent } from "react";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf, type ApiProblem } from "../api/errors";
@@ -62,6 +63,9 @@ const INVOICE_COLUMNS: Column<InvoiceOut>[] = [
   { key: "status", header: "Status", render: (i) => <Status tone={i.status === "paid" ? "ok" : "wait"}>{i.status.charAt(0).toUpperCase() + i.status.slice(1)}</Status> },
 ];
 
+/** What a confirmed payment changes: the plan, its end and the licences. */
+const standing = (b: BillingOut) => JSON.stringify([b.source, b.planCode, b.cycle, b.expiresAt, b.seats.map((s) => s.limit)]);
+
 /** The saved details as the form holds them. */
 function profileForm(p: BillingOut["profile"]): BillingProfileIn {
   if (!p) return EMPTY_PROFILE;
@@ -93,6 +97,8 @@ export function BillingPage() {
   const [changeError, setChangeError] = useState<ApiProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);
+  // What Billing showed when the checkout opened, to see when Razorpay has confirmed it.
+  const [before, setBefore] = useState<string | null>(null);
   const [profile, setProfile] = useState<BillingProfileIn>(EMPTY_PROFILE);
   const [profileError, setProfileError] = useState<ApiProblem | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -116,6 +122,14 @@ export function BillingPage() {
     return () => abort.abort();
   }, [client, reload, session.owner]);
 
+  // Back from the checkout tab: look again, so the new plan shows without asking for it.
+  useEffect(() => {
+    if (!opened) return;
+    const look = () => setReload((n) => n + 1);
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
+  }, [opened]);
+
   if (!session.owner) {
     return <EmptyState title="Billing is for the account Owner" description="Ask the account Owner to change the plan or licences." />;
   }
@@ -124,13 +138,16 @@ export function BillingPage() {
 
   const full = billing.seats.find((s) => s.licenceType === "FULL");
   const current = plans.find((p) => p.code === billing.planCode) ?? plans[0];
-  const openChange = (kind: Change["kind"]) => {
+  const trial = billing.source === "trial";
+  const paid = opened !== null && billing.source === "provider" && before !== null && before !== standing(billing);
+  const openChange = (kind: Change["kind"], planCode = current?.code ?? "", cycle = billing.cycle ?? current?.prices[0]?.cycle ?? "monthly") => {
     setChangeError(null);
     setChange({
       kind,
-      planCode: current?.code ?? "",
-      cycle: billing.cycle ?? current?.prices[0]?.cycle ?? "monthly",
-      licences: String(Math.max(full?.limit ?? 0, full?.used ?? 0, 1)),
+      planCode,
+      cycle,
+      // A trial's limit is not a choice the Owner made, so only the licences in use count.
+      licences: String(Math.max(trial ? 0 : (full?.limit ?? 0), full?.used ?? 0, 1)),
       add: "5",
     });
   };
@@ -154,6 +171,7 @@ export function BillingPage() {
       if (out.mode === "checkout" && out.checkoutUrl) {
         window.open(out.checkoutUrl, "_blank", "noopener");
         setOpened(out.checkoutUrl);
+        setBefore(billing ? standing(billing) : null);
       } else {
         toast.show({ message: "Razorpay is charging or refunding the difference. Billing changes when it confirms.", tone: "success" });
       }
@@ -230,7 +248,7 @@ export function BillingPage() {
             <Button variant="secondary" onClick={() => setSupport("")}>
               Contact support
             </Button>
-            {billing.checkoutAvailable ? (
+            {billing.checkoutAvailable && !trial ? (
               <Button variant="primary" onClick={() => openChange("plan")}>
                 Change plan
               </Button>
@@ -240,10 +258,19 @@ export function BillingPage() {
       />
       {billing.readOnly ? (
         <p className="ga-notice" role="status">
-          This account is read only until the plan is renewed. People can sign in and read, and cannot change anything.
+          {trial
+            ? "The free trial has ended, so this account is read only. Nothing is deleted. Choose a plan to keep working."
+            : "This account is read only until the plan is renewed. People can sign in and read, and cannot change anything."}
         </p>
       ) : null}
-      {opened ? (
+      {paid ? (
+        <p className="ga-notice" role="status">
+          {`Thank you. You are on ${billing.planName}${billing.expiresAt ? ` until ${formatDate(billing.expiresAt)}` : ""}.`}{" "}
+          <Button size="sm" onClick={() => window.location.assign("/")}>
+            Continue
+          </Button>
+        </p>
+      ) : opened ? (
         <p className="ga-notice" role="status">
           Razorpay's checkout opened in a new tab. Billing changes once Razorpay confirms the payment. If it did not open,{" "}
           <a href={opened} target="_blank" rel="noopener noreferrer">
@@ -274,18 +301,32 @@ export function BillingPage() {
             {billing.cycle ? <dd className="ga-plan__note">{`${CYCLE_LABEL[billing.cycle]} billing`}</dd> : null}
           </div>
           <div>
-            <dt>{billing.source === "support" ? "Ends" : "Next renewal"}</dt>
+            <dt>{billing.source === "provider" ? "Next renewal" : "Ends"}</dt>
             <dd className="ga-plan__figure">{billing.expiresAt ? formatDate(billing.expiresAt) : "No end date"}</dd>
             {billing.renewalAmountPaise != null ? <dd className="ga-plan__note">{`${money(billing.renewalAmountPaise)} before tax`}</dd> : null}
           </div>
-          <div>
-            <dt>Payment</dt>
-            <dd className="ga-plan__figure">{PAYMENT_LABEL[billing.paymentState]}</dd>
-          </div>
+          {trial ? null : (
+            <div>
+              <dt>Payment</dt>
+              <dd className="ga-plan__figure">{PAYMENT_LABEL[billing.paymentState]}</dd>
+            </div>
+          )}
         </dl>
         {billing.features.length ? <p className="ga-hint">Includes {billing.features.map((f) => f.label).join(", ")}.</p> : null}
         {billing.checkoutAvailable ? null : <p>Payments are not set up here. Contact support to change your plan or licences.</p>}
       </section>
+
+      {trial && plans.length ? (
+        <section aria-labelledby="billing-choose" className="ga-section">
+          <h2 id="billing-choose">Choose a plan</h2>
+          <PlanCards
+            plans={plans}
+            action={(plan, cycle) =>
+              billing.checkoutAvailable ? <Button onClick={() => openChange("plan", plan.code, cycle)}>{`Choose ${plan.name}`}</Button> : null
+            }
+          />
+        </section>
+      ) : null}
 
       <div className="ga-billing">
         <section aria-labelledby="billing-licences" className="ga-section">
@@ -309,7 +350,7 @@ export function BillingPage() {
               ))}
             </tbody>
           </table>
-          {billing.checkoutAvailable && full ? (
+          {billing.checkoutAvailable && full && !trial ? (
             <div className="ga-actions">
               <Button onClick={() => openChange("licences")}>Add licences</Button>
             </div>
@@ -415,12 +456,12 @@ export function BillingPage() {
 
       <Dialog
         open={change !== null}
-        title={change?.kind === "licences" ? "Add Full licences" : "Change plan"}
+        title={change?.kind === "licences" ? "Add Full licences" : trial ? "Choose a plan" : "Change plan"}
         onClose={() => setChange(null)}
         dismissDisabled={busy}
       >
         {change ? (
-          <form onSubmit={pay} aria-label={change.kind === "licences" ? "Add Full licences" : "Change plan"}>
+          <form onSubmit={pay} aria-label={change.kind === "licences" ? "Add Full licences" : trial ? "Choose a plan" : "Change plan"}>
             <FormErrors errors={changeError ? [{ message: changeError.message }] : []} />
             {change.kind === "plan" ? (
               <>

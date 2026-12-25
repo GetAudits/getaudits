@@ -245,4 +245,46 @@ describe("Billing page", () => {
     await waitFor(() => expect(platform.calls.some((c) => c.path === "/api/platform/billing/invoices/csv")).toBe(true));
     expect(URL.createObjectURL).toHaveBeenCalled();
   });
+
+  it("a trial shows the plans, and choosing one opens checkout for it (FR-022-06; AC-022-05)", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const seats = [
+      { licenceType: "FULL", used: 2, limit: 25 },
+      { licenceType: "LITE", used: 0, limit: 10 },
+      { licenceType: "GUEST", used: 0, limit: 10 },
+    ];
+    const billing = billingBody({ planCode: "trial", planName: "Free trial", cycle: null, source: "trial", readOnly: true, renewalAmountPaise: null, features: [], seats });
+    const { user, platform, container } = setup(fakePlatform(billing));
+    const plans = await screen.findByRole("region", { name: "Choose a plan" });
+    expect(screen.getByText(/The free trial has ended/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Change plan" })).toBeNull();
+    expect(screen.queryByText("Payment")).toBeNull();
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(within(plans).getByRole("button", { name: "Yearly" }));
+    await user.click(within(plans).getByRole("button", { name: "Choose Standard" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose a plan" });
+    // The licences in use, not the trial's limit.
+    const count = within(dialog).getByRole<HTMLInputElement>("spinbutton", { name: /Full licences/ });
+    expect(count.value).toBe("2");
+    await user.clear(count);
+    await user.type(count, "3");
+    await user.click(within(dialog).getByRole("button", { name: "Continue to payment" }));
+    await screen.findByText(/Razorpay's checkout opened in a new tab/);
+    expect(open).toHaveBeenCalled();
+    expect(platform.calls.find((c) => c.path === "/api/platform/billing/checkout")!.body).toEqual({ planCode: "standard", cycle: "yearly", fullLicences: 3 });
+
+    // Razorpay confirms while the person is on the other tab (FR-022-08).
+    Object.assign(billing, { planCode: "standard", planName: "Standard", cycle: "yearly", source: "provider", readOnly: false });
+    window.dispatchEvent(new Event("focus"));
+    expect(await screen.findByText(/Thank you\. You are on Standard until 1 Feb 2027/)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Choose a plan" })).toBeNull();
+  });
+
+  it("a trial shows prices without buttons while payments are not set up", async () => {
+    setup(fakePlatform(billingBody({ source: "trial", planName: "Free trial", checkoutAvailable: false })));
+    const plans = await screen.findByRole("region", { name: "Choose a plan" });
+    expect(within(plans).getByText("₹499")).toBeTruthy();
+    expect(within(plans).queryByRole("button", { name: /^Choose/ })).toBeNull();
+    expect(screen.getByText(/Payments are not set up here/)).toBeTruthy();
+  });
 });
