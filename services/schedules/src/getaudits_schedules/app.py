@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.access_grant import GrantClaims, GrantVerifier, current_grant
 from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.db import make_pool
+from getaudits_shared.edge import install_edge_guard
 from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
 from getaudits_shared.timeutil import utc_now
@@ -70,6 +71,7 @@ def create_app(
         lifespan=lifespan,
     )
     install_error_handlers(app)
+    install_edge_guard(app, API_PREFIX)
     app.state.settings = settings
     app.state.pool = pool
     # Tests pass a fixed clock so generated occurrences are predictable.
