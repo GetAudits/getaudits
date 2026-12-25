@@ -385,7 +385,11 @@ async def decide(approval_id: str, body: DecisionIn, ctx: Context, request: Requ
         head = _store(request).head(key)
         if not head:
             raise ApiError(422, "signature_missing", "Upload the signature first")
-        if stored_refusal(_store(request), key, PNG):
+        refused = stored_refusal(_store(request), key, PNG)
+        if refused:
+            _store(request).delete(key)
+            if refused.code == "unsafe_file":
+                raise ApiError(422, refused.code, refused.message)
             raise ApiError(422, "signature_invalid", "A signature must be a PNG image")
     decision = "approved" if body.decision == "approve" else "rejected"
     await ctx.cur.execute(

@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 from getaudits_shared.events import Event
+from getaudits_shared.filecheck import TEST_FILE
 from getaudits_shared.ids import new_id
 from getaudits_shared.internal import InternalCallError, InternalRefusal
 from getaudits_workflows.engine import Subject, best_match, matches, specificity
@@ -340,7 +341,7 @@ def test_two_levels_hold_a_low_score_until_both_approve(stack, tenant, db_rows):
     assert {r["action"] for r in log} >= {"start", "level", "decide", "approve"}
 
 
-def _upload_signature(stack, tenant, approval_id, user) -> str:
+def _upload_signature(stack, tenant, approval_id, user, content=PNG) -> str:
     api = stack["api"]
     res = api.client.post(
         f"{BASE}/approvals/{approval_id}/signature", headers=as_person(stack, tenant, user)
@@ -348,7 +349,7 @@ def _upload_signature(stack, tenant, approval_id, user) -> str:
     assert res.status_code == 200, res.text
     form = res.json()
     up = api.client.post(
-        form["url"], data=form["fields"], files={"file": ("signature.png", PNG, "image/png")}
+        form["url"], data=form["fields"], files={"file": ("signature.png", content, "image/png")}
     )
     assert up.status_code == 204, up.text
     return form["key"]
@@ -370,6 +371,11 @@ def test_a_level_that_needs_a_signature_refuses_without_one(stack, tenant):
     assert decide(stack, tenant, approval, LEAD, signatureKey=unsent).json()["error"]["code"] == (
         "signature_missing"
     )
+    # 026 FR-026-09: an unsafe picture is refused, and is not kept.
+    bad = _upload_signature(stack, tenant, approval, LEAD, PNG + TEST_FILE)
+    for code in ("unsafe_file", "signature_missing"):
+        res = decide(stack, tenant, approval, LEAD, signatureKey=bad)
+        assert res.json()["error"]["code"] == code
     key = _upload_signature(stack, tenant, approval, LEAD)
     res = decide(stack, tenant, approval, LEAD, signatureKey=key)
     assert res.status_code == 200, res.text
