@@ -30,6 +30,7 @@ import {
 import { useCompanySelection } from "../session/CompanyProvider";
 import { readPrefs, writePrefs } from "../session/prefs";
 import { useSession } from "../session/SessionProvider";
+import { TOUR_EVENT, TourGate } from "../tour/TourGate";
 import { News } from "./News";
 
 // The command palette is its own chunk: the shell carries only the shortcut and the button (plan A6).
@@ -125,6 +126,9 @@ export function AccountMenu({ session, help = false, onSignOut }: { session: Ses
         <Link to="/account">My account</Link>
         {/* Help knows which page the person came from, so support need not ask (027). */}
         {help ? <Link to={`/support?from=${encodeURIComponent(pathname)}`}>Help</Link> : null}
+        <Button size="sm" data-close onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}>
+          Show me this screen
+        </Button>
         <Button size="sm" onClick={onSignOut}>
           Sign out
         </Button>
@@ -299,6 +303,7 @@ export function HostShell() {
         />
         <Outlet />
       </div>
+      <TourGate userId={session.userId} pathname={pathname} />
       {paletteOpen ? (
         <Suspense fallback={null}>
           <CommandPalette areas={areas} onClose={() => setPaletteOpen(false)} />
