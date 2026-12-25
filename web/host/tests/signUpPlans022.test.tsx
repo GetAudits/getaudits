@@ -31,7 +31,7 @@ describe("plans on the sign-up page", () => {
     const user = userEvent.setup();
     const { container } = open(() => json(PRICING));
     // The sign-up page is its own chunk, so its first load can take over a second on a busy machine.
-    const plans = await screen.findByRole("region", { name: "After the trial" }, { timeout: 5000 });
+    const plans = await screen.findByRole("region", { name: "Plans and prices" }, { timeout: 5000 });
     expect(within(plans).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Free trial", "Starter", "Business"]);
     expect(within(plans).getByText("₹699")).toBeTruthy();
     expect(within(plans).getByText("₹1,999")).toBeTruthy();
@@ -47,6 +47,6 @@ describe("plans on the sign-up page", () => {
   it("keeps the form when the prices cannot be read", async () => {
     open(() => new Response("", { status: 503 }));
     expect(await screen.findByRole("button", { name: "Start free trial" }, { timeout: 5000 })).toBeTruthy();
-    expect(screen.queryByRole("region", { name: "After the trial" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Plans and prices" })).toBeNull();
   });
 });

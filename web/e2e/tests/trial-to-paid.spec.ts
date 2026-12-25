@@ -10,7 +10,7 @@ test("a trial's Owner sees the prices, the first steps, and pays for a plan", as
   test.setTimeout(120_000);
   const email = testEmail("paid");
   await page.goto("/sign-up");
-  const prices = page.getByRole("region", { name: "After the trial" });
+  const prices = page.getByRole("region", { name: "Plans and prices" });
   await expect(prices.getByText("₹699")).toBeVisible(SLOW);
   await expect(prices.getByText("₹1,999")).toBeVisible();
   await prices.getByRole("button", { name: "Yearly" }).click();

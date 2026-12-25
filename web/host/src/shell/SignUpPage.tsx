@@ -171,7 +171,7 @@ export function SignUpPage() {
       </form>
       {plans.length ? (
         <section className="ga-signin__plans" aria-labelledby="sign-up-plans">
-          <h2 id="sign-up-plans">After the trial</h2>
+          <h2 id="sign-up-plans">Plans and prices</h2>
           <PlanCards plans={plans} lead={TRIAL_CARD} />
         </section>
       ) : null}
