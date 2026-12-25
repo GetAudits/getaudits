@@ -6,6 +6,7 @@ import psycopg
 import pytest
 from getaudits_platform.billing import parse_catalogue
 from getaudits_platform.settings import BillingSetup
+from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 from psycopg import sql
 
@@ -411,3 +412,20 @@ def test_the_log_says_who_did_what(api, world, owner):
     assert {"answer", "lookup", "plan", "trial", "note", "team"} <= {
         r["action"] for r in log["items"]
     }
+
+
+def test_no_change_without_its_line_in_the_staff_log(api, world, owner, migrated_db, monkeypatch):
+    """FR-027-07: when the log cannot be written, the customer keeps the trial they had."""
+    on_trial(migrated_db, world["two"], 3)
+    url = f"{STAFF}/customers/{world['two']['tenant_id']}"
+    before = api.client.get(url, headers=owner).json()["expiresAt"]
+
+    async def broken(*_args, **_kwargs):
+        raise ApiError(503, "log_unavailable", "The staff log is not available")
+
+    monkeypatch.setattr("getaudits_platform.staff.log_staff", broken)
+    refused = api.client.post(
+        f"{url}/trial-days", json={"days": 7, "reason": "Asked for more time"}, headers=owner
+    )
+    assert refused.status_code == 503
+    assert api.client.get(url, headers=owner).json()["expiresAt"] == before

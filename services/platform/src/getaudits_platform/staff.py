@@ -74,7 +74,12 @@ async def staff_role(cur: AsyncCursor, code: str, user: dict[str, Any], home: st
         " SELECT id, %s, 'product_owner' FROM platform.tenants ON CONFLICT DO NOTHING",
         (user["id"],),
     )
-    return "product_owner"
+    # Read again: someone may have been given another role at the same moment.
+    await cur.execute(
+        "SELECT role, status FROM platform.staff_members WHERE user_id = %s", (user["id"],)
+    )
+    row = await cur.fetchone()
+    return row["role"] if row is not None and row["status"] == 1 else None
 
 
 def staff_policies(role: str) -> dict[str, Any]:
@@ -105,7 +110,11 @@ async def customer_transaction(
     request: Request, staff: StaffContext, customer_id: str
 ) -> AsyncIterator[tuple[AsyncCursor, dict[str, Any]]]:
     """A transaction for one customer, and that customer's tenant row. The caller has already been
-    checked as staff by `staff_context`."""
+    checked as staff by `staff_context`.
+
+    A route that changes something calls `log_staff` before this block ends, so a change is never
+    saved when its line in the staff log could not be written. What the route answers with is read
+    in a new `staff_context`: a failed read must not take the log line back."""
     if customer_id == staff.ctx.tenant_id:
         raise ApiError(404, "not_found", "No such customer")
     async with tenant_transaction(request.app.state.pool, customer_id) as cur:
