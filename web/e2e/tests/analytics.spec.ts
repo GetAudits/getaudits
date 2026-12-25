@@ -344,17 +344,17 @@ test("a home layout with two panels hidden and one moved is kept after signing i
   const panels = (page: Page) => page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
 
   const first = await open();
-  await expect.poll(() => panels(first.page), SLOW).toContain("Top failures");
+  await expect.poll(() => panels(first.page), SLOW).toContain("Most failed questions");
   const defaults = await panels(first.page);
   await first.page.getByRole("button", { name: "Customise" }).click();
   const dialog = first.page.getByRole("dialog", { name: "Customise home" });
-  await dialog.getByRole("button", { name: "Hide Top failures" }).click();
-  await dialog.getByRole("button", { name: "Hide Locations needing attention" }).click();
-  await dialog.getByRole("button", { name: "Move Score trend up" }).click();
+  await dialog.getByRole("button", { name: "Hide Most failed questions" }).click();
+  await dialog.getByRole("button", { name: "Hide Lowest locations" }).click();
+  await dialog.getByRole("button", { name: "Move My upcoming audits up" }).click();
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toHaveCount(0);
-  const expected = defaults.filter((t) => t !== "Top failures" && t !== "Locations needing attention");
-  const at = expected.indexOf("Score trend");
+  const expected = defaults.filter((t) => t !== "Most failed questions" && t !== "Lowest locations");
+  const at = expected.indexOf("My upcoming audits");
   [expected[at - 1], expected[at]] = [expected[at]!, expected[at - 1]!];
   await expect.poll(() => panels(first.page)).toEqual(expected);
   await first.context.close();

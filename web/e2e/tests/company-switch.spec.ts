@@ -8,13 +8,13 @@ test("switching company reloads the remote for the new company only", async ({ p
   await selectCompany(page, "Company One A");
   await page.goto("/configuration/locations");
 
-  // exact: the actions cell's name also contains the location name ("Edit Site One A").
+  // The name cell also holds the city and time zone.
   const table = page.getByRole("table", { name: "Locations" });
-  await expect(table.getByRole("cell", { name: "Site One A", exact: true })).toBeVisible();
+  await expect(table.getByRole("cell", { name: /^Site One A/ })).toBeVisible();
 
   await selectCompany(page, "Company Two A");
 
-  await expect(table.getByRole("cell", { name: "Site Two A", exact: true })).toBeVisible();
+  await expect(table.getByRole("cell", { name: /^Site Two A/ })).toBeVisible();
   await expect(page.getByText("Site One A")).toHaveCount(0);
   await expect(page).toHaveURL(/\/configuration\/locations$/);
 });

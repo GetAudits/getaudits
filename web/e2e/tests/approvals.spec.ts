@@ -157,7 +157,7 @@ test("a low audit score waits for two levels of approval; a rejection reopens it
   await expect(page.getByRole("group", { name: "Your signature" })).toHaveCount(0);
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible(SLOW);
-  await expect(page.getByRole("table", { name: "Approval history" }).getByRole("row")).toHaveCount(2);
+  await expect(page.getByRole("list", { name: "Approval history" }).getByRole("listitem")).toHaveCount(1);
 
   // Level 2 needs the owner's signature (AC-009-02): approving unsigned is refused.
   const ownerContext = await browser.newContext();
@@ -172,8 +172,8 @@ test("a low audit score waits for two levels of approval; a rejection reopens it
   await owner.getByRole("tab", { name: "Type your name" }).click();
   await owner.getByRole("textbox", { name: /^Type your full name/ }).fill("Demo owner A");
   await owner.getByRole("button", { name: "Approve" }).click();
-  const history = owner.getByRole("table", { name: "Approval history" });
-  await expect(history.getByRole("row")).toHaveCount(3, SLOW);
+  const history = owner.getByRole("list", { name: "Approval history" });
+  await expect(history.getByRole("listitem")).toHaveCount(2, SLOW);
   await expect(history.getByRole("img", { name: "Signature of Demo owner A" })).toBeVisible();
   await expect(owner.locator("dt", { hasText: "Status" }).locator("+ dd")).toHaveText("Approved");
   await expect.poll(() => approvalOf(auditor, held), SLOW).toBe("approved");

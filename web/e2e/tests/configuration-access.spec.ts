@@ -7,8 +7,8 @@ test("an invited person appears as Invited and can sign in", async ({ page, brow
   const email = testEmail("invitee");
   await signIn(page, USERS.admin);
   await page.goto("/configuration/users");
-  await page.getByRole("button", { name: "Invite user" }).click();
-  const dialog = page.getByRole("dialog", { name: "Invite user" });
+  await page.getByRole("button", { name: "Invite someone" }).click();
+  const dialog = page.getByRole("dialog", { name: "Invite someone" });
   await dialog.getByLabel("First name").fill("Invited");
   await dialog.getByLabel("Last name").fill("Person");
   await dialog.getByLabel("Email").fill(email);
@@ -49,8 +49,8 @@ test("a limited administrator is refused above their access", async ({ page, req
   const name = `E2E too wide ${Date.now().toString(36)}`;
   await signIn(page, subject);
   await page.goto("/configuration/permissions");
-  await page.getByRole("button", { name: "New permission set" }).click();
-  const dialog = page.getByRole("dialog", { name: "New permission set" });
+  await page.getByRole("button", { name: "Add permission set" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add permission set" });
   await dialog.getByRole("textbox", { name: /^Name/ }).fill(name);
   await dialog.getByRole("button", { name: "Next" }).click();
   await expect(dialog.getByLabel("Locations level")).toBeVisible();
@@ -103,12 +103,12 @@ test("a tag-scoped set reaches a newly tagged location", async ({ page, request 
   await selectCompany(page, "Company One A");
   await page.goto("/configuration/locations");
   const table = page.getByRole("table", { name: "Locations" });
-  await expect(table.getByRole("cell", { name: "Site One A", exact: true })).toBeVisible();
-  await expect(table.getByRole("cell", { name: laterName, exact: true })).toHaveCount(0);
+  await expect(table.getByRole("cell", { name: /^Site One A/ })).toBeVisible();
+  await expect(table.getByRole("cell", { name: laterName })).toHaveCount(0);
 
   const tagged = await admin("PUT", `/locations/${later.body.id}`, { ...later.body, tags: [tag] }, companyOne);
   expect(tagged.status, JSON.stringify(tagged.body)).toBe(200);
 
   await page.reload();
-  await expect(table.getByRole("cell", { name: laterName, exact: true })).toBeVisible();
+  await expect(table.getByRole("cell", { name: laterName }).first()).toBeVisible();
 });
