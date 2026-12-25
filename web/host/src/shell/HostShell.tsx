@@ -1,4 +1,5 @@
 import "@getaudits/ui-kit/menu.css";
+import "./shell.css";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useHost, type Session } from "@getaudits/host-contract";
 import {
@@ -18,8 +19,7 @@ import {
   type ThemeChoice,
 } from "@getaudits/ui-kit";
 import { Link, Outlet, useLocation } from "react-router";
-import { areaOf, buildAreas, pagesOf } from "../menu/areas";
-import { breadcrumbFor } from "../menu/menu";
+import { areaOf, breadcrumbFor, buildAreas, pagesOf } from "../menu/areas";
 import { useMenu } from "../menu/useMenu";
 import {
   BroadcastBanners,

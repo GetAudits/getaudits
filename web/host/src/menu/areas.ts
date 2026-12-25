@@ -1,11 +1,9 @@
-import type { MenuArea, MenuPage, SidebarItem } from "@getaudits/ui-kit";
+import type { BreadcrumbItem, MenuArea, MenuPage, SidebarItem } from "@getaudits/ui-kit";
+import { ACCOUNT_PAGE } from "./menu";
 
 /** A page id as `buildMenu` names it, and the name the menu shows. */
 type Entry = [id: string, label: string];
 type AreaPlan = { id: string; label: string; icon: string; sections: { heading?: string; pages: Entry[] }[] };
-
-/** The host's own page, which no module lists. */
-export const ACCOUNT_PAGE: MenuPage = { id: "account", label: "My account", href: "/account" };
 
 /**
  * The six areas (023 FR-023-01): what people come to do, not which module serves it. The host
@@ -220,4 +218,15 @@ export function areaOf(areas: MenuArea[], activeId: string | undefined): MenuAre
   const count = (a: MenuArea) => pagesOf(a).filter((p) => p.id.startsWith(`${activeId}/`)).length;
   const most = [...areas].sort((a, b) => count(b) - count(a))[0];
   return most && count(most) ? most : undefined;
+}
+
+/** The breadcrumb for the current page (023 FR-023-05): the area, then the page. */
+export function breadcrumbFor(areas: MenuArea[], activeId: string | undefined, pathname = ""): BreadcrumbItem[] {
+  const area = areaOf(areas, activeId);
+  if (!area) return [];
+  const page = pagesOf(area).find((p) => p.id === activeId);
+  if (!page) return [{ label: area.label }];
+  // Below a listed page (one checklist, one audit) its name leads back to it.
+  const below = pathname.startsWith(`${page.href}/`) && pathname !== `${page.href}/`;
+  return [{ label: area.label, href: area.href }, { label: page.label, ...(below ? { href: page.href } : {}) }];
 }
