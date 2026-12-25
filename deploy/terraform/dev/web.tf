@@ -67,6 +67,21 @@ resource "aws_cloudfront_function" "spa" {
   JS
 }
 
+# The visitor's real address, written over anything the caller sent (026): the services count
+# requests and failed sign-ins by it.
+resource "aws_cloudfront_function" "visitor" {
+  name    = "${local.name}-visitor"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = <<-JS
+    function handler(event) {
+      var request = event.request;
+      request.headers['x-getaudits-visitor'] = { value: event.viewer.ip };
+      return request;
+    }
+  JS
+}
+
 resource "aws_cloudfront_cache_policy" "manifest" {
   name        = "${local.name}-manifest"
   min_ttl     = 0
@@ -85,7 +100,8 @@ data "aws_cloudfront_cache_policy" "optimized" { name = "Managed-CachingOptimize
 data "aws_cloudfront_cache_policy" "disabled" { name = "Managed-CachingDisabled" }
 data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" { name = "Managed-AllViewerExceptHostHeader" }
 
-# Browser protections on every answer: HTTPS only, no guessing of file types, no showing GetAudits
+# Browser protections on every answer: only the site's own scripts run (026), HTTPS only, no
+# guessing of file types, no showing GetAudits
 # inside another site's page, and no full addresses (which hold record ids) sent to other sites.
 resource "aws_cloudfront_response_headers_policy" "site" {
   name = "${local.name}-security-headers"
@@ -107,7 +123,7 @@ resource "aws_cloudfront_response_headers_policy" "site" {
       override        = true
     }
     content_security_policy {
-      content_security_policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+      content_security_policy = "script-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
       override                = true
     }
   }
@@ -129,6 +145,11 @@ resource "aws_cloudfront_distribution" "web" {
     content {
       origin_id   = "api-${origin.key}"
       domain_name = origin.value
+      # Proves to a service that a call came through the site (026).
+      custom_header {
+        name  = "x-getaudits-edge"
+        value = random_password.keys["edge"].result
+      }
       custom_origin_config {
         http_port              = 80
         https_port             = 443
@@ -187,6 +208,10 @@ resource "aws_cloudfront_distribution" "web" {
       cached_methods             = ["GET", "HEAD"]
       cache_policy_id            = data.aws_cloudfront_cache_policy.disabled.id
       origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.visitor.arn
+      }
     }
   }
 

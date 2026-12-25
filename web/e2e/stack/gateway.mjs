@@ -37,6 +37,13 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 
+// What CloudFront adds in AWS (deploy/terraform/dev/web.tf): the secret that proves a call came
+// through the site, the visitor's real address over anything they sent, and the page rules, so a
+// script or a caller that would be refused there is refused here too (026).
+const EDGE_SECRET = "local-stack-edge"; // tools/local-stack.py EDGE_SECRET
+const PAGE_RULES =
+  "script-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
+
 /** A file under root for a URL path, or null; refuses paths that climb out of root. */
 function fileUnder(root, urlPath) {
   const path = normalize(join(root, decodeURIComponent(urlPath)));
@@ -48,6 +55,7 @@ function sendFile(res, path, cacheControl) {
   res.writeHead(200, {
     "Content-Type": TYPES[extname(path)] ?? "application/octet-stream",
     "Cache-Control": cacheControl,
+    "Content-Security-Policy": PAGE_RULES,
   });
   createReadStream(path).pipe(res);
 }
@@ -55,7 +63,12 @@ function sendFile(res, path, cacheControl) {
 async function proxy(req, res, target, extraHeaders = {}) {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
-  const headers = { ...req.headers, ...extraHeaders };
+  const headers = {
+    ...req.headers,
+    "x-getaudits-edge": EDGE_SECRET,
+    "x-getaudits-visitor": req.socket.remoteAddress ?? "",
+    ...extraHeaders,
+  };
   delete headers.host;
   delete headers.connection;
   try {

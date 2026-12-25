@@ -7,6 +7,7 @@ from fastapi import APIRouter, FastAPI
 from getaudits_shared.access_grant import Signer
 from getaudits_shared.auth import TokenVerifier
 from getaudits_shared.db import make_pool
+from getaudits_shared.edge import install_edge_guard
 from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.mail import EmailTransport, transport_from_env
 from getaudits_shared.settings import BaseServiceSettings
@@ -52,6 +53,7 @@ from getaudits_platform.settings import (
     gateway_keys_from,
     grant_signer_from,
     identity_from,
+    sign_in_limits_from,
     sign_up_from,
     sms_from,
 )
@@ -98,6 +100,14 @@ def create_app(
         lifespan=lifespan,
     )
     install_error_handlers(app)
+    install_edge_guard(
+        app,
+        API_PREFIX,
+        # The other services fetch these public keys straight from this one.
+        open_paths=(f"{API_PREFIX}/access-keys.json",),
+        # Razorpay signs what it sends; it is not a page of the site.
+        site_free_paths=(f"{API_PREFIX}/billing/webhook",),
+    )
     app.state.settings = settings
     app.state.pool = pool
     app.state.identity = identity if identity is not None else identity_from(settings)
@@ -113,6 +123,8 @@ def create_app(
     app.state.sms = sms if sms is not None else sms_from(settings)
     # 021: sign-up limits and the trial's length.
     app.state.sign_up = sign_up if sign_up is not None else sign_up_from(settings)
+    # 026: failed sign-ins by address.
+    app.state.sign_in_limits = sign_in_limits_from(settings)
     app.state.mail = mail if mail is not None else (transport_from_env() if settings else None)
     app.state.support_email = support_email or (
         settings.support_email if isinstance(settings, PlatformSettings) else None

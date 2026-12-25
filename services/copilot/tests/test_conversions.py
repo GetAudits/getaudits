@@ -43,6 +43,7 @@ def docx(*paragraphs: str) -> bytes:
     )
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
         z.writestr("word/document.xml", xml)
     return buf.getvalue()
 

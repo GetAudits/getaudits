@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ISSUER_PORT, MAIL_FILE, STACK_DIR } from "../stack/config.mjs";
+import { GATEWAY, ISSUER_PORT, MAIL_FILE, STACK_DIR } from "../stack/config.mjs";
 
 /** Seeded test users (services/platform/src/getaudits_platform/seed.py, prefix E2E). */
 export const USERS = {
@@ -72,7 +72,7 @@ export async function apiAs(request: APIRequestContext, subject: string) {
     const res = await request.fetch(`/api/platform${path}`, {
       method,
       data: body,
-      headers: { Authorization: `Bearer ${token}`, ...(companyId ? { "X-Company-Id": companyId } : {}) },
+      headers: { Origin: GATEWAY, Authorization: `Bearer ${token}`, ...(companyId ? { "X-Company-Id": companyId } : {}) },
     });
     return { status: res.status(), body: (await res.json()) as Record<string, unknown> & { id: string } };
   };
@@ -148,7 +148,7 @@ export async function servicesAs(request: APIRequestContext, subject: string): P
     if (service === "platform") return undefined;
     if (!grants.has(service)) {
       const res = await request.get(`/api/platform/me/access-grant?service=${service}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Origin: GATEWAY, Authorization: `Bearer ${token}` },
       });
       expect(res.ok(), `grant for ${service}: ${res.status()}`).toBe(true);
       grants.set(service, ((await res.json()) as { grant: string }).grant);
@@ -160,7 +160,7 @@ export async function servicesAs(request: APIRequestContext, subject: string): P
     const res = await request.fetch(`/api/${service}${path}`, {
       method,
       data: body,
-      headers: { Authorization: `Bearer ${token}`, ...(grant ? { "X-Access-Grant": grant } : {}) },
+      headers: { Origin: GATEWAY, Authorization: `Bearer ${token}`, ...(grant ? { "X-Access-Grant": grant } : {}) },
     });
     const bytes = await res.body();
     const type = res.headers()["content-type"] ?? "";

@@ -12,8 +12,9 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from getaudits_shared.blobs import MAX_SIZE, BlobStore, allowed, sniff
+from getaudits_shared.blobs import MAX_SIZE, BlobStore, allowed
 from getaudits_shared.errors import ApiError, error_body
+from getaudits_shared.filecheck import stored_refusal
 from getaudits_shared.ids import new_id
 from psycopg import sql
 
@@ -196,15 +197,16 @@ async def complete_on(
     head = store.head(row["storage_key"])
     if not head:
         raise ApiError(409, "upload_missing", "The file has not been uploaded yet")
-    if sniff(head) != row["content_type"]:
+    refused = stored_refusal(store, row["storage_key"], row["content_type"])
+    if refused:
         # Keep the refusal: mark the record removed and drop the file, then answer 422.
         store.delete(row["storage_key"])
         await ctx.cur.execute(MARK_REMOVED, (ctx.user_id, ctx.now, row["id"]))
         return JSONResponse(
             status_code=422,
             content=error_body(
-                "unsupported_file",
-                "The file's content does not match its type",
+                refused.code,
+                refused.message,
                 {"evidenceId": row["id"], "contentType": row["content_type"]},
                 ctx.request_id,
             ),

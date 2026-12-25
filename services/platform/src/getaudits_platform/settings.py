@@ -12,6 +12,7 @@ from getaudits_platform.api_keys import ApiGatewayKeys, GatewayKeys, NoGatewayKe
 from getaudits_platform.billing import Catalogue, bundled_catalogue, parse_catalogue
 from getaudits_platform.identity import CognitoIdentity, FakeIdentity, IdentityProvider
 from getaudits_platform.razorpay import Provider, Razorpay
+from getaudits_platform.sign_in_limits import SignInLimits
 from getaudits_platform.sign_up import SignUpConfig
 from getaudits_platform.sms import FakeSms, SmsSender, SnsSms
 
@@ -55,6 +56,8 @@ class PlatformSettings(BaseServiceSettings):
     # 008 plan A5, 009 FR-009-34: where Contact support on the billing page writes to.
     support_email: str | None = None
     # 021: sign-up for a free trial (FR-021-07; spec open question 3).
+    # 026: failed sign-ins one address may have in 15 minutes before it must wait.
+    sign_in_failures: int = 20
     sign_up_enabled: bool = True
     sign_up_per_hour: int = 3
     sign_up_per_day: int = 50
@@ -163,6 +166,13 @@ def billing_from(settings: BaseServiceSettings | None) -> BillingSetup:
         else None
     )
     return BillingSetup(provider, values["webhookSecret"] or "", catalogue)
+
+
+def sign_in_limits_from(settings: BaseServiceSettings | None) -> SignInLimits:
+    """026: the failures one address may have; defaults without platform settings."""
+    if not isinstance(settings, PlatformSettings):
+        return SignInLimits()
+    return SignInLimits(password=settings.sign_in_failures)
 
 
 def sign_up_from(settings: BaseServiceSettings | None) -> SignUpConfig:

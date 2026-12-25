@@ -15,8 +15,9 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Query, Request
 from getaudits_shared.activity import write_activity
-from getaudits_shared.blobs import MAX_SIZE, BlobStore, allowed, matches
+from getaudits_shared.blobs import MAX_SIZE, BlobStore, allowed
 from getaudits_shared.errors import ApiError
+from getaudits_shared.filecheck import stored_refusal
 from getaudits_shared.ids import new_id
 from getaudits_shared.mail import Email, EmailTransport
 from getaudits_shared.pagination import Page, PageParams
@@ -206,12 +207,13 @@ async def create_request(
         head = store.head(file.key)
         if not head:
             raise ApiError(409, "upload_missing", "The file has not been uploaded yet")
-        if not matches(file.content_type, head):
+        refused = stored_refusal(store, file.key, file.content_type)
+        if refused:
             store.delete(file.key)
             raise ApiError(
                 422,
-                "unsupported_file",
-                "The file's content does not match its type",
+                refused.code,
+                refused.message,
                 {"contentType": file.content_type},
             )
     # The counter row is locked until commit, so requests from one tenant are counted in turn

@@ -132,9 +132,7 @@ def test_fake_razorpay_sends_signed_webhooks_to_the_platform() -> None:
     args = stack.razorpay_args()
     value = dict(zip(args[::2], args[1::2], strict=True))
     assert value["--port"] == str(stack.RAZORPAY_PORT) == "8741"
-    assert value["--webhook-url"] == (
-        f"http://127.0.0.1:{stack.PLATFORM_PORT}/api/platform/billing/webhook"
-    )
+    assert value["--webhook-url"] == (f"{stack.GATEWAY_ORIGIN}/api/platform/billing/webhook")
     env = stack.platform_env(ADMIN_URL, "getaudits_e2e")
     assert value["--webhook-secret"] == env["GETAUDITS_RAZORPAY_WEBHOOK_SECRET"]
     assert value["--key-id"] == env["GETAUDITS_RAZORPAY_KEY_ID"]

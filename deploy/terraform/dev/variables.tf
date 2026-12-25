@@ -93,3 +93,9 @@ variable "alert_email" {
   type        = string
   default     = ""
 }
+
+variable "edge_guard" {
+  description = "Whether the APIs refuse calls that did not come through the site (026). Set to false for the first apply of a stage: CloudFront must send the header before the APIs ask for it."
+  type        = bool
+  default     = true
+}

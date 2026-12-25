@@ -30,7 +30,7 @@ from getaudits_shared.errors import ApiError
 from psycopg.rows import dict_row
 from pydantic import Field
 
-from getaudits_platform import mobile_codes
+from getaudits_platform import mobile_codes, sign_in_limits
 from getaudits_platform.context import ACTIVE
 from getaudits_platform.identity import IdentityError, PasswordChallenge, Tokens
 from getaudits_platform.schemas.base import ApiModel
@@ -144,7 +144,13 @@ async def _user_with_number(cur: Any, country_code: str, phone: str) -> dict[str
     summary="Sign-in methods at a tenant's address (FR-009-35); no token needed",
 )
 async def sign_in_methods(request: Request, tenant_code: TenantCode) -> SignInMethods:
-    tenant = await _tenant(request, tenant_code)
+    await sign_in_limits.check(request, "address")
+    try:
+        tenant = await _tenant(request, tenant_code)
+    except ApiError as exc:
+        if exc.status == 404:
+            await sign_in_limits.failed(request, "address")
+        raise
     return SignInMethods(
         password_sign_in=bool(tenant["password_sign_in"]),
         mobile_sign_in=_mobile_on(request, tenant),
@@ -158,6 +164,9 @@ async def sign_in_methods(request: Request, tenant_code: TenantCode) -> SignInMe
     summary="Send a sign-in code by SMS (FR-009-36); no token needed",
 )
 async def send_sign_in_code(request: Request, body: CodeRequest) -> Response:
+    # Every request counts, whether or not the number is known: the answer must not tell.
+    await sign_in_limits.check(request, "code")
+    await sign_in_limits.failed(request, "code")
     tenant = await _tenant(request, body.tenant_code)
     if not _mobile_on(request, tenant):
         raise ApiError(409, "mobile_sign_in_off", "This organisation does not sign in by mobile")
@@ -206,6 +215,7 @@ def sign_in_message(code: str) -> str:
 async def answer_sign_in_code(
     request: Request, response: Response, body: CodeAnswer
 ) -> SignInTokens:
+    await sign_in_limits.check(request, "password")
     tenant = await _tenant(request, body.tenant_code)
     if not _mobile_on(request, tenant):
         raise ApiError(409, "mobile_sign_in_off", "This organisation does not sign in by mobile")
@@ -221,6 +231,7 @@ async def answer_sign_in_code(
             )
     # Refused only now, after the answer was counted.
     if user is None or proof is None:
+        await sign_in_limits.failed(request, "password")
         raise ApiError(401, "code_wrong", "The code is wrong or has expired")
     try:
         tokens = await asyncio.to_thread(
@@ -298,6 +309,7 @@ async def sign_in_with_password(
     request: Request, response: Response, body: PasswordSignIn
 ) -> PasswordSignInResult:
     identity = _identity(request)
+    await sign_in_limits.check(request, "password")
     try:
         result = await asyncio.to_thread(
             identity.sign_in_with_password,
@@ -306,6 +318,8 @@ async def sign_in_with_password(
             client_id=_client_id(request),
         )
     except IdentityError as exc:
+        if exc.code == "identity_refused":
+            await sign_in_limits.failed(request, "password")
         raise _refused(exc) from exc
     if isinstance(result, PasswordChallenge):
         return PasswordSignInResult(new_password_session=result.session)

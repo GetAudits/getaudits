@@ -160,6 +160,10 @@ Copilot (feature 010): `-var ai_region=<region>` sets where the model runs (the 
 - [ ] **Size on a real phone.** The budgets (host 180 KB, remote 50 KB, first page load 220 KB, compressed) are checked in CI; load the site on a mid-range phone over a field-grade connection and note the time to the first screen (plan, Field first).
 - [ ] **Costs.** Sizes in the Terraform (one `db.t4g.micro` instance, or Aurora 0.5 to 2 ACU; one NAT gateway; Lambda memory) are plan choices; costs were not verified. The keep-warm rule invokes the platform internal function about 8,600 times a month.
 
+### The front door secret (feature 026)
+
+CloudFront sends each API a secret header, and the APIs refuse calls without it. A new stage needs two applies: `bash cd/tf-dev.sh apply -var image_tag=<tag> -var edge_guard=false`, wait for CloudFront to finish, then the same without `edge_guard`. If the site answers "not from site" everywhere, apply with `edge_guard=false` and look at the header before switching it on again.
+
 ## 5. Rolling back
 
 - Run the **Rollback** workflow (Actions, Rollback, Run workflow): pick the target (`<module>-service` or `<module>-remote`) and the version to return to, for example `0.1.0`, or leave the version empty for the one before the current. `python3 tools/module_versions.py` lists each module's version and whether it is published; the tags (`forms-service/v0.1.0`) show which commit each version came from. The workflow runs `cd/rollback-version.sh`, then `cd/smoke.sh`.

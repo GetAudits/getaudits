@@ -11,6 +11,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI
 from getaudits_shared.auth import Claims, TokenVerifier, current_claims
+from getaudits_shared.edge import install_edge_guard
 from getaudits_shared.errors import install_error_handlers
 from getaudits_shared.settings import BaseServiceSettings
 from pydantic import BaseModel, ConfigDict, Field
@@ -41,6 +42,7 @@ def create_app(
         openapi_url=f"{API_PREFIX}/openapi.json",
     )
     install_error_handlers(app)
+    install_edge_guard(app, API_PREFIX)
     app.state.settings = settings
     if token_verifier is None and settings is not None:
         token_verifier = TokenVerifier(

@@ -1,6 +1,6 @@
 [project]
 name = "getaudits-notifications"
-version = "0.1.5"
+version = "0.1.6"
 description = "GetAudits notifications service: email templates, distribution, in-app notifications and broadcasts (feature 006)."
 requires-python = ">=3.12"
 dependencies = [

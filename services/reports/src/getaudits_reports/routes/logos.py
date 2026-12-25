@@ -13,8 +13,9 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from getaudits_shared.activity import write_activity
-from getaudits_shared.blobs import BlobStore, sniff
+from getaudits_shared.blobs import BlobStore
 from getaudits_shared.errors import ApiError, error_body
+from getaudits_shared.filecheck import stored_refusal
 from getaudits_shared.ids import new_id
 from psycopg import sql
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -170,7 +171,8 @@ async def complete_logo(logo_id: str, ctx: Context, request: Request) -> LogoOut
     head = store.head(row["storage_key"])
     if not head:
         raise ApiError(409, "upload_missing", "The file has not been uploaded yet")
-    if sniff(head) != row["content_type"]:
+    refused = stored_refusal(store, row["storage_key"], row["content_type"])
+    if refused:
         store.delete(row["storage_key"])
         await ctx.cur.execute(
             "UPDATE reports.logos SET state = 'removed' WHERE id = %s", (row["id"],)
@@ -178,8 +180,8 @@ async def complete_logo(logo_id: str, ctx: Context, request: Request) -> LogoOut
         return JSONResponse(
             status_code=422,
             content=error_body(
-                "unsupported_file",
-                "The file's content does not match its type",
+                refused.code,
+                refused.message,
                 {"logoId": row["id"], "contentType": row["content_type"]},
                 ctx.request_id,
             ),

@@ -9,6 +9,7 @@ see it) answers like a sign-up and creates nothing.
 import logging
 
 from fastapi import APIRouter, Request
+from getaudits_shared.edge import visitor_address
 from getaudits_shared.errors import ApiError
 from pydantic import Field
 
@@ -20,7 +21,6 @@ from getaudits_platform.sign_up import (
     SignUpRefusedError,
     code_base,
     sign_up,
-    visitor_address,
 )
 
 log = logging.getLogger(__name__)

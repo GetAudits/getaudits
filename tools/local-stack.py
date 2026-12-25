@@ -179,6 +179,14 @@ MAIL_FILE = "mail.jsonl"
 SUPPORT_EMAIL = "support@getaudits.test"
 # The browser's address of the stack (web/e2e/stack/config.mjs GATEWAY): links in emails.
 GATEWAY_ORIGIN = "http://127.0.0.1:4300"
+# 026: the services refuse what did not come through the gateway from one of its pages, as in AWS.
+# The gateway (web/e2e/stack/gateway.mjs) adds this header value; it protects nothing real.
+EDGE_SECRET = "local-stack-edge"  # noqa: S105 (local only, the gateway holds the same text)
+EDGE_ENV = {
+    "GETAUDITS_EDGE_SECRET": EDGE_SECRET,
+    "GETAUDITS_EDGE_ORIGIN": GATEWAY_ORIGIN,
+    "GETAUDITS_EDGE_PER_MINUTE": "6000",
+}
 # Internal apps one service calls on another (006 plan A1, A3).
 PLATFORM_INTERNAL_PORT = 8722
 # The audits internal app, which the reports consumer calls (006 plan A4, A16).
@@ -416,6 +424,7 @@ def platform_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, 
         "GETAUDITS_RAZORPAY_WEBHOOK_SECRET": RAZORPAY_WEBHOOK_SECRET,
         "GETAUDITS_RAZORPAY_BASE_URL": f"http://127.0.0.1:{RAZORPAY_PORT}/v1",
         "GETAUDITS_BILLING_PLANS": json.dumps(BILLING_PLANS),
+        **EDGE_ENV,
     }
 
 
@@ -435,7 +444,7 @@ def razorpay_args() -> list[str]:
         "--key-secret",
         RAZORPAY_KEY_SECRET,
         "--webhook-url",
-        f"http://127.0.0.1:{PLATFORM_PORT}/api/platform/billing/webhook",
+        f"{GATEWAY_ORIGIN}/api/platform/billing/webhook",
         "--webhook-secret",
         RAZORPAY_WEBHOOK_SECRET,
         "--yearly-plans",
@@ -782,6 +791,7 @@ def _module_env(database_url: str) -> dict[str, str]:
         "GETAUDITS_ACCESS_JWKS_URL": (
             f"http://127.0.0.1:{PLATFORM_PORT}/api/platform/access-keys.json"
         ),
+        **EDGE_ENV,
     }
 
 
