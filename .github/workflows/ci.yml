@@ -968,6 +968,7 @@ jobs:
       AUTHORIZER_FUNCTION: ${{ vars.PLATFORM_AUTHORIZER_FUNCTION }}
       INTERNAL_FUNCTION: ${{ vars.PLATFORM_INTERNAL_FUNCTION }}
       CONSUMER_FUNCTION: ${{ vars.PLATFORM_CONSUMER_FUNCTION }}
+      TRIALS_FUNCTION: ${{ vars.PLATFORM_TRIALS_FUNCTION }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -1022,6 +1023,12 @@ jobs:
         run: |
           aws lambda update-function-code --function-name "$CONSUMER_FUNCTION" --image-uri "$IMAGE" > /dev/null
           aws lambda wait function-updated --function-name "$CONSUMER_FUNCTION"
+      # 022 T5: skipped until its name is set, after the Terraform that makes it.
+      - name: Move the trial reminders to the new image
+        if: env.TRIALS_FUNCTION != ''
+        run: |
+          aws lambda update-function-code --function-name "$TRIALS_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$TRIALS_FUNCTION"
 
   deploy-forms:
     needs: [changes, forms, e2e]

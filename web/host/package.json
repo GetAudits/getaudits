@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/host",
-  "version": "0.1.27",
+  "version": "0.1.28",
   "private": true,
   "type": "module",
   "description": "GetAudits host: sign-in, session, company switcher, menu and remote loading.",
@@ -16,6 +16,7 @@
     "@fontsource-variable/archivo": "^5.3.1",
     "@getaudits/host-contract": "workspace:*",
     "@getaudits/ui-kit": "workspace:*",
+    "@getaudits/ui-parts": "workspace:*",
     "@module-federation/runtime": "2.9.7",
     "oidc-client-ts": "3.5.0",
     "react": "19.3.1",

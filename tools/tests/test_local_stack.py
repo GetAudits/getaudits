@@ -124,7 +124,8 @@ def test_platform_environment_points_at_the_issuer_and_database() -> None:
     from getaudits_platform.billing import parse_catalogue
 
     catalogue = parse_catalogue(env["GETAUDITS_BILLING_PLANS"])
-    assert catalogue.plan("standard") is not None
+    assert [p.code for p in catalogue.plans] == ["starter", "business"]
+    assert catalogue.on_sale
 
 
 def test_fake_razorpay_sends_signed_webhooks_to_the_platform() -> None:
@@ -138,8 +139,11 @@ def test_fake_razorpay_sends_signed_webhooks_to_the_platform() -> None:
     assert value["--webhook-secret"] == env["GETAUDITS_RAZORPAY_WEBHOOK_SECRET"]
     assert value["--key-id"] == env["GETAUDITS_RAZORPAY_KEY_ID"]
     assert value["--key-secret"] == env["GETAUDITS_RAZORPAY_KEY_SECRET"]
-    assert value["--yearly-plans"] == "plan_local_std_y"
-    assert value["--prices"] == "plan_local_std_m=49900,plan_local_std_y=499000"
+    assert value["--yearly-plans"] == "plan_local_starter_yearly,plan_local_business_yearly"
+    assert value["--prices"] == (
+        "plan_local_starter_monthly=69900,plan_local_starter_yearly=670800,"
+        "plan_local_business_monthly=199900,plan_local_business_yearly=1918800"
+    )
     used = {stack.PUBLIC_PORT, *stack.CONSUMER_PORTS.values(), *stack.SWEEPER_PORTS.values()}
     assert stack.RAZORPAY_PORT not in used
 

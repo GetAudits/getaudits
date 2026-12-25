@@ -103,6 +103,11 @@ body,
   background: var(--ga-color-surface-raised);
 }
 
+/* The renewal notice stands on its own, so it keeps its own gap above the breadcrumb. */
+:not(.ga-broadcasts) > .ga-broadcast {
+  margin-bottom: var(--ga-space-3);
+}
+
 .ga-broadcast__message {
   margin: 0;
 }

@@ -2780,6 +2780,11 @@
           "readOnly": {
             "title": "Readonly",
             "type": "boolean"
+          },
+          "trial": {
+            "default": false,
+            "title": "Trial",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4542,6 +4547,29 @@
           "companies"
         ],
         "title": "PreviewSubject",
+        "type": "object"
+      },
+      "PricingOut": {
+        "description": "What anyone may see before signing up (022). Amounts are in paise, before GST.",
+        "properties": {
+          "currency": {
+            "const": "INR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanOut"
+            },
+            "title": "Plans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "currency",
+          "plans"
+        ],
+        "title": "PricingOut",
         "type": "object"
       },
       "ResponsibleAtLocation": {
@@ -10704,6 +10732,27 @@
         "summary": "Restore a set",
         "tags": [
           "permission sets"
+        ]
+      }
+    },
+    "/api/platform/pricing": {
+      "get": {
+        "operationId": "pricing_api_platform_pricing_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Plans and prices before tax (022); no token needed",
+        "tags": [
+          "billing"
         ]
       }
     },

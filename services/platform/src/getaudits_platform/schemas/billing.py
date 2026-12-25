@@ -32,6 +32,13 @@ class PlanOut(ApiModel):
     prices: list[PlanPrice]
 
 
+class PricingOut(ApiModel):
+    """What anyone may see before signing up (022). Amounts are in paise, before GST."""
+
+    currency: Literal["INR"]
+    plans: list[PlanOut]
+
+
 class BillingSeatsOut(ApiModel):
     licence_type: Literal["FULL", "LITE", "GUEST"]
     used: int
@@ -123,3 +130,5 @@ class MeBilling(ApiModel):
     read_only: bool
     # The banner text for this person, in the tenant's date format; null when there is none.
     notice: str | None = None
+    # On a free trial, or after one with no plan chosen (022 FR-022-04).
+    trial: bool = False

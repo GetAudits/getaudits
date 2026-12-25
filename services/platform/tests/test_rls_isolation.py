@@ -56,6 +56,7 @@ TABLE_CASES: dict[str, Case] = {
     "mobile_codes": Case(key=("id",)),
     "ai_switch": Case(key=("tenant_id",)),  # 010 T9
     "sign_up_attempts": Case(key=("tenant_id",)),  # 021 T1
+    "trial_reminders": Case(key=("tenant_id", "kind")),  # 022 T5
 }
 
 
@@ -166,6 +167,7 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "enabled": False,
             "changed_at": datetime(2027, 1, 1, tzinfo=UTC),
         },
+        "trial_reminders": {"tenant_id": tenant_id, "kind": "four_days"},
         "sign_up_attempts": {
             "tenant_id": tenant_id,
             "email_hash": "a" * 64,
@@ -289,6 +291,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 "mobile_codes",
                 "ai_switch",
                 "sign_up_attempts",
+                "trial_reminders",
             ],
             ["tenant_plans"],
         ]

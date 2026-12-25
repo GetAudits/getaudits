@@ -705,6 +705,29 @@
   margin-top: 0;
 }
 
+/* The free trial's welcome (022): the days left beside the four steps. */
+.ga-forms-trial {
+  display: grid;
+  gap: var(--ga-space-5) var(--ga-space-12);
+  margin-bottom: var(--ga-space-8);
+}
+
+.ga-forms-trial h2 {
+  margin-top: 0;
+}
+
+.ga-forms-trial__done {
+  margin-inline-start: auto;
+  color: var(--ga-color-success-text);
+  font-weight: var(--ga-font-weight-strong);
+}
+
+@media (min-width: 64rem) {
+  .ga-forms-trial {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+
 .ga-forms-next {
   margin: 0;
   padding: 0;

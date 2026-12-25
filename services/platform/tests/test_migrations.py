@@ -33,6 +33,7 @@ TABLES = {
     "mobile_codes",
     "ai_switch",
     "sign_up_attempts",
+    "trial_reminders",
 }
 
 

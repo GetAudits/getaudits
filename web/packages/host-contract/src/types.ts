@@ -45,6 +45,8 @@ export type Billing = {
   readOnly: boolean;
   /** The renewal banner for this person, written by the platform; null when there is none. */
   notice?: string | null;
+  /** On a free trial, or after one with no plan chosen yet. */
+  trial?: boolean;
 };
 
 export type CompanyRef = { id: string; name: string; code: string };

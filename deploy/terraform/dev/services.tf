@@ -111,14 +111,19 @@ module "platform" {
     GETAUDITS_USER_POOL_ID          = aws_cognito_user_pool.main.id
     GETAUDITS_IDENTITY              = "cognito"
     GETAUDITS_RAZORPAY_SECRET_NAME  = "${local.name}-razorpay"
+    GETAUDITS_STAGE                 = var.stage # 022: this stage's Razorpay plan ids
     GETAUDITS_ACCESS_SIGNER         = "kms"
     GETAUDITS_ACCESS_KMS_KEY_ID     = aws_kms_key.access_grant.key_id
     GETAUDITS_PUBLIC_API_USAGE_PLAN = "${local.name}-public"
     GETAUDITS_SIGN_UP_HASH_KEY      = random_password.keys["platform-sign-up"].result
   })
+  # 022 FR-022-05: emails before a free trial ends, each morning at 09:00 in India.
+  sweepers = {
+    trials = { module = "trial_reminders", schedule = "cron(30 3 * * ? *)", environment = merge(local.email_environment, local.site_env) }
+  }
   # Operator provisioning (feature 013): the migration function invites a new tenant's Owner.
   migrate_environment = { GETAUDITS_USER_POOL_ID = aws_cognito_user_pool.main.id }
-  policy_statements = concat(local.sms_policy, [
+  policy_statements = concat(local.sms_policy, local.email_statements, [
     {
       Effect   = "Allow"
       Action   = ["cognito-idp:AdminCreateUser", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminInitiateAuth", "cognito-idp:AdminRespondToAuthChallenge"]

@@ -100,7 +100,7 @@ def _features(plan: Plan | None) -> list[PlanFeature]:
     return [PlanFeature(feature=f, label=BY_FEATURE[f].label) for f in plan.features]
 
 
-def _plan_out(plan: Plan) -> PlanOut:
+def plan_out(plan: Plan) -> PlanOut:
     return PlanOut(
         code=plan.code,
         name=plan.name,
@@ -150,7 +150,7 @@ async def _billing(ctx: RequestContext, setup: BillingSetup) -> BillingOut:
             BillingSeatsOut(licence_type=t, used=used.get(t, 0), limit=limits[t]) for t in TIERS
         ],
         features=_features(plan),
-        checkout_available=setup.provider is not None and bool(setup.catalogue.plans),
+        checkout_available=setup.provider is not None and setup.catalogue.on_sale,
         pending_checkout_url=pending["checkout_url"] if pending else None,
         profile=BillingProfileOut(**profile) if profile else None,
     )
@@ -167,7 +167,7 @@ async def get_billing(request: Request, claims: ClaimsDep) -> BillingOut:
 async def list_plans(request: Request, claims: ClaimsDep) -> list[PlanOut]:
     async with request_context(request, claims) as ctx:
         _owner(ctx)
-    return [_plan_out(p) for p in _setup(request).catalogue.plans]
+    return [plan_out(p) for p in _setup(request).catalogue.plans]
 
 
 @router.put(
@@ -278,6 +278,10 @@ async def checkout(body: CheckoutIn, request: Request, claims: ClaimsDep) -> Che
                 {"field": "fullLicences", "used": used},
             )
         price = plan.cycles[body.cycle]
+        if price.provider_plan_id is None:
+            raise ApiError(
+                409, "checkout_not_set_up", "This plan cannot be bought here yet. Contact support."
+            )
         await ctx.cur.execute(
             "SELECT * FROM platform.subscriptions WHERE status IN ('authenticated', 'active')"
             " ORDER BY updated_at DESC LIMIT 1"

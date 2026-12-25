@@ -8,7 +8,7 @@ from getaudits_shared.ai import ai_on
 from getaudits_shared.auth import Claims, current_claims
 from getaudits_shared.entitlement import visible_company_ids
 
-from getaudits_platform.billing import read_only, read_plan, renewal_notice
+from getaudits_platform.billing import TRIAL, read_only, read_plan, renewal_notice
 from getaudits_platform.context import request_context
 from getaudits_platform.entitlements import active_companies, load_roles
 from getaudits_platform.governance import me_fields, password_expired, read_governance
@@ -99,5 +99,6 @@ async def get_me(
             notice=renewal_notice(
                 plan, owner=bool(user["is_owner"]), date_format=governance["date_format"], now=now
             ),
+            trial=plan is not None and plan["source"] == TRIAL,
         ),
     )

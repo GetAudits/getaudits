@@ -1570,6 +1570,10 @@ export type MeBilling = {
      * Readonly
      */
     readOnly: boolean;
+    /**
+     * Trial
+     */
+    trial?: boolean;
 };
 
 /**
@@ -2688,6 +2692,22 @@ export type PreviewSubject = {
      * Name
      */
     name: string;
+};
+
+/**
+ * PricingOut
+ *
+ * What anyone may see before signing up (022). Amounts are in paise, before GST.
+ */
+export type PricingOut = {
+    /**
+     * Currency
+     */
+    currency: 'INR';
+    /**
+     * Plans
+     */
+    plans: Array<PlanOut>;
 };
 
 /**
@@ -6141,6 +6161,22 @@ export type RestorePolicyApiPlatformPoliciesPolicyIdRestorePostResponses = {
 };
 
 export type RestorePolicyApiPlatformPoliciesPolicyIdRestorePostResponse = RestorePolicyApiPlatformPoliciesPolicyIdRestorePostResponses[keyof RestorePolicyApiPlatformPoliciesPolicyIdRestorePostResponses];
+
+export type PricingApiPlatformPricingGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/pricing';
+};
+
+export type PricingApiPlatformPricingGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PricingOut;
+};
+
+export type PricingApiPlatformPricingGetResponse = PricingApiPlatformPricingGetResponses[keyof PricingApiPlatformPricingGetResponses];
 
 export type ListRolesApiPlatformRolesGetData = {
     body?: never;
