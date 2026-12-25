@@ -40,6 +40,12 @@ variable "image_tag" {
   type        = string
 }
 
+variable "email_sender_exists" {
+  description = "True when the sender is already verified in this account and managed elsewhere: it is only read, never changed."
+  type        = bool
+  default     = false
+}
+
 variable "email_sender" {
   description = "Email sender address the product owner controls; empty leaves email not configured (006 T28)."
   type        = string
