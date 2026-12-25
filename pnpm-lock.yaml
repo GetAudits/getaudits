@@ -47,6 +47,9 @@ importers:
       '@getaudits/ui-kit':
         specifier: workspace:*
         version: link:../packages/ui-kit
+      '@getaudits/ui-parts':
+        specifier: workspace:*
+        version: link:../packages/ui-parts
       '@module-federation/runtime':
         specifier: 2.9.7
         version: 2.9.7

@@ -1,0 +1,78 @@
+/* The paid plans (022): columns with a rule between them, or rows where there is no room. */
+.ga-plans {
+  container-type: inline-size;
+}
+
+.ga-plans__list,
+.ga-plans__points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-plans__list {
+  display: grid;
+  margin-top: var(--ga-space-5);
+  border-top: 1px solid var(--ga-color-border-strong);
+}
+
+.ga-plans__list > li {
+  display: grid;
+  align-content: start;
+  gap: var(--ga-space-2);
+  padding-block: var(--ga-space-5);
+}
+
+.ga-plans__list > li + li {
+  border-top: 1px solid var(--ga-color-hairline);
+}
+
+.ga-plans h3,
+.ga-plans p {
+  margin: 0;
+}
+
+.ga-plans__price {
+  font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
+  font-size: var(--ga-font-size-2xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ga-plans__note {
+  color: var(--ga-color-text-muted);
+}
+
+.ga-plans__note span {
+  display: block;
+}
+
+.ga-plans__points li {
+  padding-block: var(--ga-space-2);
+  border-bottom: 1px solid var(--ga-color-hairline);
+}
+
+.ga-plans__list .ga-button {
+  justify-self: start;
+  margin-top: var(--ga-space-3);
+}
+
+@container (min-width: 40rem) {
+  .ga-plans__list {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+
+  .ga-plans__list > li {
+    padding: var(--ga-space-6);
+  }
+
+  .ga-plans__list > li:first-child {
+    padding-inline-start: 0;
+  }
+
+  .ga-plans__list > li + li {
+    border-top: 0;
+    border-inline-start: 1px solid var(--ga-color-hairline);
+  }
+}

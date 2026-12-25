@@ -1,9 +1,17 @@
 import { Button, ErrorPanel, TextField } from "@getaudits/ui-kit";
-import { useState, type FormEvent } from "react";
+import { PlanCards, type PlanCard } from "@getaudits/ui-parts/plans";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router";
 import { readApiError } from "../api/client";
 import { useSession } from "../session/SessionProvider";
 import { SignInFrame } from "./SignInFrame";
+
+const TRIAL_CARD = {
+  name: "Free trial",
+  price: "₹0",
+  note: "for 14 days, no card needed",
+  points: ["Every feature", "Nothing is deleted when it ends"],
+};
 
 type Started = { companyCode: string; signInPath: string; trialDays: number };
 
@@ -23,6 +31,18 @@ export function SignUpPage() {
   const [inUse, setInUse] = useState(false);
   const [busy, setBusy] = useState(false);
   const [started, setStarted] = useState<Started | null>(null);
+
+  const [plans, setPlans] = useState<PlanCard[]>([]);
+
+  // The prices are extra here: when they cannot be read, the form works without them (022).
+  useEffect(() => {
+    const abort = new AbortController();
+    fetchImpl(`${apiBase}/api/platform/pricing`, { signal: abort.signal })
+      .then(async (res) => (res.ok ? ((await res.json()) as { plans?: PlanCard[] }).plans : null))
+      .then((found) => found && !abort.signal.aborted && setPlans(found))
+      .catch(() => undefined);
+    return () => abort.abort();
+  }, [apiBase, fetchImpl]);
 
   if (state.status === "ready") return <Navigate to="/" replace />;
 
@@ -149,6 +169,12 @@ export function SignUpPage() {
           Start free trial
         </Button>
       </form>
+      {plans.length ? (
+        <section className="ga-signin__plans" aria-labelledby="sign-up-plans">
+          <h2 id="sign-up-plans">After the trial</h2>
+          <PlanCards plans={plans} lead={TRIAL_CARD} />
+        </section>
+      ) : null}
     </SignInFrame>
   );
 }

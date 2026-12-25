@@ -110,6 +110,15 @@
   gap: var(--ga-space-4);
 }
 
+.ga-signin__plans {
+  margin-top: var(--ga-space-6);
+}
+
+.ga-signin__plans h2 {
+  margin: 0 0 var(--ga-space-4);
+  font-size: var(--ga-font-size-lg);
+}
+
 /* Out of sight without leaving the page's width; only programs fill it. */
 .ga-signin__trap {
   position: absolute;
