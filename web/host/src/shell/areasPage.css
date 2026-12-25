@@ -1,0 +1,126 @@
+/* The home page (025): a large strip, then each area's name beside its screens. */
+.ga-areas {
+  container-type: inline-size;
+  max-width: 70rem;
+}
+
+.ga-areas h1 {
+  margin: 0;
+  font-size: var(--ga-font-size-2xl);
+}
+
+.ga-areas__lead,
+.ga-areas__strip p {
+  margin: var(--ga-space-3) 0 0;
+  max-width: 62ch;
+  color: var(--ga-color-text-muted);
+}
+
+/* Holds the strip's place while the latest audit loads, so the list below does not jump. */
+.ga-areas__strip {
+  min-height: 9.5rem;
+  margin-top: var(--ga-space-6);
+}
+
+.ga-areas__strip .ga-strip {
+  display: block;
+  width: 100%;
+  height: 5rem;
+}
+
+.ga-theme .ga-areas__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-2) var(--ga-space-5);
+  margin: var(--ga-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-areas__key li {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ga-space-2);
+}
+
+.ga-areas__key li::before {
+  width: 6px;
+  height: 10px;
+  margin-bottom: 4px;
+  background: var(--ga-color-mark);
+  content: "";
+}
+
+.ga-areas__key li[data-mark="f"]::before {
+  height: 18px;
+  background: var(--ga-color-mark-fail);
+}
+
+.ga-areas__key li[data-mark="n"]::before {
+  height: 5px;
+  background: var(--ga-color-mark-na);
+}
+
+.ga-areas nav {
+  margin-top: var(--ga-space-6);
+}
+
+.ga-areas__area {
+  padding: var(--ga-space-5) 0 var(--ga-space-6);
+  border-top: 1px solid var(--ga-color-border-strong);
+}
+
+.ga-areas__area h2 {
+  margin: 0;
+  font-size: var(--ga-font-size-lg);
+}
+
+.ga-areas__area h2 span {
+  margin-left: var(--ga-space-2);
+  font-weight: var(--ga-font-weight-regular);
+  color: var(--ga-color-text-muted);
+}
+
+.ga-theme .ga-areas__area ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--ga-space-1) var(--ga-space-5);
+  margin: var(--ga-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-theme .ga-areas__area a {
+  display: block;
+  padding: var(--ga-space-2) 0;
+  color: var(--ga-color-text);
+  text-decoration: none;
+}
+
+.ga-areas__area a strong {
+  display: block;
+  font-weight: var(--ga-font-weight-strong);
+}
+
+.ga-areas__area a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ga-areas__area a span {
+  font-size: var(--ga-font-size-sm);
+  color: var(--ga-color-text-muted);
+}
+
+@container (min-width: 48rem) {
+  .ga-areas__area {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--ga-space-6);
+  }
+
+  .ga-theme .ga-areas__area ul {
+    margin-top: 0;
+  }
+}

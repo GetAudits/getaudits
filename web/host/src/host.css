@@ -28,8 +28,22 @@ body,
   max-width: 16rem;
 }
 
+/* The way home on a phone (025); wider windows have the mark in the menu. */
+.ga-home-link {
+  display: none;
+}
+
 /* Phones: one header row (023): menu, company, search, account; the picker takes what is left. */
 @media (max-width: 48rem) {
+  .ga-header .ga-home-link {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: var(--ga-color-primary);
+  }
+
   .ga-company-switcher {
     flex: 1 1 0;
     min-width: 0;

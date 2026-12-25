@@ -130,7 +130,7 @@ describe("menu and route guard (AC-001-02)", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
     const links = [...nav.querySelectorAll("a")].map((a) => a.textContent);
     // The account page is everyone's, so Today is always there; Setup holds the module's page.
-    expect(links).toEqual(["Today", "Setup", "Configuration"]);
+    expect(links).toEqual(["GetAudits home", "Today", "Setup", "Configuration"]);
     expect(within(nav).getByRole("link", { name: "Setup" }).getAttribute("aria-current")).toBe("true");
     expect(within(nav).getByRole("link", { name: "Configuration" }).getAttribute("aria-current")).toBe("page");
     // Below the module's page, the breadcrumb leads back to it (023).
