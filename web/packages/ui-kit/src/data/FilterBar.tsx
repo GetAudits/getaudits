@@ -209,6 +209,8 @@ export function FilterChips({ chips, onClear, label = "Applied filters" }: Filte
 }
 
 export type FilterButtonProps = {
+  /** True when the summary only says that nothing is chosen, such as "All": not drawn as in use. */
+  idle?: boolean;
   /** The filter's name, for example "Status". */
   label: string;
   /** The value set, for example "Open"; shown on the button when given. */
@@ -232,7 +234,7 @@ export type FilterButtonProps = {
  * pattern: the button says whether it is open and which region it controls).
  * Escape, "Done" or a click outside closes it and focus returns to the button.
  */
-export function FilterButton({ label, summary, children, align = "start", content, buttonLabel, done = true, onClose }: FilterButtonProps) {
+export function FilterButton({ label, summary, children, align = "start", content, buttonLabel, done = true, idle = false, onClose }: FilterButtonProps) {
   const [open, setOpen] = useState(false);
   const wasOpen = useRef(false);
   const closed = useRef(onClose);
@@ -276,7 +278,7 @@ export function FilterButton({ label, summary, children, align = "start", conten
         ref={button}
         type="button"
         className={content ? "ga-filter-button__trigger ga-filter-button__trigger--plain" : "ga-filter-button__trigger"}
-        data-active={summary ? "true" : undefined}
+        data-active={summary && !idle ? "true" : undefined}
         aria-expanded={open}
         aria-controls={popId}
         aria-label={buttonLabel}
