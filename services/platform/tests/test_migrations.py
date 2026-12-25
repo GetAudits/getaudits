@@ -35,6 +35,8 @@ TABLES = {
     "sign_up_attempts",
     "trial_reminders",
 }
+# Belongs to no tenant; only a function reaches it (0022, test_sign_in_limits_026.py).
+NOT_TENANT = {"sign_in_failures"}
 
 
 def tables(conn) -> set[str]:
@@ -46,7 +48,7 @@ def test_upgrade_creates_every_table_and_downgrade_removes_them(empty_db, make_a
     cfg = make_alembic_config(empty_db.admin_url)
     command.upgrade(cfg, "head")
     with empty_db.admin() as conn:
-        assert tables(conn) == TABLES | {"alembic_version"}
+        assert tables(conn) == TABLES | NOT_TENANT | {"alembic_version"}
         owners = {
             r[0]
             for r in conn.execute(
@@ -65,7 +67,7 @@ def test_upgrade_creates_every_table_and_downgrade_removes_them(empty_db, make_a
         assert funcs == 0
     command.upgrade(cfg, "head")  # and it applies again
     with empty_db.admin() as conn:
-        assert tables(conn) == TABLES | {"alembic_version"}
+        assert tables(conn) == TABLES | NOT_TENANT | {"alembic_version"}
 
 
 def test_every_table_has_forced_rls_and_the_isolation_policy(migrated_db):
@@ -77,8 +79,9 @@ def test_every_table_has_forced_rls_and_the_isolation_policy(migrated_db):
             " FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace"
             " WHERE n.nspname='platform' AND c.relkind='r' AND c.relname <> 'alembic_version'"
         ).fetchall()
-    assert {r[0] for r in rows} == TABLES
-    assert all(r[1] and r[2] and r[3] == 1 for r in rows), rows
+    assert {r[0] for r in rows} == TABLES | NOT_TENANT
+    assert all(r[1] and r[2] for r in rows), rows
+    assert {r[0] for r in rows if r[3] != 1} == NOT_TENANT
 
 
 def test_no_tenant_setting_means_no_rows(migrated_db, tenants):

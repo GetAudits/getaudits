@@ -4,7 +4,9 @@ security, a tenant policy, and an entry in `test_rls_isolation.TABLE_CASES`."""
 import importlib.util
 from pathlib import Path
 
-NOT_TENANT_TABLES = {"alembic_version"}  # migration bookkeeping, no tenant data
+# Migration bookkeeping, and failed sign-ins by address, which happen before any tenant is known
+# (its own tests are in test_sign_in_limits_026.py).
+NOT_TENANT_TABLES = {"alembic_version", "sign_in_failures"}
 
 
 def _table_cases() -> dict:

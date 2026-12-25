@@ -66,22 +66,13 @@ def code_base(company_name: str) -> str:
     return base if len(base) >= 2 else "TRIAL"
 
 
-def visitor_address(headers: dict[str, str] | object, fallback: str | None) -> str:
-    """Plan A3: CloudFront's viewer address (`ip:port`), else the first `X-Forwarded-For` entry,
-    else what the server saw, else one shared bucket."""
-    get = getattr(headers, "get", None)
-    viewer = get("cloudfront-viewer-address") if get else None
-    if viewer:
-        return viewer.rsplit(":", 1)[0].strip() or "unknown"
-    forwarded = get("x-forwarded-for") if get else None
-    if forwarded:
-        return forwarded.split(",", 1)[0].strip() or "unknown"
-    return fallback or "unknown"
-
-
 def _hash(key: str, value: str) -> str:
     """Keyed, so a copy of the table cannot be matched against a list of emails or addresses."""
     return hmac.new(key.encode(), value.encode(), hashlib.sha256).hexdigest()
+
+
+def address_hash(key: str, address: str) -> str:
+    return _hash(key, address)
 
 
 async def sign_up(
@@ -93,7 +84,7 @@ async def sign_up(
     """Create the trial tenant and its Owner; return the company code. Raises SignUpRefusedError."""
     email = request.email.strip().lower()
     email_hash = _hash(config.hash_key, email)
-    address_hash = _hash(config.hash_key, request.address)
+    from_address = address_hash(config.hash_key, request.address)
     tenant_id = new_id()
     async with tenant_transaction(pool, tenant_id) as cur:
         await cur.execute("SELECT pg_advisory_xact_lock(%s)", (SIGN_UP_LOCK,))
@@ -101,7 +92,7 @@ async def sign_up(
             "SELECT refusal, code FROM platform.sign_up_check(%s, %s, %s, %s, %s)",
             (
                 email_hash,
-                address_hash,
+                from_address,
                 config.per_hour,
                 config.per_day,
                 code_base(request.company_name),
@@ -120,7 +111,7 @@ async def sign_up(
         await cur.execute(
             "INSERT INTO platform.sign_up_attempts (tenant_id, email_hash, address_hash)"
             " VALUES (%s, %s, %s)",
-            (tenant_id, email_hash, address_hash),
+            (tenant_id, email_hash, from_address),
         )
         await cur.execute("SELECT id FROM platform.roles WHERE name = 'Owner'")
         owner_role = await cur.fetchone()

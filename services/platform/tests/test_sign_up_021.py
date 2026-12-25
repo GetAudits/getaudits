@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from getaudits_platform.billing import read_only, renewal_notice
 from getaudits_platform.identity import IdentityError
-from getaudits_platform.sign_up import SignUpConfig, code_base, visitor_address
+from getaudits_platform.sign_up import SignUpConfig, code_base
 
 SIGN_UP = "/api/platform/sign-up"
 
@@ -199,10 +199,7 @@ def test_trial_rules_without_a_database():
     assert renewal_notice(soon, owner=False, date_format="DD MMM YYYY", now=now) is None
 
 
-def test_the_visitor_address_and_code_rules():
-    assert visitor_address({"cloudfront-viewer-address": "198.51.100.4:443"}, "x") == "198.51.100.4"
-    assert visitor_address({"x-forwarded-for": "198.51.100.5, 10.0.0.1"}, "x") == "198.51.100.5"
-    assert visitor_address({}, None) == "unknown"
+def test_the_code_rules():
     assert code_base("Acme Foods Private Limited") == "ACMEFOODSPRI"
     assert code_base("!!") == "TRIAL"
 
