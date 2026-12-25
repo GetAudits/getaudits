@@ -1749,6 +1749,7 @@ button.ga-builder__question-text::after {
 /* The Logic tab (028). */
 .ga-logic {
   display: grid;
+  margin-top: var(--ga-space-5);
   gap: var(--ga-space-4);
 }
 .ga-logic p {

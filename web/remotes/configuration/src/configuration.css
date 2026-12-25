@@ -338,3 +338,22 @@
     font-size: var(--ga-font-size-lg);
   }
 }
+
+/* On a phone the search has its own line, with the two switches side by side above it. */
+@media (max-width: 48rem) {
+  .ga-hierarchy__bar {
+    justify-content: space-between;
+    gap: var(--ga-space-3) var(--ga-space-2);
+  }
+
+  .ga-hierarchy__bar .ga-search {
+    flex: 1 1 100%;
+    order: 1;
+    max-width: none;
+  }
+
+  /* There is nothing beside the tree to point at. */
+  .ga-hierarchy > .ga-empty-state:last-child:not(:first-child) {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { useCan } from "@getaudits/host-contract";
-import { Button, EmptyState, Spinner } from "@getaudits/ui-kit";
+import { Button, EmptyState, Spinner, NARROW_QUERY, RowMenu, useMediaQuery } from "@getaudits/ui-kit";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Link, Route, Routes, useLocation, useParams } from "react-router";
 import type { OccurrenceOut } from "./api/generated/schedules/types.gen";
@@ -42,6 +42,10 @@ function Lazy({ children }: { children: ReactNode }) {
 /** The occurrence list with a side panel of one occurrence's details and actions (T12). */
 function OccurrencesRoute({ root }: { root: string }) {
   const canCreate = useCan(ACTIONS.create);
+  const phone = useMediaQuery(NARROW_QUERY);
+  // Both are for now and then: on a phone they share one menu beside "New schedule".
+  const importLink = canCreate ? <Link to={`${root}import`}>Import schedules</Link> : null;
+  const archivedLink = <Link to={`${root}archived`}>Archived schedules</Link>;
   const [open, setOpen] = useState<{ id: string; occurrence?: OccurrenceOut; reload: () => void } | null>(null);
   const [version, setVersion] = useState(0);
   return (
@@ -49,9 +53,10 @@ function OccurrencesRoute({ root }: { root: string }) {
       <OccurrencesPage
         actions={
           <>
-            {canCreate ? <Link to={`${root}import`}>Import schedules</Link> : null}
-            <Link to={`${root}archived`}>Archived schedules</Link>
+            {phone ? null : importLink}
+            {phone ? null : archivedLink}
             {canCreate ? <Link className="ga-button ga-button--primary ga-button--add" to={`${root}new`}>New schedule</Link> : null}
+            {phone ? <RowMenu label="More about schedules" items={[importLink, archivedLink].filter(Boolean)} /> : null}
           </>
         }
         rowActions={(occurrence, reload) => (

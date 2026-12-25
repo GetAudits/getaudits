@@ -1,5 +1,5 @@
 import { useHost } from "@getaudits/host-contract";
-import { Button, ErrorPanel, PageHeader, SelectField, Spinner, TextField, useToast } from "@getaudits/ui-kit";
+import { Button, ErrorPanel, NARROW_QUERY, PageHeader, SelectField, Spinner, TextField, useMediaQuery, useToast } from "@getaudits/ui-kit";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePlatformClient, useReportsClient } from "../api/client";
 import { isAbort, problemOf, unwrap, type ApiProblem } from "../api/errors";
@@ -120,6 +120,10 @@ export function SummaryPage() {
     }
   }
 
+  // On a phone the filters open from a button, so the numbers come first.
+  const phone = useMediaQuery(NARROW_QUERY);
+  const [filtering, setFiltering] = useState(false);
+  const inUse = Object.values(applied).filter(Boolean).length;
   const companies = options?.companies ?? [];
   const locations = (options?.locations ?? []).filter((l) => !filters.companyId || l.companyId === filters.companyId);
 
@@ -149,12 +153,21 @@ export function SummaryPage() {
         onChange={setKind}
       />
       <div id="ga-summary-panel" role="tabpanel" aria-labelledby={`ga-summary-tab-${kind}`}>
+        {phone ? (
+          <Button className="ga-reports-filters__open" aria-expanded={filtering} aria-controls="ga-summary-filters" onClick={() => setFiltering((on) => !on)}>
+            {inUse ? `Filters (${inUse} in use)` : "Filters"}
+          </Button>
+        ) : null}
         <form
+          id="ga-summary-filters"
+          hidden={phone && !filtering}
           className="ga-reports-filters"
           aria-label="Filters"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!dateProblem) setApplied(filters);
+            if (dateProblem) return;
+            setApplied(filters);
+            setFiltering(false);
           }}
         >
           <SelectField label="Checklist" value={filters.checklistId} placeholder="All checklists" options={(options?.checklists ?? []).map((c) => ({ value: c.id, label: c.name }))} onChange={(e) => set({ checklistId: e.currentTarget.value })} />
