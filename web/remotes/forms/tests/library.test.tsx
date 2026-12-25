@@ -30,7 +30,7 @@ function setup(features: Record<string, string[]> = REQUIRED_FEATURES) {
       <HostProvider value={host}>
         <ToastProvider>
           <Routes>
-            <Route path="/forms" element={<LibraryPage builderPath={(id) => `/forms/builder/${id}`} />} />
+            <Route path="/forms" element={<LibraryPage builderPath={(id) => `/forms/builder/${id}`} usesPath={(id) => `/forms/used/${id}`} />} />
             <Route path="/forms/builder/:id" element={<BuilderStub />} />
           </Routes>
         </ToastProvider>
@@ -209,7 +209,7 @@ describe("Checklist builder library", () => {
     expect(screen.queryByRole("checkbox", { name: "Select Kitchen hygiene" })).toBeNull();
     await user.click(within(card).getByRole("button", { name: "Actions for Kitchen hygiene" }));
     const items = within(screen.getByRole("list", { name: "Actions for Kitchen hygiene" })).getAllByRole("button").map((i) => i.textContent);
-    expect(items).toEqual(["Open", "Preview"]);
+    expect(items).toEqual(["Open", "Preview", "Where it is used"]);
   });
 
   it("shows an error panel with retry when the list fails", async () => {
@@ -220,7 +220,7 @@ describe("Checklist builder library", () => {
       <MemoryRouter>
         <HostProvider value={host}>
           <ToastProvider>
-            <LibraryPage builderPath={(id) => `/b/${id}`} />
+            <LibraryPage usesPath={(id) => `/forms/used/${id}`} builderPath={(id) => `/b/${id}`} />
           </ToastProvider>
         </HostProvider>
       </MemoryRouter>,

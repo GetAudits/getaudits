@@ -20,4 +20,12 @@ export default defineConfig([
     output: { path: "src/api/generated/copilot" },
     plugins: ["@hey-api/client-fetch", "@hey-api/typescript", "@hey-api/sdk"],
   },
+  // Where a checklist is used (028 T4): one read-only question to each of five services. Types only:
+  // `uses/usesApi.ts` sends them through one client.
+  ...["schedules", "audits", "workflows", "notifications", "actions"].map((service) => ({
+    input: `../../../services/${service}/openapi.json`,
+    output: { path: `src/api/generated/uses/${service}` },
+    parser: { filters: { operations: { include: [`GET /api/${service}/checklist-uses/{checklist_id}`] } } },
+    plugins: ["@hey-api/typescript"],
+  })),
 ]);

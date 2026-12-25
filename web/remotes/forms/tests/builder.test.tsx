@@ -39,7 +39,7 @@ function setup({ features = REQUIRED_FEATURES, archived = false, withCondition =
       <HostProvider value={host}>
         <ToastProvider>
           <Routes>
-            <Route path="/forms/builder/:id" element={<BuilderPage libraryPath="/forms/" autosaveDelay={30} />} />
+            <Route path="/forms/builder/:id" element={<BuilderPage usesPath={(id) => `/forms/used/${id}`} libraryPath="/forms/" autosaveDelay={30} />} />
             <Route path="/forms/" element={<p>Library</p>} />
           </Routes>
         </ToastProvider>
@@ -318,7 +318,7 @@ describe("Builder", () => {
         <HostProvider value={host}>
           <ToastProvider>
             <Routes>
-              <Route path="/forms/builder/:id" element={<BuilderPage libraryPath="/forms/" />} />
+              <Route path="/forms/builder/:id" element={<BuilderPage usesPath={(id) => `/forms/used/${id}`} libraryPath="/forms/" />} />
             </Routes>
           </ToastProvider>
         </HostProvider>

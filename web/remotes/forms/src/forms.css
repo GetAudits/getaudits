@@ -358,7 +358,7 @@
 .ga-builder__main {
   min-width: 0;
   max-width: 60rem;
-  padding: var(--ga-space-5) var(--ga-space-2) var(--ga-space-10, 4rem) var(--ga-space-8);
+  padding: var(--ga-space-5) var(--ga-space-2) var(--ga-space-16) var(--ga-space-8);
   border-inline-start: 1px solid var(--ga-color-hairline);
 }
 
@@ -623,14 +623,14 @@ button.ga-builder__question-text::after {
 }
 
 /* The panel measures itself, so the outline steps aside only where the words need its room. */
-@media (min-width: 64.01rem) {
+@media not (max-width: 64rem) {
   .ga-builder__panel {
     container-type: inline-size;
   }
 }
 
 /* With the settings open, a row's details go under its answers so the words keep their width. */
-@media (min-width: 64.01rem) {
+@media not (max-width: 64rem) {
   .ga-builder__layout[data-editing] {
     grid-template-columns: 13.5rem minmax(0, 1fr) 23rem;
   }
@@ -644,7 +644,7 @@ button.ga-builder__question-text::after {
   }
 }
 
-@container (max-width: 62rem) {
+@container (max-width: 64rem) {
   .ga-builder__layout[data-editing] {
     grid-template-columns: minmax(0, 1fr) 23rem;
   }
@@ -1731,4 +1731,32 @@ button.ga-builder__question-text::after {
 
 .ga-add-checklist__list label:has(input:checked) {
   background: var(--ga-color-surface);
+}
+
+/* The Logic tab (028). */
+.ga-logic {
+  display: grid;
+  gap: var(--ga-space-4);
+}
+.ga-logic p {
+  margin-block: 0;
+}
+.ga-logic .ga-map__details {
+  display: grid;
+  gap: var(--ga-space-3);
+  justify-items: start;
+}
+.ga-logic .ga-map__details h2 {
+  margin: 0;
+  font-size: var(--ga-font-size-lg);
+}
+.ga-logic__problem {
+  color: var(--ga-color-danger-text);
+}
+.ga-logic__alone {
+  color: var(--ga-color-text-muted);
+}
+.ga-map__details h2 {
+  margin: 0 0 var(--ga-space-2);
+  font-size: var(--ga-font-size-lg);
 }

@@ -60,7 +60,7 @@ function setup({
       <HostProvider value={host}>
         <ToastProvider>
           <Routes>
-            <Route path="/forms" element={<LibraryPage builderPath={(id) => `/forms/builder/${id}`} />} />
+            <Route path="/forms" element={<LibraryPage usesPath={(id) => `/forms/used/${id}`} builderPath={(id) => `/forms/builder/${id}`} />} />
             <Route path="/forms/builder/:id" element={<BuilderStub />} />
           </Routes>
         </ToastProvider>

@@ -92,13 +92,15 @@ function versionText(c: ChecklistOut): string {
 type Props = {
   /** Where the builder for a checklist lives, for example `/forms/builder/<id>`. */
   builderPath: (id: string) => string;
+  /** The page that shows where a checklist is used (028). */
+  usesPath: (id: string) => string;
 };
 
 /**
  * Checklist builder library (FR-003-01 to 07): My forms and Archived forms as cards or a list,
  * filters and sort, bulk actions, and a menu per checklist.
  */
-export function LibraryPage({ builderPath }: Props) {
+export function LibraryPage({ builderPath, usesPath }: Props) {
   const client = useFormsClient();
   const host = useHost();
   const { session, entitlement } = host;
@@ -164,6 +166,7 @@ export function LibraryPage({ builderPath }: Props) {
     }
     items.push({ label: canEdit ? "Edit" : "Open", onSelect: () => navigate(builderPath(c.id)) });
     items.push({ label: "Preview", onSelect: () => setPreviewing(c) });
+    items.push({ label: "Where it is used", onSelect: () => navigate(usesPath(c.id)) });
     if (canCreate) {
       items.push({ label: "Duplicate", onSelect: () => void act(() => duplicateChecklist(client, c.id), "Checklist duplicated") });
     }

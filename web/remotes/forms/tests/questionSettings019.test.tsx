@@ -33,7 +33,7 @@ function setup(change?: (questions: Q[]) => void) {
       <HostProvider value={host}>
         <ToastProvider>
           <Routes>
-            <Route path="/forms/builder/:id" element={<BuilderPage libraryPath="/forms/" autosaveDelay={30} />} />
+            <Route path="/forms/builder/:id" element={<BuilderPage usesPath={(id) => `/forms/used/${id}`} libraryPath="/forms/" autosaveDelay={30} />} />
           </Routes>
         </ToastProvider>
       </HostProvider>

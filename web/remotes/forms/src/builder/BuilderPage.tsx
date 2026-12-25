@@ -18,7 +18,7 @@ import {
   useToast,
 } from "@getaudits/ui-kit";
 import { ReorderList, type ItemMoves } from "@getaudits/ui-parts/reorder";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { type FormEvent, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ActionMenu } from "./ActionMenu";
 import { useFormsClient } from "../api/client";
@@ -77,6 +77,8 @@ import { AUTOSAVE_DELAY_MS, useDraft, type SaveStatus } from "./useDraft";
 type Props = {
   /** Where "Back" goes, for example "/forms/". */
   libraryPath: string;
+  /** The page that shows where a checklist is used (028). */
+  usesPath: (id: string) => string;
   /** Milliseconds after the last change before saving; tests shorten it. */
   autosaveDelay?: number;
 };
@@ -92,9 +94,13 @@ const SAVE_TEXT: Record<SaveStatus, string> = {
 /** Used when the field types have not loaded: answers can still be edited, without presets. */
 const FALLBACK_TYPES: FieldTypes = { types: [], presets: [], colours: ["green", "red", "amber", "blue", "purple", "grey"] };
 
-type Tab = "questions" | "settings";
+/** Loaded when the Logic tab opens. */
+const LogicMap = lazy(() => import("./LogicMap"));
+
+type Tab = "questions" | "logic" | "settings";
 const TABS: { key: Tab; label: string }[] = [
   { key: "questions", label: "Questions" },
+  { key: "logic", label: "Logic" },
   { key: "settings", label: "Settings" },
 ];
 
@@ -189,7 +195,7 @@ function PageTitle({ title, editable, onSave, menu }: { title: string; editable:
 }
 
 /** The template builder for one checklist's draft (003 T13 to T15). */
-export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: Props) {
+export function BuilderPage({ libraryPath, usesPath, autosaveDelay = AUTOSAVE_DELAY_MS }: Props) {
   const checklistId = useParams().id ?? "";
   const client = useFormsClient();
   const toast = useToast();
@@ -462,6 +468,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
             canArchive={canArchive}
             onShowProblem={showProblem}
             onNotice={setNotice}
+            usesPath={usesPath(checklist.id)}
             onRename={editable ? () => setRenaming(true) : undefined}
           />
         </div>
@@ -557,7 +564,19 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
       )}
       </div>
       <div {...tabPanelProps("builder", tab)} className="ga-builder__panel">
-      {tab === "settings" ? (
+      {tab === "logic" ? (
+        <Suspense fallback={<Spinner label="Loading the logic" />}>
+          <LogicMap
+            content={content}
+            editable={editable}
+            onOpen={(id) => {
+              setFilter({});
+              setTab("questions");
+              openQuestion(id);
+            }}
+          />
+        </Suspense>
+      ) : tab === "settings" ? (
         <ChecklistSettings content={content} checklist={checklist} lookups={lookups} editable={editable} edit={draft.edit} onEditDetails={() => setEditingDetails(true)} />
       ) : (
       <>
