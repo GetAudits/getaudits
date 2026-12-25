@@ -22,6 +22,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from getaudits_schedules.routes import checklist_uses
 from getaudits_schedules.routes import occurrences as occurrences_routes
 from getaudits_schedules.routes import schedules as schedules_routes
 from getaudits_schedules.settings import SchedulesSettings
@@ -102,5 +103,6 @@ def create_app(
 
     router.include_router(schedules_routes.router)
     router.include_router(occurrences_routes.router)
+    router.include_router(checklist_uses.router)
     app.include_router(router)
     return app

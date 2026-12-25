@@ -503,7 +503,7 @@ dev = [
 
 [[package]]
 name = "getaudits-actions"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "services/actions" }
 dependencies = [
     { name = "alembic" },
@@ -571,7 +571,7 @@ dev = [
 
 [[package]]
 name = "getaudits-audits"
-version = "0.1.8"
+version = "0.1.9"
 source = { editable = "services/audits" }
 dependencies = [
     { name = "alembic" },
@@ -709,7 +709,7 @@ dev = [
 
 [[package]]
 name = "getaudits-notifications"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/notifications" }
 dependencies = [
     { name = "alembic" },
@@ -812,7 +812,7 @@ dev = [
 
 [[package]]
 name = "getaudits-schedules"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "services/schedules" }
 dependencies = [
     { name = "alembic" },
@@ -884,7 +884,7 @@ dev = [
 
 [[package]]
 name = "getaudits-workflows"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "services/workflows" }
 dependencies = [
     { name = "alembic" },

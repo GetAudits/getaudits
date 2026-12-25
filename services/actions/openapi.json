@@ -1019,6 +1019,57 @@
         "title": "AssignmentRules",
         "type": "object"
       },
+      "ChecklistUse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "note"
+        ],
+        "title": "ChecklistUse",
+        "type": "object"
+      },
+      "ChecklistUses": {
+        "properties": {
+          "hidden": {
+            "description": "How many more there are outside the caller's access",
+            "title": "Hidden",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistUse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "description": "How many the caller may see",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "hidden"
+        ],
+        "title": "ChecklistUses",
+        "type": "object"
+      },
       "CodeIn": {
         "additionalProperties": false,
         "description": "Any text for the tenant: an unknown or malformed one gets the same answer.",
@@ -6857,6 +6908,48 @@
         "summary": "Actions raised on an audit's questions (FR-006-19)",
         "tags": [
           "actions"
+        ]
+      }
+    },
+    "/api/actions/checklist-uses/{checklist_id}": {
+      "get": {
+        "operationId": "checklist_uses_api_actions_checklist_uses__checklist_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checklist_id",
+            "required": true,
+            "schema": {
+              "title": "Checklist Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistUses"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Active assignee rules for a checklist, and the default rule",
+        "tags": [
+          "checklist uses"
         ]
       }
     },
