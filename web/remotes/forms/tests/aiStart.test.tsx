@@ -73,7 +73,7 @@ function setup({
 beforeEach(() => sessionStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
-describe("AI on the template builder library", () => {
+describe("AI on the checklist builder library", () => {
   it("shows Create with AI and Convert document only while AI is on and the person can create", async () => {
     setup({ ai: false });
     expect(await screen.findByRole("button", { name: "Start from scratch" })).toBeTruthy();
@@ -86,7 +86,7 @@ describe("AI on the template builder library", () => {
     const card = await screen.findByRole("article", { name: "Kitchen hygiene" });
     expect(within(card).getByText("AI draft")).toBeTruthy();
     expect(within(screen.getByRole("article", { name: "Pool safety" })).queryByText("AI draft")).toBeNull();
-    await user.click(screen.getByRole("radio", { name: "List" }));
+    await user.click(screen.getByRole("button", { name: "List" }));
     const row = await screen.findByRole("row", { name: /Kitchen hygiene/ });
     expect(within(row).getByText("AI draft")).toBeTruthy();
   });

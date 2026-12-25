@@ -14,11 +14,11 @@ export const GUIDES: Guide[] = [
     title: "Build a checklist",
     summary: "Make a checklist from a template or from scratch, then publish it so auditors can use it.",
     steps: [
-      "Open Forms and choose Start from scratch, or pick a template from the template library and use it.",
+      "Open Checklist builder and choose Start from scratch, or pick a template from the template library and use it.",
       "Add pages, sections and questions. Choice questions can carry a score, mark an answer as failed and ask for a photo or a comment.",
       "Use Preview to read it as an auditor will, then Publish. Later edits stay in a draft until you publish again.",
     ],
-    link: { to: "/forms", label: "Open the template builder" },
+    link: { to: "/forms", label: "Open the checklist builder" },
   },
   {
     id: "schedule-audits",
@@ -58,11 +58,11 @@ export const GUIDES: Guide[] = [
     title: "Read reports and analytics",
     summary: "See the results of each audit and how scores change over time.",
     steps: [
-      "Open Reports to read one audit's report: the score, the score by section and the failed answers.",
-      "Open Analytics to compare scores across locations, checklists and dates.",
+      "Open a submitted audit to read its report: the score, the score by section and the failed answers.",
+      "Open Insights to compare scores across locations, checklists and dates.",
       "Reports show results only; they never say that a site is compliant or certified.",
     ],
-    link: { to: "/analytics", label: "Open Analytics" },
+    link: { to: "/analytics", label: "Open Insights" },
   },
 ];
 
@@ -81,6 +81,16 @@ export function LearnList({ guidePath }: { guidePath: (id: string) => string }) 
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Every guide on one page, at `get-started/learn` (023 plan A3). */
+export function GuidesPage({ guidePath }: { guidePath: (id: string) => string }) {
+  return (
+    <>
+      <PageHeader title="Guides" description="Five short reads that take you from a blank page to a finished audit." />
+      <LearnList guidePath={guidePath} />
+    </>
   );
 }
 

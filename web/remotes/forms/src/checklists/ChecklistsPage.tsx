@@ -1,7 +1,7 @@
 import { useCan, useHost } from "@getaudits/host-contract";
 import {
+  ArchiveSwitch,
   Button,
-  Checkbox,
   DataTable,
   DateTimeText,
   EmptyState,
@@ -9,6 +9,7 @@ import {
   FilterBar,
   PageHeader,
   SearchBox,
+  Status,
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
@@ -56,20 +57,21 @@ export function ChecklistsPage({ builderPath }: { builderPath: (id: string) => s
 
   const columns: Column<ChecklistOut>[] = [
     { key: "name", header: "Name", render: (c) => c.name },
-    { key: "status", header: "Status", render: (c) => (c.archived ? "Archived" : STATUS_LABEL[c.status]) },
     { key: "departments", header: "Departments", render: (c) => c.departmentIds.map(lookups.departmentLabel).join(", ") },
     { key: "tags", header: "Tags", render: (c) => c.tagIds.map(lookups.tagLabel).join(", ") },
     { key: "owner", header: "Owner", render: (c) => c.ownerName },
     { key: "updated", header: "Last updated", render: (c) => <DateTimeText value={c.updatedAt} timeZone={LOCAL_ZONE} /> },
+    { key: "status", header: "Status", render: (c) => (c.archived ? <Status>Archived</Status> : <Status tone={c.status === "published" ? "ok" : "wait"}>{STATUS_LABEL[c.status]}</Status>) },
   ];
 
   return (
     <>
       <PageHeader
         title="Checklists"
+        description="Who owns each checklist, and where it is used."
         actions={
           canCreate ? (
-            <Button variant="primary" onClick={() => setEditing({})}>
+            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({})}>
               New checklist
             </Button>
           ) : undefined
@@ -91,6 +93,8 @@ export function ChecklistsPage({ builderPath }: { builderPath: (id: string) => s
           emptyState={<EmptyState title="No checklists found" description="Change the filters or add a checklist." />}
           filters={
             <FilterBar
+              resultCount={data?.total}
+              resultLabel={(n) => `${n} ${n === 1 ? "checklist" : "checklists"}`}
               activeCount={[query.search, query.archived].filter(Boolean).length}
               onClear={() => {
                 setFilterKey((k) => k + 1);
@@ -100,7 +104,7 @@ export function ChecklistsPage({ builderPath }: { builderPath: (id: string) => s
                 <SearchBox key={`search-${filterKey}`} label="Search checklists" onSearch={(search) => filter({ search })} />
               }
             >
-              <Checkbox label="Show archived" checked={query.archived} onChange={(e) => filter({ archived: e.target.checked })} />
+              <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
             </FilterBar>
           }
           rowActions={(c) => (

@@ -1,4 +1,5 @@
-import { Button, Checkbox, ReorderList, SelectField, TextField, moveItem } from "@getaudits/ui-kit";
+import { Button, Checkbox, SelectField, TextField } from "@getaudits/ui-kit";
+import { ReorderList, moveItem } from "@getaudits/ui-parts/reorder";
 import { useState } from "react";
 import { newId, type Option } from "../model";
 import { applyPreset, type Editing, type Preset } from "./edit";

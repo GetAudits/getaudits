@@ -8,7 +8,6 @@ import {
   ErrorPanel,
   FilterBar,
   FilterSelect,
-  ReorderList,
   SearchBox,
   SelectField,
   SidePanel,
@@ -16,6 +15,7 @@ import {
   TextField,
   useToast,
 } from "@getaudits/ui-kit";
+import { ReorderList } from "@getaudits/ui-parts/reorder";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { ActionMenu } from "./ActionMenu";
@@ -308,7 +308,7 @@ export function BuilderPage({ libraryPath, autosaveDelay = AUTOSAVE_DELAY_MS }: 
   );
 
   if (loadError) {
-    return <EmptyState title="Checklist not available" description={loadError} action={<Link to={libraryPath}>Back to the template builder</Link>} />;
+    return <EmptyState title="Checklist not available" description={loadError} action={<Link to={libraryPath}>Back to the checklist builder</Link>} />;
   }
   if (draft.state.phase === "failed") {
     return <ErrorPanel title="The draft could not be loaded" message={draft.state.message} onRetry={draft.reload} />;

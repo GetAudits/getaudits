@@ -1,5 +1,6 @@
 import { useCan } from "@getaudits/host-contract";
-import { BarChart, Button, EmptyState, ErrorPanel, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
+import { Button, EmptyState, ErrorPanel, PageHeader, Spinner, useToast } from "@getaudits/ui-kit";
+import { BarChart } from "@getaudits/ui-parts/charts";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useFormsClient } from "../api/client";

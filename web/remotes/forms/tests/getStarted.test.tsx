@@ -137,7 +137,7 @@ describe("Get started", () => {
     expect(cards.map((c) => c.querySelector(".ga-forms-choice__title")?.textContent)).toEqual(["Start from a template", "Start from scratch", "Build it for me"]);
     expect(cards[0]!.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("link", { name: "Request a template" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Learn" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Read the guides" })).toBeTruthy();
     const step = await screen.findByRole("form", { name: "Select your industry" });
     await expectNoAxeViolations(view.container);
     await screen.findByRole("option", { name: "Construction" });
@@ -198,7 +198,7 @@ describe("Get started", () => {
 
   it("Start from scratch opens the create dialog and then the builder (FR-008-05)", async () => {
     const { user } = setup({ start: "/forms/get-started?tab=scratch" });
-    await user.click(await screen.findByRole("button", { name: "Take me to the template builder" }));
+    await user.click(await screen.findByRole("button", { name: "Take me to the checklist builder" }));
     const dialog = await screen.findByRole("dialog", { name: "New checklist" });
     await user.type(within(dialog).getByRole("textbox", { name: /Name/ }), "Opening checks");
     await user.click(within(dialog).getByRole("button", { name: "Create and open" }));
@@ -243,7 +243,7 @@ describe("Build it for me (FR-008-06, AC-008-05)", () => {
       file: { key: `t/${hex(1)}/req/file`, fileName: "kitchen.pdf", contentType: "application/pdf", size: 2048 },
     });
     await user.click(within(screen.getByRole("region", { name: "Request sent" })).getByRole("link", { name: "My requests" }));
-    const row = (await screen.findByRole("rowheader", { name: "REQ-000001" })).closest("tr")!;
+    const row = (await screen.findByRole("cell", { name: "REQ-000001" })).closest("tr")!;
     expect(within(row).getByText("Received")).toBeTruthy();
     expect(within(row).getByText(/kitchen\.pdf/)).toBeTruthy();
     await expectNoAxeViolations(view.container);

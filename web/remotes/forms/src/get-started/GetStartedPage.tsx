@@ -1,5 +1,5 @@
-import { useCan } from "@getaudits/host-contract";
-import { Button, EmptyState, ErrorPanel, PageHeader, SelectField, Spinner, useToast } from "@getaudits/ui-kit";
+import { can, useCan, useHost } from "@getaudits/host-contract";
+import { AuditStrip, Button, EmptyState, ErrorPanel, PageHeader, SelectField, Spinner, useToast } from "@getaudits/ui-kit";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useFormsClient, usePlatformClient } from "../api/client";
@@ -17,15 +17,21 @@ import { BuildForm, TemplateRequestForm } from "./RequestForms";
 export type TabId = "template" | "scratch" | "build" | "request" | "learn";
 
 /** The three ways to a first checklist, as choice cards (018 FR-018-12). */
-const CHOICES: { value: TabId; label: string; description: string }[] = [
-  { value: "template", label: "Start from a template", description: "Pick a ready made checklist for your industry and make it your own." },
-  { value: "scratch", label: "Start from scratch", description: "Add your own pages, sections and questions in the builder." },
-  { value: "build", label: "Build it for me", description: "Send us your paper or spreadsheet checklist and we build it." },
+const CHOICES: { value: TabId; label: string; description: string; marks: string }[] = [
+  { value: "template", label: "Start from a template", description: "Pick a ready made checklist for your industry and make it your own.", marks: "pppppppp.pppppppp.pppppp" },
+  { value: "scratch", label: "Start from scratch", description: "Add your own pages, sections and questions in the builder.", marks: "oooooooo.oooooooo.oooooo" },
+  { value: "build", label: "Build it for me", description: "Send us your paper or spreadsheet checklist and we build it.", marks: "pppppppp.oooooooo.oooooo" },
 ];
-/** The two quieter ways, as links below the cards. */
+/** The two quieter ways, under "Need something else?". */
 const LINKS: { value: TabId; label: string }[] = [
   { value: "request", label: "Request a template" },
-  { value: "learn", label: "Learn" },
+  { value: "learn", label: "Read the guides" },
+];
+/** What usually comes next, each in another module and shown only to those who can open it. */
+const NEXT = [
+  { to: "/configuration/users", label: "Invite your team", action: "user:portal:view" },
+  { to: "/schedules/new", label: "Schedule the first audit", action: "schedule:portal:create" },
+  { to: "/notifications/rules", label: "Choose who gets the report", action: "distribution:portal:view" },
 ];
 const ALL: TabId[] = ["template", "scratch", "build", "request", "learn"];
 
@@ -39,7 +45,7 @@ type Props = {
 /**
  * Get started (FR-008-01 to 08): five ways to get a first checklist and Skip to home. The host
  * sends a user here on first sign in while the tenant still needs it (plan A8); from then on it is
- * reachable from the Forms menu. The tab is kept in `?tab=` so links and the back button work.
+ * reachable from the Checklists menu. The tab is kept in `?tab=` so links and the back button work.
  */
 export function GetStartedPage({ root, builderPath, deps }: Props) {
   const canEdit = useCan(ACTIONS.edit);
@@ -92,15 +98,12 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
   return (
     <>
       <PageHeader
-        title="Get started"
-        description="Choose how to make your first checklist. You can come back here from the Forms menu at any time."
+        title="Set up your first checklist"
+        description="Pick a way in. You can change everything later, and come back here from the Checklists menu."
         actions={
-          <>
-            <Link to={requestsPath}>My requests</Link>
-            <Button onClick={() => void skip()} disabled={skipping}>
-              Skip to home
-            </Button>
-          </>
+          <Button onClick={() => void skip()} disabled={skipping}>
+            Skip to home
+          </Button>
         }
       />
       <div className="ga-forms-choices" role="group" aria-label="Ways to get started">
@@ -113,6 +116,7 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
             aria-describedby={`ga-forms-choice-${c.value}`}
             onClick={() => choose(c.value)}
           >
+            <AuditStrip marks={c.marks} decorative />
             <span className="ga-forms-choice__title">{c.label}</span>
             <span id={`ga-forms-choice-${c.value}`} className="ga-forms-choice__text">
               {c.description}
@@ -120,13 +124,6 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
           </button>
         ))}
       </div>
-      <p className="ga-forms-choice-links">
-        {LINKS.map((l) => (
-          <Link key={l.value} to={`?tab=${l.value}`} replace aria-current={tab === l.value ? "page" : undefined}>
-            {l.label}
-          </Link>
-        ))}
-      </p>
       <section className="ga-forms-choice-panel" aria-label={[...CHOICES, ...LINKS].find((c) => c.value === tab)?.label}>
         {tab === "template" ? (
           stateError ? (
@@ -167,7 +164,43 @@ export function GetStartedPage({ root, builderPath, deps }: Props) {
           <LearnList guidePath={(id) => `${root}get-started/learn/${id}`} />
         )}
       </section>
+      <div className="ga-forms-more">
+        <NextSteps />
+        <section aria-labelledby="ga-forms-else">
+          <h2 id="ga-forms-else">Need something else?</h2>
+          <p>Ask for a template we do not have yet, or read a short guide.</p>
+          <div className="ga-actions">
+            {LINKS.map((l) => (
+              <Link key={l.value} className="ga-button ga-button--secondary" to={`?tab=${l.value}`} replace aria-current={tab === l.value ? "page" : undefined}>
+                {l.label}
+              </Link>
+            ))}
+            <Link className="ga-button ga-button--secondary" to={requestsPath}>
+              My requests
+            </Link>
+          </div>
+        </section>
+      </div>
     </>
+  );
+}
+
+/** "After that": the steps that follow a first checklist. */
+function NextSteps() {
+  const { entitlement } = useHost();
+  const steps = NEXT.filter((n) => can(entitlement, n.action));
+  if (!steps.length) return null;
+  return (
+    <section aria-labelledby="ga-forms-next">
+      <h2 id="ga-forms-next">After that</h2>
+      <ol className="ga-forms-next">
+        {steps.map((n) => (
+          <li key={n.to}>
+            <Link to={n.to}>{n.label}</Link>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -230,12 +263,12 @@ function Scratch({ canCreate, builderPath }: { canCreate: boolean; builderPath: 
   return (
     <section aria-label="Start from scratch">
       <p>
-        The template builder lets you add pages, sections and questions, with scores, photos and comments where you need them.
+        The checklist builder lets you add pages, sections and questions, with scores, photos and comments where you need them.
         Name your checklist, build it, then publish it when it is ready for auditors.
       </p>
       {canCreate ? (
         <Button variant="primary" onClick={() => setCreating(true)}>
-          Take me to the template builder
+          Take me to the checklist builder
         </Button>
       ) : null}
       {creating ? (
