@@ -59,6 +59,11 @@ test("a new tenant's owner gets started from a template and asks for one to be b
   await page.getByRole("link", { name: "Scaffold inspection" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Scaffold inspection" })).toBeVisible();
   await expect(page.getByText("Are base plates and sole boards on firm, level ground?")).toBeVisible();
+  // On a phone the action rides at the bottom of the screen, not of the page (008 T14).
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("button", { name: "Use this template" })).toBeInViewport();
+  await page.setViewportSize(desktop);
   await page.getByRole("tab", { name: "Sample report" }).click();
   await expect(page.getByRole("heading", { name: /^Score: / })).toBeVisible();
   await expect(page.getByRole("table")).toContainText("Platforms");

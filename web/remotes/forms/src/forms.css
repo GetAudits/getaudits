@@ -880,6 +880,12 @@
   border-top: 1px solid var(--ga-color-hairline);
 }
 
+.ga-forms-card__foot .ga-button,
+.ga-forms-template__sections .ga-forms-card__meta {
+  flex: none;
+  white-space: nowrap;
+}
+
 /* Quick look: the drawer beside the list. */
 .ga-forms-look__meta {
   margin: 0 0 var(--ga-space-2);
@@ -887,6 +893,11 @@
 
 .ga-forms-look__full {
   margin-right: auto;
+}
+
+.ga-forms-look__full + .ga-button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .ga-forms-look__section {

@@ -1823,13 +1823,15 @@
 .ga-side-panel,
 .ga-empty-state,
 .ga-toast {
-  animation: ga-rise var(--ga-motion-slow) var(--ga-ease-out) both;
+  /* Not `both`: a finished animation that still holds its transform makes every fixed bar inside
+     the page stick to the page instead of the screen. */
+  animation: ga-rise var(--ga-motion-slow) var(--ga-ease-out) backwards;
 }
 
 .ga-dialog__overlay,
 .ga-dialog,
 .ga-brand__shield {
-  animation: ga-pop var(--ga-motion-base) var(--ga-ease-spring) both;
+  animation: ga-pop var(--ga-motion-base) var(--ga-ease-spring) backwards;
 }
 
 .ga-dialog,
