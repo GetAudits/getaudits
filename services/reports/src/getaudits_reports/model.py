@@ -203,8 +203,9 @@ class ReportModel(_Camel):
     parts: list[Part]
     header: Header
     score: ScoreOut
-    # 023 (FR-023-05): one letter per question shown, "." between sections.
-    marks: str
+    # 023 (FR-023-05): one letter per question shown, "." between sections. It has a default so
+    # the API gains an optional field, which older clients may ignore.
+    marks: str = ""
     history: list[HistoryPoint]
     summary: str
     sections: list[SectionOut]

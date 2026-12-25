@@ -1023,6 +1023,7 @@
             "$ref": "#/components/schemas/LogosOut"
           },
           "marks": {
+            "default": "",
             "title": "Marks",
             "type": "string"
           },
@@ -1089,7 +1090,6 @@
           "parts",
           "header",
           "score",
-          "marks",
           "history",
           "summary",
           "sections",
