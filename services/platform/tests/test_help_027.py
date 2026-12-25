@@ -177,8 +177,14 @@ def test_what_staff_did_cannot_be_changed(migrated_db):
 def test_customers_and_what_needs_a_decision(api, world, owner, migrated_db):
     """AC-027-05."""
     on_trial(migrated_db, world["two"], 3)
-    page = api.client.get(f"{STAFF}/customers", params={"size": 100}, headers=owner).json()
-    ids = {c["id"]: c for c in page["items"]}
+
+    def found_by(tenant):
+        # By code: the other tests' organisations fill more than one page.
+        params = {"search": tenant["code"], "size": 100}
+        got = api.client.get(f"{STAFF}/customers", params=params, headers=owner).json()
+        return {c["id"]: c for c in got["items"]}
+
+    ids = found_by(world["one"]) | found_by(world["two"]) | found_by(world["ours"])
     assert world["ours"]["tenant_id"] not in ids
     assert ids[world["two"]["tenant_id"]]["trial"] is True
     trials = api.client.get(

@@ -324,7 +324,7 @@ async def _locked_plan(cur: AsyncCursor) -> dict[str, Any] | None:
 
 
 @router.put(
-    "/customers/{customer_id}/plan", response_model=h.StaffCustomer, summary="Set the plan by hand"
+    "/customers/{customer_id}/plan", response_model=h.StaffCustomer, summary="A plan given by hand"
 )
 async def set_plan(
     customer_id: str, body: h.StaffPlanIn, request: Request, claims: ClaimsDep

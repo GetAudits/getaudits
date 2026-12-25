@@ -836,7 +836,7 @@ export const addNoteApiPlatformStaffCustomersCustomerIdNotesPost = <ThrowOnError
 export const inviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePost = <ThrowOnError extends boolean = false>(options: Options<InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostData, ThrowOnError>): RequestResult<InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostResponses, InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostErrors, ThrowOnError> => (options.client ?? client).post<InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostResponses, InviteAgainApiPlatformStaffCustomersCustomerIdPeopleUserIdInvitePostErrors, ThrowOnError>({ url: '/api/platform/staff/customers/{customer_id}/people/{user_id}/invite', ...options });
 
 /**
- * Set the plan by hand
+ * A plan given by hand
  *
  * For customers who pay by invoice. The plan's own Lite and Guest seats apply.
  */

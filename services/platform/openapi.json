@@ -13864,7 +13864,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Set the plan by hand",
+        "summary": "A plan given by hand",
         "tags": [
           "staff"
         ]
