@@ -302,3 +302,20 @@
   outline: 2px solid var(--ga-color-focus);
   outline-offset: 2px;
 }
+
+/* The policy builder's summary box. */
+.ga-summary {
+  margin-bottom: var(--ga-space-4);
+  padding: var(--ga-space-3);
+  background: var(--ga-color-surface);
+  border-radius: var(--ga-radius);
+}
+
+.ga-summary__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

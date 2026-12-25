@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { AppShell, DataTable, type Column } from "../src";
 
 const WEB = join(__dirname, "..", "..", "..");
-const KIT_CSS = readFileSync(join(__dirname, "..", "src", "kit.css"), "utf8");
+const KIT_CSS = ["kit.css", "menu.css"].map((f) => readFileSync(join(__dirname, "..", "src", f), "utf8")).join("\n");
 
 function cssFiles(dir: string): string[] {
   const out: string[] = [];

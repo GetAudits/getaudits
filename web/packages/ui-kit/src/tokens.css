@@ -162,6 +162,8 @@
   --ga-rail-width: 5.5rem;
   --ga-pages-width: 13.5rem;
   --ga-header-height: 4.25rem;
+  /* The height drawn now: the header measures itself, as it grows when its items wrap. */
+  --ga-header-now: var(--ga-header-height);
   /* Where sticky parts stop; the shell raises it to the header height on wide screens. */
   --ga-sticky-top: 0px;
 
