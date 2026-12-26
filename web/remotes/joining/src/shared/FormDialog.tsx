@@ -18,7 +18,6 @@ export function FormDialog({ title, save, onSave, onClose, children }: FormDialo
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ApiProblem | null>(null);
   const field = (problem?.details as { field?: string } | null | undefined)?.field;
-  const errorOf = (name: string) => problem?.fieldErrors[name] ?? (field === name ? problem?.message : undefined);
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -30,6 +29,15 @@ export function FormDialog({ title, save, onSave, onClose, children }: FormDialo
     }
     setBusy(false);
   }
+  // A message for a field this form does not show goes on top, so nothing the server says is lost.
+  const shown = new Set<string>();
+  const errorOf = (name: string) => {
+    shown.add(name);
+    return problem?.fieldErrors[name] ?? (field === name ? problem?.message : undefined);
+  };
+  const fields = children(errorOf);
+  const named = problem ? [...Object.keys(problem.fieldErrors), ...(field ? [field] : [])] : [];
+  const onTop = problem && !named.some((name) => shown.has(name));
   return (
     <Dialog
       open
@@ -48,8 +56,8 @@ export function FormDialog({ title, save, onSave, onClose, children }: FormDialo
       }
     >
       <form id={id} onSubmit={submit} noValidate>
-        <FormErrors errors={problem && !field && !Object.keys(problem.fieldErrors).length ? [{ message: problem.message }] : []} />
-        {children(errorOf)}
+        <FormErrors errors={onTop ? [{ message: problem.message }] : []} />
+        {fields}
       </form>
     </Dialog>
   );

@@ -33,7 +33,8 @@ async function join(browser: Browser, email: string, title: RegExp, button: RegE
   expect(sideways).toBeLessThanOrEqual(0);
   await page.getByRole("button", { name: button }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^You are in/ })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  // Signed in, with the menu: at the side on a wide screen, along the bottom on a phone.
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today", exact: true })).toBeVisible();
   return page;
 }
 
@@ -75,7 +76,7 @@ test("someone invited the old way gets a link, and keeps their role", async ({ p
   await signIn(page, USERS.admin);
   await page.goto(`/configuration/users`);
   await page.getByLabel("Search users").fill(email);
-  await page.getByRole("button", { name: `Actions for ${name}` }).click();
+  await page.getByRole("row").filter({ hasText: email }).getByRole("button", { name: `Actions for ${name}` }).click();
   await page.getByRole("button", { name: `Send ${name} a link to join` }).click();
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await page.getByRole("button", { name: "Send 1 invitation" }).click();

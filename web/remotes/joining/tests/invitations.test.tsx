@@ -168,6 +168,19 @@ describe("invitations from GetAudits", () => {
     await user.click(dialog.getByRole("button", { name: "Send the invitation" }));
     await waitFor(() => expect(fake.sentTo("/colleagues")[0]?.body).toMatchObject({ email: "leo@example.test", role: "support_lead" }));
   });
+
+  it("shows what the server refused, even about something the form does not show", async () => {
+    const refuse = { colleagues: { status: 422, code: "validation_error", message: "Two problems", details: [{ loc: ["body", "message"], message: "Leave web addresses out." }] } };
+    const { user } = open("/joining/staff", { refuse }, STAFF_FEATURES);
+    await user.click(await screen.findByRole("button", { name: "Invite a colleague" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.type(dialog.getByLabelText(/^Work email/), "leo@example.test");
+    await user.click(dialog.getByRole("button", { name: "Send the invitation" }));
+    expect(await dialog.findByText("Leave web addresses out.")).toBeTruthy();
+    refuse.colleagues.details = [{ loc: ["body", "place"], message: "Unknown." }];
+    await user.click(dialog.getByRole("button", { name: "Send the invitation" }));
+    expect((await dialog.findByRole("alert")).textContent).toContain("Two problems");
+  });
 });
 
 it.each(["invitations", "invite", "team", "settings", "staff"])("hides %s from someone who may not open it", async (page) => {

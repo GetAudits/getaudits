@@ -50,7 +50,7 @@ from getaudits_platform import mobile_codes
 from getaudits_platform.governance import audit_fields, read_governance
 from getaudits_platform.joining import JoiningConfig, joining_ops
 from getaudits_platform.repo.tags import label as tag_label
-from getaudits_platform.settings import PlatformSettings, identity_from, sign_up_from
+from getaudits_platform.settings import InternalSettings, identity_from, sign_up_from
 
 _ID = re.compile(r"^[0-9a-f]{32}$")
 MAX_IDS = 500
@@ -367,7 +367,7 @@ OPS = {
 
 @lru_cache(maxsize=1)
 def _joining_config() -> JoiningConfig:
-    settings = PlatformSettings()
+    settings = InternalSettings()
     return JoiningConfig(identity_from(settings), sign_up_from(settings), settings.staff_tenant)
 
 

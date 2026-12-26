@@ -17,7 +17,7 @@ export function invitation(over: Partial<InvitationOut> = {}): InvitationOut {
 }
 
 export type Call = { method: string; path: string; query: URLSearchParams; body: unknown };
-type Refusal = { status: number; code: string; message: string };
+type Refusal = { status: number; code: string; message: string; details?: unknown };
 
 export function fakeJoining({ items = [invitation()], reasons = {}, sent = true, refuse }: { items?: InvitationOut[]; reasons?: Record<string, string>; sent?: boolean; refuse?: Record<string, Refusal> } = {}) {
   const calls: Call[] = [];
@@ -36,7 +36,7 @@ export function fakeJoining({ items = [invitation()], reasons = {}, sent = true,
       const path = url.pathname;
       calls.push({ method, path, query: url.searchParams, body });
       const refusal = refuse?.[path.split("/").at(-1)!];
-      if (refusal) return answer({ error: { code: refusal.code, message: refusal.message } }, refusal.status);
+      if (refusal) return answer({ error: { code: refusal.code, message: refusal.message, details: refusal.details } }, refusal.status);
       if (path === "/api/platform/roles") return answer({ items: ROLES.map((r) => ({ isSystem: false, ...r })), page: 1, size: 100, total: 3, totalPages: 1 });
       if (path === "/api/platform/licence-seats") return answer({ noAccessCount: 0, tiers: [{ licenceType: "LITE", available: 12, seats: 20, used: 8 }, { licenceType: "FULL", available: null, seats: null, used: 3 }] });
       if (path === "/api/platform/locations") return answer({ items: [{ id: ID(20), name: "Alfama" }, { id: ID(21), name: "Kingsway" }].filter((l) => l.name.includes(url.searchParams.get("name") ?? "")), page: 1, size: 20, total: 2, totalPages: 1 });

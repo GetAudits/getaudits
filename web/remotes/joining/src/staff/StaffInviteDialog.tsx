@@ -77,7 +77,7 @@ export function StaffInviteDialog({ kind, longTrials, onClose, onSent }: Props) 
                 onChange={(e) => setRole(e.target.value as StaffRole)}
               />
             )}
-            <TextArea label="Message" hint="They see it in the email. No web addresses." rows={3} maxLength={500} {...text("message")} />
+            <TextArea label="Message" hint="They see it in the email. No web addresses." rows={3} maxLength={500} error={errorOf("message")} {...text("message")} />
           </>
         );
       }}

@@ -8,9 +8,11 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from getaudits_platform import internal_app
 from getaudits_platform.identity import FakeIdentity, IdentityError
 from getaudits_platform.internal_app import create_platform_internal_app
 from getaudits_platform.joining import JoiningConfig
+from getaudits_platform.settings import InternalSettings
 from getaudits_platform.sign_up import SignUpConfig
 from getaudits_shared.ids import new_id
 
@@ -388,3 +390,21 @@ def test_staff_may_invite_only_what_their_role_allows(world):
     assert refused(ask(leo, kind="staff", role="support")) == "forbidden"
     more = {**colleague, "invitation_id": new_id(), "email": email(), "invited_by": leo}
     assert refused(call(world, "join_staff", world.own, **more)) == "forbidden"
+
+
+def test_the_internal_app_needs_only_the_settings_its_function_has(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The internal function reads no tokens, so it is given no issuer, client or key address."""
+    for name in ("REGION", "COGNITO_ISSUER", "COGNITO_CLIENT_ID", "JWKS_URL"):
+        monkeypatch.delenv(f"GETAUDITS_{name}", raising=False)
+    monkeypatch.setenv("GETAUDITS_DATABASE_URL", "postgresql://unused")
+    monkeypatch.setenv("GETAUDITS_IDENTITY", "fake")
+    monkeypatch.setenv("GETAUDITS_STAFF_TENANT", "OWN")
+    monkeypatch.setenv("AWS_REGION", "test-region")
+    internal_app._joining_config.cache_clear()
+    try:
+        assert internal_app._joining_config().staff_tenant == "OWN"
+    finally:
+        internal_app._joining_config.cache_clear()
+    assert InternalSettings().region == "test-region"
