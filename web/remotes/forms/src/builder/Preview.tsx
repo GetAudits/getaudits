@@ -31,14 +31,18 @@ function Field({ q, answers, values, setAnswer, setValue }: {
   );
   const help = q.help ? <p className="ga-forms-card__meta">{q.help}</p> : null;
   const chosen = (answers[q.id] as string[] | undefined) ?? [];
+  const nameId = `${id}-name`;
   let control: ReactNode;
 
   if (isChoice(q) && q.type !== "dropdown") {
     const multiple = q.type === "multiple-choice";
     return (
-      <fieldset className="ga-preview__question">
-        <legend>{label}</legend>
-        {help}
+      <div className="ga-preview__question" role={multiple ? "group" : "radiogroup"} aria-labelledby={nameId}>
+        <div>
+          <p id={nameId} className="ga-preview__name">{label}</p>
+          {help}
+        </div>
+        <div className="ga-preview__answers">
         {(q.options ?? []).map((o) => (
           <label key={o.id} className="ga-preview__option">
             <input
@@ -54,17 +58,20 @@ function Field({ q, answers, values, setAnswer, setValue }: {
             {o.label || "Untitled answer"}
           </label>
         ))}
-      </fieldset>
+        </div>
+      </div>
     );
   }
   if (q.type === "rating") {
     const scale = q.scale ?? 5;
     const current = answers[q.id];
     return (
-      <fieldset className="ga-preview__question">
-        <legend>{label}</legend>
-        {help}
-        <div className="ga-preview__rating">
+      <div className="ga-preview__question" role="radiogroup" aria-labelledby={nameId}>
+        <div>
+          <p id={nameId} className="ga-preview__name">{label}</p>
+          {help}
+        </div>
+        <div className="ga-preview__answers">
           {Array.from({ length: scale }, (_, i) => i + 1).map((n) => (
             <label key={n} className="ga-preview__option">
               <input type="radio" name={`${id}-${q.id}`} checked={current === n} onChange={() => setAnswer(q.id, n)} />{" "}
@@ -72,7 +79,7 @@ function Field({ q, answers, values, setAnswer, setValue }: {
             </label>
           ))}
         </div>
-      </fieldset>
+      </div>
     );
   }
 
@@ -128,20 +135,29 @@ function Field({ q, answers, values, setAnswer, setValue }: {
   }
   return (
     <div className="ga-preview__question">
-      <label htmlFor={inputId} className="ga-field__label">
-        {label}
-      </label>
-      {help}
+      <div>
+        <label htmlFor={inputId} className="ga-preview__name">
+          {label}
+        </label>
+        {help}
+      </div>
       {control}
     </div>
   );
 }
 
+type Device = "full" | "phone";
+const DEVICES: { value: Device; label: string }[] = [
+  { value: "full", label: "Full width" },
+  { value: "phone", label: "Phone" },
+];
+
 /**
- * The draft or a version as the mobile app shows it: page by page, conditional questions appearing
+ * The draft or a version as an auditor sees it, filling the window or in a phone frame: page by page, conditional questions appearing
  * as answers are chosen, the score totalled (FR-003-21, AC-003-10). Nothing is saved.
  */
 export function Preview({ content }: { content: Content }) {
+  const [device, setDevice] = useState<Device>("full");
   const [pageIndex, setPageIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [values, setValues] = useState<Values>({});
@@ -151,9 +167,8 @@ export function Preview({ content }: { content: Content }) {
   const onPage = page ? pageQuestionIds(page) : new Set<string>();
   const result = score(content, answers);
 
-  return (
-    <PhoneFrame label="Phone preview">
-      <p className="ga-forms-card__meta">Nothing you enter here is saved.</p>
+  const form = (
+    <div className="ga-preview__form">
       {page ? (
         <>
           <h3 className="ga-preview__page">{page.title?.trim() || "Untitled page"}</h3>
@@ -188,27 +203,54 @@ export function Preview({ content }: { content: Content }) {
       ) : (
         <p>This checklist has no pages.</p>
       )}
-      {content.scoring !== false && (
-        <p className="ga-preview__score" role="status">{`Score ${result.score} of ${result.max}`}</p>
-      )}
-      <div className="ga-actions">
-        <Button size="sm" disabled={pageIndex === 0} onClick={() => setPageIndex((i) => i - 1)}>
-          Previous page
-        </Button>
-        <Button size="sm" disabled={pageIndex >= pages.length - 1} onClick={() => setPageIndex((i) => i + 1)}>
-          Next page
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            setAnswers({});
-            setValues({});
-          }}
-        >
-          Clear answers
-        </Button>
+      <div className="ga-preview__foot">
+        {content.scoring !== false && (
+          <p className="ga-preview__score" role="status">{`Score ${result.score} of ${result.max}`}</p>
+        )}
+        <div className="ga-actions">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setAnswers({});
+              setValues({});
+            }}
+          >
+            Clear answers
+          </Button>
+          {pages.length > 1 && (
+            <>
+              <Button size="sm" disabled={pageIndex === 0} onClick={() => setPageIndex((i) => i - 1)}>
+                Previous page
+              </Button>
+              <Button size="sm" disabled={pageIndex >= pages.length - 1} onClick={() => setPageIndex((i) => i + 1)}>
+                Next page
+              </Button>
+            </>
+          )}
+        </div>
       </div>
-    </PhoneFrame>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="ga-preview__bar">
+        <p className="ga-forms-card__meta">Nothing you enter here is saved.</p>
+        {/* A phone is already the size of the frame, so the choice hides there. */}
+        <div className="ga-switch ga-preview__devices" role="group" aria-label="Preview size">
+          {DEVICES.map((d) => (
+            <button key={d.value} type="button" aria-pressed={device === d.value} onClick={() => setDevice(d.value)}>
+              {d.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {device === "phone" ? (
+        <PhoneFrame label="Phone preview">{form}</PhoneFrame>
+      ) : (
+        <section aria-label="Full width preview">{form}</section>
+      )}
+    </>
   );
 }

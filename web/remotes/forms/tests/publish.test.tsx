@@ -114,7 +114,7 @@ describe("Version history (FR-003-34)", () => {
     expect(row.textContent).toContain("Ana Admin");
     expect(row.textContent).toContain("1 question");
     await user.click(within(row).getByRole("button", { name: "Preview version 1" }));
-    const phone = await screen.findByRole("region", { name: "Phone preview" });
+    const phone = await screen.findByRole("region", { name: "Full width preview" });
     expect(within(phone).getByText("Is the floor clean?")).toBeTruthy();
     expect(within(phone).queryByText("Any cracks?")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Back to versions" }));
@@ -131,7 +131,7 @@ describe("Preview (FR-003-21, AC-003-10)", () => {
     const { user, saves } = renderBuilder(undefined, { draft: withFollowUp });
     await ready();
     await user.click(screen.getByRole("button", { name: "Preview" }));
-    const phone = await screen.findByRole("region", { name: "Phone preview" });
+    const phone = await screen.findByRole("region", { name: "Full width preview" });
     expect(within(phone).getByText("Page 1 of 1")).toBeTruthy();
     expect(within(phone).queryByText("What is wrong?")).toBeNull();
     const score = within(phone).getByRole("status");
@@ -143,6 +143,11 @@ describe("Preview (FR-003-21, AC-003-10)", () => {
     expect(within(phone).queryByText("What is wrong?")).toBeNull();
     expect(score.textContent).toBe("Score 1 of 1");
     expect(within(phone).getByText("Any cracks?")).toBeTruthy();
+    // The phone frame shows the same answers; one page needs no page buttons.
+    await user.click(screen.getByRole("button", { name: "Phone" }));
+    const framed = screen.getByRole("region", { name: "Phone preview" });
+    expect(within(framed).getByRole<HTMLInputElement>("radio", { name: "Yes" }).checked).toBe(true);
+    expect(within(framed).queryByRole("button", { name: "Next page" })).toBeNull();
     await expectNoAxeViolations(screen.getByRole("dialog"));
     await user.click(screen.getByRole("button", { name: "Close preview" }));
     expect(saves()).toHaveLength(0);

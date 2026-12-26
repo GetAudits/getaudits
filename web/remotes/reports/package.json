@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-reports",
-  "version": "1.0.36",
+  "version": "1.0.37",
   "private": true,
   "type": "module",
   "description": "Reports remote: the report of a submitted audit with its PDF and share link, report settings with preview and logo upload, and the audit and action summary reports. Talks to the reports service, and to the platform and forms services for department and checklist names, through the host API client.",

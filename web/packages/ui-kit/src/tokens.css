@@ -6,6 +6,7 @@
  */
 :root,
 [data-theme="light"] {
+  color-scheme: light;
   --ga-color-bg: #ffffff;
   --ga-color-surface: #f4f7fb;
   --ga-color-surface-raised: #ffffff;
@@ -61,6 +62,8 @@
 }
 
 [data-theme="dark"] {
+  /* Scrollbars, date pickers and tick boxes follow the theme too. */
+  color-scheme: dark;
   --ga-color-bg: #121e31;
   --ga-color-surface: #18263c;
   --ga-color-surface-raised: #1c2b44;

@@ -1059,39 +1059,113 @@ button.ga-builder__question-text::after {
   border: 0;
 }
 
+.ga-preview__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-2) var(--ga-space-4);
+  margin-bottom: var(--ga-space-4);
+}
+
+.ga-preview__bar > p {
+  margin: 0;
+}
+
+/* The form follows the room it has, not the window: the same rules serve the phone frame. */
+.ga-preview__form {
+  container-type: inline-size;
+}
+
 .ga-preview__page {
-  margin: var(--ga-space-2) 0 0;
+  margin: 0;
 }
 
 .ga-preview__section {
-  display: grid;
-  gap: var(--ga-space-2);
-  margin-bottom: var(--ga-space-3);
+  margin-top: var(--ga-space-5);
+}
+
+.ga-preview__section h4,
+.ga-preview__section h5 {
+  margin: 0;
+}
+
+.ga-preview__section h5 {
+  margin-top: var(--ga-space-4);
 }
 
 .ga-preview__question {
   display: grid;
-  gap: var(--ga-space-1);
-  margin: 0 0 var(--ga-space-3);
-  padding: 0;
-  border: 0;
+  gap: var(--ga-space-3);
+  padding-block: var(--ga-space-4);
+  border-bottom: 1px solid var(--ga-color-hairline);
 }
 
-.ga-preview__option {
-  display: flex;
-  align-items: center;
-  gap: var(--ga-space-2);
-  min-height: 32px;
+.ga-preview__name {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
-.ga-preview__rating {
+.ga-preview__answers {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ga-space-2);
 }
 
-.ga-preview__score {
+.ga-preview__option {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--ga-space-2);
+  min-height: 44px;
+  padding: var(--ga-space-2) var(--ga-space-3);
+  border: 1px solid var(--ga-color-border-strong);
+  border-radius: var(--ga-radius);
+  cursor: pointer;
+}
+
+.ga-preview__option:has(input:checked) {
+  border-color: var(--ga-color-primary);
+  box-shadow: inset 0 0 0 1px var(--ga-color-primary);
   font-weight: 600;
+}
+
+.ga-preview__option input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--ga-color-primary);
+}
+
+/* The score and the page buttons stay in sight while the questions scroll. */
+.ga-preview__foot {
+  position: sticky;
+  /* Down over the padding of whatever scrolls it: the window, or the phone frame. */
+  bottom: calc(-1 * var(--ga-space-6));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-2) var(--ga-space-4);
+  padding-block: var(--ga-space-3);
+  border-top: 1px solid var(--ga-color-hairline);
+  background: var(--ga-color-surface-raised);
+}
+
+.ga-phone .ga-preview__foot {
+  bottom: calc(-1 * var(--ga-space-3));
+}
+
+.ga-preview__score {
+  margin: 0;
+  font-weight: 600;
+}
+
+@container (min-width: 48rem) {
+  .ga-preview__question {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    align-items: center;
+    gap: var(--ga-space-5);
+  }
 }
 
 /* 010 T11: AI drafts. The label is always written out, never colour alone. */
@@ -1618,7 +1692,8 @@ button.ga-builder__question-text::after {
   width: 375px;
   max-width: 100%;
   height: 667px;
-  max-height: 80vh;
+  max-height: 65vh;
+  margin-inline: auto;
   padding: var(--ga-space-3);
   border: 2px solid var(--ga-color-border-strong);
   border-radius: 28px;
@@ -1631,6 +1706,26 @@ button.ga-builder__question-text::after {
   border-radius: 18px;
   background: var(--ga-color-surface-raised);
   padding: var(--ga-space-3);
+}
+
+/* On a phone the window is the frame. */
+@media (max-width: 48rem) {
+  .ga-preview__devices {
+    display: none;
+  }
+
+  .ga-phone {
+    width: auto;
+    height: auto;
+    max-height: none;
+    padding: 0;
+    border: 0;
+  }
+
+  .ga-phone__screen {
+    overflow: visible;
+    padding: 0;
+  }
 }
 
 /* Answers on a question row (018 T8): a chip per answer with its colour dot and score. */
