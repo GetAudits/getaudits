@@ -19,9 +19,32 @@ def test_fake_invite_returns_a_subject_and_records_the_invitation(tmp_path):
     assert sub
     assert ident.users["p@example.test"] == {"sub": sub, "enabled": True, "tenant_id": TENANT}
     lines = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
+    assert lines[0].pop("writer")  # which process wrote it (033 T3)
     assert lines == [
         {"event": "invite", "email": "p@example.test", "sub": sub, "tenant_id": TENANT}
     ]
+
+
+def test_two_fakes_with_one_log_share_accounts_and_passwords(tmp_path):
+    """033 T3: the internal app makes the account, the API signs the person in."""
+    log = tmp_path / "accounts.jsonl"
+    internal, api = FakeIdentity(log_path=log), FakeIdentity(log_path=log)
+    assert api.account_tenant(email="new@example.test") is None
+    internal.create(
+        email="new@example.test",
+        first_name="New",
+        last_name="Person",
+        tenant_id="t" * 32,
+        password="Orchard-Lamp-42",
+    )
+    assert api.account_tenant(email="new@example.test") == "t" * 32
+    tokens = api.sign_in_with_password(
+        email="new@example.test", password="Orchard-Lamp-42", client_id="c"
+    )
+    assert tokens.refresh_token
+    log.write_text("", encoding="utf-8")  # a fresh stack
+    internal.invite(email="b@example.test", first_name="B", last_name="B", tenant_id="u" * 32)
+    assert api.account_tenant(email="b@example.test") == "u" * 32
 
 
 def test_fake_refuses_a_second_invite_for_the_same_email():

@@ -84,8 +84,10 @@ jobs:
       workflows_image: ${{ steps.areas.outputs.workflows_image }}
       media: ${{ steps.areas.outputs.media }}
       copilot: ${{ steps.areas.outputs.copilot }}
+      joining: ${{ steps.areas.outputs.joining }}
       media_image: ${{ steps.areas.outputs.media_image }}
       copilot_image: ${{ steps.areas.outputs.copilot_image }}
+      joining_image: ${{ steps.areas.outputs.joining_image }}
       web: ${{ steps.areas.outputs.web }}
       web_all: ${{ steps.areas.outputs.web_all }}
       host: ${{ steps.areas.outputs.host }}
@@ -792,6 +794,63 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
+  joining:
+    # 033 T3: the joining service (invitations)
+    needs: changes
+    if: needs.changes.outputs.joining == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: getaudits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GETAUDITS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/getaudits
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check services/joining
+      - run: uv run ruff format --check services/joining
+      - run: uv run pytest services/joining
+      - name: OpenAPI file is up to date
+        run: uv run python -m getaudits_joining.export_openapi --check
+      - name: No breaking API change against the base
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          if git show "origin/$GITHUB_BASE_REF:services/joining/openapi.json" > "$RUNNER_TEMP/base-joining-openapi.json"; then
+            uv run python -m getaudits_joining.export_openapi --against "$RUNNER_TEMP/base-joining-openapi.json"
+          else
+            echo "No joining OpenAPI file on the base branch yet."
+          fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the image
+        if: needs.changes.outputs.joining_image == 'true'
+        run: docker build -f services/joining/Dockerfile -t getaudits-joining:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
+
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -1070,7 +1129,7 @@ jobs:
     # Last node for pull requests: the one result to watch, then the automatic merge (no
     # approval needed, product owner 19-12-2026). It starts only when every job above has
     # finished, so it never polls for long; the short wait covers the review bot, if on.
-    needs: [changes, repo, platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, copilot, web, infra, templates, e2e]
+    needs: [changes, repo, platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, copilot, joining, web, infra, templates, e2e]
     if: >-
       always() && github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false
@@ -2374,6 +2433,64 @@ jobs:
             aws lambda wait function-updated --function-name "$fn"
           done
 
+  deploy-joining:
+    needs: [changes, joining, e2e]
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.joining.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.joining == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: write
+      id-token: write
+      packages: write
+    env:
+      REPOSITORY: ${{ vars.JOINING_ECR_REPOSITORY }}
+      MIGRATE_FUNCTION: ${{ vars.JOINING_MIGRATE_FUNCTION }}
+      API_FUNCTION: ${{ vars.JOINING_API_FUNCTION }}
+      RELAY_FUNCTION: ${{ vars.JOINING_RELAY_FUNCTION }}
+      SWEEPER_FUNCTION: ${{ vars.JOINING_SWEEPER_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the version and copy it to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash cd/service-image.sh joining
+      - name: Run migrations with the new image
+        run: |
+          aws lambda update-function-code --function-name "$MIGRATE_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$MIGRATE_FUNCTION"
+          aws lambda invoke --function-name "$MIGRATE_FUNCTION" --payload '{}' \
+            --cli-binary-format raw-in-base64-out migrate-result.json > migrate-meta.json
+          cat migrate-result.json
+          # Behind the Web Adapter a failed migration comes back as a 500 body, not always as a
+          # FunctionError, so the body must say ok.
+          if grep -q '"FunctionError"' migrate-meta.json || ! grep -q '"status":"ok"' migrate-result.json; then
+            echo "::error::Migration failed; the API keeps the previous image."
+            exit 1
+          fi
+      - name: Move the API to the new image
+        run: |
+          aws lambda update-function-code --function-name "$API_FUNCTION" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated --function-name "$API_FUNCTION"
+      - name: Move the relay and the daily sweeper to the new image
+        run: |
+          for fn in "$RELAY_FUNCTION" "$SWEEPER_FUNCTION"; do
+            aws lambda update-function-code --function-name "$fn" --image-uri "$IMAGE" > /dev/null
+            aws lambda wait function-updated --function-name "$fn"
+          done
+
   deploy-copilot-remote:
     needs: [changes, web, e2e]
     if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.changes.outputs.tested == 'true') && needs.web.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != '' && needs.changes.outputs.copilot_remote == 'true' }}
@@ -2473,7 +2590,7 @@ jobs:
   # After the deploys on main: the site and every service answer through CloudFront (cd/smoke.sh).
   # Runs when at least one deploy ran and none failed; needs no AWS token.
   smoke:
-    needs: [deploy-platform, deploy-forms, deploy-schedules, deploy-audits, deploy-actions, deploy-reports, deploy-notifications, deploy-host, deploy-configuration, deploy-forms-remote, deploy-schedules-remote, deploy-audits-remote, deploy-actions-remote, deploy-reports-remote, deploy-notifications-remote, deploy-analytics, deploy-analytics-remote, deploy-workflows, deploy-workflows-remote, deploy-media, deploy-media-remote, deploy-copilot, deploy-copilot-remote, deploy-support-remote]
+    needs: [deploy-platform, deploy-forms, deploy-schedules, deploy-audits, deploy-actions, deploy-reports, deploy-notifications, deploy-host, deploy-configuration, deploy-forms-remote, deploy-schedules-remote, deploy-audits-remote, deploy-actions-remote, deploy-reports-remote, deploy-notifications-remote, deploy-analytics, deploy-analytics-remote, deploy-workflows, deploy-workflows-remote, deploy-media, deploy-media-remote, deploy-copilot, deploy-joining, deploy-copilot-remote, deploy-support-remote]
     if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_URL != '' && contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

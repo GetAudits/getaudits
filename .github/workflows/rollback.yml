@@ -20,6 +20,7 @@ on:
           - workflows-service
           - media-service
           - copilot-service
+          - joining-service
           - configuration-remote
           - forms-remote
           - schedules-remote

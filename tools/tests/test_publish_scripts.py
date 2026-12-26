@@ -80,7 +80,7 @@ def test_every_publishing_job_may_write_packages_and_tags() -> None:
         for name, body in jobs().items()
         if "cd/service-image.sh" in body or "cd/web-package.sh" in body
     }
-    assert len(publishing) == 24
+    assert len(publishing) == 25
     for name, body in publishing.items():
         assert "      packages: write\n" in body, name
         assert "      contents: write\n" in body, name

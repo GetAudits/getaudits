@@ -28,10 +28,12 @@ export const WORKFLOWS_PORT = 8710;
 export const MEDIA_PORT = 8711;
 /** The copilot API with the scripted model (tools/local-stack.py; 010 T13). */
 export const COPILOT_PORT = 8712;
+/** The joining API (tools/local-stack.py; 033). */
+export const JOINING_PORT = 8713;
 /** The scripted model's answers, read by the copilot API when it starts (prepare.mjs writes it). */
 export const COPILOT_SCRIPT = join(STACK_DIR, "copilot-script.json");
 /** Sweeper apps; a spec posts /events to run one pass (tools/local-stack.py SWEEPER_PORTS). */
-export const SWEEPER_PORTS = { actions: 8731, notifications: 8732, workflows: 8733, "action-schedules": 8734, webhooks: 8735, copilot: 8736 };
+export const SWEEPER_PORTS = { actions: 8731, notifications: 8732, workflows: 8733, "action-schedules": 8734, webhooks: 8735, copilot: 8736, joining: 8737 };
 /** Event consumer apps (tools/local-stack.py CONSUMER_PORTS). */
 export const CONSUMER_PORTS = {
   audits: 8714,

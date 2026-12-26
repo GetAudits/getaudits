@@ -48,7 +48,7 @@ def deploy_job(service: str) -> str:
 
 
 def test_every_service_has_a_module() -> None:
-    assert len(SERVICES) == 11
+    assert len(SERVICES) == 12
     for service in SERVICES:
         assert functions(service) >= {"api", "migrate"}
 

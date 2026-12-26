@@ -30,7 +30,7 @@ def test_every_module_is_found_with_its_kind() -> None:
     kinds = {(m.name, m.kind) for m in ALL}
     assert ("forms", "service") in kinds and ("forms", "remote") in kinds
     assert ("host", "host") in kinds
-    assert sum(m.kind == "service" for m in ALL) == 11
+    assert sum(m.kind == "service" for m in ALL) == 12
     assert sum(m.kind == "remote" for m in ALL) == 12
     assert not any(m.name.startswith("_") for m in ALL)
 
@@ -119,7 +119,7 @@ def test_raising_a_member_version_in_uv_lock_is_not_a_dependency_change() -> Non
 
 def test_uv_lock_counts_only_when_dependencies_changed() -> None:
     assert mv.changed_modules(ALL, ["uv.lock"], False) == []
-    assert len(mv.changed_modules(ALL, ["uv.lock"], True)) == 11
+    assert len(mv.changed_modules(ALL, ["uv.lock"], True)) == 12
 
 
 def test_ac_012_07_the_table_has_version_published_and_live_columns(

@@ -287,6 +287,13 @@ def test_copilot_service_change_runs_its_job() -> None:
     assert "copilot" in on(["services/shared/src/getaudits_shared/consumer.py"])
 
 
+def test_joining_service_change_runs_its_job() -> None:
+    """033 T3: the joining service has its own job and is part of the e2e stack."""
+    assert on(["services/joining/src/getaudits_joining/app.py"]) == {"joining", "e2e"}
+    assert {"joining", "joining_image"} <= on(["services/joining/Dockerfile"])
+    assert "joining" in on(["services/shared/src/getaudits_shared/passwords.py"])
+
+
 def test_support_remote_and_contract() -> None:
     """027: the support remote, and its client when the platform contract changes."""
     assert on(["web/remotes/support/src/App.tsx"]) == {"web", "support_remote", "e2e"}

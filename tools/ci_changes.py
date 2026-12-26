@@ -129,6 +129,14 @@ AREAS: dict[str, list[str]] = {
         "services/shared/pyproject.toml",
         *_PYTHON_ROOT,
     ],
+    # 033 T3: the joining service: invitations by email and the people who accept them
+    "joining": ["services/joining/", "services/shared/", *_PYTHON_ROOT],
+    "joining_image": [
+        "services/joining/Dockerfile",
+        "services/joining/pyproject.toml",
+        "services/shared/pyproject.toml",
+        *_PYTHON_ROOT,
+    ],
     "media_image": [
         "services/media/Dockerfile",
         "services/media/pyproject.toml",
@@ -308,6 +316,7 @@ AREAS: dict[str, list[str]] = {
         "services/workflows/",
         "services/media/",
         "services/copilot/",
+        "services/joining/",
         "services/shared/",
         "tools/local-stack.py",
         "pnpm-lock.yaml",
