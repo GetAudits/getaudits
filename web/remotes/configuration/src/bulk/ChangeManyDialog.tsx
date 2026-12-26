@@ -134,7 +134,7 @@ export function ChangeManyDialog(props: Props) {
       <div hidden={checked !== null}>
         {kind === "location" ? <LocationFields change={change} set={set} /> : <UserFields change={change} set={set} />}
       </div>
-      {checked ? <ChangeItems key={checked.id} change={checked} /> : null}
+      {checked ? <ChangeItems change={checked} /> : null}
     </Dialog>
   );
 }

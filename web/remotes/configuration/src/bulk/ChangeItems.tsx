@@ -57,12 +57,17 @@ const COLUMNS: Column<BulkItemOut>[] = [
 
 /** How many of each result, then every record with its values before and after (FR-032-03, 08). */
 export function ChangeItems({ change }: { change: BulkChangeOut }) {
+  // Saving and undoing give the records new results, so the list starts again: a result chosen
+  // before would match none of them.
+  return <Items key={`${change.id} ${change.appliedAt} ${change.undoneAt}`} change={change} />;
+}
+
+function Items({ change }: { change: BulkChangeOut }) {
   const client = usePlatformClient();
-  const { id, appliedAt, undoneAt } = change;
+  const { id } = change;
   const load = useCallback(
     (q: { state: ItemState | ""; page: number; size: number }, signal: AbortSignal) => listItems(client, id, q, signal),
-    // Applying and undoing alter the records of the same change, so both load them again.
-    [client, id, appliedAt, undoneAt],
+    [client, id],
   );
   const { query, data, loading, error, reload, filter, setPage } = usePagedList(FIRST, load);
   const present = ORDER.filter((s) => change.counts[s]);
@@ -96,7 +101,7 @@ export function ChangeItems({ change }: { change: BulkChangeOut }) {
               <Switch
                 label="Result"
                 options={[{ value: "", label: "All" }, ...present.map((s) => ({ value: s, label: STATE[s].label }))]}
-                value={present.includes(query.state as ItemState) ? query.state : ""}
+                value={query.state}
                 onChange={(state) => filter({ state: state as ItemState | "" })}
               />
             ) : undefined

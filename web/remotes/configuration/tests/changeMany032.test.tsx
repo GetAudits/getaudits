@@ -37,7 +37,7 @@ function show(page: ReactElement, { total = 3, fail }: { total?: number; fail?: 
   const calls: Call[] = [];
   let state = change();
   const paged = (items: unknown[], n = items.length) => ({ items, total: n, totalPages: Math.ceil(n / 20), page: 1, size: 20 });
-  const answer = (path: string, method: string): [number, unknown] => {
+  const answer = (path: string, method: string, asked: URLSearchParams): [number, unknown] => {
     if (path.endsWith("/check")) {
       if (fail) return [422, { error: { code: "too_many", message: fail, details: null, requestId: "t" } }];
       state = change();
@@ -45,14 +45,15 @@ function show(page: ReactElement, { total = 3, fail }: { total?: number; fail?: 
     }
     if (path.endsWith("/apply")) return [200, (state = change(SAVED))];
     if (path.endsWith("/undo")) return [200, (state = change(UNDONE))];
-    if (path.endsWith("/items"))
-      return [
-        200,
-        paged([
-          { id: "l1", name: "Alfama", state: "ready", reason: null, fields: [{ field: "tags", before: "", after: "Coast" }] },
-          { id: "l2", name: "Bandra", state: "refused", reason: "Archived", fields: [] },
-        ]),
+    if (path.endsWith("/items")) {
+      const now = state.undoneAt ? "undone" : state.appliedAt ? "changed" : "ready";
+      const items = [
+        { id: "l1", name: "Alfama", state: now, reason: null, fields: [{ field: "tags", before: "", after: "Coast" }] },
+        { id: "l2", name: "Bandra", state: "refused", reason: "Archived", fields: [] },
       ];
+      const only = asked.get("state");
+      return [200, paged(only ? items.filter((i) => i.state === only) : items)];
+    }
     if (path === "/api/platform/bulk") return [200, paged([change(SAVED)])];
     if (path === "/api/platform/tag-labels") return [200, ["Coast", "City"]];
     if (path === "/api/platform/hierarchy-nodes") return [200, [makeNode(1, { name: "North" })]];
@@ -68,7 +69,7 @@ function show(page: ReactElement, { total = 3, fail }: { total?: number; fail?: 
       const path = url.split("?")[0]!;
       const method = (init.method ?? "GET").toUpperCase();
       calls.push({ method, path, body: init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {} });
-      const [status, body] = answer(path, method);
+      const [status, body] = answer(path, method, new URLSearchParams(url.split("?")[1]));
       return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
     },
   };
@@ -146,6 +147,20 @@ describe("changing them (FR-032-02, 03, 05, 07)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Undo" }));
     expect(await within(dialog).findByText("2 locations put back.")).toBeTruthy();
     expect(within(dialog).queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+
+  it("shows every record again after saving, whatever result was chosen before", async () => {
+    const { user, dialog } = await chosen();
+    await user.selectOptions(within(dialog).getByLabelText(/Time zone/), "UTC");
+    await user.click(within(dialog).getByRole("button", { name: "Check the change" }));
+    await within(dialog).findByText("Bandra");
+    await user.click(within(dialog).getByRole("button", { name: "Will change" }));
+    await waitFor(() => expect(within(dialog).queryByText("Bandra")).toBeNull());
+
+    await user.click(within(dialog).getByRole("button", { name: "Change 2 locations" }));
+    await within(dialog).findByText(/2 locations changed/);
+    expect(await within(dialog).findByText("Bandra")).toBeTruthy();
+    expect(within(dialog).getByText("Alfama")).toBeTruthy();
   });
 
   it("keeps what was filled in when going back, and says why a check was refused", async () => {
