@@ -20,6 +20,7 @@ function Page({ signedInAs, onSignOut, onJoined }: PageProps) {
       <p>Signed in as {signedInAs ?? "nobody"}</p>
       <button onClick={onSignOut}>Sign out</button>
       <button onClick={() => onJoined(JOINED)}>Join</button>
+      <button onClick={() => onJoined({ ...JOINED, kind: "staff" })}>Join the team</button>
     </>
   );
 }
@@ -59,6 +60,12 @@ describe("the invitation route", () => {
     await user.click(await screen.findByRole("button", { name: "Join" }));
     expect((await screen.findByRole("link", { name: "Sign in" })).getAttribute("href")).toBe("/login");
     expect(auth.useTokens).not.toHaveBeenCalled();
+  });
+
+  it("offers a colleague of GetAudits the staff sign-in page instead", async () => {
+    const { user } = open({ answer: () => json({ error: { code: "x", message: "Try later." } }, 503) });
+    await user.click(await screen.findByRole("button", { name: "Join the team" }));
+    expect((await screen.findByRole("link", { name: "Sign in" })).getAttribute("href")).toBe("/staff/sign-in");
   });
 
   it("tells the page who is signed in, and signs them out when asked", async () => {

@@ -27,7 +27,7 @@ export function JoinRoute() {
   const session = useSession();
   const navigate = useNavigate();
   const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<{ message: string; kind: Joined["kind"] } | null>(null);
   const listed = state.status === "ready" && state.manifest.remotes.some((r) => r.name === JOIN_REMOTE);
   const Page = useMemo<ComponentType<JoinPageProps> | null>(
     () =>
@@ -55,7 +55,7 @@ export function JoinRoute() {
       await session.reload();
       navigate(`/joining/welcome?as=${kind}`, { replace: true });
     } catch (error) {
-      setFailed(error instanceof Error && error.message ? error.message : "Could not reach GetAudits.");
+      setFailed({ message: error instanceof Error && error.message ? error.message : "Could not reach GetAudits.", kind });
     }
   }
 
@@ -64,8 +64,8 @@ export function JoinRoute() {
       <Centered>
         <EmptyState
           title="You have joined, but we could not sign you in"
-          description={`${failed} Your account is ready, with the password you chose.`}
-          action={<Link to="/login">Sign in</Link>}
+          description={`${failed.message} Your account is ready, with the password you chose.`}
+          action={<Link to={failed.kind === "staff" ? "/staff/sign-in" : "/login"}>Sign in</Link>}
         />
       </Centered>
     );

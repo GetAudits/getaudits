@@ -54,6 +54,12 @@ describe("inviting people", () => {
     expect(fake.sentTo("/check")).toHaveLength(0);
   });
 
+  it("says when a CSV file is too large", async () => {
+    const { user } = open("/joining/invite");
+    await user.upload(await screen.findByLabelText("CSV file"), new File(["x".repeat(1_000_001)], "team.csv", { type: "text/csv" }));
+    expect(await screen.findByText("That file is too large. Use one under 1 MB.")).toBeTruthy();
+  });
+
   it("reads a CSV file into the box", async () => {
     const { user } = open("/joining/invite");
     await user.upload(await screen.findByLabelText("CSV file"), new File(["email,first name\nines@example.test,Ines"], "team.csv", { type: "text/csv" }));
@@ -177,9 +183,10 @@ describe("invitations from GetAudits", () => {
     await user.type(dialog.getByLabelText(/^Work email/), "leo@example.test");
     await user.click(dialog.getByRole("button", { name: "Send the invitation" }));
     expect(await dialog.findByText("Leave web addresses out.")).toBeTruthy();
-    refuse.colleagues.details = [{ loc: ["body", "place"], message: "Unknown." }];
+    refuse.colleagues.details = [{ loc: ["body", "message"], message: "Too long." }, { loc: ["body", "place"], message: "Choose another place." }];
     await user.click(dialog.getByRole("button", { name: "Send the invitation" }));
-    expect((await dialog.findByRole("alert")).textContent).toContain("Two problems");
+    expect(await dialog.findByText("Too long.")).toBeTruthy();
+    expect(dialog.getByRole("alert").textContent).toContain("Choose another place.");
   });
 });
 

@@ -171,10 +171,8 @@ function InviteForm({ root, known, roles, seats, message: usual, days }: FormPro
                   const input = e.target;
                   const picked = input.files?.[0];
                   if (!picked) return;
-                  void run(async () => {
-                    if (picked.size > 1_000_000) throw new Error("too large");
-                    setText(readCsv(await picked.text()));
-                  });
+                  if (picked.size > 1_000_000) setFailure("That file is too large. Use one under 1 MB.");
+                  else void run(async () => setText(readCsv(await picked.text())));
                   input.value = "";
                 }}
               />

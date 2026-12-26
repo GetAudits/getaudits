@@ -177,8 +177,10 @@ COMMANDS: dict[str, list[str]] = {
         "postgres:16",
         "GETAUDITS_TEST_DATABASE_URL",
         "uv run ruff check services/joining",
+        "uv run ruff format --check services/joining",
         "uv run pytest services/joining",
         "getaudits_joining.export_openapi --check",
+        "services/joining/openapi.json",
         "docker build -f services/joining/Dockerfile",
     ],
     # 007 T7: the analytics service, the same way; T23 adds its deploy.

@@ -37,7 +37,8 @@ export function FormDialog({ title, save, onSave, onClose, children }: FormDialo
   };
   const fields = children(errorOf);
   const named = problem ? [...Object.keys(problem.fieldErrors), ...(field ? [field] : [])] : [];
-  const onTop = problem && !named.some((name) => shown.has(name));
+  const unseen = named.filter((name) => !shown.has(name)).map((name) => problem?.fieldErrors[name] ?? problem!.message);
+  const onTop = problem && !named.length ? [problem.message] : unseen;
   return (
     <Dialog
       open
@@ -56,7 +57,7 @@ export function FormDialog({ title, save, onSave, onClose, children }: FormDialo
       }
     >
       <form id={id} onSubmit={submit} noValidate>
-        <FormErrors errors={onTop ? [{ message: problem.message }] : []} />
+        <FormErrors errors={onTop.map((message) => ({ message }))} />
         {fields}
       </form>
     </Dialog>
