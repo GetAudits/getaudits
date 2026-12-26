@@ -24,6 +24,7 @@ from getaudits_shared.activity import write_activity
 from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 from getaudits_shared.internal import InternalRefusal, Op
+from getaudits_shared.passwords import broken_text
 from getaudits_shared.timeutil import utc_now
 from psycopg import AsyncCursor
 
@@ -97,11 +98,33 @@ async def _inviter(cur: AsyncCursor, user_id: str) -> RequestContext:
     )
 
 
-async def _known_locations(cur: AsyncCursor, ids: list[str]) -> None:
-    if ids:
-        known = await repo.location_companies(cur)
-        if any(i not in known for i in ids):
-            raise InternalRefusal("invalid_location", "Choose active locations.")
+async def _known_locations(cur: AsyncCursor, ids: list[str]) -> list[str]:
+    """The names of the locations, all of which must be active."""
+    if not ids:
+        return []
+    await cur.execute(
+        "SELECT name FROM platform.locations WHERE status = 1 AND id::text = ANY(%s) ORDER BY name",
+        (ids,),
+    )
+    names = [row["name"] for row in await cur.fetchall()]
+    if len(names) != len(ids):
+        raise InternalRefusal("invalid_location", "Choose active locations.")
+    return names
+
+
+async def _company_name(cur: AsyncCursor) -> str:
+    await cur.execute("SELECT name FROM platform.tenants")
+    return (await cur.fetchone())["name"]
+
+
+async def _invited_before(cur: AsyncCursor, user_id: str) -> dict[str, Any]:
+    """Someone invited the old way who has not signed in yet, as the invitation shows them."""
+    person = await repo.get(cur, user_id)
+    if person is None:
+        raise InternalRefusal("not_found", "Person not found.")
+    if person["status"] != repo.INVITED or not person["email"]:
+        raise InternalRefusal("already_joined", "This person has already joined.")
+    return person
 
 
 async def _account(call: Callable[..., Any], **params: Any) -> Any:
@@ -175,9 +198,10 @@ def joining_ops(config: Callable[[], JoiningConfig]) -> dict[str, Op]:
         return provider
 
     async def may_invite(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
-        """`people`: up to 200 of `{email, role_id, licence_type, location_ids}`; `waiting`: how
-        many invitations wait for each licence. Answers for each person, in order, `{email, code,
-        message}`, with no code when they may be invited (FR-033-05, 07)."""
+        """`people`: up to 200 of `{email, role_id, licence_type, location_ids}`, or `{user_id}`
+        for someone invited the old way; `waiting`: how many invitations wait for each licence.
+        Answers for each person, in order, with no `code` when they may be invited, and with the
+        names the invitation shows (FR-033-05, 07, 17)."""
         people, waiting = args.get("people"), args.get("waiting") or {}
         if not isinstance(people, list) or not 0 < len(people) <= MAX_PEOPLE:
             raise InternalRefusal("invalid_request", f"Send 1 to {MAX_PEOPLE} people.")
@@ -201,25 +225,34 @@ def joining_ops(config: Callable[[], JoiningConfig]) -> dict[str, Op]:
         owners = dict(
             zip(distinct, await asyncio.gather(*(owner_of(e) for e in distinct)), strict=True)
         )
-        roles: dict[tuple[str, str], tuple[str, str] | None] = {}
+        roles: dict[tuple[str, str], tuple[str, str] | str] = {}
+
+        async def role_name(role_id: str, tier: Any) -> str:
+            """The role's name, once this person may give it with this licence."""
+            if (role_id, tier) not in roles:
+                try:
+                    roles[role_id, tier] = (await check_role(ctx, role_id, tier))["name"]
+                except ApiError as exc:
+                    roles[role_id, tier] = (exc.code, exc.message)
+            found = roles[role_id, tier]
+            if isinstance(found, tuple):
+                raise InternalRefusal(*found)
+            return found
+
         seen: set[str] = set()
         answers = []
         for person in people:
             try:
+                if person.get("user_id"):
+                    answers.append(await _resend_to(ctx, _id(person, "user_id"), role_name))
+                    continue
                 email = _email(person.get("email"))
                 if email in seen:
                     raise InternalRefusal("repeated", "This address is in the list twice.")
                 seen.add(email)
                 role_id, tier = _id(person, "role_id"), person.get("licence_type")
-                if (role_id, tier) not in roles:
-                    try:
-                        await check_role(ctx, role_id, tier)
-                        roles[role_id, tier] = None
-                    except ApiError as exc:
-                        roles[role_id, tier] = (exc.code, exc.message)
-                if refused := roles[role_id, tier]:
-                    raise InternalRefusal(*refused)
-                await _known_locations(cur, _ids(person.get("location_ids")))
+                named = await role_name(role_id, tier)
+                places = await _known_locations(cur, _ids(person.get("location_ids")))
                 if await repo.email_taken(cur, email) or owners[email] not in (
                     None,
                     ctx.tenant_id,
@@ -228,11 +261,47 @@ def joining_ops(config: Callable[[], JoiningConfig]) -> dict[str, Op]:
                 if tier in limits and used[tier] + 1 > limits[tier]:
                     raise InternalRefusal("no_seats", f"No {tier.title()} licence is free.")
                 used[tier] += 1
-                answers.append({"email": email, "code": None, "message": None})
+                answers.append(
+                    {
+                        "email": email,
+                        "code": None,
+                        "message": None,
+                        "role_name": named,
+                        "location_names": places,
+                    }
+                )
             except InternalRefusal as no:
                 email = str(person.get("email") or "").strip().lower()[:254]
                 answers.append({"email": email, "code": no.code, "message": no.message})
-        return {"people": answers}
+        return {
+            "people": answers,
+            "company": await _company_name(cur),
+            "inviter": {"name": ctx.user["name"], "email": ctx.user["email"]},
+        }
+
+    async def _resend_to(
+        ctx: RequestContext, user_id: str, role_name: Callable[..., Awaitable[str]]
+    ) -> dict[str, Any]:
+        person = await _invited_before(ctx.cur, user_id)
+        tier = person["licence_type"]
+        # The link signs someone in as this person, so it is only for those who may give the role.
+        named = await role_name(person["role_id"], tier) if person["role_id"] else ""
+        places = person["responsible_location_ids"] or []
+        await ctx.cur.execute(
+            "SELECT name FROM platform.locations WHERE id::text = ANY(%s) ORDER BY name", (places,)
+        )
+        return {
+            "email": person["email"].lower(),
+            "code": None,
+            "message": None,
+            "first_name": person["first_name"],
+            "last_name": person["last_name"],
+            "licence_type": tier,
+            "role_id": person["role_id"],
+            "role_name": named,
+            "location_ids": places,
+            "location_names": [row["name"] for row in await ctx.cur.fetchall()],
+        }
 
     async def join_person(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
         invitation_id, email = _id(args, "invitation_id"), _email(args.get("email"))
@@ -328,7 +397,8 @@ def joining_ops(config: Callable[[], JoiningConfig]) -> dict[str, Op]:
 
     async def staff_invite(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
         """May this member of staff see invitations (`kind` empty), invite a company with
-        `trial_days`, or invite a colleague as `role`? (FR-033-10, 11, 18)"""
+        `trial_days`, or invite a colleague as `role`? `note` adds a line to the staff log.
+        (FR-033-10, 11, 14, 18)"""
         ctx, role = await _staff(cur, _id(args, "user_id"))
         kind = args.get("kind")
         owner = TEAM in STAFF_ROLES[role]
@@ -360,11 +430,22 @@ def joining_ops(config: Callable[[], JoiningConfig]) -> dict[str, Op]:
             " JOIN platform.users u ON u.tenant_id = m.tenant_id AND u.id = m.user_id"
             " WHERE m.role = 'product_owner' AND m.status = 1 AND u.status <> 2"
         )
+        owners = (await cur.fetchone())["n"]
+        if args.get("note"):
+            await _staff_log(ctx, _text(args, "note", 300))
         return {
             "name": ctx.user["name"],
+            "email": ctx.user["email"],
             "role": role,
-            "product_owners": (await cur.fetchone())["n"],
+            "product_owners": owners,
         }
+
+    async def _staff_log(ctx: RequestContext, detail: str) -> None:
+        await ctx.cur.execute(
+            "INSERT INTO platform.staff_log (id, tenant_id, user_id, action, detail)"
+            " VALUES (%s, %s, %s, 'invitation', %s)",
+            (new_id(), ctx.tenant_id, ctx.user["id"], detail),
+        )
 
     async def join_staff(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
         """A colleague: a person of GetAudits' own organisation with a staff role and no other
@@ -445,6 +526,8 @@ def joining_ops(config: Callable[[], JoiningConfig]) -> dict[str, Op]:
 
 def _password(args: dict[str, Any]) -> str:
     value = args.get("password")
-    if not isinstance(value, str) or not value or len(value) > 256:
+    if not isinstance(value, str) or not value:
         raise InternalRefusal("weak_password", "Choose a password.")
+    if broken := broken_text(value):
+        raise InternalRefusal("weak_password", broken)
     return value
