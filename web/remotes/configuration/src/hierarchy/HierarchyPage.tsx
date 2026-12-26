@@ -21,6 +21,7 @@ import { listNodes, listTypes, setNodeArchived, trail, type HierarchyTypeOut, ty
 import { MoveNodeDialog, NodeFormDialog } from "./NodeDialogs";
 import { TreeView, type TreeNode } from "./TreeView";
 import { TypesDialog } from "./TypesDialog";
+import "./hierarchy.css";
 
 type Tab = "locations" | "people";
 

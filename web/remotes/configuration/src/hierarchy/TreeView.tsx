@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import "./hierarchy.css";
 
 export type TreeNode = {
   id: string;
