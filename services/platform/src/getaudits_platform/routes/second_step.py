@@ -77,9 +77,14 @@ async def _record(ctx: RequestContext, user_id: str, action: str, *, on: bool) -
     )
 
 
-def _is_off(ctx: RequestContext) -> None:
+async def _can_set_up(ctx: RequestContext) -> None:
+    """Asked at both steps, since the settings may change between them."""
     if ctx.user["second_step_at"] is not None:
         raise ApiError(409, "second_step_on", "Your second step is already on")
+    if not (await read_governance(ctx.cur))["password_sign_in"]:
+        raise ApiError(
+            409, "password_sign_in_off", "A second step goes with email and password sign-in"
+        )
 
 
 @router.post(
@@ -89,11 +94,7 @@ def _is_off(ctx: RequestContext) -> None:
 )
 async def begin(request: Request, response: Response, claims: ClaimsDep) -> SecondStepKey:
     async with request_context(request, claims, before_second_step=True) as ctx:
-        _is_off(ctx)
-        if not (await read_governance(ctx.cur))["password_sign_in"]:
-            raise ApiError(
-                409, "password_sign_in_off", "A second step goes with email and password sign-in"
-            )
+        await _can_set_up(ctx)
         email = ctx.user["email"]
     try:
         key = await _call(
@@ -119,7 +120,7 @@ async def confirm(request: Request, claims: ClaimsDep, body: SecondStepCode) -> 
     await sign_in_limits.check(request, "password")
     try:
         async with request_context(request, claims, before_second_step=True) as ctx:
-            _is_off(ctx)
+            await _can_set_up(ctx)
             await _call(
                 request,
                 "confirm_second_step",

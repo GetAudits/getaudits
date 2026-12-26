@@ -36,14 +36,19 @@ test("a required second step comes before everything else, and a lost phone is r
   await signIn(phone, ADMIN);
   try {
     await signIn(page, OWNER);
-    // Others cannot be asked before the Owner has their own.
-    await page.goto("/configuration/governance");
     const rule = page.getByRole("combobox", { name: /Who needs a second step/ });
-    await rule.selectOption("admins");
-    await page.getByRole("button", { name: "Save sign-in settings" }).click();
-    await expect(page.getByText(/Your own second step must be on/)).toBeVisible();
+    // A local database keeps the Owner's second step from an earlier run; CI always starts without.
+    const { user } = (await asOwner("GET", "/me")).body as { user: { secondStepOn: boolean } };
+    if (!user.secondStepOn) {
+      // Others cannot be asked before the Owner has their own.
+      await page.goto("/configuration/governance");
+      await rule.selectOption("admins");
+      await page.getByRole("button", { name: "Save sign-in settings" }).click();
+      await expect(page.getByText(/Your own second step must be on/)).toBeVisible();
+      await page.goto("/account");
+      await setUp(page);
+    }
     await page.goto("/account");
-    await setUp(page);
     await expect(page.getByRole("button", { name: "Turn off" })).toBeVisible();
     await page.goto("/configuration/governance");
     await rule.selectOption("admins");

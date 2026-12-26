@@ -175,7 +175,7 @@ A person with a second step who loses their phone asks an administrator: Setup, 
 When an organisation's only Owner loses their phone, nobody inside it can reset them. GetAudits support does it:
 
 1. Check who is asking, away from the request itself: call the telephone number already on the account, and have a second member of staff confirm it. An email alone is not enough, because the request may come from someone who has taken over the mailbox. Write down who checked and how.
-2. Prove the AWS account (`aws sts get-caller-identity`), then turn the step off: `aws cognito-idp admin-set-user-mfa-preference --user-pool-id <pool> --username <email> --software-token-mfa-settings Enabled=false,PreferredMfa=false`.
+2. Prove the AWS account (`aws sts get-caller-identity`), then turn the step off: `aws cognito-idp admin-set-user-mfa-preference --user-pool-id <pool> --username <email> --software-token-mfa-settings Enabled=false,PreferredMfa=false`. Then remove the lost phone's key: `aws cognito-idp admin-delete-software-token --user-pool-id <pool> --username <email>`; an answer that nothing was found is fine. AWS CLI 2.32.2 does not have this command yet, so update the CLI if it is refused. The old key is not asked for once the step is off, and setting up again replaces it.
 3. Invoke `getaudits-<stage>-platform-migrate` with `{"action": "reset-second-step", "tenant": "<code>", "email": "<email>", "by": "<who checked>"}` (`aws lambda invoke`, as in section 4) and confirm the answer says `ok`. It clears GetAudits' own record, ends the Owner's sessions and writes the activity log.
 4. Ask the Owner to sign in and set the second step up again in My account.
 

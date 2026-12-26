@@ -261,6 +261,25 @@ def test_no_setting_leaves_people_unable_to_sign_in(api, person):
         app.state.sms = before
 
 
+def test_a_key_is_no_use_once_password_sign_in_is_off(api, person):
+    owner, app = person("owner"), api.client.app
+    before, app.state.sms = app.state.sms, FakeSms()
+    try:
+        key = api.client.post(f"{API}/me/second-step/begin", headers=owner["h"]).json()["key"]
+        r = rule(api, owner, "nobody", passwordSignIn=False, mobileSignIn=True)
+        assert r.status_code == 200, r.text
+        r = api.client.post(
+            f"{API}/me/second-step/confirm",
+            headers=owner["h"],
+            json={"code": totp(key, time.time())},
+        )
+        assert (r.status_code, code_of(r)) == (409, "password_sign_in_off")
+        me = api.client.get(f"{API}/me", headers=owner["h"]).json()
+        assert me["user"]["secondStepOn"] is False
+    finally:
+        app.state.sms = before
+
+
 class Client:
     """Cognito's answers by operation; an exception name raises it."""
 
