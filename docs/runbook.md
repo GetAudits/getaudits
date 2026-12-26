@@ -173,6 +173,16 @@ CloudFront sends each API a secret header, and the APIs refuse calls without it.
 
 The Staff pages show only to people of one organisation, GetAudits' own. Put its code in the git-ignored `local.auto.tfvars` as `staff_tenant = "<code>"` and apply. Its Owner is then the first product owner and adds the others under Staff, Team. Empty the value and apply to switch the pages off.
 
+Staff sign in at `https://<site>/staff/sign-in` (feature 033). Every member of staff needs a second step: someone without one is asked to set it up before any staff page opens. A staff session ends after 30 minutes without activity and after 12 hours at most. Staff invite customers and colleagues under Staff, Invitations. A colleague invited as product owner is sent the link only after a second product owner agrees, when there is more than one.
+
+### Adding the joining service to a running stage (feature 033)
+
+Do these before the release that brings it is merged, or its deploy jobs have nothing to deploy to:
+
+1. `bash cd/tf-dev.sh apply -var image_tag=<running tag> -target='aws_ecr_repository.service["joining"]'`, then `bash cd/push-images.sh <running tag> joining`.
+2. `bash cd/tf-dev.sh plan -var image_tag=<running tag>`, read it, then `apply`. Run the same apply once more: it adds the site's `/api/joining/*` route, which needs the address the first one made.
+3. Set the new `JOINING_*` repository variables with `cd/repo_vars.py` (section 3, step 7).
+
 ### A lost phone and the second step (feature 031)
 
 A person with a second step who loses their phone asks an administrator: Setup, Users, Reset second step. Only an Owner can reset an Owner. Advise every organisation to have a second person who can help.

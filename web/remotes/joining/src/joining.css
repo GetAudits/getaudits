@@ -117,7 +117,7 @@
 }
 
 /* Beside the box, below its label. */
-.jn-password__show { margin-top: 1.75rem; }
+.jn-password__show { margin-top: 1.5625rem; }
 
 .jn-rules {
   display: grid;
@@ -307,7 +307,7 @@
   overflow-y: auto;
 }
 
-.jn-places .ga-field { margin-bottom: var(--ga-space-2); }
+.jn-places .ga-field { margin: var(--ga-space-2) 0; }
 
 .jn-team__row {
   display: grid;
@@ -322,7 +322,7 @@
 @media (min-width: 64rem) {
   .jn-invite { grid-template-columns: minmax(0, 5fr) minmax(18rem, 3fr); }
 
-  .jn-join { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .jn-join { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-content: stretch; }
   .jn-join__panel { padding: var(--ga-space-6) var(--ga-space-8) var(--ga-space-8); }
 
   .jn-join__hang {
