@@ -17,13 +17,9 @@ const PasswordDuePage = lazy(() =>
   import("./account").then((m) => ({ default: m.PasswordDuePage })),
 );
 
-function PasswordDue() {
-  return (
-    <Suspense fallback={<Spinner label="Loading" />}>
-      <PasswordDuePage />
-    </Suspense>
-  );
-}
+const SecondStepDuePage = lazy(() =>
+  import("./SecondStep").then((m) => ({ default: m.SecondStepDuePage })),
+);
 
 const ERROR_TEXT: Record<string, string> = {
   unknown_user:
@@ -66,6 +62,17 @@ export function RequireSession() {
       </Centered>
     );
   }
+  // 031 (FR-031-09): the server answers nothing else until a required second step is set up.
+  const { user } = state.me;
+  const Due = user.secondStepRequired && !user.secondStepOn ? SecondStepDuePage : user.mustChangePassword ? PasswordDuePage : null;
+  // 009 T30 (FR-009-37): an expired password is changed before anything else.
+  if (Due) {
+    return (
+      <Suspense fallback={<Spinner label="Loading" />}>
+        <Due />
+      </Suspense>
+    );
+  }
   if (state.me.companies.length === 0) {
     return (
       <Centered>
@@ -77,8 +84,6 @@ export function RequireSession() {
       </Centered>
     );
   }
-  // 009 T30 (FR-009-37): an expired password is changed before anything else.
-  if (state.me.user.mustChangePassword) return <PasswordDue />;
   return (
     <CompanyProvider me={state.me} session={state.session}>
       <Suspense

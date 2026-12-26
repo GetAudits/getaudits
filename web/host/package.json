@@ -19,6 +19,7 @@
     "@getaudits/ui-parts": "workspace:*",
     "@module-federation/runtime": "2.9.7",
     "oidc-client-ts": "3.5.0",
+    "qrcode-generator": "2.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "7.18.8"

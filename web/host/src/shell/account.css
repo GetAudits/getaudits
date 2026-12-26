@@ -12,3 +12,21 @@
   padding-block: var(--ga-space-3);
   border-block-end: 1px solid var(--ga-color-hairline);
 }
+
+/* Setting up a second step (031 T4). */
+.ga-second-step {
+  display: grid;
+  gap: var(--ga-space-4);
+  margin: 0;
+  padding-inline-start: var(--ga-space-5);
+}
+.ga-second-step code {
+  overflow-wrap: anywhere;
+}
+.ga-qr {
+  display: block;
+  inline-size: 12rem;
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--ga-radius);
+}

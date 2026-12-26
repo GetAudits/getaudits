@@ -3,7 +3,7 @@ import { Button, Checkbox, FormErrors, SelectField, SettingsSection, useToast } 
 import { useState, type FormEvent } from "react";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
-import { EXPIRY_OPTIONS, IDLE_OPTIONS, MAX_HOURS_OPTIONS, saveSignIn, type GovernanceOut, type SignInIn } from "./governanceApi";
+import { EXPIRY_OPTIONS, IDLE_OPTIONS, MAX_HOURS_OPTIONS, SECOND_STEP_OPTIONS, saveSignIn, type GovernanceOut, type SignInIn } from "./governanceApi";
 
 // 009 T30 (FR-009-35 to 37; AC-009-13): how people sign in, saved on its own by the Owner, and
 // never changed by Reset to defaults so a reset cannot lock anyone out.
@@ -14,6 +14,7 @@ const signInOf = (g: GovernanceOut): SignInIn => ({
   passwordExpiryDays: (g.passwordExpiryDays ?? 0) as SignInIn["passwordExpiryDays"],
   sessionIdleMinutes: (g.sessionIdleMinutes ?? 15) as SignInIn["sessionIdleMinutes"],
   sessionMaxHours: (g.sessionMaxHours ?? 0) as SignInIn["sessionMaxHours"],
+  secondStepRule: g.secondStepRule ?? "nobody",
 });
 
 export function SignInSettings({
@@ -95,6 +96,14 @@ export function SignInSettings({
           checked={draft.mobileSignIn}
           disabled={mobileBlocked}
           onChange={(e) => set({ mobileSignIn: e.target.checked })}
+        />
+        <SelectField
+          label="Who needs a second step"
+          hint="A code from an app on their phone, after the password. People you choose must set it up before they can go on. Set up your own first, in My account. Administrators are people with a Full licence."
+          value={draft.secondStepRule ?? "nobody"}
+          options={SECOND_STEP_OPTIONS}
+          disabled={!draft.passwordSignIn}
+          onChange={(e) => set({ secondStepRule: e.target.value as SignInIn["secondStepRule"] })}
         />
         <SelectField
           label="Password expiry"

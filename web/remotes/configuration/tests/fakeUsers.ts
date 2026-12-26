@@ -152,7 +152,7 @@ export function createFakeUsers(users: UserOut[]): FakeUsers {
       users.push(user);
       return json(201, user);
     }
-    const one = path.match(/^\/api\/platform\/users\/([0-9a-f]{32})(\/[a-z-]+)?$/);
+    const one = path.match(/^\/api\/platform\/users\/([0-9a-f]{32})(\/[a-z/-]+)?$/);
     if (one) {
       const user = users.find((u) => u.id === one[1]);
       if (!user) return problem(404, "not_found", "User not found");
@@ -160,6 +160,10 @@ export function createFakeUsers(users: UserOut[]): FakeUsers {
       if (method === "PUT" && !action) {
         Object.assign(user, body as object);
         return json(200, user);
+      }
+      if (method === "POST" && action === "/second-step/reset") {
+        Object.assign(user, { secondStepOn: false });
+        return new Response(null, { status: 204 });
       }
       if (method === "POST" && action === "/archive") {
         Object.assign(user, { status: 2, displayStatus: "archived" });

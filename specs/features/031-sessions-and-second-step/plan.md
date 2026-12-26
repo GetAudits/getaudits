@@ -17,8 +17,9 @@
 
 ## Data (platform schema)
 
-- `user_sessions`: `id`, `tenant_id`, `user_id`, `origin_jti` (unique in a tenant), `device`, `country`, `second_step`, `started_at`, `last_seen_at`, `ended_at`, `ended_by`, `end_reason`. Rows are ended, never deleted.
+- `user_sessions`: `id`, `tenant_id`, `user_id`, `origin_jti` (unique in a tenant), `device`, `country`, `started_at`, `last_seen_at`, `ended_at`, `ended_by`, `end_reason`. Rows are ended, never deleted.
 - `users.second_step_at`: when the person's second step was set up, empty when off.
+- Setting a second step up ends the person's other sessions, so a session never needs a mark for it.
 - `governance_settings`: `second_step_rule` (`nobody`, `admins`, `everyone`; default `nobody`) and `session_max_hours` (0, 12, 24, 168; default 0). Saved with the sign-in settings, so Reset to defaults leaves them alone.
 
 ## How it works
@@ -31,8 +32,8 @@
 | Sessions API | platform `routes/sessions.py` | Own: list, end one, end others. Setup: list, end one, end all of a person |
 | Second step API | platform `routes/second_step.py`, `sign_in.py` | Begin, confirm, turn off, reset; the code at sign-in as a second call with Cognito's session |
 | Identity | platform `identity.py` | The five Cognito calls, and the same in `FakeIdentity` so tests and the local product cover them |
-| Pool | `deploy/terraform/dev/identity.tf`, `services.tf` | Second step `OPTIONAL` with authenticator codes; the platform's role gains the three admin calls. An update in place |
-| Country | `deploy/terraform` site | CloudFront passes its viewer country header to the services; empty when it is missing |
+| Pool | `deploy/terraform/dev/identity.tf`, `services.tf` | Second step `OPTIONAL` with authenticator codes; the platform's role gains two admin calls. An update in place |
+| Country | Deferred | Shown when a viewer country header arrives. CloudFront cannot add it alongside "all headers except Host", which the API needs, so it stays empty for now |
 | Screens | host sign-in and My account; `configuration` Who is signed in, Governance | From the wireframes, on web and phone |
 
 A session is added on its first request, so people already signed in when this ships stay signed in and appear in the list.

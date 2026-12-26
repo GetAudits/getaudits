@@ -5,6 +5,7 @@ import { useSession } from "../session/SessionProvider";
 import { post, useApi } from "./accountApi";
 import { Centered } from "./Centered";
 import { MySessions } from "./MySessions";
+import { SecondStepSection } from "./SecondStep";
 
 /*
  * My account (009 T30; FR-009-36, 37): change my password, and verify my mobile number so I can
@@ -197,6 +198,7 @@ export function AccountPage() {
           <ChangePasswordForm onDone={() => setChanged(true)} />
         </SettingsSection>
       ) : null}
+      {governance?.passwordSignIn !== false ? <SecondStepSection /> : null}
       {governance?.mobileSignIn ? <MobileSection /> : null}
       <MySessions />
     </>
