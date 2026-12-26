@@ -30,8 +30,8 @@ def test_every_module_is_found_with_its_kind() -> None:
     kinds = {(m.name, m.kind) for m in ALL}
     assert ("forms", "service") in kinds and ("forms", "remote") in kinds
     assert ("host", "host") in kinds
-    assert sum(m.kind == "service" for m in ALL) == 11
-    assert sum(m.kind == "remote" for m in ALL) == 12
+    assert sum(m.kind == "service" for m in ALL) == 12
+    assert sum(m.kind == "remote" for m in ALL) == 13
     assert not any(m.name.startswith("_") for m in ALL)
 
 
@@ -78,7 +78,7 @@ def test_shared_code_needs_every_service_raised() -> None:
 def test_a_web_package_needs_every_remote_and_the_host_raised() -> None:
     changed = mv.changed_modules(ALL, ["web/packages/ui-kit/src/a.ts"], False)
     assert {m.kind for m in changed} == {"remote", "host"}
-    assert len(changed) == 13
+    assert len(changed) == 14
 
 
 def test_pipeline_and_docs_changes_need_no_version() -> None:
@@ -119,7 +119,7 @@ def test_raising_a_member_version_in_uv_lock_is_not_a_dependency_change() -> Non
 
 def test_uv_lock_counts_only_when_dependencies_changed() -> None:
     assert mv.changed_modules(ALL, ["uv.lock"], False) == []
-    assert len(mv.changed_modules(ALL, ["uv.lock"], True)) == 11
+    assert len(mv.changed_modules(ALL, ["uv.lock"], True)) == 12
 
 
 def test_ac_012_07_the_table_has_version_published_and_live_columns(

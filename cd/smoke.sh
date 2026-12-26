@@ -5,7 +5,7 @@
 set -euo pipefail
 site=${1:?usage: cd/smoke.sh <site url>}
 site=${site%/}
-services="platform forms schedules audits actions reports notifications analytics workflows media copilot"
+services="platform forms schedules audits actions reports notifications analytics workflows media copilot joining"
 tries=${SMOKE_TRIES:-10}
 wait_s=${SMOKE_WAIT:-3}
 fail=0

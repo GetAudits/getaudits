@@ -1,5 +1,7 @@
 """Who needs a second step at sign-in (feature 031 T3; FR-031-09, 11).
 
+GetAudits' own staff always do, whatever their organisation chose (033, FR-033-12).
+
 Administrators are the Owner and everyone with a Full licence: only that licence can change the
 settings and other people's access (`features.CONFIG_CEILING`).
 """
@@ -11,7 +13,7 @@ from getaudits_shared.errors import ApiError
 
 
 def covers(rule: str | None, user: Mapping[str, Any]) -> bool:
-    if rule == "everyone":
+    if rule == "everyone" or user["is_staff"]:
         return True
     return rule == "admins" and (bool(user["is_owner"]) or user["licence_type"] == "FULL")
 

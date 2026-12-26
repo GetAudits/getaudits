@@ -33,6 +33,7 @@ CHECK_JOBS = [
     "workflows",
     "media",
     "copilot",
+    "joining",
     "web",
     "infra",
     "templates",
@@ -67,8 +68,11 @@ DEPLOY_JOBS = {
     # 010 T9, T10: the copilot remote and service.
     "deploy-copilot-remote": "copilot_remote",
     "deploy-copilot": "copilot",
+    # 033 T3: the joining service.
+    "deploy-joining": "joining",
     # 027: Help and the staff pages, served by the platform service.
     "deploy-support-remote": "support_remote",
+    "deploy-joining-remote": "joining_remote",
 }
 
 # job -> commands that must appear in it
@@ -167,6 +171,15 @@ COMMANDS: dict[str, list[str]] = {
         "uv run pytest services/copilot",
         "getaudits_copilot.export_openapi --check",
         "services/copilot/openapi.json",
+    ],
+    # 033 T3: the joining service, the same way.
+    "joining": [
+        "postgres:16",
+        "GETAUDITS_TEST_DATABASE_URL",
+        "uv run ruff check services/joining",
+        "uv run pytest services/joining",
+        "getaudits_joining.export_openapi --check",
+        "docker build -f services/joining/Dockerfile",
     ],
     # 007 T7: the analytics service, the same way; T23 adds its deploy.
     "analytics": [
@@ -319,6 +332,14 @@ COMMANDS: dict[str, list[str]] = {
         "COPILOT_RELAY_FUNCTION",
         "COPILOT_SWEEPER_FUNCTION",
     ],
+    "deploy-joining": [
+        "bash cd/service-image.sh joining",
+        "JOINING_MIGRATE_FUNCTION",
+        '"status":"ok"',
+        "JOINING_API_FUNCTION",
+        "JOINING_RELAY_FUNCTION",
+        "JOINING_SWEEPER_FUNCTION",
+    ],
     "deploy-copilot-remote": [
         "bash cd/web-package.sh copilot",
         "remotes/copilot/",
@@ -333,6 +354,14 @@ COMMANDS: dict[str, list[str]] = {
         "manifest.mjs add-remote web/remotes/support/remote.json",
         "manifest.mjs verify",
         "manifest.mjs set-version support",
+        "/remotes.json",
+    ],
+    "deploy-joining-remote": [
+        "bash cd/web-package.sh joining",
+        "remotes/joining/",
+        "manifest.mjs add-remote web/remotes/joining/remote.json",
+        "manifest.mjs verify",
+        "manifest.mjs set-version joining",
         "/remotes.json",
     ],
     "deploy-media-remote": [
@@ -622,6 +651,7 @@ def test_service_deploys_migrate_before_the_api_moves() -> None:
         "deploy-workflows",
         "deploy-media",
         "deploy-copilot",
+        "deploy-joining",
     ):
         block = JOBS[job]
         assert block.index("aws lambda invoke") < block.rindex("update-function-code"), job
@@ -642,6 +672,7 @@ def test_remote_deploys_never_create_remotes_json_by_hand() -> None:
         "deploy-media-remote",
         "deploy-copilot-remote",
         "deploy-support-remote",
+        "deploy-joining-remote",
     ):
         assert "writeFileSync" not in JOBS[job], job
 
@@ -674,7 +705,13 @@ def test_rollback_is_manual_on_main_behind_the_dev_environment() -> None:
     assert "bash cd/rollback-version.sh service" in ROLLBACK
     assert "bash cd/rollback-version.sh remote" in ROLLBACK
     assert "bash cd/smoke.sh" in ROLLBACK
-    for target in ["platform-service", "forms-service", "copilot-service", "forms-remote"]:
+    for target in [
+        "platform-service",
+        "forms-service",
+        "copilot-service",
+        "joining-service",
+        "forms-remote",
+    ]:
         assert f"- {target}\n" in ROLLBACK
 
 
@@ -708,6 +745,7 @@ def test_smoke_checks_every_service_health() -> None:
         "workflows",
         "media",
         "copilot",
+        "joining",
     }
     assert "/api/$s/health" in script
 
@@ -776,7 +814,7 @@ def test_deploy_images_are_single_manifests_lambda_accepts() -> None:
     # 012: the deploy jobs build through cd/service-image.sh, which publishes the version.
     script = (WORKFLOWS.parents[1] / "cd" / "service-image.sh").read_text(encoding="utf-8")
     assert "--provenance=false --sbom=false" in script
-    assert len(re.findall(r"run: bash cd/service-image\.sh [a-z]+\n", CI)) == 11
+    assert len(re.findall(r"run: bash cd/service-image\.sh [a-z]+\n", CI)) == 12
 
 
 def test_the_deployed_host_is_built_with_its_sign_in_settings() -> None:

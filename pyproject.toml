@@ -18,6 +18,7 @@ dev = [
   "getaudits-notifications",
   "getaudits-audits",
   "getaudits-analytics",
+  "getaudits-joining",
   "getaudits-workflows",
   "getaudits-media",
   "getaudits-copilot",
@@ -37,6 +38,7 @@ getaudits-reports = { workspace = true }
 getaudits-notifications = { workspace = true }
 getaudits-audits = { workspace = true }
 getaudits-analytics = { workspace = true }
+getaudits-joining = { workspace = true }
 getaudits-workflows = { workspace = true }
 getaudits-media = { workspace = true }
 getaudits-copilot = { workspace = true }

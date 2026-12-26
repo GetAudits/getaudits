@@ -25,5 +25,5 @@ data "aws_availability_zones" "available" { state = "available" }
 locals {
   name     = "getaudits-${var.stage}"
   account  = data.aws_caller_identity.current.account_id
-  services = ["platform", "forms", "schedules", "audits", "actions", "reports", "notifications", "analytics", "workflows", "media", "copilot"]
+  services = ["platform", "forms", "schedules", "audits", "actions", "reports", "notifications", "analytics", "workflows", "media", "copilot", "joining"]
 }

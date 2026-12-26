@@ -2,11 +2,13 @@
 
 import json
 import logging
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
 from getaudits_shared.access_grant import KmsSigner, LocalSigner, Signer
 from getaudits_shared.settings import BaseServiceSettings
+from pydantic import Field
 
 from getaudits_platform.api_keys import ApiGatewayKeys, GatewayKeys, NoGatewayKeys
 from getaudits_platform.billing import Catalogue, bundled_catalogue, parse_catalogue
@@ -69,6 +71,16 @@ class PlatformSettings(BaseServiceSettings):
     trial_days: int = 14
     # The key for the email and address hashes; Terraform sets it in AWS, empty locally.
     sign_up_hash_key: str = ""
+
+
+class InternalSettings(PlatformSettings):
+    """For the internal function (033). Other services invoke it, so it reads no tokens and is given
+    no issuer, client or key address; the region is the one Lambda runs in."""
+
+    region: str = Field(default_factory=lambda: os.environ.get("AWS_REGION", ""))
+    cognito_issuer: str = ""
+    cognito_client_id: str = ""
+    jwks_url: str = ""
 
 
 def identity_from(settings: BaseServiceSettings | None) -> IdentityProvider | None:

@@ -18,7 +18,7 @@ Today an invited person gets a plain email with a temporary password, which they
 | Who invites | Whom | What the person gets | Limits |
 |---|---|---|---|
 | Product owner (GetAudits) | Colleagues, in any staff role | The staff pages, after a second step | Another product owner needs a second product owner to confirm, once there are two |
-| Product owner (GetAudits) | Companies | A new company, with them as its Owner | A trial of 1 to 90 days |
+| Product owner (GetAudits) | Companies | A new company, with them as its Owner | A trial of 1 to 60 days |
 | Staff: support, support lead | Companies | A new company, with them as its Owner | A 14 day trial; 20 invitations a day each |
 | Sign-up user: Owner of a trial or paid company | Their team, in any role but Owner | Their company only | Free licences |
 | Administrator who may create users | Their team, up to their own access | Their company only | Free licences |
@@ -41,6 +41,7 @@ Today an invited person gets a plain email with a temporary password, which they
 - **FR-033-14:** Every invitation sent, sent again, withdrawn, opened and accepted is logged. Staff actions are also in the staff log.
 - **FR-033-15:** All pages work at phone width, by keyboard and in dark mode.
 - **FR-033-16:** Every invited person, whoever invited them, chooses their own password on the page behind the link. The rules show while they type and tick off as each is met, they can show or hide what they typed, and the server checks the same rules. No temporary password is ever sent.
+- **FR-033-18:** When GetAudits already has two or more product owners, an invitation for another one waits until a product owner other than the sender confirms it. Nothing is sent before that.
 - **FR-033-17:** Someone invited the old way who has not signed in yet can be sent a link too. It lets them choose a password, and their temporary one stops working.
 
 ## Acceptance criteria
@@ -61,6 +62,7 @@ Today an invited person gets a plain email with a temporary password, which they
 - AC-033-14: Given more than 10 tries a minute from one address on the public routes, then the rest are refused for a while.
 - AC-033-15: Given a password that breaks a rule, when it is sent past the page straight to the server, then it is refused, with the rule named, and the link still works.
 - AC-033-16: Given a person invited the old way, when they join by link, then their role, licence and locations are as they were, and no second person is made.
+- AC-033-17: Given two product owners, when one invites a third, then no email is sent until the other confirms, and the sender cannot confirm it themselves.
 
 ## Out of scope
 

@@ -272,6 +272,8 @@ SERVICE_ROWS: dict[str, tuple[str, ...]] = {
         # 010 T4: Create with AI and Convert document need checklist create access.
         "feat:checklists",
     ),
+    # 033: inviting people needs the same row as adding them in Users.
+    "joining": ("feat:users",),
 }
 SERVICE_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "forms": ("checklist_ids", "department_ids", "checklist_tag_ids"),
@@ -292,6 +294,7 @@ for _service in (
     "workflows",
     "media",
     "copilot",
+    "joining",
 ):
     SERVICE_DIMENSIONS[_service] = SERVICE_DIMENSIONS["audits"]
 # Rows whose data selection includes checklists (002 plan A18): the ceiling compares it.

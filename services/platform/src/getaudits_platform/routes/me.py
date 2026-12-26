@@ -24,7 +24,7 @@ from getaudits_platform.schemas.me import (
     MeTenant,
     MeUser,
 )
-from getaudits_platform.staff import staff_policies, staff_role
+from getaudits_platform.staff import IDLE_MINUTES, staff_policies, staff_role
 
 router = APIRouter()
 COPILOT = "feat:copilot"
@@ -66,8 +66,11 @@ async def get_me(
     policies = ctx.access.policies_payload()
     if not ai:
         policies.pop(COPILOT, None)
+    fields = me_fields(governance)
     if role is not None:
         policies |= staff_policies(role)
+        # 033 (FR-033-12): staff need a second step and are signed out sooner.
+        fields["session_idle_minutes"] = min(fields["session_idle_minutes"], IDLE_MINUTES)
     visible = set(
         visible_company_ids(ctx.access.entitlement, {c["id"]: c["location_ids"] for c in companies})
     )
@@ -87,7 +90,8 @@ async def get_me(
             is_owner=bool(user["is_owner"]),
             mobile_verified=user["mobile_verified_at"] is not None,
             second_step_on=user["second_step_at"] is not None,
-            second_step_required=second_step.covers(user["second_step_rule"], user),
+            second_step_required=role is not None
+            or second_step.covers(user["second_step_rule"], user),
             must_change_password=password_expired(governance, user["password_changed_at"], now),
         ),
         tenant=MeTenant(id=tenant["id"], name=tenant["name"], code=tenant["code"]),
@@ -104,7 +108,7 @@ async def get_me(
             user_flags={},
         ),
         get_started=me_get_started(ctx.access, tenant),
-        governance=MeGovernance(**me_fields(governance)),
+        governance=MeGovernance(**fields),
         announcements=announcements,
         billing=MeBilling(
             expires_at=plan["expires_at"] if plan else None,

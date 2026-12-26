@@ -1,4 +1,4 @@
-# The 11 services (as the CDK service stacks). Each uses modules/service; this file adds only what
+# The 12 services (as the CDK service stacks). Each uses modules/service; this file adds only what
 # is each service's own: buckets, keys, other services' internal functions, SES, Bedrock.
 locals {
   image      = { for s in local.services : s => "${aws_ecr_repository.service[s].repository_url}:${var.image_tag}" }
@@ -35,6 +35,10 @@ locals {
     GETAUDITS_WEBHOOK_KEY       = random_id.webhook_key.hex
     GETAUDITS_PLATFORM_FUNCTION = local.internal["platform"]
   })
+  joining_env = merge(local.site_env, local.email_environment, {
+    GETAUDITS_JOINING_LINK_KEY  = random_password.keys["joining-link-key"].result
+    GETAUDITS_PLATFORM_FUNCTION = local.internal["platform"]
+  })
   analytics_env = {
     GETAUDITS_AUDITS_FUNCTION    = local.internal["audits"]
     GETAUDITS_SCHEDULES_FUNCTION = local.internal["schedules"]
@@ -66,7 +70,7 @@ locals {
 }
 
 resource "random_password" "keys" {
-  for_each = toset(["actions-third-party", "edge", "platform-sign-up", "reports-link-key"])
+  for_each = toset(["actions-third-party", "edge", "joining-link-key", "platform-sign-up", "reports-link-key"])
   length   = 64
   special  = false
 }
@@ -114,7 +118,13 @@ module "platform" {
   cognito_issuer             = local.issuer
   cognito_client_id          = aws_cognito_user_pool_client.web.id
   internal                   = true
-  queue_functions            = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["platform"].arn } }
+  # 033: the internal function makes accounts for people who join by invitation.
+  event_environment = merge(var.staff_tenant == "" ? {} : { GETAUDITS_STAFF_TENANT = var.staff_tenant }, {
+    GETAUDITS_USER_POOL_ID     = aws_cognito_user_pool.main.id
+    GETAUDITS_IDENTITY         = "cognito"
+    GETAUDITS_SIGN_UP_HASH_KEY = random_password.keys["platform-sign-up"].result
+  })
+  queue_functions = { consumer = { module = "consumer_app", queue_arn = aws_sqs_queue.events["platform"].arn } }
   api_environment = merge(local.edge_env, local.sms_env, local.site_env, local.email_environment, var.staff_tenant == "" ? {} : { GETAUDITS_STAFF_TENANT = var.staff_tenant }, var.support_email == "" ? {} : { GETAUDITS_SUPPORT_EMAIL = var.support_email }, {
     GETAUDITS_USER_POOL_ID          = aws_cognito_user_pool.main.id
     GETAUDITS_IDENTITY              = "cognito"
@@ -134,7 +144,7 @@ module "platform" {
   policy_statements = concat(local.sms_policy, local.email_statements, [
     {
       Effect   = "Allow"
-      Action   = ["cognito-idp:AdminCreateUser", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminInitiateAuth", "cognito-idp:AdminRespondToAuthChallenge", "cognito-idp:AdminSetUserMFAPreference", "cognito-idp:AdminDeleteSoftwareToken"]
+      Action   = ["cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser", "cognito-idp:AdminSetUserPassword", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminInitiateAuth", "cognito-idp:AdminRespondToAuthChallenge", "cognito-idp:AdminSetUserMFAPreference", "cognito-idp:AdminDeleteSoftwareToken"]
       Resource = aws_cognito_user_pool.main.arn
     },
     { Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = "${local.arn_prefix}:secretsmanager:${var.region}:${local.account}:secret:${local.name}-razorpay-*" },
@@ -476,6 +486,31 @@ module "copilot" {
   ]
 }
 
+# 033: invitations by email. Accounts are made by the platform, which this service asks.
+module "joining" {
+  source                     = "../modules/service"
+  alert_topic_arn            = aws_sns_topic.alerts.arn
+  service                    = "joining"
+  image_uri                  = local.image["joining"]
+  master_password            = random_password.database.result
+  name                       = local.name
+  region                     = var.region
+  subnet_ids                 = aws_subnet.private[*].id
+  vpc_id                     = aws_vpc.main.id
+  database_host              = local.database_host
+  database_security_group_id = aws_security_group.database.id
+  cognito_issuer             = local.issuer
+  cognito_client_id          = aws_cognito_user_pool_client.web.id
+  relay                      = true
+  events_topic_arn           = aws_sns_topic.events.arn
+  # Reminders before a link ends, each morning at 09:30 in India.
+  sweepers = {
+    sweeper = { module = "sweeper_main", schedule = "cron(0 4 * * ? *)", environment = local.joining_env }
+  }
+  api_environment   = merge(local.edge_env, local.access_jwks, local.joining_env)
+  policy_statements = concat(local.email_statements, [local.invoke["platform"]])
+}
+
 locals {
   service_modules = {
     platform      = module.platform
@@ -489,6 +524,7 @@ locals {
     workflows     = module.workflows
     media         = module.media
     copilot       = module.copilot
+    joining       = module.joining
   }
 }
 
