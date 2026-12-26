@@ -9,6 +9,9 @@
   person's temporary password, a session for `POST /sign-in/password/new`, which sets their own.
   A wrong email and a wrong password answer the same.
 
+- `POST /sign-in/password/code` (031): the authenticator code of a person with a second step. Until
+  it is right there are no tokens. A mobile code alone does not sign in someone who has a second
+  step or whose organisation asks for one.
 - `POST /sign-in/refresh`: new tokens for the session, so a page refresh or a new tab stays signed
   in. The refresh token travels only in a cookie page scripts cannot read (`SESSION_COOKIE`), set
   by each sign-in above; the browser keeps the other tokens in memory.
@@ -31,9 +34,14 @@ from getaudits_shared.errors import ApiError
 from psycopg.rows import dict_row
 from pydantic import Field
 
-from getaudits_platform import mobile_codes, sessions, sign_in_limits
+from getaudits_platform import mobile_codes, second_step, sessions, sign_in_limits
 from getaudits_platform.context import ACTIVE
-from getaudits_platform.identity import IdentityError, PasswordChallenge, Tokens
+from getaudits_platform.identity import (
+    IdentityError,
+    PasswordChallenge,
+    SecondStepChallenge,
+    Tokens,
+)
 from getaudits_platform.schemas.base import ApiModel
 from getaudits_platform.sms import SmsError
 
@@ -97,11 +105,18 @@ class NewPassword(ApiModel):
 
 
 class PasswordSignInResult(ApiModel):
-    """Either the tokens, or a session to set a new password with (an invited person's first
-    sign-in)."""
+    """The tokens, a session to set a new password with (an invited person's first sign-in), or a
+    session to answer with the authenticator code (031)."""
 
     tokens: SignInTokens | None = None
     new_password_session: str | None = None
+    second_step_session: str | None = None
+
+
+class SecondStepAnswer(ApiModel):
+    email: str = Field(min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+$")
+    session: str = Field(min_length=1, max_length=4096)
+    code: str = Field(pattern=r"^[0-9]{6}$")
 
 
 async def _tenant(request: Request, code: str) -> dict[str, Any]:
@@ -128,7 +143,9 @@ def _mobile_on(request: Request, tenant: dict[str, Any]) -> bool:
 async def _user_with_number(cur: Any, country_code: str, phone: str) -> dict[str, Any] | None:
     """The active user in this tenant who verified this number, if any."""
     await cur.execute(
-        "SELECT id, email, auth_subject FROM platform.users"
+        "SELECT id, email, auth_subject, is_owner, licence_type, second_step_at,"
+        " (SELECT g.second_step_rule FROM platform.governance_settings g) AS second_step_rule"
+        " FROM platform.users"
         " WHERE mobile_verified_at IS NOT NULL AND status = %s AND mobile_country_code = %s"
         " AND regexp_replace(phone, '[^0-9]', '', 'g') = %s"
         " AND (licence_expires_at IS NULL OR licence_expires_at > now())"
@@ -234,6 +251,11 @@ async def answer_sign_in_code(
     if user is None or proof is None:
         await sign_in_limits.failed(request, "password")
         raise ApiError(401, "code_wrong", "The code is wrong or has expired")
+    # FR-031-11, said only to someone who holds the phone.
+    if user["second_step_at"] or second_step.covers(user["second_step_rule"], user):
+        raise ApiError(
+            403, "second_step_password", "Sign in with your email, password and second step"
+        )
     try:
         tokens = await asyncio.to_thread(
             identity.sign_in_with_proof,
@@ -324,7 +346,41 @@ async def sign_in_with_password(
         raise _refused(exc) from exc
     if isinstance(result, PasswordChallenge):
         return PasswordSignInResult(new_password_session=result.session)
+    if isinstance(result, SecondStepChallenge):
+        return PasswordSignInResult(second_step_session=result.session)
     return PasswordSignInResult(tokens=_signed_in(response, result))
+
+
+@router.post(
+    "/sign-in/password/code",
+    response_model=SignInTokens,
+    response_model_by_alias=True,
+    summary="Answer with the authenticator code and get tokens (FR-031-08); no token needed",
+)
+async def answer_second_step(
+    request: Request, response: Response, body: SecondStepAnswer
+) -> SignInTokens:
+    identity = _identity(request)
+    await sign_in_limits.check(request, "password")
+    try:
+        tokens = await asyncio.to_thread(
+            identity.answer_second_step,
+            email=body.email.strip().lower(),
+            session=body.session,
+            code=body.code,
+            client_id=_client_id(request),
+        )
+    except IdentityError as exc:
+        if exc.code == "identity_code_wrong":
+            await sign_in_limits.failed(request, "password")
+            raise ApiError(401, "code_wrong", "The code is wrong. Try the next one.") from exc
+        if exc.code == "identity_refused":
+            await sign_in_limits.failed(request, "password")
+            raise ApiError(
+                401, "sign_in_expired", "This sign-in has expired. Start again."
+            ) from exc
+        raise _refused(exc) from exc
+    return _signed_in(response, tokens)
 
 
 @router.post(

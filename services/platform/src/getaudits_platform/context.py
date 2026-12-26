@@ -18,7 +18,7 @@ from getaudits_shared.ids import new_id
 from getaudits_shared.timeutil import utc_now
 from psycopg import AsyncCursor
 
-from getaudits_platform import sessions
+from getaudits_platform import second_step, sessions
 from getaudits_platform.entitlements import UserEntitlement, load_user, load_user_entitlement
 
 ACTIVE, ARCHIVED, INVITED = 1, 2, 3  # users.status (plan A7)
@@ -44,7 +44,11 @@ def request_id_of(request: Request) -> str:
 
 
 @asynccontextmanager
-async def request_context(request: Request, claims: Claims) -> AsyncIterator[RequestContext]:
+async def request_context(
+    request: Request, claims: Claims, *, before_second_step: bool = False
+) -> AsyncIterator[RequestContext]:
+    """`before_second_step` is only for what a person needs to set up the second step their
+    organisation asks for (FR-031-09); everything else is refused until they have."""
     pool = request.app.state.pool
     if pool is None:
         raise ApiError(503, "no_database", "Database is not configured")
@@ -58,6 +62,8 @@ async def request_context(request: Request, claims: Claims) -> AsyncIterator[Req
         if expires is not None and expires <= utc_now():
             raise ApiError(403, "licence_expired", "This licence has expired")
         session_id = await sessions.check(cur, claims, user["id"], request.headers)
+        if not before_second_step:
+            second_step.refuse_if_needed(user)
         if user["status"] == INVITED:
             # A valid token proves the first sign-in is complete (plan A6, A7).
             await cur.execute(

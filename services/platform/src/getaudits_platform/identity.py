@@ -15,8 +15,14 @@ credentials, so the browser never signs in to Cognito itself); an invited person
 temporary gets a `PasswordChallenge` instead of tokens, and `set_new_password` answers it.
 """
 
+import base64
+import hashlib
+import hmac
 import json
+import secrets
+import struct
 import threading
+import time
 import urllib.request
 import uuid
 from dataclasses import dataclass
@@ -28,7 +34,8 @@ from botocore.exceptions import ClientError
 
 class IdentityError(Exception):
     """`code` is one of identity_exists, identity_not_found, identity_unavailable,
-    identity_refused (a wrong password or proof), identity_weak_password, identity_busy,
+    identity_refused (a wrong password or proof), identity_code_wrong (a wrong second step
+    code), identity_weak_password, identity_busy,
     identity_blocked (the pre-authentication trigger refused; the message says why) and
     identity_reset_required (the password must be reset first)."""
 
@@ -56,11 +63,23 @@ class IdentityProvider(Protocol):
 
     def sign_in_with_password(
         self, *, email: str, password: str, client_id: str
-    ) -> "Tokens | PasswordChallenge": ...
+    ) -> "Tokens | PasswordChallenge | SecondStepChallenge": ...
 
     def set_new_password(
         self, *, email: str, session: str, proposed: str, client_id: str
     ) -> "Tokens": ...
+
+    def begin_second_step(self, *, email: str, access_token: str) -> str:
+        """A new key for the person's authenticator app; nothing changes until a right code."""
+        ...
+
+    def confirm_second_step(self, *, email: str, access_token: str, code: str) -> None: ...
+
+    def answer_second_step(
+        self, *, email: str, session: str, code: str, client_id: str
+    ) -> "Tokens": ...
+
+    def remove_second_step(self, *, email: str) -> None: ...
 
     def refresh(self, *, refresh_token: str, client_id: str) -> "Tokens": ...
 
@@ -80,6 +99,22 @@ class PasswordChallenge:
     """The password was right but is temporary: the person sets a new one with this session."""
 
     session: str
+
+
+@dataclass(frozen=True)
+class SecondStepChallenge:
+    """The password was right; the person's authenticator code is still needed (031)."""
+
+    session: str
+
+
+def totp(key: str, at: float) -> str:
+    """The six digits an authenticator app shows (RFC 6238); used by the local identity only."""
+    raw = base64.b32decode(key + "=" * (-len(key) % 8))
+    digest = hmac.new(raw, struct.pack(">Q", int(at // 30)), hashlib.sha1).digest()
+    start = digest[-1] & 15
+    number = struct.unpack(">I", digest[start : start + 4])[0] & 0x7FFFFFFF
+    return f"{number % 1_000_000:06d}"
 
 
 def _post_local(url: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -108,6 +143,10 @@ class FakeIdentity:
         self.sessions: dict[str, str] = {}
         # The session id each refresh token puts in its access tokens, as Cognito does (031).
         self.origins: dict[str, str] = {}
+        # Second steps (031): keys being set up, keys in use, and passwords waiting for a code.
+        self.pending_keys: dict[str, str] = {}
+        self.second_steps: dict[str, str] = {}
+        self.waiting: dict[str, str] = {}
         self._log_path = log_path
         self._issuer_url = issuer_url
         self._lock = threading.Lock()
@@ -149,6 +188,35 @@ class FakeIdentity:
             self.proofs.append({"email": email, "proof": proof, "client_id": client_id})
         return self._mint(subject, f"fake-refresh-{uuid.uuid4().hex}")
 
+    def _code_right(self, key: str | None, code: str) -> bool:
+        now = time.time()
+        return key is not None and code in {totp(key, now + drift) for drift in (-30, 0, 30)}
+
+    def begin_second_step(self, *, email: str, access_token: str) -> str:
+        with self._lock:
+            key = base64.b32encode(secrets.token_bytes(20)).decode()
+            self.pending_keys[email] = key
+            return key
+
+    def confirm_second_step(self, *, email: str, access_token: str, code: str) -> None:
+        with self._lock:
+            if not self._code_right(self.pending_keys.get(email), code):
+                raise IdentityError("identity_code_wrong", "The code is wrong")
+            self.second_steps[email] = self.pending_keys.pop(email)
+
+    def answer_second_step(self, *, email: str, session: str, code: str, client_id: str) -> Tokens:
+        with self._lock:
+            if self.waiting.get(session) != email:
+                raise IdentityError("identity_refused", "The sign-in has expired")
+            if not self._code_right(self.second_steps.get(email), code):
+                raise IdentityError("identity_code_wrong", "The code is wrong")
+            del self.waiting[session]
+        return self._tokens_for(email)
+
+    def remove_second_step(self, *, email: str) -> None:
+        with self._lock:
+            self.second_steps.pop(email, None)
+
     def _tokens_for(self, email: str) -> Tokens:
         return self._mint(self._get(email)["sub"], f"fake-refresh-{uuid.uuid4().hex}")
 
@@ -175,7 +243,7 @@ class FakeIdentity:
 
     def sign_in_with_password(
         self, *, email: str, password: str, client_id: str
-    ) -> Tokens | PasswordChallenge:
+    ) -> Tokens | PasswordChallenge | SecondStepChallenge:
         with self._lock:
             if email in self.blocked:
                 raise IdentityError("identity_blocked", self.blocked[email])
@@ -183,6 +251,10 @@ class FakeIdentity:
                 raise IdentityError("identity_refused", "The email or password is wrong")
             if email in self.temporary:
                 return PasswordChallenge(session=f"fake-session-{email}")
+            if email in self.second_steps:
+                session = f"fake-second-{uuid.uuid4().hex}"
+                self.waiting[session] = email
+                return SecondStepChallenge(session=session)
         return self._tokens_for(email)
 
     def set_new_password(
@@ -213,6 +285,9 @@ _KNOWN_ERRORS = {
     "UserNotFoundException": "identity_not_found",
     "NotAuthorizedException": "identity_refused",
     "InvalidPasswordException": "identity_weak_password",
+    "CodeMismatchException": "identity_code_wrong",
+    "EnableSoftwareTokenMFAException": "identity_code_wrong",
+    "ExpiredCodeException": "identity_refused",
     "LimitExceededException": "identity_busy",
     "TooManyRequestsException": "identity_busy",
 }
@@ -305,7 +380,7 @@ class CognitoIdentity:
 
     def sign_in_with_password(
         self, *, email: str, password: str, client_id: str
-    ) -> Tokens | PasswordChallenge:
+    ) -> Tokens | PasswordChallenge | SecondStepChallenge:
         try:
             # Cognito runs the pre-authentication trigger, which applies the tenant's rules.
             answer = self._client.admin_initiate_auth(
@@ -326,6 +401,8 @@ class CognitoIdentity:
             raise _error(exc) from exc
         if answer.get("ChallengeName") == "NEW_PASSWORD_REQUIRED":
             return PasswordChallenge(session=answer["Session"])
+        if answer.get("ChallengeName") == "SOFTWARE_TOKEN_MFA":
+            return SecondStepChallenge(session=answer["Session"])
         result = answer.get("AuthenticationResult")
         if not result:
             raise IdentityError("identity_unavailable", "The sign-in service sent no tokens")
@@ -345,6 +422,53 @@ class CognitoIdentity:
         if not result:
             raise IdentityError("identity_unavailable", "The sign-in service sent no tokens")
         return self._tokens(result)
+
+    def begin_second_step(self, *, email: str, access_token: str) -> str:
+        try:
+            return self._client.associate_software_token(AccessToken=access_token)["SecretCode"]
+        except ClientError as exc:
+            raise _error(exc) from exc
+
+    def confirm_second_step(self, *, email: str, access_token: str, code: str) -> None:
+        try:
+            answer = self._client.verify_software_token(
+                AccessToken=access_token, UserCode=code, FriendlyDeviceName="Authenticator app"
+            )
+        except ClientError as exc:
+            raise _error(exc) from exc
+        if answer.get("Status") != "SUCCESS":
+            raise IdentityError("identity_code_wrong", "The code is wrong")
+        self._call(
+            "admin_set_user_mfa_preference",
+            Username=email,
+            SoftwareTokenMfaSettings={"Enabled": True, "PreferredMfa": True},
+        )
+
+    def answer_second_step(self, *, email: str, session: str, code: str, client_id: str) -> Tokens:
+        answer = self._call(
+            "admin_respond_to_auth_challenge",
+            ClientId=client_id,
+            ChallengeName="SOFTWARE_TOKEN_MFA",
+            Session=session,
+            ChallengeResponses={"USERNAME": email, "SOFTWARE_TOKEN_MFA_CODE": code},
+        )
+        result = answer.get("AuthenticationResult")
+        if not result:
+            raise IdentityError("identity_unavailable", "The sign-in service sent no tokens")
+        return self._tokens(result)
+
+    def remove_second_step(self, *, email: str) -> None:
+        self._call(
+            "admin_set_user_mfa_preference",
+            Username=email,
+            SoftwareTokenMfaSettings={"Enabled": False, "PreferredMfa": False},
+        )
+        try:
+            self._client.admin_delete_software_token(UserPoolId=self._pool, Username=email)
+        except ClientError as exc:
+            # Off is what matters; without a key left there is nothing to delete.
+            if exc.response.get("Error", {}).get("Code") != "ResourceNotFoundException":
+                raise _error(exc) from exc
 
     def change_password(self, *, access_token: str, previous: str, proposed: str) -> None:
         # Cognito checks the current password; needs the aws.cognito.signin.user.admin scope.

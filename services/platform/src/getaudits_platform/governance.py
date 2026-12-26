@@ -29,6 +29,8 @@ SIGN_IN_DEFAULTS: dict[str, Any] = {
     "session_idle_minutes": 15,
     # Hours a session may last whatever the activity (031); 0 leaves the 30 day limit.
     "session_max_hours": 0,
+    # Who needs a second step (031): nobody, admins or everyone.
+    "second_step_rule": "nobody",
 }
 SIGN_IN_FIELDS = tuple(SIGN_IN_DEFAULTS)
 # The user pool's minimum password length (plan A17; set in the base stack), shown read only.
@@ -41,7 +43,7 @@ async def read_governance(cur: AsyncCursor) -> dict[str, Any]:
     await cur.execute(
         "SELECT capture_at_start, capture_at_completion, stamp_photos, gallery_photo_details,"
         " accuracy, date_format, password_sign_in, mobile_sign_in, password_expiry_days,"
-        " session_idle_minutes, session_max_hours, updated_at, updated_by"
+        " session_idle_minutes, session_max_hours, second_step_rule, updated_at, updated_by"
         " FROM platform.governance_settings"
     )
     row = await cur.fetchone()

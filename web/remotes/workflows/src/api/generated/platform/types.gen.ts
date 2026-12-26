@@ -1283,6 +1283,10 @@ export type GovernanceOut = {
      */
     passwordSignIn?: boolean;
     /**
+     * Secondsteprule
+     */
+    secondStepRule?: 'nobody' | 'admins' | 'everyone';
+    /**
      * Sessionidleminutes
      */
     sessionIdleMinutes?: number;
@@ -1985,6 +1989,14 @@ export type MeUser = {
      */
     roleNames: Array<string>;
     /**
+     * Secondstepon
+     */
+    secondStepOn?: boolean;
+    /**
+     * Secondsteprequired
+     */
+    secondStepRequired?: boolean;
+    /**
      * Tags
      */
     tags: Array<string>;
@@ -2545,14 +2557,18 @@ export type PasswordSignIn = {
 /**
  * PasswordSignInResult
  *
- * Either the tokens, or a session to set a new password with (an invited person's first
- * sign-in).
+ * The tokens, a session to set a new password with (an invited person's first sign-in), or a
+ * session to answer with the authenticator code (031).
  */
 export type PasswordSignInResult = {
     /**
      * Newpasswordsession
      */
     newPasswordSession?: string | null;
+    /**
+     * Secondstepsession
+     */
+    secondStepSession?: string | null;
     tokens?: SignInTokens | null;
 };
 
@@ -3184,6 +3200,64 @@ export type SeatsOut = {
 };
 
 /**
+ * SecondStepAnswer
+ */
+export type SecondStepAnswer = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Session
+     */
+    session: string;
+};
+
+/**
+ * SecondStepCode
+ */
+export type SecondStepCode = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * SecondStepKey
+ *
+ * Shown once, while setting up: never stored or logged by GetAudits.
+ */
+export type SecondStepKey = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Uri
+     */
+    uri: string;
+};
+
+/**
+ * SecondStepOff
+ */
+export type SecondStepOff = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Password
+     */
+    password: string;
+};
+
+/**
  * SessionOut
  */
 export type SessionOut = {
@@ -3353,6 +3427,10 @@ export type SignInIn = {
      * Passwordsignin
      */
     passwordSignIn: boolean;
+    /**
+     * Secondsteprule
+     */
+    secondStepRule?: 'nobody' | 'admins' | 'everyone' | null;
     /**
      * Sessionidleminutes
      */
@@ -4529,6 +4607,10 @@ export type UserOut = {
      * Rolename
      */
     roleName: string | null;
+    /**
+     * Secondstepon
+     */
+    secondStepOn?: boolean;
     /**
      * Status
      *
@@ -7104,6 +7186,72 @@ export type ChangePasswordApiPlatformMePasswordPostResponses = {
 
 export type ChangePasswordApiPlatformMePasswordPostResponse = ChangePasswordApiPlatformMePasswordPostResponses[keyof ChangePasswordApiPlatformMePasswordPostResponses];
 
+export type BeginApiPlatformMeSecondStepBeginPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/second-step/begin';
+};
+
+export type BeginApiPlatformMeSecondStepBeginPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SecondStepKey;
+};
+
+export type BeginApiPlatformMeSecondStepBeginPostResponse = BeginApiPlatformMeSecondStepBeginPostResponses[keyof BeginApiPlatformMeSecondStepBeginPostResponses];
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostData = {
+    body: SecondStepCode;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/second-step/confirm';
+};
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostError = ConfirmApiPlatformMeSecondStepConfirmPostErrors[keyof ConfirmApiPlatformMeSecondStepConfirmPostErrors];
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostResponse = ConfirmApiPlatformMeSecondStepConfirmPostResponses[keyof ConfirmApiPlatformMeSecondStepConfirmPostResponses];
+
+export type TurnOffApiPlatformMeSecondStepOffPostData = {
+    body: SecondStepOff;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/second-step/off';
+};
+
+export type TurnOffApiPlatformMeSecondStepOffPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TurnOffApiPlatformMeSecondStepOffPostError = TurnOffApiPlatformMeSecondStepOffPostErrors[keyof TurnOffApiPlatformMeSecondStepOffPostErrors];
+
+export type TurnOffApiPlatformMeSecondStepOffPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type TurnOffApiPlatformMeSecondStepOffPostResponse = TurnOffApiPlatformMeSecondStepOffPostResponses[keyof TurnOffApiPlatformMeSecondStepOffPostResponses];
+
 export type MySessionsApiPlatformMeSessionsGetData = {
     body?: never;
     path?: never;
@@ -7897,6 +8045,31 @@ export type SignInWithPasswordApiPlatformSignInPasswordPostResponses = {
 };
 
 export type SignInWithPasswordApiPlatformSignInPasswordPostResponse = SignInWithPasswordApiPlatformSignInPasswordPostResponses[keyof SignInWithPasswordApiPlatformSignInPasswordPostResponses];
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostData = {
+    body: SecondStepAnswer;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/password/code';
+};
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostError = AnswerSecondStepApiPlatformSignInPasswordCodePostErrors[keyof AnswerSecondStepApiPlatformSignInPasswordCodePostErrors];
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignInTokens;
+};
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostResponse = AnswerSecondStepApiPlatformSignInPasswordCodePostResponses[keyof AnswerSecondStepApiPlatformSignInPasswordCodePostResponses];
 
 export type SetNewPasswordApiPlatformSignInPasswordNewPostData = {
     body: NewPassword;
@@ -9384,6 +9557,36 @@ export type RestoreUserApiPlatformUsersUserIdRestorePostResponses = {
 };
 
 export type RestoreUserApiPlatformUsersUserIdRestorePostResponse = RestoreUserApiPlatformUsersUserIdRestorePostResponses[keyof RestoreUserApiPlatformUsersUserIdRestorePostResponses];
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostData = {
+    body?: never;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}/second-step/reset';
+};
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostError = ResetApiPlatformUsersUserIdSecondStepResetPostErrors[keyof ResetApiPlatformUsersUserIdSecondStepResetPostErrors];
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostResponse = ResetApiPlatformUsersUserIdSecondStepResetPostResponses[keyof ResetApiPlatformUsersUserIdSecondStepResetPostResponses];
 
 export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostData = {
     body?: never;

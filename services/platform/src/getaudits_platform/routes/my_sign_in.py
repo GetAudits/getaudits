@@ -136,7 +136,7 @@ async def verify_mobile(request: Request, claims: ClaimsDep, body: MobileCode) -
     return Response(status_code=204)
 
 
-def _access_token(request: Request) -> str:
+def access_token(request: Request) -> str:
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
     if scheme.lower() != "bearer" or not token:
         raise ApiError(401, "unauthorized", "Sign in again")
@@ -157,7 +157,7 @@ async def change_password(request: Request, claims: ClaimsDep, body: PasswordCha
         try:
             await asyncio.to_thread(
                 identity.change_password,
-                access_token=_access_token(request),
+                access_token=access_token(request),
                 previous=body.current_password,
                 proposed=body.new_password,
             )

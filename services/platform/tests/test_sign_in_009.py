@@ -109,6 +109,7 @@ def test_only_the_owner_changes_sign_in_and_one_method_stays_on(api, tenants, sm
         "password_expiry_days": 90,
         "session_idle_minutes": 15,
         "session_max_hours": 0,
+        "second_step_rule": "nobody",
     }
 
 
@@ -348,3 +349,30 @@ def test_triggers_read_the_rules_and_redeem_a_proof_once_in_its_tenant(
     assert invoke("redeem_sign_in_proof", a["tenant_id"], email=email, proof=fresh)["result"] == {
         "right": False
     }
+
+
+def test_a_mobile_code_alone_is_not_enough_where_a_second_step_is_asked_for(
+    api, tenants, sms, migrated_db
+):
+    """FR-031-11: the person's own second step, or a rule that covers them."""
+    a = tenants["a"]
+    turn_on_mobile(api, a)
+    user = a["users"]["auditor"]["id"]
+    set_number(migrated_db, user, verified=True)
+    for step, rule in (("now()", "nobody"), ("NULL", "everyone")):
+        with migrated_db.admin() as conn:
+            conn.execute(
+                sql.SQL("UPDATE platform.users SET second_step_at = {} WHERE id = %s").format(
+                    sql.SQL(step)
+                ),
+                (user,),
+            )
+            conn.execute(
+                "UPDATE platform.governance_settings SET second_step_rule = %s"
+                " WHERE tenant_id = %s",
+                (rule, a["tenant_id"]),
+            )
+        assert ask(api, a).status_code == 202
+        r = answer(api, a, last_code(sms))
+        assert (r.status_code, r.json()["error"]["code"]) == (403, "second_step_password")
+        assert "set-cookie" not in r.headers

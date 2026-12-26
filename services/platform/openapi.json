@@ -2260,6 +2260,16 @@
             "title": "Passwordsignin",
             "type": "boolean"
           },
+          "secondStepRule": {
+            "default": "nobody",
+            "enum": [
+              "nobody",
+              "admins",
+              "everyone"
+            ],
+            "title": "Secondsteprule",
+            "type": "string"
+          },
           "sessionIdleMinutes": {
             "default": 15,
             "title": "Sessionidleminutes",
@@ -3494,6 +3504,16 @@
             "title": "Rolenames",
             "type": "array"
           },
+          "secondStepOn": {
+            "default": false,
+            "title": "Secondstepon",
+            "type": "boolean"
+          },
+          "secondStepRequired": {
+            "default": false,
+            "title": "Secondsteprequired",
+            "type": "boolean"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -4314,7 +4334,7 @@
         "type": "object"
       },
       "PasswordSignInResult": {
-        "description": "Either the tokens, or a session to set a new password with (an invited person's first\nsign-in).",
+        "description": "The tokens, a session to set a new password with (an invited person's first sign-in), or a\nsession to answer with the authenticator code (031).",
         "properties": {
           "newPasswordSession": {
             "anyOf": [
@@ -4326,6 +4346,17 @@
               }
             ],
             "title": "Newpasswordsession"
+          },
+          "secondStepSession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondstepsession"
           },
           "tokens": {
             "anyOf": [
@@ -5325,6 +5356,89 @@
         "title": "SeatsOut",
         "type": "object"
       },
+      "SecondStepAnswer": {
+        "properties": {
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "session": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Session",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "session",
+          "code"
+        ],
+        "title": "SecondStepAnswer",
+        "type": "object"
+      },
+      "SecondStepCode": {
+        "properties": {
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SecondStepCode",
+        "type": "object"
+      },
+      "SecondStepKey": {
+        "description": "Shown once, while setting up: never stored or logged by GetAudits.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "uri"
+        ],
+        "title": "SecondStepKey",
+        "type": "object"
+      },
+      "SecondStepOff": {
+        "properties": {
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "password"
+        ],
+        "title": "SecondStepOff",
+        "type": "object"
+      },
       "SessionOut": {
         "properties": {
           "canEnd": {
@@ -5566,6 +5680,22 @@
           "passwordSignIn": {
             "title": "Passwordsignin",
             "type": "boolean"
+          },
+          "secondStepRule": {
+            "anyOf": [
+              {
+                "enum": [
+                  "nobody",
+                  "admins",
+                  "everyone"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondsteprule"
           },
           "sessionIdleMinutes": {
             "anyOf": [
@@ -7656,6 +7786,11 @@
               }
             ],
             "title": "Rolename"
+          },
+          "secondStepOn": {
+            "default": false,
+            "title": "Secondstepon",
+            "type": "boolean"
           },
           "status": {
             "description": "1 active, 2 archived, 3 invited",
@@ -12320,6 +12455,95 @@
         ]
       }
     },
+    "/api/platform/me/second-step/begin": {
+      "post": {
+        "operationId": "begin_api_platform_me_second_step_begin_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepKey"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get a key for my authenticator app (FR-031-07)",
+        "tags": [
+          "second-step"
+        ]
+      }
+    },
+    "/api/platform/me/second-step/confirm": {
+      "post": {
+        "operationId": "confirm_api_platform_me_second_step_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn my second step on with its first code (FR-031-07)",
+        "tags": [
+          "second-step"
+        ]
+      }
+    },
+    "/api/platform/me/second-step/off": {
+      "post": {
+        "operationId": "turn_off_api_platform_me_second_step_off_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepOff"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn my second step off with my password and a code (FR-031-12)",
+        "tags": [
+          "second-step"
+        ]
+      }
+    },
     "/api/platform/me/sessions": {
       "get": {
         "operationId": "my_sessions_api_platform_me_sessions_get",
@@ -13690,6 +13914,47 @@
           }
         },
         "summary": "Sign in with email and password (013 T9); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/password/code": {
+      "post": {
+        "operationId": "answer_second_step_api_platform_sign_in_password_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer with the authenticator code and get tokens (FR-031-08); no token needed",
         "tags": [
           "sign-in"
         ]
@@ -16273,6 +16538,41 @@
         "summary": "Restore a user",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/platform/users/{user_id}/second-step/reset": {
+      "post": {
+        "operationId": "reset_api_platform_users__user_id__second_step_reset_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset the second step of someone who lost their phone (FR-031-13)",
+        "tags": [
+          "second-step"
         ]
       }
     },

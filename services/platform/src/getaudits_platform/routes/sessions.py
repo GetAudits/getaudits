@@ -161,6 +161,12 @@ async def list_sessions(
         return Page[SessionOut].build([_out(ctx, r, may_end=may_end) for r in rows], total, paging)
 
 
+async def end_all_of(ctx: RequestContext, user_id: str, *, but: str | None = None) -> None:
+    """Ends every session of one person, or all but one; the caller has checked they may."""
+    rows = await _live(ctx, "s.user_id = %s", user_id)
+    await _end(ctx, [row for row in rows if row["id"] != but])
+
+
 def _owner_only() -> ApiError:
     return ApiError(403, "owner_only", "Only an Owner can end an Owner's session")
 

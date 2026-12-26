@@ -40,6 +40,7 @@ from getaudits_platform.routes import (
     pricing,
     roles,
     schedule_picks,
+    second_step,
     sessions,
     sign_in,
     staff,
@@ -157,6 +158,7 @@ def create_app(
     router.include_router(billing_routes.router)
     router.include_router(help.router)
     router.include_router(sessions.router)
+    router.include_router(second_step.router)
     router.include_router(staff.router)
     router.include_router(pricing.router)
     router.include_router(governance.router)
