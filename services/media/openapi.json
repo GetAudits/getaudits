@@ -1179,7 +1179,7 @@
             }
           },
           {
-            "description": "File name, question, title or report",
+            "description": "File name, question, comment, title or report",
             "in": "query",
             "name": "q",
             "required": false,
@@ -1193,7 +1193,7 @@
                   "type": "null"
                 }
               ],
-              "description": "File name, question, title or report",
+              "description": "File name, question, comment, title or report",
               "title": "Q"
             }
           },
