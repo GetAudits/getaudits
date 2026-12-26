@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { usePlatformClient } from "../api/client";
 import { usePagedList } from "../shared/usePagedList";
 import { listItems, type BulkChangeOut, type BulkItemOut, type ItemState } from "./bulkApi";
+import "./bulk.css";
 
 const STATE: Record<ItemState, { label: string; tone?: StatusTone }> = {
   ready: { label: "Will change", tone: "run" },

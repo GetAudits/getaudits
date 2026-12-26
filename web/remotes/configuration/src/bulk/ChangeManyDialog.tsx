@@ -17,6 +17,7 @@ import {
 } from "./bulkApi";
 import { ChangeItems } from "./ChangeItems";
 import { LocationFields, UserFields } from "./fields";
+import "./bulk.css";
 
 type Props = {
   /** How many records were chosen. */

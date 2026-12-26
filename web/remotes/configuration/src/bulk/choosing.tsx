@@ -1,6 +1,7 @@
 import { Button, Checkbox } from "@getaudits/ui-kit";
 import { useState, type ReactNode } from "react";
 import { counted, MOST, type BulkChangeOut } from "./bulkApi";
+import "./bulk.css";
 
 export type Choice = {
   ids: ReadonlySet<string>;
