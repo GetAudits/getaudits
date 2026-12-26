@@ -109,3 +109,60 @@ def test_cognito_resend_disable_enable_call_the_admin_operations(cognito):
     ident.resend(email="p@example.test")
     ident.disable(email="p@example.test")
     ident.enable(email="p@example.test")
+
+
+def _user(tenant_id: str) -> dict:
+    return {
+        "Username": "p@example.test",
+        "UserAttributes": [
+            {"Name": "sub", "Value": "sub-1"},
+            {"Name": "custom:tenant_id", "Value": tenant_id},
+        ],
+    }
+
+
+def _create(ident, tenant_id=TENANT):
+    return ident.create(
+        email="p@example.test",
+        first_name="P",
+        last_name="Q",
+        tenant_id=tenant_id,
+        password="Harbour-lamp-42",
+    )
+
+
+def test_an_account_with_a_chosen_password_sends_no_email(cognito):
+    """033 FR-033-16: no temporary password is ever sent."""
+    ident, stub = cognito
+    asked = {"UserPoolId": POOL, "Username": "p@example.test"}
+    stub.add_client_error("admin_get_user", "UserNotFoundException", expected_params=asked)
+    stub.add_response(
+        "admin_create_user",
+        {"User": {"Attributes": [{"Name": "sub", "Value": "sub-1"}]}},
+        {
+            **asked,
+            "UserAttributes": [
+                {"Name": "email", "Value": "p@example.test"},
+                {"Name": "email_verified", "Value": "true"},
+                {"Name": "given_name", "Value": "P"},
+                {"Name": "family_name", "Value": "Q"},
+                {"Name": "custom:tenant_id", "Value": TENANT},
+            ],
+            "MessageAction": "SUPPRESS",
+        },
+    )
+    stub.add_response(
+        "admin_set_user_password", {}, {**asked, "Password": "Harbour-lamp-42", "Permanent": True}
+    )
+    assert _create(ident) == "sub-1"
+
+
+def test_an_account_left_by_a_failure_is_taken_up_but_never_another_organisations(cognito):
+    ident, stub = cognito
+    stub.add_response("admin_get_user", _user(TENANT))
+    stub.add_response("admin_set_user_password", {})
+    assert _create(ident) == "sub-1"
+    stub.add_response("admin_get_user", _user("b" * 32))
+    with pytest.raises(IdentityError) as err:
+        _create(ident)
+    assert err.value.code == "identity_exists"

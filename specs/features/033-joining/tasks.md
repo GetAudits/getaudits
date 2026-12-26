@@ -4,7 +4,7 @@ Board: epic #496, feature #744, stories #745 (US-033-01), #746 (US-033-02) and #
 
 | # | Task | FR / AC | Files | Done when | Status |
 |---|---|---|---|---|---|
-| T1 | Platform makes the account when someone joins (#748) | FR-033-02, 07, 10, 11; FR-033-16, 17; AC-033-03, 06 to 08, 13, 15, 16 | platform migration, `joining.py`, `internal_app.py`, `identity.py`, `sign_up.py` | Each write is repeated in a test and makes one person; a failure after the account is made is recovered | todo |
+| T1 | Platform makes the account when someone joins (#748) | FR-033-02, 07, 10, 11; FR-033-16, 17; AC-033-03, 06 to 08, 13, 15, 16 | platform migration, `joining.py`, `internal_app.py`, `identity.py`, `sign_up.py` | Each write is repeated in a test and makes one person; a failure after the account is made is recovered | done |
 | T2 | The joining service (#749) | FR-033-01 to 03, 05 to 07, 09, 14; AC-033-01 to 10, 12, 14 | `services/joining` | Every state of an invitation is tested, with the cross-tenant test | todo |
 | T3 | Pipeline and infrastructure (#750) | plan, Infrastructure | `ci.yml`, `cd/`, `tools/`, `web/e2e/stack`, `deploy/terraform/dev` | CI builds and tests the module, and the plan deletes nothing | todo |
 | T4 | The pages someone opens from the email (#751) | FR-033-03, 04, 15, 16; AC-033-15 | `web/remotes/joining`, host route | A person joins from the link at phone and desktop width | todo |

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from getaudits_shared.db import tenant_transaction
 from getaudits_shared.ids import new_id
 from getaudits_shared.timeutil import utc_now
+from psycopg import AsyncCursor
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
@@ -30,6 +31,7 @@ from getaudits_platform.identity import IdentityError, IdentityProvider
 
 TRIAL_SEATS = {"FULL": 5, "LITE": 5, "GUEST": 5}  # plan A1
 CODE_BASE_LENGTH = 12
+NO_LIMIT = 2**31 - 1
 SIGN_UP_LOCK = 21021  # one sign-up at a time, so the limits count every committed one
 
 
@@ -82,71 +84,15 @@ async def sign_up(
     request: SignUp,
 ) -> dict[str, str]:
     """Create the trial tenant and its Owner; return the company code. Raises SignUpRefusedError."""
-    email = request.email.strip().lower()
-    email_hash = _hash(config.hash_key, email)
-    from_address = address_hash(config.hash_key, request.address)
     tenant_id = new_id()
     async with tenant_transaction(pool, tenant_id) as cur:
-        await cur.execute("SELECT pg_advisory_xact_lock(%s)", (SIGN_UP_LOCK,))
-        await cur.execute(
-            "SELECT refusal, code FROM platform.sign_up_check(%s, %s, %s, %s, %s)",
-            (
-                email_hash,
-                from_address,
-                config.per_hour,
-                config.per_day,
-                code_base(request.company_name),
-            ),
-        )
-        check = await cur.fetchone()
-        refusal, code = check["refusal"], check["code"]
-        if refusal:
-            raise SignUpRefusedError(refusal)
-        if code is None:
-            raise SignUpRefusedError("sign_up_busy")
-        await cur.execute(
-            "SELECT platform.start_trial(%s, %s, %s)",
-            (request.company_name, code, config.trial_days),
-        )
-        await cur.execute(
-            "INSERT INTO platform.sign_up_attempts (tenant_id, email_hash, address_hash)"
-            " VALUES (%s, %s, %s)",
-            (tenant_id, email_hash, from_address),
-        )
-        await cur.execute("SELECT id FROM platform.roles WHERE name = 'Owner'")
-        owner_role = await cur.fetchone()
-        await cur.execute("SELECT id FROM platform.hierarchy_nodes WHERE code = 'GLOBAL'")
-        root = await cur.fetchone()
-        if owner_role is None or root is None:
-            raise RuntimeError("the tenant defaults have no Owner role or root node")
-        user_id = new_id()
-        # The Owner's row holds its own id until the invite answers with the Cognito one.
-        await cur.execute(
-            "INSERT INTO platform.users (id, tenant_id, auth_subject, name, email,"
-            " licence_type, hierarchy_node_id, is_owner)"
-            " VALUES (%s, %s, %s, %s, %s, 'FULL', %s, true)",
-            (
-                user_id,
-                tenant_id,
-                user_id,
-                f"{request.first_name} {request.last_name}",
-                email,
-                root["id"],
-            ),
-        )
-        await cur.execute(
-            "INSERT INTO platform.user_roles (tenant_id, user_id, role_id) VALUES (%s, %s, %s)",
-            (tenant_id, user_id, owner_role["id"]),
-        )
-        await _first_company(cur, tenant_id, request.company_name, code, user_id)
-        for tier, seats in TRIAL_SEATS.items():
-            await set_seats(cur, tenant_id, tier, seats)
+        user_id, code = await make_company(cur, tenant_id, config, request, config.trial_days)
         # The invite comes after every other write: it cannot be rolled back, so nothing that can
         # fail on the data may follow it, and a failed invite rolls everything back.
         try:
             subject = await asyncio.to_thread(
                 identity.invite,
-                email=email,
+                email=request.email.strip().lower(),
                 first_name=request.first_name,
                 last_name=request.last_name,
                 tenant_id=tenant_id,
@@ -159,6 +105,77 @@ async def sign_up(
             "UPDATE platform.users SET auth_subject = %s WHERE id = %s", (subject, user_id)
         )
     return {"company_code": code}
+
+
+async def make_company(
+    cur: AsyncCursor,
+    tenant_id: str,
+    config: SignUpConfig,
+    request: SignUp,
+    trial_days: int,
+    invitation_id: str | None = None,
+) -> tuple[str, str]:
+    """Everything but the sign-in account, in the caller's transaction for the new tenant: the
+    Owner's id and the company code. Someone GetAudits invited (033) is not held back by the
+    limits on the public form, which are there for people nobody knows."""
+    email = request.email.strip().lower()
+    email_hash = _hash(config.hash_key, email)
+    from_address = address_hash(config.hash_key, request.address)
+    await cur.execute("SELECT pg_advisory_xact_lock(%s)", (SIGN_UP_LOCK,))
+    await cur.execute(
+        "SELECT refusal, code FROM platform.sign_up_check(%s, %s, %s, %s, %s)",
+        (
+            email_hash,
+            from_address,
+            NO_LIMIT if invitation_id else config.per_hour,
+            NO_LIMIT if invitation_id else config.per_day,
+            code_base(request.company_name),
+        ),
+    )
+    check = await cur.fetchone()
+    refusal, code = check["refusal"], check["code"]
+    if refusal:
+        raise SignUpRefusedError(refusal)
+    if code is None:
+        raise SignUpRefusedError("sign_up_busy")
+    await cur.execute(
+        "SELECT platform.start_trial(%s, %s, %s)", (request.company_name, code, trial_days)
+    )
+    await cur.execute(
+        "INSERT INTO platform.sign_up_attempts (tenant_id, email_hash, address_hash)"
+        " VALUES (%s, %s, %s)",
+        (tenant_id, email_hash, from_address),
+    )
+    await cur.execute("SELECT id FROM platform.roles WHERE name = 'Owner'")
+    owner_role = await cur.fetchone()
+    await cur.execute("SELECT id FROM platform.hierarchy_nodes WHERE code = 'GLOBAL'")
+    root = await cur.fetchone()
+    if owner_role is None or root is None:
+        raise RuntimeError("the tenant defaults have no Owner role or root node")
+    user_id = new_id()
+    # The Owner's row holds its own id until the sign-in service answers with the real one.
+    await cur.execute(
+        "INSERT INTO platform.users (id, tenant_id, auth_subject, name, email,"
+        " licence_type, hierarchy_node_id, is_owner, invitation_id)"
+        " VALUES (%s, %s, %s, %s, %s, 'FULL', %s, true, %s)",
+        (
+            user_id,
+            tenant_id,
+            user_id,
+            f"{request.first_name} {request.last_name}",
+            email,
+            root["id"],
+            invitation_id,
+        ),
+    )
+    await cur.execute(
+        "INSERT INTO platform.user_roles (tenant_id, user_id, role_id) VALUES (%s, %s, %s)",
+        (tenant_id, user_id, owner_role["id"]),
+    )
+    await _first_company(cur, tenant_id, request.company_name, code, user_id)
+    for tier, seats in TRIAL_SEATS.items():
+        await set_seats(cur, tenant_id, tier, seats)
+    return user_id, code
 
 
 async def _first_company(cur, tenant_id: str, name: str, code: str, owner_id: str) -> None:

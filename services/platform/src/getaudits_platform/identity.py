@@ -51,6 +51,18 @@ class IdentityProvider(Protocol):
 
     def resend(self, *, email: str) -> None: ...
 
+    def account_tenant(self, *, email: str) -> str | None:
+        """The organisation the address's account belongs to, or None when it has none."""
+
+    def create(
+        self, *, email: str, first_name: str, last_name: str, tenant_id: str, password: str
+    ) -> str:
+        """An account with the password its owner chose, and no email about it (033). An account
+        of the same organisation is taken up: the caller has checked that nobody there has it."""
+
+    def set_password(self, *, email: str, password: str) -> None:
+        """The person's own choice, in place of a temporary password (033)."""
+
     def disable(self, *, email: str) -> None: ...
 
     def enable(self, *, email: str) -> None: ...
@@ -170,6 +182,28 @@ class FakeIdentity:
             self.users[email] = {"sub": sub, "enabled": True, "tenant_id": tenant_id}
             self._log({"event": "invite", "email": email, "sub": sub, "tenant_id": tenant_id})
             return sub
+
+    def account_tenant(self, *, email: str) -> str | None:
+        user = self.users.get(email)
+        return user["tenant_id"] if user else None
+
+    def create(
+        self, *, email: str, first_name: str, last_name: str, tenant_id: str, password: str
+    ) -> str:
+        if self.account_tenant(email=email) != tenant_id:
+            self.invite(
+                email=email, first_name=first_name, last_name=last_name, tenant_id=tenant_id
+            )
+        self.set_password(email=email, password=password)
+        return self._get(email)["sub"]
+
+    def set_password(self, *, email: str, password: str) -> None:
+        with self._lock:
+            self._get(email)
+            if len(password) < 8:
+                raise IdentityError("identity_weak_password", "The password is too weak")
+            self.sign_in_passwords[email] = password
+            self.temporary.discard(email)
 
     def resend(self, *, email: str) -> None:
         with self._lock:
@@ -313,6 +347,13 @@ class CognitoIdentity:
             raise _error(exc) from exc
 
     def invite(self, *, email: str, first_name: str, last_name: str, tenant_id: str) -> str:
+        return self._create(
+            email, first_name, last_name, tenant_id, DesiredDeliveryMediums=["EMAIL"]
+        )
+
+    def _create(
+        self, email: str, first_name: str, last_name: str, tenant_id: str, **delivery: Any
+    ) -> str:
         result = self._call(
             "admin_create_user",
             Username=email,
@@ -323,13 +364,44 @@ class CognitoIdentity:
                 {"Name": "family_name", "Value": last_name},
                 {"Name": "custom:tenant_id", "Value": tenant_id},
             ],
-            DesiredDeliveryMediums=["EMAIL"],
+            **delivery,
         )
         attributes = result.get("User", {}).get("Attributes", [])
         sub = next((a["Value"] for a in attributes if a["Name"] == "sub"), None)
         if not sub:
             raise IdentityError("identity_unavailable", "The sign-in service returned no subject")
         return sub
+
+    def _account(self, email: str) -> dict[str, str] | None:
+        try:
+            found = self._call("admin_get_user", Username=email)
+        except IdentityError as exc:
+            if exc.code == "identity_not_found":
+                return None
+            raise
+        return {a["Name"]: a["Value"] for a in found.get("UserAttributes", [])}
+
+    def account_tenant(self, *, email: str) -> str | None:
+        account = self._account(email)
+        return None if account is None else account.get("custom:tenant_id", "")
+
+    def create(
+        self, *, email: str, first_name: str, last_name: str, tenant_id: str, password: str
+    ) -> str:
+        account = self._account(email)
+        if account is None:
+            subject = self._create(
+                email, first_name, last_name, tenant_id, MessageAction="SUPPRESS"
+            )
+        elif account.get("custom:tenant_id") == tenant_id:
+            subject = account["sub"]
+        else:
+            raise IdentityError("identity_exists", "A sign-in account exists for this email")
+        self.set_password(email=email, password=password)
+        return subject
+
+    def set_password(self, *, email: str, password: str) -> None:
+        self._call("admin_set_user_password", Username=email, Password=password, Permanent=True)
 
     def resend(self, *, email: str) -> None:
         self._call("admin_create_user", Username=email, MessageAction="RESEND")

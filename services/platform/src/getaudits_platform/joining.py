@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import re
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from typing import Any
 
 from getaudits_shared.activity import write_activity
@@ -32,12 +33,7 @@ from getaudits_platform.entitlements import load_user, load_user_entitlement
 from getaudits_platform.identity import IdentityError, IdentityProvider
 from getaudits_platform.repo import users as repo
 from getaudits_platform.routes.users import FEATURE, TIERS, check_role, snapshot
-from getaudits_platform.sign_up import (
-    SignUpConfig,
-    SignUpRefusedError,
-    free_company_code,
-    make_company,
-)
+from getaudits_platform.sign_up import SignUp, SignUpConfig, SignUpRefusedError, make_company
 from getaudits_platform.staff import ROLES as STAFF_ROLES
 from getaudits_platform.staff import TEAM, staff_role
 
@@ -119,9 +115,7 @@ async def _account(call: Callable[..., Any], **params: Any) -> Any:
         ) from exc
 
 
-async def _in_use(
-    cur: AsyncCursor, identity: IdentityProvider, email: str, tenant_id: str
-) -> bool:
+async def _in_use(cur: AsyncCursor, identity: IdentityProvider, email: str, tenant_id: str) -> bool:
     """Someone in this tenant has the address, or an account of another organisation does."""
     if await repo.email_taken(cur, email):
         return True
@@ -163,15 +157,19 @@ async def _log(ctx: RequestContext, person_id: str, action: str) -> None:
     )
 
 
-def joining_ops(
-    identity_of: Callable[[], IdentityProvider | None],
-    sign_up: SignUpConfig,
-    staff_tenant: str = "",
-) -> dict[str, Op]:
-    """The operations, with the sign-in service found when one is first needed."""
+@dataclass(frozen=True)
+class JoiningConfig:
+    identity: IdentityProvider | None
+    sign_up: SignUpConfig
+    staff_tenant: str = ""
+
+
+def joining_ops(config: Callable[[], JoiningConfig]) -> dict[str, Op]:
+    """The operations. `config` is read when one is first needed, so the function starts without
+    the sign-in settings where nobody joins (tests, local runs of one service)."""
 
     def identity() -> IdentityProvider:
-        provider = identity_of()
+        provider = config().identity
         if provider is None:
             raise InternalRefusal("identity_unavailable", "Sign-in accounts cannot be made now.")
         return provider
@@ -250,7 +248,9 @@ def joining_ops(
         await check_role(ctx, role_id, tier)
         await _known_locations(cur, locations)
         # One at a time for a licence, so two people cannot both take the last one.
-        await cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 34))", (ctx.tenant_id,))
+        await cur.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s, 34))", (ctx.tenant_id,)
+        )
         limits = await repo.seat_limits(cur)
         if tier in limits and (await repo.seats_used(cur)).get(tier, 0) + 1 > limits[tier]:
             raise InternalRefusal("no_seats", "There is no free licence.")
@@ -273,9 +273,7 @@ def joining_ops(
             raise InternalRefusal("already_joined", "This person has already joined.")
         await repo.update(ctx.cur, user_id, {"invitation_id": invitation_id})
         await _log(ctx, user_id, "join")
-        await _account(
-            identity().set_password, email=person["email"], password=_password(args)
-        )
+        await _account(identity().set_password, email=person["email"], password=_password(args))
         return await _answer(ctx.cur, invitation_id)
 
     async def _add(
@@ -321,7 +319,7 @@ def joining_ops(
         ctx = await _inviter(cur, user_id)
         await cur.execute("SELECT code FROM platform.tenants")
         code = (await cur.fetchone())["code"]
-        role = await staff_role(cur, code, ctx.user, staff_tenant)
+        role = await staff_role(cur, code, ctx.user, config().staff_tenant)
         if role is None:
             raise InternalRefusal("not_found", "Not found.")
         if ctx.user["second_step_at"] is None:
@@ -406,26 +404,23 @@ def joining_ops(
         if not isinstance(days, int) or not 1 <= days <= MAX_TRIAL_DAYS:
             raise InternalRefusal("trial_length", f"Choose 1 to {MAX_TRIAL_DAYS} days.")
         password, tenant_id = _password(args), _id(args, "new_tenant_id")
-
-        def create() -> str:
-            return identity().create(
-                email=email,
-                first_name=first,
-                last_name=last,
-                tenant_id=tenant_id,
-                password=password,
-            )
-
+        asked = SignUp(name, first, last, email, address="invitation")
         try:
-            code = await free_company_code(cur, sign_up, tenant_id, email, name, "invitation")
-            owner_id = await make_company(
-                cur, tenant_id, name, code, first, last, email, days, invitation_id
+            owner_id, _ = await make_company(
+                cur, tenant_id, config().sign_up, asked, days, invitation_id
             )
         except SignUpRefusedError as exc:
             if exc.code == "email_in_use":
                 raise InternalRefusal(*_ACCOUNT_REFUSALS["identity_exists"]) from exc
             raise InternalRefusal("busy", "This is busy. Try again shortly.") from exc
-        subject = await _account(create)
+        subject = await _account(
+            identity().create,
+            email=email,
+            first_name=first,
+            last_name=last,
+            tenant_id=tenant_id,
+            password=password,
+        )
         await repo.update(cur, owner_id, {"auth_subject": subject})
         return await _answer(cur, invitation_id)
 
