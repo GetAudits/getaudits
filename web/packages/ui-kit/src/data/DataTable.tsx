@@ -99,7 +99,7 @@ export function DataTable<T>({
   rows,
   getRowId,
   page = 1,
-  size = 0,
+  size = 20,
   total = 0,
   sort = null,
   onChange,

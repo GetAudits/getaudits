@@ -19,9 +19,11 @@ import {
   type StatusTone,
 } from "@getaudits/ui-kit";
 import { ColumnChooser } from "@getaudits/ui-parts/columns";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
+import { ChoiceBar, Pick, useChoice } from "../bulk/choosing";
 import { ACTIONS } from "../features";
 import { usePagedList } from "../shared/usePagedList";
 import { ActivityDialog, VIEWER_ZONE } from "./ActivityDialog";
@@ -45,6 +47,9 @@ import {
   type UserOut,
   type UserQuery,
 } from "./usersApi";
+
+// The change window loads when someone first uses it.
+const ChangeManyDialog = lazy(() => import("../bulk/ChangeManyDialog").then((m) => ({ default: m.ChangeManyDialog })));
 
 type Editing = { mode: "invite" } | { mode: "edit"; user: UserOut } | null;
 
@@ -180,7 +185,24 @@ export function UsersPage() {
 
   const sort: SortState = { key: "user", direction: query.sort.startsWith("-") ? "desc" : "asc" };
   const activeFilters = [query.search, query.licence, query.role, query.status, query.access].filter(Boolean).length;
-  const columns = COLUMNS.filter((c) => visible.includes(c.key));
+  // Many at once is for people who are not archived (032).
+  const page = canEdit && query.status !== "archived" ? (data?.items ?? []).map((u) => u.id) : [];
+  const { search, licence, role, status, access } = query;
+  const choice = useChoice(JSON.stringify({ search, licence, role, status, access }), page);
+  const [changing, setChanging] = useState(false);
+  const pickable = page.length > 0;
+  const columns = COLUMNS.filter((c) => visible.includes(c.key)).map((c) =>
+    pickable && c.key === "user"
+      ? {
+          ...c,
+          render: (u: UserOut) => (
+            <Pick choice={choice} id={u.id} name={u.name}>
+              {c.render!(u)}
+            </Pick>
+          ),
+        }
+      : c,
+  );
 
   return (
     <>
@@ -188,11 +210,14 @@ export function UsersPage() {
         title="Users"
         description="Who can sign in, what they can do and where."
         actions={
-          canInvite ? (
-            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ mode: "invite" })}>
-              Invite someone
-            </Button>
-          ) : undefined
+          <>
+            {canEdit ? <Link to="/configuration/past-changes">Past changes</Link> : null}
+            {canInvite ? (
+              <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ mode: "invite" })}>
+                Invite someone
+              </Button>
+            ) : null}
+          </>
         }
       />
       {seats ? <SeatSummary seats={seats} /> : null}
@@ -217,6 +242,7 @@ export function UsersPage() {
           }}
           emptyState={<EmptyState title="No users found" description="Change the filters or invite someone." />}
           filters={
+            <>
             <FilterBar
               resultCount={data?.total}
               resultLabel={(n) => `${n} ${n === 1 ? "user" : "users"}`}
@@ -272,6 +298,10 @@ export function UsersPage() {
                 onChange={setVisible}
               />
             </FilterBar>
+            {pickable ? (
+              <ChoiceBar choice={choice} kind="user" page={page} total={data?.total ?? 0} onChange={() => setChanging(true)} />
+            ) : null}
+            </>
           }
           rowActions={(u) => (
             <>
@@ -315,6 +345,29 @@ export function UsersPage() {
           )}
         />
       )}
+      {changing ? (
+        <Suspense fallback={null}>
+          <ChangeManyDialog
+            kind="user"
+            count={choice.all ? (data?.total ?? 0) : choice.ids.size}
+            target={
+              choice.all
+                ? {
+                    match: {
+                      search: search || undefined,
+                      licence: licence || undefined,
+                      roleId: role || undefined,
+                      status: status && status !== "archived" ? status : undefined,
+                      access: access || undefined,
+                    },
+                  }
+                : { ids: [...choice.ids] }
+            }
+            onClose={() => setChanging(false)}
+            onSaved={refresh}
+          />
+        </Suspense>
+      ) : null}
       {editing ? (
         <UserFormDialog
           user={editing.mode === "edit" ? editing.user : undefined}

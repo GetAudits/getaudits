@@ -93,17 +93,21 @@ export function licenceSeats(client: Client, signal?: AbortSignal): Promise<Lice
   return unwrap(licenceSeatsApiPlatformLicenceSeatsGet({ client, signal }));
 }
 
-/** Active roles for one licence tier (AC-002-02: the role list follows the licence). */
-export async function rolesFor(client: Client, licence: Tier, signal?: AbortSignal): Promise<RoleOut[]> {
-  const page = await unwrap(
-    listRolesApiPlatformRolesGet({ client, signal, query: { licence, size: 100, status: 1 } }),
-  );
-  return page.items.filter((r) => r.licenceType === licence && r.name !== "Owner");
+/** Every active role, page by page: the service sends at most 100 at a time. */
+export async function activeRoles(client: Client, signal?: AbortSignal, licence?: Tier): Promise<RoleOut[]> {
+  const out: RoleOut[] = [];
+  for (let page = 1; ; page++) {
+    const got = await unwrap(
+      listRolesApiPlatformRolesGet({ client, signal, query: { licence, page, size: 100, status: 1 } }),
+    );
+    out.push(...got.items);
+    if (page >= got.totalPages) return out;
+  }
 }
 
-/** Every active role, for the Users filter. */
-export async function activeRoles(client: Client, signal?: AbortSignal): Promise<RoleOut[]> {
-  return (await unwrap(listRolesApiPlatformRolesGet({ client, signal, query: { size: 100, status: 1 } }))).items;
+/** Active roles for one licence tier (AC-002-02: the role list follows the licence). */
+export async function rolesFor(client: Client, licence: Tier, signal?: AbortSignal): Promise<RoleOut[]> {
+  return (await activeRoles(client, signal, licence)).filter((r) => r.licenceType === licence && r.name !== "Owner");
 }
 
 export function previewPolicies(client: Client, policyIds: string[], signal?: AbortSignal): Promise<PreviewOut> {

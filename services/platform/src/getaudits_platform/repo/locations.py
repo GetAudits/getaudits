@@ -56,6 +56,17 @@ async def get(cur: AsyncCursor, location_id: str, *, for_update: bool = False) -
     return await cur.fetchone()
 
 
+async def get_many(cur: AsyncCursor, ids: list[str], *, for_update: bool = False) -> list[dict]:
+    """Rows by id. Locks are taken in id order, so two changes never wait for each other."""
+    query = sql.SQL(
+        "SELECT {} FROM platform.locations WHERE id::text = ANY(%s) ORDER BY id"
+    ).format(_cols())
+    if for_update:
+        query = query + sql.SQL(" FOR UPDATE")
+    await cur.execute(query, (ids,))
+    return list(await cur.fetchall())
+
+
 async def page(
     cur: AsyncCursor,
     scope: sql.Composable,

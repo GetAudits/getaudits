@@ -153,6 +153,7 @@ export const AREAS: AreaPlan[] = [
         pages: [
           ["configuration/governance", "Governance"],
           ["configuration/sessions", "Who is signed in"],
+          ["configuration/past-changes", "Past changes"],
           ["configuration/audit-trail", "Audit trail"],
           ["analytics/configuration-health", "Configuration health"],
           ["configuration/billing", "Billing"],

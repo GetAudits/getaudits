@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-copilot",
-  "version": "1.0.35",
+  "version": "1.0.36",
   "private": true,
   "type": "module",
   "description": "Copilot remote: the Copilot page (questions answered from the person's own figures, streamed, with links to the pages they come from; conversations; attach a document; draft cards) and the AI settings page (the switch, the notice and this month's usage). Talks to the copilot service through the host API client, and opens drafts with the forms remote's UseAiDraft module.",

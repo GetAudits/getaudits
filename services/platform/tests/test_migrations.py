@@ -38,6 +38,8 @@ TABLES = {
     "help_messages",
     "staff_notes",
     "user_sessions",
+    "bulk_changes",
+    "bulk_change_items",
     "staff_log",
     "staff_members",
 }

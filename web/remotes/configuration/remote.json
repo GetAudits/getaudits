@@ -120,6 +120,14 @@
       ]
     },
     {
+      "path": "past-changes",
+      "label": "Past changes",
+      "anyAction": [
+        "location:portal:edit",
+        "user:portal:edit"
+      ]
+    },
+    {
       "path": "audit-trail",
       "label": "Audit trail",
       "anyAction": [
