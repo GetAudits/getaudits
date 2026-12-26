@@ -107,10 +107,6 @@ export function SystemPage() {
           columns={columns}
           rows={shown}
           getRowId={(s) => s.key}
-          page={1}
-          size={Math.max(shown.length, 1)}
-          total={shown.length}
-          onChange={() => undefined}
           loading={items === null}
           emptyState={<EmptyState title={items?.length ? "No notifications match" : "No system notifications"} />}
           filters={

@@ -206,11 +206,7 @@ export function ApiKeysPage() {
           columns={COLUMNS}
           rows={visible}
           getRowId={(k) => k.id}
-          page={1}
-          size={Math.max(visible.length, 1)}
-          total={visible.length}
           loading={loading}
-          onChange={() => undefined}
           emptyState={data?.items.length ? <EmptyState title="No keys match" /> : <EmptyState title="No API keys yet" description="Create a key to connect another system." />}
           filters={
             <FilterBar

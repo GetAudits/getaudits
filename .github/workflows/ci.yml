@@ -143,6 +143,10 @@ jobs:
     # Every pull request: guardrail scan and the repository tool tests (the full template
     # copy runs in the templates job, only when templates change).
     if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -163,10 +167,19 @@ jobs:
           else
             echo "No public API document on the base branch yet."
           fi
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   platform:
     needs: changes
     if: needs.changes.outputs.platform == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -210,10 +223,19 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.image == 'true'
         run: docker build -f services/platform/Dockerfile -t getaudits-platform:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   forms:
     needs: changes
     if: needs.changes.outputs.forms == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -257,10 +279,19 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.forms_image == 'true'
         run: docker build -f services/forms/Dockerfile -t getaudits-forms:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   schedules:
     needs: changes
     if: needs.changes.outputs.schedules == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -304,10 +335,19 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.schedules_image == 'true'
         run: docker build -f services/schedules/Dockerfile -t getaudits-schedules:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   audits:
     needs: changes
     if: needs.changes.outputs.audits == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -351,10 +391,19 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.audits_image == 'true'
         run: docker build -f services/audits/Dockerfile -t getaudits-audits:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   actions:
     needs: changes
     if: needs.changes.outputs.actions == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -398,10 +447,19 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.actions_image == 'true'
         run: docker build -f services/actions/Dockerfile -t getaudits-actions:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   reports:
     needs: changes
     if: needs.changes.outputs.reports == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -445,10 +503,19 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.reports_image == 'true'
         run: docker build -f services/reports/Dockerfile -t getaudits-reports:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   notifications:
     needs: changes
     if: needs.changes.outputs.notifications == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -492,10 +559,19 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.notifications_image == 'true'
         run: docker build -f services/notifications/Dockerfile -t getaudits-notifications:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   analytics:
     needs: changes
     if: needs.changes.outputs.analytics == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -539,11 +615,20 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.analytics_image == 'true'
         run: docker build -f services/analytics/Dockerfile -t getaudits-analytics:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   workflows:
     # 009 T2: the workflows service; its image build came with T6
     needs: changes
     if: needs.changes.outputs.workflows == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -587,11 +672,20 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.workflows_image == 'true'
         run: docker build -f services/workflows/Dockerfile -t getaudits-workflows:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   media:
     # 009 T8: the media service; T10 added its image, deploys and e2e
     needs: changes
     if: needs.changes.outputs.media == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -635,11 +729,20 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.media_image == 'true'
         run: docker build -f services/media/Dockerfile -t getaudits-media:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   copilot:
     # 010 T1: the copilot service; T10 added its image and deploy job, T13 its e2e
     needs: changes
     if: needs.changes.outputs.copilot == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -683,10 +786,19 @@ jobs:
       - name: Build the image
         if: needs.changes.outputs.copilot_image == 'true'
         run: docker build -f services/copilot/Dockerfile -t getaudits-copilot:ci .
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -824,10 +936,19 @@ jobs:
           name: host-dist
           path: web/host/dist
           retention-days: 7
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   infra:
     needs: changes
     if: needs.changes.outputs.infra == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -846,10 +967,19 @@ jobs:
       - run: terraform fmt -check -recursive deploy/terraform
       - run: terraform -chdir=deploy/terraform/dev init -backend=false -input=false
       - run: terraform -chdir=deploy/terraform/dev validate
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   templates:
     needs: changes
     if: needs.changes.outputs.templates == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -864,14 +994,23 @@ jobs:
           cache: pnpm
       - run: uv sync --frozen
       - run: uv run python tools/check_templates.py
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   e2e:
     # Beside the unit jobs, not after them (#571): it builds the whole stack itself, so it needs
     # only the change list. The gate still waits for every job, so a unit failure still blocks.
     needs: [changes]
     if: >-
-      always() && needs.changes.outputs.e2e == 'true' && needs.changes.outputs.tested != 'true' &&
+      needs.changes.outputs.e2e == 'true' && needs.changes.outputs.tested != 'true' &&
       needs.changes.result == 'success'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -915,12 +1054,17 @@ jobs:
       # 014 T4: screens with no approved snapshot yet, for a person to review and approve
       # (web/e2e/stack/approve-snapshots.mjs). The folder exists only when there are some.
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: visual-unapproved
           path: web/e2e/test-results/unapproved
           if-no-files-found: ignore
           retention-days: 7
+      - name: Stop the run at the first failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
 
   gate:
     # Last node for pull requests: the one result to watch, then the automatic merge (no

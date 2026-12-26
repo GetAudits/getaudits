@@ -346,7 +346,7 @@ export function insightsAnswer(refreshed: boolean, refreshesLeft: number) {
   };
 }
 
-export function fakeAnalytics(options: { home?: () => Response; brief?: () => Response; options?: Record<string, unknown>; refreshesLeft?: number } = {}) {
+export function fakeAnalytics(options: { home?: () => Response; brief?: () => Response; options?: Record<string, unknown>; refreshesLeft?: number; questions?: number } = {}) {
   const calls: Call[] = [];
   let health = healthModel(false);
   let layout = { visible: [...PANELS], hidden: [] as string[] };
@@ -366,7 +366,9 @@ export function fakeAnalytics(options: { home?: () => Response; brief?: () => Re
       layout = { visible: [...PANELS], hidden: [] };
       return json(200, { ...layout, available: PANELS });
     }
-    if (c.method === "GET" && c.path === "/api/analytics/dashboard/questions") return json(200, QUESTIONS);
+    if (c.method === "GET" && c.path === "/api/analytics/dashboard/questions") {
+      return json(200, { ...QUESTIONS, ...(options.questions ? { total: options.questions, size: Number(c.query.get("size")) } : {}) });
+    }
     if (c.method === "GET" && c.path === `/api/analytics/dashboard/questions/${hex(1)}/q1`) return json(200, QUESTION);
     if (c.method === "GET" && c.path === "/api/analytics/summary") return json(200, { ...SUMMARY, groupBy: c.query.get("groupBy") ?? "location" });
     if (c.method === "GET" && c.path === "/api/analytics/summary/csv") return new Response(SUMMARY_CSV, { status: 200, headers: { "Content-Type": "text/csv" } });

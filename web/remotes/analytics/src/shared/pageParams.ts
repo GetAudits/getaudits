@@ -62,8 +62,11 @@ export function useListParam(name: string): [string[], (values: string[]) => voi
 
 export type TableState = { page: number; size: number; sort: { key: string; direction: "asc" | "desc" } | null };
 
+/** Page sizes a table takes from the address unless it names others; offer the same ones. */
+export const TABLE_SIZES = [20, 50, 100];
+
 /** Paging and sorting of a server table, from `page`, `size`, `sort` and `order` in the address. */
-export function useTableParams(sortKeys: readonly string[], sizes: readonly number[] = [20, 50, 100]): [TableState, (next: TableState) => void] {
+export function useTableParams(sortKeys: readonly string[], sizes: readonly number[] = TABLE_SIZES): [TableState, (next: TableState) => void] {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
   const askedSize = Number.parseInt(params.get("size") ?? "", 10);

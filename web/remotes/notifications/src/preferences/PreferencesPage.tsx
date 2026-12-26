@@ -67,10 +67,6 @@ export function PreferencesPage() {
           ]}
           rows={items}
           getRowId={(i) => i.key}
-          page={1}
-          size={items.length}
-          total={items.length}
-          onChange={() => undefined}
         />
       )}
     </>

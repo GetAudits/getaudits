@@ -52,10 +52,6 @@ export function ChannelsPage() {
           columns={columns}
           rows={items ?? []}
           getRowId={(c) => c.channel}
-          page={1}
-          size={Math.max(items?.length ?? 0, 1)}
-          total={items?.length ?? 0}
-          onChange={() => undefined}
           loading={items === null}
           emptyState={<EmptyState title="No channels" />}
         />

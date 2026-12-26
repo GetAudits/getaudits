@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { HostApp } from "../src/App";
 import { FakeAuthProvider } from "../src/auth/fake";
-import { json, makeAuth, makeFetch, makeLoader, makeMe, MANIFEST } from "./fixtures";
+import { json, makeAuth, makeFetch, makeLoader, makeMe } from "./fixtures";
 
 // 009 T30: the tenant's sign-in address, mobile code sign-in, the forced password change and
 // verifying a mobile number (FR-009-35 to 37, AC-009-13). Made-up values only.
@@ -197,13 +197,7 @@ describe("password expiry and my account", () => {
   });
 
   it("hides the mobile section where the tenant does not sign in by mobile", async () => {
-    const fetchImpl = vi.fn(async (url: string | URL | Request) =>
-      String(url).endsWith("/api/platform/me")
-        ? json(meWith({}, { mobileSignIn: false }))
-        : String(url).endsWith("/remotes.json")
-          ? json(MANIFEST)
-          : json({}),
-    );
+    const fetchImpl = makeFetch({ me: meWith({}, { mobileSignIn: false }) });
     renderHost(makeAuth(), fetchImpl, "/account");
     expect(await screen.findByRole("group", { name: "Password" })).toBeTruthy();
     expect(screen.queryByRole("group", { name: "Mobile number" })).toBeNull();

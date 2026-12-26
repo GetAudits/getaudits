@@ -28,12 +28,13 @@ export type DataTableProps<T> = {
   columns: Column<T>[];
   rows: T[];
   getRowId: (row: T) => string;
-  page: number;
-  size: number;
-  total: number;
+  /** Where the rows sit in the whole list. Leave all four out when `rows` is the whole list. */
+  page?: number;
+  size?: number;
+  total?: number;
   sort?: SortState;
   /** One callback for paging and sorting; the caller runs the server query. */
-  onChange: (query: TableQuery) => void;
+  onChange?: (query: TableQuery) => void;
   /** Filter controls shown above the table, usually a FilterBar. */
   filters?: ReactNode;
   loading?: boolean;
@@ -97,9 +98,9 @@ export function DataTable<T>({
   columns,
   rows,
   getRowId,
-  page,
-  size,
-  total,
+  page = 1,
+  size = 0,
+  total = 0,
   sort = null,
   onChange,
   filters,
@@ -129,7 +130,7 @@ export function DataTable<T>({
       <div className="ga-data-table__bar">
         <div className="ga-data-table__filters">{filters}</div>
         {phone && rows.length > 0 ? (
-          <SortMenu columns={sortable} sort={sort} disabled={loading} onChange={(next) => onChange({ page: 1, size, sort: next })} />
+          <SortMenu columns={sortable} sort={sort} disabled={loading} onChange={(next) => onChange?.({ page: 1, size, sort: next })} />
         ) : null}
         {views && rows.length > 0 ? <ViewSwitch view={view} onChange={setView} /> : null}
       </div>
@@ -156,7 +157,7 @@ export function DataTable<T>({
                     <button
                       type="button"
                       className="ga-table__sort"
-                      onClick={() => onChange({ page: 1, size, sort: nextSort(sort, col.key) })}
+                      onClick={() => onChange?.({ page: 1, size, sort: nextSort(sort, col.key) })}
                     >
                       {col.header}
                       <span aria-hidden="true" className="ga-table__sort-icon">
@@ -205,15 +206,17 @@ export function DataTable<T>({
           )
         ) : null}
       </div>
-      <Pagination
-        page={page}
-        size={size}
-        total={total}
-        sizeOptions={sizeOptions}
-        disabled={loading}
-        label={`${caption} pages`}
-        onChange={(p, s) => onChange({ page: p, size: s, sort })}
-      />
+      {onChange ? (
+        <Pagination
+          page={page}
+          size={size}
+          total={total}
+          sizeOptions={sizeOptions}
+          disabled={loading}
+          label={`${caption} pages`}
+          onChange={(p, s) => onChange({ page: p, size: s, sort })}
+        />
+      ) : null}
     </div>
   );
 }
