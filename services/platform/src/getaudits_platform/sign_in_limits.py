@@ -17,7 +17,7 @@ from getaudits_shared.errors import ApiError
 
 from getaudits_platform.sign_up import SignUpConfig, address_hash
 
-Kind = Literal["password", "code", "address"]
+Kind = Literal["password", "code", "address", "reset"]
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,7 @@ class SignInLimits:
     password: int = 20  # wrong passwords and wrong codes
     code: int = 20  # codes asked for by text message
     address: int = 60  # organisation codes that do not exist
+    reset: int = 20  # password links asked for, and links that do not work (034)
     window_seconds: int = 900
 
 

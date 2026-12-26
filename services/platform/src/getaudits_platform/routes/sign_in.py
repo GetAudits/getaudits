@@ -306,7 +306,7 @@ def _identity(request: Request) -> Any:
     return identity
 
 
-def _refused(exc: IdentityError) -> ApiError:
+def refused(exc: IdentityError) -> ApiError:
     if exc.code == "identity_refused":
         return ApiError(401, "sign_in_wrong", "The email or password is wrong")
     if exc.code == "identity_blocked":
@@ -370,12 +370,12 @@ async def sign_in_with_password(
             await sign_in_limits.failed(request, "password")
         if turned_away:
             exc = IdentityError("identity_refused", "not staff")
-        raise _refused(exc) from exc
+        raise refused(exc) from exc
     if turned_away:
         await sign_in_limits.failed(request, "password")
         if isinstance(result, Tokens):
             await _revoke(request, result.refresh_token)
-        raise _refused(IdentityError("identity_refused", "not staff"))
+        raise refused(IdentityError("identity_refused", "not staff"))
     if isinstance(result, PasswordChallenge):
         return PasswordSignInResult(new_password_session=result.session)
     if isinstance(result, SecondStepChallenge):
@@ -411,7 +411,7 @@ async def answer_second_step(
             raise ApiError(
                 401, "sign_in_expired", "This sign-in has expired. Start again."
             ) from exc
-        raise _refused(exc) from exc
+        raise refused(exc) from exc
     return _signed_in(response, tokens)
 
 
@@ -436,7 +436,7 @@ async def set_new_password(request: Request, response: Response, body: NewPasswo
             raise ApiError(
                 401, "sign_in_expired", "This sign-in has expired. Start again."
             ) from exc
-        raise _refused(exc) from exc
+        raise refused(exc) from exc
     return _signed_in(response, tokens)
 
 
@@ -495,7 +495,7 @@ async def refresh_session(request: Request, response: Response) -> SessionTokens
     except IdentityError as exc:
         if exc.code in ("identity_refused", "identity_not_found"):
             raise ApiError(401, "signed_out", "Sign in to continue") from exc
-        raise _refused(exc) from exc
+        raise refused(exc) from exc
     if not await _session_usable(request, tokens.access_token):
         await _revoke(request, tokens.refresh_token)
         raise sessions.signed_out()

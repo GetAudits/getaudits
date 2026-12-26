@@ -2755,6 +2755,20 @@ export type PasswordChange = {
 };
 
 /**
+ * PasswordRule
+ */
+export type PasswordRule = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
  * PasswordSignIn
  */
 export type PasswordSignIn = {
@@ -2790,6 +2804,16 @@ export type PasswordSignInResult = {
      */
     secondStepSession?: string | null;
     tokens?: SignInTokens | null;
+};
+
+/**
+ * PasswordWasReset
+ */
+export type PasswordWasReset = {
+    /**
+     * Email
+     */
+    email: string;
 };
 
 /**
@@ -3248,6 +3272,58 @@ export type PricingOut = {
      * Plans
      */
     plans: Array<PlanOut>;
+};
+
+/**
+ * ResetLink
+ */
+export type ResetLink = {
+    /**
+     * Link
+     *
+     * The part of the address after the #.
+     */
+    link: string;
+};
+
+/**
+ * ResetLinkOut
+ */
+export type ResetLinkOut = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Passwordrules
+     */
+    passwordRules: Array<PasswordRule>;
+};
+
+/**
+ * ResetPassword
+ */
+export type ResetPassword = {
+    /**
+     * Link
+     *
+     * The part of the address after the #.
+     */
+    link: string;
+    /**
+     * Newpassword
+     */
+    newPassword: string;
+};
+
+/**
+ * ResetRequest
+ */
+export type ResetRequest = {
+    /**
+     * Email
+     */
+    email: string;
 };
 
 /**
@@ -8645,6 +8721,79 @@ export type RefreshSessionApiPlatformSignInRefreshPostResponses = {
 };
 
 export type RefreshSessionApiPlatformSignInRefreshPostResponse = RefreshSessionApiPlatformSignInRefreshPostResponses[keyof RefreshSessionApiPlatformSignInRefreshPostResponses];
+
+export type AskForResetApiPlatformSignInResetPostData = {
+    body: ResetRequest;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/reset';
+};
+
+export type AskForResetApiPlatformSignInResetPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AskForResetApiPlatformSignInResetPostError = AskForResetApiPlatformSignInResetPostErrors[keyof AskForResetApiPlatformSignInResetPostErrors];
+
+export type AskForResetApiPlatformSignInResetPostResponses = {
+    /**
+     * Successful Response
+     */
+    202: unknown;
+};
+
+export type LookAtResetApiPlatformSignInResetLookPostData = {
+    body: ResetLink;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/reset/look';
+};
+
+export type LookAtResetApiPlatformSignInResetLookPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LookAtResetApiPlatformSignInResetLookPostError = LookAtResetApiPlatformSignInResetLookPostErrors[keyof LookAtResetApiPlatformSignInResetLookPostErrors];
+
+export type LookAtResetApiPlatformSignInResetLookPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResetLinkOut;
+};
+
+export type LookAtResetApiPlatformSignInResetLookPostResponse = LookAtResetApiPlatformSignInResetLookPostResponses[keyof LookAtResetApiPlatformSignInResetLookPostResponses];
+
+export type SetResetPasswordApiPlatformSignInResetSetPostData = {
+    body: ResetPassword;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/reset/set';
+};
+
+export type SetResetPasswordApiPlatformSignInResetSetPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetResetPasswordApiPlatformSignInResetSetPostError = SetResetPasswordApiPlatformSignInResetSetPostErrors[keyof SetResetPasswordApiPlatformSignInResetSetPostErrors];
+
+export type SetResetPasswordApiPlatformSignInResetSetPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PasswordWasReset;
+};
+
+export type SetResetPasswordApiPlatformSignInResetSetPostResponse = SetResetPasswordApiPlatformSignInResetSetPostResponses[keyof SetResetPasswordApiPlatformSignInResetSetPostResponses];
 
 export type SignInMethodsApiPlatformSignInTenantCodeGetData = {
     body?: never;

@@ -65,6 +65,7 @@ TABLE_CASES: dict[str, Case] = {
     "staff_notes": Case(key=("id",)),
     "user_sessions": Case(key=("id",)),  # 031 T1
     "bulk_changes": Case(key=("id",)),  # 032 T1
+    "password_resets": Case(key=("id",)),  # 034 T1
     "bulk_change_items": Case(key=("change_id", "entity_id")),  # 032 T1
 }
 
@@ -216,6 +217,13 @@ def _rows_for(tenant_id: str, refs: dict[str, str]) -> dict[str, dict[str, Any]]
             "origin_jti": new_id(),
             "device": "Chrome on Windows",
         },
+        "password_resets": {
+            "id": new_id(),
+            "tenant_id": tenant_id,
+            "user_id": refs.get("user", ""),
+            "secret_hash": new_id() * 2,
+            "ends_at": "2030-01-01T00:00:00Z",
+        },
         "bulk_changes": {
             "id": new_id(),
             "tenant_id": tenant_id,
@@ -361,6 +369,7 @@ def _make_fixture_rows(db, tenant_id: str) -> dict[str, dict[str, Any]]:
                 "staff_log",
                 "staff_notes",
                 "user_sessions",
+                "password_resets",
                 "bulk_changes",
             ],
             ["tenant_plans", "help_messages", "bulk_change_items"],

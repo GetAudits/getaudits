@@ -19,6 +19,12 @@ const TenantLoginPage = lazy(() =>
 const SignUpPage = lazy(() =>
   import("./shell/SignUpPage").then((m) => ({ default: m.SignUpPage })),
 );
+const ForgotPasswordPage = lazy(() =>
+  import("./shell/passwordReset").then((m) => ({ default: m.ForgotPasswordPage })),
+);
+const ResetPasswordPage = lazy(() =>
+  import("./shell/passwordReset").then((m) => ({ default: m.ResetPasswordPage })),
+);
 const AccountPage = lazy(() => import("./shell/account").then((m) => ({ default: m.AccountPage })));
 const AreasPage = lazy(() => import("./shell/AreasPage"));
 // Lazy since 009 T30, to keep the first load in budget: only outside assignees open it.
@@ -52,6 +58,23 @@ export function HostRoutes() {
         element={
           <Suspense fallback={wait}>
             <SignUpPage />
+          </Suspense>
+        }
+      />
+      {/* Public: a new password for someone who forgot theirs, and the page behind the link (034). */}
+      <Route
+        path="/forgot-password"
+        element={
+          <Suspense fallback={wait}>
+            <ForgotPasswordPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/reset-password"
+        element={
+          <Suspense fallback={wait}>
+            <ResetPasswordPage />
           </Suspense>
         }
       />

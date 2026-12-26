@@ -4721,6 +4721,24 @@
         "title": "PasswordChange",
         "type": "object"
       },
+      "PasswordRule": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "title": "PasswordRule",
+        "type": "object"
+      },
       "PasswordSignIn": {
         "properties": {
           "email": {
@@ -4787,6 +4805,19 @@
           }
         },
         "title": "PasswordSignInResult",
+        "type": "object"
+      },
+      "PasswordWasReset": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "PasswordWasReset",
         "type": "object"
       },
       "PeopleTreeOut": {
@@ -5514,6 +5545,82 @@
           "plans"
         ],
         "title": "PricingOut",
+        "type": "object"
+      },
+      "ResetLink": {
+        "properties": {
+          "link": {
+            "description": "The part of the address after the #.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "link"
+        ],
+        "title": "ResetLink",
+        "type": "object"
+      },
+      "ResetLinkOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "passwordRules": {
+            "items": {
+              "$ref": "#/components/schemas/PasswordRule"
+            },
+            "title": "Passwordrules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "email",
+          "passwordRules"
+        ],
+        "title": "ResetLinkOut",
+        "type": "object"
+      },
+      "ResetPassword": {
+        "properties": {
+          "link": {
+            "description": "The part of the address after the #.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Link",
+            "type": "string"
+          },
+          "newPassword": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Newpassword",
+            "type": "string"
+          }
+        },
+        "required": [
+          "link",
+          "newPassword"
+        ],
+        "title": "ResetPassword",
+        "type": "object"
+      },
+      "ResetRequest": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "ResetRequest",
         "type": "object"
       },
       "ResponsibleAtLocation": {
@@ -15046,6 +15153,122 @@
           }
         },
         "summary": "New tokens for the session in the cookie, so a page refresh stays signed in",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/reset": {
+      "post": {
+        "operationId": "ask_for_reset_api_platform_sign_in_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask for a link to choose a new password (FR-034-02); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/reset/look": {
+      "post": {
+        "operationId": "look_at_reset_api_platform_sign_in_reset_look_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Which address a password link is for (FR-034-04); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/reset/set": {
+      "post": {
+        "operationId": "set_reset_password_api_platform_sign_in_reset_set_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPassword"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordWasReset"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose a new password with a link (FR-034-05, 06); no token needed",
         "tags": [
           "sign-in"
         ]
