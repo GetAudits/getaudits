@@ -227,7 +227,7 @@ export function ResetPasswordPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <Button aria-pressed={shown} aria-label="Show password" onClick={() => setShown((s) => !s)}>
+          <Button aria-label={shown ? "Hide password" : "Show password"} onClick={() => setShown((s) => !s)}>
             {shown ? "Hide" : "Show"}
           </Button>
         </div>

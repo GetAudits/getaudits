@@ -118,7 +118,6 @@ async def check(
         return None
     found = await _find(cur, claims.origin_jti)
     if found is None:
-        await _refuse_older_than_reset(cur, user_id, headers)
         # Two first requests can arrive together; one adds the session and both find it.
         await cur.execute(
             "INSERT INTO platform.user_sessions"
@@ -133,6 +132,9 @@ async def check(
                 _country(headers),
             ),
         )
+        # After the insert, which waits for a password reset holding the person's row, as the reset
+        # waits for this. So one of the two always sees the other; a refusal undoes the insert.
+        await _refuse_older_than_reset(cur, user_id, headers)
         found = await _find(cur, claims.origin_jti)
     if found is None or found["user_id"] != user_id or not found["active"]:
         raise signed_out()

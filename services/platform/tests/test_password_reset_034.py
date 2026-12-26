@@ -2,6 +2,7 @@
 
 import logging
 import re
+import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -213,6 +214,32 @@ def test_every_earlier_sign_in_ends(api, mail, person):
         refused = api.client.get(me, headers=before)
         assert (refused.status_code, refused.json()["error"]["code"]) == (401, "signed_out")
     assert api.client.get(me, headers=headers(0)).status_code == 200
+
+
+def test_a_first_request_waits_for_a_reset_under_way(api, mail, person, monkeypatch):
+    """A sign-in's first request while its person's password is being set ends signed out."""
+    token = api.issuer.mint(
+        person.sub, person.tenant, origin_jti=str(uuid.uuid4()), auth_time=int(time.time()) - 600
+    )
+    asked, answers = threading.Event(), []
+
+    def first_request():
+        asked.set()
+        answers.append(api.client.get(f"{API}/me", headers={"Authorization": f"Bearer {token}"}))
+
+    link, waiting = new_link(api, mail, person), threading.Thread(target=first_request)
+    really = api.identity.set_password
+
+    def slow(**given):
+        waiting.start()
+        asked.wait(5)
+        time.sleep(0.5)  # the request reaches the row this reset holds
+        really(**given)
+
+    monkeypatch.setattr(api.identity, "set_password", slow)
+    assert set_password(api, link).status_code == 200
+    waiting.join(10)
+    assert answers[0].status_code == 401
 
 
 def test_the_second_step_is_still_asked_for(api, mail, person):
