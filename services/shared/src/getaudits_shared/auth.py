@@ -17,6 +17,8 @@ class Claims(BaseModel):
     tenant_id: str
     token_use: str
     exp: int
+    # The same in every token of one sign-in (031); empty when the issuer sends none.
+    origin_jti: str = ""
 
 
 def _unauthorized(code: str, message: str) -> ApiError:
@@ -79,6 +81,7 @@ class TokenVerifier:
             tenant_id=tenant_id,
             token_use="access",  # noqa: S106  (a claim value, not a credential)
             exp=int(payload["exp"]),
+            origin_jti=str(payload.get("origin_jti") or ""),
         )
 
 

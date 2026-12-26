@@ -503,7 +503,7 @@ dev = [
 
 [[package]]
 name = "getaudits-actions"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/actions" }
 dependencies = [
     { name = "alembic" },
@@ -538,7 +538,7 @@ dev = [
 
 [[package]]
 name = "getaudits-analytics"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/analytics" }
 dependencies = [
     { name = "alembic" },
@@ -571,7 +571,7 @@ dev = [
 
 [[package]]
 name = "getaudits-audits"
-version = "0.1.9"
+version = "0.1.10"
 source = { editable = "services/audits" }
 dependencies = [
     { name = "alembic" },
@@ -606,7 +606,7 @@ dev = [
 
 [[package]]
 name = "getaudits-copilot"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "services/copilot" }
 dependencies = [
     { name = "alembic" },
@@ -641,7 +641,7 @@ dev = [
 
 [[package]]
 name = "getaudits-forms"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/forms" }
 dependencies = [
     { name = "alembic" },
@@ -674,7 +674,7 @@ dev = [
 
 [[package]]
 name = "getaudits-media"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "services/media" }
 dependencies = [
     { name = "alembic" },
@@ -709,7 +709,7 @@ dev = [
 
 [[package]]
 name = "getaudits-notifications"
-version = "0.1.7"
+version = "0.1.8"
 source = { editable = "services/notifications" }
 dependencies = [
     { name = "alembic" },
@@ -742,7 +742,7 @@ dev = [
 
 [[package]]
 name = "getaudits-platform"
-version = "0.1.10"
+version = "0.1.11"
 source = { editable = "services/platform" }
 dependencies = [
     { name = "alembic" },
@@ -777,7 +777,7 @@ dev = [
 
 [[package]]
 name = "getaudits-reports"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "services/reports" }
 dependencies = [
     { name = "alembic" },
@@ -812,7 +812,7 @@ dev = [
 
 [[package]]
 name = "getaudits-schedules"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/schedules" }
 dependencies = [
     { name = "alembic" },
@@ -884,7 +884,7 @@ dev = [
 
 [[package]]
 name = "getaudits-workflows"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "services/workflows" }
 dependencies = [
     { name = "alembic" },

@@ -78,6 +78,8 @@ describe("Governance sign-in section", () => {
     const idle = screen.getByRole("combobox", { name: /Sign out after no activity/ });
     expect((idle as HTMLSelectElement).value).toBe("15");
     await user.selectOptions(idle, "30");
+    await user.selectOptions(screen.getByRole("combobox", { name: /Sign in again at least every/ }), "12");
+    await user.selectOptions(screen.getByRole("combobox", { name: /Who needs a second step/ }), "admins");
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole("button", { name: "Save sign-in settings" }));
     await screen.findByText("Sign-in settings saved.");
@@ -87,6 +89,8 @@ describe("Governance sign-in section", () => {
       mobileSignIn: true,
       passwordExpiryDays: 90,
       sessionIdleMinutes: 30,
+      sessionMaxHours: 12,
+      secondStepRule: "admins",
     });
   });
 

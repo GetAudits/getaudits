@@ -107,6 +107,30 @@ async def reset_governance(
         return await _save(request, ctx, dict(DEFAULTS), "reset")
 
 
+async def _check_second_step(ctx: Any, before: dict[str, Any], values: dict[str, Any]) -> None:
+    """FR-031-10, and no choice that would leave people unable to sign in."""
+    rule = values["second_step_rule"]
+    if rule not in ("nobody", before["second_step_rule"]) and ctx.user["second_step_at"] is None:
+        raise ApiError(
+            409, "second_step_first", "Your own second step must be on before you ask others"
+        )
+    if values["password_sign_in"]:
+        return
+    if rule != "nobody":
+        raise ApiError(
+            409, "second_step_needs_password", "A second step needs email and password sign-in on"
+        )
+    await ctx.cur.execute(
+        "SELECT 1 FROM platform.users WHERE second_step_at IS NOT NULL AND status = 1 LIMIT 1"
+    )
+    if before["password_sign_in"] and await ctx.cur.fetchone() is not None:
+        raise ApiError(
+            409,
+            "second_step_in_use",
+            "Some people sign in with a password and a second step. Keep email and password on",
+        )
+
+
 @router.put(
     "/governance/sign-in",
     response_model=GovernanceOut,
@@ -126,17 +150,23 @@ async def put_sign_in(
             )
         before = await read_governance(ctx.cur)
         values = body.model_dump()
-        if values["session_idle_minutes"] is None:
-            values["session_idle_minutes"] = before["session_idle_minutes"]
+        for key in ("session_idle_minutes", "session_max_hours", "second_step_rule"):
+            if values[key] is None:
+                values[key] = before[key]
+        await _check_second_step(ctx, before, values)
         await ctx.cur.execute(
             "INSERT INTO platform.governance_settings (tenant_id, password_sign_in,"
-            " mobile_sign_in, password_expiry_days, session_idle_minutes, updated_at, updated_by)"
+            " mobile_sign_in, password_expiry_days, session_idle_minutes, session_max_hours,"
+            " second_step_rule, updated_at, updated_by)"
             " VALUES (%(tenant)s, %(password_sign_in)s, %(mobile_sign_in)s,"
-            " %(password_expiry_days)s, %(session_idle_minutes)s, now(), %(user)s)"
+            " %(password_expiry_days)s, %(session_idle_minutes)s, %(session_max_hours)s,"
+            " %(second_step_rule)s, now(), %(user)s)"
             " ON CONFLICT (tenant_id) DO UPDATE SET password_sign_in = excluded.password_sign_in,"
             " mobile_sign_in = excluded.mobile_sign_in,"
             " password_expiry_days = excluded.password_expiry_days,"
             " session_idle_minutes = excluded.session_idle_minutes,"
+            " session_max_hours = excluded.session_max_hours,"
+            " second_step_rule = excluded.second_step_rule,"
             " updated_at = excluded.updated_at, updated_by = excluded.updated_by",
             {**values, "tenant": ctx.tenant_id, "user": ctx.user["id"]},
         )

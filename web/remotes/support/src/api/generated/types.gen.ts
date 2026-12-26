@@ -1283,9 +1283,17 @@ export type GovernanceOut = {
      */
     passwordSignIn?: boolean;
     /**
+     * Secondsteprule
+     */
+    secondStepRule?: 'nobody' | 'admins' | 'everyone';
+    /**
      * Sessionidleminutes
      */
     sessionIdleMinutes?: number;
+    /**
+     * Sessionmaxhours
+     */
+    sessionMaxHours?: number;
     /**
      * Smsavailable
      */
@@ -1981,6 +1989,14 @@ export type MeUser = {
      */
     roleNames: Array<string>;
     /**
+     * Secondstepon
+     */
+    secondStepOn?: boolean;
+    /**
+     * Secondsteprequired
+     */
+    secondStepRequired?: boolean;
+    /**
      * Tags
      */
     tags: Array<string>;
@@ -2459,6 +2475,32 @@ export type PageRoleOut = {
 };
 
 /**
+ * Page[SessionOut]
+ */
+export type PageSessionOut = {
+    /**
+     * Items
+     */
+    items: Array<SessionOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
  * Page[UserOut]
  */
 export type PageUserOut = {
@@ -2515,14 +2557,18 @@ export type PasswordSignIn = {
 /**
  * PasswordSignInResult
  *
- * Either the tokens, or a session to set a new password with (an invited person's first
- * sign-in).
+ * The tokens, a session to set a new password with (an invited person's first sign-in), or a
+ * session to answer with the authenticator code (031).
  */
 export type PasswordSignInResult = {
     /**
      * Newpasswordsession
      */
     newPasswordSession?: string | null;
+    /**
+     * Secondstepsession
+     */
+    secondStepSession?: string | null;
     tokens?: SignInTokens | null;
 };
 
@@ -3154,6 +3200,118 @@ export type SeatsOut = {
 };
 
 /**
+ * SecondStepAnswer
+ */
+export type SecondStepAnswer = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Session
+     */
+    session: string;
+};
+
+/**
+ * SecondStepCode
+ */
+export type SecondStepCode = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * SecondStepKey
+ *
+ * Shown once, while setting up: never stored or logged by GetAudits.
+ */
+export type SecondStepKey = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Uri
+     */
+    uri: string;
+};
+
+/**
+ * SecondStepOff
+ */
+export type SecondStepOff = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Password
+     */
+    password: string;
+};
+
+/**
+ * SessionOut
+ */
+export type SessionOut = {
+    /**
+     * Canend
+     */
+    canEnd: boolean;
+    /**
+     * Country
+     */
+    country: string | null;
+    /**
+     * Current
+     */
+    current: boolean;
+    /**
+     * Device
+     */
+    device: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Isowner
+     */
+    isOwner: boolean;
+    /**
+     * Lastseenat
+     */
+    lastSeenAt: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Startedat
+     */
+    startedAt: string;
+    /**
+     * Status
+     */
+    status: 'active' | 'ended';
+    /**
+     * Userid
+     */
+    userId: string;
+};
+
+/**
  * SessionTokens
  *
  * A renewed session's tokens. The refresh token stays in its cookie.
@@ -3171,6 +3329,16 @@ export type SessionTokens = {
      * Idtoken
      */
     idToken: string;
+};
+
+/**
+ * SessionsEnded
+ */
+export type SessionsEnded = {
+    /**
+     * Ended
+     */
+    ended: number;
 };
 
 /**
@@ -3260,9 +3428,17 @@ export type SignInIn = {
      */
     passwordSignIn: boolean;
     /**
+     * Secondsteprule
+     */
+    secondStepRule?: 'nobody' | 'admins' | 'everyone' | null;
+    /**
      * Sessionidleminutes
      */
     sessionIdleMinutes?: 5 | 15 | 30 | 60 | 240 | 480 | null;
+    /**
+     * Sessionmaxhours
+     */
+    sessionMaxHours?: 0 | 12 | 24 | 168 | null;
 };
 
 /**
@@ -4431,6 +4607,10 @@ export type UserOut = {
      * Rolename
      */
     roleName: string | null;
+    /**
+     * Secondstepon
+     */
+    secondStepOn?: boolean;
     /**
      * Status
      *
@@ -7006,6 +7186,136 @@ export type ChangePasswordApiPlatformMePasswordPostResponses = {
 
 export type ChangePasswordApiPlatformMePasswordPostResponse = ChangePasswordApiPlatformMePasswordPostResponses[keyof ChangePasswordApiPlatformMePasswordPostResponses];
 
+export type BeginApiPlatformMeSecondStepBeginPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/second-step/begin';
+};
+
+export type BeginApiPlatformMeSecondStepBeginPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SecondStepKey;
+};
+
+export type BeginApiPlatformMeSecondStepBeginPostResponse = BeginApiPlatformMeSecondStepBeginPostResponses[keyof BeginApiPlatformMeSecondStepBeginPostResponses];
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostData = {
+    body: SecondStepCode;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/second-step/confirm';
+};
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostError = ConfirmApiPlatformMeSecondStepConfirmPostErrors[keyof ConfirmApiPlatformMeSecondStepConfirmPostErrors];
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ConfirmApiPlatformMeSecondStepConfirmPostResponse = ConfirmApiPlatformMeSecondStepConfirmPostResponses[keyof ConfirmApiPlatformMeSecondStepConfirmPostResponses];
+
+export type TurnOffApiPlatformMeSecondStepOffPostData = {
+    body: SecondStepOff;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/second-step/off';
+};
+
+export type TurnOffApiPlatformMeSecondStepOffPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TurnOffApiPlatformMeSecondStepOffPostError = TurnOffApiPlatformMeSecondStepOffPostErrors[keyof TurnOffApiPlatformMeSecondStepOffPostErrors];
+
+export type TurnOffApiPlatformMeSecondStepOffPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type TurnOffApiPlatformMeSecondStepOffPostResponse = TurnOffApiPlatformMeSecondStepOffPostResponses[keyof TurnOffApiPlatformMeSecondStepOffPostResponses];
+
+export type MySessionsApiPlatformMeSessionsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/sessions';
+};
+
+export type MySessionsApiPlatformMeSessionsGetResponses = {
+    /**
+     * Response My Sessions Api Platform Me Sessions Get
+     *
+     * Successful Response
+     */
+    200: Array<SessionOut>;
+};
+
+export type MySessionsApiPlatformMeSessionsGetResponse = MySessionsApiPlatformMeSessionsGetResponses[keyof MySessionsApiPlatformMeSessionsGetResponses];
+
+export type EndMyOthersApiPlatformMeSessionsEndOthersPostData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/me/sessions/end-others';
+};
+
+export type EndMyOthersApiPlatformMeSessionsEndOthersPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionsEnded;
+};
+
+export type EndMyOthersApiPlatformMeSessionsEndOthersPostResponse = EndMyOthersApiPlatformMeSessionsEndOthersPostResponses[keyof EndMyOthersApiPlatformMeSessionsEndOthersPostResponses];
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostData = {
+    body?: never;
+    path: {
+        /**
+         * Session Id
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/api/platform/me/sessions/{session_id}/end';
+};
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostError = EndMySessionApiPlatformMeSessionsSessionIdEndPostErrors[keyof EndMySessionApiPlatformMeSessionsSessionIdEndPostErrors];
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionsEnded;
+};
+
+export type EndMySessionApiPlatformMeSessionsSessionIdEndPostResponse = EndMySessionApiPlatformMeSessionsSessionIdEndPostResponses[keyof EndMySessionApiPlatformMeSessionsSessionIdEndPostResponses];
+
 export type NotificationPicksApiPlatformNotificationPicksGetData = {
     body?: never;
     path?: never;
@@ -7575,6 +7885,78 @@ export type SchedulePicksApiPlatformSchedulePicksGetResponses = {
 
 export type SchedulePicksApiPlatformSchedulePicksGetResponse = SchedulePicksApiPlatformSchedulePicksGetResponses[keyof SchedulePicksApiPlatformSchedulePicksGetResponses];
 
+export type ListSessionsApiPlatformSessionsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'active' | 'ended' | 'all';
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/sessions';
+};
+
+export type ListSessionsApiPlatformSessionsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListSessionsApiPlatformSessionsGetError = ListSessionsApiPlatformSessionsGetErrors[keyof ListSessionsApiPlatformSessionsGetErrors];
+
+export type ListSessionsApiPlatformSessionsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageSessionOut;
+};
+
+export type ListSessionsApiPlatformSessionsGetResponse = ListSessionsApiPlatformSessionsGetResponses[keyof ListSessionsApiPlatformSessionsGetResponses];
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostData = {
+    body?: never;
+    path: {
+        /**
+         * Session Id
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/api/platform/sessions/{session_id}/end';
+};
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostError = EndSessionApiPlatformSessionsSessionIdEndPostErrors[keyof EndSessionApiPlatformSessionsSessionIdEndPostErrors];
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionsEnded;
+};
+
+export type EndSessionApiPlatformSessionsSessionIdEndPostResponse = EndSessionApiPlatformSessionsSessionIdEndPostResponses[keyof EndSessionApiPlatformSessionsSessionIdEndPostResponses];
+
 export type SendSignInCodeApiPlatformSignInCodePostData = {
     body: CodeRequest;
     path?: never;
@@ -7663,6 +8045,31 @@ export type SignInWithPasswordApiPlatformSignInPasswordPostResponses = {
 };
 
 export type SignInWithPasswordApiPlatformSignInPasswordPostResponse = SignInWithPasswordApiPlatformSignInPasswordPostResponses[keyof SignInWithPasswordApiPlatformSignInPasswordPostResponses];
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostData = {
+    body: SecondStepAnswer;
+    path?: never;
+    query?: never;
+    url: '/api/platform/sign-in/password/code';
+};
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostError = AnswerSecondStepApiPlatformSignInPasswordCodePostErrors[keyof AnswerSecondStepApiPlatformSignInPasswordCodePostErrors];
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignInTokens;
+};
+
+export type AnswerSecondStepApiPlatformSignInPasswordCodePostResponse = AnswerSecondStepApiPlatformSignInPasswordCodePostResponses[keyof AnswerSecondStepApiPlatformSignInPasswordCodePostResponses];
 
 export type SetNewPasswordApiPlatformSignInPasswordNewPostData = {
     body: NewPassword;
@@ -9150,6 +9557,66 @@ export type RestoreUserApiPlatformUsersUserIdRestorePostResponses = {
 };
 
 export type RestoreUserApiPlatformUsersUserIdRestorePostResponse = RestoreUserApiPlatformUsersUserIdRestorePostResponses[keyof RestoreUserApiPlatformUsersUserIdRestorePostResponses];
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostData = {
+    body?: never;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}/second-step/reset';
+};
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostError = ResetApiPlatformUsersUserIdSecondStepResetPostErrors[keyof ResetApiPlatformUsersUserIdSecondStepResetPostErrors];
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ResetApiPlatformUsersUserIdSecondStepResetPostResponse = ResetApiPlatformUsersUserIdSecondStepResetPostResponses[keyof ResetApiPlatformUsersUserIdSecondStepResetPostResponses];
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostData = {
+    body?: never;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/platform/users/{user_id}/sessions/end';
+};
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostError = EndUserSessionsApiPlatformUsersUserIdSessionsEndPostErrors[keyof EndUserSessionsApiPlatformUsersUserIdSessionsEndPostErrors];
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionsEnded;
+};
+
+export type EndUserSessionsApiPlatformUsersUserIdSessionsEndPostResponse = EndUserSessionsApiPlatformUsersUserIdSessionsEndPostResponses[keyof EndUserSessionsApiPlatformUsersUserIdSessionsEndPostResponses];
 
 export type WorkflowPicksApiPlatformWorkflowPicksGetData = {
     body?: never;

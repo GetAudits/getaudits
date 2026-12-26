@@ -8,6 +8,7 @@ from getaudits_shared.ai import ai_on
 from getaudits_shared.auth import Claims, current_claims
 from getaudits_shared.entitlement import visible_company_ids
 
+from getaudits_platform import second_step
 from getaudits_platform.billing import TRIAL, read_only, read_plan, renewal_notice
 from getaudits_platform.context import request_context
 from getaudits_platform.entitlements import active_companies, load_roles
@@ -33,7 +34,7 @@ COPILOT = "feat:copilot"
 async def get_me(
     request: Request, claims: Annotated[Claims, Depends(current_claims)]
 ) -> MeResponse:
-    async with request_context(request, claims) as ctx:
+    async with request_context(request, claims, before_second_step=True) as ctx:
         # "Last active" (FR-002-15, plan A6): written at most every five minutes.
         await ctx.cur.execute(
             "UPDATE platform.users SET last_active_at = now() WHERE id = %s"
@@ -85,6 +86,8 @@ async def get_me(
             hierarchy_node_id=user["hierarchy_node_id"],
             is_owner=bool(user["is_owner"]),
             mobile_verified=user["mobile_verified_at"] is not None,
+            second_step_on=user["second_step_at"] is not None,
+            second_step_required=second_step.covers(user["second_step_rule"], user),
             must_change_password=password_expired(governance, user["password_changed_at"], now),
         ),
         tenant=MeTenant(id=tenant["id"], name=tenant["name"], code=tenant["code"]),

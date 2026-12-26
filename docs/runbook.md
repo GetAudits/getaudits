@@ -168,6 +168,19 @@ CloudFront sends each API a secret header, and the APIs refuse calls without it.
 
 The Staff pages show only to people of one organisation, GetAudits' own. Put its code in the git-ignored `local.auto.tfvars` as `staff_tenant = "<code>"` and apply. Its Owner is then the first product owner and adds the others under Staff, Team. Empty the value and apply to switch the pages off.
 
+### A lost phone and the second step (feature 031)
+
+A person with a second step who loses their phone asks an administrator: Setup, Users, Reset second step. Only an Owner can reset an Owner. Advise every organisation to have a second person who can help.
+
+When an organisation's only Owner loses their phone, nobody inside it can reset them. GetAudits support does it:
+
+1. Check who is asking, away from the request itself: call the telephone number already on the account, and have a second member of staff confirm it. An email alone is not enough, because the request may come from someone who has taken over the mailbox. Write down who checked and how.
+2. Prove the AWS account (`aws sts get-caller-identity`), then turn the step off: `aws cognito-idp admin-set-user-mfa-preference --user-pool-id <pool> --username <email> --software-token-mfa-settings Enabled=false,PreferredMfa=false`. Then remove the lost phone's key: `aws cognito-idp admin-delete-software-token --user-pool-id <pool> --username <email>`; an answer that nothing was found is fine. AWS CLI 2.32.2 does not have this command yet, so update the CLI if it is refused. The old key is not asked for once the step is off, and setting up again replaces it.
+3. Invoke `getaudits-<stage>-platform-migrate` with `{"action": "reset-second-step", "tenant": "<code>", "email": "<email>", "by": "<who checked>"}` (`aws lambda invoke`, as in section 4) and confirm the answer says `ok`. It clears GetAudits' own record, ends the Owner's sessions and writes the activity log.
+4. Ask the Owner to sign in and set the second step up again in My account.
+
+On a new stage, first apply the Terraform that turns the pool's second step to optional; until then Set up answers that it is not available.
+
 ## 5. Rolling back
 
 - Run the **Rollback** workflow (Actions, Rollback, Run workflow): pick the target (`<module>-service` or `<module>-remote`) and the version to return to, for example `0.1.0`, or leave the version empty for the one before the current. `python3 tools/module_versions.py` lists each module's version and whether it is published; the tags (`forms-service/v0.1.0`) show which commit each version came from. The workflow runs `cd/rollback-version.sh`, then `cd/smoke.sh`.

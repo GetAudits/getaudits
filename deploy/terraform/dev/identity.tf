@@ -80,6 +80,11 @@ resource "aws_cognito_user_pool" "main" {
     }
   }
 
+  # 031: a second step is each person's choice, or their organisation's rule, which the platform
+  # enforces. Codes come from an authenticator app only.
+  mfa_configuration = "OPTIONAL"
+  software_token_mfa_configuration { enabled = true }
+
   password_policy {
     minimum_length                   = 8
     require_lowercase                = true

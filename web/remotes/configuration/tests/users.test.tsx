@@ -193,3 +193,24 @@ describe("Edit, archive and activity", () => {
     expect(await within(dialog).findByText("invite")).toBeTruthy();
   });
 });
+
+describe("a lost phone (031 T4; FR-031-13)", () => {
+  it("resets a person's second step after a warning, and never offers it for an Owner to others", async () => {
+    const { platform, user } = setup({
+      users: [makeUser(1, { secondStepOn: true }), makeUser(2, { secondStepOn: true, isOwner: true }), makeUser(3)],
+    });
+    await screen.findByText("Person 01");
+    await user.click(await screen.findByRole("button", { name: "Actions for Person 01" }));
+    await user.click(await screen.findByRole("button", { name: "Reset second step of Person 01" }));
+    const dialog = await screen.findByRole("dialog", { name: "Reset the second step?" });
+    expect(within(dialog).getByText(/make sure it is really Person 01/)).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Reset and sign them out" }));
+    expect(await screen.findByText("Second step reset")).toBeTruthy();
+    expect(platform.calls.some((c) => c.method === "POST" && c.path.endsWith("/second-step/reset"))).toBe(true);
+    for (const name of ["Person 02", "Person 03"]) {
+      await user.click(screen.getByRole("button", { name: `Actions for ${name}` }));
+      expect(await screen.findByRole("button", { name: `Edit ${name}` })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: `Reset second step of ${name}` })).toBeNull();
+    }
+  });
+});

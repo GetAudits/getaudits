@@ -76,6 +76,7 @@ export const ABOUT: Record<string, string> = {
   "notifications/broadcasts": "A message to everyone",
   "notifications/deliveries": "Sent and failed",
   "configuration/governance": "Sign-in, dates and privacy",
+  "configuration/sessions": "End a lost phone's session",
   "configuration/audit-trail": "Every change",
   "analytics/configuration-health": "Gaps to fix",
   "configuration/billing": "Plan and invoices",

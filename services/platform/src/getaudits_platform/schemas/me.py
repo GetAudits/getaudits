@@ -27,6 +27,9 @@ class MeUser(ApiModel):
     # before anything else.
     mobile_verified: bool = False
     must_change_password: bool = False
+    # 031: with a required second step off, nothing but setting it up is answered.
+    second_step_on: bool = False
+    second_step_required: bool = False
 
 
 class MeTenant(ApiModel):
