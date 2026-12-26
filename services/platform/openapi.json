@@ -2260,9 +2260,24 @@
             "title": "Passwordsignin",
             "type": "boolean"
           },
+          "secondStepRule": {
+            "default": "nobody",
+            "enum": [
+              "nobody",
+              "admins",
+              "everyone"
+            ],
+            "title": "Secondsteprule",
+            "type": "string"
+          },
           "sessionIdleMinutes": {
             "default": 15,
             "title": "Sessionidleminutes",
+            "type": "integer"
+          },
+          "sessionMaxHours": {
+            "default": 0,
+            "title": "Sessionmaxhours",
             "type": "integer"
           },
           "smsAvailable": {
@@ -3489,6 +3504,16 @@
             "title": "Rolenames",
             "type": "array"
           },
+          "secondStepOn": {
+            "default": false,
+            "title": "Secondstepon",
+            "type": "boolean"
+          },
+          "secondStepRequired": {
+            "default": false,
+            "title": "Secondsteprequired",
+            "type": "boolean"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -4191,6 +4216,42 @@
         "title": "Page[RoleOut]",
         "type": "object"
       },
+      "Page_SessionOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SessionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totalPages",
+          "page",
+          "size"
+        ],
+        "title": "Page[SessionOut]",
+        "type": "object"
+      },
       "Page_UserOut_": {
         "properties": {
           "items": {
@@ -4273,7 +4334,7 @@
         "type": "object"
       },
       "PasswordSignInResult": {
-        "description": "Either the tokens, or a session to set a new password with (an invited person's first\nsign-in).",
+        "description": "The tokens, a session to set a new password with (an invited person's first sign-in), or a\nsession to answer with the authenticator code (031).",
         "properties": {
           "newPasswordSession": {
             "anyOf": [
@@ -4285,6 +4346,17 @@
               }
             ],
             "title": "Newpasswordsession"
+          },
+          "secondStepSession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondstepsession"
           },
           "tokens": {
             "anyOf": [
@@ -5284,6 +5356,170 @@
         "title": "SeatsOut",
         "type": "object"
       },
+      "SecondStepAnswer": {
+        "properties": {
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "session": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Session",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "session",
+          "code"
+        ],
+        "title": "SecondStepAnswer",
+        "type": "object"
+      },
+      "SecondStepCode": {
+        "properties": {
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SecondStepCode",
+        "type": "object"
+      },
+      "SecondStepKey": {
+        "description": "Shown once, while setting up: never stored or logged by GetAudits.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "uri"
+        ],
+        "title": "SecondStepKey",
+        "type": "object"
+      },
+      "SecondStepOff": {
+        "properties": {
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "password"
+        ],
+        "title": "SecondStepOff",
+        "type": "object"
+      },
+      "SessionOut": {
+        "properties": {
+          "canEnd": {
+            "title": "Canend",
+            "type": "boolean"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "device": {
+            "title": "Device",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isOwner": {
+            "title": "Isowner",
+            "type": "boolean"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "title": "Lastseenat",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "email",
+          "isOwner",
+          "device",
+          "country",
+          "startedAt",
+          "lastSeenAt",
+          "status",
+          "current",
+          "canEnd"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
       "SessionTokens": {
         "description": "A renewed session's tokens. The refresh token stays in its cookie.",
         "properties": {
@@ -5306,6 +5542,19 @@
           "expiresIn"
         ],
         "title": "SessionTokens",
+        "type": "object"
+      },
+      "SessionsEnded": {
+        "properties": {
+          "ended": {
+            "title": "Ended",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ended"
+        ],
+        "title": "SessionsEnded",
         "type": "object"
       },
       "SettingLocation": {
@@ -5432,6 +5681,22 @@
             "title": "Passwordsignin",
             "type": "boolean"
           },
+          "secondStepRule": {
+            "anyOf": [
+              {
+                "enum": [
+                  "nobody",
+                  "admins",
+                  "everyone"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondsteprule"
+          },
           "sessionIdleMinutes": {
             "anyOf": [
               {
@@ -5450,6 +5715,23 @@
               }
             ],
             "title": "Sessionidleminutes"
+          },
+          "sessionMaxHours": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  12,
+                  24,
+                  168
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessionmaxhours"
           }
         },
         "required": [
@@ -7504,6 +7786,11 @@
               }
             ],
             "title": "Rolename"
+          },
+          "secondStepOn": {
+            "default": false,
+            "title": "Secondstepon",
+            "type": "boolean"
           },
           "status": {
             "description": "1 active, 2 archived, 3 invited",
@@ -12168,6 +12455,183 @@
         ]
       }
     },
+    "/api/platform/me/second-step/begin": {
+      "post": {
+        "operationId": "begin_api_platform_me_second_step_begin_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepKey"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get a key for my authenticator app (FR-031-07)",
+        "tags": [
+          "second-step"
+        ]
+      }
+    },
+    "/api/platform/me/second-step/confirm": {
+      "post": {
+        "operationId": "confirm_api_platform_me_second_step_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn my second step on with its first code (FR-031-07)",
+        "tags": [
+          "second-step"
+        ]
+      }
+    },
+    "/api/platform/me/second-step/off": {
+      "post": {
+        "operationId": "turn_off_api_platform_me_second_step_off_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepOff"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn my second step off with my password and a code (FR-031-12)",
+        "tags": [
+          "second-step"
+        ]
+      }
+    },
+    "/api/platform/me/sessions": {
+      "get": {
+        "operationId": "my_sessions_api_platform_me_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SessionOut"
+                  },
+                  "title": "Response My Sessions Api Platform Me Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Where I am signed in",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/platform/me/sessions/end-others": {
+      "post": {
+        "operationId": "end_my_others_api_platform_me_sessions_end_others_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsEnded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "End my other sessions",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/platform/me/sessions/{session_id}/end": {
+      "post": {
+        "operationId": "end_my_session_api_platform_me_sessions__session_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsEnded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End one of my sessions",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
     "/api/platform/notification-picks": {
       "get": {
         "operationId": "notification_picks_api_platform_notification_picks_get",
@@ -13201,6 +13665,130 @@
         ]
       }
     },
+    "/api/platform/sessions": {
+      "get": {
+        "operationId": "list_sessions_api_platform_sessions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "ended",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SessionOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Who is signed in",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/platform/sessions/{session_id}/end": {
+      "post": {
+        "operationId": "end_session_api_platform_sessions__session_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsEnded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End anyone's session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
     "/api/platform/sign-in/code": {
       "post": {
         "operationId": "send_sign_in_code_api_platform_sign_in_code_post",
@@ -13326,6 +13914,47 @@
           }
         },
         "summary": "Sign in with email and password (013 T9); no token needed",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/platform/sign-in/password/code": {
+      "post": {
+        "operationId": "answer_second_step_api_platform_sign_in_password_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer with the authenticator code and get tokens (FR-031-08); no token needed",
         "tags": [
           "sign-in"
         ]
@@ -15909,6 +16538,83 @@
         "summary": "Restore a user",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/platform/users/{user_id}/second-step/reset": {
+      "post": {
+        "operationId": "reset_api_platform_users__user_id__second_step_reset_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset the second step of someone who lost their phone (FR-031-13)",
+        "tags": [
+          "second-step"
+        ]
+      }
+    },
+    "/api/platform/users/{user_id}/sessions/end": {
+      "post": {
+        "operationId": "end_user_sessions_api_platform_users__user_id__sessions_end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsEnded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End all of one person's sessions",
+        "tags": [
+          "sessions"
         ]
       }
     },

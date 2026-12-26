@@ -9,6 +9,9 @@ An operator event `{"action": "provision-tenant", "name", "code", "owner": {"ema
 "first_name", "last_name"}}` creates a tenant and its first Owner instead (feature 013,
 `getaudits_platform.provision`); the Owner gets a Cognito invite by email.
 
+`{"action": "reset-second-step", "tenant": "<code>", "email", "by"}` is for an organisation's only
+Owner who lost their phone (feature 031; runbook, A lost phone).
+
     uvicorn getaudits_platform.migrate_app:app      settings from the environment:
       GETAUDITS_MIGRATION_DATABASE_URL   owner connection (writer endpoint, master secret)
       GETAUDITS_APP_PASSWORD             platform_app password (app secret)
@@ -35,6 +38,7 @@ from sqlalchemy import create_engine, pool
 
 from getaudits_platform.identity import CognitoIdentity, IdentityError, IdentityProvider
 from getaudits_platform.provision import ProvisionError, ProvisionRequest, provision_tenant
+from getaudits_platform.support import SupportError, reset_second_step
 
 log = logging.getLogger("getaudits_platform.migrate")
 DEFAULT_MIGRATIONS = Path(__file__).resolve().parents[2] / "migrations"
@@ -111,6 +115,20 @@ def create_migrate_app(
         log.info("provisioned tenant %s", created["tenant_id"])
         return {"status": "ok", **created}
 
+    def second_step(event: dict[str, Any]) -> Any:
+        tenant, email, by = (str(event.get(k) or "") for k in ("tenant", "email", "by"))
+        try:
+            ended = reset_second_step(url, tenant, email, by)
+        except SupportError as exc:
+            return JSONResponse(status_code=400, content={"status": "failed", "error": str(exc)})
+        except Exception:
+            log.exception("a second step was not reset")
+            return JSONResponse(
+                status_code=500,
+                content={"status": "failed", "error": "not reset; see the function log"},
+            )
+        return {"status": "ok", "sessions_ended": ended}
+
     app = FastAPI(title="GetAudits platform migrations", docs_url=None, redoc_url=None)
 
     @app.get("/health")
@@ -125,6 +143,8 @@ def create_migrate_app(
             event = {}
         if isinstance(event, dict) and event.get("action") == "provision-tenant":
             return await run_in_threadpool(provision, event)
+        if isinstance(event, dict) and event.get("action") == "reset-second-step":
+            return await run_in_threadpool(second_step, event)
         if isinstance(event, dict) and event.get("action") not in (None, "migrate"):
             return JSONResponse(
                 status_code=400, content={"status": "failed", "error": "unknown action"}

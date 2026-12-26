@@ -54,6 +54,8 @@ def test_admin_sees_user_tenant_all_companies_and_full_grants(api, seeded):
         "isOwner",
         "mobileVerified",
         "mustChangePassword",
+        "secondStepOn",
+        "secondStepRequired",
     }
     assert body["tenant"] == {"id": a["tenant_id"], "name": "Demo tenant A", "code": a["code"]}
     assert sorted(c["id"] for c in body["companies"]) == sorted(a["companies"])

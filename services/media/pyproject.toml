@@ -1,6 +1,6 @@
 [project]
 name = "getaudits-media"
-version = "0.1.4"
+version = "0.1.5"
 description = "GetAudits media service: the media gallery and media reports (feature 009)."
 requires-python = ">=3.12"
 dependencies = [

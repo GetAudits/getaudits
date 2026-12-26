@@ -32,8 +32,8 @@ When a phone is lost, nobody can end its session: archiving the person is the on
 - **FR-031-08:** With it on, a right password asks for the code. Wrong codes count towards the limits of 026.
 - **FR-031-09:** The Owner chooses who needs it: nobody, Owners and administrators, or everyone. A person who needs it and has not set it up can do nothing else until they have. The server enforces this.
 - **FR-031-10:** An Owner must have their own second step on before requiring it of others.
-- **FR-031-11:** Where the rule covers a person, signing in by mobile code alone is not enough: they are told to use their email and password.
-- **FR-031-12:** A person can turn theirs off with a code, unless the rule covers them.
+- **FR-031-11:** Where the rule covers a person, or they have a second step of their own, signing in by mobile code alone is not enough: they are told to use their email and password.
+- **FR-031-12:** A person can turn theirs off with their password and a code, unless the rule covers them.
 - **FR-031-13:** When someone loses their phone, a person who may edit users resets their second step. It ends all their sessions and emails them. Only an Owner can reset an Owner; nobody resets their own.
 - **FR-031-14:** Every end, setting, set-up, removal and reset is in the activity log. Codes, keys and tokens never are.
 

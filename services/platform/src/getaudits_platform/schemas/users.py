@@ -70,6 +70,8 @@ class UserOut(ApiModel):
     licence_expires_at: datetime | None
     last_active_at: datetime | None
     is_owner: bool
+    # 031: an authenticator app is asked for at sign-in.
+    second_step_on: bool = False
     created_at: datetime
     updated_at: datetime
 

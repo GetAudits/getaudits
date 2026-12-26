@@ -24,7 +24,8 @@ _BASE = f"""
 SELECT u.id, u.name, u.first_name, u.last_name, u.email, u.mobile_country_code, u.phone,
        u.status, u.licence_type, u.tags, u.reports_to_user_id, m.name AS reports_to_name,
        coalesce(u.responsible_location_ids, '{{}}') AS responsible_location_ids,
-       u.licence_expires_at, u.last_active_at, u.is_owner, u.created_at, u.updated_at,
+       u.licence_expires_at, u.last_active_at, u.is_owner,
+       u.second_step_at IS NOT NULL AS second_step_on, u.created_at, u.updated_at,
        u.auth_subject, r.id AS role_id, r.name AS role_name, {_HAS_ACCESS} AS has_access,
        CASE WHEN u.status = 2 THEN 'archived'
             WHEN u.licence_expires_at IS NOT NULL AND u.licence_expires_at <= now()

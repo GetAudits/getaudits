@@ -56,6 +56,42 @@ def _log(
     )
 
 
+def reset_second_step(conninfo: str, tenant_code: str, email: str, by: str) -> int:
+    """An only Owner lost their phone (031; runbook, A lost phone). Clears GetAudits' record of
+    the second step and ends the person's sessions; returns how many. The operator turns the step
+    off at the sign-in service themselves, and `by` says who checked the person."""
+    if not by.strip():
+        raise SupportError("Say who checked the person")
+    with psycopg.connect(conninfo) as conn, conn.transaction():
+        tenant_id = _tenant(conn, tenant_code)
+        row = conn.execute(
+            "SELECT id, second_step_at FROM platform.users WHERE tenant_id = %s AND email = %s",
+            (tenant_id, email.strip().lower()),
+        ).fetchone()
+        if row is None:
+            raise SupportError("No such person in this organisation")
+        conn.execute(
+            "UPDATE platform.users SET second_step_at = NULL, updated_at = now()"
+            " WHERE tenant_id = %s AND id = %s",
+            (tenant_id, row[0]),
+        )
+        ended = conn.execute(
+            "UPDATE platform.user_sessions SET ended_at = now(), end_reason = 'ended'"
+            " WHERE tenant_id = %s AND user_id = %s AND ended_at IS NULL",
+            (tenant_id, row[0]),
+        ).rowcount
+        _log(
+            conn,
+            tenant_id,
+            "reset_second_step",
+            "user",
+            row[0],
+            {"second_step": row[1] is not None},
+            {"second_step": False, "sessions_ended": ended, "checked_by": by.strip()[:120]},
+        )
+    return ended
+
+
 def set_seats(conninfo: str, tenant_code: str, tier: str, seats: int | None) -> None:
     """Change a tier's seat limit; None removes the limit."""
     if tier not in TIERS:

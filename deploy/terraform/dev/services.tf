@@ -134,7 +134,7 @@ module "platform" {
   policy_statements = concat(local.sms_policy, local.email_statements, [
     {
       Effect   = "Allow"
-      Action   = ["cognito-idp:AdminCreateUser", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminInitiateAuth", "cognito-idp:AdminRespondToAuthChallenge"]
+      Action   = ["cognito-idp:AdminCreateUser", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminInitiateAuth", "cognito-idp:AdminRespondToAuthChallenge", "cognito-idp:AdminSetUserMFAPreference", "cognito-idp:AdminDeleteSoftwareToken"]
       Resource = aws_cognito_user_pool.main.arn
     },
     { Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = "${local.arn_prefix}:secretsmanager:${var.region}:${local.account}:secret:${local.name}-razorpay-*" },
