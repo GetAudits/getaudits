@@ -23,6 +23,7 @@ from getaudits_shared.errors import ApiError
 from getaudits_shared.ids import new_id
 from psycopg import AsyncCursor
 
+from getaudits_platform import second_step
 from getaudits_platform.context import RequestContext, request_context
 
 FEATURE = "feat:staff"
@@ -31,6 +32,9 @@ HELP = "staff:help:edit"
 ANNOUNCE = "staff:announcement:edit"
 PLANS = "staff:plan:edit"
 TEAM = "staff:team:edit"
+
+# Minutes without activity before staff are signed out; Governance can only make it shorter.
+IDLE_MINUTES = 30
 
 ROLES: dict[str, tuple[str, ...]] = {
     "support": (VIEW, HELP),
@@ -100,6 +104,9 @@ async def staff_context(
         )
         if role is None:
             raise ApiError(404, "not_found", "Not found")
+        # `request_context` asks this of everyone already on the staff list; the first product
+        # owner joins it only here.
+        second_step.refuse_if_needed({**ctx.user, "is_staff": True})
         staff = StaffContext(ctx=ctx, role=role)
         staff.need(action)
         yield staff

@@ -264,7 +264,7 @@ describe("landing on the Brief (015 AC-015-01, plan A5)", () => {
     const forms = { ...CONFIG_REMOTE, name: "forms", label: "Forms", path: "forms", requires: undefined };
     const joining = {
       ...CONFIG_REMOTE, name: "joining", label: "Invitations", path: "joining", requires: undefined,
-      pages: [{ id: "invitations", label: "Invitations", path: "invitations", requires: { feature: "feat:users", action: "user:portal:create" } }],
+      pages: [{ label: "Invitations", path: "invitations", anyAction: ["user:portal:create"] }],
     };
     const base = makeMe({ getStarted: { required: true, industry: null } });
     const view = base.entitlement.policies["feat:companies"]!.actionScopes["company:portal:view"]!;

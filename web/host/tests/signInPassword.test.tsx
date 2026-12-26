@@ -125,3 +125,28 @@ describe("own sign-in page", () => {
     expect(screen.queryByRole("button", { name: "Sign in with email and password" })).toBeNull();
   });
 });
+
+describe("staff sign-in (033; FR-033-12, 13)", () => {
+  it("says it is for staff, asks the server to check that, and opens the staff pages", async () => {
+    const user = userEvent.setup();
+    const auth = cognitoAuth();
+    const wrong = { error: { code: "sign_in_wrong", message: "The email or password is wrong" } };
+    let tries = 0;
+    const fetchImpl = signInFetch({
+      [PASSWORD]: () => (tries++ ? json({ secondStepSession: "held" }) : json(wrong, 401)),
+      [`${PASSWORD}/code`]: json(TOKENS),
+    });
+    const { container } = renderAt(auth, fetchImpl, "/staff/sign-in");
+    expect(await screen.findByRole("heading", { level: 1, name: "Staff sign-in" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /free trial/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Sign in to your organisation" }).getAttribute("href")).toBe("/login");
+    await fillIn(user);
+    expect(await screen.findByText("The email or password is wrong")).toBeTruthy();
+    expect(bodyOf(fetchImpl, PASSWORD)).toMatchObject({ staff: true });
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await user.type(await screen.findByLabelText(/^Code from your app/), "123456");
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() => expect(auth.useTokens).toHaveBeenCalledWith(TOKENS));
+  });
+});

@@ -1,28 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { apiAs, invite, invitedSubject, seed, selectCompany, signIn, testEmail, USERS } from "./helpers";
+import { apiAs, invite, seed, selectCompany, signIn, USERS } from "./helpers";
 
-// AC-002-01: an administrator invites a Lite person with a Lite role; they show as Invited, the
-// identity provider holds the account, and the person can then sign in.
-test("an invited person appears as Invited and can sign in", async ({ page, browser, request }) => {
-  const email = testEmail("invitee");
-  await signIn(page, USERS.admin);
-  await page.goto("/configuration/users");
-  await page.getByRole("button", { name: "Invite someone" }).click();
-  const dialog = page.getByRole("dialog", { name: "Invite someone" });
-  await dialog.getByLabel("First name").fill("Invited");
-  await dialog.getByLabel("Last name").fill("Person");
-  await dialog.getByLabel("Email").fill(email);
-  await dialog.getByLabel("Licence").selectOption("LITE");
-  await dialog.getByLabel("Role").selectOption({ label: "Auditor" });
-  await dialog.getByRole("button", { name: "Send invite" }).click();
-  await expect(dialog).toBeHidden();
-
+// AC-002-01: a person added through the API with a Lite role shows as Invited, the identity provider
+// holds the account, and the person can then sign in. Inviting from the pages is in joining.spec.ts.
+test("an invited person appears as Invited and can sign in", async ({ browser, request }) => {
   const admin = await apiAs(request, USERS.admin);
-  const listed = await admin("GET", `/users?search=${encodeURIComponent(email)}&status=invited`);
-  const row = (listed.body.items as { email: string; displayStatus: string }[]).find((u) => u.email === email);
-  expect(row?.displayStatus).toBe("invited");
+  const subject = await invite(admin, seed().a.roles.Auditor!, "LITE", "invitee");
+  const listed = await admin("GET", "/users?search=invitee&status=invited");
+  expect((listed.body.items as { displayStatus: string }[]).map((u) => u.displayStatus)).toContain("invited");
 
-  const subject = invitedSubject(email);
   const context = await browser.newContext();
   const invitee = await context.newPage();
   await signIn(invitee, subject);

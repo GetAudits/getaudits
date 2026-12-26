@@ -2766,6 +2766,12 @@ export type PasswordSignIn = {
      * Password
      */
     password: string;
+    /**
+     * Staff
+     *
+     * From GetAudits' own staff sign-in page.
+     */
+    staff?: boolean;
 };
 
 /**

@@ -40,6 +40,14 @@ export function HostRoutes() {
         }
       />
       <Route
+        path="/staff/sign-in"
+        element={
+          <Suspense fallback={wait}>
+            <LoginPage staff />
+          </Suspense>
+        }
+      />
+      <Route
         path="/sign-up"
         element={
           <Suspense fallback={wait}>

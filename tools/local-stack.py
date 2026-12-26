@@ -400,6 +400,13 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     # checklists, which marks their tenant's get started done. Tenant d is the billing spec's
     # (009 T19): a seat limit it buys would refuse other specs' invitations on tenant a.
     seed = seed_demo(owner_url, prefix=SEED_PREFIX, letters=("a", "b", "c", "d"))
+    # The second demo company plays GetAudits, and staff need a second step (033). The local
+    # sign-in asks for no code.
+    with psycopg.connect(owner_url, autocommit=True) as conn:
+        conn.execute(
+            "UPDATE platform.users SET second_step_at = now() WHERE tenant_id = %s",
+            (seed["b"]["tenant_id"],),
+        )
     users = {
         person["sub"]: tenant["tenant_id"]
         for tenant in seed.values()

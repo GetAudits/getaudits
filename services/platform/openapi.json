@@ -4735,6 +4735,12 @@
             "minLength": 1,
             "title": "Password",
             "type": "string"
+          },
+          "staff": {
+            "default": false,
+            "description": "From GetAudits' own staff sign-in page.",
+            "title": "Staff",
+            "type": "boolean"
           }
         },
         "required": [
