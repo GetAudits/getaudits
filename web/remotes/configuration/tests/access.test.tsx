@@ -73,6 +73,23 @@ describe("Roles", () => {
   });
 });
 
+describe("Role filters", () => {
+  it("finds roles by name and licence, and clears both", async () => {
+    const { user } = setup(<RolesPage />);
+    const table = await screen.findByRole("table", { name: "Roles" });
+    await within(table).findByText("Admin");
+    await user.type(screen.getByRole("searchbox", { name: "Search roles" }), "role 1");
+    await waitFor(() => expect(within(table).queryByText("Admin")).toBeNull());
+    expect(within(table).getByText("Role 1")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /^Clear filters/ }));
+    await within(table).findByText("Admin");
+    await user.click(screen.getByRole("button", { name: /^Licence/ }));
+    await user.selectOptions(screen.getByLabelText("Licence", { selector: "select" }), "FULL");
+    await waitFor(() => expect(within(table).queryByText("Role 1")).toBeNull());
+    expect(within(table).getByText("Admin")).toBeTruthy();
+  });
+});
+
 describe("Permission set builder", () => {
   it("walks four steps, caps levels by licence and saves", async () => {
     const { platform, user } = setup(<PermissionsPage />);

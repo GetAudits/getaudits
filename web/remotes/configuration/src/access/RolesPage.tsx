@@ -7,7 +7,9 @@ import {
   EmptyState,
   ErrorPanel,
   FilterBar,
+  FilterSelect,
   PageHeader,
+  SearchBox,
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
@@ -16,17 +18,17 @@ import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
 import { ACTIONS } from "../features";
 import { usePagedList } from "../shared/usePagedList";
-import { PAGE_SIZES, TIER_LABEL } from "../users/usersApi";
+import { PAGE_SIZES, TIER_LABEL, TIERS } from "../users/usersApi";
 import { RoleFormDialog } from "./RoleFormDialog";
 import {
   archiveRole,
   createRole,
-  DEFAULT_ACCESS_QUERY,
+  DEFAULT_ROLE_QUERY,
   listRoles,
   restoreRole,
   updateRole,
-  type AccessQuery,
   type RoleOut,
+  type RoleQuery,
 } from "./accessApi";
 
 const COLUMNS: Column<RoleOut>[] = [
@@ -54,8 +56,9 @@ export function RolesPage() {
   const canCreate = useCan(ACTIONS.role.create);
   const canEdit = useCan(ACTIONS.role.edit);
   const canArchive = useCan(ACTIONS.role.archive);
-  const load = useCallback((q: AccessQuery, signal: AbortSignal) => listRoles(client, q, signal), [client]);
-  const { query, data, loading, error, reload, filter, setPage } = usePagedList(DEFAULT_ACCESS_QUERY, load);
+  const load = useCallback((q: RoleQuery, signal: AbortSignal) => listRoles(client, q, signal), [client]);
+  const { query, data, loading, error, reload, filter, reset, setPage } = usePagedList(DEFAULT_ROLE_QUERY, load);
+  const [filterKey, setFilterKey] = useState(0);
   const [editing, setEditing] = useState<Editing>(null);
   const [archiving, setArchiving] = useState<RoleOut | null>(null);
   const [busy, setBusy] = useState(false);
@@ -101,8 +104,24 @@ export function RolesPage() {
           filters={
             <FilterBar
               resultCount={data?.total}
-              resultLabel={(n) => `${n} ${n === 1 ? "role" : "roles"}`} activeCount={query.archived ? 1 : 0} onClear={() => filter({ archived: false })}>
+              resultLabel={(n) => `${n} ${n === 1 ? "role" : "roles"}`}
+              activeCount={[query.search, query.licence, query.archived].filter(Boolean).length}
+              onClear={() => {
+                setFilterKey((k) => k + 1);
+                reset();
+              }}
+              search={
+                <SearchBox key={`search-${filterKey}`} label="Search roles" onSearch={(search) => filter({ search })} />
+              }
+            >
               <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
+              <FilterSelect
+                label="Licence"
+                placeholder="All licences"
+                options={TIERS.map((t) => ({ value: t, label: TIER_LABEL[t]! }))}
+                value={query.licence}
+                onChange={(e) => filter({ licence: e.target.value as RoleQuery["licence"] })}
+              />
             </FilterBar>
           }
           rowActions={(r) =>

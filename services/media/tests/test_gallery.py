@@ -187,6 +187,7 @@ def test_search_and_every_filter(stack, tenant):
     assert only(q="seal intact") == {t}
     assert only(q="100%") == set()  # wildcards are plain text
     assert only(q="ACT-7") == {a}
+    assert only(q="propped open") == {t}  # the comment, as the search box says
     assert only(source="action") == {a}
     assert only(reportNo="000777") == {t}
     assert only(companyId=OTHER_COMPANY) == {a}

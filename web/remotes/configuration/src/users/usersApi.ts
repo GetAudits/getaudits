@@ -46,6 +46,8 @@ export type UserQuery = {
   size: number;
   search: string;
   licence: "" | Tier;
+  /** Role id: people who hold that role. */
+  role: string;
   /** "" means every status except archived. */
   status: "" | "active" | "invited" | "expired" | "archived";
   access: "" | "none" | "defined";
@@ -57,6 +59,7 @@ export const DEFAULT_USER_QUERY: UserQuery = {
   size: 25,
   search: "",
   licence: "",
+  role: "",
   status: "",
   access: "",
   sort: "name",
@@ -72,6 +75,7 @@ export function listUsers(client: Client, q: UserQuery, signal?: AbortSignal): P
         size: q.size,
         search: q.search || undefined,
         licence: q.licence || undefined,
+        roleId: q.role || undefined,
         status: q.status || undefined,
         access: q.access || undefined,
         sort: q.sort,
@@ -95,6 +99,11 @@ export async function rolesFor(client: Client, licence: Tier, signal?: AbortSign
     listRolesApiPlatformRolesGet({ client, signal, query: { licence, size: 100, status: 1 } }),
   );
   return page.items.filter((r) => r.licenceType === licence && r.name !== "Owner");
+}
+
+/** Every active role, for the Users filter. */
+export async function activeRoles(client: Client, signal?: AbortSignal): Promise<RoleOut[]> {
+  return (await unwrap(listRolesApiPlatformRolesGet({ client, signal, query: { size: 100, status: 1 } }))).items;
 }
 
 export function previewPolicies(client: Client, policyIds: string[], signal?: AbortSignal): Promise<PreviewOut> {

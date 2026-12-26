@@ -173,7 +173,7 @@ def _filters(
         where.append(
             sql.SQL(
                 "(m.file_name ILIKE {p} OR m.question_text ILIKE {p} OR m.record_title ILIKE {p}"
-                " OR m.report_no ILIKE {p})"
+                " OR m.report_no ILIKE {p} OR m.comment ILIKE {p})"
             ).format(p=pattern)
         )
     if source:
@@ -230,7 +230,8 @@ async def list_items(
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 24,
     q: Annotated[
-        str | None, Query(max_length=200, description="File name, question, title or report")
+        str | None,
+        Query(max_length=200, description="File name, question, comment, title or report"),
     ] = None,
     source: Source | None = None,
     date_from: Annotated[date | None, Query(alias="dateFrom")] = None,

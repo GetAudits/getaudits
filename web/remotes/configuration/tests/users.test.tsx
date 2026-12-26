@@ -8,7 +8,7 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { ACTIONS } from "../src/features";
 import { UsersPage } from "../src/users/UsersPage";
-import { createFakeUsers, makeUser, problem, type FakeUsers } from "./fakeUsers";
+import { ROLES, createFakeUsers, makeUser, problem, type FakeUsers } from "./fakeUsers";
 
 const ALL = Object.values(ACTIONS.user);
 
@@ -69,6 +69,16 @@ describe("Users list", () => {
     await user.click(screen.getByRole("button", { name: "Columns" }));
     await user.click(screen.getByLabelText("Expiry"));
     expect(screen.queryByRole("columnheader", { name: "Expiry" })).toBeNull();
+  });
+
+  it("filters by role", async () => {
+    const { platform, user } = setup();
+    await screen.findByText("Person 01");
+    const pick = await screen.findByLabelText("Role", { selector: "select" });
+    const role = ROLES[1]!;
+    await user.selectOptions(pick, role.name);
+    await waitFor(() => expect(lastQuery(platform, "/api/platform/users").get("roleId")).toBe(role.id));
+    expect(lastQuery(platform, "/api/platform/users").get("page")).toBe("1");
   });
 
   it("hides actions the user does not hold", async () => {

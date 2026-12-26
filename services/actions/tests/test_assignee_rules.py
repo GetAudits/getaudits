@@ -146,3 +146,19 @@ def test_most_specific_rule_wins_then_the_default(api, tenant):
 def test_matching_needs_a_location(api, tenant):
     r = api.client.get(f"{BASE}/match", headers=api.as_user(tenant))
     assert r.status_code == 422
+
+
+def test_search_finds_by_name_and_reads_wildcards_as_text(api, tenant):
+    h = api.as_user(tenant)
+    create(api, h, name="Site leads")
+    create(api, h, name="50% on call")
+
+    def found(search: str) -> list[str]:
+        r = api.client.get(BASE, params={"search": search}, headers=h)
+        assert r.status_code == 200, r.text
+        assert r.json()["total"] == len(r.json()["items"])
+        return [c["name"] for c in r.json()["items"]]
+
+    assert found("LEADS") == ["Site leads"]
+    assert found("50%") == ["50% on call"]
+    assert found("O'Brien") == []

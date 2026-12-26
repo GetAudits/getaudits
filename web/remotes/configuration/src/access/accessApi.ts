@@ -47,9 +47,23 @@ export const rank = (level: string) => LEVELS.indexOf(level as Level);
 export type AccessQuery = { page: number; size: number; archived: boolean };
 export const DEFAULT_ACCESS_QUERY: AccessQuery = { page: 1, size: 25, archived: false };
 
-export function listRoles(client: Client, q: AccessQuery, signal?: AbortSignal): Promise<PageRoleOut> {
+/** Role list filters; "" means any. */
+export type RoleQuery = AccessQuery & { search: string; licence: "" | "FULL" | "LITE" | "GUEST" };
+export const DEFAULT_ROLE_QUERY: RoleQuery = { ...DEFAULT_ACCESS_QUERY, search: "", licence: "" };
+
+export function listRoles(client: Client, q: RoleQuery, signal?: AbortSignal): Promise<PageRoleOut> {
   return unwrap(
-    listRolesApiPlatformRolesGet({ client, signal, query: { page: q.page, size: q.size, status: q.archived ? 2 : 1 } }),
+    listRolesApiPlatformRolesGet({
+      client,
+      signal,
+      query: {
+        page: q.page,
+        size: q.size,
+        status: q.archived ? 2 : 1,
+        search: q.search || undefined,
+        licence: q.licence || undefined,
+      },
+    }),
   );
 }
 

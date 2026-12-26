@@ -172,7 +172,13 @@ export function createFakeAccess(roles: RoleOut[], policies: PolicyOut[]): FakeA
     if (method === "GET" && path === `${base}/hierarchy-nodes`) return json(200, NODES);
     if (method === "GET" && path === `${base}/roles`) {
       const status = Number(query.get("status") ?? 1);
-      return page(roles.filter((r) => r.status === status));
+      const licence = query.get("licence");
+      const text = (query.get("search") ?? "").toLowerCase();
+      return page(
+        roles.filter(
+          (r) => r.status === status && (!licence || r.licenceType === licence) && r.name.toLowerCase().includes(text),
+        ),
+      );
     }
     if (method === "GET" && path === `${base}/policies`) {
       const status = Number(query.get("status") ?? 1);
