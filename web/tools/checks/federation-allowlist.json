@@ -36,6 +36,9 @@
     "copilot": {
       "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; about 20 KB gzip, accepted while the remote fits 50 KB"
     },
+    "joining": {
+      "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; about 20 KB gzip, accepted while the remote fits 50 KB"
+    },
     "support": {
       "federationRuntimeCopy": "plan R2: same plugin behaviour as configuration; about 20 KB gzip, accepted while the remote fits 50 KB"
     }

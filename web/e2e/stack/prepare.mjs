@@ -111,7 +111,7 @@ run(`build audits ${AUDITS_VERSION}`, "pnpm", [
 // Feature 009: the workflows remote (workflows and approvals) and the media remote, the same way.
 // Feature 010: the copilot remote (Copilot page and AI settings).
 // Feature 027: the support remote (Help and the staff pages).
-const MODULES = ["actions", "reports", "notifications", "analytics", "workflows", "media", "copilot", "support"];
+const MODULES = ["actions", "reports", "notifications", "analytics", "workflows", "media", "copilot", "support", "joining"];
 for (const name of MODULES) {
   const cwd = join(REPO, "web/remotes", name);
   run(`build ${name} ${MODULE_VERSION}`, "pnpm", [

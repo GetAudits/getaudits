@@ -198,6 +198,7 @@ def test_shared_ui_kit_change_reaches_every_web_consumer() -> None:
         "media_remote",
         "copilot_remote",
         "support_remote",
+        "joining_remote",
         "templates",
         "e2e",
     }
@@ -298,6 +299,13 @@ def test_support_remote_and_contract() -> None:
     """027: the support remote, and its client when the platform contract changes."""
     assert on(["web/remotes/support/src/App.tsx"]) == {"web", "support_remote", "e2e"}
     assert "support_remote" in on(["services/platform/openapi.json"])
+
+
+def test_joining_remote_and_its_two_contracts() -> None:
+    """033 T4: the joining remote, and its clients when either service's contract changes."""
+    assert on(["web/remotes/joining/src/App.tsx"]) == {"web", "joining_remote", "e2e"}
+    assert {"web", "joining_remote"} <= on(["services/joining/openapi.json"])
+    assert "joining_remote" in on(["services/platform/openapi.json"])
 
 
 def test_copilot_remote_and_contract() -> None:

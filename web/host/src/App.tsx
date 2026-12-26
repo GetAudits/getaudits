@@ -25,6 +25,7 @@ const AreasPage = lazy(() => import("./shell/AreasPage"));
 const AssigneeRoute = lazy(() =>
   import("./remotes/AssigneeRoute").then((m) => ({ default: m.AssigneeRoute })),
 );
+const JoinRoute = lazy(() => import("./remotes/JoinRoute").then((m) => ({ default: m.JoinRoute })));
 const wait = <Spinner label="Loading" />;
 
 export function HostRoutes() {
@@ -68,6 +69,15 @@ export function HostRoutes() {
         element={
           <Suspense fallback={wait}>
             <AssigneeRoute />
+          </Suspense>
+        }
+      />
+      {/* Public: the page behind the link in an invitation (033). */}
+      <Route
+        path="/join"
+        element={
+          <Suspense fallback={wait}>
+            <JoinRoute />
           </Suspense>
         }
       />

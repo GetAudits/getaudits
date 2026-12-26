@@ -25,7 +25,7 @@ describe("areas", () => {
   it("AC-023-01: shows the areas in order, each with every page the design lists; Staff only to staff", () => {
     const areas = buildAreas(everything);
     expect(areas.map((a) => a.label)).toEqual(["Today", "Audits", "Actions", "Checklists", "Insights", "Setup", "Staff"]);
-    const customer = everything.map((m) => ({ ...m, children: m.children?.filter((c) => c.id === "support/" || !c.id.startsWith("support/")) }));
+    const customer = everything.map((m) => ({ ...m, children: m.children?.filter((c) => c.id !== "joining/staff" && (c.id === "support/" || !c.id.startsWith("support/"))) }));
     expect(buildAreas(customer).map((a) => a.id)).not.toContain("staff");
     for (const [i, plan] of AREAS.entries()) {
       expect(pagesOf(areas[i]!).map((p) => p.label)).toEqual(plan.sections.flatMap((s) => s.pages.map(([, label]) => label)));
