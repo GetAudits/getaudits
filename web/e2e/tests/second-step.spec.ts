@@ -47,6 +47,9 @@ test("a required second step comes before everything else, and a lost phone is r
       await expect(page.getByText(/Your own second step must be on/)).toBeVisible();
       await page.goto("/account");
       await setUp(page);
+      // Turning it on ends every other session. The test sign-in starts a new one on each page
+      // load, so leaving before the answer would end that one too.
+      await expect(page.getByRole("button", { name: "Turn off" })).toBeVisible();
     }
     await page.goto("/account");
     await expect(page.getByRole("button", { name: "Turn off" })).toBeVisible();
