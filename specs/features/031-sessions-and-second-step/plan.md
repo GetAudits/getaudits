@@ -48,6 +48,6 @@ Database and platform first. The pool setting is applied through `cd/tf-dev.sh` 
 
 | Assumption | Status |
 |---|---|
-| `origin_jti` is the same after a renewal | Pending: checked on dev in T1 |
+| `origin_jti` is the same after a renewal | Decided: checked on dev on 26-12-2026. The id stays the same over two renewals and with an authenticator code, and a new sign-in gets a new one |
 | 5 minutes is soon enough for the other services | Decided, open for review |
 | Mobile code sign-in is refused where the rule covers the person | Decided, open for review |

@@ -26,5 +26,5 @@ def refuse_if_needed(user: Mapping[str, Any]) -> None:
         raise ApiError(
             403,
             "second_step_needed",
-            "Set up your second step to go on. Your organisation asks for it.",
+            "Your organisation asks for a second step at sign-in. Set it up to go on.",
         )

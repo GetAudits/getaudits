@@ -112,7 +112,7 @@ async def _check_second_step(ctx: Any, before: dict[str, Any], values: dict[str,
     rule = values["second_step_rule"]
     if rule not in ("nobody", before["second_step_rule"]) and ctx.user["second_step_at"] is None:
         raise ApiError(
-            409, "second_step_first", "Set up your own second step before asking others for one"
+            409, "second_step_first", "Your own second step must be on before you ask others for one"
         )
     if values["password_sign_in"]:
         return

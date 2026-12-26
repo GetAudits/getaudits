@@ -41,7 +41,7 @@ test("a required second step comes before everything else, and a lost phone is r
     const rule = page.getByRole("combobox", { name: /Who needs a second step/ });
     await rule.selectOption("admins");
     await page.getByRole("button", { name: "Save sign-in settings" }).click();
-    await expect(page.getByText(/Set up your own second step/)).toBeVisible();
+    await expect(page.getByText(/Your own second step must be on/)).toBeVisible();
     await page.goto("/account");
     await setUp(page);
     await expect(page.getByRole("button", { name: "Turn off" })).toBeVisible();

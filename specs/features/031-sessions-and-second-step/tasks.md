@@ -20,4 +20,5 @@ Board: epic #496, feature #718, stories #719 (US-031-01) and #720 (US-031-02), t
 - T3: a mobile code is refused for anyone with their own second step too, or it could be walked around. Email and password sign-in cannot be switched off while the rule is on or someone uses a second step, so nobody is locked out.
 - T3: `user_sessions.second_step` is not needed: setting up ends the sessions that began without a code.
 - T3: the country stays empty on dev (plan, Country).
+- T1 to T3, checked on dev with a test account that belongs to no organisation, since disabled: `origin_jti` stays the same over renewals, a new sign-in has its own, and Cognito asks for the authenticator code and stops asking after a reset. The pool setting and the role change are applied on dev.
 - T5: an operator event of the platform migration function clears the record and logs who checked the person.
