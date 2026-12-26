@@ -392,7 +392,7 @@ def joining_ops(config: Callable[[], JoiningConfig]) -> dict[str, Op]:
         if role is None:
             raise InternalRefusal("not_found", "Not found.")
         if ctx.user["second_step_at"] is None:
-            raise InternalRefusal("second_step_needed", "Set up a second step first.")
+            raise InternalRefusal("second_step_needed", "You need a second step first.")
         return ctx, role
 
     async def staff_invite(cur: AsyncCursor, args: dict[str, Any]) -> dict[str, Any]:
