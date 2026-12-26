@@ -43,6 +43,7 @@ const MODULES: Record<string, Screen[]> = {
     "tags",
     "api-keys",
     "governance",
+    "sessions",
     "audit-trail",
     "billing",
     "api-reference",
