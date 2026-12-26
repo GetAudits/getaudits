@@ -52,7 +52,8 @@ test("a person chooses a new password from a link, once, on a phone", async ({ b
   await expect(page.getByText("Choose a password that meets every rule.")).toBeVisible();
   await page.getByLabel(/^New password/).fill(PASSWORD);
   await page.getByRole("button", { name: "Set password and sign in" }).click();
-  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  // Signed in: on a phone the menu is along the bottom, so its links show and its box does not.
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today", exact: true })).toBeVisible();
   await expect.poll(() => mails().filter((m) => m.to === email).at(-1)?.subject).toBe("Your GetAudits password was changed");
 
   // The link works once (AC-034-02).
