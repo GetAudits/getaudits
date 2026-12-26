@@ -503,7 +503,7 @@ dev = [
 
 [[package]]
 name = "getaudits-actions"
-version = "0.1.7"
+version = "0.1.8"
 source = { editable = "services/actions" }
 dependencies = [
     { name = "alembic" },
@@ -674,7 +674,7 @@ dev = [
 
 [[package]]
 name = "getaudits-media"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "services/media" }
 dependencies = [
     { name = "alembic" },

@@ -14,6 +14,7 @@ import {
   Switch,
   useToast,
   type Column,
+  type SelectOption,
   type SortState,
   type StatusTone,
 } from "@getaudits/ui-kit";
@@ -26,6 +27,7 @@ import { usePagedList } from "../shared/usePagedList";
 import { ActivityDialog, VIEWER_ZONE } from "./ActivityDialog";
 import { UserFormDialog } from "./UserFormDialog";
 import {
+  activeRoles,
   archiveUser,
   DEFAULT_USER_QUERY,
   inviteUser,
@@ -118,6 +120,7 @@ export function UsersPage() {
   const { query, data, loading, error, reload, filter, setPage, reset } = usePagedList(DEFAULT_USER_QUERY, load);
   const [seats, setSeats] = useState<LicenceSeatsOut | null>(null);
   const [seatsKey, setSeatsKey] = useState(0);
+  const [roles, setRoles] = useState<SelectOption[]>([]);
   const [visible, setVisible] = useState(COLUMNS.map((c) => c.key));
   const [filterKey, setFilterKey] = useState(0);
   const [editing, setEditing] = useState<Editing>(null);
@@ -133,6 +136,16 @@ export function UsersPage() {
     });
     return () => controller.abort();
   }, [client, seatsKey]);
+
+  // Someone who may not see roles gets the list without this filter.
+  useEffect(() => {
+    const controller = new AbortController();
+    activeRoles(client, controller.signal).then(
+      (found) => setRoles(found.map((r) => ({ value: r.id, label: r.name }))),
+      () => undefined,
+    );
+    return () => controller.abort();
+  }, [client]);
 
   function refresh(): void {
     reload();
@@ -166,7 +179,7 @@ export function UsersPage() {
   }
 
   const sort: SortState = { key: "user", direction: query.sort.startsWith("-") ? "desc" : "asc" };
-  const activeFilters = [query.search, query.licence, query.status, query.access].filter(Boolean).length;
+  const activeFilters = [query.search, query.licence, query.role, query.status, query.access].filter(Boolean).length;
   const columns = COLUMNS.filter((c) => visible.includes(c.key));
 
   return (
@@ -234,6 +247,15 @@ export function UsersPage() {
                 value={query.licence}
                 onChange={(e) => filter({ licence: e.target.value as UserQuery["licence"] })}
               />
+              {roles.length > 0 ? (
+                <FilterSelect
+                  label="Role"
+                  placeholder="All roles"
+                  options={roles}
+                  value={query.role}
+                  onChange={(e) => filter({ role: e.target.value })}
+                />
+              ) : null}
               <FilterSelect
                 label="Access"
                 placeholder="Any access"

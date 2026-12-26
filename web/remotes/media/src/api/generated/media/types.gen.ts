@@ -605,7 +605,7 @@ export type ListItemsApiMediaItemsGetData = {
         /**
          * Q
          *
-         * File name, question, title or report
+         * File name, question, comment, title or report
          */
         q?: string | null;
         /**

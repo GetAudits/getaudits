@@ -239,3 +239,20 @@ def test_matching_with_nothing_configured_is_empty(api, tenant):
     r = api.client.get(f"{BASE}/match", headers=api.as_user(tenant))
     assert r.status_code == 200
     assert r.json() is None
+
+
+def test_search_finds_by_name_or_type_and_reads_wildcards_as_text(api, tenant):
+    h = api.as_user(tenant)
+    create(api, h, name="Safety findings")
+    create(api, h, name="50% cleaner", actionType="Preventive")
+
+    def found(search: str) -> list[str]:
+        r = api.client.get(BASE, params={"search": search}, headers=h)
+        assert r.status_code == 200, r.text
+        assert r.json()["total"] == len(r.json()["items"])
+        return [c["name"] for c in r.json()["items"]]
+
+    assert found("safety") == ["Safety findings"]
+    assert found("prevent") == ["50% cleaner"]
+    assert found("50%") == ["50% cleaner"]
+    assert found("O'Brien") == []

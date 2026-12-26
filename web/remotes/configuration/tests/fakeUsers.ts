@@ -86,6 +86,8 @@ export function createFakeUsers(users: UserOut[]): FakeUsers {
       let rows = users.filter((u) => (status ? u.displayStatus === status : u.displayStatus !== "archived"));
       const licence = query.get("licence");
       if (licence) rows = rows.filter((u) => u.licenceType === licence);
+      const role = query.get("roleId");
+      if (role) rows = rows.filter((u) => u.roleId === role);
       const desc = query.get("sort")?.startsWith("-");
       rows = [...rows].sort((a, b) => a.name.localeCompare(b.name) * (desc ? -1 : 1));
       const size = Number(query.get("size") ?? 25);

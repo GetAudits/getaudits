@@ -213,9 +213,9 @@ async def list_configurations(
     await ctx.cur.execute(
         sql.SQL(
             "SELECT * FROM actions.configurations WHERE {}"
-            " ORDER BY is_default DESC, lower(name), id LIMIT %s OFFSET %s"
-        ).format(where),
-        (params.size, params.offset),
+            " ORDER BY is_default DESC, lower(name), id LIMIT {} OFFSET {}"
+        ).format(where, sql.Literal(params.size), sql.Literal(params.offset))
+        # No parameters: the search pattern is a literal whose `%` must not read as one.
     )
     rows = await ctx.cur.fetchall()
     return Page[ConfigurationOut].build([configuration_out(r) for r in rows], total, params)
