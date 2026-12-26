@@ -217,6 +217,56 @@
   gap: var(--ga-space-4);
 }
 
+.ga-signin__forgot {
+  align-self: flex-start;
+  padding: var(--ga-space-1) 0;
+  font-size: var(--ga-font-size-sm);
+}
+
+/* Choosing a password (034): the button sits beside the box, below its label. */
+.ga-signin__password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ga-space-2);
+  align-items: start;
+}
+
+.ga-signin__body form .ga-signin__password .ga-button {
+  width: auto;
+  margin-top: 1.5625rem;
+}
+
+.ga-signin__rules {
+  display: grid;
+  gap: var(--ga-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ga-color-text-muted);
+}
+
+.ga-signin__rules li {
+  display: flex;
+  gap: var(--ga-space-2);
+  align-items: center;
+}
+
+.ga-signin__rules li::before {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--ga-color-border-strong);
+  border-radius: 50%;
+}
+
+.ga-signin__rules .ga-signin__met { color: var(--ga-color-success-text); }
+
+.ga-signin__rules .ga-signin__met::before {
+  border-color: currentcolor;
+  background: currentcolor;
+}
+
 /* Out of sight without leaving the page's width; only programs fill it. */
 .ga-signin__trap {
   position: absolute;

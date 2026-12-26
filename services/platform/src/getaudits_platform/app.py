@@ -36,6 +36,7 @@ from getaudits_platform.routes import (
     me,
     my_sign_in,
     notification_picks,
+    password_reset,
     policies,
     preview,
     pricing,
@@ -131,6 +132,8 @@ def create_app(
     app.state.sign_up = sign_up if sign_up is not None else sign_up_from(settings)
     # 026: failed sign-ins by address.
     app.state.sign_in_limits = sign_in_limits_from(settings)
+    # 034: the least time asking for a password link takes, account or not.
+    app.state.reset_seconds = 1.5
     app.state.mail = mail if mail is not None else (transport_from_env() if settings else None)
     app.state.support_email = support_email or (
         settings.support_email if isinstance(settings, PlatformSettings) else None
@@ -153,6 +156,7 @@ def create_app(
 
     router.include_router(me.router)
     router.include_router(sign_in.router)
+    router.include_router(password_reset.router)
     router.include_router(sign_up_routes.router)
     router.include_router(my_sign_in.router)
     router.include_router(get_started.router)

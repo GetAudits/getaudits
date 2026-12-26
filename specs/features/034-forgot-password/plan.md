@@ -26,8 +26,8 @@
 | Part | Where | What |
 |---|---|---|
 | Ask | `POST /sign-in/reset` | Counts the request against the address, then answers 202. The account's organisation is found, the person must not be archived, and at most 3 links an hour are made. The row is saved before the email is sent. The answer takes at least 1.5 seconds, whether or not there is an account |
-| Look | `POST /sign-in/reset/look` | The address the link is for and the password rules |
-| Set | `POST /sign-in/reset/set` | One transaction holds the person's row: mark every unused link used, end the sessions, restart the expiry clock, write the log, and last set the password at the sign-in service. If that fails, nothing is saved and the link still works |
+| Look | `POST /sign-in/reset/look` | The address the link is for and the password rules. A person archived since the link was sent is refused, here and in Set |
+| Set | `POST /sign-in/reset/set` | One transaction holds the person's row: mark every unused link used, end the sessions, restart the expiry clock, write the log, and last set the password at the sign-in service. If that fails, nothing is saved and the link still works. Afterwards the person is emailed that their password was changed (FR-034-07) |
 | Link | `password_reset.py` | `<site>/reset-password#<tenant id>.<secret>`, with 32 random bytes and a keyed hash, as in 033 |
 | Quiet sign-ins | `sessions.py` | A first request whose sign-in is older than the person's last reset is refused (Q6), with 5 seconds allowed for clocks |
 | Pages | host `shell/passwordReset.tsx`, loaded on demand | `/forgot-password` and `/reset-password`, in the sign-in frame. After setting, the host signs in with the address and new password through the usual form, so the second step and every rule apply. The password stays in memory only |

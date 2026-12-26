@@ -38,6 +38,7 @@ TABLES = {
     "help_messages",
     "staff_notes",
     "user_sessions",
+    "password_resets",
     "bulk_changes",
     "bulk_change_items",
     "staff_log",

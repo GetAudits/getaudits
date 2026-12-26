@@ -455,6 +455,8 @@ def platform_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, 
         "GETAUDITS_PUBLIC_ORIGIN": GATEWAY_ORIGIN,
         "GETAUDITS_MAIL_FILE": str(stack_dir / MAIL_FILE),
         "GETAUDITS_SUPPORT_EMAIL": SUPPORT_EMAIL,
+        # 034: the key that hashes password links; this machine only.
+        "GETAUDITS_SIGN_UP_HASH_KEY": "local-stack-hash-key-not-a-secret",
         **EDGE_ENV,
     }
 

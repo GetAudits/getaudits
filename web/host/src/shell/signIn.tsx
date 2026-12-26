@@ -32,11 +32,20 @@ type PasswordAnswer = { tokens?: CodeTokens; newPasswordSession?: string; second
  * Cognito and returns the tokens, which the session keeps like a mobile code sign-in's. An invited
  * person's temporary password asks for a new one first. No token is needed for these calls.
  */
-function PasswordSignIn({ returnTo, staff }: { returnTo: string; staff?: boolean }) {
+export function PasswordSignIn({
+  returnTo,
+  staff,
+  given,
+}: {
+  returnTo: string;
+  staff?: boolean;
+  /** The address and password just chosen on the reset page (034): signs in at once with them. */
+  given?: { email: string; password: string };
+}) {
   const { auth, apiBase, fetchImpl, reload } = useSession();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(given?.email ?? "");
+  const [password, setPassword] = useState(given?.password ?? "");
   const [session, setSession] = useState<string | null>(null);
   const [stepSession, setStepSession] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -44,6 +53,8 @@ function PasswordSignIn({ returnTo, staff }: { returnTo: string; staff?: boolean
   const [repeat, setRepeat] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const started = useRef(false);
+  const [starting, setStarting] = useState(given !== undefined);
   const base = `${apiBase}/api/platform/sign-in/password`;
 
   async function post(path: string, body: unknown): Promise<Response> {
@@ -72,9 +83,8 @@ function PasswordSignIn({ returnTo, staff }: { returnTo: string; staff?: boolean
     }
   }
 
-  function signIn(e: FormEvent) {
-    e.preventDefault();
-    void run(async () => {
+  function signIn() {
+    return run(async () => {
       const res = await post("", { email: email.trim(), password, ...(staff ? { staff } : {}) });
       if (!res.ok) {
         setError((await readApiError(res)).message || "Sign-in failed");
@@ -87,6 +97,13 @@ function PasswordSignIn({ returnTo, staff }: { returnTo: string; staff?: boolean
       else setError("Sign-in failed");
     });
   }
+
+  useEffect(() => {
+    // Once only: StrictMode runs effects twice in development.
+    if (!given || started.current) return;
+    started.current = true;
+    void signIn().finally(() => setStarting(false));
+  });
 
   /** 031 (FR-031-08): the code from the person's authenticator app, after a right password. */
   function answerCode(e: FormEvent) {
@@ -122,6 +139,7 @@ function PasswordSignIn({ returnTo, staff }: { returnTo: string; staff?: boolean
     });
   }
 
+  if (starting) return <Spinner label="Signing you in" />;
   return (
     <>
       {error ? <ErrorPanel title="Sign-in failed" message={error} /> : null}
@@ -179,7 +197,14 @@ function PasswordSignIn({ returnTo, staff }: { returnTo: string; staff?: boolean
           </Button>
         </form>
       ) : (
-        <form key="password" onSubmit={signIn} aria-label="Sign in with your email and password">
+        <form
+          key="password"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void signIn();
+          }}
+          aria-label="Sign in with your email and password"
+        >
           <TextField
             label="Email"
             type="email"
@@ -196,6 +221,9 @@ function PasswordSignIn({ returnTo, staff }: { returnTo: string; staff?: boolean
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+          <Link className="ga-signin__forgot" to={staff ? "/forgot-password?staff=1" : "/forgot-password"}>
+            Forgot your password?
+          </Link>
           <Button type="submit" variant="primary" loading={busy}>
             Sign in
           </Button>

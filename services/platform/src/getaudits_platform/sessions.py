@@ -80,6 +80,35 @@ async def _find(cur: AsyncCursor, origin_jti: str) -> dict[str, Any] | None:
     return await cur.fetchone()
 
 
+async def _refuse_older_than_reset(
+    cur: AsyncCursor, user_id: str, headers: Mapping[str, str]
+) -> None:
+    """FR-034-06: a new password ends the sessions listed here, but a sign-in from before it that
+    has made no request yet is not listed. Five seconds are allowed for clocks that differ."""
+    signed_in = _auth_time(headers)
+    if signed_in is None:
+        return
+    await cur.execute(
+        "SELECT 1 FROM platform.password_resets WHERE user_id = %s"
+        " AND used_at > to_timestamp(%s) + interval '5 seconds' LIMIT 1",
+        (user_id, signed_in),
+    )
+    if await cur.fetchone() is not None:
+        raise signed_out()
+
+
+def _auth_time(headers: Mapping[str, str]) -> int | None:
+    """When the person signed in, from a token whose signature the request has already passed."""
+    try:
+        payload = jwt.decode(
+            headers.get("authorization", "").partition(" ")[2], options={"verify_signature": False}
+        )
+    except jwt.PyJWTError:
+        return None
+    value = payload.get("auth_time")
+    return value if isinstance(value, int) else None
+
+
 async def check(
     cur: AsyncCursor, claims: Claims, user_id: str, headers: Mapping[str, str]
 ) -> str | None:
@@ -89,6 +118,7 @@ async def check(
         return None
     found = await _find(cur, claims.origin_jti)
     if found is None:
+        await _refuse_older_than_reset(cur, user_id, headers)
         # Two first requests can arrive together; one adds the session and both find it.
         await cur.execute(
             "INSERT INTO platform.user_sessions"
