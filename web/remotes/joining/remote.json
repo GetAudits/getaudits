@@ -1,0 +1,29 @@
+{
+  "name": "joining",
+  "label": "Invitations",
+  "path": "joining",
+  "icon": "users",
+  "pages": [
+    {
+      "path": "invitations",
+      "label": "Invitations",
+      "anyAction": [
+        "user:portal:create"
+      ]
+    },
+    {
+      "path": "settings",
+      "label": "Invitation settings",
+      "anyAction": [
+        "user:portal:edit"
+      ]
+    },
+    {
+      "path": "staff",
+      "label": "Company invitations",
+      "anyAction": [
+        "staff:portal:view"
+      ]
+    }
+  ]
+}

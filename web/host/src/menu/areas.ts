@@ -123,9 +123,11 @@ export const AREAS: AreaPlan[] = [
         heading: "People",
         pages: [
           ["configuration/users", "Users"],
+          ["joining/invitations", "Invitations"],
           ["configuration/roles", "Roles"],
           ["configuration/permissions", "Permission sets"],
           ["configuration/people-seen", "People seen"],
+          ["joining/settings", "Invitation settings"],
         ],
       },
       {
@@ -170,7 +172,7 @@ export const AREAS: AreaPlan[] = [
     label: "Staff",
     icon: "users",
     sections: [
-      { pages: [["support/overview", "Overview"], ["support/customers", "Customers"], ["support/announcements", "Announcements"]] },
+      { pages: [["support/overview", "Overview"], ["support/customers", "Customers"], ["joining/staff", "Invitations"], ["support/announcements", "Announcements"]] },
       { heading: "Support", pages: [["support/inbox", "Inbox"], ["support/people", "Find a person"]] },
       { heading: "Our team", pages: [["support/team", "Team"], ["support/log", "Staff log"]] },
     ],

@@ -3,12 +3,10 @@ import type { Client } from "../api/generated/client";
 import {
   accessPreviewApiPlatformAccessPreviewPost,
   archiveUserApiPlatformUsersUserIdArchivePost,
-  inviteUserApiPlatformUsersInvitePost,
   licenceSeatsApiPlatformLicenceSeatsGet,
   peopleTreeApiPlatformUsersPeopleTreeGet,
   listRolesApiPlatformRolesGet,
   listUsersApiPlatformUsersGet,
-  resendInviteApiPlatformUsersUserIdResendInvitePost,
   resetApiPlatformUsersUserIdSecondStepResetPost,
   restoreUserApiPlatformUsersUserIdRestorePost,
   updateUserApiPlatformUsersUserIdPut,
@@ -22,12 +20,11 @@ import type {
   PersonNode,
   PreviewOut,
   RoleOut,
-  UserInvite,
   UserOut,
   UserUpdate,
 } from "../api/generated/types.gen";
 
-export type { ActivityOut, LicenceSeatsOut, PersonNode, PreviewOut, RoleOut, UserInvite, UserOut, UserUpdate };
+export type { ActivityOut, LicenceSeatsOut, PersonNode, PreviewOut, RoleOut, UserOut, UserUpdate };
 
 export type Tier = "FULL" | "LITE" | "GUEST";
 export const TIERS: Tier[] = ["FULL", "LITE", "GUEST"];
@@ -114,10 +111,6 @@ export function previewPolicies(client: Client, policyIds: string[], signal?: Ab
   return unwrap(accessPreviewApiPlatformAccessPreviewPost({ client, signal, body: { policyIds } }));
 }
 
-export function inviteUser(client: Client, body: UserInvite): Promise<UserOut> {
-  return unwrap(inviteUserApiPlatformUsersInvitePost({ client, body }));
-}
-
 export function updateUser(client: Client, id: string, body: UserUpdate): Promise<UserOut> {
   return unwrap(updateUserApiPlatformUsersUserIdPut({ client, path: { user_id: id }, body }));
 }
@@ -133,10 +126,6 @@ export function resetSecondStep(client: Client, id: string): Promise<unknown> {
 
 export function restoreUser(client: Client, id: string): Promise<UserOut> {
   return unwrap(restoreUserApiPlatformUsersUserIdRestorePost({ client, path: { user_id: id } }));
-}
-
-export function resendInvite(client: Client, id: string): Promise<UserOut> {
-  return unwrap(resendInviteApiPlatformUsersUserIdResendInvitePost({ client, path: { user_id: id } }));
 }
 
 export function userActivity(client: Client, id: string, signal?: AbortSignal): Promise<PageActivityOut> {
