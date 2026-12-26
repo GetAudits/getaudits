@@ -9,6 +9,7 @@ import {
   type Reference,
   type SchemaNode,
 } from "./apiKeysApi";
+import "./reference.css";
 
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 const refName = (ref: string) => ref.slice(ref.lastIndexOf("/") + 1);

@@ -15,6 +15,7 @@ members = [
     "getaudits-audits",
     "getaudits-copilot",
     "getaudits-forms",
+    "getaudits-joining",
     "getaudits-media",
     "getaudits-notifications",
     "getaudits-platform",
@@ -468,6 +469,7 @@ dev = [
     { name = "getaudits-audits" },
     { name = "getaudits-copilot" },
     { name = "getaudits-forms" },
+    { name = "getaudits-joining" },
     { name = "getaudits-media" },
     { name = "getaudits-notifications" },
     { name = "getaudits-platform" },
@@ -489,6 +491,7 @@ dev = [
     { name = "getaudits-audits", editable = "services/audits" },
     { name = "getaudits-copilot", editable = "services/copilot" },
     { name = "getaudits-forms", editable = "services/forms" },
+    { name = "getaudits-joining", editable = "services/joining" },
     { name = "getaudits-media", editable = "services/media" },
     { name = "getaudits-notifications", editable = "services/notifications" },
     { name = "getaudits-platform", editable = "services/platform" },
@@ -503,7 +506,7 @@ dev = [
 
 [[package]]
 name = "getaudits-actions"
-version = "0.1.8"
+version = "0.1.9"
 source = { editable = "services/actions" }
 dependencies = [
     { name = "alembic" },
@@ -538,7 +541,7 @@ dev = [
 
 [[package]]
 name = "getaudits-analytics"
-version = "0.1.7"
+version = "0.1.8"
 source = { editable = "services/analytics" }
 dependencies = [
     { name = "alembic" },
@@ -571,7 +574,7 @@ dev = [
 
 [[package]]
 name = "getaudits-audits"
-version = "0.1.10"
+version = "0.1.11"
 source = { editable = "services/audits" }
 dependencies = [
     { name = "alembic" },
@@ -606,7 +609,7 @@ dev = [
 
 [[package]]
 name = "getaudits-copilot"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "services/copilot" }
 dependencies = [
     { name = "alembic" },
@@ -641,7 +644,7 @@ dev = [
 
 [[package]]
 name = "getaudits-forms"
-version = "0.1.7"
+version = "0.1.8"
 source = { editable = "services/forms" }
 dependencies = [
     { name = "alembic" },
@@ -673,8 +676,41 @@ dev = [
 ]
 
 [[package]]
+name = "getaudits-joining"
+version = "0.1.0"
+source = { editable = "services/joining" }
+dependencies = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "getaudits-shared" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "getaudits-shared", editable = "services/shared" },
+    { name = "psycopg", extras = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[[package]]
 name = "getaudits-media"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/media" }
 dependencies = [
     { name = "alembic" },
@@ -709,7 +745,7 @@ dev = [
 
 [[package]]
 name = "getaudits-notifications"
-version = "0.1.8"
+version = "0.1.9"
 source = { editable = "services/notifications" }
 dependencies = [
     { name = "alembic" },
@@ -742,7 +778,7 @@ dev = [
 
 [[package]]
 name = "getaudits-platform"
-version = "0.1.12"
+version = "0.1.13"
 source = { editable = "services/platform" }
 dependencies = [
     { name = "alembic" },
@@ -777,7 +813,7 @@ dev = [
 
 [[package]]
 name = "getaudits-reports"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/reports" }
 dependencies = [
     { name = "alembic" },
@@ -812,7 +848,7 @@ dev = [
 
 [[package]]
 name = "getaudits-schedules"
-version = "0.1.7"
+version = "0.1.8"
 source = { editable = "services/schedules" }
 dependencies = [
     { name = "alembic" },
@@ -884,7 +920,7 @@ dev = [
 
 [[package]]
 name = "getaudits-workflows"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "services/workflows" }
 dependencies = [
     { name = "alembic" },

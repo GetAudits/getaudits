@@ -1,0 +1,49 @@
+/* The API reference: its sections beside the operations. Loaded with the page. */
+.ga-reference {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 52rem);
+  gap: var(--ga-space-8);
+  align-items: start;
+}
+
+.ga-reference__nav {
+  position: sticky;
+  top: calc(var(--ga-sticky-top) + var(--ga-space-4));
+  display: grid;
+}
+
+.ga-theme .ga-reference__nav a {
+  padding: var(--ga-space-2) var(--ga-space-3);
+  border-radius: var(--ga-radius);
+  color: var(--ga-color-text);
+  text-decoration: none;
+}
+
+.ga-theme .ga-reference__nav a:hover {
+  background: var(--ga-color-surface);
+}
+
+.ga-reference__body > h2:first-child {
+  margin-top: 0;
+}
+
+.ga-reference__operation {
+  padding: var(--ga-space-4) 0;
+  border-top: 1px solid var(--ga-color-hairline);
+}
+
+.ga-reference__operation code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 64rem) {
+  .ga-reference {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ga-reference__nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

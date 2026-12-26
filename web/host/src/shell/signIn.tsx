@@ -32,7 +32,7 @@ type PasswordAnswer = { tokens?: CodeTokens; newPasswordSession?: string; second
  * Cognito and returns the tokens, which the session keeps like a mobile code sign-in's. An invited
  * person's temporary password asks for a new one first. No token is needed for these calls.
  */
-function PasswordSignIn({ returnTo }: { returnTo: string }) {
+function PasswordSignIn({ returnTo, staff }: { returnTo: string; staff?: boolean }) {
   const { auth, apiBase, fetchImpl, reload } = useSession();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -75,7 +75,7 @@ function PasswordSignIn({ returnTo }: { returnTo: string }) {
   function signIn(e: FormEvent) {
     e.preventDefault();
     void run(async () => {
-      const res = await post("", { email: email.trim(), password });
+      const res = await post("", { email: email.trim(), password, ...(staff ? { staff } : {}) });
       if (!res.ok) {
         setError((await readApiError(res)).message || "Sign-in failed");
         return;
@@ -154,7 +154,7 @@ function PasswordSignIn({ returnTo }: { returnTo: string }) {
           <p role="status">Open your authenticator app and enter the code for GetAudits.</p>
           <TextField
             label="Code from your app"
-            hint="New phone? Ask an administrator to reset your second step."
+            hint={staff ? "New phone? Ask another product owner to reset your second step." : "New phone? Ask an administrator to reset your second step."}
             autoFocus
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -210,10 +210,22 @@ function PasswordSignIn({ returnTo }: { returnTo: string }) {
  * the host's first load (001 plan R1 tactic; room for 008's get started redirect).
  */
 
-export function LoginPage() {
+/** `staff`: GetAudits' own people, at `/staff/sign-in` (033, FR-033-12, 13). */
+export function LoginPage({ staff }: { staff?: boolean }) {
   const { state, auth, signIn } = useSession();
   const [params] = useSearchParams();
-  const returnTo = safeReturnTo(params.get("returnTo"));
+  const returnTo = safeReturnTo(params.get("returnTo") ?? (staff ? "/support/overview" : null));
+  const frame = staff
+    ? {
+        title: "Staff sign-in",
+        lead: "For people who work at GetAudits. You need your authenticator app.",
+        foot: (
+          <>
+            Not staff? <Link to="/login">Sign in to your organisation</Link>
+          </>
+        ),
+      }
+    : { lead: "Welcome back. Use your work email.", foot: TRIAL_LINK };
   const [subject, setSubject] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -222,9 +234,9 @@ export function LoginPage() {
 
   if (auth.kind === "cognito") {
     return (
-      <SignInFrame lead="Welcome back. Use your work email." foot={TRIAL_LINK}>
+      <SignInFrame {...frame}>
         <IdleNotice />
-        <PasswordSignIn returnTo={returnTo} />
+        <PasswordSignIn returnTo={returnTo} staff={staff} />
       </SignInFrame>
     );
   }
@@ -243,7 +255,7 @@ export function LoginPage() {
   }
 
   return (
-    <SignInFrame lead="Welcome back. Use your work email." foot={TRIAL_LINK}>
+    <SignInFrame {...frame}>
       <IdleNotice />
       {error ? <ErrorPanel title="Sign-in failed" message={error} /> : null}
       <form onSubmit={submit}>

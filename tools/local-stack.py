@@ -22,9 +22,11 @@
                                                   scripted model (replies from
                                                   web/e2e/.stack/copilot-script.json when it
                                                   exists), uploads in web/e2e/.stack/blobs
+    uv run python tools/local-stack.py joining    joining service on 127.0.0.1:8713 (invitation
+                                                  emails go to web/e2e/.stack/mail.jsonl)
     uv run python tools/local-stack.py sweeper <actions|notifications|workflows|
-                                                action-schedules|webhooks|copilot>
-                                                  a sweeper app (8731 to 8736); POST
+                                                action-schedules|webhooks|copilot|joining>
+                                                  a sweeper app (8731 to 8737); POST
                                                   /events runs one pass, as EventBridge
                                                   does in AWS
     uv run python tools/local-stack.py consumer <service>
@@ -92,6 +94,7 @@ ANALYTICS_DIR = ROOT / "services" / "analytics"
 WORKFLOWS_DIR = ROOT / "services" / "workflows"
 MEDIA_DIR = ROOT / "services" / "media"
 COPILOT_DIR = ROOT / "services" / "copilot"
+JOINING_DIR = ROOT / "services" / "joining"
 STACK_DIR = ROOT / "web" / "e2e" / ".stack"
 DEFAULT_ADMIN_URL = "postgresql://postgres:postgres@localhost:5433/getaudits"  # local compose only
 DATABASE = "getaudits_e2e"
@@ -113,6 +116,7 @@ ANALYTICS_PASSWORD = "analytics-app-local-test"  # noqa: S105 (same value as the
 WORKFLOWS_PASSWORD = "workflows-app-local-test"  # noqa: S105 (same value as the workflows tests)
 MEDIA_PASSWORD = "media-app-local-test"  # noqa: S105 (same value as the media tests)
 COPILOT_PASSWORD = "copilot-app-local-test"  # noqa: S105 (same value as the copilot tests)
+JOINING_PASSWORD = "joining-app-local-test"  # noqa: S105 (same value as the joining tests)
 # The platform's local access grant signer (003 plan A4); written fresh on every prepare.
 ACCESS_KEY = "access-grant-key.pem"
 # Attachments of local runs (005 plan A10): a folder and an HMAC secret, both made on prepare.
@@ -135,6 +139,8 @@ WORKFLOWS_PORT = 8710
 MEDIA_PORT = 8711
 # The copilot API (feature 010 T10), with the scripted model: nothing calls a real model here.
 COPILOT_PORT = 8712
+# The joining API (feature 033).
+JOINING_PORT = 8713
 # The scripted model's replies (`{"replies": [...]}`, used in turn); the end to end specs
 # write it (010 T13).
 COPILOT_SCRIPT = "copilot-script.json"
@@ -148,6 +154,8 @@ SWEEPER_PORTS = {
     "webhooks": 8735,
     # Old conversations and expired uploads (010 T8); once a day in AWS.
     "copilot": 8736,
+    # Reminds invited people before their link ends (033); once a day in AWS.
+    "joining": 8737,
 }
 SWEEPER_APPS = {
     "actions": "getaudits_actions.reminders_app:app",
@@ -159,6 +167,7 @@ SWEEPER_APPS = {
     # Sends due webhook deliveries (009 plan A15); every minute in AWS.
     "webhooks": "getaudits_notifications.webhooks_app:app",
     "copilot": "getaudits_copilot.sweeper_app:app",
+    "joining": "getaudits_joining.sweeper_main:app",
 }
 # One consumer app per service that takes events (getaudits_shared.events.SERVICES).
 CONSUMER_PORTS = {
@@ -225,6 +234,8 @@ BILLING_PLANS = [
 REPORT_LINK_KEY = "report-link-key-local-test"
 # Signs third-party sign-in codes in the local stack only (006 plan A12).
 THIRD_PARTY_SECRET = "third-party-secret-local-test"  # noqa: S105 (local stack only)
+# Hashes the secrets in invitation links in the local stack only (033).
+JOINING_LINK_KEY = "joining-link-key-local-stack-only-0001"
 # Seals webhook secrets in the local stack only (009 plan A15): 32 bytes as 64 hex characters.
 WEBHOOK_KEY = "6c6f63616c2d737461636b2d776562686f6f6b2d6b65792d6f6e6c792d746573"
 # Outboxes the relay reads, each as its own service's app role, as the relay functions do.
@@ -241,6 +252,7 @@ RELAY_SCHEMAS = (
     # 009 T16: their outboxes carry only the audit trail feed.
     "analytics",
     "notifications",
+    "joining",
 )
 CLIENT_ID = "e2e-client"
 SEED_PREFIX = "E2E"
@@ -301,6 +313,10 @@ def copilot_url(url: str, name: str) -> str:
     return with_database(url, name, "copilot_app", COPILOT_PASSWORD)
 
 
+def joining_url(url: str, name: str) -> str:
+    return with_database(url, name, "joining_app", JOINING_PASSWORD)
+
+
 SERVICE_URLS = {
     "platform": app_url,
     "forms": forms_url,
@@ -313,6 +329,7 @@ SERVICE_URLS = {
     "workflows": workflows_url,
     "media": media_url,
     "copilot": copilot_url,
+    "joining": joining_url,
 }
 
 
@@ -355,6 +372,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     _upgrade(WORKFLOWS_DIR, owner_url)
     _upgrade(MEDIA_DIR, owner_url)
     _upgrade(COPILOT_DIR, owner_url)
+    _upgrade(JOINING_DIR, owner_url)
     with psycopg.connect(url, autocommit=True) as conn:
         for role, password in (
             ("platform_app", APP_PASSWORD),
@@ -368,6 +386,7 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
             ("workflows_app", WORKFLOWS_PASSWORD),
             ("media_app", MEDIA_PASSWORD),
             ("copilot_app", COPILOT_PASSWORD),
+            ("joining_app", JOINING_PASSWORD),
         ):
             conn.execute(
                 sql.SQL("ALTER ROLE {} PASSWORD {}").format(
@@ -381,6 +400,13 @@ def prepare(url: str, name: str, out_dir: Path) -> dict[str, Any]:
     # checklists, which marks their tenant's get started done. Tenant d is the billing spec's
     # (009 T19): a seat limit it buys would refuse other specs' invitations on tenant a.
     seed = seed_demo(owner_url, prefix=SEED_PREFIX, letters=("a", "b", "c", "d"))
+    # The second demo company plays GetAudits, and staff need a second step (033). The local
+    # sign-in asks for no code.
+    with psycopg.connect(owner_url, autocommit=True) as conn:
+        conn.execute(
+            "UPDATE platform.users SET second_step_at = now() WHERE tenant_id = %s",
+            (seed["b"]["tenant_id"],),
+        )
     users = {
         person["sub"]: tenant["tenant_id"]
         for tenant in seed.values()
@@ -578,6 +604,8 @@ def sweeper_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) 
     if service == "copilot":
         # Deletes expired uploads from the stack's folder (010 T8).
         return {"GETAUDITS_DATABASE_URL": copilot_url(url, name), **_blobs_env(stack_dir)}
+    if service == "joining":
+        return joining_env(url, name, stack_dir)
     return {"GETAUDITS_DATABASE_URL": SERVICE_URLS[service](url, name)}
 
 
@@ -585,8 +613,25 @@ def audits_internal_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dic
     return {"GETAUDITS_DATABASE_URL": audits_url(url, name), **_blobs_env(stack_dir)}
 
 
-def platform_internal_env(url: str, name: str) -> dict[str, str]:
-    return {"GETAUDITS_DATABASE_URL": app_url(url, name)}
+def platform_internal_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """The fake identity's log tells the API which accounts were made here (033 T3)."""
+    return {
+        "GETAUDITS_DATABASE_URL": app_url(url, name),
+        "GETAUDITS_IDENTITY": "fake",
+        "GETAUDITS_FAKE_IDENTITY_LOG": str(stack_dir / INVITES),
+        "GETAUDITS_STAFF_TENANT": f"{SEED_PREFIX}B",
+    }
+
+
+def joining_env(url: str, name: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
+    """Accounts from the platform's internal app and invitation emails to the mail file (033)."""
+    return {
+        **_module_env(joining_url(url, name)),
+        **_platform_invoke(),
+        "GETAUDITS_JOINING_LINK_KEY": JOINING_LINK_KEY,
+        "GETAUDITS_PUBLIC_ORIGIN": GATEWAY_ORIGIN,
+        "GETAUDITS_MAIL_FILE": str(stack_dir / MAIL_FILE),
+    }
 
 
 def internal_env(url: str, name: str, service: str, stack_dir: Path = STACK_DIR) -> dict[str, str]:
@@ -873,6 +918,8 @@ def main(argv: list[str]) -> int:
         return serve("getaudits_media.main:app", MEDIA_PORT, media_env(admin_url(), DATABASE))
     if cmd == "copilot":
         return serve("getaudits_copilot.main:app", COPILOT_PORT, copilot_env(admin_url(), DATABASE))
+    if cmd == "joining":
+        return serve("getaudits_joining.main:app", JOINING_PORT, joining_env(admin_url(), DATABASE))
     if cmd == "sweeper" and len(argv) > 2 and argv[2] in SWEEPER_PORTS:
         service = argv[2]
         return serve(

@@ -216,6 +216,7 @@ def test_the_relay_reads_each_outbox_as_its_own_service() -> None:
         "copilot",
         "analytics",
         "notifications",
+        "joining",
     ]
     for schema, url in targets:
         assert f"{schema}_app" in url
@@ -343,6 +344,7 @@ def test_notifications_api_and_sweeper_resolve_people_and_mail_to_a_file(tmp_pat
         "action-schedules": "getaudits_actions.schedules_app:app",
         "webhooks": "getaudits_notifications.webhooks_app:app",
         "copilot": "getaudits_copilot.sweeper_app:app",
+        "joining": "getaudits_joining.sweeper_main:app",
     }
 
 
@@ -600,6 +602,21 @@ def test_copilot_runs_the_scripted_model_and_reads_figures_from_analytics(tmp_pa
     assert stack.SWEEPER_APPS["copilot"] == "getaudits_copilot.sweeper_app:app"
 
 
+def test_joining_asks_the_platform_and_writes_mail_to_the_file(tmp_path: Path) -> None:
+    """033 T3: invitations run in the local stack; the accounts are the platform's to make."""
+    url = "postgresql://u:p@127.0.0.1:5433/postgres"
+    env = stack.joining_env(url, "getaudits_e2e", tmp_path)
+    assert "joining_app" in env["GETAUDITS_DATABASE_URL"]
+    assert env["GETAUDITS_PLATFORM_INVOKE_URL"].endswith(f":{stack.PLATFORM_INTERNAL_PORT}/invoke")
+    assert env["GETAUDITS_MAIL_FILE"] == str(tmp_path / stack.MAIL_FILE)
+    assert len(env["GETAUDITS_JOINING_LINK_KEY"]) >= 32
+    assert stack.sweeper_env(url, "getaudits_e2e", "joining", tmp_path) == env
+    assert (stack.JOINING_PORT, stack.SWEEPER_PORTS["joining"]) == (8713, 8737)
+    # Both platform processes read and write the same fake accounts.
+    internal = stack.platform_internal_env(url, "getaudits_e2e", tmp_path)
+    assert internal["GETAUDITS_FAKE_IDENTITY_LOG"] == str(tmp_path / stack.INVITES)
+
+
 def test_copilot_processes_have_their_own_ports() -> None:
     ports = [stack.COPILOT_PORT, stack.ANALYTICS_INTERNAL_PORT, stack.SWEEPER_PORTS["copilot"]]
     assert ports == [8712, 8729, 8736]
@@ -615,6 +632,7 @@ def test_copilot_processes_have_their_own_ports() -> None:
         stack.ANALYTICS_PORT,
         stack.WORKFLOWS_PORT,
         stack.MEDIA_PORT,
+        stack.JOINING_PORT,
         stack.PLATFORM_INTERNAL_PORT,
         stack.AUDITS_INTERNAL_PORT,
         stack.SCHEDULES_INTERNAL_PORT,

@@ -37,6 +37,7 @@ import {
   type InvoiceOut,
   type PlanOut,
 } from "./billingApi";
+import "./billing.css";
 
 // 009 T19 (FR-009-22 to 24, 33, 34; BR-009-04; AC-009-12): the plan, licences, renewal, invoices
 // and billing details, for the account Owner. Payment opens Razorpay's checkout in a new tab.

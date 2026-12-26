@@ -35,7 +35,7 @@ from psycopg.rows import dict_row
 from pydantic import Field
 
 from getaudits_platform import mobile_codes, second_step, sessions, sign_in_limits
-from getaudits_platform.context import ACTIVE
+from getaudits_platform.context import ACTIVE, ARCHIVED
 from getaudits_platform.identity import (
     IdentityError,
     PasswordChallenge,
@@ -44,6 +44,7 @@ from getaudits_platform.identity import (
 )
 from getaudits_platform.schemas.base import ApiModel
 from getaudits_platform.sms import SmsError
+from getaudits_platform.staff import staff_role
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["sign-in"])
@@ -96,6 +97,7 @@ class SessionTokens(ApiModel):
 class PasswordSignIn(ApiModel):
     email: str = Field(min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+$")
     password: str = Field(min_length=1, max_length=256)
+    staff: bool = Field(default=False, description="From GetAudits' own staff sign-in page.")
 
 
 class NewPassword(ApiModel):
@@ -144,7 +146,9 @@ async def _user_with_number(cur: Any, country_code: str, phone: str) -> dict[str
     """The active user in this tenant who verified this number, if any."""
     await cur.execute(
         "SELECT id, email, auth_subject, is_owner, licence_type, second_step_at,"
-        " (SELECT g.second_step_rule FROM platform.governance_settings g) AS second_step_rule"
+        " (SELECT g.second_step_rule FROM platform.governance_settings g) AS second_step_rule,"
+        " EXISTS (SELECT 1 FROM platform.staff_members m"
+        " WHERE m.user_id = users.id AND m.status = 1) AS is_staff"
         " FROM platform.users"
         " WHERE mobile_verified_at IS NOT NULL AND status = %s AND mobile_country_code = %s"
         " AND regexp_replace(phone, '[^0-9]', '', 'g') = %s"
@@ -321,6 +325,23 @@ def _refused(exc: IdentityError) -> ApiError:
     return ApiError(503, "identity_unavailable", "Sign-in is not available now")
 
 
+async def _is_staff(request: Request, email: str) -> bool:
+    home = request.app.state.staff_tenant
+    if not home:
+        return False
+    try:
+        tenant = await _tenant(request, home)
+    except ApiError:
+        return False
+    async with tenant_transaction(request.app.state.pool, tenant["tenant_id"]) as cur:
+        await cur.execute(
+            "SELECT id, is_owner FROM platform.users WHERE lower(email) = %s AND status <> %s",
+            (email, ARCHIVED),
+        )
+        user = await cur.fetchone()
+        return user is not None and await staff_role(cur, home, user, home) is not None
+
+
 @router.post(
     "/sign-in/password",
     response_model=PasswordSignInResult,
@@ -333,17 +354,28 @@ async def sign_in_with_password(
 ) -> PasswordSignInResult:
     identity = _identity(request)
     await sign_in_limits.check(request, "password")
+    email = body.email.strip().lower()
+    # FR-033-13: on the staff page, someone who is not staff gets the wrong password answer,
+    # whatever the sign-in service said about them.
+    turned_away = body.staff and not await _is_staff(request, email)
     try:
         result = await asyncio.to_thread(
             identity.sign_in_with_password,
-            email=body.email.strip().lower(),
+            email=email,
             password=body.password,
             client_id=_client_id(request),
         )
     except IdentityError as exc:
-        if exc.code == "identity_refused":
+        if exc.code == "identity_refused" or turned_away:
             await sign_in_limits.failed(request, "password")
+        if turned_away:
+            exc = IdentityError("identity_refused", "not staff")
         raise _refused(exc) from exc
+    if turned_away:
+        await sign_in_limits.failed(request, "password")
+        if isinstance(result, Tokens):
+            await _revoke(request, result.refresh_token)
+        raise _refused(IdentityError("identity_refused", "not staff"))
     if isinstance(result, PasswordChallenge):
         return PasswordSignInResult(new_password_session=result.session)
     if isinstance(result, SecondStepChallenge):

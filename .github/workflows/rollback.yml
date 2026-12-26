@@ -20,6 +20,7 @@ on:
           - workflows-service
           - media-service
           - copilot-service
+          - joining-service
           - configuration-remote
           - forms-remote
           - schedules-remote
@@ -32,6 +33,7 @@ on:
           - media-remote
           - copilot-remote
           - support-remote
+          - joining-remote
       version:
         description: Version to return to, for example 0.1.0 (empty for the previous one)
         type: string

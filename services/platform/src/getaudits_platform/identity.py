@@ -51,6 +51,18 @@ class IdentityProvider(Protocol):
 
     def resend(self, *, email: str) -> None: ...
 
+    def account_tenant(self, *, email: str) -> str | None:
+        """The organisation the address's account belongs to, or None when it has none."""
+
+    def create(
+        self, *, email: str, first_name: str, last_name: str, tenant_id: str, password: str
+    ) -> str:
+        """An account with the password its owner chose, and no email about it (033). An account
+        of the same organisation is taken up: the caller has checked that nobody there has it."""
+
+    def set_password(self, *, email: str, password: str) -> None:
+        """The person's own choice, in place of a temporary password (033)."""
+
     def disable(self, *, email: str) -> None: ...
 
     def enable(self, *, email: str) -> None: ...
@@ -150,13 +162,41 @@ class FakeIdentity:
         self._log_path = log_path
         self._issuer_url = issuer_url
         self._lock = threading.Lock()
+        # The local stack runs the API and the internal app as two processes: each reads the
+        # accounts the other made from the log (033 T3).
+        self._writer = uuid.uuid4().hex
+        self._read_to = 0
 
     def _log(self, event: dict[str, Any]) -> None:
         if self._log_path is not None:
             with self._log_path.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(event) + "\n")
+                fh.write(json.dumps({**event, "writer": self._writer}) + "\n")
+
+    def _catch_up(self) -> None:
+        """Take over accounts and passwords another process wrote to the log since last time."""
+        if self._log_path is None or not self._log_path.exists():
+            return
+        if self._log_path.stat().st_size < self._read_to:  # a fresh stack emptied it
+            self._read_to = 0
+        with self._log_path.open("rb") as fh:
+            fh.seek(self._read_to)
+            for line in fh:
+                if not line.endswith(b"\n"):
+                    break  # still being written
+                self._read_to += len(line)
+                event = json.loads(line)
+                if event.get("writer") == self._writer:
+                    continue
+                email = event.get("email", "")
+                if event.get("event") == "invite":
+                    account = {"sub": event["sub"], "enabled": True}
+                    self.users.setdefault(email, {**account, "tenant_id": event["tenant_id"]})
+                elif event.get("event") == "password":
+                    self.sign_in_passwords[email] = event["password"]
+                    self.temporary.discard(email)
 
     def _get(self, email: str) -> dict[str, Any]:
+        self._catch_up()
         user = self.users.get(email)
         if user is None:
             raise IdentityError("identity_not_found", "No sign-in account for this email")
@@ -164,12 +204,37 @@ class FakeIdentity:
 
     def invite(self, *, email: str, first_name: str, last_name: str, tenant_id: str) -> str:
         with self._lock:
+            self._catch_up()
             if email in self.users:
                 raise IdentityError("identity_exists", "A sign-in account exists for this email")
             sub = f"fake-{uuid.uuid4().hex}"
             self.users[email] = {"sub": sub, "enabled": True, "tenant_id": tenant_id}
             self._log({"event": "invite", "email": email, "sub": sub, "tenant_id": tenant_id})
             return sub
+
+    def account_tenant(self, *, email: str) -> str | None:
+        self._catch_up()
+        user = self.users.get(email)
+        return user["tenant_id"] if user else None
+
+    def create(
+        self, *, email: str, first_name: str, last_name: str, tenant_id: str, password: str
+    ) -> str:
+        if self.account_tenant(email=email) != tenant_id:
+            self.invite(
+                email=email, first_name=first_name, last_name=last_name, tenant_id=tenant_id
+            )
+        self.set_password(email=email, password=password)
+        return self._get(email)["sub"]
+
+    def set_password(self, *, email: str, password: str) -> None:
+        with self._lock:
+            self._get(email)
+            if len(password) < 8:
+                raise IdentityError("identity_weak_password", "The password is too weak")
+            self.sign_in_passwords[email] = password
+            self.temporary.discard(email)
+            self._log({"event": "password", "email": email, "password": password})
 
     def resend(self, *, email: str) -> None:
         with self._lock:
@@ -245,6 +310,7 @@ class FakeIdentity:
         self, *, email: str, password: str, client_id: str
     ) -> Tokens | PasswordChallenge | SecondStepChallenge:
         with self._lock:
+            self._catch_up()
             if email in self.blocked:
                 raise IdentityError("identity_blocked", self.blocked[email])
             if email not in self.users or self.sign_in_passwords.get(email) != password:
@@ -313,6 +379,13 @@ class CognitoIdentity:
             raise _error(exc) from exc
 
     def invite(self, *, email: str, first_name: str, last_name: str, tenant_id: str) -> str:
+        return self._create(
+            email, first_name, last_name, tenant_id, DesiredDeliveryMediums=["EMAIL"]
+        )
+
+    def _create(
+        self, email: str, first_name: str, last_name: str, tenant_id: str, **delivery: Any
+    ) -> str:
         result = self._call(
             "admin_create_user",
             Username=email,
@@ -323,13 +396,44 @@ class CognitoIdentity:
                 {"Name": "family_name", "Value": last_name},
                 {"Name": "custom:tenant_id", "Value": tenant_id},
             ],
-            DesiredDeliveryMediums=["EMAIL"],
+            **delivery,
         )
         attributes = result.get("User", {}).get("Attributes", [])
         sub = next((a["Value"] for a in attributes if a["Name"] == "sub"), None)
         if not sub:
             raise IdentityError("identity_unavailable", "The sign-in service returned no subject")
         return sub
+
+    def _account(self, email: str) -> dict[str, str] | None:
+        try:
+            found = self._call("admin_get_user", Username=email)
+        except IdentityError as exc:
+            if exc.code == "identity_not_found":
+                return None
+            raise
+        return {a["Name"]: a["Value"] for a in found.get("UserAttributes", [])}
+
+    def account_tenant(self, *, email: str) -> str | None:
+        account = self._account(email)
+        return None if account is None else account.get("custom:tenant_id", "")
+
+    def create(
+        self, *, email: str, first_name: str, last_name: str, tenant_id: str, password: str
+    ) -> str:
+        account = self._account(email)
+        if account is None:
+            subject = self._create(
+                email, first_name, last_name, tenant_id, MessageAction="SUPPRESS"
+            )
+        elif account.get("custom:tenant_id") == tenant_id:
+            subject = account["sub"]
+        else:
+            raise IdentityError("identity_exists", "A sign-in account exists for this email")
+        self.set_password(email=email, password=password)
+        return subject
+
+    def set_password(self, *, email: str, password: str) -> None:
+        self._call("admin_set_user_password", Username=email, Password=password, Permanent=True)
 
     def resend(self, *, email: str) -> None:
         self._call("admin_create_user", Username=email, MessageAction="RESEND")

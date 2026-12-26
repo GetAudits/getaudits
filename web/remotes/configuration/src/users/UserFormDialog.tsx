@@ -20,12 +20,10 @@ import {
   TIERS,
   type RoleOut,
   type Tier,
-  type UserInvite,
   type UserOut,
   type UserUpdate,
 } from "./usersApi";
 
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 type Field =
   | "firstName"
   | "lastName"
@@ -52,10 +50,8 @@ type Values = {
 };
 
 export type UserFormDialogProps = {
-  /** The user to edit; omit to invite a new person. */
-  user?: UserOut;
+  user: UserOut;
   onClose: () => void;
-  onInvite: (body: UserInvite) => Promise<void>;
   onUpdate: (id: string, body: UserUpdate) => Promise<void>;
 };
 
@@ -68,37 +64,36 @@ function toLocalInput(iso: string | null | undefined): string {
 }
 
 /**
- * Invite a person or edit a user (FR-002-06 to 09). The role list follows the licence
+ * Edit a user (FR-002-08, 09); people are invited in the joining module (033). The role list follows the licence
  * (AC-002-02). The Owner's licence and role are read only (FR-002-12). The server checks again.
  */
-export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDialogProps) {
+export function UserFormDialog({ user, onClose, onUpdate }: UserFormDialogProps) {
   const client = usePlatformClient();
-  const editing = user !== undefined;
-  const ownerLocked = Boolean(user?.isOwner);
+  const ownerLocked = Boolean(user.isOwner);
   const ids = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const fieldId = (f: Field) => `user-${f}-${ids}`;
   const [values, setValues] = useState<Values>({
-    firstName: user?.firstName ?? "",
-    lastName: user?.lastName ?? "",
-    email: user?.email ?? "",
-    licenceType: (user?.licenceType as Tier | undefined) ?? "",
-    roleId: user?.roleId ?? "",
-    tags: user?.tags ?? [],
-    licenceExpiresAt: toLocalInput(user?.licenceExpiresAt),
-    mobileCountryCode: user?.mobileCountryCode ?? "",
-    phone: user?.phone ?? "",
-    reportsToUserId: user?.reportsToUserId ?? "",
+    firstName: user.firstName ?? "",
+    lastName: user.lastName ?? "",
+    email: user.email ?? "",
+    licenceType: (user.licenceType as Tier | undefined) ?? "",
+    roleId: user.roleId ?? "",
+    tags: user.tags ?? [],
+    licenceExpiresAt: toLocalInput(user.licenceExpiresAt),
+    mobileCountryCode: user.mobileCountryCode ?? "",
+    phone: user.phone ?? "",
+    reportsToUserId: user.reportsToUserId ?? "",
   });
   const [managers, setManagers] = useState<PersonNode[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
     people(client, controller.signal).then(
-      (list) => setManagers(list.filter((p) => p.id !== user?.id)),
+      (list) => setManagers(list.filter((p) => p.id !== user.id)),
       () => setManagers([]),
     );
     return () => controller.abort();
-  }, [client, user?.id]);
+  }, [client, user.id]);
   const [roles, setRoles] = useState<RoleOut[]>([]);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -124,7 +119,6 @@ export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDi
     const found: Partial<Record<Field, string>> = {};
     if (!values.firstName.trim()) found.firstName = "Enter a first name.";
     if (!values.lastName.trim()) found.lastName = "Enter a last name.";
-    if (!editing && !EMAIL.test(values.email.trim())) found.email = "Enter an email address.";
     if (!ownerLocked && !values.licenceType) found.licenceType = "Choose a licence.";
     if (!ownerLocked && !values.roleId) found.roleId = "Choose a role.";
     const code = values.mobileCountryCode.trim();
@@ -150,36 +144,22 @@ export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDi
     };
     setBusy(true);
     try {
-      if (editing) {
-        const body: UserUpdate = {
-          firstName: values.firstName.trim(),
-          lastName: values.lastName.trim(),
-          tags: values.tags,
-          licenceExpiresAt: expires,
-          ...contact,
-        };
-        if (!ownerLocked) {
-          body.licenceType = values.licenceType as Tier;
-          body.roleId = values.roleId;
-        }
-        await onUpdate(user.id, body);
-      } else {
-        await onInvite({
-          firstName: values.firstName.trim(),
-          lastName: values.lastName.trim(),
-          email: values.email.trim(),
-          licenceType: values.licenceType as Tier,
-          roleId: values.roleId,
-          tags: values.tags,
-          licenceExpiresAt: expires,
-          ...contact,
-        });
+      const body: UserUpdate = {
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        tags: values.tags,
+        licenceExpiresAt: expires,
+        ...contact,
+      };
+      if (!ownerLocked) {
+        body.licenceType = values.licenceType as Tier;
+        body.roleId = values.roleId;
       }
+      await onUpdate(user.id, body);
     } catch (err) {
       const p = problemOf(err);
       const fromServer: Partial<Record<Field, string>> = {};
       for (const f of Object.keys(values) as Field[]) if (p.fieldErrors[f]) fromServer[f] = p.fieldErrors[f];
-      if (p.code === "duplicate_email") fromServer.email = p.message;
       if (p.code === "invalid_reports_to") fromServer.reportsToUserId = p.message;
       if (p.code === "role_licence_mismatch" || p.code === "invalid_role") fromServer.roleId = p.message;
       setErrors(fromServer);
@@ -194,7 +174,7 @@ export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDi
   if (formError) summary.push({ message: formError });
   const formId = `user-form-${ids}`;
   const chosenRole = roles.find((r) => r.id === values.roleId);
-  const title = editing ? `Edit ${user.name}` : "Invite someone";
+  const title = `Edit ${user.name}`;
 
   return (
     <Dialog
@@ -209,7 +189,7 @@ export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDi
             Cancel
           </Button>
           <Button type="submit" form={formId} variant="primary" loading={busy}>
-            {editing ? "Save changes" : "Send invite"}
+            Save changes
           </Button>
         </>
       }
@@ -238,12 +218,9 @@ export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDi
           id={fieldId("email")}
           label="Email"
           type="email"
-          required={!editing}
-          disabled={editing}
-          hint={editing ? "The sign-in email cannot be changed." : "The invitation is sent here."}
+          disabled
+          hint="The sign-in email cannot be changed."
           value={values.email}
-          error={errors.email}
-          onChange={(e) => set("email", e.target.value)}
         />
         <SelectField
           id={fieldId("licenceType")}
@@ -267,7 +244,7 @@ export function UserFormDialog({ user, onClose, onInvite, onUpdate }: UserFormDi
           hint={ownerLocked ? "The Owner's licence and role are changed by support." : "Roles match the licence."}
           placeholder="Choose a role"
           options={
-            ownerLocked && user?.roleId
+            ownerLocked && user.roleId
               ? [{ value: user.roleId, label: user.roleName ?? "Owner" }]
               : roles.map((r) => ({ value: r.id, label: r.name }))
           }

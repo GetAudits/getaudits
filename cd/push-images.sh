@@ -17,7 +17,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 tag=${1:-$(git -C "$root" rev-parse HEAD | cut -c1-12)}
 shift || true
 services=("$@")
-[ ${#services[@]} -gt 0 ] || services=(platform forms schedules audits actions reports notifications analytics workflows media copilot)
+[ ${#services[@]} -gt 0 ] || services=(platform forms schedules audits actions reports notifications analytics workflows media copilot joining)
 
 unset AWS_PROFILE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 eval "$(aws configure export-credentials --profile "$profile" --region "$region" --format env)"

@@ -19,11 +19,3 @@ resource "aws_ecr_lifecycle_policy" "service" {
     }]
   })
 }
-
-# The first dev deploy (CDK, 21-12-2026) failed and kept its empty repositories; Terraform takes
-# them over instead of recreating them. Harmless once they are in the state.
-import {
-  for_each = toset(local.services)
-  to       = aws_ecr_repository.service[each.key]
-  id       = "getaudits-dev-${each.key}"
-}

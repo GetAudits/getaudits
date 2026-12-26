@@ -21,6 +21,7 @@ import {
   WORKFLOWS_PORT,
   MEDIA_PORT,
   COPILOT_PORT,
+  JOINING_PORT,
 } from "./stack/config.mjs";
 
 // Headless Edge by default (installed on Windows, no browser download); CI sets
@@ -106,6 +107,8 @@ export default defineConfig({
       ["media", MEDIA_PORT],
       // Feature 010 (T13): Copilot, with the scripted model.
       ["copilot", COPILOT_PORT],
+      // Feature 033: invitations.
+      ["joining", JOINING_PORT],
     ].map(([service, port]) => ({
       command: `uv run python tools/local-stack.py ${service}`,
       cwd: REPO,

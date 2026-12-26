@@ -28,6 +28,8 @@ every lookup inside that tenant.
 - `redeem_sign_in_proof` (009 T29, plan A17, for Cognito's verify trigger): `email` and `proof`;
   `{"right": true}` only for the person's live one-time proof, which it uses up. A wrong proof
   answers `{"right": false}` rather than a refusal, so the used answer is kept.
+- `may_invite`, `staff_invite`, `join_person`, `join_staff`, `join_company` (033 plan, ADR-007, for
+  joining): who may be invited, and the person who joins. See `joining.py`.
 
     uvicorn getaudits_platform.internal_app:app     GETAUDITS_DATABASE_URL from the environment
 """
@@ -35,6 +37,8 @@ every lookup inside that tenant.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
+from functools import lru_cache
 from typing import Any
 
 from fastapi import FastAPI
@@ -44,7 +48,9 @@ from pydantic.alias_generators import to_camel
 
 from getaudits_platform import mobile_codes
 from getaudits_platform.governance import audit_fields, read_governance
+from getaudits_platform.joining import JoiningConfig, joining_ops
 from getaudits_platform.repo.tags import label as tag_label
+from getaudits_platform.settings import InternalSettings, identity_from, sign_up_from
 
 _ID = re.compile(r"^[0-9a-f]{32}$")
 MAX_IDS = 500
@@ -359,8 +365,16 @@ OPS = {
 }
 
 
-def create_platform_internal_app(**kwargs: Any) -> FastAPI:
-    return create_internal_app("platform", OPS, **kwargs)
+@lru_cache(maxsize=1)
+def _joining_config() -> JoiningConfig:
+    settings = InternalSettings()
+    return JoiningConfig(identity_from(settings), sign_up_from(settings), settings.staff_tenant)
+
+
+def create_platform_internal_app(
+    joining: Callable[[], JoiningConfig] = _joining_config, **kwargs: Any
+) -> FastAPI:
+    return create_internal_app("platform", {**OPS, **joining_ops(joining)}, **kwargs)
 
 
 app = create_platform_internal_app()

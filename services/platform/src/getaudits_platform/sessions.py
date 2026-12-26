@@ -18,6 +18,8 @@ from psycopg import AsyncCursor
 
 # The sign-in service's own limit: a refresh token lasts 30 days.
 LONGEST_HOURS = 720
+# GetAudits' own staff can open every customer, so their session ends sooner (FR-033-12).
+STAFF_HOURS = 12
 COUNTRY_HEADER = "cloudfront-viewer-country"
 
 # First match wins: Edge and Opera also say Chrome, and Chrome also says Safari.
@@ -43,9 +45,10 @@ _SYSTEMS = (
 
 # Still usable: not ended, and younger than the organisation's limit.
 ACTIVE_SQL = (
-    "(s.ended_at IS NULL AND s.started_at > now() - make_interval(hours => coalesce("
+    "(s.ended_at IS NULL AND s.started_at > now() - make_interval(hours => least(coalesce("
     "nullif((SELECT g.session_max_hours FROM platform.governance_settings g), 0),"
-    f" {LONGEST_HOURS})))"
+    f" {LONGEST_HOURS}), CASE WHEN EXISTS (SELECT 1 FROM platform.staff_members m"
+    f" WHERE m.user_id = s.user_id AND m.status = 1) THEN {STAFF_HOURS} END)))"
 )
 
 

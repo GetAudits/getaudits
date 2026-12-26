@@ -11,8 +11,10 @@ const SUPPORT = "support@getaudits.test"; // tools/local-stack.py SUPPORT_EMAIL
 test("a new tenant's owner gets started from a template and asks for one to be built", async ({ page, browser }) => {
   const run = Date.now().toString(36);
 
-  // AC-008-01: the first sign in opens get started.
+  // AC-008-01 and FR-033-08: the first sign in asks for the team once, then opens get started.
   await signIn(page, OWNER);
+  await expect(page.getByRole("heading", { level: 1, name: "Who audits with you?" })).toBeVisible();
+  await page.getByRole("link", { name: "Skip for now" }).click();
   await expect(page).toHaveURL(/\/forms\/get-started/);
   await expect(page.getByRole("heading", { level: 1, name: "Set up your first checklist" })).toBeVisible();
 

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { MemoryRouter, useLocation } from "react-router";
@@ -258,5 +258,34 @@ describe("landing on the Brief (015 AC-015-01, plan A5)", () => {
     const me = withAnalytics({ getStarted: { required: true, industry: null } });
     renderHost({ fetchImpl: makeFetch({ me, manifest: { schema: 1 as const, remotes: [...manifest.remotes, FORMS_REMOTE] } }), loader: whereLoader() });
     expect(await screen.findByRole("heading", { name: "forms remote at /forms/get-started" })).toBeTruthy();
+  });
+
+  it("a new organisation is asked for its team once, by someone who may invite, then gets started", async () => {
+    const forms = { ...CONFIG_REMOTE, name: "forms", label: "Forms", path: "forms", requires: undefined };
+    const joining = {
+      ...CONFIG_REMOTE, name: "joining", label: "Invitations", path: "joining", requires: undefined,
+      pages: [{ label: "Invitations", path: "invitations", anyAction: ["user:portal:create"] }],
+    };
+    const base = makeMe({ getStarted: { required: true, industry: null } });
+    const view = base.entitlement.policies["feat:companies"]!.actionScopes["company:portal:view"]!;
+    const show = (...actions: string[]) =>
+      renderHost({
+        fetchImpl: makeFetch({ me: { ...base, entitlement: { ...base.entitlement, policies: { ...base.entitlement.policies, "feat:users": { actionScopes: Object.fromEntries(actions.map((a) => [a, view])) } } } }, manifest: { schema: 1 as const, remotes: [...manifest.remotes, forms, joining] } }),
+        loader: whereLoader(),
+      });
+    const team = () => screen.findByRole("heading", { name: "joining remote at /joining/team" });
+    const start = () => screen.findByRole("heading", { name: "forms remote at /forms/get-started" });
+    sessionStorage.clear();
+    localStorage.removeItem("ga.teamOffered");
+    show("user:portal:view");
+    expect(await start()).toBeTruthy();
+    cleanup();
+    sessionStorage.clear();
+    show("user:portal:view", "user:portal:create");
+    expect(await team()).toBeTruthy();
+    cleanup();
+    sessionStorage.clear();
+    show("user:portal:view", "user:portal:create");
+    expect(await start()).toBeTruthy();
   });
 });

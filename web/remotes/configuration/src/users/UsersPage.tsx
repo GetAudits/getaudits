@@ -20,7 +20,7 @@ import {
 } from "@getaudits/ui-kit";
 import { ColumnChooser } from "@getaudits/ui-parts/columns";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { usePlatformClient } from "../api/client";
 import { isAbort, problemOf } from "../api/errors";
 import { ChoiceBar, Pick, useChoice } from "../bulk/choosing";
@@ -32,11 +32,9 @@ import {
   activeRoles,
   archiveUser,
   DEFAULT_USER_QUERY,
-  inviteUser,
   licenceSeats,
   listUsers,
   PAGE_SIZES,
-  resendInvite,
   resetSecondStep,
   restoreUser,
   STATUS_LABEL,
@@ -51,7 +49,8 @@ import {
 // The change window loads when someone first uses it.
 const ChangeManyDialog = lazy(() => import("../bulk/ChangeManyDialog").then((m) => ({ default: m.ChangeManyDialog })));
 
-type Editing = { mode: "invite" } | { mode: "edit"; user: UserOut } | null;
+/** People are invited in the joining module, which emails them a link (033, FR-033-05 and 17). */
+const INVITE_PAGE = "/joining/invite";
 
 const time = (value: string | null | undefined) =>
   value ? <DateTimeText value={value} timeZone={VIEWER_ZONE} /> : "";
@@ -113,6 +112,7 @@ function SeatSummary({ seats }: { seats: LicenceSeatsOut }) {
 export function UsersPage() {
   const client = usePlatformClient();
   const toast = useToast();
+  const navigate = useNavigate();
   const canInvite = useCan(ACTIONS.user.create);
   const canEdit = useCan(ACTIONS.user.edit);
   const canArchive = useCan(ACTIONS.user.archive);
@@ -128,7 +128,7 @@ export function UsersPage() {
   const [roles, setRoles] = useState<SelectOption[]>([]);
   const [visible, setVisible] = useState(COLUMNS.map((c) => c.key));
   const [filterKey, setFilterKey] = useState(0);
-  const [editing, setEditing] = useState<Editing>(null);
+  const [editing, setEditing] = useState<UserOut | null>(null);
   const [archiving, setArchiving] = useState<UserOut | null>(null);
   const [resetting, setResetting] = useState<UserOut | null>(null);
   const [busy, setBusy] = useState(false);
@@ -213,9 +213,9 @@ export function UsersPage() {
           <>
             {canEdit ? <Link to="/configuration/past-changes">Past changes</Link> : null}
             {canInvite ? (
-              <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ mode: "invite" })}>
-                Invite someone
-              </Button>
+              <Link className="ga-button ga-button--primary ga-button--add" to={INVITE_PAGE}>
+                Invite people
+              </Link>
             ) : null}
           </>
         }
@@ -306,17 +306,17 @@ export function UsersPage() {
           rowActions={(u) => (
             <>
               {canEdit ? (
-                <Button size="sm" aria-label={`Edit ${u.name}`} onClick={() => setEditing({ mode: "edit", user: u })}>
+                <Button size="sm" aria-label={`Edit ${u.name}`} onClick={() => setEditing(u)}>
                   Edit
                 </Button>
               ) : null}
               {canInvite && u.displayStatus === "invited" ? (
                 <Button
                   size="sm"
-                  aria-label={`Resend invite to ${u.name}`}
-                  onClick={() => void act(() => resendInvite(client, u.id), "Invitation sent again")}
+                  aria-label={`Send ${u.name} a link to join`}
+                  onClick={() => void navigate(INVITE_PAGE, { state: { person: { userId: u.id, name: u.name, email: u.email } } })}
                 >
-                  Resend invite
+                  Send a link to join
                 </Button>
               ) : null}
               {canReset(u) ? (
@@ -370,14 +370,8 @@ export function UsersPage() {
       ) : null}
       {editing ? (
         <UserFormDialog
-          user={editing.mode === "edit" ? editing.user : undefined}
+          user={editing}
           onClose={() => setEditing(null)}
-          onInvite={async (body) => {
-            await inviteUser(client, body);
-            toast.show({ message: "Invitation sent", tone: "success" });
-            setEditing(null);
-            refresh();
-          }}
           onUpdate={async (id, body) => {
             await updateUser(client, id, body);
             toast.show({ message: "User updated", tone: "success" });

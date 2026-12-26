@@ -97,6 +97,11 @@ Claude may plan and apply the dev Terraform only through `cd/tf-dev.sh`, and run
 | `COPILOT_MIGRATE_FUNCTION` | `getaudits-dev-copilot-migrate` | Terraform output, `cd/repo_vars.py` |
 | `COPILOT_RELAY_FUNCTION` | `getaudits-dev-copilot-relay` | Terraform output, `cd/repo_vars.py` |
 | `COPILOT_SWEEPER_FUNCTION` | `getaudits-dev-copilot-sweeper` | Terraform output, `cd/repo_vars.py` |
+| `JOINING_ECR_REPOSITORY` | `getaudits-dev-joining` | Terraform output, `cd/repo_vars.py` |
+| `JOINING_API_FUNCTION` | `getaudits-dev-joining-api` | Terraform output, `cd/repo_vars.py` |
+| `JOINING_MIGRATE_FUNCTION` | `getaudits-dev-joining-migrate` | Terraform output, `cd/repo_vars.py` |
+| `JOINING_RELAY_FUNCTION` | `getaudits-dev-joining-relay` | Terraform output, `cd/repo_vars.py` |
+| `JOINING_SWEEPER_FUNCTION` | `getaudits-dev-joining-sweeper` | Terraform output, `cd/repo_vars.py` |
 | `PLATFORM_PUBLIC_FUNCTION` | `getaudits-dev-platform-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
 | `PLATFORM_AUTHORIZER_FUNCTION` | `getaudits-dev-platform-authorizer` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
 | `AUDITS_PUBLIC_FUNCTION` | `getaudits-dev-audits-public` | Terraform output `functions`, `cd/repo_vars.py` (feature 011) |
@@ -115,9 +120,9 @@ Each service's functions need an image in its ECR repository before they can be 
 
 1. [ ] Sign in: `aws login --region <region> --profile getaudits-dev` (or `aws sso login`). Set `GETAUDITS_DEV_ACCOUNT=<account id>` in your shell; the scripts never print or store it. `GETAUDITS_DEV_PROFILE` and `GETAUDITS_DEV_REGION` override the profile and region.
 2. [ ] Create the ECR repositories only: `bash cd/tf-dev.sh apply -var image_tag=first -target=aws_ecr_repository.service`.
-3. [ ] Push the **first images** of all eleven services (platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, copilot): `bash cd/push-images.sh first`. It signs Docker in to ECR in a temporary config, builds each `services/<service>/Dockerfile` without provenance (Lambda refuses image indexes) and pushes it. `DOCKER=<path>` points it at another Docker binary (Rancher Desktop works).
-4. [ ] Plan and apply everything: `bash cd/tf-dev.sh plan -var image_tag=first`, read the counts, then `bash cd/tf-dev.sh apply -var image_tag=first`. This makes the network, the database and its secret, Cognito with the sign-in triggers, the web bucket and CloudFront, the events topic with a queue and dead-letter queue (and alarm) for each consuming service, SES, the service buckets and keys, the eleven services (API, migration, internal, relay, consumer and sweeper functions as each needs), and the GitHub OIDC deploy role.
-5. [ ] Run every migration once: `aws lambda invoke --function-name getaudits-dev-<service>-migrate --payload '{}' --cli-binary-format raw-in-base64-out out.json` for platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media and copilot; each `out.json` must say `"status":"ok"`.
+3. [ ] Push the **first images** of all twelve services (platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, copilot, joining): `bash cd/push-images.sh first`. It signs Docker in to ECR in a temporary config, builds each `services/<service>/Dockerfile` without provenance (Lambda refuses image indexes) and pushes it. `DOCKER=<path>` points it at another Docker binary (Rancher Desktop works).
+4. [ ] Plan and apply everything: `bash cd/tf-dev.sh plan -var image_tag=first`, read the counts, then `bash cd/tf-dev.sh apply -var image_tag=first`. This makes the network, the database and its secret, Cognito with the sign-in triggers, the web bucket and CloudFront, the events topic with a queue and dead-letter queue (and alarm) for each consuming service, SES, the service buckets and keys, the twelve services (API, migration, internal, relay, consumer and sweeper functions as each needs), and the GitHub OIDC deploy role.
+5. [ ] Run every migration once: `aws lambda invoke --function-name getaudits-dev-<service>-migrate --payload '{}' --cli-binary-format raw-in-base64-out out.json` for platform, forms, schedules, audits, actions, reports, notifications, analytics, workflows, media, copilot and joining; each `out.json` must say `"status":"ok"`.
 6. [ ] Add the CloudFront API routes: the second apply passes the output `api_domains` back in. `cd/tf-dev.sh` reads that output from the state itself, so a plain `bash cd/tf-dev.sh apply -var image_tag=first` adds the routes.
 7. [ ] Set the repository variables (section 2) from the outputs: `terraform -chdir=deploy/terraform/dev output -json | python cd/repo_vars.py > vars.env`, then `gh variable set -f vars.env`, and delete `vars.env` (the role ARN names the account). Then start the full deploy: Actions, CI, Run workflow on `main` with no base. It builds, tests, pushes each image, migrates, moves the functions, publishes the host and every remote (analytics first in `remotes.json`, so the home opens it) and runs the smoke test. Every later merge deploys what it changed.
 8. [ ] Create a tenant and its first Owner with the platform migration function (feature 013). It writes the tenant, its defaults, its first company (named after the tenant) and the Owner in one transaction and sends the Owner a Cognito invite with a temporary password; a taken code is refused, and a failed invite keeps nothing, so the call can be repeated:
@@ -167,6 +172,16 @@ CloudFront sends each API a secret header, and the APIs refuse calls without it.
 ### GetAudits' own staff (feature 027)
 
 The Staff pages show only to people of one organisation, GetAudits' own. Put its code in the git-ignored `local.auto.tfvars` as `staff_tenant = "<code>"` and apply. Its Owner is then the first product owner and adds the others under Staff, Team. Empty the value and apply to switch the pages off.
+
+Staff sign in at `https://<site>/staff/sign-in` (feature 033). Every member of staff needs a second step: someone without one is asked to set it up before any staff page opens. A staff session ends after 30 minutes without activity and after 12 hours at most. Staff invite customers and colleagues under Staff, Invitations. A colleague invited as product owner is sent the link only after a second product owner agrees, when there is more than one.
+
+### Adding the joining service to a running stage (feature 033)
+
+Do these before the release that brings it is merged, or its deploy jobs have nothing to deploy to:
+
+1. `bash cd/tf-dev.sh apply -var image_tag=<running tag> -target='aws_ecr_repository.service["joining"]'`, then `bash cd/push-images.sh <running tag> joining`.
+2. `bash cd/tf-dev.sh plan -var image_tag=<running tag>`, read it, then `apply`. Run the same apply once more: it adds the site's `/api/joining/*` route, which needs the address the first one made.
+3. Set the new `JOINING_*` repository variables with `cd/repo_vars.py` (section 3, step 7).
 
 ### A lost phone and the second step (feature 031)
 

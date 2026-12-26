@@ -1,0 +1,59 @@
+/* Billing: the plan as large figures, then licences and billing details side by side. */
+.ga-billing {
+  display: grid;
+  gap: var(--ga-space-6) var(--ga-space-12);
+}
+
+@media (min-width: 64rem) {
+  .ga-billing {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ga-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ga-space-5) var(--ga-space-12);
+  margin: 0 0 var(--ga-space-4);
+}
+
+.ga-plan dt,
+.ga-plan__note,
+.ga-billing__details dt {
+  color: var(--ga-color-text-muted);
+}
+
+.ga-plan dd,
+.ga-billing__details dd {
+  margin: 0;
+}
+
+.ga-plan__figure {
+  font-family: var(--ga-font-family-display);
+  font-stretch: var(--ga-font-stretch-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ga-plan > div:first-child .ga-plan__figure {
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.05;
+}
+
+.ga-billing__details {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+  margin: 0 0 var(--ga-space-4);
+}
+
+.ga-billing__details > * {
+  padding: var(--ga-space-3) var(--ga-space-6) var(--ga-space-3) 0;
+  border-bottom: 1px solid var(--ga-color-hairline);
+  overflow-wrap: anywhere;
+}
+
+.ga-billing .ga-actions {
+  margin-top: var(--ga-space-4);
+}

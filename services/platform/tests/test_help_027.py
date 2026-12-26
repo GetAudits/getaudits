@@ -33,6 +33,11 @@ def world(api, seed_factory, migrated_db):
         code = conn.execute(
             "SELECT code FROM platform.tenants WHERE id = %s", (ours["tenant_id"],)
         ).fetchone()[0]
+        # Staff answer nothing without a second step (033).
+        conn.execute(
+            "UPDATE platform.users SET second_step_at = now() WHERE tenant_id = %s",
+            (ours["tenant_id"],),
+        )
     saved = (app.state.staff_tenant, app.state.mail, app.state.support_email, app.state.billing)
     mail = Outbox()
     app.state.staff_tenant, app.state.mail = code, mail
