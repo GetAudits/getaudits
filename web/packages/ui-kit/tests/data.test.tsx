@@ -131,6 +131,21 @@ describe("DataTable", () => {
 });
 
 describe("Pagination", () => {
+  it("shows no page buttons when there is one page, only the size", () => {
+    render(<Pagination page={1} size={50} total={15} onChange={() => {}} />);
+    expect(screen.getByLabelText("Rows per page")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+  });
+
+  it("goes to the last page there is when the list gets shorter, once the load is done", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<Pagination page={3} size={20} total={45} onChange={onChange} />);
+    rerender(<Pagination page={3} size={20} total={40} onChange={onChange} disabled />);
+    expect(onChange).not.toHaveBeenCalled();
+    rerender(<Pagination page={3} size={20} total={40} onChange={onChange} />);
+    expect(onChange.mock.calls).toEqual([[2, 20]]);
+  });
+
   it("summarises and disables at the edges", () => {
     render(<Pagination page={1} size={20} total={45} onChange={() => {}} />);
     expect(screen.getByText("Showing 1 to 20 of 45")).toBeTruthy();

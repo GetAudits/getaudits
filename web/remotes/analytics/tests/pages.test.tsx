@@ -71,6 +71,15 @@ describe("analytics pages", () => {
     expect(last(fake, "/api/analytics/summary")?.query.get("checklist")).toBe(hex(1));
   });
 
+  it("asks for every page size it offers", async () => {
+    const { user, fake } = setup("/analytics/dashboard", fakeAnalytics({ questions: 300 }));
+    const size = await screen.findByLabelText<HTMLSelectElement>("Rows per page");
+    for (const value of [...size.options].map((o) => o.value).reverse()) {
+      await user.selectOptions(screen.getByLabelText("Rows per page"), value);
+      await waitFor(() => expect(last(fake, "/api/analytics/dashboard/questions")?.query.get("size")).toBe(value));
+    }
+  });
+
   it("sorts on the server and keeps the sort in the address", async () => {
     const { user, fake } = setup("/analytics/dashboard");
     await screen.findByRole("link", { name: "Floor clean?" });

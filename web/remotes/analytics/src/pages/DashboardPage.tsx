@@ -10,7 +10,7 @@ import { pageLink } from "../home/panels";
 import { AnalyticsPage } from "../shared/AnalyticsPage";
 import { pct } from "../shared/format";
 import { Meter } from "../shared/Meter";
-import { useTableParams } from "../shared/pageParams";
+import { TABLE_SIZES, useTableParams } from "../shared/pageParams";
 import { useResource } from "../shared/useResource";
 
 const SORT_KEYS = ["questionText", "sectionTitle", "checklistName", "answered", "failed", "failureRate", "averageScore", "comments"] as const;
@@ -102,6 +102,7 @@ export function DashboardPage({ root }: { root: string }) {
           page={data?.page ?? table.page}
           size={data?.size ?? table.size}
           total={data?.total ?? 0}
+          sizeOptions={TABLE_SIZES}
           sort={table.sort ?? { key: "failureRate", direction: "desc" }}
           onChange={(next) => setTable({ page: next.page, size: next.size, sort: next.sort })}
           loading={result.status === "loading"}

@@ -123,10 +123,6 @@ export function HealthPage() {
             columns={COLUMNS}
             rows={d.checks}
             getRowId={(c) => c.key}
-            page={1}
-            size={Math.max(d.checks.length, 1)}
-            total={d.checks.length}
-            onChange={() => undefined}
           />
         </>
       )}

@@ -83,11 +83,6 @@ export function TeamPage() {
             columns={columns}
             rows={items}
             getRowId={(m) => m.userId}
-            page={1}
-            size={Math.max(items.length, 1)}
-            total={items.length}
-            sizeOptions={[Math.max(items.length, 1)]}
-            onChange={() => undefined}
             views={false}
             rowActions={
               manage
