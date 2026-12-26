@@ -26,7 +26,7 @@ The joining service marks the invitation accepted after platform answers. If tha
 
 ## Data (new schema `joining`)
 
-- `invitations`: `id`, `tenant_id` (who invites), `kind` (`person`, `company`, `staff`), `email`, `first_name`, `last_name`, `details` (jsonb: role, licence and locations; or company name and trial days; or staff role), `message`, `invited_by`, `invited_by_name`, `state` (`waiting`, `joining`, `accepted`, `withdrawn`), `secret_hash`, `new_tenant_id` (companies: the id the new tenant will have), `sent_at`, `opened_at`, `accepted_at`, `ends_at`, `reminded_at`. Expired is worked out from `ends_at`.
+- `invitations`: `id`, `tenant_id` (who invites), `kind` (`person`, `company`, `staff`), `email`, `first_name`, `last_name`, `details` (jsonb: role, licence and locations; or company name and trial days; or staff role), `message`, `invited_by`, `invited_by_name`, `state` (`to_confirm`, `waiting`, `accepted`, `withdrawn`), `confirmed_by`, `secret_hash`, `new_tenant_id` (companies: the id the new tenant will have), `sent_at`, `opened_at`, `accepted_at`, `ends_at`, `reminded_at`. Expired is worked out from `ends_at`.
 - `settings`: one row a tenant: `days`, `remind`, `domains`, `message`.
 - `activity_log`, as in the other services. Rows are never deleted.
 - Platform: `users.invitation_id`, unique, so a repeat finds the person it made.
@@ -39,7 +39,7 @@ The joining service marks the invitation accepted after platform answers. If tha
 | Public API | joining `routes/public.py` | `POST /join/look` and `POST /join/accept`. No sign-in, a request limit per address, one answer for every unknown link |
 | Company API | joining `routes/invitations.py` | Check, send, list, send again, copy, withdraw, settings. Access from the platform's grant (ADR-005) |
 | Staff API | joining `routes/staff.py` | The same for companies and colleagues. Platform confirms the staff role and the second step on each request |
-| Platform operations | platform `internal_app.py`, `joining.py` | `may_invite` (reads: role, licence, locations, free licences, address in use, with the inviter's access), `staff_invite` (reads: staff role and limits), and the three writes `join_person`, `join_company`, `join_staff` |
+| Platform operations | platform `internal_app.py`, `joining.py` | `staff_invite` also says how many product owners there are, for FR-033-18. `may_invite` (reads: role, licence, locations, free licences, address in use, with the inviter's access), `staff_invite` (reads: staff role and limits), and the three writes `join_person`, `join_company`, `join_staff` |
 | Account | platform `identity.py` | `create`: no email from Cognito, the chosen password set at once. An account that exists for the same organisation without a person, left by a failure, is taken up again (AC-033-13); any other is refused |
 | Company | platform `sign_up.py` | Sign-up and `join_company` share the code that makes a company, with the trial's length passed in |
 | Email | joining, `getaudits_shared.mail` | Sent after the invitation is saved. If sending fails the invitation stays, marked not sent, and can be sent again |
@@ -47,7 +47,7 @@ The joining service marks the invitation accepted after platform answers. If tha
 | Password | page, joining, platform | Rules come from one list in `getaudits_shared`, shown on the page and checked on the server, and match the user pool. Never logged, stored or put in an error |
 | Invited the old way | platform `join_person` | The invitation names the person already there. Their account gets the chosen password; nothing else about them changes |
 | Pages | `joining` remote | `JoinPage` for `/join`, outside sign-in like `/assignee`; Invitations, Invite people and settings in Setup; staff Invitations |
-| Staff sign-in | host `/staff/sign-in`; platform `staff.py`, `second_step.py`, `sessions.py` | The password and code routes take `staff: true`: the caller must be staff, or the answer is the wrong password one. Staff routes refuse without a second step. Staff limits are the shorter of 30 minutes and 12 hours and what Governance says |
+| Staff sign-in | host `/staff/sign-in`; platform `staff.py`, `second_step.py`, `sessions.py` | The password and code routes take `staff: true`: the caller must be staff, or the answer is the wrong password one. Staff routes refuse without a second step. Staff have two separate limits: 30 minutes without activity, and 12 hours in any case. Governance can make either shorter, never longer |
 
 ## Infrastructure
 
