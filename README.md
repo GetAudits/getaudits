@@ -430,5 +430,5 @@ Stories and tasks are tracked on the GetAudits project board; see the [handbook]
 | 029 | [GetAudits on a phone, and the checklist builder](specs/features/029-phone-and-builder/spec.md) | Done | Approved by merge | 003, 014, 018, 019, 023, 027 |
 | 030 | [A tour of each screen](specs/features/030-screen-tour/spec.md) | Done | Approved by merge | 014, 023, 027 |
 | 031 | [Who is signed in, and a second step at sign-in](specs/features/031-sessions-and-second-step/spec.md) | Done | Approved by merge | 009, 013, 026, 027 |
-| 032 | [Change many at once](specs/features/032-change-many/spec.md) | Planned | Approved by merge | 001, 002, 008, 024, 029 |
+| 032 | [Change many at once](specs/features/032-change-many/spec.md) | Done | Approved by merge | 001, 002, 008, 024, 029 |
 | 033 | [Joining by invitation](specs/features/033-joining/spec.md) | In progress | Approved by merge | 001, 002, 021, 022, 026, 027, 031 |

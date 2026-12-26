@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-support",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "type": "module",
   "description": "Support remote: Help (a person's questions to GetAudits and the answers), and the staff pages for GetAudits' own people: overview, customers, inbox, finding a person, announcements, staff and the staff log. Talks to the platform service through the host API client.",

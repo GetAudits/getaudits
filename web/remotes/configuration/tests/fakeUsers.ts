@@ -71,7 +71,7 @@ export type FakeUsers = {
 };
 
 /** In-memory stand-in for the platform service's users, roles, seats and preview endpoints. */
-export function createFakeUsers(users: UserOut[]): FakeUsers {
+export function createFakeUsers(users: UserOut[], roles: RoleOut[] = ROLES): FakeUsers {
   const calls: Call[] = [];
   const failures: { method: string; prefix: string; response: () => Response }[] = [];
   let next = 500;
@@ -113,8 +113,11 @@ export function createFakeUsers(users: UserOut[]): FakeUsers {
     }
     if (method === "GET" && path === `${base}/roles`) {
       const licence = query.get("licence");
-      const items = ROLES.filter((r) => !licence || r.licenceType === licence);
-      return json(200, { items, total: items.length, totalPages: 1, page: 1, size: 100 });
+      const found = roles.filter((r) => !licence || r.licenceType === licence);
+      const size = Number(query.get("size") ?? 25);
+      const page = Number(query.get("page") ?? 1);
+      const items = found.slice((page - 1) * size, page * size);
+      return json(200, { items, total: found.length, totalPages: Math.ceil(found.length / size), page, size });
     }
     if (method === "POST" && path === `${base}/access-preview`) {
       return json(200, {
@@ -140,7 +143,7 @@ export function createFakeUsers(users: UserOut[]): FakeUsers {
     }
     if (method === "POST" && path === `${base}/users/invite`) {
       const input = body as Record<string, string>;
-      const role = ROLES.find((r) => r.id === input.roleId);
+      const role = roles.find((r) => r.id === input.roleId);
       const user = makeUser(next++, {
         name: `${input.firstName} ${input.lastName}`,
         email: input.email,

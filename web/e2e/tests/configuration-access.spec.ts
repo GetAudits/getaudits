@@ -103,7 +103,7 @@ test("a tag-scoped set reaches a newly tagged location", async ({ page, request 
   await selectCompany(page, "Company One A");
   await page.goto("/configuration/locations");
   const table = page.getByRole("table", { name: "Locations" });
-  await expect(table.getByRole("cell", { name: /^Site One A/ })).toBeVisible();
+  await expect(table.getByRole("cell", { name: /Site One A/ })).toBeVisible();
   await expect(table.getByRole("cell", { name: laterName })).toHaveCount(0);
 
   const tagged = await admin("PUT", `/locations/${later.body.id}`, { ...later.body, tags: [tag] }, companyOne);

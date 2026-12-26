@@ -1,0 +1,101 @@
+/* Change many at once (032): the box sits in the first cell, so rows, cards and phones match. */
+.ga-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ga-space-3);
+}
+
+.ga-pick > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--ga-color-primary);
+}
+
+.ga-pick > div {
+  min-width: 0;
+}
+
+.ga-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ga-space-2) var(--ga-space-4);
+  min-height: 44px;
+  margin-top: var(--ga-space-2);
+}
+
+.ga-choice .ga-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.ga-change,
+.ga-change-counts,
+.ga-change dd,
+.ga-change-counts dd {
+  margin: 0;
+}
+
+.ga-change dt {
+  color: var(--ga-color-text-muted);
+  font-size: var(--ga-font-size-sm);
+}
+
+.ga-change dd {
+  overflow-wrap: anywhere;
+}
+
+.ga-change-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-3) var(--ga-space-8);
+  margin-bottom: var(--ga-space-4);
+}
+
+.ga-change-counts > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.ga-change-counts dt {
+  color: var(--ga-color-text-muted);
+}
+
+.ga-change-counts dd {
+  font-size: var(--ga-font-size-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ga-change-done {
+  margin: 0 0 var(--ga-space-4);
+  font-weight: 600;
+}
+
+.ga-place-search {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ga-place-search legend {
+  margin-bottom: var(--ga-space-1);
+  padding: 0;
+  font-weight: 600;
+}
+
+.ga-place-search ul {
+  margin: var(--ga-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-place-search label {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  min-height: 36px;
+}

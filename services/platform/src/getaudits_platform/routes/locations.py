@@ -32,7 +32,7 @@ def _out(row: dict[str, Any]) -> LocationOut:
     return LocationOut.model_validate(row)
 
 
-def _snapshot(row: dict[str, Any]) -> dict[str, Any]:
+def snapshot(row: dict[str, Any]) -> dict[str, Any]:
     return _out(row).model_dump(mode="json", by_alias=True)
 
 
@@ -101,8 +101,8 @@ async def _log(ctx: RequestContext, action: str, before: dict | None, after: dic
         action=action,
         entity_type="location",
         entity_id=after["id"],
-        before=_snapshot(before) if before else None,
-        after=_snapshot(after),
+        before=snapshot(before) if before else None,
+        after=snapshot(after),
         request_id=ctx.request_id,
     )
 

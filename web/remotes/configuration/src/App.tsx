@@ -10,6 +10,8 @@ type Screen = {
   label: string;
   /** The view action that opens the screen; the server checks again. */
   action: string;
+  /** Another action that opens it just as well. */
+  orAction?: string;
   /** 009 T19: for the account Owner only, whatever their actions (billing). */
   ownerOnly?: boolean;
   Page: LazyExoticComponent<ComponentType>;
@@ -108,6 +110,13 @@ const SCREENS: Screen[] = [
     Page: lazy(() => import("./sessions/SessionsPage").then((m) => ({ default: m.SessionsPage }))),
   },
   {
+    path: "past-changes",
+    label: "Past changes",
+    action: ACTIONS.location.edit,
+    orAction: ACTIONS.user.edit,
+    Page: lazy(() => import("./bulk/PastChangesPage").then((m) => ({ default: m.PastChangesPage }))),
+  },
+  {
     path: "audit-trail",
     label: "Audit trail",
     action: ACTIONS.auditTrail.view,
@@ -131,8 +140,9 @@ const SCREENS: Screen[] = [
 /** The screens this user may open, in menu order. */
 function useAllowedScreens(): Screen[] {
   const allowed = SCREENS.map((s) => useCan(s.action)); // fixed list, so hook order is stable
+  const others = SCREENS.map((s) => useCan(s.orAction ?? s.action));
   const owner = useHost().session.owner === true;
-  return SCREENS.filter((s, i) => (s.ownerOnly ? owner : allowed[i]));
+  return SCREENS.filter((s, i) => (s.ownerOnly ? owner : allowed[i] || others[i]));
 }
 
 /**

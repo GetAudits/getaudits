@@ -13,9 +13,11 @@ import {
   useToast,
   type Column,
 } from "@getaudits/ui-kit";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
+import { Link } from "react-router";
 import { usePlatformClient } from "../api/client";
 import { problemOf } from "../api/errors";
+import { ChoiceBar, Pick, useChoice } from "../bulk/choosing";
 import { ACTIONS } from "../features";
 import { usePagedList } from "../shared/usePagedList";
 import { LocationFormDialog } from "./LocationFormDialog";
@@ -30,6 +32,9 @@ import {
   type LocationOut,
   type LocationQuery,
 } from "./locationsApi";
+
+// The change window loads when someone first uses it.
+const ChangeManyDialog = lazy(() => import("../bulk/ChangeManyDialog").then((m) => ({ default: m.ChangeManyDialog })));
 
 type Editing = { mode: "create" } | { mode: "edit"; location: LocationOut } | null;
 
@@ -114,6 +119,27 @@ export function LocationsPage() {
     }
   }
 
+  // Many at once is for active locations only: an archived one cannot be edited (032).
+  const page = canEdit && !query.archived ? (data?.items ?? []).map((l) => l.id) : [];
+  const { search, code, tag } = query;
+  const choice = useChoice(JSON.stringify({ search, code, tag }), page);
+  const [changing, setChanging] = useState(false);
+  const pickable = page.length > 0;
+  const columns = pickable
+    ? COLUMNS.map((c, i) =>
+        i === 0
+          ? {
+              ...c,
+              render: (l: LocationOut) => (
+                <Pick choice={choice} id={l.id} name={l.name}>
+                  {c.render!(l)}
+                </Pick>
+              ),
+            }
+          : c,
+      )
+    : COLUMNS;
+
   const activeFilters = [query.search, query.code, query.tag, query.archived].filter(Boolean).length;
   const showActions = canEdit || canArchive;
 
@@ -123,11 +149,14 @@ export function LocationsPage() {
         title="Locations"
         description="Where audits happen. Each place keeps its own time zone, people and checklists."
         actions={
-          canCreate ? (
-            <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ mode: "create" })}>
-              Add location
-            </Button>
-          ) : undefined
+          <>
+            {canEdit ? <Link to="/configuration/past-changes">Past changes</Link> : null}
+            {canCreate ? (
+              <Button variant="primary" className="ga-button--add" onClick={() => setEditing({ mode: "create" })}>
+                Add location
+              </Button>
+            ) : null}
+          </>
         }
       />
       {error ? (
@@ -135,7 +164,7 @@ export function LocationsPage() {
       ) : (
         <DataTable
           caption="Locations"
-          columns={COLUMNS}
+          columns={columns}
           rows={data?.items ?? []}
           getRowId={(l) => l.id}
           page={query.page}
@@ -145,6 +174,7 @@ export function LocationsPage() {
           onChange={({ page, size }) => setPage(page, size)}
           emptyState={<EmptyState title="No locations found" description="Change the filters or add a location." />}
           filters={
+            <>
             <FilterBar
               resultCount={data?.total}
               resultLabel={(n) => `${n} ${n === 1 ? "location" : "locations"}`}
@@ -171,6 +201,10 @@ export function LocationsPage() {
             >
               <ArchiveSwitch archived={query.archived} onChange={(archived) => filter({ archived })} />
             </FilterBar>
+            {pickable ? (
+              <ChoiceBar choice={choice} kind="location" page={page} total={data?.total ?? 0} onChange={() => setChanging(true)} />
+            ) : null}
+            </>
           }
           rowActions={
             showActions
@@ -192,6 +226,21 @@ export function LocationsPage() {
           }
         />
       )}
+      {changing ? (
+        <Suspense fallback={null}>
+          <ChangeManyDialog
+            kind="location"
+            count={choice.all ? (data?.total ?? 0) : choice.ids.size}
+            target={
+              choice.all
+                ? { match: { search: search || undefined, code: code || undefined, tags: tag ? [tag] : undefined } }
+                : { ids: [...choice.ids] }
+            }
+            onClose={() => setChanging(false)}
+            onSaved={reload}
+          />
+        </Suspense>
+      ) : null}
       {editing ? (
         <LocationFormDialog
           client={client}

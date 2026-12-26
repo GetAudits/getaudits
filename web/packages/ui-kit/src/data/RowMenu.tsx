@@ -11,13 +11,15 @@ export function flatActions(node: ReactNode): ReactNode[] {
 /**
  * The "..." menu at the end of a table row (023): a button that opens the row's own buttons and
  * links as a list. It is drawn over the page, so a table that scrolls sideways never cuts it off.
- * Arrows move, Escape, Tab, a click outside or a scroll closes it, and focus returns to the button.
+ * Arrows move; Escape, Tab, a click outside or scrolling the row away closes it, and focus returns to the button.
  */
 export function RowMenu({ label, items }: { label: string; items: ReactNode[] }) {
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<CSSProperties>({});
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  /** Where the button was when the menu opened. */
+  const opened = useRef({ top: 0, left: 0 });
   const controls = () => [...(list.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)") ?? [])];
 
   function close(): void {
@@ -28,6 +30,7 @@ export function RowMenu({ label, items }: { label: string; items: ReactNode[] })
   useLayoutEffect(() => {
     if (!open || !button.current || !list.current) return;
     const at = button.current.getBoundingClientRect();
+    opened.current = { top: at.top, left: at.left };
     const height = list.current.offsetHeight;
     const up = at.bottom + height + 8 > window.innerHeight && at.top > height;
     setPlace({ top: up ? at.top - height - 4 : at.bottom + 4, right: document.documentElement.clientWidth - at.right });
@@ -45,6 +48,9 @@ export function RowMenu({ label, items }: { label: string; items: ReactNode[] })
     // Scrolling closes it from under the keyboard, so focus goes back to the button.
     const scrolled = (e: Event) => {
       if (list.current?.contains(e.target as Node)) return;
+      // The event of a scroll from just before the click arrives after the menu opened.
+      const at = button.current?.getBoundingClientRect();
+      if (at && Math.abs(at.top - opened.current.top) < 1 && Math.abs(at.left - opened.current.left) < 1) return;
       const inside = list.current?.contains(document.activeElement);
       setOpen(false);
       if (inside) button.current?.focus({ preventScroll: true });

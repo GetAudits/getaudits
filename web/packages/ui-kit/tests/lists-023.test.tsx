@@ -68,9 +68,20 @@ describe("row menu (023)", () => {
     render(<List />);
     const trigger = screen.getByRole("button", { name: "Actions for North" });
     await user.click(trigger);
+    trigger.getBoundingClientRect = () => new DOMRect(0, -40, 32, 32);
     fireEvent.scroll(document);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it("stays open when a scroll from before the click arrives late and the row has not moved", async () => {
+    const user = userEvent.setup();
+    render(<List />);
+    const trigger = screen.getByRole("button", { name: "Actions for North" });
+    await user.click(trigger);
+    fireEvent.scroll(document);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit North" }));
   });
 
   it("closes with Escape when every action is disabled", async () => {

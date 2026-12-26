@@ -21,6 +21,7 @@ from getaudits_platform.routes import (
     associations,
     audit_picks,
     audit_trail,
+    bulk,
     catalogue,
     checklist_picks,
     companies,
@@ -168,6 +169,7 @@ def create_app(
     router.include_router(hierarchy.router)
     router.include_router(catalogue.router)
     router.include_router(users.router)
+    router.include_router(bulk.router)
     router.include_router(roles.router)
     router.include_router(policies.router)
     router.include_router(preview.router)

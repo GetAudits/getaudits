@@ -681,6 +681,100 @@ export type BillingSeatsOut = {
 };
 
 /**
+ * BulkChangeOut
+ */
+export type BulkChangeOut = {
+    /**
+     * Appliedat
+     */
+    appliedAt: string | null;
+    /**
+     * Canundo
+     */
+    canUndo: boolean;
+    /**
+     * Counts
+     */
+    counts: {
+        [key: string]: number;
+    };
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Createdbyname
+     */
+    createdByName: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'location' | 'user';
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Undoneat
+     */
+    undoneAt: string | null;
+    /**
+     * Undonebyname
+     */
+    undoneByName: string | null;
+};
+
+/**
+ * BulkField
+ *
+ * One field of one record in words: names, not ids.
+ */
+export type BulkField = {
+    /**
+     * After
+     */
+    after: string;
+    /**
+     * Before
+     */
+    before: string;
+    /**
+     * Field
+     */
+    field: 'tags' | 'hierarchy' | 'timeZone' | 'role' | 'licence' | 'reportsTo' | 'locations';
+};
+
+/**
+ * BulkItemOut
+ */
+export type BulkItemOut = {
+    /**
+     * Fields
+     */
+    fields: Array<BulkField>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * State
+     */
+    state: 'ready' | 'same' | 'refused' | 'changed' | 'skipped' | 'undone' | 'kept';
+};
+
+/**
  * CatalogueExtraOut
  */
 export type CatalogueExtraOut = {
@@ -1639,6 +1733,42 @@ export type LicenceSeatsOut = {
 };
 
 /**
+ * LocationChange
+ *
+ * A field left out stays as it is; an empty hierarchy place takes it out of the hierarchy.
+ */
+export type LocationChange = {
+    /**
+     * Addtags
+     */
+    addTags?: Array<string>;
+    /**
+     * Hierarchynodeid
+     */
+    hierarchyNodeId?: string | null;
+    /**
+     * Removetags
+     */
+    removeTags?: Array<string>;
+    /**
+     * Timezone
+     */
+    timeZone?: string | null;
+};
+
+/**
+ * LocationCheck
+ */
+export type LocationCheck = {
+    change: LocationChange;
+    /**
+     * Ids
+     */
+    ids?: Array<string> | null;
+    match?: LocationMatch | null;
+};
+
+/**
  * LocationIn
  */
 export type LocationIn = {
@@ -1698,6 +1828,38 @@ export type LocationIn = {
      * IANA time zone name, for example Asia/Kolkata
      */
     timeZone: string;
+};
+
+/**
+ * LocationMatch
+ *
+ * The filters of the Locations list.
+ */
+export type LocationMatch = {
+    /**
+     * Address
+     */
+    address?: string | null;
+    /**
+     * Code
+     */
+    code?: string | null;
+    /**
+     * Companyid
+     */
+    companyId?: string | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Search
+     */
+    search?: string | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string> | null;
 };
 
 /**
@@ -2300,6 +2462,58 @@ export type PageAssociationOut = {
      * Items
      */
     items: Array<AssociationOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
+ * Page[BulkChangeOut]
+ */
+export type PageBulkChangeOut = {
+    /**
+     * Items
+     */
+    items: Array<BulkChangeOut>;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Totalpages
+     */
+    totalPages: number;
+};
+
+/**
+ * Page[BulkItemOut]
+ */
+export type PageBulkItemOut = {
+    /**
+     * Items
+     */
+    items: Array<BulkItemOut>;
     /**
      * Page
      */
@@ -4486,6 +4700,51 @@ export type UsageItem = {
 };
 
 /**
+ * UserChange
+ *
+ * The licence follows the role. An empty `reportsToUserId` leaves the person reporting to
+ * nobody.
+ */
+export type UserChange = {
+    /**
+     * Addlocations
+     */
+    addLocations?: Array<string>;
+    /**
+     * Addtags
+     */
+    addTags?: Array<string>;
+    /**
+     * Removelocations
+     */
+    removeLocations?: Array<string>;
+    /**
+     * Removetags
+     */
+    removeTags?: Array<string>;
+    /**
+     * Reportstouserid
+     */
+    reportsToUserId?: string | null;
+    /**
+     * Roleid
+     */
+    roleId?: string | null;
+};
+
+/**
+ * UserCheck
+ */
+export type UserCheck = {
+    change: UserChange;
+    /**
+     * Ids
+     */
+    ids?: Array<string> | null;
+    match?: UserMatch | null;
+};
+
+/**
  * UserInvite
  */
 export type UserInvite = {
@@ -4529,6 +4788,46 @@ export type UserInvite = {
      * Tags
      */
     tags?: Array<string>;
+};
+
+/**
+ * UserMatch
+ *
+ * The filters of the Users list.
+ */
+export type UserMatch = {
+    /**
+     * Access
+     */
+    access?: 'none' | 'defined' | null;
+    /**
+     * Expiresbefore
+     */
+    expiresBefore?: string | null;
+    /**
+     * Licence
+     */
+    licence?: 'FULL' | 'LITE' | 'GUEST' | null;
+    /**
+     * Reportsto
+     */
+    reportsTo?: string | null;
+    /**
+     * Roleid
+     */
+    roleId?: string | null;
+    /**
+     * Search
+     */
+    search?: string | null;
+    /**
+     * Status
+     */
+    status?: 'active' | 'invited' | 'expired' | null;
+    /**
+     * Tag
+     */
+    tag?: string | null;
 };
 
 /**
@@ -5597,6 +5896,235 @@ export type WebhookApiPlatformBillingWebhookPostResponses = {
      */
     200: unknown;
 };
+
+export type ListChangesApiPlatformBulkGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/bulk';
+};
+
+export type ListChangesApiPlatformBulkGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListChangesApiPlatformBulkGetError = ListChangesApiPlatformBulkGetErrors[keyof ListChangesApiPlatformBulkGetErrors];
+
+export type ListChangesApiPlatformBulkGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageBulkChangeOut;
+};
+
+export type ListChangesApiPlatformBulkGetResponse = ListChangesApiPlatformBulkGetResponses[keyof ListChangesApiPlatformBulkGetResponses];
+
+export type CheckLocationsApiPlatformBulkLocationsCheckPostData = {
+    body: LocationCheck;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/bulk/locations/check';
+};
+
+export type CheckLocationsApiPlatformBulkLocationsCheckPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CheckLocationsApiPlatformBulkLocationsCheckPostError = CheckLocationsApiPlatformBulkLocationsCheckPostErrors[keyof CheckLocationsApiPlatformBulkLocationsCheckPostErrors];
+
+export type CheckLocationsApiPlatformBulkLocationsCheckPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: BulkChangeOut;
+};
+
+export type CheckLocationsApiPlatformBulkLocationsCheckPostResponse = CheckLocationsApiPlatformBulkLocationsCheckPostResponses[keyof CheckLocationsApiPlatformBulkLocationsCheckPostResponses];
+
+export type CheckUsersApiPlatformBulkUsersCheckPostData = {
+    body: UserCheck;
+    headers?: {
+        /**
+         * X-Company-Id
+         */
+        'X-Company-Id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/platform/bulk/users/check';
+};
+
+export type CheckUsersApiPlatformBulkUsersCheckPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CheckUsersApiPlatformBulkUsersCheckPostError = CheckUsersApiPlatformBulkUsersCheckPostErrors[keyof CheckUsersApiPlatformBulkUsersCheckPostErrors];
+
+export type CheckUsersApiPlatformBulkUsersCheckPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: BulkChangeOut;
+};
+
+export type CheckUsersApiPlatformBulkUsersCheckPostResponse = CheckUsersApiPlatformBulkUsersCheckPostResponses[keyof CheckUsersApiPlatformBulkUsersCheckPostResponses];
+
+export type GetChangeApiPlatformBulkChangeIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Change Id
+         */
+        change_id: string;
+    };
+    query?: never;
+    url: '/api/platform/bulk/{change_id}';
+};
+
+export type GetChangeApiPlatformBulkChangeIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetChangeApiPlatformBulkChangeIdGetError = GetChangeApiPlatformBulkChangeIdGetErrors[keyof GetChangeApiPlatformBulkChangeIdGetErrors];
+
+export type GetChangeApiPlatformBulkChangeIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: BulkChangeOut;
+};
+
+export type GetChangeApiPlatformBulkChangeIdGetResponse = GetChangeApiPlatformBulkChangeIdGetResponses[keyof GetChangeApiPlatformBulkChangeIdGetResponses];
+
+export type ApplyChangeApiPlatformBulkChangeIdApplyPostData = {
+    body?: never;
+    path: {
+        /**
+         * Change Id
+         */
+        change_id: string;
+    };
+    query?: never;
+    url: '/api/platform/bulk/{change_id}/apply';
+};
+
+export type ApplyChangeApiPlatformBulkChangeIdApplyPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApplyChangeApiPlatformBulkChangeIdApplyPostError = ApplyChangeApiPlatformBulkChangeIdApplyPostErrors[keyof ApplyChangeApiPlatformBulkChangeIdApplyPostErrors];
+
+export type ApplyChangeApiPlatformBulkChangeIdApplyPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: BulkChangeOut;
+};
+
+export type ApplyChangeApiPlatformBulkChangeIdApplyPostResponse = ApplyChangeApiPlatformBulkChangeIdApplyPostResponses[keyof ApplyChangeApiPlatformBulkChangeIdApplyPostResponses];
+
+export type ListItemsApiPlatformBulkChangeIdItemsGetData = {
+    body?: never;
+    path: {
+        /**
+         * Change Id
+         */
+        change_id: string;
+    };
+    query?: {
+        /**
+         * State
+         */
+        state?: Array<'ready' | 'same' | 'refused' | 'changed' | 'skipped' | 'undone' | 'kept'> | null;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/api/platform/bulk/{change_id}/items';
+};
+
+export type ListItemsApiPlatformBulkChangeIdItemsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListItemsApiPlatformBulkChangeIdItemsGetError = ListItemsApiPlatformBulkChangeIdItemsGetErrors[keyof ListItemsApiPlatformBulkChangeIdItemsGetErrors];
+
+export type ListItemsApiPlatformBulkChangeIdItemsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageBulkItemOut;
+};
+
+export type ListItemsApiPlatformBulkChangeIdItemsGetResponse = ListItemsApiPlatformBulkChangeIdItemsGetResponses[keyof ListItemsApiPlatformBulkChangeIdItemsGetResponses];
+
+export type UndoChangeApiPlatformBulkChangeIdUndoPostData = {
+    body?: never;
+    path: {
+        /**
+         * Change Id
+         */
+        change_id: string;
+    };
+    query?: never;
+    url: '/api/platform/bulk/{change_id}/undo';
+};
+
+export type UndoChangeApiPlatformBulkChangeIdUndoPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UndoChangeApiPlatformBulkChangeIdUndoPostError = UndoChangeApiPlatformBulkChangeIdUndoPostErrors[keyof UndoChangeApiPlatformBulkChangeIdUndoPostErrors];
+
+export type UndoChangeApiPlatformBulkChangeIdUndoPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: BulkChangeOut;
+};
+
+export type UndoChangeApiPlatformBulkChangeIdUndoPostResponse = UndoChangeApiPlatformBulkChangeIdUndoPostResponses[keyof UndoChangeApiPlatformBulkChangeIdUndoPostResponses];
 
 export type ChecklistPicksApiPlatformChecklistPicksGetData = {
     body?: never;

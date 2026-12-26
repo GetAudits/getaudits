@@ -50,7 +50,7 @@ def _out(row: dict[str, Any]) -> UserOut:
     return UserOut.model_validate(row)
 
 
-def _snapshot(row: dict[str, Any]) -> dict[str, Any]:
+def snapshot(row: dict[str, Any]) -> dict[str, Any]:
     return _out(row).model_dump(mode="json", by_alias=True, exclude={"last_active_at"})
 
 
@@ -81,8 +81,8 @@ async def _log(ctx: RequestContext, action: str, before: dict | None, after: dic
         action=action,
         entity_type="user",
         entity_id=after["id"],
-        before=_snapshot(before) if before else None,
-        after=_snapshot(after),
+        before=snapshot(before) if before else None,
+        after=snapshot(after),
         request_id=ctx.request_id,
     )
 
@@ -121,7 +121,7 @@ async def _check_seat(ctx: RequestContext, tier: str) -> None:
         raise ApiError(409, "no_seats", f"No {tier.title()} licence seats are available")
 
 
-async def _check_role(ctx: RequestContext, role_id: str, tier: str) -> dict[str, Any]:
+async def check_role(ctx: RequestContext, role_id: str, tier: str) -> dict[str, Any]:
     """The role exists, is assignable, matches the licence and is within the caller's access."""
     role = await repo.role(ctx.cur, role_id)
     if role is None or role["status"] != 1:
@@ -200,7 +200,7 @@ async def invite_user(
         require_action(ctx.access, FEATURE, "user:portal:create")
         if await repo.email_taken(ctx.cur, body.email):
             raise ApiError(409, "duplicate_email", "A user with this email already exists")
-        await _check_role(ctx, body.role_id, body.licence_type)
+        await check_role(ctx, body.role_id, body.licence_type)
         await _check_seat(ctx, body.licence_type)
         if body.reports_to_user_id:
             await _check_reports_to(ctx, None, body.reports_to_user_id)
@@ -371,7 +371,7 @@ async def update_user(
         if tier_changed or role_changed:
             if role_id is None:
                 raise ApiError(422, "invalid_role", "Choose a role")
-            await _check_role(ctx, role_id, tier)
+            await check_role(ctx, role_id, tier)
             if tier_changed and before["status"] != repo.ARCHIVED:
                 await _check_seat(ctx, tier)
         if sent.get("reports_to_user_id"):

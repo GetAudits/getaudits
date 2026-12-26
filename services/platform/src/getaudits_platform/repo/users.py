@@ -60,6 +60,16 @@ async def get(cur: AsyncCursor, user_id: str, *, for_update: bool = False) -> di
     return await cur.fetchone()
 
 
+async def get_many(cur: AsyncCursor, ids: list[str], *, for_update: bool = False) -> list[dict]:
+    """Rows by id. Locks are taken in id order, so two changes never wait for each other."""
+    if for_update:
+        await cur.execute(
+            "SELECT id FROM platform.users WHERE id::text = ANY(%s) ORDER BY id FOR UPDATE", (ids,)
+        )
+    await cur.execute(f"{_BASE} WHERE u.id::text = ANY(%s) ORDER BY u.id", (ids,))
+    return list(await cur.fetchall())
+
+
 async def page(
     cur: AsyncCursor,
     *,

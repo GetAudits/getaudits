@@ -8,13 +8,13 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { ACTIONS } from "../src/features";
 import { UsersPage } from "../src/users/UsersPage";
-import { ROLES, createFakeUsers, makeUser, problem, type FakeUsers } from "./fakeUsers";
+import { ROLES, createFakeUsers, makeRole, makeUser, problem, type FakeUsers } from "./fakeUsers";
 
 const ALL = Object.values(ACTIONS.user);
 
-function setup(options: { actions?: string[]; users?: ReturnType<typeof makeUser>[] } = {}) {
+function setup(options: { actions?: string[]; users?: ReturnType<typeof makeUser>[]; roles?: typeof ROLES } = {}) {
   const users = options.users ?? [makeUser(2), makeUser(1), makeUser(3, { displayStatus: "invited", status: 3 })];
-  const platform = createFakeUsers(users);
+  const platform = createFakeUsers(users, options.roles);
   const host = createFakeHost({
     features: { "feat:users": options.actions ?? ALL, "feat:policies": ["policy:portal:view"] },
     apiClient: platform.apiClient,
@@ -69,6 +69,18 @@ describe("Users list", () => {
     await user.click(screen.getByRole("button", { name: "Columns" }));
     await user.click(screen.getByLabelText("Expiry"));
     expect(screen.queryByRole("columnheader", { name: "Expiry" })).toBeNull();
+  });
+
+  it("offers every role in the filter and the invite form, past the first hundred", async () => {
+    const roles = Array.from({ length: 130 }, (_, n) => makeRole(n + 10, `Role ${n + 1}`, "FULL"));
+    const { user } = setup({ roles });
+    const offered = (pick: HTMLElement) => [...(pick as HTMLSelectElement).options].map((o) => o.textContent);
+    const pick = await screen.findByLabelText("Role", { selector: "select" });
+    await waitFor(() => expect(offered(pick)).toContain("Role 130"));
+    await user.click(screen.getByRole("button", { name: "Invite someone" }));
+    const dialog = await screen.findByRole("dialog", { name: "Invite someone" });
+    await user.selectOptions(within(dialog).getByLabelText(/Licence/), "FULL");
+    await waitFor(() => expect(offered(within(dialog).getByLabelText(/Role/))).toContain("Role 130"));
   });
 
   it("filters by role", async () => {
