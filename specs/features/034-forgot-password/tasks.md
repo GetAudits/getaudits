@@ -11,5 +11,5 @@ Board: epic #496, feature #762, story #763 (US-034-01), tasks below.
 ## Implementation log
 
 - 26-12-2026, T1: the person's row is held before their links are marked used, so two of their links used at the same moment cannot block each other.
-- 26-12-2026, T1: the platform's API schema gained three routes, so the ten remotes with a generated platform client were regenerated and raise their version. Their own code did not change.
+- 26-12-2026, T1: the platform's API schema gained three routes, so the remotes with a generated platform client raise their version. Only their generated files changed.
 - 26-12-2026, T2: both pages also open for someone who is signed in, because My account asks for the old password they may have forgotten.

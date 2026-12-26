@@ -1,6 +1,6 @@
 {
   "name": "@getaudits/remote-joining",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Joining remote: the page behind an invitation email, the welcome after it, inviting people and following invitations, and the same for GetAudits staff. Talks to the joining service, and to the platform for roles, licences and locations, through the host API client.",
