@@ -516,6 +516,26 @@ def test_e2e_runs_beside_the_unit_jobs_and_the_gate_waits_for_all() -> None:
         assert job in gate.split("needs:", 1)[1].split("\n", 1)[0]
 
 
+def test_a_failed_check_stops_the_rest_of_the_run() -> None:
+    # #740: the browser tests kept running after a unit job had failed. The first failed check
+    # cancels its pull request run; the gate counts a cancelled job as a failure. Never on main,
+    # where a cancel could cut a deploy short.
+    for job in CHECK_JOBS:
+        last = JOBS[job].split("\n      - ")[-1]
+        assert last.startswith("name: Stop the run at the first failure"), job
+        assert "if: failure() && github.event_name == 'pull_request'" in last, job
+        assert 'gh run cancel "$GITHUB_RUN_ID"' in last, job
+        granted = re.search(r"^    permissions:\n((?:      .*\n)+)", JOBS[job], flags=re.MULTILINE)
+        assert granted, job
+        assert set(granted.group(1).split("\n")) == {
+            "      contents: read",
+            "      packages: read",
+            "      actions: write",
+            "",
+        }, job
+    assert '*" cancelled "*' in JOBS["gate"]
+
+
 def test_installs_and_browsers_are_cached() -> None:
     for job, block in JOBS.items():
         if "astral-sh/setup-uv" in block:
