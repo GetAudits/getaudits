@@ -8,6 +8,7 @@ Started 18-12-2026. Each record states what was decided, by whom, and what it ru
 | ADR-002 | Backend as Python microservices, one per module | Accepted 18-12-2026; framework Proposed |
 | ADR-003 | Hosting on AWS | Accepted 18-12-2026; services Proposed |
 | ADR-004 | One repository now, split per module later | Accepted 18-12-2026 |
+| ADR-007 | One internal write to another service, when it is safe to repeat | Accepted by merge of feature 033, 26-12-2026 |
 
 ## ADR-001. Frontend in React, as micro-frontends
 
@@ -90,3 +91,12 @@ Started 18-12-2026. Each record states what was decided, by whom, and what it ru
 
 **Consequences.** `infra/` (CDK) stays until every stack has a Terraform equivalent that has been applied to dev, then it is removed. Terraform state is local to the product owner's machine until a shared backend is chosen (feature 013 plan). Deletes are never automatic.
 
+## ADR-007. One internal write to another service, when it is safe to repeat
+
+**Status:** Accepted by merge of feature 033's documents (constitution amendment 1), 26-12-2026. Amends ADR-002 rule 2.
+
+**Context.** ADR-002 forbids services calling each other in chains while changing data; changes travel through the outbox. Someone accepting an invitation waits at the screen and must be signed in at the end, so the person and their account cannot be made later from a queue.
+
+**Decision.** A service may ask another's internal function for one write in a request when the write is all or nothing, carries an id that makes a repeat answer the same without changing anything twice, and calls no further service. The caller records its own result after the answer, and can finish by repeating the call. Everything else still goes through the outbox.
+
+**Consequences.** The person gets an answer straight away, and no half finished state needs a hand to put right. Each such write needs a test that repeats it and one that fails after it.
