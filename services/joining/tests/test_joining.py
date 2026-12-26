@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 import pytest
+from getaudits_joining import emails
 from getaudits_joining.remind import make_sweep, tenants_to_remind
 from getaudits_shared.db import make_pool
 from getaudits_shared.ids import new_id
@@ -499,3 +500,18 @@ def test_no_reminder_when_it_is_switched_off(world):
     world.clock.now += timedelta(days=6)
     sweep(world)
     assert len(world.mail.to(email)) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["go to evil.io", "evil.co/now", "203.0.113.9", "Shop.museum", "WWW.x", "bücher.example"],
+)
+def test_every_kind_of_web_address_is_found(text):
+    assert emails.has_web_address(text)
+
+
+@pytest.mark.parametrize(
+    "text", ["Start at 9.30, e.g. on Monday.", "See you there. Bring boots.", "Floor 2.1, v1.2.3"]
+)
+def test_ordinary_writing_is_not_a_web_address(text):
+    assert not emails.has_web_address(text)

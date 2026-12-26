@@ -19,7 +19,11 @@ STAFF_ROLES = {
     "support_lead": "Support lead",
     "product_owner": "Product owner",
 }
-_WEB = re.compile(r"(https?:|://|www\.|\b[a-z0-9-]+\.(com|net|org|xyz|co\.[a-z]{2})\b)", re.I)
+# Mail programs turn any "word.word" or number address into a link, whatever its end, so all of
+# them count. "e.g." and "9.30" do not; a full stop with no space after it does.
+_WEB = re.compile(
+    r"(https?:|://|www\.|\b\d{1,3}(\.\d{1,3}){3}\b|\w[\w-]+\.(xn--[\w-]+|[^\W\d_]{2,})\b)", re.I
+)
 
 
 def has_web_address(text: str) -> bool:

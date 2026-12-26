@@ -49,7 +49,11 @@ def seen(row: dict[str, Any], state: str) -> dict[str, Any]:
 
 def refuse_web_address(message: str) -> None:
     if emails.has_web_address(message):
-        raise ApiError(422, "message_link", "Leave web addresses out of the message.")
+        raise ApiError(
+            422,
+            "message_link",
+            "Leave web addresses out of the message, and put a space after each full stop.",
+        )
 
 
 async def _within_limit(cur: AsyncCursor, caller: Caller, more: int, kind: str) -> None:
