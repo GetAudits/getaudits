@@ -1,4 +1,4 @@
-import { useCan } from "@getaudits/host-contract";
+import { useCan, useHost } from "@getaudits/host-contract";
 import {
   Button,
   ConfirmDialog,
@@ -33,6 +33,7 @@ import {
   listUsers,
   PAGE_SIZES,
   resendInvite,
+  resetSecondStep,
   restoreUser,
   STATUS_LABEL,
   TIER_LABEL,
@@ -108,6 +109,10 @@ export function UsersPage() {
   const canInvite = useCan(ACTIONS.user.create);
   const canEdit = useCan(ACTIONS.user.edit);
   const canArchive = useCan(ACTIONS.user.archive);
+  const { session } = useHost();
+  // Only an Owner resets an Owner, and nobody their own (FR-031-13).
+  const canReset = (u: UserOut) =>
+    Boolean(u.secondStepOn) && u.id !== session.userId && (session.owner === true || (canEdit && !u.isOwner));
 
   const load = useCallback((q: UserQuery, signal: AbortSignal) => listUsers(client, q, signal), [client]);
   const { query, data, loading, error, reload, filter, setPage, reset } = usePagedList(DEFAULT_USER_QUERY, load);
@@ -117,6 +122,7 @@ export function UsersPage() {
   const [filterKey, setFilterKey] = useState(0);
   const [editing, setEditing] = useState<Editing>(null);
   const [archiving, setArchiving] = useState<UserOut | null>(null);
+  const [resetting, setResetting] = useState<UserOut | null>(null);
   const [busy, setBusy] = useState(false);
   const [activityOf, setActivityOf] = useState<UserOut | null>(null);
 
@@ -149,6 +155,14 @@ export function UsersPage() {
     await act(() => archiveUser(client, archiving.id), "User archived");
     setBusy(false);
     setArchiving(null);
+  }
+
+  async function confirmReset(): Promise<void> {
+    if (!resetting) return;
+    setBusy(true);
+    await act(() => resetSecondStep(client, resetting.id), "Second step reset");
+    setBusy(false);
+    setResetting(null);
   }
 
   const sort: SortState = { key: "user", direction: query.sort.startsWith("-") ? "desc" : "asc" };
@@ -253,6 +267,11 @@ export function UsersPage() {
                   Resend invite
                 </Button>
               ) : null}
+              {canReset(u) ? (
+                <Button size="sm" aria-label={`Reset second step of ${u.name}`} onClick={() => setResetting(u)}>
+                  Reset second step
+                </Button>
+              ) : null}
               {canArchive && !u.isOwner && u.status !== 2 ? (
                 <Button size="sm" variant="danger" aria-label={`Archive ${u.name}`} onClick={() => setArchiving(u)}>
                   Archive
@@ -293,6 +312,20 @@ export function UsersPage() {
         />
       ) : null}
       {activityOf ? <ActivityDialog user={activityOf} onClose={() => setActivityOf(null)} /> : null}
+      <ConfirmDialog
+        open={resetting !== null}
+        title="Reset the second step?"
+        message={
+          resetting
+            ? `First make sure it is really ${resetting.name} asking. It turns off the code at sign-in, signs them out on every device and emails them. They can set it up again on their new phone.`
+            : ""
+        }
+        confirmLabel="Reset and sign them out"
+        tone="danger"
+        busy={busy}
+        onCancel={() => setResetting(null)}
+        onConfirm={() => void confirmReset()}
+      />
       <ConfirmDialog
         open={archiving !== null}
         title="Archive user?"

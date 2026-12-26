@@ -25,7 +25,7 @@ function IdleNotice() {
   ) : null;
 }
 
-type PasswordAnswer = { tokens?: CodeTokens; newPasswordSession?: string };
+type PasswordAnswer = { tokens?: CodeTokens; newPasswordSession?: string; secondStepSession?: string };
 
 /**
  * GetAudits' own email and password sign-in (013 T9): the platform checks the password with
@@ -38,6 +38,8 @@ function PasswordSignIn({ returnTo }: { returnTo: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [session, setSession] = useState<string | null>(null);
+  const [stepSession, setStepSession] = useState<string | null>(null);
+  const [code, setCode] = useState("");
   const [proposed, setProposed] = useState("");
   const [repeat, setRepeat] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +83,24 @@ function PasswordSignIn({ returnTo }: { returnTo: string }) {
       const answer = (await res.json()) as PasswordAnswer;
       if (answer.tokens) await finish(answer.tokens);
       else if (answer.newPasswordSession) setSession(answer.newPasswordSession);
+      else if (answer.secondStepSession) setStepSession(answer.secondStepSession);
       else setError("Sign-in failed");
+    });
+  }
+
+  /** 031 (FR-031-08): the code from the person's authenticator app, after a right password. */
+  function answerCode(e: FormEvent) {
+    e.preventDefault();
+    void run(async () => {
+      const res = await post("/code", { email: email.trim(), session: stepSession, code });
+      if (!res.ok) {
+        const problem = await readApiError(res);
+        setCode("");
+        setError(problem.message || "The code could not be checked");
+        if (problem.code === "sign_in_expired") setStepSession(null);
+        return;
+      }
+      await finish((await res.json()) as CodeTokens);
     });
   }
 
@@ -128,6 +147,35 @@ function PasswordSignIn({ returnTo }: { returnTo: string }) {
           />
           <Button type="submit" variant="primary" loading={busy}>
             Set password and sign in
+          </Button>
+        </form>
+      ) : stepSession ? (
+        <form key="code" onSubmit={answerCode} aria-label="Enter your code">
+          <p role="status">Open your authenticator app and enter the code for GetAudits.</p>
+          <TextField
+            label="Code from your app"
+            hint="New phone? Ask an administrator to reset your second step."
+            autoFocus
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.trim())}
+            required
+          />
+          <Button type="submit" variant="primary" loading={busy}>
+            Sign in
+          </Button>
+          <Button
+            disabled={busy}
+            onClick={() => {
+              setStepSession(null);
+              setPassword("");
+              setError(null);
+            }}
+          >
+            Start again
           </Button>
         </form>
       ) : (

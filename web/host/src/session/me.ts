@@ -17,6 +17,9 @@ export type MeResponse = {
     /** 009 T29: a verified mobile signs in by code; an expired password is changed first. */
     mobileVerified?: boolean;
     mustChangePassword?: boolean;
+    /** 031: an authenticator code at sign-in; until a required one is on, nothing else opens. */
+    secondStepOn?: boolean;
+    secondStepRequired?: boolean;
   };
   tenant: { id: string; name: string; code: string };
   companies: CompanyRef[];

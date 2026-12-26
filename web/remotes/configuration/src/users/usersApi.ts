@@ -9,6 +9,7 @@ import {
   listRolesApiPlatformRolesGet,
   listUsersApiPlatformUsersGet,
   resendInviteApiPlatformUsersUserIdResendInvitePost,
+  resetApiPlatformUsersUserIdSecondStepResetPost,
   restoreUserApiPlatformUsersUserIdRestorePost,
   updateUserApiPlatformUsersUserIdPut,
   userActivityApiPlatformUsersUserIdActivityGet,
@@ -110,6 +111,11 @@ export function updateUser(client: Client, id: string, body: UserUpdate): Promis
 
 export function archiveUser(client: Client, id: string): Promise<UserOut> {
   return unwrap(archiveUserApiPlatformUsersUserIdArchivePost({ client, path: { user_id: id } }));
+}
+
+/** 031 (FR-031-13): for a lost phone; it signs the person out everywhere and emails them. */
+export function resetSecondStep(client: Client, id: string): Promise<unknown> {
+  return unwrap(resetApiPlatformUsersUserIdSecondStepResetPost({ client, path: { user_id: id } }));
 }
 
 export function restoreUser(client: Client, id: string): Promise<UserOut> {
