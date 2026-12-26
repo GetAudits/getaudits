@@ -48,6 +48,9 @@ def account(api, migrated_db):
             "tenant_id": tenant["tenant_id"],
         }
         api.identity.sign_in_passwords[email] = PASSWORD
+        # The seeded emails repeat, so another test may have left a second step on this one.
+        api.identity.second_steps.pop(email, None)
+        api.identity.temporary.discard(email)
         return email
 
     return make
