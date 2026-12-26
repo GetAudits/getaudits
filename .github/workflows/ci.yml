@@ -1005,7 +1005,7 @@ jobs:
     # only the change list. The gate still waits for every job, so a unit failure still blocks.
     needs: [changes]
     if: >-
-      always() && needs.changes.outputs.e2e == 'true' && needs.changes.outputs.tested != 'true' &&
+      needs.changes.outputs.e2e == 'true' && needs.changes.outputs.tested != 'true' &&
       needs.changes.result == 'success'
     permissions:
       contents: read
@@ -1054,7 +1054,7 @@ jobs:
       # 014 T4: screens with no approved snapshot yet, for a person to review and approve
       # (web/e2e/stack/approve-snapshots.mjs). The folder exists only when there are some.
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: visual-unapproved
           path: web/e2e/test-results/unapproved

@@ -533,6 +533,8 @@ def test_a_failed_check_stops_the_rest_of_the_run() -> None:
             "      actions: write",
             "",
         }, job
+        # GitHub ignores a cancel for a job or step whose condition holds `always()`.
+        assert "always()" not in JOBS[job], job
     assert '*" cancelled "*' in JOBS["gate"]
 
 
