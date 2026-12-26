@@ -101,11 +101,22 @@ export function RequireSession() {
 }
 
 /**
- * Landing: get started when it applies (008), then the Brief for a user who may open analytics
+ * Landing: the team page once and then get started when it applies (033, 008), then the Brief for a user who may open analytics
  * (015 FR-015-01), else the first module the user may use; otherwise says there is none.
  */
 /** Session key: get started has been shown in this browser session (008 plan A8). */
 export const GET_STARTED_SHOWN = "ga.getStarted";
+/** Browser key: this person was offered to invite their team, once (033, FR-033-08). */
+export const TEAM_OFFERED = "ga.teamOffered";
+
+/** Storage may be switched off; then the offer is not made again and again. */
+function teamOffered(): boolean {
+  try {
+    return localStorage.getItem(TEAM_OFFERED) !== null;
+  } catch {
+    return true;
+  }
+}
 
 export function HomePage() {
   const { items } = useMenu();
@@ -115,9 +126,14 @@ export function HomePage() {
     state.status === "ready" &&
     state.me.getStarted?.required &&
     !sessionStorage.getItem(GET_STARTED_SHOWN);
+  // A new organisation is first asked who audits with them; that page leads on to get started.
+  const canInvite = items.find((item) => item.id === "joining")?.children?.some((c) => c.id === "joining/invitations");
+  const askForTeam = Boolean(getStarted && canInvite && !teamOffered());
   useEffect(() => {
     if (getStarted) sessionStorage.setItem(GET_STARTED_SHOWN, "1");
+    if (askForTeam) localStorage.setItem(TEAM_OFFERED, "1");
   });
+  if (askForTeam) return <Navigate to="/joining/team" replace />;
   if (getStarted) return <Navigate to="/forms/get-started" replace />;
   const analytics = items.find((item) => item.id === "analytics");
   // The Brief is analytics' own page; the module's link is its first page, so do not add to it.
