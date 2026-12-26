@@ -15,6 +15,7 @@ members = [
     "getaudits-audits",
     "getaudits-copilot",
     "getaudits-forms",
+    "getaudits-joining",
     "getaudits-media",
     "getaudits-notifications",
     "getaudits-platform",
@@ -468,6 +469,7 @@ dev = [
     { name = "getaudits-audits" },
     { name = "getaudits-copilot" },
     { name = "getaudits-forms" },
+    { name = "getaudits-joining" },
     { name = "getaudits-media" },
     { name = "getaudits-notifications" },
     { name = "getaudits-platform" },
@@ -489,6 +491,7 @@ dev = [
     { name = "getaudits-audits", editable = "services/audits" },
     { name = "getaudits-copilot", editable = "services/copilot" },
     { name = "getaudits-forms", editable = "services/forms" },
+    { name = "getaudits-joining", editable = "services/joining" },
     { name = "getaudits-media", editable = "services/media" },
     { name = "getaudits-notifications", editable = "services/notifications" },
     { name = "getaudits-platform", editable = "services/platform" },
@@ -643,6 +646,39 @@ dev = [
 name = "getaudits-forms"
 version = "0.1.7"
 source = { editable = "services/forms" }
+dependencies = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "getaudits-shared" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "getaudits-shared", editable = "services/shared" },
+    { name = "psycopg", extras = ["binary"] },
+    { name = "uvicorn" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+]
+
+[[package]]
+name = "getaudits-joining"
+version = "0.1.0"
+source = { editable = "services/joining" }
 dependencies = [
     { name = "alembic" },
     { name = "fastapi" },

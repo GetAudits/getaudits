@@ -251,6 +251,14 @@ def test_someone_invited_the_old_way_chooses_a_password_and_stays_as_they_were(w
             " licence_type, tags) VALUES (%s, %s, %s, 'Old Way', %s, 3, 'LITE', '{North}')",
             (user_id, world.other, subject, old),
         )
+
+    def may(user, who):
+        asked = {"user_id": user, "people": [{"user_id": who}]}
+        return call(world, "may_invite", world.other, **asked)["result"]["people"][0]
+
+    known = may(world.people["admin"], user_id)
+    assert (known["code"], known["email"], known["licence_type"]) == (None, old, "LITE")
+    assert may(world.people["admin"], world.people["auditor"])["code"] == "already_joined"
     asked = person(world, email=old, user_id=user_id)
     made = call(world, "join_person", world.other, **asked)
     assert made["ok"] and made["result"]["user_id"] == user_id
@@ -293,6 +301,9 @@ def test_each_person_in_a_list_gets_their_own_reason(world):
         "invalid_role",
         "invalid_location",
     ]
+    found = answer["result"]
+    assert found["people"][0]["role_name"] == "Auditor"
+    assert found["company"] and found["inviter"]["email"] and found["inviter"]["name"]
     nobody = call(
         world, "may_invite", world.other, user_id=world.people["auditor"], people=[one(email())]
     )
@@ -347,7 +358,10 @@ def test_staff_may_invite_only_what_their_role_allows(world):
 
     assert ask()["result"]["role"] == "product_owner"
     assert ask(kind="company", trial_days=30)["ok"]
-    assert refused(ask(kind="company", trial_days=61)) == "trial_length"
+    assert ask(kind="company", trial_days=30, note="Invited: a@example.com")["ok"]
+    noted = "SELECT count(*) FROM platform.staff_log WHERE detail = 'Invited: a@example.com'"
+    assert rows(world, noted) == [(1,)]
+    assert refused(ask(kind="company", trial_days=61, note="No")) == "trial_length"
     assert refused(ask(kind="staff", role="boss")) == "invalid_role"
     assert refused(ask(world.people["owner"], world.other)) == "not_found"
 

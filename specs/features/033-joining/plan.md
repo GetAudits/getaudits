@@ -26,7 +26,7 @@ The joining service marks the invitation accepted after platform answers. If tha
 
 ## Data (new schema `joining`)
 
-- `invitations`: `id`, `tenant_id` (who invites), `kind` (`person`, `company`, `staff`), `email`, `first_name`, `last_name`, `details` (jsonb: role, licence and locations; or company name and trial days; or staff role), `message`, `invited_by`, `invited_by_name`, `state` (`to_confirm`, `waiting`, `accepted`, `withdrawn`), `confirmed_by`, `secret_hash`, `new_tenant_id` (companies: the id the new tenant will have), `sent_at`, `opened_at`, `accepted_at`, `ends_at`, `reminded_at`. Expired is worked out from `ends_at`.
+- `invitations`: `id`, `tenant_id` (who invites), `kind` (`person`, `company`, `staff`), `email`, `first_name`, `last_name`, `details` (jsonb: role, licence and locations; or company name and trial days; or staff role), `message`, `invited_by`, `invited_by_name`, `state` (`to_confirm`, `waiting`, `accepted`, `withdrawn`), `confirmed_by`, `secret_hash`, `used_hash`, `new_tenant_id` (companies: the id the new tenant will have), `sent_at`, `opened_at`, `accepted_at`, `ends_at`, `reminded_at`. Expired is worked out from `ends_at`.
 - `settings`: one row a tenant: `days`, `remind`, `domains`, `message`.
 - `activity_log`, as in the other services. Rows are never deleted.
 - Platform: `users.invitation_id`, unique, so a repeat finds the person it made.
@@ -35,7 +35,7 @@ The joining service marks the invitation accepted after platform answers. If tha
 
 | Part | Where | What |
 |---|---|---|
-| Link | joining `links.py` | `/join#<tenant id>.<secret>`; the secret is 32 random bytes, stored as a keyed hash and compared in constant time |
+| Link | joining `links.py` | `/join#<tenant id>.<secret>`; the secret is 32 random bytes, stored as a keyed hash and found by that hash, so comparing times says nothing about it |
 | Public API | joining `routes/public.py` | `POST /join/look` and `POST /join/accept`. No sign-in, a request limit per address, one answer for every unknown link |
 | Company API | joining `routes/invitations.py` | Check, send, list, send again, copy, withdraw, settings. Access from the platform's grant (ADR-005) |
 | Staff API | joining `routes/staff.py` | The same for companies and colleagues. Platform confirms the staff role and the second step on each request |
